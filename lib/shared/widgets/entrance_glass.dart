@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -26,7 +27,6 @@ class EntranceGlass extends StatelessWidget {
   static const double photoHeight = 350;
   static const double _corner = 30;
   static const double _blur = 16;
-  static const double _saturation = 1.1;
   static const double _page = 0.74;
   static const double _gap = 18;
   static const EdgeInsets _padding = EdgeInsets.fromLTRB(16, 22, 16, 40);
@@ -41,41 +41,19 @@ class EntranceGlass extends StatelessWidget {
     final stream = AssetImage(
       EntrancePhoto.login.asset,
     ).resolve(ImageConfiguration.empty);
-    late final ImageStreamListener listener;
-    void finish() {
-      stream.removeListener(listener);
-      decoded.complete();
-    }
-
-    listener = ImageStreamListener(
-      (_, _) => finish(),
-      onError: (_, _) => finish(),
+    final listener = ImageStreamListener(
+      (_, _) => decoded.complete(),
+      onError: (_, _) => decoded.complete(),
     );
     stream.addListener(listener);
-    return decoded.future;
+    return decoded.future.whenComplete(() => stream.removeListener(listener));
   }
 
   static const _saturate = ColorFilter.matrix(<double>[
-    0.213 + 0.787 * _saturation,
-    0.715 - 0.715 * _saturation,
-    0.072 - 0.072 * _saturation,
-    0,
-    0,
-    0.213 - 0.213 * _saturation,
-    0.715 + 0.285 * _saturation,
-    0.072 - 0.072 * _saturation,
-    0,
-    0,
-    0.213 - 0.213 * _saturation,
-    0.715 - 0.715 * _saturation,
-    0.072 + 0.928 * _saturation,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
+    1.0787, -0.0715, -0.0072, 0, 0, //
+    -0.0213, 1.0285, -0.0072, 0, 0, //
+    -0.0213, -0.0715, 1.0928, 0, 0, //
+    0, 0, 0, 1, 0,
   ]);
 
   @override
@@ -83,6 +61,7 @@ class EntranceGlass extends StatelessWidget {
     final colors = AppColors.of(context);
     final media = MediaQuery.of(context);
     const radius = BorderRadius.vertical(top: Radius.circular(_corner));
+    final top = media.padding.top + sheetTop;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -110,10 +89,10 @@ class EntranceGlass extends StatelessWidget {
             physics: const ClampingScrollPhysics(),
             child: Column(
               children: [
-                SizedBox(height: media.padding.top + sheetTop),
+                SizedBox(height: top),
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    minHeight: box.maxHeight - media.padding.top - sheetTop,
+                    minHeight: max(0, box.maxHeight - top),
                   ),
                   child: ClipRRect(
                     borderRadius: radius,
@@ -127,12 +106,7 @@ class EntranceGlass extends StatelessWidget {
                         child: ColoredBox(
                           color: colors.background.withValues(alpha: _page),
                           child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              _padding.left + media.padding.left,
-                              _padding.top,
-                              _padding.right + media.padding.right,
-                              _padding.bottom + media.padding.bottom,
-                            ),
+                            padding: _padding + media.padding.copyWith(top: 0),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               spacing: _gap,

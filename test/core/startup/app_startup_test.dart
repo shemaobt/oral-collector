@@ -26,7 +26,7 @@ void main() {
       final key = await AssetImage(
         EntrancePhoto.login.asset,
       ).obtainKey(ImageConfiguration.empty);
-      expect(cache.containsKey(key), isTrue);
+      expect(cache.statusForKey(key).keepAlive, isTrue);
     },
   );
 }
