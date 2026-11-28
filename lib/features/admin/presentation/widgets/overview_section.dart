@@ -32,7 +32,7 @@ class OverviewSection extends StatelessWidget {
         icon: LucideIcons.mic,
         label: l10n.admin_recordings,
         value: '${stats?.totalRecordings ?? 0}',
-        color: colors.success,
+        color: colors.info,
       ),
       StatCardData(
         icon: LucideIcons.clock,

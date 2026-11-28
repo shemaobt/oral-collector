@@ -33,7 +33,7 @@ class CleaningStatusStyle {
       case 'needs_cleaning':
         return CleaningStatusStyle(
           icon: LucideIcons.alertCircle,
-          color: colors.warning,
+          color: colors.accent,
           label: l10n.cleaning_needsCleaning,
           isFlagged: true,
         );
@@ -47,7 +47,7 @@ class CleaningStatusStyle {
       case 'cleaned':
         return CleaningStatusStyle(
           icon: LucideIcons.sparkles,
-          color: colors.success,
+          color: colors.info,
           label: l10n.cleaning_cleaned,
           isFlagged: true,
         );

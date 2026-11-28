@@ -54,19 +54,10 @@ Path: @/lib/core/theme
   `AppColors.of(context)`, which resolves the registered `AppColorSet`. This
   folder is an upstream dependency of nearly every presentation layer but depends
   only on Flutter `material`.
-- The semantic state tokens are `info`, `success`, `warning`, and `error`. They are
-  single tokens with no text pair (callers tint both icon and label with the one color). `warning` is the
-  caution/attention color (amber/orange): it backs the unclassified affordances
-  (FABs, badges, breadcrumbs) and the `needs_cleaning` cleaning state via
-  [/lib/shared/utils/cleaning_status_style.dart](/lib/shared/utils/cleaning_status_style.dart).
-  It replaced the previously hardcoded `Colors.amber.shade700` / `Colors.orange`
-  literals so those surfaces now adapt to dark mode. The recording detail
-  screen's classify banner used to be one of the warning-tinted unclassified
-  affordances; ENG-374 replaced it with the guided completion pill/sheet
-  described in
-  [/lib/features/recording/presentation/docs.md](/lib/features/recording/presentation/docs.md),
-  which is deliberately primary-toned instead — an unfinished ficha is framed
-  as work left to do, not a warning.
+- The semantic state tokens are `info` and `error`. They are single tokens with no
+  text pair (callers tint both icon and label with the one color). `info` reads
+  «sent and fine»; `accent` reads «happening now» and «waits for the person»;
+  `error` reads «did not work».
 - `onPrimary` (ENG-374) is the content color for text/icons drawn on a
   `primary`-filled surface, e.g. the recording detail screen's
   `CompleteFichaPill`/`CompleteFichaSheet`

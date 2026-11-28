@@ -22,7 +22,6 @@ void main() {
       expect(updated.primary, AppColors.light.primary);
       expect(updated.foreground, AppColors.light.foreground);
       expect(updated.error, AppColors.light.error);
-      expect(updated.warning, AppColors.light.warning);
       expect(updated, isNot(AppColors.light));
     });
 

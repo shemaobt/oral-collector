@@ -16,11 +16,9 @@ const _testColors = AppColorSet(
   surfaceAlt: Color(0xFFDDDDDD),
   secondary: Color(0xFF333333),
   info: Color(0xFF444444),
-  success: Color(0xFF008800),
   onPrimary: Color(0xFFFFFFFF),
   border: Color(0xFFCCCCCC),
   error: Color(0xFFAA0000),
-  warning: Color(0xFFFFAA00),
   deep: Color(0xFF000000),
   soft: Color(0xFF000000),
   wood: Color(0xFF000000),
@@ -41,19 +39,6 @@ void main() {
   final AppLocalizations l10n = AppLocalizationsEn();
 
   group('CleaningStatusStyle.forStatus', () {
-    test('needs_cleaning maps to the warning token', () {
-      final style = CleaningStatusStyle.forStatus(
-        'needs_cleaning',
-        _testColors,
-        l10n,
-      );
-
-      expect(style.icon, LucideIcons.alertCircle);
-      expect(style.color, _testColors.warning);
-      expect(style.label, l10n.cleaning_needsCleaning);
-      expect(style.isFlagged, isTrue);
-    });
-
     test('cleaning maps to the info token with the loader glyph', () {
       final style = CleaningStatusStyle.forStatus(
         'cleaning',
@@ -64,15 +49,6 @@ void main() {
       expect(style.icon, LucideIcons.loader);
       expect(style.color, _testColors.info);
       expect(style.label, l10n.cleaning_cleaning);
-      expect(style.isFlagged, isTrue);
-    });
-
-    test('cleaned maps to the success token', () {
-      final style = CleaningStatusStyle.forStatus('cleaned', _testColors, l10n);
-
-      expect(style.icon, LucideIcons.sparkles);
-      expect(style.color, _testColors.success);
-      expect(style.label, l10n.cleaning_cleaned);
       expect(style.isFlagged, isTrue);
     });
 

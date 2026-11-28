@@ -166,7 +166,7 @@ class RecordingStatusSection extends StatelessWidget {
     switch (recording.uploadStatus) {
       case 'uploaded':
       case 'verified':
-        return colors.success;
+        return colors.info;
       case 'uploading':
         return colors.accent;
       case 'failed':

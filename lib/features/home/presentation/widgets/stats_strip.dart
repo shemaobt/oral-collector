@@ -40,7 +40,7 @@ class StatsStrip extends StatelessWidget {
         value: formatDurationCompact(totalDuration),
         label: l10n.stats_recorded,
         icon: LucideIcons.clock,
-        color: colors.success,
+        color: colors.info,
       ),
       _StatTileData(
         value: '$memberCount',
@@ -59,7 +59,7 @@ class StatsStrip extends StatelessWidget {
           value: '$unclassifiedCount',
           label: l10n.filter_unclassified,
           icon: LucideIcons.tag,
-          color: colors.warning,
+          color: colors.accent,
         ),
     ];
 

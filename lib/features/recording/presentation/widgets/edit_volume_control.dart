@@ -44,7 +44,7 @@ class EditVolumeControl extends StatelessWidget {
     } else if (peakAfterGain >= -3) {
       meterColor = colors.accent;
     } else {
-      meterColor = colors.success;
+      meterColor = colors.info;
     }
 
     final gainLabel = gainDb == 0

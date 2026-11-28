@@ -595,8 +595,8 @@ Path: @/lib/features/recording/presentation
   [/lib/core/errors/docs.md](../../../core/errors/docs.md) for the `template`
   contract. The delegated
   delete path is the exception: it does not throw but returns a
-  `DeleteRecordingResult`, and a `forbidden` result is shown in the semantic
-  `warning` color (`AppColors.of(context).warning`), so it adapts to dark mode.
+  `DeleteRecordingResult`, and a `forbidden` result is shown as a
+  `QuickNoticeTone.failed` notice.
 - **Before ENG-399, only two of the four metadata mutations had this offline
   fallback.** `toggleCleaningStatus`/`moveCategory`/`classify`/`saveSecondary`
   used to have no connectivity check and turn any exception from

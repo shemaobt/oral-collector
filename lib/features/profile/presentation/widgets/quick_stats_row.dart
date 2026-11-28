@@ -50,7 +50,7 @@ class QuickStatsRow extends StatelessWidget {
             icon: isOnline ? LucideIcons.wifi : LucideIcons.wifiOff,
             value: isOnline ? l10n.profile_online : l10n.profile_offline,
             label: l10n.profile_status,
-            color: isOnline ? colors.success : colors.error,
+            color: isOnline ? colors.info : colors.error,
             colors: colors,
             theme: theme,
           ),

@@ -957,18 +957,18 @@ class _ClassificationTag extends StatelessWidget {
                 vertical: SpacingScale.s4,
               ),
               decoration: BoxDecoration(
-                color: colors.warning.withValues(alpha: 0.15),
+                color: colors.accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(RadiusScale.r16),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(LucideIcons.tag, size: 12, color: colors.warning),
+                  Icon(LucideIcons.tag, size: 12, color: colors.accent),
                   const SizedBox(width: SpacingScale.s4),
                   Text(
                     l10n.quickRecord_classifyLater,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.warning,
+                      color: colors.accent,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

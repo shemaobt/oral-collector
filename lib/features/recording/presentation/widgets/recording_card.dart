@@ -25,7 +25,7 @@ import 'metadata_sync_mark.dart';
 /// tokens happen to collide.
 Color? _statusAccent(String uploadStatus, AppColorSet colors) =>
     switch (uploadStatus) {
-      'uploaded' || 'verified' => colors.success,
+      'uploaded' || 'verified' => colors.info,
       'uploading' => colors.accent,
       'failed' ||
       'failed_conflict' ||

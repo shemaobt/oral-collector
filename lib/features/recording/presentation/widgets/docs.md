@@ -509,8 +509,8 @@ Path: @/lib/features/recording/presentation/widgets
   [/lib/shared/utils/cleaning_status_style.dart](/lib/shared/utils/cleaning_status_style.dart).
   The status section renders a neutral "not flagged" row for
   non-flagged (none / unknown) statuses. Colors come from the resolved
-  `AppColorSet` (`needs_cleaning` → `warning`, `cleaning` → `info`,
-  `cleaned` → `success`, `failed` → `error`), so it is theme-aware in dark
+  `AppColorSet` (`needs_cleaning` → `accent`, `cleaning` → `info`,
+  `cleaned` → `info`, `failed` → `error`), so it is theme-aware in dark
   mode. Three private cleaning-mapping helpers
   on the status section were deleted in favor of `CleaningStatusStyle`.
 - **Waveform widgets are isolated from the player.**
