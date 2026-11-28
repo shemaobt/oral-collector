@@ -78,7 +78,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_untitled => 'शीर्षकहीन';
 
   @override
-  String get common_loading => 'लोड हो रहा है...';
+  String get common_loading => 'लोड हो रहा है';
 
   @override
   String get common_updating => 'अपडेट हो रहा है';

@@ -78,7 +78,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_untitled => 'Untitled';
 
   @override
-  String get common_loading => 'Loading...';
+  String get common_loading => 'Loading';
 
   @override
   String get common_updating => 'Updating';

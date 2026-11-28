@@ -78,7 +78,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get common_untitled => 'I no gat nem';
 
   @override
-  String get common_loading => 'Lodim...';
+  String get common_loading => 'Lodim';
 
   @override
   String get common_updating => 'Apdetim';

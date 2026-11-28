@@ -281,6 +281,12 @@ Path: @/lib/shared/widgets
   content will arrive: hand-cut, `clay` at 40%, `height` 14 by default, as wide
   as `width` or as the space it is given. It never animates. Left out of
   semantics: the screen labels a group of bars («Carregando»).
+- **`StillRows`** ([still_rows.dart](still_rows.dart)) is the wait of a list: three
+  rows of `ClayBar`s 18 apart, each a 44 × 44 shape, 14 of space, two bars 8
+  apart (14 and 10 high) at 62/40%, 48/36% and 70/44% of the space left.
+  Nothing moves. One image named `common_loading` («Carregando») for the group;
+  the shapes are out of semantics. The leading shape sits at the right under
+  right-to-left.
 
 - **`AppButton`** ([app_button.dart](app_button.dart)) is the kit's pressable
   word, built on [hand_cut_button_style.dart](hand_cut_button_style.dart):

@@ -78,7 +78,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_untitled => 'Tanpa judul';
 
   @override
-  String get common_loading => 'Memuat...';
+  String get common_loading => 'Memuat';
 
   @override
   String get common_updating => 'Memperbarui';

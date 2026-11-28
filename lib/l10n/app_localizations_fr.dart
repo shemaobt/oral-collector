@@ -78,7 +78,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_untitled => 'Sans titre';
 
   @override
-  String get common_loading => 'Chargement...';
+  String get common_loading => 'Chargement';
 
   @override
   String get common_updating => 'Mise à jour';

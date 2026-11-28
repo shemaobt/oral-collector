@@ -23,6 +23,7 @@ import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../../shared/widgets/status_banner.dart';
+import '../../../shared/widgets/still_rows.dart';
 import '../../../shared/widgets/sync_status_indicator.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
@@ -405,8 +406,14 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                   ),
 
                   listState.isLoading
-                      ? const SliverFillRemaining(
-                          child: Center(child: CircularProgressIndicator()),
+                      ? SliverPadding(
+                          padding: EdgeInsets.fromLTRB(
+                            SpacingScale.s16,
+                            0,
+                            SpacingScale.s16,
+                            AppShell.scrollPaddingFor(context),
+                          ),
+                          sliver: const SliverToBoxAdapter(child: StillRows()),
                         )
                       : filtered.isEmpty
                       ? SliverFillRemaining(
