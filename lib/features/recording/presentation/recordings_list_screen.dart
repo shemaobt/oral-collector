@@ -409,7 +409,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       ? SliverPadding(
                           padding: EdgeInsets.fromLTRB(
                             SpacingScale.s16,
-                            SpacingScale.s8,
+                            0,
                             SpacingScale.s16,
                             AppShell.scrollPaddingFor(context),
                           ),
