@@ -137,6 +137,11 @@ Path: @/lib/shared/widgets
   same shape shifted by `shadowOffset` (default 3 right, 4 down; 2 and 3 for
   small pieces), no blur, in physical directions so RTL does not flip it. Colours
   come from the caller; only pressable pieces pass a shadow.
+- [app_rule.dart](app_rule.dart) is the kit's 1 px rule in the border colour,
+  full width; it separates rows inside a sheet or card.
+- `RoundButton.sign` takes `turns` (rotates the sign, as `BrushSign` does:
+  «close» is `plus` at 0.125) and `RoundButtonTone.onCard`, the pale disc for
+  a button that sits on a card or sheet.
 - **`AppDisc` is the kit's disc cut by hand** ([app_disc.dart](app_disc.dart),
   [hand_cut_disc.dart](hand_cut_disc.dart)): one closed curve scaled to the
   diameter, sign at 46%. The tone says what the disc tells (fill and sign); the
