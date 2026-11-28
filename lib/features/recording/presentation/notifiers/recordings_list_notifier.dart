@@ -785,7 +785,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     if (refresh) await fetchRecordings();
   }
 
-  Future<void> clearAllFilters() async {
+  Future<void> clearAllFilters({bool clearSearch = false}) async {
     state = state.copyWith(
       selectedFilter: StatusFilter.all,
       clearGenreId: true,
@@ -793,7 +793,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       clearStorytellerId: true,
       clearUserId: true,
       clearReviewFlag: true,
-      searchQuery: '',
+      searchQuery: clearSearch ? '' : state.searchQuery,
     );
     await fetchRecordings();
   }
