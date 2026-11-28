@@ -85,8 +85,8 @@ main bootstrap microtask
   `.future` await share that single resolution.
 - `StartupSplash` is a `const` `StatelessWidget` with no logic — the app's mark
   over «Oral Collector», centred and still, on a `Material` in the
-  platform-brightness theme. It supplies its own `Localizations` (English; the
-  name is the same in every language) because `AppMark` reads the name.
+  platform-brightness theme. The name is a literal (it is the same in every
+  language) and is the one thing a screen reader hears; the mark has no label.
 
 ### Things to Know
 

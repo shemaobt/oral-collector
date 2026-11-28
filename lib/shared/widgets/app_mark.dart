@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../l10n/app_localizations.dart';
 
 enum MarkSize {
   sheet(37, 30),
@@ -14,10 +13,16 @@ enum MarkSize {
 }
 
 class AppMark extends StatelessWidget {
-  const AppMark({super.key, this.size = MarkSize.sheet, this.color});
+  const AppMark({
+    super.key,
+    this.size = MarkSize.sheet,
+    this.color,
+    this.label,
+  });
 
   final MarkSize size;
   final Color? color;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +45,9 @@ class AppMark extends StatelessWidget {
         child: mark,
       );
     }
+    if (label == null) return ExcludeSemantics(child: mark);
     return Semantics(
-      label: AppLocalizations.of(context).appTitle,
+      label: label,
       image: true,
       excludeSemantics: true,
       child: mark,

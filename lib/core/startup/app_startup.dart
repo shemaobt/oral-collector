@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/app_mark.dart';
 import '../../shared/widgets/entrance_glass.dart';
 import '../auth/auth_notifier.dart';
@@ -41,16 +40,9 @@ class StartupSplash extends StatelessWidget {
             textDirection: TextDirection.ltr,
             child: Theme(
               data: theme,
-              child: Localizations(
-                locale: const Locale('en'),
-                delegates: const [
-                  DefaultWidgetsLocalizations.delegate,
-                  AppLocalizations.delegate,
-                ],
-                child: Material(
-                  color: theme.scaffoldBackgroundColor,
-                  child: const _OpeningMark(),
-                ),
+              child: Material(
+                color: theme.scaffoldBackgroundColor,
+                child: const _OpeningMark(),
               ),
             ),
           );
@@ -74,12 +66,7 @@ class _OpeningMark extends StatelessWidget {
           spacing: 18,
           children: [
             const AppMark(size: MarkSize.opening),
-            ExcludeSemantics(
-              child: Text(
-                AppLocalizations.of(context).appTitle,
-                style: AppTheme.innerTitle(foreground),
-              ),
-            ),
+            Text('Oral Collector', style: AppTheme.innerTitle(foreground)),
           ],
         ),
       ),
