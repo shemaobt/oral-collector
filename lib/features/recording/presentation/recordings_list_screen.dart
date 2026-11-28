@@ -21,6 +21,7 @@ import '../../../shared/widgets/arrive.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_notice.dart';
+import '../../../shared/widgets/leaving_row.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../../shared/widgets/status_banner.dart';
@@ -269,6 +270,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     final colors = AppColors.of(context);
     final listState = ref.watch(recordingsListNotifierProvider);
     final filtered = listState.filteredRecordings;
+    final shown = listState.shownRecordings;
     final syncState = ref.watch(syncNotifierProvider);
     final isOffline = !syncState.isOnline;
 
@@ -373,8 +375,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         children: [
                           Text(
                             listState.hasMore
-                                ? '${filtered.length}+'
-                                : l10n.recordings_count(filtered.length),
+                                ? '${shown.length}+'
+                                : l10n.recordings_count(shown.length),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.secondary,
                               fontWeight: FontWeight.w600,
@@ -386,7 +388,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                       StatusFilter.pending ||
                                   listState.selectedFilter ==
                                       StatusFilter.all) &&
-                              hasRetryableFailedUploads(filtered) &&
+                              hasRetryableFailedUploads(shown) &&
                               ref
                                   .watch(roleNotifierProvider.notifier)
                                   .canManageProject(activeProject.id))
@@ -459,10 +461,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                             SpacingScale.s16,
                             AppShell.scrollPaddingFor(context),
                           ),
-                          sliver: SliverList.separated(
+                          sliver: SliverList.builder(
                             itemCount: filtered.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: SpacingScale.s8),
                             itemBuilder: (context, index) {
                               final recording = filtered[index];
                               final rawGenre = ref
@@ -478,8 +478,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                               final rawReg = getRegisterName(
                                 recording.registerId,
                               );
-                              return Arrive(
-                                key: ValueKey(recording.id),
+                              final row = Arrive(
                                 turn: _arriving ? index : null,
                                 child: Dismissible(
                                   key: ValueKey(recording.id),
@@ -488,24 +487,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                     await _deleteRecording(recording);
                                     return false;
                                   },
-                                  background: Container(
-                                    alignment: Alignment.centerRight,
-                                    padding: const EdgeInsets.only(
-                                      right: SpacingScale.s24,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: colors.error.withValues(
-                                        alpha: 0.15,
-                                      ),
-                                      borderRadius: BorderRadius.circular(
-                                        RadiusScale.r16,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      LucideIcons.trash2,
-                                      color: colors.error,
-                                    ),
-                                  ),
+                                  background: const _SwipeToDelete(),
                                   child: RecordingCard(
                                     recording: recording,
                                     genreName: rawGenre != null
@@ -544,6 +526,12 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                   ),
                                 ),
                               );
+                              return LeavingRow(
+                                key: ValueKey(recording.id),
+                                gone: listState.isLeaving(recording),
+                                gap: SpacingScale.s8,
+                                child: row,
+                              );
                             },
                           ),
                         ),
@@ -566,6 +554,24 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                 ],
               ),
       ),
+    );
+  }
+}
+
+class _SwipeToDelete extends StatelessWidget {
+  const _SwipeToDelete();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Container(
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(right: SpacingScale.s24),
+      decoration: BoxDecoration(
+        color: colors.error.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(RadiusScale.r16),
+      ),
+      child: Icon(LucideIcons.trash2, color: colors.error),
     );
   }
 }

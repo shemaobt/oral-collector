@@ -63,6 +63,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   // was collected under. Null while there is no sweep worth finishing.
   ({String projectId, Set<String> serverIds})? _sweep;
   _Question? _answered;
+  final Map<String, int> _deletedAtGeneration = {};
 
   @override
   RecordingsListState build() {
@@ -266,7 +267,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _serverOffset = 0;
       _answered = question;
       state = state.copyWith(
-        recordings: local ?? state.recordings,
+        recordings: _withoutDeleted(local ?? state.recordings, gen),
         isLoading: false,
         hasMore: false,
         // Offline is its own story, and the screen tells it differently.
@@ -281,7 +282,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _serverOffset = result.serverOffset;
       _answered = question;
       state = state.copyWith(
-        recordings: result.merged,
+        recordings: _withoutDeleted(result.merged, gen),
         isLoading: false,
         isRefreshing: false,
         hasMore: result.hasMore,
@@ -294,7 +295,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _serverOffset = 0;
       _answered = question;
       state = state.copyWith(
-        recordings: local ?? state.recordings,
+        recordings: _withoutDeleted(local ?? state.recordings, gen),
         isLoading: false,
         isRefreshing: false,
         hasMore: false,
@@ -312,7 +313,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     if (device == null || device.isEmpty) return;
     _answered = question;
     state = state.copyWith(
-      recordings: device,
+      recordings: _withoutDeleted(device, gen),
       isLoading: false,
       isRefreshing: true,
     );
@@ -378,7 +379,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       currentRecordings.removeWhere((r) => erased.contains(r.id));
 
       state = state.copyWith(
-        recordings: _withDevice(currentRecordings),
+        recordings: _withoutDeleted(_withDevice(currentRecordings), gen),
         isLoadingMore: false,
         hasMore: hasMore,
       );
@@ -404,20 +405,38 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     LocalRecordingEntity recording,
   ) async {
     final serverId = recording.serverId;
-    if (serverId != null) {
-      try {
-        await _apiRepo.deleteRecording(serverId);
-      } on ForbiddenException {
-        return DeleteRecordingResult.forbidden;
-      } catch (e, st) {
-        _reportUnexpected(e, st);
-        return DeleteRecordingResult.failed;
+    final keys = {recording.id, ?serverId};
+    state = state.copyWith(leaving: {...state.leaving, ...keys});
+    try {
+      if (serverId != null) {
+        try {
+          await _apiRepo.deleteRecording(serverId);
+        } on ForbiddenException {
+          return DeleteRecordingResult.forbidden;
+        } catch (e, st) {
+          _reportUnexpected(e, st);
+          return DeleteRecordingResult.failed;
+        }
       }
+      await _deleteFromDevice(recording);
+      for (final key in keys) {
+        _deletedAtGeneration[key] = _fetchGeneration;
+      }
+      return DeleteRecordingResult.ok;
+    } finally {
+      state = state.copyWith(
+        recordings: _withoutDeleted(state.recordings, _fetchGeneration),
+        leaving: state.leaving.difference(keys),
+      );
     }
-    // The list shows the server-converted copy (id == serverId, empty
-    // localFilePath); a locally-created+uploaded row keeps its own local id.
-    // Resolve the real local row so both it and its audio file are removed and
-    // the row can't resurrect on the next merge.
+  }
+
+  // The list shows the server-converted copy (id == serverId, empty
+  // localFilePath); a locally-created+uploaded row keeps its own local id.
+  // Resolve the real local row so both it and its audio file are removed and
+  // the row can't resurrect on the next merge.
+  Future<void> _deleteFromDevice(LocalRecordingEntity recording) async {
+    final serverId = recording.serverId;
     final localRow =
         await _localRepo.getRecordingById(recording.id) ??
         (serverId != null
@@ -433,10 +452,20 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         _reportUnexpected(e, st);
       }
     }
-    state = state.copyWith(
-      recordings: state.recordings.where((r) => r.id != recording.id).toList(),
-    );
-    return DeleteRecordingResult.ok;
+  }
+
+  List<LocalRecordingEntity> _withoutDeleted(
+    List<LocalRecordingEntity> list,
+    int gen,
+  ) {
+    _deletedAtGeneration.removeWhere((_, deletedAt) => deletedAt < gen);
+    if (_deletedAtGeneration.isEmpty) return list;
+    return [
+      for (final r in list)
+        if (!_deletedAtGeneration.containsKey(r.id) &&
+            !_deletedAtGeneration.containsKey(r.serverId))
+          r,
+    ];
   }
 
   Future<_FetchResult> _fetchAndMerge(String projectId, int gen) async {
