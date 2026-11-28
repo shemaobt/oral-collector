@@ -248,7 +248,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                       unawaited(
                         ref
                             .read(recordingsListNotifierProvider.notifier)
-                            .clearAllFilters(),
+                            .clearAllFilters(clearSearch: true),
                       );
                       context.go('/recordings');
                     },
