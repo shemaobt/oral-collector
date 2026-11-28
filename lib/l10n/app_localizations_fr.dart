@@ -137,7 +137,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_passwordLabel => 'Mot de passe';
 
   @override
-  String get auth_passwordHint => 'Au moins 6 caractères';
+  String get auth_passwordHint => 'Au moins 8 caractères';
 
   @override
   String get auth_passwordRequired => 'Veuillez entrer votre mot de passe.';

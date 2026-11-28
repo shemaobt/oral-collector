@@ -39,7 +39,7 @@
   "auth_emailRequired": "Tafadhali ingiza barua pepe yako.",
   "auth_emailInvalid": "Tafadhali ingiza barua pepe halali.",
   "auth_passwordLabel": "Nenosiri",
-  "auth_passwordHint": "Angalau herufi 6",
+  "auth_passwordHint": "Angalau herufi 8",
   "auth_passwordRequired": "Tafadhali ingiza nenosiri lako.",
   "auth_passwordTooShort": "Angalau herufi 8.",
   "auth_showPassword": "Onyesha",

@@ -138,7 +138,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_passwordLabel => 'Contraseña';
 
   @override
-  String get auth_passwordHint => 'Al menos 6 caracteres';
+  String get auth_passwordHint => 'Al menos 8 caracteres';
 
   @override
   String get auth_passwordRequired => 'Por favor, ingresa tu contraseña.';

@@ -39,7 +39,7 @@
   "auth_emailRequired": "Silakan masukkan email Anda.",
   "auth_emailInvalid": "Silakan masukkan email yang valid.",
   "auth_passwordLabel": "Kata Sandi",
-  "auth_passwordHint": "Minimal 6 karakter",
+  "auth_passwordHint": "Minimal 8 karakter",
   "auth_passwordRequired": "Silakan masukkan kata sandi Anda.",
   "auth_passwordTooShort": "Minimal 8 karakter.",
   "auth_showPassword": "Tampilkan",

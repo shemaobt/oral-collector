@@ -137,7 +137,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_passwordLabel => 'पासवर्ड';
 
   @override
-  String get auth_passwordHint => 'कम से कम 6 अक्षर';
+  String get auth_passwordHint => 'कम से कम 8 अक्षर';
 
   @override
   String get auth_passwordRequired => 'कृपया अपना पासवर्ड दर्ज करें।';
