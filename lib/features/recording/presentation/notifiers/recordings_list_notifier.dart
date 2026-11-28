@@ -793,6 +793,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       clearStorytellerId: true,
       clearUserId: true,
       clearReviewFlag: true,
+      searchQuery: '',
     );
     await fetchRecordings();
   }
