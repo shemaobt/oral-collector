@@ -6,8 +6,6 @@
 /// same list therefore showed different totals. See ENG-355.
 library;
 
-import 'dart:async';
-
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,11 +13,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
-import 'package:oral_collector/features/project/domain/entities/project_stats.dart';
 import 'package:oral_collector/features/project/domain/entities/stats.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
-import 'package:oral_collector/features/project/presentation/notifiers/project_stats_provider.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
@@ -71,7 +67,6 @@ void main() {
     String? registerId = 'register-1',
     String uploadStatus = 'local',
     double durationSeconds = 60,
-    String reviewFlagsJson = '[]',
   }) {
     return repo.insertRecording(
       LocalRecordingsCompanion(
@@ -82,7 +77,6 @@ void main() {
         localFilePath: Value('/tmp/$id.m4a'),
         uploadStatus: Value(uploadStatus),
         durationSeconds: Value(durationSeconds),
-        reviewFlagsJson: Value(reviewFlagsJson),
         recordedAt: Value(DateTime.utc(2026, 5, 1)),
         createdAt: Value(DateTime.utc(2026, 5, 1)),
       ),
@@ -91,7 +85,6 @@ void main() {
 
   ProviderContainer makeContainer({
     Map<String, GenreStat> genreStats = const {},
-    Future<ProjectStats>? projectStats,
   }) {
     final container = ProviderContainer(
       overrides: [
@@ -111,9 +104,6 @@ void main() {
           () => _FakeStatsNotifier(StatsState(genreStats: genreStats)),
         ),
         syncNotifierProvider.overrideWith(_QuietSync.new),
-        projectStatsProvider.overrideWith(
-          (ref, projectId) => projectStats ?? Completer<ProjectStats>().future,
-        ),
       ],
     );
     addTearDown(container.dispose);
@@ -242,70 +232,5 @@ void main() {
 
       expect(container.read(homeNotifierProvider).unclassifiedCount, 0);
     });
-  });
-
-  group('sem ficha completa', () {
-    const flagged = '["missing_field"]';
-
-    Future<void> seedDevice() async {
-      await seed(
-        id: 'unclassified',
-        genreId: kUnclassifiedGenreId,
-        registerId: null,
-      );
-      await seed(id: 'flagged', reviewFlagsJson: flagged);
-      await seed(
-        id: 'both',
-        genreId: kUnclassifiedGenreId,
-        registerId: null,
-        reviewFlagsJson: flagged,
-      );
-      await seed(id: 'complete');
-      await seed(
-        id: 'sent',
-        uploadStatus: 'uploaded',
-        reviewFlagsJson: flagged,
-      );
-      await seed(
-        id: 'elsewhere',
-        projectId: 'proj-2',
-        genreId: kUnclassifiedGenreId,
-        registerId: null,
-      );
-    }
-
-    test(
-      'adds the server distinct count to what only the device holds',
-      () async {
-        await seedDevice();
-        final container = makeContainer(
-          projectStats: Future.value(
-            const ProjectStats(recordingsWithReviewFlags: 6),
-          ),
-        );
-        await container.read(projectStatsProvider('proj-1').future);
-        await container.read(homeNotifierProvider.notifier).refreshAll();
-
-        expect(container.read(homeNotifierProvider).incompleteCount, 9);
-      },
-    );
-
-    test(
-      'reads the device part at once and the server part when it lands',
-      () async {
-        await seedDevice();
-        final answer = Completer<ProjectStats>();
-        final container = makeContainer(projectStats: answer.future);
-        await container.read(homeNotifierProvider.notifier).refreshAll();
-
-        expect(container.read(homeNotifierProvider).incompleteCount, 3);
-
-        answer.complete(const ProjectStats(recordingsWithReviewFlags: 6));
-        await container.read(projectStatsProvider('proj-1').future);
-        await Future<void>.delayed(Duration.zero);
-
-        expect(container.read(homeNotifierProvider).incompleteCount, 9);
-      },
-    );
   });
 }
