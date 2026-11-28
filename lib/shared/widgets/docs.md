@@ -71,6 +71,14 @@ Path: @/lib/shared/widgets
   both share. `RecordButton` draws the ring when `calling` and ready, the
   microphone sign when ready or paused, the stop sign with the strokes while
   recording. Only the disc swells; the ring and the strokes stay still.
+- [entrance_glass.dart](entrance_glass.dart) is the entrance's photo (350 high
+  from the screen's top, shaded) with a sheet of frosted glass over it from
+  `sheetTop` under the status bar to the screen's bottom; `children` scroll on
+  the sheet, the photo stays. For the entrance only: no other screen has glass.
+  `precache` loads the sign-in photo before the first frame.
+- [app_mark.dart](app_mark.dart) is the app's mark without a frame: two colours
+  in light, one (`foreground`) in dark, or `color` when given. It reads
+  «Oral Collector» once.
 - [app_tile.dart](app_tile.dart) is the flat card, [row_group.dart](row_group.dart)
   stacks [app_row.dart](app_row.dart) and [app_data_row.dart](app_data_row.dart) in it.
 - Stateless composition is the norm; stateful widgets exist only to own an

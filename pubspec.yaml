@@ -117,6 +117,8 @@ flutter:
   assets:
     - assets/app_icon.png
     - assets/logo.png
+    - assets/hero_login.jpg
+    - assets/hero_xingu.jpg
     - assets/hero_heart.png
     - assets/hero_wide.png
     - assets/hero_hands.png

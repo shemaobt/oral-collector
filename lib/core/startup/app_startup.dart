@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/widgets/entrance_glass.dart';
 import '../auth/auth_notifier.dart';
 import '../theme/app_theme.dart';
 
@@ -18,8 +19,19 @@ final appStartupProvider = FutureProvider<void>((ref) async {
 /// It must not be a [MaterialApp]: that app's root Navigator reports its `/`
 /// route to the engine, which on web rewrites the address bar before the router
 /// reads it, so every opened link (the password-reset link first) became `/`.
-class StartupSplash extends StatelessWidget {
+class StartupSplash extends StatefulWidget {
   const StartupSplash({super.key});
+
+  @override
+  State<StartupSplash> createState() => _StartupSplashState();
+}
+
+class _StartupSplashState extends State<StartupSplash> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    EntranceGlass.precache(context);
+  }
 
   @override
   Widget build(BuildContext context) {
