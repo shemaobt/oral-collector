@@ -41,6 +41,7 @@ class RecordingsListState {
   final PendencyKind? selectedReviewFlag;
   final StatusFilter selectedFilter;
   final String searchQuery;
+  final Set<String> leaving;
 
   const RecordingsListState({
     this.recordings = const [],
@@ -56,6 +57,7 @@ class RecordingsListState {
     this.selectedReviewFlag,
     this.selectedFilter = StatusFilter.all,
     this.searchQuery = '',
+    this.leaving = const {},
   });
 
   RecordingsListState copyWith({
@@ -72,6 +74,7 @@ class RecordingsListState {
     PendencyKind? selectedReviewFlag,
     StatusFilter? selectedFilter,
     String? searchQuery,
+    Set<String>? leaving,
     bool clearGenreId = false,
     bool clearSubcategoryId = false,
     bool clearStorytellerId = false,
@@ -102,6 +105,7 @@ class RecordingsListState {
           : (selectedReviewFlag ?? this.selectedReviewFlag),
       selectedFilter: selectedFilter ?? this.selectedFilter,
       searchQuery: searchQuery ?? this.searchQuery,
+      leaving: leaving ?? this.leaving,
     );
   }
 
@@ -115,6 +119,12 @@ class RecordingsListState {
     if (selectedReviewFlag != null) count++;
     return count;
   }
+
+  bool isLeaving(LocalRecordingEntity recording) =>
+      leaving.contains(recording.id) || leaving.contains(recording.serverId);
+
+  List<LocalRecordingEntity> get shownRecordings =>
+      filteredRecordings.where((r) => !isLeaving(r)).toList();
 
   List<LocalRecordingEntity> get filteredRecordings {
     var list = recordings;

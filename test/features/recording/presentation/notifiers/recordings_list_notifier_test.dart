@@ -1200,6 +1200,107 @@ void main() {
       return notifier;
     }
 
+    void serveAgain(Future<List<ServerRecording>> Function() answer) {
+      when(
+        () => api.listRecordings(
+          'proj-1',
+          offset: 0,
+          limit: any(named: 'limit'),
+          userId: any(named: 'userId'),
+          storytellerId: any(named: 'storytellerId'),
+        ),
+      ).thenAnswer((_) => answer());
+    }
+
+    test('before the server answers: marked as leaving, one fewer shown, '
+        'nothing deleted yet', () async {
+      final file = seedFile('rec.m4a');
+      await insertRow(id: 'srv-1', serverId: 'srv-1', localFilePath: file.path);
+      final answer = Completer<void>();
+      when(() => api.deleteRecording('srv-1')).thenAnswer((_) => answer.future);
+
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, [
+        _makeServerRecording('srv-1'),
+        _makeServerRecording('srv-2'),
+      ]);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .firstWhere((r) => r.id == 'srv-1');
+
+      final delete = notifier.deleteRecording(listed);
+
+      final state = container.read(recordingsListNotifierProvider);
+      expect(state.isLeaving(listed), isTrue);
+      expect(state.shownRecordings.map((r) => r.id), ['srv-2']);
+      expect(file.existsSync(), isTrue);
+      answer.complete();
+      expect(await delete, DeleteRecordingResult.ok);
+    });
+
+    test('a reload answered while the delete waits keeps the mark', () async {
+      await insertRow(id: 'srv-1', serverId: 'srv-1', localFilePath: '');
+      final answer = Completer<void>();
+      when(() => api.deleteRecording('srv-1')).thenAnswer((_) => answer.future);
+
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final page = [
+        _makeServerRecording('srv-1'),
+        _makeServerRecording('srv-2'),
+      ];
+      final notifier = await seeded(container, page);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .firstWhere((r) => r.id == 'srv-1');
+
+      final delete = notifier.deleteRecording(listed);
+      serveAgain(() async => page);
+      await notifier.fetchRecordings();
+
+      final state = container.read(recordingsListNotifierProvider);
+      expect(state.isLeaving(listed), isTrue);
+      expect(state.shownRecordings.map((r) => r.id), ['srv-2']);
+      answer.complete();
+      await delete;
+    });
+
+    test('a reload that started before the server accepted and lands after '
+        'does not bring the recording back', () async {
+      await insertRow(id: 'srv-1', serverId: 'srv-1', localFilePath: '');
+      when(() => api.deleteRecording('srv-1')).thenAnswer((_) async {});
+
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final page = [
+        _makeServerRecording('srv-1'),
+        _makeServerRecording('srv-2'),
+      ];
+      final notifier = await seeded(container, page);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .firstWhere((r) => r.id == 'srv-1');
+      final stalePage = Completer<List<ServerRecording>>();
+      serveAgain(() => stalePage.future);
+
+      final reload = notifier.fetchRecordings();
+      expect(await notifier.deleteRecording(listed), DeleteRecordingResult.ok);
+      stalePage.complete(page);
+      await reload;
+
+      expect(
+        container
+            .read(recordingsListNotifierProvider)
+            .recordings
+            .map((r) => r.id),
+        ['srv-2'],
+      );
+    });
+
     test(
       'synced from the list (local id differs from serverId): deletes the real '
       'row and its audio file, no resurrection',
@@ -1238,6 +1339,10 @@ void main() {
           container.read(recordingsListNotifierProvider).recordings,
           isEmpty,
         );
+        expect(
+          container.read(recordingsListNotifierProvider).isLeaving(listed),
+          isFalse,
+        );
       },
     );
 
@@ -1254,8 +1359,16 @@ void main() {
             .read(recordingsListNotifierProvider)
             .recordings
             .single;
+        final marks = <bool>[];
+        container.listen(
+          recordingsListNotifierProvider,
+          (_, next) => marks.add(next.isLeaving(listed)),
+        );
 
         final result = await notifier.deleteRecording(listed);
+
+        expect(marks.first, isTrue);
+        expect(marks.last, isFalse);
 
         expect(result, DeleteRecordingResult.ok);
         verifyNever(() => api.deleteRecording(any()));
@@ -1288,13 +1401,9 @@ void main() {
       expect(result, DeleteRecordingResult.forbidden);
       expect(file.existsSync(), isTrue);
       expect(await realLocal.getRecordingByServerId('srv-3'), isNotNull);
-      expect(
-        container
-            .read(recordingsListNotifierProvider)
-            .recordings
-            .map((r) => r.id),
-        ['srv-3'],
-      );
+      final state = container.read(recordingsListNotifierProvider);
+      expect(state.isLeaving(listed), isFalse);
+      expect(state.shownRecordings.map((r) => r.id), ['srv-3']);
     });
 
     test(
@@ -1306,8 +1415,8 @@ void main() {
           serverId: 'srv-4',
           localFilePath: file.path,
         );
-        final netErr = Exception('network');
-        when(() => api.deleteRecording('srv-4')).thenThrow(netErr);
+        const serverErr = ServerException(statusCode: 500, code: 'server_500');
+        when(() => api.deleteRecording('srv-4')).thenThrow(serverErr);
 
         final container = realContainer();
         addTearDown(container.dispose);
@@ -1324,7 +1433,10 @@ void main() {
         expect(result, DeleteRecordingResult.failed);
         expect(file.existsSync(), isTrue);
         expect(await realLocal.getRecordingByServerId('srv-4'), isNotNull);
-        expect(reporter.reported, contains(netErr));
+        expect(reporter.reported, contains(serverErr));
+        final state = container.read(recordingsListNotifierProvider);
+        expect(state.isLeaving(listed), isFalse);
+        expect(state.shownRecordings.map((r) => r.id), ['srv-4']);
       },
     );
 

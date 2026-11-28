@@ -102,6 +102,17 @@ A screen's state tells «loading» from «refreshing»:
 The recordings list is the first screen to follow this rule; the others take it
 in their own stages.
 
+### A change a person makes shows before the server answers
+
+- The state marks the item in the same turn as the tap, then asks the server.
+- On a refusal or a failure the mark is removed and the screen says why.
+- Nothing on the device is deleted or overwritten before the server accepts.
+- A reload that lands in between keeps the mark. A reload that began before
+  the server accepted, and lands after, does not bring the item back.
+
+Deleting a recording from the recordings list is the first change to follow
+this rule; saving details and marking for cleaning take it with their screens.
+
 ## Consequences
 
 - The app gains its first background-isolate usage; `compute` is the sanctioned
