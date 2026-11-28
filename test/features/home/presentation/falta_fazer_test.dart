@@ -102,7 +102,8 @@ void main() {
     final app = await _pumpHome(tester, incomplete: 3);
     app.read(recordingsListNotifierProvider.notifier)
       ..setGenreFilter('g1')
-      ..setSubcategoryFilter('s1');
+      ..setSubcategoryFilter('s1')
+      ..setSearchQuery('hunter');
 
     await tester.tap(find.text('Complete'));
     await settle(tester);
@@ -110,5 +111,10 @@ void main() {
     final list = app.read(recordingsListNotifierProvider);
     expect(list.selectedGenreId, isNull);
     expect(list.selectedSubcategoryId, isNull);
+    expect(list.searchQuery, isEmpty);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+      isEmpty,
+    );
   });
 }
