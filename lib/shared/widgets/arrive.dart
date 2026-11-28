@@ -59,9 +59,9 @@ class Arrive extends StatefulWidget {
 
 class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
   late final AnimationController _clock = AnimationController(vsync: this);
+  late Animation<double> _shown = _clock;
+  double _begin = 0;
   bool _started = false;
-  late Duration _delay;
-  late Duration _span;
 
   @override
   void didChangeDependencies() {
@@ -74,9 +74,14 @@ class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
       _clock.value = 1;
       return;
     }
-    _delay = motion.fast + motion.stagger * turn;
-    _span = motion.base;
-    _clock.duration = _delay + _span;
+    final delay = motion.fast + motion.stagger * turn;
+    final total = delay + motion.base;
+    _begin = delay.inMicroseconds / total.inMicroseconds;
+    _shown = CurvedAnimation(
+      parent: _clock,
+      curve: Interval(_begin, 1, curve: motion.enter),
+    );
+    _clock.duration = total;
     _clock.forward();
   }
 
@@ -88,32 +93,22 @@ class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final motion = context.motion;
-    return AnimatedBuilder(
-      animation: _clock,
-      builder: (context, child) {
-        if (_clock.isCompleted) return child!;
-        final elapsed = _clock.duration! * _clock.value;
-        final progress =
-            ((elapsed - _delay).inMicroseconds / _span.inMicroseconds).clamp(
-              0.0,
-              1.0,
-            );
-        final eased = motion.enter.transform(progress);
-        return RepaintBoundary(
-          child: IgnorePointer(
-            ignoring: progress <= 0,
-            child: Opacity(
-              opacity: eased,
-              child: Transform.translate(
-                offset: Offset(0, motion.rise * (1 - eased)),
-                child: child,
-              ),
+    final rise = context.motion.rise;
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _clock,
+        builder: (context, child) => IgnorePointer(
+          ignoring: _clock.value <= _begin,
+          child: Opacity(
+            opacity: _shown.value,
+            child: Transform.translate(
+              offset: Offset(0, rise * (1 - _shown.value)),
+              child: child,
             ),
           ),
-        );
-      },
-      child: widget.child,
+        ),
+        child: widget.child,
+      ),
     );
   }
 }

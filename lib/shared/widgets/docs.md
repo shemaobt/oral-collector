@@ -297,7 +297,8 @@ Path: @/lib/shared/widgets
   `RepaintBoundary`, taking no tap until it begins. A null `turn` is whole on
   its first frame. The arrival plays once, when the row is built: the caller
   gives a `turn` only to the rows built in the frame the waiting ended, and
-  null to every row built later (scrolled to, refreshed, new data).
+  null to every row built later (scrolled to, refreshed, new data). The row's
+  tree keeps one shape before and after, so a tap across its end still lands.
 
 - **`AppButton`** ([app_button.dart](app_button.dart)) is the kit's pressable
   word, built on [hand_cut_button_style.dart](hand_cut_button_style.dart):

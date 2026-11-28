@@ -76,7 +76,6 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   void onArrival() => _applyGenreFromAddress();
 
   final _scrollController = ScrollController();
-  bool _wasLoading = false;
   bool _arriving = false;
   final _searchController = TextEditingController();
 
@@ -256,13 +255,20 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       ref.read(recordingsListNotifierProvider.notifier).fetchRecordings();
     });
 
+    ref.listen(recordingsListNotifierProvider.select((s) => s.isLoading), (
+      wasLoading,
+      loading,
+    ) {
+      if (wasLoading != true || loading) return;
+      _arriving = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _arriving = false);
+    });
+
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = AppColors.of(context);
     final listState = ref.watch(recordingsListNotifierProvider);
     final filtered = listState.filteredRecordings;
-    _arriving = _wasLoading && !listState.isLoading;
-    _wasLoading = listState.isLoading;
     final syncState = ref.watch(syncNotifierProvider);
     final isOffline = !syncState.isOnline;
 
