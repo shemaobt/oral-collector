@@ -26,6 +26,7 @@ import '../../features/recording/presentation/trim_editor_screen.dart';
 import '../../features/storyteller/presentation/storyteller_form_screen.dart';
 import '../../features/storyteller/presentation/storytellers_list_screen.dart';
 import '../../shared/widgets/app_shell.dart';
+import '../../shared/widgets/app_shell/tab_fade.dart';
 import '../auth/auth_notifier.dart';
 import '../auth/auth_state.dart';
 import '../config/recording_config.dart';
@@ -161,9 +162,11 @@ List<RouteBase> _routesFor(Ref ref, {required bool isWeb}) => [
     ),
   ],
 
-  StatefulShellRoute.indexedStack(
+  StatefulShellRoute(
     builder: (context, state, navigationShell) =>
         AppShell(navigationShell: navigationShell),
+    navigatorContainerBuilder: (context, navigationShell, children) =>
+        TabFade(currentIndex: navigationShell.currentIndex, children: children),
     branches: [
       for (final tab in ShellTab.values)
         if (isWeb || tab != ShellTab.admin)

@@ -6,8 +6,8 @@ Path: @/lib/shared/widgets
 
 - The cross-cutting widget library reused across nearly every feature screen:
   the app chrome (`app_shell.dart`'s responsive nav scaffold, composed from the
-  mobile bottom bar / web sidebar sub-widgets in
-  [app_shell/](app_shell), and
+  mobile bottom bar / web sidebar sub-widgets and the tab container that fades
+  one tab out and the next in, in [app_shell/](app_shell), and
   [screen_header.dart](screen_header.dart)'s flat `AppBar`/`SliverAppBar`),
   list/section affordances ([empty_state.dart](empty_state.dart),
   `section_header.dart`, `status_banner.dart`), send-state signs and words
