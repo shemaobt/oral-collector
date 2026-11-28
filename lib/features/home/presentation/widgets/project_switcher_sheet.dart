@@ -3,25 +3,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/router/navigation.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_choice.dart';
-import '../../../../shared/widgets/app_disc.dart';
+import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
+import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/still_rows.dart';
 import '../../../auth/data/providers/role_provider.dart';
 import '../../../project/domain/entities/project.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 
 class ProjectSwitcherSheet extends ConsumerWidget {
-  const ProjectSwitcherSheet({
-    super.key,
-    required this.onViewProject,
-    required this.onNewProject,
-  });
+  const ProjectSwitcherSheet({super.key, required this.onNewProject});
 
-  final VoidCallback onViewProject;
   final VoidCallback onNewProject;
 
   @override
@@ -29,18 +27,24 @@ class ProjectSwitcherSheet extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectNotifierProvider);
     final canCreate = ref.watch(canCreateProjectProvider);
+    final active = state.activeProject;
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 54),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+        padding: const EdgeInsets.fromLTRB(
+          SpacingScale.s20,
+          SpacingScale.s24,
+          SpacingScale.s20,
+          0,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
             const _Title(),
-            if (state.projects.isEmpty && state.lastFetched == null)
+            if (state.projects.isEmpty && state.isLoading)
               const StillRows()
             else
               Flexible(
@@ -51,7 +55,7 @@ class ProjectSwitcherSheet extends ConsumerWidget {
                     for (final project in state.projects)
                       _ProjectRow(
                         project: project,
-                        active: project.id == state.activeProject?.id,
+                        active: project.id == active?.id,
                         onTap: () {
                           Navigator.pop(context);
                           ref
@@ -59,13 +63,17 @@ class ProjectSwitcherSheet extends ConsumerWidget {
                               .setActiveProject(project);
                         },
                       ),
-                    if (state.activeProject != null)
+                    if (active != null)
                       _DoorRow(
                         title: l10n.project_viewProject,
                         hint: l10n.project_viewProjectHint,
                         onTap: () {
                           Navigator.pop(context);
-                          onViewProject();
+                          openScreen<void>(
+                            context,
+                            ref,
+                            '/project/${active.id}/settings',
+                          );
                         },
                       ),
                   ],
@@ -97,7 +105,6 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    void close() => Navigator.pop(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),
       child: Row(
@@ -110,24 +117,12 @@ class _Title extends StatelessWidget {
               ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
             ),
           ),
-          Semantics(
-            button: true,
-            label: l10n.common_close,
-            onTap: close,
-            excludeSemantics: true,
-            child: SizedBox.square(
-              dimension: 48,
-              child: Pressable(
-                onTap: close,
-                customBorder: const CircleBorder(),
-                child: const Center(
-                  child: AppDisc(
-                    pressable: true,
-                    child: BrushSign(Sign.plus, turns: 0.125),
-                  ),
-                ),
-              ),
-            ),
+          RoundButton.sign(
+            sign: Sign.plus,
+            turns: 0.125,
+            tone: RoundButtonTone.onCard,
+            semanticLabel: l10n.common_close,
+            onPressed: () => Navigator.pop(context),
           ),
         ],
       ),
@@ -160,41 +155,45 @@ class _ProjectRow extends StatelessWidget {
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 54),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.border)),
-          ),
-          child: Row(
-            spacing: 14,
-            children: [
-              AppChoice(chosen: active, onChosen: onTap),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 1,
-                  children: [
-                    Text(
-                      project.name,
-                      style: text.bodyLarge?.copyWith(
-                        fontSize: 17,
-                        height: 1.25,
-                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                      ),
-                    ),
-                    if (language != null)
-                      Text(
-                        language,
-                        style: text.bodySmall?.copyWith(
-                          color: colors.secondary,
+        child: Column(
+          children: [
+            Container(
+              constraints: const BoxConstraints(minHeight: 53),
+              padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
+              child: Row(
+                spacing: 14,
+                children: [
+                  AppChoice(chosen: active, onChosen: onTap),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        Text(
+                          project.name,
+                          style: text.bodyLarge?.copyWith(
+                            fontSize: 17,
+                            height: 1.25,
+                            fontWeight: active
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                          ),
                         ),
-                      ),
-                  ],
-                ),
+                        if (language != null)
+                          Text(
+                            language,
+                            style: text.bodySmall?.copyWith(
+                              color: colors.secondary,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            const AppRule(),
+          ],
         ),
       ),
     );
@@ -225,7 +224,7 @@ class _DoorRow extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 62),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
           child: Row(
             spacing: 14,
             children: [

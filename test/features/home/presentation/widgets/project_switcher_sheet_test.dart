@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/home/presentation/widgets/project_switcher_sheet.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/shared/widgets/app_sheet.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../support/text_scale.dart';
 
@@ -18,14 +20,21 @@ const _p1 = Project(
 );
 const _p2 = Project(id: 'p2', name: 'Guarani', languageId: 'l2');
 
-class _HeldProjects extends ProjectNotifier {
+class _Held extends ProjectNotifier {
+  _Held(this._held);
+
+  final ProjectState _held;
+
   @override
-  ProjectState build() =>
-      const ProjectState(projects: [_p1, _p2], activeProject: _p1);
+  ProjectState build() => _held;
 }
 
 Future<ProviderContainer> _openSheet(
   WidgetTester tester, {
+  ProjectState held = const ProjectState(
+    projects: [_p1, _p2],
+    activeProject: _p1,
+  ),
   bool canCreate = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -33,17 +42,27 @@ Future<ProviderContainer> _openSheet(
     tester,
     locale: const Locale('pt'),
     overrides: [
-      projectNotifierProvider.overrideWith(_HeldProjects.new),
+      projectNotifierProvider.overrideWith(() => _Held(held)),
       canCreateProjectProvider.overrideWithValue(canCreate),
     ],
-    child: Builder(
-      builder: (context) => TextButton(
-        onPressed: () => showAppSheet<void>(
-          context: context,
-          builder: (_) =>
-              ProjectSwitcherSheet(onViewProject: () {}, onNewProject: () {}),
-        ),
-        child: const Text('open'),
+    child: Router.withConfig(
+      config: GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, _) => TextButton(
+              onPressed: () => showAppSheet<void>(
+                context: context,
+                builder: (_) => ProjectSwitcherSheet(onNewProject: () {}),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+          GoRoute(
+            path: '/project/:id/settings',
+            builder: (_, route) => Text('page ${route.pathParameters['id']}'),
+          ),
+        ],
       ),
     ),
   );
@@ -84,4 +103,28 @@ void main() {
       );
     });
   }
+
+  for (final (list, held, shows) in [
+    ('on its way', const ProjectState(isLoading: true), true),
+    ('failed', ProjectState(error: Exception('offline')), false),
+  ]) {
+    testWidgets(
+      'nothing held, the list $list: still rows ${shows ? 'show' : 'gone'}',
+      (tester) async {
+        await _openSheet(tester, held: held);
+        expect(find.byType(StillRows), shows ? findsOneWidget : findsNothing);
+      },
+    );
+  }
+
+  testWidgets('«Ver o projeto» closes the sheet and opens p1\'s page', (
+    tester,
+  ) async {
+    await _openSheet(tester);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Ver o projeto')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Trocar projeto'), findsNothing);
+    expect(find.text('page p1'), findsOneWidget);
+  });
 }
