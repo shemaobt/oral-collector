@@ -5,6 +5,24 @@ import 'package:oral_collector/l10n/app_localizations_pt.dart';
 void main() {
   final pt = AppLocalizationsPt();
 
+  group('email check', () {
+    test('empty asks for the email', () {
+      expect(checkEmail(pt, ''), 'Por favor, insira seu e-mail.');
+    });
+
+    test('a missing domain is invalid', () {
+      expect(
+        checkEmail(pt, 'marta@email'),
+        'Por favor, insira um e-mail válido.',
+      );
+      expect(checkEmail(pt, 'marta@'), 'Por favor, insira um e-mail válido.');
+    });
+
+    test('a full address passes', () {
+      expect(checkEmail(pt, 'marta@email.com'), isNull);
+    });
+  });
+
   group('password check', () {
     test('empty asks for the password', () {
       expect(checkPassword(pt, ''), 'Por favor, insira sua senha.');

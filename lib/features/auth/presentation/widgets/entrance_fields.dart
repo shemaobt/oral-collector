@@ -4,8 +4,8 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/app_password_field.dart';
 import '../../../../shared/widgets/brush_sign.dart';
-import '../../../../shared/widgets/pressable.dart';
 
 const _minPasswordLength = 8;
 
@@ -26,6 +26,22 @@ String? checkPassword(AppLocalizations l10n, String? value) {
 String? checkName(AppLocalizations l10n, String? value) {
   if (value == null || value.trim().isEmpty) return l10n.auth_nameRequired;
   return null;
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: AppColors.of(context).secondary),
+    );
+  }
 }
 
 class EntranceField extends StatelessWidget {
@@ -58,18 +74,19 @@ class EntranceField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: AppColors.of(context).secondary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: style),
+        _FieldLabel(label),
         const SizedBox(height: SpacingScale.s8),
         AppField(
           controller: controller,
           hint: hint,
-          prefixIcon: BrushSign(sign, size: 18),
+          prefixIcon: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: BrushSign(sign, size: 18),
+          ),
           suffixIcon: suffix,
           validator: validator,
           obscureText: obscureText,
@@ -83,7 +100,7 @@ class EntranceField extends StatelessWidget {
   }
 }
 
-class EntrancePasswordField extends StatefulWidget {
+class EntrancePasswordField extends StatelessWidget {
   const EntrancePasswordField({
     super.key,
     required this.label,
@@ -104,58 +121,21 @@ class EntrancePasswordField extends StatefulWidget {
   final ValueChanged<String>? onFieldSubmitted;
 
   @override
-  State<EntrancePasswordField> createState() => _EntrancePasswordFieldState();
-}
-
-class _EntrancePasswordFieldState extends State<EntrancePasswordField> {
-  bool _hidden = true;
-
-  @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final secondary = AppColors.of(context).secondary;
-    return EntranceField(
-      label: widget.label,
-      hint: widget.hint,
-      sign: widget.sign,
-      controller: widget.controller,
-      validator: widget.validator,
-      obscureText: _hidden,
-      textInputAction: widget.textInputAction,
-      onFieldSubmitted: widget.onFieldSubmitted,
-      suffix: Pressable(
-        onTap: () => setState(() => _hidden = !_hidden),
-        label: _hidden
-            ? l10n.auth_showPasswordLabel
-            : l10n.auth_hidePasswordLabel,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(end: SpacingScale.s12),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                BrushSign(
-                  _hidden ? Sign.eye : Sign.eyeOff,
-                  size: 18,
-                  color: secondary,
-                ),
-                const SizedBox(width: 6),
-                ExcludeSemantics(
-                  child: Text(
-                    _hidden ? l10n.auth_showPassword : l10n.auth_hidePassword,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: secondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _FieldLabel(label),
+        const SizedBox(height: SpacingScale.s8),
+        AppPasswordField(
+          hint: hint,
+          sign: sign,
+          controller: controller,
+          validator: validator,
+          textInputAction: textInputAction,
+          onFieldSubmitted: onFieldSubmitted,
         ),
-      ),
+      ],
     );
   }
 }
