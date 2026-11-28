@@ -3,6 +3,8 @@ import 'package:flutter/material.dart' as material;
 
 import '../shared/widgets/kit_fixture.dart';
 
+typedef Btn = ElevatedButton;
+
 void noop() {}
 
 void changed(Object? _) {}
@@ -78,6 +80,10 @@ List<Object> rawPieces() => [
   SegmentedButton<int>(segments: const [], selected: const {}),
   // expect_lint: only_kit_pieces
   material.ElevatedButton(onPressed: noop, child: const Text('')),
+  // expect_lint: only_kit_pieces
+  Btn(onPressed: noop, child: const Text('')),
+  // expect_lint: only_kit_pieces
+  CircularProgressIndicator.new,
 ];
 
 List<Object> kitPieces(BuildContext context) => [

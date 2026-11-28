@@ -25,9 +25,12 @@ Path: @/packages/obt_lints
   progress indicators, `BoxShadow`, `TextStyle`) in screens: it reports only
   under `/lib/features/` ([lib/src/kit_path.dart](lib/src/kit_path.dart)), so
   the kit in `lib/shared/widgets/` stays free to build on Material
-  ([ADR-0012](/docs/adr/ADR-0012-screens-use-only-kit-pieces.md)). It resolves
-  the constructed class, so an import alias still reports and a kit class such
-  as `AppCard` does not. A screen not yet rebuilt carries
+  ([ADR-0012](/docs/adr/ADR-0012-screens-use-only-kit-pieces.md)). Its scope is
+  all of `lib/features/`, as ENG-3069 asks, wider than the ADR's
+  `presentation/`. It resolves the constructed class through import aliases,
+  typedefs and tear-offs and requires it to come from `package:flutter`, so
+  `Btn = ElevatedButton` still reports while a kit `AppCard`, a domain class
+  named `Card` and `dart:ui`'s `TextStyle` do not. A screen not yet rebuilt carries
   `// ignore_for_file: only_kit_pieces` on its first line; the line goes when
   the screen is rebuilt.
 - Lives in its **own package** because `custom_lint` requires every lint plugin
@@ -97,11 +100,13 @@ analysis_options (plugins + custom_lint.rules)             AvoidMaterialColors,
   any visitor. The color rules use `isColorLintExempt`
   ([lib/src/theme_path.dart](lib/src/theme_path.dart)); `avoid_raw_print` uses the
   parallel `isRawPrintExempt`
-  ([lib/src/observability_path.dart](lib/src/observability_path.dart)). Both
-  normalize backslashes and match a path *substring*: the color helper exempts
+  ([lib/src/observability_path.dart](lib/src/observability_path.dart)). All
+  helpers normalize backslashes and match a path *substring*: the color helper exempts
   `/lib/core/theme/`, the print helper exempts `/lib/core/observability/`, and
   **both** exempt `/test/` (fixtures and golden setups, exempted in ENG-183).
-  Each matches the `/test/` path segment, not the `_test.dart` suffix. The two
+  Each matches the `/test/` path segment, not the `_test.dart` suffix. The
+  dialog helper exempts its two kit files and `/test/`. The kit helper
+  inverts this: an allow-list that reports only under `/lib/features/`. The
   helpers are deliberately kept separate so each rule's exempt directory tracks
   its own source-of-truth folder.
 - **`avoid_hardcoded_color`** visits instance-creation expressions and flags a
