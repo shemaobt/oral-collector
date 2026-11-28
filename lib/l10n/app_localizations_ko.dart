@@ -78,7 +78,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_untitled => '제목 없음';
 
   @override
-  String get common_loading => '로딩 중...';
+  String get common_loading => '로딩 중';
 
   @override
   String get common_updating => '업데이트 중';

@@ -78,7 +78,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_untitled => 'Bila kichwa';
 
   @override
-  String get common_loading => 'Inapakia...';
+  String get common_loading => 'Inapakia';
 
   @override
   String get common_updating => 'Inasasisha';

@@ -78,7 +78,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_untitled => '无标题';
 
   @override
-  String get common_loading => '加载中...';
+  String get common_loading => '加载中';
 
   @override
   String get common_updating => '正在更新';

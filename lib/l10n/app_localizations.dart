@@ -257,7 +257,7 @@ abstract class AppLocalizations {
   /// No description provided for @common_loading.
   ///
   /// In en, this message translates to:
-  /// **'Loading...'**
+  /// **'Loading'**
   String get common_loading;
 
   /// Spoken by screen readers when a thin line starts running over a screen that is checking the server again.

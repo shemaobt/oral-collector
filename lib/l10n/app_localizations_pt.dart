@@ -78,7 +78,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_untitled => 'Sem título';
 
   @override
-  String get common_loading => 'Carregando...';
+  String get common_loading => 'Carregando';
 
   @override
   String get common_updating => 'Atualizando';
