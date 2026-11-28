@@ -626,6 +626,30 @@ abstract class AppLocalizations {
   /// **'Genres'**
   String get home_genres;
 
+  /// No description provided for @home_needsDoing.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get home_needsDoing;
+
+  /// No description provided for @home_toSave.
+  ///
+  /// In en, this message translates to:
+  /// **'to save'**
+  String get home_toSave;
+
+  /// No description provided for @home_incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'without a complete record'**
+  String get home_incomplete;
+
+  /// No description provided for @home_complete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get home_complete;
+
   /// No description provided for @home_loadingProjects.
   ///
   /// In en, this message translates to:

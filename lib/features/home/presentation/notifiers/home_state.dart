@@ -6,6 +6,7 @@ class HomeState {
   final int totalRecordings;
   final double totalDuration;
   final int unclassifiedCount;
+  final int incompleteCount;
 
   const HomeState({
     this.greeting = GreetingPeriod.morning,
@@ -13,6 +14,7 @@ class HomeState {
     this.totalRecordings = 0,
     this.totalDuration = 0.0,
     this.unclassifiedCount = 0,
+    this.incompleteCount = 0,
   });
 
   HomeState copyWith({
@@ -21,6 +23,7 @@ class HomeState {
     int? totalRecordings,
     double? totalDuration,
     int? unclassifiedCount,
+    int? incompleteCount,
   }) {
     return HomeState(
       greeting: greeting ?? this.greeting,
@@ -28,6 +31,7 @@ class HomeState {
       totalRecordings: totalRecordings ?? this.totalRecordings,
       totalDuration: totalDuration ?? this.totalDuration,
       unclassifiedCount: unclassifiedCount ?? this.unclassifiedCount,
+      incompleteCount: incompleteCount ?? this.incompleteCount,
     );
   }
 }

@@ -20,17 +20,18 @@ import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
 import '../../recording/data/services/recovery_coordinator.dart';
-import '../../recording/presentation/widgets/unsaved_recordings_banner.dart';
 import '../../recording/presentation/widgets/unsaved_recordings_sheet.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/home_notifier.dart';
 import 'widgets/expandable_record_fab.dart';
+import 'widgets/falta_fazer.dart';
 import 'widgets/genre_card.dart';
 import 'widgets/hero_genre_card.dart';
 import 'widgets/home_top.dart';
 import 'widgets/no_project_card.dart';
 import 'widgets/project_switcher_sheet.dart';
-import 'widgets/stats_strip.dart';
+
+const double _sectionGap = 18;
 
 @Preview(name: 'Home Screen', wrapper: previewWrapper)
 Widget homeScreenPreview() => const HomeScreen();
@@ -180,9 +181,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
       ref.read(homeNotifierProvider.notifier).computeTotals();
     });
 
-    final totalRecordings = homeState.totalRecordings;
-    final totalDuration = homeState.totalDuration;
-
     final user = authState.currentUser;
 
     final fabOffset = AppShell.fabBottomOffset(context);
@@ -227,44 +225,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
             if (hasNoProjects)
               SliverToBoxAdapter(child: StatusBanner.noProject(l10n)),
 
-            Consumer(
-              builder: (context, ref, _) {
-                final interrupted = ref.watch(interruptedSessionsProvider);
-                if (interrupted.isEmpty) {
-                  return const SliverToBoxAdapter(child: SizedBox.shrink());
-                }
-                return SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      SpacingScale.s16,
-                      SpacingScale.s16,
-                      SpacingScale.s16,
-                      0,
-                    ),
-                    child: UnsavedRecordingsBanner(
-                      sessions: interrupted,
-                      onReview: () => UnsavedRecordingsSheet.show(
+            if (activeProject != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    SpacingScale.s20,
+                    _sectionGap,
+                    SpacingScale.s20,
+                    0,
+                  ),
+                  child: Consumer(
+                    builder: (context, ref, _) => FaltaFazer(
+                      unsavedCount: ref
+                          .watch(interruptedSessionsProvider)
+                          .length,
+                      incompleteCount: homeState.incompleteCount,
+                      onSave: () => UnsavedRecordingsSheet.show(
                         context,
                         onSessionResumed: () => context.go('/quick-record'),
                       ),
+                      onComplete: () => context.go('/recordings'),
                     ),
                   ),
-                );
-              },
-            ),
-
-            if (activeProject != null) ...[
-              SliverToBoxAdapter(
-                child: StatsStrip(
-                  totalRecordings: totalRecordings,
-                  totalDuration: totalDuration,
-                  memberCount: activeProject.memberCount,
-                  storytellerCount: activeProject.storytellerCount,
-                  colors: colors,
-                  unclassifiedCount: homeState.unclassifiedCount,
                 ),
-              ),
-            ] else if (!projectState.isLoading)
+              )
+            else if (!projectState.isLoading)
               SliverToBoxAdapter(
                 child: NoProjectCard(onBrowse: () => context.go('/projects')),
               ),
@@ -390,7 +375,7 @@ class _GenresHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         SpacingScale.s20,
-        SpacingScale.s28,
+        _sectionGap,
         SpacingScale.s20,
         0,
       ),

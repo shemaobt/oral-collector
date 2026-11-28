@@ -279,6 +279,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_genres => 'Genre';
 
   @override
+  String get home_needsDoing => 'Yang perlu dikerjakan';
+
+  @override
+  String get home_toSave => 'untuk disimpan';
+
+  @override
+  String get home_incomplete => 'tanpa data lengkap';
+
+  @override
+  String get home_complete => 'Lengkapi';
+
+  @override
   String get home_loadingProjects => 'Memuat proyek...';
 
   @override

@@ -279,6 +279,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_genres => 'विधाएँ';
 
   @override
+  String get home_needsDoing => 'करना बाकी';
+
+  @override
+  String get home_toSave => 'सहेजने के लिए';
+
+  @override
+  String get home_incomplete => 'अधूरी जानकारी';
+
+  @override
+  String get home_complete => 'पूरा करें';
+
+  @override
   String get home_loadingProjects => 'प्रोजेक्ट्स लोड हो रहे हैं...';
 
   @override

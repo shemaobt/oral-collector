@@ -277,6 +277,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get home_genres => 'Gêneros';
 
   @override
+  String get home_needsDoing => 'Falta fazer';
+
+  @override
+  String get home_toSave => 'para salvar';
+
+  @override
+  String get home_incomplete => 'sem ficha completa';
+
+  @override
+  String get home_complete => 'Completar';
+
+  @override
   String get home_loadingProjects => 'Carregando projetos...';
 
   @override

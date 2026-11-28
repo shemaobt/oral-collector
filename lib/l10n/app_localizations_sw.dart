@@ -279,6 +279,18 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_genres => 'Aina';
 
   @override
+  String get home_needsDoing => 'Yanayosubiri';
+
+  @override
+  String get home_toSave => 'za kuhifadhi';
+
+  @override
+  String get home_incomplete => 'bila taarifa kamili';
+
+  @override
+  String get home_complete => 'Kamilisha';
+
+  @override
   String get home_loadingProjects => 'Inapakia miradi...';
 
   @override
