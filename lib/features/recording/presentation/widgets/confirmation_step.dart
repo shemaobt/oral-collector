@@ -1,3 +1,4 @@
+// ignore_for_file: only_kit_pieces
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;

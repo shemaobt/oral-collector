@@ -56,12 +56,14 @@ linter:
 #     lib/core/observability/** e test/ (ENG-190; ADR-0010).
 #   - avoid_raw_dialog: bane showDialog/showGeneralDialog/showModalBottomSheet/
 #     showBottomSheet fora de app_question.dart, app_sheet.dart e test/.
+#   - only_kit_pieces: bane peças cruas do Material em lib/features/ (ADR-0012).
 custom_lint:
   rules:
     - avoid_hardcoded_color
     - avoid_material_colors
     - avoid_raw_dialog
     - avoid_raw_print
+    - only_kit_pieces
 
 # Complexity/size quality gate (dart_code_linter). Thresholds are locked to the
 # current worst value (green now) and ratchet over time - see
