@@ -1144,22 +1144,23 @@ void main() {
     // Real Drift repo (in-memory) + mock API: exercises the actual row lookup
     // and delete, so an id/serverId mismatch surfaces instead of being mocked
     // away.
-    ProviderContainer realContainer({RecordingApiRepository? apiRepo}) =>
-        ProviderContainer(
-          overrides: [
-            recordingApiRepositoryProvider.overrideWithValue(apiRepo ?? api),
-            localRecordingRepositoryProvider.overrideWithValue(realLocal),
-            projectNotifierProvider.overrideWith(
-              () => _FakeProjectNotifier(
-                ProjectState(activeProject: activeProject),
-              ),
-            ),
-            syncNotifierProvider.overrideWith(
-              () => _FakeSyncNotifier(initialOnline: true),
-            ),
-            errorReporterProvider.overrideWithValue(reporter),
-          ],
-        );
+    ProviderContainer realContainer({
+      RecordingApiRepository? apiRepo,
+      LocalRecordingRepository? local,
+    }) => ProviderContainer(
+      overrides: [
+        recordingApiRepositoryProvider.overrideWithValue(apiRepo ?? api),
+        localRecordingRepositoryProvider.overrideWithValue(local ?? realLocal),
+        projectNotifierProvider.overrideWith(
+          () =>
+              _FakeProjectNotifier(ProjectState(activeProject: activeProject)),
+        ),
+        syncNotifierProvider.overrideWith(
+          () => _FakeSyncNotifier(initialOnline: true),
+        ),
+        errorReporterProvider.overrideWithValue(reporter),
+      ],
+    );
 
     File seedFile(String name) =>
         File('${tmpDir.path}/$name')..writeAsStringSync('audio-bytes');
@@ -1299,6 +1300,105 @@ void main() {
             .map((r) => r.id),
         ['srv-2'],
       );
+    });
+
+    test('a reload begun after the server accepted and answered after the '
+        'device steps does not bring the recording back', () async {
+      final gated = _GatedLocal(db);
+      await insertRow(id: 'srv-1', serverId: 'srv-1', localFilePath: '');
+      when(() => api.deleteRecording('srv-1')).thenAnswer((_) async {});
+      final container = realContainer(local: gated);
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, [
+        _makeServerRecording('srv-1'),
+        _makeServerRecording('srv-2'),
+      ]);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .firstWhere((r) => r.id == 'srv-1');
+
+      final delete = notifier.deleteRecording(listed);
+      await gated.entered.future;
+      final page = Completer<List<ServerRecording>>();
+      serveAgain(() => page.future);
+      final reload = notifier.fetchRecordings();
+      gated.gate.complete();
+
+      expect(await delete, DeleteRecordingResult.ok);
+      expect(
+        container
+            .read(recordingsListNotifierProvider)
+            .shownRecordings
+            .map((r) => r.id),
+        ['srv-2'],
+      );
+      page.complete([_makeServerRecording('srv-2')]);
+      await reload;
+    });
+
+    test('a reload begun after the server accepted and answered before the '
+        'device steps does not bring the recording back', () async {
+      final gated = _GatedLocal(db);
+      await insertRow(id: 'srv-1', serverId: 'srv-1', localFilePath: '');
+      when(() => api.deleteRecording('srv-1')).thenAnswer((_) async {});
+      final container = realContainer(local: gated);
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, [
+        for (var i = 1; i <= 50; i++) _makeServerRecording('srv-$i'),
+      ]);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .firstWhere((r) => r.id == 'srv-1');
+
+      final delete = notifier.deleteRecording(listed);
+      await gated.entered.future;
+      serveAgain(
+        () async => [
+          for (var i = 2; i <= 51; i++) _makeServerRecording('srv-$i'),
+        ],
+      );
+      await notifier.fetchRecordings();
+      gated.gate.complete();
+
+      expect(await delete, DeleteRecordingResult.ok);
+      expect(await db.select(db.localRecordings).get(), isEmpty);
+      expect(
+        container
+            .read(recordingsListNotifierProvider)
+            .shownRecordings
+            .map((r) => r.id),
+        isNot(contains('srv-1')),
+      );
+    });
+
+    test('a device step that throws after the server accepted lifts the mark '
+        'and surfaces the error', () async {
+      final gated = _GatedLocal(db);
+      await insertRow(id: 'srv-1', serverId: 'srv-1', localFilePath: '');
+      when(() => api.deleteRecording('srv-1')).thenAnswer((_) async {});
+      final container = realContainer(local: gated);
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, [
+        _makeServerRecording('srv-1'),
+        _makeServerRecording('srv-2'),
+      ]);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .firstWhere((r) => r.id == 'srv-1');
+      final disk = StateError('disk');
+
+      final delete = notifier.deleteRecording(listed);
+      await gated.entered.future;
+      gated.gate.completeError(disk);
+
+      await expectLater(delete, throwsA(same(disk)));
+
+      final state = container.read(recordingsListNotifierProvider);
+      expect(state.isLeaving(listed), isFalse);
+      expect(state.shownRecordings.map((r) => r.id), ['srv-1', 'srv-2']);
     });
 
     test(
@@ -2537,4 +2637,17 @@ void main() {
       expect(container.read(recordingsListNotifierProvider).isLoading, isFalse);
     });
   });
+}
+
+class _GatedLocal extends LocalRecordingRepository {
+  _GatedLocal(super.db);
+  final entered = Completer<void>();
+  final gate = Completer<void>();
+
+  @override
+  Future<bool> deleteRecording(String id) async {
+    if (!entered.isCompleted) entered.complete();
+    await gate.future;
+    return super.deleteRecording(id);
+  }
 }
