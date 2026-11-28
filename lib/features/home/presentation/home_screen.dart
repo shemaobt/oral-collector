@@ -1,4 +1,6 @@
 // ignore_for_file: only_kit_pieces
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +19,7 @@ import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/locale_picker_sheet.dart';
 import '../../../shared/widgets/status_banner.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../project/presentation/create_project_dialog.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
 import '../../recording/data/services/recovery_coordinator.dart';
@@ -121,6 +124,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
           final id = ref.read(projectNotifierProvider).activeProject?.id;
           if (id != null) {
             openScreen<void>(context, ref, '/project/$id/settings');
+          }
+        },
+        onNewProject: () async {
+          final created = await showCreateProjectSheet(context);
+          if (created == true && mounted) {
+            unawaited(
+              ref.read(projectNotifierProvider.notifier).fetchProjects(),
+            );
           }
         },
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/home/presentation/widgets/project_switcher_sheet.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
@@ -23,17 +24,24 @@ class _HeldProjects extends ProjectNotifier {
       const ProjectState(projects: [_p1, _p2], activeProject: _p1);
 }
 
-Future<ProviderContainer> _openSheet(WidgetTester tester) async {
+Future<ProviderContainer> _openSheet(
+  WidgetTester tester, {
+  bool canCreate = false,
+}) async {
   SharedPreferences.setMockInitialValues({});
   await pumpAtTextScale(
     tester,
     locale: const Locale('pt'),
-    overrides: [projectNotifierProvider.overrideWith(_HeldProjects.new)],
+    overrides: [
+      projectNotifierProvider.overrideWith(_HeldProjects.new),
+      canCreateProjectProvider.overrideWithValue(canCreate),
+    ],
     child: Builder(
       builder: (context) => TextButton(
         onPressed: () => showAppSheet<void>(
           context: context,
-          builder: (_) => ProjectSwitcherSheet(onViewProject: () {}),
+          builder: (_) =>
+              ProjectSwitcherSheet(onViewProject: () {}, onNewProject: () {}),
         ),
         child: const Text('open'),
       ),
@@ -60,5 +68,20 @@ void main() {
         expect(container.read(projectNotifierProvider).activeProject, chosen);
       },
     );
+  }
+
+  for (final (who, canCreate) in [
+    ('whoever can create', true),
+    ('a member', false),
+  ]) {
+    testWidgets('«Novo projeto» is ${canCreate ? '' : 'not '}offered to $who', (
+      tester,
+    ) async {
+      await _openSheet(tester, canCreate: canCreate);
+      expect(
+        find.text('Novo projeto'),
+        canCreate ? findsOneWidget : findsNothing,
+      );
+    });
   }
 }

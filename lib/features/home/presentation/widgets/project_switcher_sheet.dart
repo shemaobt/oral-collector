@@ -4,23 +4,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/still_rows.dart';
+import '../../../auth/data/providers/role_provider.dart';
 import '../../../project/domain/entities/project.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 
 class ProjectSwitcherSheet extends ConsumerWidget {
-  const ProjectSwitcherSheet({super.key, required this.onViewProject});
+  const ProjectSwitcherSheet({
+    super.key,
+    required this.onViewProject,
+    required this.onNewProject,
+  });
 
   final VoidCallback onViewProject;
+  final VoidCallback onNewProject;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectNotifierProvider);
+    final canCreate = ref.watch(canCreateProjectProvider);
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 54),
@@ -61,6 +69,19 @@ class ProjectSwitcherSheet extends ConsumerWidget {
                         },
                       ),
                   ],
+                ),
+              ),
+            if (canCreate)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: AppButton(
+                  label: l10n.project_newProject,
+                  sign: Sign.plus,
+                  tone: HandCutButtonTone.quietOnCard,
+                  onPressed: () {
+                    Navigator.pop(context);
+                    onNewProject();
+                  },
                 ),
               ),
           ],
