@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/widgets/entrance_glass.dart';
 import '../auth/auth_notifier.dart';
 import '../theme/app_theme.dart';
 
@@ -9,7 +10,10 @@ import '../theme/app_theme.dart';
 /// the login screen on cold start. The network refresh is intentionally NOT
 /// awaited here; it runs after the gate resolves.
 final appStartupProvider = FutureProvider<void>((ref) async {
-  await ref.read(authNotifierProvider.notifier).restoreSession();
+  await Future.wait([
+    ref.read(authNotifierProvider.notifier).restoreSession(),
+    EntranceGlass.precache(),
+  ]);
 });
 
 /// Minimal themed splash shown while [appStartupProvider] resolves. It brings

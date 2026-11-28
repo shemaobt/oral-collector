@@ -27,6 +27,8 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
   final Color onSoft;
   final Color noteInk;
   final Color stretch;
+  final Color photoShade;
+  final Color glassLine;
 
   const AppColorSet({
     required this.primary,
@@ -54,6 +56,8 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
     required this.onSoft,
     required this.noteInk,
     required this.stretch,
+    required this.photoShade,
+    required this.glassLine,
   });
 
   static Color _keep(Color? next, Color current) => next ?? current;
@@ -85,6 +89,8 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
     Color? onSoft,
     Color? noteInk,
     Color? stretch,
+    Color? photoShade,
+    Color? glassLine,
   }) {
     return AppColorSet(
       primary: _keep(primary, this.primary),
@@ -112,6 +118,8 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
       onSoft: _keep(onSoft, this.onSoft),
       noteInk: _keep(noteInk, this.noteInk),
       stretch: _keep(stretch, this.stretch),
+      photoShade: _keep(photoShade, this.photoShade),
+      glassLine: _keep(glassLine, this.glassLine),
     );
   }
 
@@ -144,6 +152,8 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
       onSoft: Color.lerp(onSoft, other.onSoft, t)!,
       noteInk: Color.lerp(noteInk, other.noteInk, t)!,
       stretch: Color.lerp(stretch, other.stretch, t)!,
+      photoShade: Color.lerp(photoShade, other.photoShade, t)!,
+      glassLine: Color.lerp(glassLine, other.glassLine, t)!,
     );
   }
 
@@ -173,6 +183,8 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
     onSoft,
     noteInk,
     stretch,
+    photoShade,
+    glassLine,
   ];
 
   @override
@@ -261,6 +273,8 @@ abstract class AppColors {
     onSoft: error,
     noteInk: foreground,
     stretch: Color(0xFFF2D8C2),
+    photoShade: Color.fromRGBO(20, 16, 11, 0.26),
+    glassLine: Color.fromRGBO(255, 255, 255, 0.55),
   );
 
   static const dark = AppColorSet(
@@ -289,5 +303,7 @@ abstract class AppColors {
     onSoft: Color(0xFF872F00),
     noteInk: Color(0xFF33321A),
     stretch: Color(0xFF5A593D),
+    photoShade: Color.fromRGBO(20, 16, 11, 0.26),
+    glassLine: Color.fromRGBO(255, 255, 255, 0.14),
   );
 }
