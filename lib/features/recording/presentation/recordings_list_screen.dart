@@ -17,6 +17,7 @@ import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/arrive.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_notice.dart';
@@ -75,6 +76,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   void onArrival() => _applyGenreFromAddress();
 
   final _scrollController = ScrollController();
+  bool _wasLoading = false;
+  bool _arriving = false;
   final _searchController = TextEditingController();
 
   @override
@@ -258,6 +261,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     final colors = AppColors.of(context);
     final listState = ref.watch(recordingsListNotifierProvider);
     final filtered = listState.filteredRecordings;
+    _arriving = _wasLoading && !listState.isLoading;
+    _wasLoading = listState.isLoading;
     final syncState = ref.watch(syncNotifierProvider);
     final isOffline = !syncState.isOnline;
 
@@ -405,16 +410,19 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     ),
                   ),
 
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: SpacingScale.s16,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: ArriveSwap(
+                        waiting: listState.isLoading,
+                        shapes: const StillRows(),
+                      ),
+                    ),
+                  ),
                   listState.isLoading
-                      ? SliverPadding(
-                          padding: EdgeInsets.fromLTRB(
-                            SpacingScale.s16,
-                            0,
-                            SpacingScale.s16,
-                            AppShell.scrollPaddingFor(context),
-                          ),
-                          sliver: const SliverToBoxAdapter(child: StillRows()),
-                        )
+                      ? const SliverToBoxAdapter(child: SizedBox.shrink())
                       : filtered.isEmpty
                       ? SliverFillRemaining(
                           child: pendencyUnanswered
@@ -464,64 +472,70 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                               final rawReg = getRegisterName(
                                 recording.registerId,
                               );
-                              return Dismissible(
+                              return Arrive(
                                 key: ValueKey(recording.id),
-                                direction: DismissDirection.endToStart,
-                                confirmDismiss: (_) async {
-                                  await _deleteRecording(recording);
-                                  return false;
-                                },
-                                background: Container(
-                                  alignment: Alignment.centerRight,
-                                  padding: const EdgeInsets.only(
-                                    right: SpacingScale.s24,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: colors.error.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(
-                                      RadiusScale.r16,
+                                turn: _arriving ? index : null,
+                                child: Dismissible(
+                                  key: ValueKey(recording.id),
+                                  direction: DismissDirection.endToStart,
+                                  confirmDismiss: (_) async {
+                                    await _deleteRecording(recording);
+                                    return false;
+                                  },
+                                  background: Container(
+                                    alignment: Alignment.centerRight,
+                                    padding: const EdgeInsets.only(
+                                      right: SpacingScale.s24,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: colors.error.withValues(
+                                        alpha: 0.15,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        RadiusScale.r16,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      LucideIcons.trash2,
+                                      color: colors.error,
                                     ),
                                   ),
-                                  child: Icon(
-                                    LucideIcons.trash2,
-                                    color: colors.error,
-                                  ),
-                                ),
-                                child: RecordingCard(
-                                  recording: recording,
-                                  genreName: rawGenre != null
-                                      ? localizedGenreName(
-                                          l10n,
-                                          rawGenre,
-                                          id: recording.genreId,
-                                        )
-                                      : null,
-                                  subcategoryName: rawSubcat != null
-                                      ? localizedSubcategoryName(
-                                          l10n,
-                                          rawSubcat,
-                                          id: recording.subcategoryId!,
-                                        )
-                                      : null,
-                                  registerName: rawReg != null
-                                      ? localizedRegisterName(l10n, rawReg)
-                                      : null,
-                                  onDelete: () => _deleteRecording(recording),
-                                  onTap: () async {
-                                    await openScreen<void>(
-                                      context,
-                                      ref,
-                                      '/recording/${recording.id}',
-                                    );
-                                    unawaited(
-                                      ref
-                                          .read(
-                                            recordingsListNotifierProvider
-                                                .notifier,
+                                  child: RecordingCard(
+                                    recording: recording,
+                                    genreName: rawGenre != null
+                                        ? localizedGenreName(
+                                            l10n,
+                                            rawGenre,
+                                            id: recording.genreId,
                                           )
-                                          .fetchRecordings(),
-                                    );
-                                  },
+                                        : null,
+                                    subcategoryName: rawSubcat != null
+                                        ? localizedSubcategoryName(
+                                            l10n,
+                                            rawSubcat,
+                                            id: recording.subcategoryId!,
+                                          )
+                                        : null,
+                                    registerName: rawReg != null
+                                        ? localizedRegisterName(l10n, rawReg)
+                                        : null,
+                                    onDelete: () => _deleteRecording(recording),
+                                    onTap: () async {
+                                      await openScreen<void>(
+                                        context,
+                                        ref,
+                                        '/recording/${recording.id}',
+                                      );
+                                      unawaited(
+                                        ref
+                                            .read(
+                                              recordingsListNotifierProvider
+                                                  .notifier,
+                                            )
+                                            .fetchRecordings(),
+                                      );
+                                    },
+                                  ),
                                 ),
                               );
                             },
