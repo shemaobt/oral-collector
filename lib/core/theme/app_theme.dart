@@ -48,6 +48,9 @@ abstract class AppTheme {
     );
   }
 
+  static TextStyle innerTitle(Color fg) =>
+      _sansStyle(24, FontWeight.w600, 1.15, fg).copyWith(letterSpacing: -0.384);
+
   static TextTheme _buildTextTheme(TextTheme base, Color fg) {
     TextStyle? brush(TextStyle? s, double size, double height) =>
         s?.merge(_brushStyle(size, height, fg));

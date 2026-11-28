@@ -259,6 +259,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_switchProject => '切换项目';
 
   @override
+  String home_switchProjectNamed(String name) {
+    return '项目 $name。切换项目';
+  }
+
+  @override
+  String profile_openFor(String name) {
+    return '$name的个人资料';
+  }
+
+  @override
   String get home_genres => '体裁';
 
   @override

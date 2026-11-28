@@ -86,6 +86,8 @@
   "home_greetingWithName": "{greeting}, {name}",
   "home_subtitle": "Vamos compartilhar suas histórias hoje",
   "home_switchProject": "Trocar projeto",
+  "home_switchProjectNamed": "Projeto {name}. Trocar de projeto",
+  "profile_openFor": "Perfil de {name}",
   "home_genres": "Gêneros",
   "home_loadingProjects": "Carregando projetos...",
   "home_loadingGenres": "Carregando gêneros...",

@@ -266,6 +266,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_switchProject => 'Badilisha mradi';
 
   @override
+  String home_switchProjectNamed(String name) {
+    return 'Mradi $name. Badilisha mradi';
+  }
+
+  @override
+  String profile_openFor(String name) {
+    return 'Wasifu wa $name';
+  }
+
+  @override
   String get home_genres => 'Aina';
 
   @override

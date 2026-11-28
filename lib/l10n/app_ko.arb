@@ -86,6 +86,8 @@
   "home_greetingWithName": "{greeting}, {name}",
   "home_subtitle": "오늘 이야기를 나눠 보세요",
   "home_switchProject": "프로젝트 전환",
+  "home_switchProjectNamed": "프로젝트 {name}. 프로젝트 전환",
+  "profile_openFor": "{name}의 프로필",
   "home_genres": "장르",
   "home_loadingProjects": "프로젝트 로딩 중...",
   "home_loadingGenres": "장르 로딩 중...",
