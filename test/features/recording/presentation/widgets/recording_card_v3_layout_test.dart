@@ -159,7 +159,6 @@ void main() {
 
       expect(label.style?.fontStyle, FontStyle.italic);
       expect(label.style?.color, colors.secondary);
-      expect(label.style?.color, isNot(colors.warning));
     });
   });
 

@@ -77,7 +77,7 @@ class RecordingActionMenu extends StatelessWidget {
             value: 'classify',
             child: Row(
               children: [
-                Icon(LucideIcons.tag, size: 18, color: colors.warning),
+                Icon(LucideIcons.tag, size: 18, color: colors.accent),
                 const SizedBox(width: SpacingScale.s12),
                 Text(l10n.classify_action),
               ],

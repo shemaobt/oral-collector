@@ -354,7 +354,7 @@ class _TeamStatsRow extends StatelessWidget {
           icon: LucideIcons.users,
           value: '$memberCount',
           label: l10n.projectStats_members,
-          color: colors.success,
+          color: colors.info,
           colors: colors,
           theme: theme,
         ),

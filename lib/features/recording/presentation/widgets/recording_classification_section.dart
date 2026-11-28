@@ -66,14 +66,14 @@ class RecordingClassificationSection extends StatelessWidget {
             Icon(
               isUnclassified ? LucideIcons.tag : LucideIcons.layers,
               size: 14,
-              color: isUnclassified ? colors.warning : colors.accent,
+              color: colors.accent,
             ),
             const SizedBox(width: SpacingScale.s8),
             Flexible(
               child: Text(
                 genreBreadcrumb,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isUnclassified ? colors.warning : colors.accent,
+                  color: colors.accent,
                   fontWeight: FontWeight.w600,
                 ),
               ),

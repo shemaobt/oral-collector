@@ -471,7 +471,7 @@ class FileMetadataEditor extends StatelessWidget {
                 LinearProgressIndicator(
                   value: entries.isEmpty ? 0 : saveProgress / entries.length,
                   backgroundColor: colors.border.withValues(alpha: 0.2),
-                  valueColor: AlwaysStoppedAnimation(colors.success),
+                  valueColor: AlwaysStoppedAnimation(colors.info),
                 ),
                 const SizedBox(height: SpacingScale.s8),
                 Text(
@@ -525,7 +525,7 @@ class FileMetadataEditor extends StatelessWidget {
                           : const Icon(LucideIcons.download, size: 16),
                       label: Text(l10n.import_importNFiles(entries.length)),
                       style: FilledButton.styleFrom(
-                        backgroundColor: colors.success,
+                        backgroundColor: colors.info,
                         foregroundColor: AppColors.white,
                       ),
                     ),

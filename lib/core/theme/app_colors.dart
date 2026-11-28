@@ -10,9 +10,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
   final Color surfaceAlt;
   final Color secondary;
   final Color info;
-  final Color success;
   final Color onPrimary;
-  final Color warning;
   final Color border;
   final Color error;
   final Color deep;
@@ -39,9 +37,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
     required this.surfaceAlt,
     required this.secondary,
     required this.info,
-    required this.success,
     required this.onPrimary,
-    required this.warning,
     required this.border,
     required this.error,
     required this.deep,
@@ -72,9 +68,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
     Color? surfaceAlt,
     Color? secondary,
     Color? info,
-    Color? success,
     Color? onPrimary,
-    Color? warning,
     Color? border,
     Color? error,
     Color? deep,
@@ -101,9 +95,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
       surfaceAlt: _keep(surfaceAlt, this.surfaceAlt),
       secondary: _keep(secondary, this.secondary),
       info: _keep(info, this.info),
-      success: _keep(success, this.success),
       onPrimary: _keep(onPrimary, this.onPrimary),
-      warning: _keep(warning, this.warning),
       border: _keep(border, this.border),
       error: _keep(error, this.error),
       deep: _keep(deep, this.deep),
@@ -135,9 +127,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
       surfaceAlt: Color.lerp(surfaceAlt, other.surfaceAlt, t)!,
       secondary: Color.lerp(secondary, other.secondary, t)!,
       info: Color.lerp(info, other.info, t)!,
-      success: Color.lerp(success, other.success, t)!,
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
-      warning: Color.lerp(warning, other.warning, t)!,
       border: Color.lerp(border, other.border, t)!,
       error: Color.lerp(error, other.error, t)!,
       deep: Color.lerp(deep, other.deep, t)!,
@@ -166,9 +156,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
     surfaceAlt,
     secondary,
     info,
-    success,
     onPrimary,
-    warning,
     border,
     error,
     deep,
@@ -200,7 +188,6 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
 abstract class AppColors {
   static const Color brandPonte = Color(0xFF3F6862);
   static const Color brandTelha = Color(0xFFBE4A01);
-  static const Color brandVerdeClaro = Color(0xFF777D45);
   static const Color brandVerde = Color(0xFF3F3E20);
 
   static const Color primary = brandVerde;
@@ -211,13 +198,11 @@ abstract class AppColors {
   static const Color surfaceAlt = Color(0xFFF0EDE5);
   static const Color secondary = Color(0xFF5A5A3E);
   static const Color info = brandPonte;
-  static const Color success = brandVerdeClaro;
 
   /// Text and icons drawn on top of [primary]: the page tone, not pure white.
   static const Color onPrimary = background;
   static const Color darkOnPrimary = darkBackground;
 
-  static const Color warning = Color(0xFFC7A268);
   static const Color border = Color.fromRGBO(63, 62, 32, 0.16);
   static const Color error = Color(0xFF872F00);
   static const Color pale = Color(0xFFE9E5DA);
@@ -231,8 +216,6 @@ abstract class AppColors {
   static const Color darkSurfaceAlt = Color(0xFF424129);
   static const Color darkSecondary = Color(0xFFBDB9A0);
   static const Color darkInfo = Color(0xFFA3C0B9);
-  static const Color darkSuccess = Color(0xFFA9AF6F);
-  static const Color darkWarning = Color(0xFFE2C08F);
   static const Color darkBorder = Color.fromRGBO(243, 239, 226, 0.15);
   static const Color darkError = Color(0xFFE9C3A6);
   static const Color darkPale = Color(0xFF4B4A31);
@@ -261,9 +244,7 @@ abstract class AppColors {
     surfaceAlt: surfaceAlt,
     secondary: secondary,
     info: info,
-    success: success,
     onPrimary: onPrimary,
-    warning: warning,
     border: border,
     error: error,
     deep: Color(0xFFA63B00),
@@ -291,9 +272,7 @@ abstract class AppColors {
     surfaceAlt: darkSurfaceAlt,
     secondary: darkSecondary,
     info: darkInfo,
-    success: darkSuccess,
     onPrimary: darkOnPrimary,
-    warning: darkWarning,
     border: darkBorder,
     error: darkError,
     deep: Color(0xFFEBA573),

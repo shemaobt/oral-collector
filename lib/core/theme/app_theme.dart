@@ -560,7 +560,7 @@ abstract class AppTheme {
         brightness: Brightness.dark,
         primary: AppColors.darkPrimary,
         onPrimary: AppColors.darkOnPrimary,
-        secondary: AppColors.darkSuccess,
+        secondary: AppColors.darkSecondary,
         onSecondary: Colors.white,
         error: AppColors.darkError,
         onError: AppColors.darkOnPrimary,

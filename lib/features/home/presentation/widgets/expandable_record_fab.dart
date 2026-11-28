@@ -108,7 +108,7 @@ class _ExpandableRecordFabState extends State<ExpandableRecordFab>
         _buildMiniFab(
           icon: LucideIcons.zap,
           label: l10n.fab_quickRecord,
-          color: colors.warning,
+          color: colors.accent,
           onTap: () {
             _close();
             widget.onQuickRecord();
