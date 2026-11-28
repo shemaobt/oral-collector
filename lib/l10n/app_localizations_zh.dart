@@ -135,7 +135,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_passwordLabel => '密码';
 
   @override
-  String get auth_passwordHint => '至少6个字符';
+  String get auth_passwordHint => '至少8个字符';
 
   @override
   String get auth_passwordRequired => '请输入您的密码。';

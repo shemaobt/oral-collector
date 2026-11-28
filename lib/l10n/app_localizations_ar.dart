@@ -135,7 +135,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_passwordLabel => 'كلمة المرور';
 
   @override
-  String get auth_passwordHint => '٦ أحرف على الأقل';
+  String get auth_passwordHint => '٨ أحرف على الأقل';
 
   @override
   String get auth_passwordRequired => 'يرجى إدخال كلمة المرور.';

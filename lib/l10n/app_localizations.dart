@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @auth_passwordHint.
   ///
   /// In en, this message translates to:
-  /// **'At least 6 characters'**
+  /// **'At least 8 characters'**
   String get auth_passwordHint;
 
   /// No description provided for @auth_passwordRequired.

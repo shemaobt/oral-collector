@@ -39,7 +39,7 @@
   "auth_emailRequired": "Veuillez entrer votre e-mail.",
   "auth_emailInvalid": "Veuillez entrer un e-mail valide.",
   "auth_passwordLabel": "Mot de passe",
-  "auth_passwordHint": "Au moins 6 caractères",
+  "auth_passwordHint": "Au moins 8 caractères",
   "auth_passwordRequired": "Veuillez entrer votre mot de passe.",
   "auth_passwordTooShort": "Au moins 8 caractères.",
   "auth_showPassword": "Afficher",

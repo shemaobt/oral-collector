@@ -136,7 +136,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_passwordLabel => 'Paswod';
 
   @override
-  String get auth_passwordHint => '6-pela leta o moa';
+  String get auth_passwordHint => '8-pela leta o moa';
 
   @override
   String get auth_passwordRequired => 'Plis putim paswod bilong yu.';

@@ -39,7 +39,7 @@
   "auth_emailRequired": "Plis putim imel bilong yu.",
   "auth_emailInvalid": "Plis putim wanpela stretpela imel.",
   "auth_passwordLabel": "Paswod",
-  "auth_passwordHint": "6-pela leta o moa",
+  "auth_passwordHint": "8-pela leta o moa",
   "auth_passwordRequired": "Plis putim paswod bilong yu.",
   "auth_passwordTooShort": "8-pela leta o moa.",
   "auth_showPassword": "Soim",

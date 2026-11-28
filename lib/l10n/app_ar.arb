@@ -39,7 +39,7 @@
   "auth_emailRequired": "يرجى إدخال بريدك الإلكتروني.",
   "auth_emailInvalid": "يرجى إدخال بريد إلكتروني صالح.",
   "auth_passwordLabel": "كلمة المرور",
-  "auth_passwordHint": "٦ أحرف على الأقل",
+  "auth_passwordHint": "٨ أحرف على الأقل",
   "auth_passwordRequired": "يرجى إدخال كلمة المرور.",
   "auth_passwordTooShort": "٨ أحرف على الأقل.",
   "auth_showPassword": "إظهار",
