@@ -487,24 +487,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                     await _deleteRecording(recording);
                                     return false;
                                   },
-                                  background: Container(
-                                    alignment: Alignment.centerRight,
-                                    padding: const EdgeInsets.only(
-                                      right: SpacingScale.s24,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: colors.error.withValues(
-                                        alpha: 0.15,
-                                      ),
-                                      borderRadius: BorderRadius.circular(
-                                        RadiusScale.r16,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      LucideIcons.trash2,
-                                      color: colors.error,
-                                    ),
-                                  ),
+                                  background: const _SwipeToDelete(),
                                   child: RecordingCard(
                                     recording: recording,
                                     genreName: rawGenre != null
@@ -571,6 +554,24 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                 ],
               ),
       ),
+    );
+  }
+}
+
+class _SwipeToDelete extends StatelessWidget {
+  const _SwipeToDelete();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Container(
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(right: SpacingScale.s24),
+      decoration: BoxDecoration(
+        color: colors.error.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(RadiusScale.r16),
+      ),
+      child: Icon(LucideIcons.trash2, color: colors.error),
     );
   }
 }
