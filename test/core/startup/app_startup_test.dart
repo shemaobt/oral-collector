@@ -15,7 +15,6 @@ void main() {
   testWidgets(
     'the startup gate opens only after the entrance photo is decoded',
     (tester) async {
-      TestWidgetsFlutterBinding.ensureInitialized();
       final cache = PaintingBinding.instance.imageCache..clear();
       final container = ProviderContainer(
         overrides: [authNotifierProvider.overrideWith(_NoSession.new)],

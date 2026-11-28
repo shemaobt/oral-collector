@@ -83,8 +83,6 @@ main bootstrap microtask
 - `appStartupProvider` resolves once and is cached for the app lifetime (non-
   autoDispose `FutureProvider`); `main.dart`'s `build()` watch and the microtask
   `.future` await share that single resolution.
-- `appStartupProvider` also awaits `EntranceGlass.precache`, so the entrance
-  photo is decoded before the router shows sign-in.
 - `StartupSplash` is a `const` `StatelessWidget` with no logic — a centered
   `CircularProgressIndicator` on a `Material` in the platform-brightness theme.
 
