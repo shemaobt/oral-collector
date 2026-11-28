@@ -263,6 +263,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_switchProject => 'تبديل المشروع';
 
   @override
+  String home_switchProjectNamed(String name) {
+    return 'المشروع $name. تبديل المشروع';
+  }
+
+  @override
+  String profile_openFor(String name) {
+    return 'الملف الشخصي لـ $name';
+  }
+
+  @override
   String get home_genres => 'الأنواع';
 
   @override

@@ -608,6 +608,18 @@ abstract class AppLocalizations {
   /// **'Switch project'**
   String get home_switchProject;
 
+  /// No description provided for @home_switchProjectNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Project {name}. Switch project'**
+  String home_switchProjectNamed(String name);
+
+  /// No description provided for @profile_openFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile of {name}'**
+  String profile_openFor(String name);
+
   /// No description provided for @home_genres.
   ///
   /// In en, this message translates to:

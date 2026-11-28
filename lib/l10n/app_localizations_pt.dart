@@ -264,6 +264,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get home_switchProject => 'Trocar projeto';
 
   @override
+  String home_switchProjectNamed(String name) {
+    return 'Projeto $name. Trocar de projeto';
+  }
+
+  @override
+  String profile_openFor(String name) {
+    return 'Perfil de $name';
+  }
+
+  @override
   String get home_genres => 'Gêneros';
 
   @override

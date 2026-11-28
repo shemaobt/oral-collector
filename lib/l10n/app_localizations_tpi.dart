@@ -263,6 +263,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_switchProject => 'Senisim projek';
 
   @override
+  String home_switchProjectNamed(String name) {
+    return 'Projek $name. Senisim projek';
+  }
+
+  @override
+  String profile_openFor(String name) {
+    return 'Profail bilong $name';
+  }
+
+  @override
   String get home_genres => 'Ol Kain';
 
   @override

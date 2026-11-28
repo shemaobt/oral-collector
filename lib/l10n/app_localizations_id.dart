@@ -266,6 +266,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_switchProject => 'Ganti proyek';
 
   @override
+  String home_switchProjectNamed(String name) {
+    return 'Proyek $name. Ganti proyek';
+  }
+
+  @override
+  String profile_openFor(String name) {
+    return 'Profil $name';
+  }
+
+  @override
   String get home_genres => 'Genre';
 
   @override

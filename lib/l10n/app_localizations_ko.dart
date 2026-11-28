@@ -259,6 +259,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_switchProject => '프로젝트 전환';
 
   @override
+  String home_switchProjectNamed(String name) {
+    return '프로젝트 $name. 프로젝트 전환';
+  }
+
+  @override
+  String profile_openFor(String name) {
+    return '$name의 프로필';
+  }
+
+  @override
   String get home_genres => '장르';
 
   @override

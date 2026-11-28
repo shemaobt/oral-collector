@@ -96,6 +96,8 @@
   },
   "home_subtitle": "今天来分享您的故事吧",
   "home_switchProject": "切换项目",
+  "home_switchProjectNamed": "项目 {name}。切换项目",
+  "profile_openFor": "{name}的个人资料",
   "home_genres": "体裁",
   "home_loadingProjects": "加载项目中...",
   "home_loadingGenres": "加载体裁中...",

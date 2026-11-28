@@ -86,6 +86,8 @@
   "home_greetingWithName": "{greeting}, {name}",
   "home_subtitle": "Yumi serim ol stori bilong yu tude",
   "home_switchProject": "Senisim projek",
+  "home_switchProjectNamed": "Projek {name}. Senisim projek",
+  "profile_openFor": "Profail bilong {name}",
   "home_genres": "Ol Kain",
   "home_loadingProjects": "Lodim ol projek...",
   "home_loadingGenres": "Lodim ol kain...",
