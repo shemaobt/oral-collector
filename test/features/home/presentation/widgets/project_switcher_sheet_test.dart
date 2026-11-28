@@ -13,7 +13,9 @@ import 'package:oral_collector/features/home/presentation/widgets/project_switch
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/app_sheet.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../support/text_scale.dart';
@@ -133,15 +135,28 @@ void main() {
     );
   }
 
-  testWidgets('«Ver o projeto» closes the sheet and opens p1\'s page', (
+  testWidgets('«Ver o projeto» closes the sheet and opens the active page', (
     tester,
   ) async {
-    await _openSheet(tester);
+    await _openSheet(
+      tester,
+      held: const ProjectState(projects: [_p1, _p2], activeProject: _p2),
+    );
     await tester.tap(find.bySemanticsLabel(RegExp('^Ver o projeto')));
     await tester.pumpAndSettle();
 
     expect(find.text('Trocar projeto'), findsNothing);
-    expect(find.text('page p1'), findsOneWidget);
+    expect(find.text('page p2'), findsOneWidget);
+  });
+
+  testWidgets('the close disc is 44', (tester) async {
+    await _openSheet(tester);
+
+    final disc = find.descendant(
+      of: find.byType(RoundButton),
+      matching: find.byType(AppDisc),
+    );
+    expect(tester.getSize(disc), const Size(44, 44));
   });
 
   testWidgets(

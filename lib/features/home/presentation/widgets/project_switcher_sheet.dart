@@ -138,6 +138,7 @@ class _Title extends StatelessWidget {
           ),
           RoundButton.sign(
             sign: Sign.plus,
+            size: RoundButtonSize.small,
             turns: 0.125,
             tone: RoundButtonTone.onCard,
             semanticLabel: l10n.common_close,
