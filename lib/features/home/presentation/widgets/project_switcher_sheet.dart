@@ -71,6 +71,7 @@ class ProjectSwitcherSheet extends ConsumerWidget {
                           );
                         },
                       ),
+                    if (active != null) const AppRule(),
                   ],
                 ),
               ),
