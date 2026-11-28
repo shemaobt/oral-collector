@@ -159,22 +159,31 @@ void main() {
     expect(tester.getSize(disc), const Size(44, 44));
   });
 
-  testWidgets(
-    'a manager cold on Home is offered «Novo projeto» once roles load',
-    (tester) async {
-      final client = _Client();
-      when(() => client.get(any())).thenAnswer(
-        (_) async => http.Response('{"project_roles": {"p1": "manager"}}', 200),
-      );
-      await _openSheet(
-        tester,
-        roles: [
-          authenticatedClientProvider.overrideWithValue(client),
-          authNotifierProvider.overrideWith(_Manager.new),
-        ],
-      );
+  for (final (who, status, body, offered) in [
+    ('a manager', 200, '{"project_roles": {"p1": "manager"}}', true),
+    ('a member', 200, '{"project_roles": {"p1": "member"}}', false),
+    ('a user whose roles fetch fails', 500, '{}', false),
+  ]) {
+    testWidgets(
+      '$who cold on Home: «Novo projeto» is ${offered ? '' : 'not '}offered',
+      (tester) async {
+        final client = _Client();
+        when(
+          () => client.get(any()),
+        ).thenAnswer((_) async => http.Response(body, status));
+        await _openSheet(
+          tester,
+          roles: [
+            authenticatedClientProvider.overrideWithValue(client),
+            authNotifierProvider.overrideWith(_Manager.new),
+          ],
+        );
 
-      expect(find.text('Novo projeto'), findsOneWidget);
-    },
-  );
+        expect(
+          find.text('Novo projeto'),
+          offered ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+  }
 }
