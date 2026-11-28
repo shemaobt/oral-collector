@@ -10,12 +10,14 @@ class FaltaFazer extends StatelessWidget {
     required this.incompleteCount,
     required this.onSave,
     required this.onComplete,
+    this.padding = EdgeInsets.zero,
   });
 
   final int unsavedCount;
   final int incompleteCount;
   final VoidCallback onSave;
   final VoidCallback onComplete;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +39,9 @@ class FaltaFazer extends StatelessWidget {
         ),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
-    return SlabCard(title: l10n.home_needsDoing, rows: rows);
+    return Padding(
+      padding: padding,
+      child: SlabCard(title: l10n.home_needsDoing, rows: rows),
+    );
   }
 }

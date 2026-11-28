@@ -60,6 +60,8 @@ class HomeNotifier extends Notifier<HomeState> {
 
   Future<void> refreshAll() async {
     state = state.copyWith(isRefreshing: true);
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    if (projectId != null) ref.invalidate(projectStatsProvider(projectId));
     await _loadLocalStats();
     state = state.copyWith(isRefreshing: false, greeting: _computeGreeting());
   }
