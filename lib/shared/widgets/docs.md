@@ -288,6 +288,18 @@ Path: @/lib/shared/widgets
   the shapes are out of semantics. The leading shape sits at the right under
   right-to-left.
 
+- **`ArriveSwap` and `Arrive`** ([arrive.dart](arrive.dart)) are how a list's
+  first answer shows. `ArriveSwap(waiting, shapes)` keeps the `shapes` while
+  `waiting`; when `waiting` turns false they fade out over `fast` on `leave`,
+  then take no room. Under less motion, or when it never waited, they are gone
+  in one frame. `Arrive(turn, child)` is one row: after `fast` plus `turn ×
+  stagger` it fades in over `base` on `enter` while it rises `rise`, in its own
+  `RepaintBoundary`, taking no tap until it begins. A null `turn` is whole on
+  its first frame. The arrival plays once, when the row is built: the caller
+  gives a `turn` only to the rows built in the frame the waiting ended, and
+  null to every row built later (scrolled to, refreshed, new data). The row's
+  tree keeps one shape before and after, so a tap across its end still lands.
+
 - **`AppButton`** ([app_button.dart](app_button.dart)) is the kit's pressable
   word, built on [hand_cut_button_style.dart](hand_cut_button_style.dart):
   `ink` (the main one) or `quiet`; `quietOnCard` when it stands on a card. An
