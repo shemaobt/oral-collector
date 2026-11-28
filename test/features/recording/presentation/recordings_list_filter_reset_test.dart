@@ -186,7 +186,7 @@ void main() {
     expect(filterOf(tester), PendencyKind.storyteller);
   });
 
-  testWidgets('clearing every filter empties the search field too', (
+  testWidgets('clearing every filter keeps the search text and the field', (
     tester,
   ) async {
     await openList(tester, null);
@@ -206,8 +206,12 @@ void main() {
     await tester.pump();
 
     expect(
+      container.read(recordingsListNotifierProvider).searchQuery,
+      'hunter',
+    );
+    expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      isEmpty,
+      'hunter',
     );
   });
 
