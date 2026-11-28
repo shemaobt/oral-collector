@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/material.dart' as material;
-import 'package:obt_lints_example/shared/widgets/kit_fixture.dart';
+
+import '../shared/widgets/kit_fixture.dart';
 
 void noop() {}
 
