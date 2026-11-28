@@ -95,6 +95,7 @@ class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
                           );
                         },
                       ),
+                    if (active != null) const AppRule(),
                   ],
                 ),
               ),
