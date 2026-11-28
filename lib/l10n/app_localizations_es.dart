@@ -122,17 +122,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_backToSignIn => 'Volver a iniciar sesión';
 
   @override
-  String get auth_emailLabel => 'Correo Electrónico';
+  String get auth_emailLabel => 'Correo electrónico';
 
   @override
   String get auth_emailHint => 'tu@correo.com';
 
   @override
-  String get auth_emailRequired => 'Por favor, ingresa tu correo electrónico';
+  String get auth_emailRequired => 'Por favor, ingresa tu correo electrónico.';
 
   @override
   String get auth_emailInvalid =>
-      'Por favor, ingresa un correo electrónico válido';
+      'Por favor, ingresa un correo electrónico válido.';
 
   @override
   String get auth_passwordLabel => 'Contraseña';
@@ -141,11 +141,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_passwordHint => 'Al menos 6 caracteres';
 
   @override
-  String get auth_passwordRequired => 'Por favor, ingresa tu contraseña';
+  String get auth_passwordRequired => 'Por favor, ingresa tu contraseña.';
 
   @override
-  String get auth_passwordTooShort =>
-      'La contraseña debe tener al menos 6 caracteres';
+  String get auth_passwordTooShort => 'Al menos 8 caracteres.';
+
+  @override
+  String get auth_showPassword => 'Mostrar';
+
+  @override
+  String get auth_hidePassword => 'Ocultar';
+
+  @override
+  String get auth_showPasswordLabel => 'Mostrar la contraseña';
+
+  @override
+  String get auth_hidePasswordLabel => 'Ocultar la contraseña';
 
   @override
   String get auth_confirmPasswordLabel => 'Confirmar Contraseña';
@@ -167,7 +178,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_nameHint => 'Tu nombre completo';
 
   @override
-  String get auth_nameRequired => 'Por favor, ingresa tu nombre para mostrar';
+  String get auth_nameRequired => 'Por favor, ingresa tu nombre para mostrar.';
 
   @override
   String get auth_signIn => 'Iniciar Sesión';

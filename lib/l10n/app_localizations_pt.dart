@@ -122,16 +122,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_backToSignIn => 'Voltar para login';
 
   @override
-  String get auth_emailLabel => 'Endereço de E-mail';
+  String get auth_emailLabel => 'E-mail';
 
   @override
   String get auth_emailHint => 'seu@email.com';
 
   @override
-  String get auth_emailRequired => 'Por favor, insira seu e-mail';
+  String get auth_emailRequired => 'Por favor, insira seu e-mail.';
 
   @override
-  String get auth_emailInvalid => 'Por favor, insira um e-mail válido';
+  String get auth_emailInvalid => 'Por favor, insira um e-mail válido.';
 
   @override
   String get auth_passwordLabel => 'Senha';
@@ -140,10 +140,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_passwordHint => 'No mínimo 6 caracteres';
 
   @override
-  String get auth_passwordRequired => 'Por favor, insira sua senha';
+  String get auth_passwordRequired => 'Por favor, insira sua senha.';
 
   @override
-  String get auth_passwordTooShort => 'A senha deve ter no mínimo 6 caracteres';
+  String get auth_passwordTooShort => 'Pelo menos 8 caracteres.';
+
+  @override
+  String get auth_showPassword => 'Mostrar';
+
+  @override
+  String get auth_hidePassword => 'Ocultar';
+
+  @override
+  String get auth_showPasswordLabel => 'Mostrar a senha';
+
+  @override
+  String get auth_hidePasswordLabel => 'Ocultar a senha';
 
   @override
   String get auth_confirmPasswordLabel => 'Confirmar Senha';
@@ -164,7 +176,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_nameHint => 'Seu nome completo';
 
   @override
-  String get auth_nameRequired => 'Por favor, insira seu nome de exibição';
+  String get auth_nameRequired => 'Por favor, insira seu nome de exibição.';
 
   @override
   String get auth_signIn => 'Entrar';

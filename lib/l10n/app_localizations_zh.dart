@@ -126,10 +126,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_emailHint => '你的@邮箱.com';
 
   @override
-  String get auth_emailRequired => '请输入您的电子邮箱';
+  String get auth_emailRequired => '请输入您的电子邮箱。';
 
   @override
-  String get auth_emailInvalid => '请输入有效的电子邮箱';
+  String get auth_emailInvalid => '请输入有效的电子邮箱。';
 
   @override
   String get auth_passwordLabel => '密码';
@@ -138,10 +138,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_passwordHint => '至少6个字符';
 
   @override
-  String get auth_passwordRequired => '请输入您的密码';
+  String get auth_passwordRequired => '请输入您的密码。';
 
   @override
-  String get auth_passwordTooShort => '密码至少需要6个字符';
+  String get auth_passwordTooShort => '至少8个字符。';
+
+  @override
+  String get auth_showPassword => '显示';
+
+  @override
+  String get auth_hidePassword => '隐藏';
+
+  @override
+  String get auth_showPasswordLabel => '显示密码';
+
+  @override
+  String get auth_hidePasswordLabel => '隐藏密码';
 
   @override
   String get auth_confirmPasswordLabel => '确认密码';
@@ -162,7 +174,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_nameHint => '您的全名';
 
   @override
-  String get auth_nameRequired => '请输入您的显示名称';
+  String get auth_nameRequired => '请输入您的显示名称。';
 
   @override
   String get auth_signIn => '登录';

@@ -126,10 +126,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_emailHint => 'بريدك@الإلكتروني.com';
 
   @override
-  String get auth_emailRequired => 'يرجى إدخال بريدك الإلكتروني';
+  String get auth_emailRequired => 'يرجى إدخال بريدك الإلكتروني.';
 
   @override
-  String get auth_emailInvalid => 'يرجى إدخال بريد إلكتروني صالح';
+  String get auth_emailInvalid => 'يرجى إدخال بريد إلكتروني صالح.';
 
   @override
   String get auth_passwordLabel => 'كلمة المرور';
@@ -138,11 +138,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_passwordHint => '٦ أحرف على الأقل';
 
   @override
-  String get auth_passwordRequired => 'يرجى إدخال كلمة المرور';
+  String get auth_passwordRequired => 'يرجى إدخال كلمة المرور.';
 
   @override
-  String get auth_passwordTooShort =>
-      'يجب أن تتكون كلمة المرور من ٦ أحرف على الأقل';
+  String get auth_passwordTooShort => '٨ أحرف على الأقل.';
+
+  @override
+  String get auth_showPassword => 'إظهار';
+
+  @override
+  String get auth_hidePassword => 'إخفاء';
+
+  @override
+  String get auth_showPasswordLabel => 'إظهار كلمة المرور';
+
+  @override
+  String get auth_hidePasswordLabel => 'إخفاء كلمة المرور';
 
   @override
   String get auth_confirmPasswordLabel => 'تأكيد كلمة المرور';
@@ -163,7 +174,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_nameHint => 'اسمك الكامل';
 
   @override
-  String get auth_nameRequired => 'يرجى إدخال اسم العرض';
+  String get auth_nameRequired => 'يرجى إدخال اسم العرض.';
 
   @override
   String get auth_signIn => 'تسجيل الدخول';
