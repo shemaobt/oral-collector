@@ -56,8 +56,8 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
     required this.onSoft,
     required this.noteInk,
     required this.stretch,
-    this.photoShade = const Color.fromRGBO(20, 16, 11, 0.26),
-    this.glassLine = const Color.fromRGBO(255, 255, 255, 0.55),
+    required this.photoShade,
+    required this.glassLine,
   });
 
   static Color _keep(Color? next, Color current) => next ?? current;
@@ -273,6 +273,8 @@ abstract class AppColors {
     onSoft: error,
     noteInk: foreground,
     stretch: Color(0xFFF2D8C2),
+    photoShade: Color.fromRGBO(20, 16, 11, 0.26),
+    glassLine: Color.fromRGBO(255, 255, 255, 0.55),
   );
 
   static const dark = AppColorSet(
@@ -301,6 +303,7 @@ abstract class AppColors {
     onSoft: Color(0xFF872F00),
     noteInk: Color(0xFF33321A),
     stretch: Color(0xFF5A593D),
+    photoShade: Color.fromRGBO(20, 16, 11, 0.26),
     glassLine: Color.fromRGBO(255, 255, 255, 0.14),
   );
 }

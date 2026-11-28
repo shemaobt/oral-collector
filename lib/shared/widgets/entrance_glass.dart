@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -35,34 +36,47 @@ class EntranceGlass extends StatelessWidget {
   final EntrancePhoto photo;
   final Alignment photoAlignment;
 
-  static Future<void> precache(BuildContext context) =>
-      precacheImage(AssetImage(EntrancePhoto.login.asset), context);
+  static Future<void> precache() {
+    final decoded = Completer<void>();
+    final stream = AssetImage(
+      EntrancePhoto.login.asset,
+    ).resolve(ImageConfiguration.empty);
+    late final ImageStreamListener listener;
+    void finish() {
+      stream.removeListener(listener);
+      decoded.complete();
+    }
 
-  static ColorFilter get _saturate {
-    const s = _saturation;
-    return const ColorFilter.matrix(<double>[
-      0.213 + 0.787 * s,
-      0.715 - 0.715 * s,
-      0.072 - 0.072 * s,
-      0,
-      0,
-      0.213 - 0.213 * s,
-      0.715 + 0.285 * s,
-      0.072 - 0.072 * s,
-      0,
-      0,
-      0.213 - 0.213 * s,
-      0.715 - 0.715 * s,
-      0.072 + 0.928 * s,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-    ]);
+    listener = ImageStreamListener(
+      (_, _) => finish(),
+      onError: (_, _) => finish(),
+    );
+    stream.addListener(listener);
+    return decoded.future;
   }
+
+  static const _saturate = ColorFilter.matrix(<double>[
+    0.213 + 0.787 * _saturation,
+    0.715 - 0.715 * _saturation,
+    0.072 - 0.072 * _saturation,
+    0,
+    0,
+    0.213 - 0.213 * _saturation,
+    0.715 + 0.285 * _saturation,
+    0.072 - 0.072 * _saturation,
+    0,
+    0,
+    0.213 - 0.213 * _saturation,
+    0.715 - 0.715 * _saturation,
+    0.072 + 0.928 * _saturation,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -91,41 +105,48 @@ class EntranceGlass extends StatelessWidget {
             ),
           ),
         ),
-        CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: SizedBox(height: media.padding.top + sheetTop),
-            ),
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: ClipRRect(
-                borderRadius: radius,
-                child: BackdropFilter(
-                  filter: ImageFilter.compose(
-                    outer: ImageFilter.blur(sigmaX: _blur, sigmaY: _blur),
-                    inner: _saturate,
+        LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: Column(
+              children: [
+                SizedBox(height: media.padding.top + sheetTop),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: box.maxHeight - media.padding.top - sheetTop,
                   ),
-                  child: CustomPaint(
-                    foregroundPainter: _TopLine(colors.glassLine, radius),
-                    child: ColoredBox(
-                      color: colors.background.withValues(alpha: _page),
-                      child: Padding(
-                        padding: _padding.copyWith(
-                          bottom: _padding.bottom + media.padding.bottom,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: _gap,
-                          children: children,
+                  child: ClipRRect(
+                    borderRadius: radius,
+                    child: BackdropFilter(
+                      filter: ImageFilter.compose(
+                        outer: ImageFilter.blur(sigmaX: _blur, sigmaY: _blur),
+                        inner: _saturate,
+                      ),
+                      child: CustomPaint(
+                        foregroundPainter: _TopLine(colors.glassLine, radius),
+                        child: ColoredBox(
+                          color: colors.background.withValues(alpha: _page),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              _padding.left + media.padding.left,
+                              _padding.top,
+                              _padding.right + media.padding.right,
+                              _padding.bottom + media.padding.bottom,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: _gap,
+                              children: children,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ],
     );

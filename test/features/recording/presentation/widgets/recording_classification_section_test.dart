@@ -38,6 +38,8 @@ const _testColors = AppColorSet(
   onSoft: Color(0xFF000000),
   noteInk: Color(0xFF000000),
   stretch: Color(0xFF000000),
+  photoShade: Color(0xFF000000),
+  glassLine: Color(0xFFFFFFFF),
 );
 
 Widget _wrap(Widget child) => MaterialApp(

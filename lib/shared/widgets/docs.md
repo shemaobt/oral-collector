@@ -75,7 +75,8 @@ Path: @/lib/shared/widgets
   from the screen's top, shaded) with a sheet of frosted glass over it from
   `sheetTop` under the status bar to the screen's bottom; `children` scroll on
   the sheet, the photo stays. For the entrance only: no other screen has glass.
-  `precache` loads the sign-in photo before the first frame.
+  `precache` decodes the sign-in photo; the startup gate awaits it. `children`
+  lay out with unbounded height, so a child that needs a bounded one fails.
 - [app_mark.dart](app_mark.dart) is the app's mark without a frame: two colours
   in light, one (`foreground`) in dark, or `color` when given. It reads
   «Oral Collector» once.

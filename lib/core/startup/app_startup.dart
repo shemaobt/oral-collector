@@ -10,7 +10,10 @@ import '../theme/app_theme.dart';
 /// the login screen on cold start. The network refresh is intentionally NOT
 /// awaited here; it runs after the gate resolves.
 final appStartupProvider = FutureProvider<void>((ref) async {
-  await ref.read(authNotifierProvider.notifier).restoreSession();
+  await Future.wait([
+    ref.read(authNotifierProvider.notifier).restoreSession(),
+    EntranceGlass.precache(),
+  ]);
 });
 
 /// Minimal themed splash shown while [appStartupProvider] resolves. It brings
@@ -19,19 +22,8 @@ final appStartupProvider = FutureProvider<void>((ref) async {
 /// It must not be a [MaterialApp]: that app's root Navigator reports its `/`
 /// route to the engine, which on web rewrites the address bar before the router
 /// reads it, so every opened link (the password-reset link first) became `/`.
-class StartupSplash extends StatefulWidget {
+class StartupSplash extends StatelessWidget {
   const StartupSplash({super.key});
-
-  @override
-  State<StartupSplash> createState() => _StartupSplashState();
-}
-
-class _StartupSplashState extends State<StartupSplash> {
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    EntranceGlass.precache(context);
-  }
 
   @override
   Widget build(BuildContext context) {
