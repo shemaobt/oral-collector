@@ -1,0 +1,21 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/features/auth/presentation/widgets/entrance_fields.dart';
+import 'package:oral_collector/l10n/app_localizations_pt.dart';
+
+void main() {
+  final pt = AppLocalizationsPt();
+
+  group('password check', () {
+    test('empty asks for the password', () {
+      expect(checkPassword(pt, ''), 'Por favor, insira sua senha.');
+    });
+
+    test('7 characters are too short', () {
+      expect(checkPassword(pt, '1234567'), 'Pelo menos 8 caracteres.');
+    });
+
+    test('8 characters pass', () {
+      expect(checkPassword(pt, '12345678'), isNull);
+    });
+  });
+}

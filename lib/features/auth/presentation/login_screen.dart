@@ -27,7 +27,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -115,12 +114,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   LoginForm(
                     emailController: _emailController,
                     passwordController: _passwordController,
-                    obscurePassword: _obscurePassword,
-                    onToggleObscure: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
-                    },
                     onLogin: _handleLogin,
                     isLoading: authState.isLoading,
                     colors: colors,
@@ -195,12 +188,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   LoginForm(
                     emailController: _emailController,
                     passwordController: _passwordController,
-                    obscurePassword: _obscurePassword,
-                    onToggleObscure: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
-                    },
                     onLogin: _handleLogin,
                     isLoading: authState.isLoading,
                     colors: colors,

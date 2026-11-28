@@ -22,8 +22,6 @@ Future<void> _pump(WidgetTester tester, double scale) async {
         builder: (context) => LoginForm(
           emailController: email,
           passwordController: password,
-          obscurePassword: true,
-          onToggleObscure: () {},
           onLogin: () {},
           isLoading: false,
           colors: AppColors.light,
