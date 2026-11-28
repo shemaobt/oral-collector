@@ -257,6 +257,13 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       ref.read(recordingsListNotifierProvider.notifier).fetchRecordings();
     });
 
+    ref.listen(recordingsListNotifierProvider.select((s) => s.searchQuery), (
+      _,
+      query,
+    ) {
+      if (_searchController.text != query) _searchController.text = query;
+    });
+
     ref.listen(recordingsListNotifierProvider.select((s) => s.isLoading), (
       wasLoading,
       loading,
