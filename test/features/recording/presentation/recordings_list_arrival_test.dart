@@ -220,4 +220,21 @@ void main() {
 
     expect(opened, ['r0']);
   });
+
+  testWidgets('a row that has not begun to arrive takes no tap', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    await _pumpList(tester, _GatedApi(3), opened: opened);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(find.text('Story 2'), warnIfMissed: false);
+    await tester.pump();
+    expect(opened, isEmpty);
+
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Story 2'));
+    await tester.pumpAndSettle();
+    expect(opened, ['r2']);
+  });
 }
