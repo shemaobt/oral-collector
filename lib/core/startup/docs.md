@@ -71,7 +71,7 @@ Path: @/lib/core/startup
 ```
 main.build()
   └─ watch(appStartupProvider)
-       ├─ loading → StartupSplash            (themed spinner, no Navigator)
+       ├─ loading → StartupSplash            (the mark and the name, still; no Navigator)
        ├─ error   → _buildApp()              (logged-out → router sends to /login)
        └─ data    → _buildApp()              (router's first redirect on settled auth)
 
@@ -83,8 +83,10 @@ main bootstrap microtask
 - `appStartupProvider` resolves once and is cached for the app lifetime (non-
   autoDispose `FutureProvider`); `main.dart`'s `build()` watch and the microtask
   `.future` await share that single resolution.
-- `StartupSplash` is a `const` `StatelessWidget` with no logic — a centered
-  `CircularProgressIndicator` on a `Material` in the platform-brightness theme.
+- `StartupSplash` is a `const` `StatelessWidget` with no logic — the app's mark
+  over «Oral Collector», centred and still, on a `Material` in the
+  platform-brightness theme. It supplies its own `Localizations` (English; the
+  name is the same in every language) because `AppMark` reads the name.
 
 ### Things to Know
 

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../shared/widgets/app_mark.dart';
 import '../../shared/widgets/entrance_glass.dart';
 import '../auth/auth_notifier.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
 /// Awaits the must-finish-before-first-frame work — currently the local session
@@ -38,13 +41,47 @@ class StartupSplash extends StatelessWidget {
             textDirection: TextDirection.ltr,
             child: Theme(
               data: theme,
-              child: Material(
-                color: theme.scaffoldBackgroundColor,
-                child: const Center(child: CircularProgressIndicator()),
+              child: Localizations(
+                locale: const Locale('en'),
+                delegates: const [
+                  DefaultWidgetsLocalizations.delegate,
+                  AppLocalizations.delegate,
+                ],
+                child: Material(
+                  color: theme.scaffoldBackgroundColor,
+                  child: const _OpeningMark(),
+                ),
               ),
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _OpeningMark extends StatelessWidget {
+  const _OpeningMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = AppColors.of(context).foreground;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 60),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 18,
+          children: [
+            const AppMark(size: MarkSize.opening),
+            ExcludeSemantics(
+              child: Text(
+                AppLocalizations.of(context).appTitle,
+                style: AppTheme.innerTitle(foreground),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
