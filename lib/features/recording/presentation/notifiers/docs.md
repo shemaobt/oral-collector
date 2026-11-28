@@ -622,11 +622,11 @@ Path: @/lib/features/recording/presentation/notifiers
   (ENG-194).** The notifier has no `BuildContext`, so its metadata mutations
   resolve to a `RecordingMutationResult { success, savedLocallyOnly, failed,
   forbidden, titleConflict }` and the screen `switch`es on it to pick the
-  localized message and color (e.g. `forbidden` → `recording_updateNoPermission`
-  in `AppColors.of(context).warning`; `failed` → the action's generic failure;
-  `savedLocallyOnly` → `recording_savedOnDeviceOnly`, also in the warning
-  color, via the shared `_showSavedOnDeviceOnly` helper (ENG-399); `success` →
-  the success snackbar or nothing). This is the same headless →
+  localized message and tone (e.g. `forbidden` → `recording_updateNoPermission`
+  as a `QuickNoticeTone.failed` notice; `failed` → the action's generic failure;
+  `savedLocallyOnly` → `recording_savedOnDeviceOnly` with `Sign.info`, via the
+  shared `_showSavedOnDeviceOnly` helper (ENG-399); `success` → the success
+  notice or nothing). This is the same headless →
   result → widget-owns-UI boundary as the trim editor's `TrimSaveOutcome`. The
   audio paths instead **throw** (`downloadAndCache`, `downloadForExport`) or
   return a `bool` (`replaceAudio`) because the screen wraps them in a progress

@@ -140,7 +140,7 @@ void main() {
     testWidgets('is named in italic rather than painted as a system warning', (
       tester,
     ) async {
-      // Warning is reserved for system trouble — a corrupted file, a failed
+      // Error is reserved for system trouble — a corrupted file, a failed
       // upload. Spending it on an empty field tells the user something broke.
       await _pump(
         tester,
