@@ -397,36 +397,46 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     state = state.copyWith(recordings: updated);
   }
 
-  /// Hard-deletes a recording: marks it as leaving at once, then deletes it
-  /// remotely (only when it has a [serverId]), then the local row and the audio
-  /// file, then drops it from state. On a remote failure for a synced item the
-  /// mark is lifted and nothing local is touched, so the row and file survive
-  /// for a retry.
+  /// Hard-deletes a recording: remotely (only when it has a [serverId]), then
+  /// the local row and the audio file, then drops it from state. On a remote
+  /// failure for a synced item nothing local is touched, so the row and file
+  /// survive for a retry.
   Future<DeleteRecordingResult> deleteRecording(
     LocalRecordingEntity recording,
   ) async {
     final serverId = recording.serverId;
     final keys = {recording.id, ?serverId};
     state = state.copyWith(leaving: {...state.leaving, ...keys});
-    if (serverId != null) {
-      try {
-        await _apiRepo.deleteRecording(serverId);
-      } on ForbiddenException {
-        _unmark(keys);
-        return DeleteRecordingResult.forbidden;
-      } catch (e, st) {
-        _reportUnexpected(e, st);
-        _unmark(keys);
-        return DeleteRecordingResult.failed;
+    try {
+      if (serverId != null) {
+        try {
+          await _apiRepo.deleteRecording(serverId);
+        } on ForbiddenException {
+          return DeleteRecordingResult.forbidden;
+        } catch (e, st) {
+          _reportUnexpected(e, st);
+          return DeleteRecordingResult.failed;
+        }
       }
+      await _deleteFromDevice(recording);
+      for (final key in keys) {
+        _deletedAtGeneration[key] = _fetchGeneration;
+      }
+      return DeleteRecordingResult.ok;
+    } finally {
+      state = state.copyWith(
+        recordings: _withoutDeleted(state.recordings, _fetchGeneration),
+        leaving: state.leaving.difference(keys),
+      );
     }
-    for (final key in keys) {
-      _deletedAtGeneration[key] = _fetchGeneration;
-    }
-    // The list shows the server-converted copy (id == serverId, empty
-    // localFilePath); a locally-created+uploaded row keeps its own local id.
-    // Resolve the real local row so both it and its audio file are removed and
-    // the row can't resurrect on the next merge.
+  }
+
+  // The list shows the server-converted copy (id == serverId, empty
+  // localFilePath); a locally-created+uploaded row keeps its own local id.
+  // Resolve the real local row so both it and its audio file are removed and
+  // the row can't resurrect on the next merge.
+  Future<void> _deleteFromDevice(LocalRecordingEntity recording) async {
+    final serverId = recording.serverId;
     final localRow =
         await _localRepo.getRecordingById(recording.id) ??
         (serverId != null
@@ -442,19 +452,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         _reportUnexpected(e, st);
       }
     }
-    state = state.copyWith(
-      recordings: _withoutDeleted(state.recordings, _fetchGeneration),
-      leaving: state.leaving.difference(keys),
-    );
-    return DeleteRecordingResult.ok;
   }
 
-  void _unmark(Set<String> keys) {
-    state = state.copyWith(leaving: state.leaving.difference(keys));
-  }
-
-  /// [list] without the recordings deleted since the load of [gen] began. A
-  /// load begun after a delete has nothing to hide from, so its entries go.
   List<LocalRecordingEntity> _withoutDeleted(
     List<LocalRecordingEntity> list,
     int gen,

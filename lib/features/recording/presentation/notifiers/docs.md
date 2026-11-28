@@ -414,11 +414,13 @@ Path: @/lib/features/recording/presentation/notifiers
   [../../data/repositories/local_recording_repository.dart](../../data/repositories/local_recording_repository.dart),
   best-effort deletes the physical audio file via
   [/lib/core/platform/file_ops.dart](../../../../core/platform/file_ops.dart)'s
-  `deleteFile`, then optimistically removes the item from `state` (no
-  refetch). It returns `DeleteRecordingResult { ok, forbidden, failed }`
-  so the screen picks the snackbar without re-deriving it from an
-  exception. See Things to Know for the web-orphan fix and the
-  remote-failure semantics.
+  `deleteFile`, then removes the item from `state` (no refetch). It marks
+  the item `leaving` first, so the list drops it at once (ENG-3065), and
+  lifts the mark however the call ends, a throw included. Only once the
+  device copy is gone is it hidden from every load begun until then. It
+  returns `DeleteRecordingResult { ok, forbidden, failed }` so the screen
+  picks the snackbar without re-deriving it from an exception. See Things
+  to Know for the web-orphan fix and the remote-failure semantics.
 - `retryFailedUploads()` (ENG-404) is the bulk counterpart the recordings
   list offers over `failed`/`failed_exhausted` rows. It replaced a hard
   delete of the same set (the former `clearStaleRecordings`), which
