@@ -16,8 +16,6 @@ import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/locale_picker_sheet.dart';
 import '../../../shared/widgets/status_banner.dart';
-import '../../../shared/widgets/sync_status_indicator.dart';
-import '../../../shared/widgets/user_avatar.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
@@ -26,10 +24,10 @@ import '../../recording/presentation/widgets/unsaved_recordings_banner.dart';
 import '../../recording/presentation/widgets/unsaved_recordings_sheet.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/home_notifier.dart';
-import 'notifiers/home_state.dart';
 import 'widgets/expandable_record_fab.dart';
 import 'widgets/genre_card.dart';
 import 'widgets/hero_genre_card.dart';
+import 'widgets/home_top.dart';
 import 'widgets/no_project_card.dart';
 import 'widgets/project_switcher_sheet.dart';
 import 'widgets/stats_strip.dart';
@@ -143,17 +141,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     );
   }
 
-  String _resolveGreeting(AppLocalizations l10n, GreetingPeriod period) {
-    switch (period) {
-      case GreetingPeriod.morning:
-        return l10n.home_greetingMorning;
-      case GreetingPeriod.afternoon:
-        return l10n.home_greetingAfternoon;
-      case GreetingPeriod.evening:
-        return l10n.home_greetingEvening;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -197,14 +184,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     final totalDuration = homeState.totalDuration;
 
     final user = authState.currentUser;
-    final greetingText = _resolveGreeting(l10n, homeState.greeting);
-    final greeting =
-        (user?.displayName != null && user!.displayName!.isNotEmpty)
-        ? l10n.home_greetingWithName(
-            greetingText,
-            user.displayName!.split(' ').first,
-          )
-        : greetingText;
 
     final fabOffset = AppShell.fabBottomOffset(context);
 
@@ -224,30 +203,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
-              child: SizedBox(height: MediaQuery.of(context).padding.top + 16),
-            ),
-
-            SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SpacingScale.s20,
+                padding: EdgeInsets.fromLTRB(
+                  SpacingScale.s20,
+                  MediaQuery.of(context).padding.top + 6,
+                  SpacingScale.s20,
+                  0,
                 ),
-                child: Row(
-                  children: [
-                    UserAvatar(
-                      radius: 21,
-                      avatarUrl: user?.avatarUrl,
-                      displayName: user?.displayName,
-                      email: user?.email,
-                    ),
-                    const Spacer(),
-                    const SyncStatusIndicator(),
-                  ],
+                child: HomeTop(
+                  projectName: activeProject?.name,
+                  displayName: user?.displayName,
+                  email: user?.email,
+                  avatarUrl: user?.avatarUrl,
+                  onSwitchProject: () => _showProjectSwitcher(context),
+                  onOpenProfile: () => context.go('/profile'),
                 ),
               ),
             ),
-
-            SliverToBoxAdapter(child: _GreetingHeader(greeting: greeting)),
 
             if (isOffline)
               SliverToBoxAdapter(child: StatusBanner.offline(l10n)),
@@ -282,15 +254,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
             ),
 
             if (activeProject != null) ...[
-              SliverToBoxAdapter(
-                child: _ProjectPickerRow(
-                  projectName: activeProject.name,
-                  languageName: activeProject.languageName,
-                  projectCount: projectState.projects.length,
-                  onShowSwitcher: () => _showProjectSwitcher(context),
-                ),
-              ),
-
               SliverToBoxAdapter(
                 child: StatsStrip(
                   totalRecordings: totalRecordings,
@@ -407,121 +370,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _GreetingHeader extends StatelessWidget {
-  const _GreetingHeader({required this.greeting});
-
-  final String greeting;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        SpacingScale.s20,
-        18,
-        SpacingScale.s20,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(greeting, style: theme.textTheme.headlineLarge),
-          const SizedBox(height: SpacingScale.s4),
-          Text(
-            l10n.home_subtitle,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.secondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProjectPickerRow extends StatelessWidget {
-  const _ProjectPickerRow({
-    required this.projectName,
-    required this.languageName,
-    required this.projectCount,
-    required this.onShowSwitcher,
-  });
-
-  final String projectName;
-  final String? languageName;
-  final int projectCount;
-  final VoidCallback onShowSwitcher;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final hasMultiple = projectCount > 1;
-    return Semantics(
-      label: l10n.home_switchProject,
-      button: hasMultiple,
-      child: InkWell(
-        onTap: hasMultiple ? onShowSwitcher : null,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            SpacingScale.s20,
-            SpacingScale.s24,
-            SpacingScale.s20,
-            0,
-          ),
-          child: Row(
-            children: [
-              Icon(LucideIcons.folderOpen, size: 18, color: colors.accent),
-              const SizedBox(width: SpacingScale.s8),
-              Flexible(
-                child: Text(
-                  projectName,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (languageName != null) ...[
-                const SizedBox(width: SpacingScale.s8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SpacingScale.s8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: isDark ? 0.2 : 0.1),
-                    borderRadius: BorderRadius.circular(RadiusScale.r8),
-                  ),
-                  child: Text(
-                    languageName!,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-              if (hasMultiple) ...[
-                const SizedBox(width: SpacingScale.s8),
-                Icon(
-                  LucideIcons.chevronDown,
-                  size: 16,
-                  color: colors.secondary,
-                ),
-              ],
-            ],
-          ),
         ),
       ),
     );
