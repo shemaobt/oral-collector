@@ -98,6 +98,8 @@
   "stats_recorded": "grabado",
   "stats_members": "miembros",
   "project_switchTitle": "Cambiar Proyecto",
+  "project_viewProject": "Ver el proyecto",
+  "project_viewProjectHint": "Narradores, equipo y cifras",
   "project_projects": "Proyectos",
   "project_subtitle": "Gestiona tus colecciones",
   "project_noProjectsTitle": "Aún no hay proyectos",

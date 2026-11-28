@@ -98,6 +98,8 @@
   "stats_recorded": "rekodim pinis",
   "stats_members": "ol memba",
   "project_switchTitle": "Senisim Projek",
+  "project_viewProject": "Lukim projek",
+  "project_viewProjectHint": "Ol stori man, tim na namba",
   "project_projects": "Ol Projek",
   "project_subtitle": "Lukautim ol koleksen bilong yu",
   "project_noProjectsTitle": "I no gat projek yet",

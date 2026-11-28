@@ -98,6 +98,8 @@
   "stats_recorded": "녹음됨",
   "stats_members": "구성원",
   "project_switchTitle": "프로젝트 전환",
+  "project_viewProject": "프로젝트 보기",
+  "project_viewProjectHint": "화자, 팀, 숫자",
   "project_projects": "프로젝트",
   "project_subtitle": "컬렉션 관리",
   "project_noProjectsTitle": "프로젝트가 아직 없습니다",

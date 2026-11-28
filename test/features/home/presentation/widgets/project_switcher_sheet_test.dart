@@ -33,7 +33,7 @@ Future<ProviderContainer> _openSheet(WidgetTester tester) async {
       builder: (context) => TextButton(
         onPressed: () => showAppSheet<void>(
           context: context,
-          builder: (_) => const ProjectSwitcherSheet(),
+          builder: (_) => ProjectSwitcherSheet(onViewProject: () {}),
         ),
         child: const Text('open'),
       ),

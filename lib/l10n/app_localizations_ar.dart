@@ -303,6 +303,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_switchTitle => 'تبديل المشروع';
 
   @override
+  String get project_viewProject => 'عرض المشروع';
+
+  @override
+  String get project_viewProjectHint => 'الرواة والفريق والأرقام';
+
+  @override
   String get project_projects => 'المشاريع';
 
   @override

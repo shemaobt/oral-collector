@@ -108,6 +108,8 @@
   "stats_recorded": "已录制",
   "stats_members": "成员",
   "project_switchTitle": "切换项目",
+  "project_viewProject": "查看项目",
+  "project_viewProjectHint": "讲述者、团队和数据",
   "project_projects": "项目",
   "project_subtitle": "管理您的收藏",
   "project_noProjectsTitle": "暂无项目",

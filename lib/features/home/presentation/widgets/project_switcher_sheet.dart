@@ -5,16 +5,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_choice.dart';
+import '../../../../shared/widgets/app_disc.dart';
+import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/still_rows.dart';
 import '../../../project/domain/entities/project.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 
 class ProjectSwitcherSheet extends ConsumerWidget {
-  const ProjectSwitcherSheet({super.key});
+  const ProjectSwitcherSheet({super.key, required this.onViewProject});
+
+  final VoidCallback onViewProject;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectNotifierProvider);
     return SafeArea(
       top: false,
@@ -46,6 +51,15 @@ class ProjectSwitcherSheet extends ConsumerWidget {
                               .setActiveProject(project);
                         },
                       ),
+                    if (state.activeProject != null)
+                      _DoorRow(
+                        title: l10n.project_viewProject,
+                        hint: l10n.project_viewProjectHint,
+                        onTap: () {
+                          Navigator.pop(context);
+                          onViewProject();
+                        },
+                      ),
                   ],
                 ),
               ),
@@ -61,16 +75,40 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    void close() => Navigator.pop(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          AppLocalizations.of(context).project_switchTitle,
-          style: Theme.of(
-            context,
-          ).textTheme.displayMedium?.copyWith(fontSize: 32),
-        ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.project_switchTitle,
+              style: Theme.of(
+                context,
+              ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: l10n.common_close,
+            onTap: close,
+            excludeSemantics: true,
+            child: SizedBox.square(
+              dimension: 48,
+              child: Pressable(
+                onTap: close,
+                customBorder: const CircleBorder(),
+                child: const Center(
+                  child: AppDisc(
+                    pressable: true,
+                    child: BrushSign(Sign.plus, turns: 0.125),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -134,6 +172,63 @@ class _ProjectRow extends StatelessWidget {
                   ],
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DoorRow extends StatelessWidget {
+  const _DoorRow({
+    required this.title,
+    required this.hint,
+    required this.onTap,
+  });
+
+  final String title;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: '$title. $hint',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 62),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            spacing: 14,
+            children: [
+              const BrushSign(Sign.folder, size: 26),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 1,
+                  children: [
+                    Text(
+                      title,
+                      style: text.bodyLarge?.copyWith(
+                        fontSize: 17,
+                        height: 1.25,
+                      ),
+                    ),
+                    Text(
+                      hint,
+                      style: text.bodySmall?.copyWith(color: colors.secondary),
+                    ),
+                  ],
+                ),
+              ),
+              BrushSign(Sign.next, size: 14, color: colors.secondary),
             ],
           ),
         ),

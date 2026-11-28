@@ -98,6 +98,8 @@
   "stats_recorded": "enregistré",
   "stats_members": "membres",
   "project_switchTitle": "Changer de Projet",
+  "project_viewProject": "Voir le projet",
+  "project_viewProjectHint": "Narrateurs, équipe et chiffres",
   "project_projects": "Projets",
   "project_subtitle": "Gérez vos collections",
   "project_noProjectsTitle": "Aucun projet pour le moment",

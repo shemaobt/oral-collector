@@ -116,7 +116,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     showAppSheet(
       context: context,
       constraints: const BoxConstraints(maxWidth: 600),
-      builder: (_) => const ProjectSwitcherSheet(),
+      builder: (_) => ProjectSwitcherSheet(
+        onViewProject: () {
+          final id = ref.read(projectNotifierProvider).activeProject?.id;
+          if (id != null) {
+            openScreen<void>(context, ref, '/project/$id/settings');
+          }
+        },
+      ),
     );
   }
 

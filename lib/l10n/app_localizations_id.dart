@@ -306,6 +306,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_switchTitle => 'Ganti Proyek';
 
   @override
+  String get project_viewProject => 'Lihat proyek';
+
+  @override
+  String get project_viewProjectHint => 'Narator, tim, dan angka';
+
+  @override
   String get project_projects => 'Proyek';
 
   @override

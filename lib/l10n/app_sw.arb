@@ -98,6 +98,8 @@
   "stats_recorded": "imerekodwa",
   "stats_members": "wanachama",
   "project_switchTitle": "Badilisha Mradi",
+  "project_viewProject": "Tazama mradi",
+  "project_viewProjectHint": "Wasimulizi, timu na namba",
   "project_projects": "Miradi",
   "project_subtitle": "Simamia makusanyo yako",
   "project_noProjectsTitle": "Hakuna miradi bado",

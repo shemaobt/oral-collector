@@ -299,6 +299,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_switchTitle => '切换项目';
 
   @override
+  String get project_viewProject => '查看项目';
+
+  @override
+  String get project_viewProjectHint => '讲述者、团队和数据';
+
+  @override
   String get project_projects => '项目';
 
   @override
