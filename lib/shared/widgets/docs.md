@@ -78,8 +78,8 @@ Path: @/lib/shared/widgets
   `precache` decodes the sign-in photo; the startup gate awaits it. `children`
   lay out with unbounded height, so a child that needs a bounded one fails.
 - [app_mark.dart](app_mark.dart) is the app's mark without a frame: two colours
-  in light, one (`foreground`) in dark, or `color` when given. It reads
-  «Oral Collector» once.
+  in light, one (`foreground`) in dark, or `color` when given. `label` makes it
+  an image for screen readers; with none it is skipped.
 - [app_tile.dart](app_tile.dart) is the flat card, [row_group.dart](row_group.dart)
   stacks [app_row.dart](app_row.dart) and [app_data_row.dart](app_data_row.dart) in it.
 - Stateless composition is the norm; stateful widgets exist only to own an
