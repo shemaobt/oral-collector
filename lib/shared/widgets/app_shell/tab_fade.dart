@@ -94,17 +94,24 @@ class _TabFadeState extends State<TabFade> with SingleTickerProviderStateMixin {
       offstage: !shown && !leaving,
       child: TickerMode(
         enabled: shown,
-        child: IgnorePointer(
-          ignoring: !shown,
-          child: FadeTransition(
-            opacity:
-                (leaving ? _leaveOpacity : _enterOpacity) ??
-                kAlwaysCompleteAnimation,
-            child: ScaleTransition(
-              scale:
-                  (leaving ? _leaveScale : _enterScale) ??
+        child: ExcludeFocus(
+          excluding: !shown,
+          child: ListenableBuilder(
+            listenable: _controller,
+            builder: (context, child) => IgnorePointer(
+              ignoring: !shown || _controller.value < _split,
+              child: child,
+            ),
+            child: FadeTransition(
+              opacity:
+                  (leaving ? _leaveOpacity : _enterOpacity) ??
                   kAlwaysCompleteAnimation,
-              child: RepaintBoundary(child: child),
+              child: ScaleTransition(
+                scale:
+                    (leaving ? _leaveScale : _enterScale) ??
+                    kAlwaysCompleteAnimation,
+                child: RepaintBoundary(child: child),
+              ),
             ),
           ),
         ),

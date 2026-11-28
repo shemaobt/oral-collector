@@ -37,9 +37,9 @@ Path: @/lib/core/router
   wraps a `StatefulShellRoute`: each tab is a branch with its own
   Navigator, kept alive while another tab shows. Its container is `TabFade`,
   not go_router's `IndexedStack`: a tab change fades the tab that leaves out,
-  then the one that arrives in (a cut under less motion). Only the tab in use
-  takes taps and runs tickers; a tab that is neither showing nor leaving is
-  offstage, as in go_router's own container. A tab tap is `goBranch`: it
+  then the one that arrives in (a cut under less motion). A tab that is not in
+  use is out of reach, as in go_router's own container, and the arriving tab
+  takes taps only once it starts to show. A tab tap is `goBranch`: it
   returns to the branch's last screen, or to its first when the tab is already
   in use. Record always opens at its first screen.
 - **A tab's screen outlives its visit, so it refreshes on return.** The shell

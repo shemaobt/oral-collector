@@ -7,6 +7,7 @@ import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/router/app_router.dart';
+import 'package:oral_collector/core/theme/app_motion.dart';
 import 'package:oral_collector/features/admin/presentation/admin_dashboard_screen.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
@@ -394,7 +395,7 @@ void main() {
 
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = const Size(1200, 900);
-    await tester.pump();
+    await tester.pump(MotionScale.fast);
     await tester.tap(find.byIcon(LucideIcons.arrowLeft));
     await tester.pump();
     expect(addressOf(app), '/profile');
