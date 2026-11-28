@@ -13,3 +13,5 @@ void debugInTest() {
   print('debugging a test');
   debugPrint('debugging a test');
 }
+
+const rawPieceInTest = Card(child: Text(''));

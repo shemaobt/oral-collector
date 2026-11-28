@@ -20,6 +20,16 @@ Path: @/packages/obt_lints
   the called element, so it also reports prefixed calls
   (`material.showModalBottomSheet`) and `Scaffold.of(context).showBottomSheet`,
   and spares same-named functions that do not come from Flutter.
+- A fifth, `only_kit_pieces` ([lib/src/only_kit_pieces.dart](lib/src/only_kit_pieces.dart)),
+  bans raw Material pieces (buttons, cards, fields, chips, notices, dialogs,
+  progress indicators, `BoxShadow`, `TextStyle`) in screens: it reports only
+  under `/lib/features/` ([lib/src/kit_path.dart](lib/src/kit_path.dart)), so
+  the kit in `lib/shared/widgets/` stays free to build on Material
+  ([ADR-0012](/docs/adr/ADR-0012-screens-use-only-kit-pieces.md)). It resolves
+  the constructed class, so an import alias still reports and a kit class such
+  as `AppCard` does not. A screen not yet rebuilt carries
+  `// ignore_for_file: only_kit_pieces` on its first line; the line goes when
+  the screen is rebuilt.
 - Lives in its **own package** because `custom_lint` requires every lint plugin
   to be a standalone Dart package exposing a `createPlugin()` entrypoint
   ([lib/obt_lints.dart](lib/obt_lints.dart)); it cannot be folded into the app's
@@ -73,7 +83,7 @@ Path: @/packages/obt_lints
 ```
 app pubspec dev_dep ─► createPlugin() ─► getLintRules() ─► [AvoidHardcodedColor,
 analysis_options (plugins + custom_lint.rules)             AvoidMaterialColors,
-                                                           AvoidRawPrint]
+                                                           AvoidRawPrint, OnlyKitPieces]
                                                        each rule.run():
                                                         if <path-exempt>(resolver.path) → return
                                                         register AST visitor → reporter.atNode(node)
