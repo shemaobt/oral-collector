@@ -10,7 +10,9 @@ import '../../../core/auth/auth_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
+import 'widgets/entrance_fields.dart';
 import 'widgets/hero_panel.dart';
 
 @Preview(name: 'Signup Screen', wrapper: previewWrapper)
@@ -29,8 +31,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _displayNameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
 
   @override
   void dispose() {
@@ -283,140 +283,40 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.auth_nameLabel,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colors.foreground,
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        TextFormField(
+        EntranceField(
+          label: l10n.auth_nameLabel,
+          hint: l10n.auth_nameHint,
+          sign: Sign.person,
           controller: _displayNameController,
           textInputAction: TextInputAction.next,
-          style: theme.textTheme.bodyMedium,
-          decoration: InputDecoration(
-            hintText: l10n.auth_nameHint,
-            prefixIcon: const Icon(LucideIcons.user, size: 18),
-            hintStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.border,
-            ),
-          ),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return l10n.auth_nameRequired;
-            }
-            return null;
-          },
+          validator: (value) => checkName(l10n, value),
         ),
         const SizedBox(height: SpacingScale.s16),
-        Text(
-          l10n.auth_emailLabel,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colors.foreground,
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        TextFormField(
+        EntranceField(
+          label: l10n.auth_emailLabel,
+          hint: l10n.auth_emailHint,
+          sign: Sign.mail,
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
           autocorrect: false,
           textInputAction: TextInputAction.next,
-          style: theme.textTheme.bodyMedium,
-          decoration: InputDecoration(
-            hintText: l10n.auth_emailHint,
-            prefixIcon: const Icon(LucideIcons.mail, size: 18),
-            hintStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.border,
-            ),
-          ),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return l10n.auth_emailRequired;
-            }
-            if (!value.contains('@') || !value.contains('.')) {
-              return l10n.auth_emailInvalid;
-            }
-            return null;
-          },
+          validator: (value) => checkEmail(l10n, value),
         ),
         const SizedBox(height: SpacingScale.s16),
-        Text(
-          l10n.auth_passwordLabel,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colors.foreground,
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        TextFormField(
+        EntrancePasswordField(
+          label: l10n.auth_passwordLabel,
+          hint: l10n.auth_passwordHint,
           controller: _passwordController,
-          obscureText: _obscurePassword,
           textInputAction: TextInputAction.next,
-          style: theme.textTheme.bodyMedium,
-          decoration: InputDecoration(
-            hintText: l10n.auth_passwordHint,
-            prefixIcon: const Icon(LucideIcons.lock, size: 18),
-            hintStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.border,
-            ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                _obscurePassword ? LucideIcons.eyeOff : LucideIcons.eye,
-                color: colors.secondary,
-                size: 18,
-              ),
-              onPressed: () {
-                setState(() {
-                  _obscurePassword = !_obscurePassword;
-                });
-              },
-            ),
-          ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return l10n.auth_passwordRequired;
-            }
-            if (value.length < 6) {
-              return l10n.auth_passwordTooShort;
-            }
-            return null;
-          },
+          validator: (value) => checkPassword(l10n, value),
         ),
         const SizedBox(height: SpacingScale.s16),
-        Text(
-          l10n.auth_confirmPasswordLabel,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colors.foreground,
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        TextFormField(
+        EntrancePasswordField(
+          label: l10n.auth_confirmPasswordLabel,
+          hint: l10n.auth_confirmPasswordHint,
+          sign: Sign.shield,
           controller: _confirmPasswordController,
-          obscureText: _obscureConfirmPassword,
           textInputAction: TextInputAction.done,
-          style: theme.textTheme.bodyMedium,
-          decoration: InputDecoration(
-            hintText: l10n.auth_confirmPasswordHint,
-            prefixIcon: const Icon(LucideIcons.shieldCheck, size: 18),
-            hintStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.border,
-            ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                _obscureConfirmPassword ? LucideIcons.eyeOff : LucideIcons.eye,
-                color: colors.secondary,
-                size: 18,
-              ),
-              onPressed: () {
-                setState(() {
-                  _obscureConfirmPassword = !_obscureConfirmPassword;
-                });
-              },
-            ),
-          ),
           validator: (value) {
             if (value == null || value.isEmpty) {
               return l10n.auth_confirmPasswordRequired;

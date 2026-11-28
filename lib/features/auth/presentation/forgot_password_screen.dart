@@ -9,7 +9,9 @@ import '../../../core/auth/providers.dart';
 import '../../../core/observability/error_reporter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
+import 'widgets/entrance_fields.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -115,36 +117,15 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ),
           ),
           const SizedBox(height: SpacingScale.s32),
-          Text(
-            l10n.auth_emailLabel,
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colors.foreground,
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s8),
-          TextFormField(
+          EntranceField(
+            label: l10n.auth_emailLabel,
+            hint: l10n.auth_emailHint,
+            sign: Sign.mail,
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
             autocorrect: false,
             textInputAction: TextInputAction.done,
-            style: theme.textTheme.bodyMedium,
-            decoration: InputDecoration(
-              hintText: l10n.auth_emailHint,
-              prefixIcon: const Icon(LucideIcons.mail, size: 18),
-              hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.border,
-              ),
-            ),
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return l10n.auth_emailRequired;
-              }
-              if (!value.contains('@') || !value.contains('.')) {
-                return l10n.auth_emailInvalid;
-              }
-              return null;
-            },
+            validator: (value) => checkEmail(l10n, value),
             onFieldSubmitted: (_) => _handleSubmit(),
           ),
           const SizedBox(height: SpacingScale.s32),
