@@ -4,7 +4,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/auth_notifier.dart';
@@ -30,8 +29,7 @@ import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/home_notifier.dart';
 import 'widgets/expandable_record_fab.dart';
 import 'widgets/falta_fazer.dart';
-import 'widgets/genre_card.dart';
-import 'widgets/hero_genre_card.dart';
+import 'widgets/genres_hours_card.dart';
 import 'widgets/home_top.dart';
 import 'widgets/internet_line.dart';
 import 'widgets/no_project_card.dart';
@@ -156,7 +154,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     final activeProject = projectState.activeProject;
     final hasNoProjects =
         !projectState.isLoading && projectState.projects.isEmpty;
-    final theme = Theme.of(context);
     final colors = AppColors.of(context);
 
     // Re-fetch remote data when connectivity is restored
@@ -295,77 +292,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   ),
                 ),
               )
-            else if (activeProject != null && genreState.genres.isNotEmpty) ...[
+            else if (activeProject != null &&
+                (genreState.genres.isNotEmpty || !genreState.isLoading))
               SliverToBoxAdapter(
-                child: _GenresHeader(genreCount: genreState.genres.length),
-              ),
-
-              SliverToBoxAdapter(
-                child: HeroGenreCard(
-                  genre: genreState.genres.first,
-                  genreStat: statsState.genreStats[genreState.genres.first.id],
-                  onTap: () => openScreen<void>(
-                    context,
-                    ref,
-                    '/genre/${genreState.genres.first.id}',
-                  ),
-                ),
-              ),
-
-              if (genreState.genres.length > 1)
-                SliverPadding(
+                child: GenresHoursCard(
+                  genres: genreState.genres,
+                  stats: statsState.genreStats,
+                  totalSeconds: homeState.totalDuration,
                   padding: EdgeInsets.fromLTRB(
-                    SpacingScale.s16,
-                    0,
-                    SpacingScale.s16,
+                    SpacingScale.s20,
+                    _sectionGap,
+                    SpacingScale.s20,
                     AppShell.scrollPaddingFor(context),
-                  ),
-                  sliver: SliverGrid(
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 220,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 0.88,
-                        ),
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      final realIndex = index + 1;
-                      final genre = genreState.genres[realIndex];
-                      final stat = statsState.genreStats[genre.id];
-                      return GenreCard(
-                        genre: genre,
-                        genreStat: stat,
-                        colorIndex: realIndex,
-                        onTap: () => openScreen<void>(
-                          context,
-                          ref,
-                          '/genre/${genre.id}',
-                        ),
-                      );
-                    }, childCount: genreState.genres.length - 1),
-                  ),
-                ),
-            ] else if (activeProject != null &&
-                genreState.genres.isEmpty &&
-                !genreState.isLoading)
-              SliverFillRemaining(
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        LucideIcons.layoutGrid,
-                        size: 56,
-                        color: colors.secondary.withValues(alpha: 0.5),
-                      ),
-                      const SizedBox(height: SpacingScale.s16),
-                      Text(
-                        l10n.home_noGenres,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: colors.secondary,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               )
@@ -384,55 +322,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _GenresHeader extends StatelessWidget {
-  const _GenresHeader({required this.genreCount});
-
-  final int genreCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        SpacingScale.s20,
-        _sectionGap,
-        SpacingScale.s20,
-        0,
-      ),
-      child: Row(
-        children: [
-          Text(
-            l10n.home_genres,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: SpacingScale.s8,
-              vertical: SpacingScale.s4,
-            ),
-            decoration: BoxDecoration(
-              color: colors.foreground.withValues(alpha: isDark ? 0.12 : 0.08),
-              borderRadius: BorderRadius.circular(RadiusScale.r8),
-            ),
-            child: Text(
-              '$genreCount',
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
