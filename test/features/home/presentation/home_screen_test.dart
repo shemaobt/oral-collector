@@ -152,6 +152,7 @@ class _Server implements InviteRepository, ProjectRepository {
 
   final List<Project> joined;
   bool down = false;
+  int asked = 0;
   Completer<void>? slow;
   final bool refusesAccept;
   final bool refusesDecline;
@@ -188,6 +189,7 @@ class _Server implements InviteRepository, ProjectRepository {
 
   @override
   Future<List<Project>> listProjects() async {
+    asked++;
     if (down) throw const ServerException(statusCode: 503);
     if (slow case final held?) await held.future;
     return List.of(joined);
@@ -232,16 +234,18 @@ class _English extends LocaleNotifier {
 }
 
 class _Connection extends SyncNotifier {
-  _Connection({required bool online}) : _online = online;
+  _Connection({required bool online, required this.known}) : _online = online;
 
   final bool _online;
+  final bool known;
 
   @override
-  SyncState build() => SyncState(isOnline: _online);
+  SyncState build() => SyncState(isOnline: _online, connectivityKnown: known);
 
-  void comeBack() => state = const SyncState(isOnline: true);
+  void comeBack() =>
+      state = const SyncState(isOnline: true, connectivityKnown: true);
 
-  void goOffline() => state = const SyncState();
+  void goOffline() => state = const SyncState(connectivityKnown: true);
 
   @override
   Future<void> processQueue() async {}
@@ -256,6 +260,7 @@ Future<ProviderContainer> _homeWith(
   ProjectCache? cache,
   HomeState home = const HomeState(),
   bool settled = true,
+  bool connectivityKnown = true,
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
@@ -273,7 +278,9 @@ Future<ProviderContainer> _homeWith(
       projectRepositoryProvider.overrideWithValue(server),
       projectCacheProvider.overrideWithValue(cache ?? _NoCache()),
       inviteRepositoryProvider.overrideWithValue(server),
-      syncNotifierProvider.overrideWith(() => _Connection(online: online)),
+      syncNotifierProvider.overrideWith(
+        () => _Connection(online: online, known: connectivityKnown),
+      ),
       connectivityServiceProvider.overrideWithValue(_Network(wifi: true)),
     ],
   );
@@ -414,11 +421,13 @@ void main() {
     testWidgets('the sentence waits for the server\'s empty answer', (
       tester,
     ) async {
-      final server = _Server(joined: [], invited: false)..down = true;
-      final home = await _homeWith(tester, server, online: false);
+      final home = await _homeWith(
+        tester,
+        _Server(joined: [], invited: false),
+        online: false,
+      );
       expect(find.text(notInProject), findsNothing);
 
-      server.down = false;
       (home.read(syncNotifierProvider.notifier) as _Connection).comeBack();
       await tester.pumpAndSettle();
 
@@ -429,22 +438,25 @@ void main() {
   group('carregando', () {
     const notLoaded = 'Could not load the project.';
 
-    for (final online in [true, false]) {
-      testWidgets(
-        'nothing held and ${online ? 'the server fails' : 'no '
-                  'internet'}: Home says it could not load, no spinner',
-        (tester) async {
-          await _homeWith(
-            tester,
-            _Server(joined: [project], invited: false)..down = true,
-            online: online,
-          );
-
-          expect(find.text(notLoaded), findsOneWidget);
-          expect(find.byType(CircularProgressIndicator), findsNothing);
-        },
+    testWidgets('nothing held and the server fails: Home says it could not '
+        'load, no spinner', (tester) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false)..down = true,
       );
-    }
+
+      expect(find.text(notLoaded), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('nothing held and no internet: Home says it could not load '
+        'without asking the server', (tester) async {
+      final server = _Server(joined: [project], invited: false);
+      await _homeWith(tester, server, online: false);
+
+      expect(find.text(notLoaded), findsOneWidget);
+      expect(server.asked, 0);
+    });
 
     testWidgets('a cold start online, before connectivity is known: never '
         'the failed card while the server is slow, then the project', (
@@ -456,6 +468,7 @@ void main() {
         tester,
         server,
         online: false,
+        connectivityKnown: false,
         settled: false,
       );
       final frames = <bool>[];
