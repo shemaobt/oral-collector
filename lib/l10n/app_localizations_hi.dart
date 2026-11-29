@@ -293,6 +293,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_seeAll => 'सभी देखें';
 
   @override
+  String get home_tableRecording => 'रिकॉर्डिंग';
+
+  @override
+  String get home_tableWhen => 'कब';
+
+  @override
+  String get home_tableState => 'स्थिति';
+
+  @override
   String get home_inviteAsMember => 'सदस्य के रूप में जुड़ने का निमंत्रण';
 
   @override

@@ -186,6 +186,10 @@ Path: @/lib/shared/widgets
   digits in brush, the rest as small text, and one semantic label with the value
   and the word. The theme's `dataTableTheme` gives every `DataTable` the kit's
   quiet heading, 46-high rows and 1 px `border` lines.
+  **`AppTable`** ([app_table.dart](app_table.dart)) is the wide window's table
+  on a tile: a screen passes columns (fixed width or a share) and rows of
+  cells; the heading takes that quiet style, rows are 58 high, columns 16
+  apart, each row presses, and a 1 px line parts them.
 - **`StatusBanner`** ([status_banner.dart](status_banner.dart)) is a notice on a
   hand-cut sheet in one of three tones: calm (`pale`), attention (`wood`) or
   failed (`soft`, text in `onSoft`); `margin` (16 at the sides, 12 on top)

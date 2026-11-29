@@ -292,6 +292,15 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_seeAll => 'Ona zote';
 
   @override
+  String get home_tableRecording => 'Rekodi';
+
+  @override
+  String get home_tableWhen => 'Lini';
+
+  @override
+  String get home_tableState => 'Hali';
+
+  @override
   String get home_inviteAsMember => 'Mwaliko wa kujiunga kama mwanachama';
 
   @override

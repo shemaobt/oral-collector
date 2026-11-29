@@ -656,6 +656,24 @@ abstract class AppLocalizations {
   /// **'See all'**
   String get home_seeAll;
 
+  /// No description provided for @home_tableRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get home_tableRecording;
+
+  /// No description provided for @home_tableWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get home_tableWhen;
+
+  /// No description provided for @home_tableState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get home_tableState;
+
   /// No description provided for @home_inviteAsMember.
   ///
   /// In en, this message translates to:
