@@ -244,8 +244,9 @@ Path: @/lib/shared/widgets
 - **`AppField`** ([app_field.dart](app_field.dart)) is the one text field a screen
   may use. It wraps `TextFormField` and takes its whole look from the theme; it
   has no style of its own. `onCard` gives the on-a-card field.
-  `enabled: false` switches it off. `helper` is one sentence under the box in
-  the secondary style; an error takes its place, one sentence at a time.
+  `enabled: false` switches it off. `helper` is one sentence under the box,
+  flush with its left edge, in the secondary style; an error takes its place,
+  one sentence at a time, same slot.
 
 - **`AppPasswordField`** ([app_password_field.dart](app_password_field.dart))
   is an `AppField` for a password: the lock (18) at the start, the text hidden,
