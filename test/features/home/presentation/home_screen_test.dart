@@ -248,13 +248,15 @@ class _English extends LocaleNotifier {
 }
 
 class _Connection extends SyncNotifier {
-  _Connection({required bool online, required this.known}) : _online = online;
+  _Connection({required bool online, required bool known})
+    : _online = online,
+      _known = known;
 
   final bool _online;
-  final bool known;
+  final bool _known;
 
   @override
-  SyncState build() => SyncState(isOnline: _online, connectivityKnown: known);
+  SyncState build() => SyncState(isOnline: _online, connectivityKnown: _known);
 
   void comeBack() =>
       state = const SyncState(isOnline: true, connectivityKnown: true);
