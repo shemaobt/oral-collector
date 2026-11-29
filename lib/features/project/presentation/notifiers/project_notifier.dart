@@ -127,6 +127,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
         projects: [...state.projects, project],
         isLoading: false,
       );
+      await setActiveProject(project);
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
       state = state.copyWith(isLoading: false, error: e);
