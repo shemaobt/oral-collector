@@ -272,6 +272,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_genres => '体裁';
 
   @override
+  String get home_needsDoing => '待办';
+
+  @override
+  String get home_toSave => '待保存';
+
+  @override
+  String get home_incomplete => '资料未完整';
+
+  @override
+  String get home_complete => '补全';
+
+  @override
   String get home_loadingProjects => '加载项目中...';
 
   @override

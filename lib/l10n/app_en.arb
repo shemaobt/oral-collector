@@ -119,6 +119,10 @@
     }
   },
   "home_genres": "Genres",
+  "home_needsDoing": "To do",
+  "home_toSave": "to save",
+  "home_incomplete": "without a complete record",
+  "home_complete": "Complete",
   "home_loadingProjects": "Loading projects...",
   "home_loadingGenres": "Loading genres...",
   "home_noGenres": "No genres available yet",

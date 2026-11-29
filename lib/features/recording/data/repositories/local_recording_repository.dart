@@ -305,6 +305,22 @@ class LocalRecordingRepository {
     );
   }
 
+  Future<int> countLocalNeedingDetails(String projectId) async {
+    final countExpr = _db.localRecordings.id.count();
+    final query = _db.selectOnly(_db.localRecordings)
+      ..addColumns([countExpr])
+      ..where(
+        _db.localRecordings.projectId.equals(projectId) &
+            (_db.localRecordings.genreId.equals(kUnclassifiedGenreId) |
+                _db.localRecordings.registerId.isNull() |
+                _db.localRecordings.reviewFlagsJson.equals('[]').not()) &
+            _db.localRecordings.uploadStatus.equals('uploaded').not() &
+            _db.localRecordings.uploadStatus.equals('verified').not(),
+      );
+    final row = await query.getSingle();
+    return row.read(countExpr) ?? 0;
+  }
+
   Future<bool> markAsUploading(String id) async {
     final rows =
         await (_db.update(

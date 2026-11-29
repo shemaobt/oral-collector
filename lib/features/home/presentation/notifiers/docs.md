@@ -14,6 +14,15 @@ Path: @/lib/features/home/presentation/notifiers
   (ENG-355). That invariant is the reason this notifier exists as a
   standalone class rather than inline `Stats` math in the screen.
 
+- `HomeState.incompleteCount` feeds «Falta fazer»'s row «sem ficha completa»:
+  the device's rows not yet on the server that are unclassified or carry a
+  review flag (`countLocalNeedingDetails`, each row once), plus the server's
+  *distinct* `ProjectStats.recordingsWithReviewFlags`. The two cannot overlap
+  for the same reason as the total: one side is rows the server lacks, the
+  other rows it has. The server part arrives through `projectStatsProvider`;
+  with no answer yet (or offline) it reads 0 and the notifier recomputes when
+  it lands.
+
 ### How it fits into the larger codebase
 
 - Reads the active project from

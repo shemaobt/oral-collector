@@ -276,6 +276,18 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_genres => 'Ol Kain';
 
   @override
+  String get home_needsDoing => 'Wok i stap';
+
+  @override
+  String get home_toSave => 'long sevim';
+
+  @override
+  String get home_incomplete => 'fom i no pinis';
+
+  @override
+  String get home_complete => 'Pinisim';
+
+  @override
   String get home_loadingProjects => 'Lodim ol projek...';
 
   @override

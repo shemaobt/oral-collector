@@ -276,6 +276,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_genres => 'الأنواع';
 
   @override
+  String get home_needsDoing => 'المتبقي';
+
+  @override
+  String get home_toSave => 'للحفظ';
+
+  @override
+  String get home_incomplete => 'بيانات غير مكتملة';
+
+  @override
+  String get home_complete => 'إكمال';
+
+  @override
   String get home_loadingProjects => 'جارٍ تحميل المشاريع...';
 
   @override

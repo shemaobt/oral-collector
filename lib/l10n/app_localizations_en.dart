@@ -275,6 +275,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_genres => 'Genres';
 
   @override
+  String get home_needsDoing => 'To do';
+
+  @override
+  String get home_toSave => 'to save';
+
+  @override
+  String get home_incomplete => 'without a complete record';
+
+  @override
+  String get home_complete => 'Complete';
+
+  @override
   String get home_loadingProjects => 'Loading projects...';
 
   @override

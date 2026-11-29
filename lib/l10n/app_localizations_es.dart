@@ -281,6 +281,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get home_genres => 'Géneros';
 
   @override
+  String get home_needsDoing => 'Falta hacer';
+
+  @override
+  String get home_toSave => 'para guardar';
+
+  @override
+  String get home_incomplete => 'sin ficha completa';
+
+  @override
+  String get home_complete => 'Completar';
+
+  @override
   String get home_loadingProjects => 'Cargando proyectos...';
 
   @override

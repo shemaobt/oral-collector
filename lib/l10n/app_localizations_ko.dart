@@ -272,6 +272,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_genres => '장르';
 
   @override
+  String get home_needsDoing => '할 일';
+
+  @override
+  String get home_toSave => '저장 대기';
+
+  @override
+  String get home_incomplete => '정보 미완성';
+
+  @override
+  String get home_complete => '완성';
+
+  @override
   String get home_loadingProjects => '프로젝트 로딩 중...';
 
   @override

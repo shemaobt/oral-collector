@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../project/presentation/notifiers/project_notifier.dart';
+import '../../../project/presentation/notifiers/project_stats_provider.dart';
 import '../../../project/presentation/notifiers/stats_notifier.dart';
 import '../../../recording/data/providers.dart';
 import '../../../recording/domain/entities/classification.dart';
@@ -18,6 +19,8 @@ class HomeNotifier extends Notifier<HomeState> {
   int _localOnlyCount = 0;
   double _localOnlyDuration = 0;
   int _localUnclassifiedCount = 0;
+  int _localIncompleteCount = 0;
+  ProviderSubscription<Object?>? _projectStats;
 
   @override
   HomeState build() {
@@ -26,6 +29,19 @@ class HomeNotifier extends Notifier<HomeState> {
       if (projectId == null) return;
       unawaited(_refreshAfterSync(projectId));
     });
+    ref.listen(
+      projectNotifierProvider.select((s) => s.activeProject?.id),
+      (_, projectId) {
+        _projectStats?.close();
+        _projectStats = projectId == null
+            ? null
+            : ref.listen(projectStatsProvider(projectId), (_, _) {
+                computeTotals();
+              });
+      },
+      fireImmediately: true,
+    );
+    ref.onDispose(() => _projectStats?.close());
     return HomeState(greeting: _computeGreeting());
   }
 
@@ -44,6 +60,8 @@ class HomeNotifier extends Notifier<HomeState> {
 
   Future<void> refreshAll() async {
     state = state.copyWith(isRefreshing: true);
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    if (projectId != null) ref.invalidate(projectStatsProvider(projectId));
     await _loadLocalStats();
     state = state.copyWith(isRefreshing: false, greeting: _computeGreeting());
   }
@@ -55,6 +73,7 @@ class HomeNotifier extends Notifier<HomeState> {
     _localOnlyCount = 0;
     _localOnlyDuration = 0;
     _localUnclassifiedCount = 0;
+    _localIncompleteCount = 0;
 
     if (!kIsWeb) {
       final repo = ref.read(localRecordingRepositoryProvider);
@@ -64,6 +83,7 @@ class HomeNotifier extends Notifier<HomeState> {
 
       final unclassified = await repo.getLocalUnclassifiedStats(projectId);
       _localUnclassifiedCount = unclassified.count;
+      _localIncompleteCount = await repo.countLocalNeedingDetails(projectId);
     }
 
     computeTotals();
@@ -81,7 +101,16 @@ class HomeNotifier extends Notifier<HomeState> {
     }
     final serverUnclassified =
         genreStats[kUnclassifiedGenreId]?.recordingCount ?? 0;
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    final serverIncomplete = projectId == null
+        ? 0
+        : ref
+                  .read(projectStatsProvider(projectId))
+                  .valueOrNull
+                  ?.recordingsWithReviewFlags ??
+              0;
     state = state.copyWith(
+      incompleteCount: _localIncompleteCount + serverIncomplete,
       totalRecordings: recordings,
       totalDuration: duration,
       unclassifiedCount: _localUnclassifiedCount + serverUnclassified,
