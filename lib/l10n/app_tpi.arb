@@ -61,7 +61,7 @@
   "auth_confirmPasswordRequired": "Plis konfemim paswod bilong yu",
   "auth_confirmPasswordMismatch": "Ol paswod i no wankain",
   "auth_nameLabel": "Nem",
-  "auth_nameHint": "Ful nem bilong yu",
+  "auth_nameHint": "Nem bilong yu",
   "auth_nameRequired": "Plis putim nem bilong yu.",
   "auth_signIn": "Sain In",
   "auth_signingIn": "Sain in nau…",

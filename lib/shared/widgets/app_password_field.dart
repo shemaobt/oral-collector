@@ -13,6 +13,7 @@ class AppPasswordField extends StatefulWidget {
     required this.hint,
     required this.controller,
     required this.validator,
+    this.helper,
     this.sign = Sign.lock,
     this.textInputAction,
     this.onFieldSubmitted,
@@ -21,6 +22,7 @@ class AppPasswordField extends StatefulWidget {
   final String hint;
   final TextEditingController controller;
   final FormFieldValidator<String> validator;
+  final String? helper;
   final Sign sign;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onFieldSubmitted;
@@ -39,6 +41,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     return AppField(
       controller: widget.controller,
       hint: widget.hint,
+      helper: widget.helper,
       prefixIcon: Center(
         widthFactor: 1,
         heightFactor: 1,

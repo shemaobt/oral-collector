@@ -503,7 +503,7 @@ abstract class AppLocalizations {
   /// No description provided for @auth_nameHint.
   ///
   /// In en, this message translates to:
-  /// **'Your full name'**
+  /// **'Your name'**
   String get auth_nameHint;
 
   /// No description provided for @auth_nameRequired.

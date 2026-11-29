@@ -205,7 +205,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_nameLabel => 'Nem';
 
   @override
-  String get auth_nameHint => 'Ful nem bilong yu';
+  String get auth_nameHint => 'Nem bilong yu';
 
   @override
   String get auth_nameRequired => 'Plis putim nem bilong yu.';

@@ -61,7 +61,7 @@
   "auth_confirmPasswordRequired": "يرجى تأكيد كلمة المرور",
   "auth_confirmPasswordMismatch": "كلمتا المرور غير متطابقتين",
   "auth_nameLabel": "الاسم",
-  "auth_nameHint": "اسمك الكامل",
+  "auth_nameHint": "اسمك",
   "auth_nameRequired": "يرجى إدخال اسم العرض.",
   "auth_signIn": "تسجيل الدخول",
   "auth_signingIn": "جارٍ تسجيل الدخول…",

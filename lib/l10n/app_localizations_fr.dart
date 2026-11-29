@@ -207,7 +207,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_nameLabel => 'Nom';
 
   @override
-  String get auth_nameHint => 'Votre nom complet';
+  String get auth_nameHint => 'Votre nom';
 
   @override
   String get auth_nameRequired => 'Veuillez entrer votre nom d\'affichage.';

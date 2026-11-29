@@ -61,7 +61,7 @@
   "auth_confirmPasswordRequired": "Silakan konfirmasi kata sandi Anda",
   "auth_confirmPasswordMismatch": "Kata sandi tidak cocok",
   "auth_nameLabel": "Nama",
-  "auth_nameHint": "Nama lengkap Anda",
+  "auth_nameHint": "Nama Anda",
   "auth_nameRequired": "Silakan masukkan nama tampilan Anda.",
   "auth_signIn": "Masuk",
   "auth_signingIn": "Sedang masuk…",

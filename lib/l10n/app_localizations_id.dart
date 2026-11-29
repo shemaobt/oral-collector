@@ -205,7 +205,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_nameLabel => 'Nama';
 
   @override
-  String get auth_nameHint => 'Nama lengkap Anda';
+  String get auth_nameHint => 'Nama Anda';
 
   @override
   String get auth_nameRequired => 'Silakan masukkan nama tampilan Anda.';

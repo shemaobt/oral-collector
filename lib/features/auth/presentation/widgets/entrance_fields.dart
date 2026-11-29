@@ -107,6 +107,7 @@ class EntrancePasswordField extends StatelessWidget {
     required this.hint,
     required this.controller,
     required this.validator,
+    this.helper,
     this.sign = Sign.lock,
     this.textInputAction,
     this.onFieldSubmitted,
@@ -116,6 +117,7 @@ class EntrancePasswordField extends StatelessWidget {
   final String hint;
   final TextEditingController controller;
   final FormFieldValidator<String> validator;
+  final String? helper;
   final Sign sign;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onFieldSubmitted;
@@ -129,6 +131,7 @@ class EntrancePasswordField extends StatelessWidget {
         const SizedBox(height: SpacingScale.s8),
         AppPasswordField(
           hint: hint,
+          helper: helper,
           sign: sign,
           controller: controller,
           validator: validator,

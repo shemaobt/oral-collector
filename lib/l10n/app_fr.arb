@@ -61,7 +61,7 @@
   "auth_confirmPasswordRequired": "Veuillez confirmer votre mot de passe",
   "auth_confirmPasswordMismatch": "Les mots de passe ne correspondent pas",
   "auth_nameLabel": "Nom",
-  "auth_nameHint": "Votre nom complet",
+  "auth_nameHint": "Votre nom",
   "auth_nameRequired": "Veuillez entrer votre nom d'affichage.",
   "auth_signIn": "Se Connecter",
   "auth_signingIn": "Connexion…",

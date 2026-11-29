@@ -201,7 +201,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_nameLabel => '姓名';
 
   @override
-  String get auth_nameHint => '您的全名';
+  String get auth_nameHint => '您的名字';
 
   @override
   String get auth_nameRequired => '请输入您的显示名称。';

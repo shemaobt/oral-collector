@@ -61,7 +61,7 @@
   "auth_confirmPasswordRequired": "Tafadhali thibitisha nenosiri lako",
   "auth_confirmPasswordMismatch": "Nenosiri hazilingani",
   "auth_nameLabel": "Jina",
-  "auth_nameHint": "Jina lako kamili",
+  "auth_nameHint": "Jina lako",
   "auth_nameRequired": "Tafadhali ingiza jina lako la kuonyesha.",
   "auth_signIn": "Ingia",
   "auth_signingIn": "Inaingia…",

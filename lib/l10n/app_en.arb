@@ -67,7 +67,7 @@
   "auth_confirmPasswordRequired": "Please confirm your password",
   "auth_confirmPasswordMismatch": "Passwords do not match",
   "auth_nameLabel": "Name",
-  "auth_nameHint": "Your full name",
+  "auth_nameHint": "Your name",
   "auth_nameRequired": "Please enter your display name.",
   "auth_signIn": "Sign In",
   "auth_signingIn": "Signing in…",

@@ -207,7 +207,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_nameLabel => 'नाम';
 
   @override
-  String get auth_nameHint => 'आपका पूरा नाम';
+  String get auth_nameHint => 'आपका नाम';
 
   @override
   String get auth_nameRequired => 'कृपया अपना प्रदर्शन नाम दर्ज करें।';

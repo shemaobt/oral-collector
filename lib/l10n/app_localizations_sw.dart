@@ -206,7 +206,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_nameLabel => 'Jina';
 
   @override
-  String get auth_nameHint => 'Jina lako kamili';
+  String get auth_nameHint => 'Jina lako';
 
   @override
   String get auth_nameRequired => 'Tafadhali ingiza jina lako la kuonyesha.';

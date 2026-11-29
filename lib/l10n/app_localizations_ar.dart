@@ -205,7 +205,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_nameLabel => 'الاسم';
 
   @override
-  String get auth_nameHint => 'اسمك الكامل';
+  String get auth_nameHint => 'اسمك';
 
   @override
   String get auth_nameRequired => 'يرجى إدخال اسم العرض.';

@@ -10,6 +10,7 @@ class AppField extends StatelessWidget {
     this.controller,
     this.label,
     this.hint,
+    this.helper,
     this.prefixIcon,
     this.suffixIcon,
     this.validator,
@@ -32,6 +33,7 @@ class AppField extends StatelessWidget {
   final TextEditingController? controller;
   final String? label;
   final String? hint;
+  final String? helper;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final FormFieldValidator<String>? validator;
@@ -81,6 +83,7 @@ class AppField extends StatelessWidget {
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
+          helperText: helper,
           errorText: errorText,
           errorMaxLines: errorMaxLines,
           prefixIcon: prefixIcon,

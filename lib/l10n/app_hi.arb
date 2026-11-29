@@ -61,7 +61,7 @@
   "auth_confirmPasswordRequired": "कृपया अपने पासवर्ड की पुष्टि करें",
   "auth_confirmPasswordMismatch": "पासवर्ड मेल नहीं खाते",
   "auth_nameLabel": "नाम",
-  "auth_nameHint": "आपका पूरा नाम",
+  "auth_nameHint": "आपका नाम",
   "auth_nameRequired": "कृपया अपना प्रदर्शन नाम दर्ज करें।",
   "auth_signIn": "साइन इन",
   "auth_signingIn": "साइन इन हो रहा है…",

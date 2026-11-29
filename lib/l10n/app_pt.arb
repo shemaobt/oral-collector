@@ -61,7 +61,7 @@
   "auth_confirmPasswordRequired": "Por favor, confirme sua senha",
   "auth_confirmPasswordMismatch": "As senhas não coincidem",
   "auth_nameLabel": "Nome",
-  "auth_nameHint": "Seu nome completo",
+  "auth_nameHint": "Seu nome",
   "auth_nameRequired": "Por favor, insira seu nome de exibição.",
   "auth_signIn": "Entrar",
   "auth_signingIn": "Entrando…",
