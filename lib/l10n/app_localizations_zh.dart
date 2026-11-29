@@ -93,7 +93,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_heroTagline => '保存声音。\n分享故事。';
 
   @override
-  String get auth_welcomeBack => '欢迎\n回来';
+  String get auth_welcomeBack => '欢迎回来';
 
   @override
   String get auth_welcome => '欢迎 ';

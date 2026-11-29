@@ -93,7 +93,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_heroTagline => 'Préservez les voix.\nPartagez les histoires.';
 
   @override
-  String get auth_welcomeBack => 'Content de\nvous revoir';
+  String get auth_welcomeBack => 'Content de vous revoir';
 
   @override
   String get auth_welcome => 'Bienvenue ';

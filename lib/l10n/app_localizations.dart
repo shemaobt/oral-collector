@@ -287,7 +287,7 @@ abstract class AppLocalizations {
   /// No description provided for @auth_welcomeBack.
   ///
   /// In en, this message translates to:
-  /// **'Welcome\nBack'**
+  /// **'Welcome back'**
   String get auth_welcomeBack;
 
   /// No description provided for @auth_welcome.

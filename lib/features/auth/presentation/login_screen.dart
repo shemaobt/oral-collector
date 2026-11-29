@@ -8,10 +8,11 @@ import '../../../core/auth/auth_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
+import '../../../shared/widgets/app_mark.dart';
+import '../../../shared/widgets/entrance_glass.dart';
 import '../../../shared/widgets/error_notice.dart';
 import 'widgets/hero_panel.dart';
 import 'widgets/login_form.dart';
-import 'widgets/login_mobile_hero.dart';
 
 @Preview(name: 'Login Screen', wrapper: previewWrapper)
 Widget loginScreenPreview() => const LoginScreen();
@@ -78,53 +79,52 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     AppColorSet colors,
     AppLocalizations l10n,
   ) {
-    final theme = Theme.of(context);
-    final screenHeight = MediaQuery.of(context).size.height;
-    final topPadding = MediaQuery.of(context).padding.top;
-
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LoginMobileHero(
-            screenHeight: screenHeight,
-            topPadding: topPadding,
-            theme: theme,
-          ),
-
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              SpacingScale.s28,
-              SpacingScale.s28,
-              SpacingScale.s28,
-              SpacingScale.s24,
-            ),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.auth_signInSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.secondary,
-                    ),
-                  ),
-                  const SizedBox(height: SpacingScale.s28),
-                  LoginForm(
-                    emailController: _emailController,
-                    passwordController: _passwordController,
-                    onLogin: _handleLogin,
-                    isLoading: authState.isLoading,
-                    onGoToSignup: () => context.go('/signup'),
-                    onForgotPassword: () => context.go('/forgot-password'),
-                  ),
-                ],
+    final text = Theme.of(context).textTheme;
+    return EntranceGlass(
+      sheetTop: 178,
+      children: [
+        Row(
+          spacing: 10,
+          children: [
+            const AppMark(),
+            Flexible(
+              child: Text(
+                l10n.auth_oralCollector,
+                style: text.titleLarge?.copyWith(color: colors.foreground),
               ),
             ),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: SpacingScale.s8,
+          children: [
+            Semantics(
+              header: true,
+              headingLevel: 1,
+              child: Text(
+                l10n.auth_welcomeBack,
+                style: text.displayMedium?.copyWith(color: colors.foreground),
+              ),
+            ),
+            Text(
+              l10n.auth_signInSubtitle,
+              style: text.bodyMedium?.copyWith(color: colors.secondary),
+            ),
+          ],
+        ),
+        Form(
+          key: _formKey,
+          child: LoginForm(
+            emailController: _emailController,
+            passwordController: _passwordController,
+            onLogin: _handleLogin,
+            isLoading: authState.isLoading,
+            onGoToSignup: () => context.go('/signup'),
+            onForgotPassword: () => context.go('/forgot-password'),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

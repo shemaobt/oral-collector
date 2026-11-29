@@ -93,7 +93,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_heroTagline => 'Hifadhi sauti.\nShiriki hadithi.';
 
   @override
-  String get auth_welcomeBack => 'Karibu\nTena';
+  String get auth_welcomeBack => 'Karibu tena';
 
   @override
   String get auth_welcome => 'Karibu ';

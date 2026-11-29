@@ -93,7 +93,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_heroTagline => '목소리를 보존하고\n이야기를 나누세요.';
 
   @override
-  String get auth_welcomeBack => '다시 오신 것을\n환영합니다';
+  String get auth_welcomeBack => '다시 오신 것을 환영합니다';
 
   @override
   String get auth_welcome => '환영합니다 ';
