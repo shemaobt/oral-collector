@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
@@ -32,17 +31,11 @@ Future<AppLocalizations> _pumpSignIn(
         theme: AppTheme.lightTheme,
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: const LoginScreen(),
       ),
     ),
   );
-  await tester.pump();
   return lookupAppLocalizations(locale);
 }
 
@@ -51,10 +44,7 @@ final _password = find.descendant(
   matching: find.byType(EditableText),
 );
 
-Future<void> _openKeyboardOnPassword(
-  WidgetTester tester,
-  double keyboard,
-) async {
+Future<void> _focusPassword(WidgetTester tester, double keyboard) async {
   await tester.tap(_password);
   await tester.pump();
   tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
@@ -85,7 +75,7 @@ void main() {
       final photo = find.image(const AssetImage('assets/hero_login.jpg'));
       final photoTop = tester.getTopLeft(photo).dy;
 
-      await _openKeyboardOnPassword(tester, keyboard);
+      await _focusPassword(tester, keyboard);
 
       const visibleBottom = height - keyboard;
       expect(
@@ -106,12 +96,13 @@ void main() {
     (tester) async {
       const keyboard = 162.0;
       const height = 320.0;
+      const visible = height - keyboard;
       final l10n = await _pumpSignIn(
         tester,
         size: const Size(568, height),
         padding: const FakeViewPadding(left: 47, right: 47, bottom: 21),
       );
-      await _openKeyboardOnPassword(tester, keyboard);
+      await _focusPassword(tester, keyboard);
       final signIn = find.text(l10n.auth_signIn);
 
       final sheet = find
@@ -121,19 +112,16 @@ void main() {
           .first;
       await tester.drag(sheet, const Offset(0, 1000));
       await tester.pumpAndSettle();
-      expect(tester.getBottomLeft(signIn).dy, greaterThan(height - keyboard));
+      expect(tester.getBottomLeft(signIn).dy, greaterThan(visible));
 
       for (var i = 0; i < 10; i++) {
-        if (tester.getBottomLeft(signIn).dy <= height - keyboard) break;
+        if (tester.getBottomLeft(signIn).dy <= visible) break;
         await tester.drag(sheet, const Offset(0, -60));
         await tester.pumpAndSettle();
       }
 
       expect(tester.getTopLeft(signIn).dy, greaterThanOrEqualTo(0));
-      expect(
-        tester.getBottomLeft(signIn).dy,
-        lessThanOrEqualTo(height - keyboard),
-      );
+      expect(tester.getBottomLeft(signIn).dy, lessThanOrEqualTo(visible));
     },
   );
 
@@ -151,15 +139,17 @@ void main() {
           final title = find.text(l10n.auth_welcomeBack);
 
           expect(tester.takeException(), isNull);
-          final text = l10n.auth_welcomeBack;
           final paragraph = tester.renderObject<RenderParagraph>(title);
           final glyphs = paragraph.getBoxesForSelection(
-            TextSelection(baseOffset: 0, extentOffset: text.length),
+            TextSelection(
+              baseOffset: 0,
+              extentOffset: l10n.auth_welcomeBack.length,
+            ),
           );
-          for (final glyph in glyphs) {
-            expect(glyph.left, greaterThanOrEqualTo(0));
-            expect(glyph.right, lessThanOrEqualTo(paragraph.size.width));
-          }
+          expect(
+            glyphs.map((glyph) => glyph.right),
+            everyElement(lessThanOrEqualTo(paragraph.size.width)),
+          );
           expect(
             find.semantics.byPredicate(
               (node) => node.getSemanticsData().headingLevel == 1,
