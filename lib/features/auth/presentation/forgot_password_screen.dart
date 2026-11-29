@@ -83,7 +83,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: SpacingScale.s28,
+                  horizontal: SpacingScale.s16,
                 ),
                 child: Center(
                   child: ConstrainedBox(
