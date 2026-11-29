@@ -704,6 +704,18 @@ abstract class AppLocalizations {
   /// **'Switch Project'**
   String get project_switchTitle;
 
+  /// No description provided for @project_viewProject.
+  ///
+  /// In en, this message translates to:
+  /// **'View project'**
+  String get project_viewProject;
+
+  /// No description provided for @project_viewProjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Storytellers, team and numbers'**
+  String get project_viewProjectHint;
+
   /// No description provided for @project_projects.
   ///
   /// In en, this message translates to:

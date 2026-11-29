@@ -102,6 +102,8 @@
   "stats_recorded": "रिकॉर्ड किया",
   "stats_members": "सदस्य",
   "project_switchTitle": "प्रोजेक्ट बदलें",
+  "project_viewProject": "प्रोजेक्ट देखें",
+  "project_viewProjectHint": "कथावाचक, टीम और आँकड़े",
   "project_projects": "प्रोजेक्ट्स",
   "project_subtitle": "अपने संग्रह प्रबंधित करें",
   "project_noProjectsTitle": "अभी कोई प्रोजेक्ट नहीं",

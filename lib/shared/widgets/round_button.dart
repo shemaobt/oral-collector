@@ -21,6 +21,7 @@ enum RoundButtonSize {
 
 enum RoundButtonTone {
   resting(DiscTone.resting),
+  onCard(DiscTone.onCard),
   action(DiscTone.action),
   record(DiscTone.record),
   live(DiscTone.live),
@@ -40,7 +41,8 @@ class RoundButton extends StatelessWidget {
     this.size = RoundButtonSize.medium,
     this.tone = RoundButtonTone.action,
   }) : sign = null,
-       signSize = 18;
+       signSize = 18,
+       turns = 0;
   const RoundButton.sign({
     super.key,
     required Sign this.sign,
@@ -49,6 +51,7 @@ class RoundButton extends StatelessWidget {
     this.size = RoundButtonSize.medium,
     this.tone = RoundButtonTone.action,
     this.signSize = 18,
+    this.turns = 0,
   }) : icon = null;
 
   static const double minTouchTarget = 48;
@@ -60,6 +63,7 @@ class RoundButton extends StatelessWidget {
   final RoundButtonSize size;
   final RoundButtonTone tone;
   final double signSize;
+  final double turns;
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +88,7 @@ class RoundButton extends StatelessWidget {
               enabled: onPressed != null,
               child: sign == null
                   ? Icon(icon)
-                  : BrushSign(sign!, size: signSize),
+                  : BrushSign(sign!, size: signSize, turns: turns),
             ),
           ),
         ),

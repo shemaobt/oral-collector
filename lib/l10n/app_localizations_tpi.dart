@@ -315,6 +315,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_switchTitle => 'Senisim Projek';
 
   @override
+  String get project_viewProject => 'Lukim projek';
+
+  @override
+  String get project_viewProjectHint => 'Ol stori man, tim na namba';
+
+  @override
   String get project_projects => 'Ol Projek';
 
   @override

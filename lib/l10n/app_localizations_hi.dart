@@ -318,6 +318,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_switchTitle => 'प्रोजेक्ट बदलें';
 
   @override
+  String get project_viewProject => 'प्रोजेक्ट देखें';
+
+  @override
+  String get project_viewProjectHint => 'कथावाचक, टीम और आँकड़े';
+
+  @override
   String get project_projects => 'प्रोजेक्ट्स';
 
   @override

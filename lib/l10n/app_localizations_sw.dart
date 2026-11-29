@@ -318,6 +318,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_switchTitle => 'Badilisha Mradi';
 
   @override
+  String get project_viewProject => 'Tazama mradi';
+
+  @override
+  String get project_viewProjectHint => 'Wasimulizi, timu na namba';
+
+  @override
   String get project_projects => 'Miradi';
 
   @override

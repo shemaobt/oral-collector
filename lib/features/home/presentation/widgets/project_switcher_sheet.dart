@@ -3,9 +3,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/router/navigation.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_choice.dart';
+import '../../../../shared/widgets/app_rule.dart';
+import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
+import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/still_rows.dart';
 import '../../../project/domain/entities/project.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
@@ -15,19 +20,26 @@ class ProjectSwitcherSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectNotifierProvider);
+    final active = state.activeProject;
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 54),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+        padding: const EdgeInsets.fromLTRB(
+          SpacingScale.s20,
+          SpacingScale.s24,
+          SpacingScale.s20,
+          0,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
             const _Title(),
-            if (state.projects.isEmpty && state.lastFetched == null)
+            if (state.projects.isEmpty && state.isLoading)
               const StillRows()
             else
               Flexible(
@@ -38,7 +50,7 @@ class ProjectSwitcherSheet extends ConsumerWidget {
                     for (final project in state.projects)
                       _ProjectRow(
                         project: project,
-                        active: project.id == state.activeProject?.id,
+                        active: project.id == active?.id,
                         onTap: () {
                           Navigator.pop(context);
                           ref
@@ -46,6 +58,20 @@ class ProjectSwitcherSheet extends ConsumerWidget {
                               .setActiveProject(project);
                         },
                       ),
+                    if (active != null)
+                      _DoorRow(
+                        title: l10n.project_viewProject,
+                        hint: l10n.project_viewProjectHint,
+                        onTap: () {
+                          Navigator.pop(context);
+                          openScreen<void>(
+                            context,
+                            ref,
+                            '/project/${active.id}/settings',
+                          );
+                        },
+                      ),
+                    if (active != null) const AppRule(),
                   ],
                 ),
               ),
@@ -61,16 +87,28 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          AppLocalizations.of(context).project_switchTitle,
-          style: Theme.of(
-            context,
-          ).textTheme.displayMedium?.copyWith(fontSize: 32),
-        ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.project_switchTitle,
+              style: Theme.of(
+                context,
+              ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
+            ),
+          ),
+          RoundButton.sign(
+            sign: Sign.plus,
+            size: RoundButtonSize.small,
+            turns: 0.125,
+            tone: RoundButtonTone.onCard,
+            semanticLabel: l10n.common_close,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
       ),
     );
   }
@@ -101,39 +139,100 @@ class _ProjectRow extends StatelessWidget {
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
+        child: Column(
+          children: [
+            Container(
+              constraints: const BoxConstraints(minHeight: 53),
+              padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
+              child: Row(
+                spacing: 14,
+                children: [
+                  AppChoice(chosen: active, onChosen: onTap),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        Text(
+                          project.name,
+                          style: text.bodyLarge?.copyWith(
+                            fontSize: 17,
+                            height: 1.25,
+                            fontWeight: active
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                          ),
+                        ),
+                        if (language != null)
+                          Text(
+                            language,
+                            style: text.bodySmall?.copyWith(
+                              color: colors.secondary,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const AppRule(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DoorRow extends StatelessWidget {
+  const _DoorRow({
+    required this.title,
+    required this.hint,
+    required this.onTap,
+  });
+
+  final String title;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: '$title. $hint',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 54),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.border)),
-          ),
+          constraints: const BoxConstraints(minHeight: 62),
+          padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
           child: Row(
             spacing: 14,
             children: [
-              AppChoice(chosen: active, onChosen: onTap),
+              const BrushSign(Sign.folder, size: 26),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 1,
                   children: [
                     Text(
-                      project.name,
+                      title,
                       style: text.bodyLarge?.copyWith(
                         fontSize: 17,
                         height: 1.25,
-                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                       ),
                     ),
-                    if (language != null)
-                      Text(
-                        language,
-                        style: text.bodySmall?.copyWith(
-                          color: colors.secondary,
-                        ),
-                      ),
+                    Text(
+                      hint,
+                      style: text.bodySmall?.copyWith(color: colors.secondary),
+                    ),
                   ],
                 ),
               ),
+              BrushSign(Sign.next, size: 14, color: colors.secondary),
             ],
           ),
         ),

@@ -316,6 +316,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get project_switchTitle => 'Trocar projeto';
 
   @override
+  String get project_viewProject => 'Ver o projeto';
+
+  @override
+  String get project_viewProjectHint => 'Narradores, equipe e números';
+
+  @override
   String get project_projects => 'Projetos';
 
   @override

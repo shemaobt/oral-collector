@@ -311,6 +311,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_switchTitle => '프로젝트 전환';
 
   @override
+  String get project_viewProject => '프로젝트 보기';
+
+  @override
+  String get project_viewProjectHint => '화자, 팀, 숫자';
+
+  @override
   String get project_projects => '프로젝트';
 
   @override

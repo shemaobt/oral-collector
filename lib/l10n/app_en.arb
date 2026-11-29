@@ -132,6 +132,8 @@
   "stats_recorded": "recorded",
   "stats_members": "members",
   "project_switchTitle": "Switch Project",
+  "project_viewProject": "View project",
+  "project_viewProjectHint": "Storytellers, team and numbers",
   "project_projects": "Projects",
   "project_subtitle": "Manage your collections",
   "project_noProjectsTitle": "No projects yet",

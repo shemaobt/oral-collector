@@ -102,6 +102,8 @@
   "stats_recorded": "مسجّل",
   "stats_members": "أعضاء",
   "project_switchTitle": "تبديل المشروع",
+  "project_viewProject": "عرض المشروع",
+  "project_viewProjectHint": "الرواة والفريق والأرقام",
   "project_projects": "المشاريع",
   "project_subtitle": "إدارة مجموعاتك",
   "project_noProjectsTitle": "لا توجد مشاريع بعد",

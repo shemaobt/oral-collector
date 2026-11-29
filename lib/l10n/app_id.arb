@@ -102,6 +102,8 @@
   "stats_recorded": "direkam",
   "stats_members": "anggota",
   "project_switchTitle": "Ganti Proyek",
+  "project_viewProject": "Lihat proyek",
+  "project_viewProjectHint": "Narator, tim, dan angka",
   "project_projects": "Proyek",
   "project_subtitle": "Kelola koleksi Anda",
   "project_noProjectsTitle": "Belum ada proyek",
