@@ -290,6 +290,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_complete => '补全';
 
   @override
+  String get home_offline => '没有网络。你录制的内容会保存在这里。';
+
+  @override
+  String home_waitingInternet(int count) {
+    return '$count 个等待网络';
+  }
+
+  @override
+  String home_waitingWifi(int count) {
+    return '$count 个等待 Wi-Fi';
+  }
+
+  @override
   String get home_loadingProjects => '加载项目中...';
 
   @override

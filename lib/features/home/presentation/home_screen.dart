@@ -23,6 +23,7 @@ import '../../project/presentation/create_project_dialog.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
 import '../../recording/data/services/recovery_coordinator.dart';
+import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
 import '../../recording/presentation/widgets/unsaved_recordings_sheet.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -32,6 +33,7 @@ import 'widgets/falta_fazer.dart';
 import 'widgets/genre_card.dart';
 import 'widgets/hero_genre_card.dart';
 import 'widgets/home_top.dart';
+import 'widgets/internet_line.dart';
 import 'widgets/no_project_card.dart';
 import 'widgets/project_switcher_sheet.dart';
 
@@ -151,9 +153,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     final statsState = ref.watch(statsNotifierProvider);
     final authState = ref.watch(authNotifierProvider);
     final homeState = ref.watch(homeNotifierProvider);
-    final syncState = ref.watch(syncNotifierProvider);
     final activeProject = projectState.activeProject;
-    final isOffline = !syncState.isOnline;
     final hasNoProjects =
         !projectState.isLoading && projectState.projects.isEmpty;
     final theme = Theme.of(context);
@@ -220,9 +220,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
               ),
             ),
 
-            if (isOffline)
-              SliverToBoxAdapter(child: StatusBanner.offline(l10n)),
-
             if (hasNoProjects)
               SliverToBoxAdapter(child: StatusBanner.noProject(l10n)),
 
@@ -261,6 +258,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
             else if (!projectState.isLoading)
               SliverToBoxAdapter(
                 child: NoProjectCard(onBrowse: () => context.go('/projects')),
+              ),
+
+            if (activeProject != null && !ref.watch(isWebPlatformProvider))
+              SliverToBoxAdapter(
+                child: Consumer(
+                  builder: (context, ref, _) {
+                    final hasBlock =
+                        ref.watch(interruptedSessionsProvider).isNotEmpty ||
+                        homeState.notSentCount > 0 ||
+                        homeState.incompleteCount > 0;
+                    return InternetLine(
+                      padding: EdgeInsets.fromLTRB(
+                        SpacingScale.s20,
+                        hasBlock ? 2 : _sectionGap,
+                        SpacingScale.s20,
+                        0,
+                      ),
+                      onOpen: _openRecordings,
+                    );
+                  },
+                ),
               ),
 
             if (projectState.isLoading && activeProject == null)

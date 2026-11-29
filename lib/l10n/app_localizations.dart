@@ -662,6 +662,24 @@ abstract class AppLocalizations {
   /// **'Complete'**
   String get home_complete;
 
+  /// No description provided for @home_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. What you record stays here.'**
+  String get home_offline;
+
+  /// No description provided for @home_waitingInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting for internet'**
+  String home_waitingInternet(int count);
+
+  /// No description provided for @home_waitingWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting for Wi-Fi'**
+  String home_waitingWifi(int count);
+
   /// No description provided for @home_loadingProjects.
   ///
   /// In en, this message translates to:

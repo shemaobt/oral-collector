@@ -294,6 +294,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_complete => 'إكمال';
 
   @override
+  String get home_offline => 'لا يوجد إنترنت. ما تسجّله يبقى محفوظًا هنا.';
+
+  @override
+  String home_waitingInternet(int count) {
+    return '$count بانتظار الإنترنت';
+  }
+
+  @override
+  String home_waitingWifi(int count) {
+    return '$count بانتظار Wi-Fi';
+  }
+
+  @override
   String get home_loadingProjects => 'جارٍ تحميل المشاريع...';
 
   @override

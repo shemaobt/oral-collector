@@ -15,6 +15,14 @@ final connectivityServiceProvider = Provider<ConnectivityService>(
   (_) => ConnectivityServiceImpl(),
 );
 
+final onWifiProvider = StreamProvider<bool>((ref) async* {
+  final connectivity = ref.watch(connectivityServiceProvider);
+  yield await connectivity.isOnWifi;
+  await for (final _ in connectivity.onConnectivityChanged) {
+    yield await connectivity.isOnWifi;
+  }
+});
+
 final uploadDownloaderProvider = Provider<UploadDownloader>((ref) {
   final client = ref.watch(authenticatedClientProvider);
   return defaultUploadDownloader(httpClient: client.rawClient);

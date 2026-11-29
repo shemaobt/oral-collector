@@ -297,6 +297,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_complete => 'Lengkapi';
 
   @override
+  String get home_offline =>
+      'Tidak ada internet. Yang Anda rekam tetap tersimpan di sini.';
+
+  @override
+  String home_waitingInternet(int count) {
+    return '$count menunggu internet';
+  }
+
+  @override
+  String home_waitingWifi(int count) {
+    return '$count menunggu Wi-Fi';
+  }
+
+  @override
   String get home_loadingProjects => 'Memuat proyek...';
 
   @override

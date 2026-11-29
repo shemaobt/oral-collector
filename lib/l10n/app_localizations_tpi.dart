@@ -294,6 +294,20 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_complete => 'Pinisim';
 
   @override
+  String get home_offline =>
+      'No gat intanet. Samting yu rekodim i stap long hia.';
+
+  @override
+  String home_waitingInternet(int count) {
+    return '$count i wet long intanet';
+  }
+
+  @override
+  String home_waitingWifi(int count) {
+    return '$count i wet long Wi-Fi';
+  }
+
+  @override
   String get home_loadingProjects => 'Lodim ol projek...';
 
   @override

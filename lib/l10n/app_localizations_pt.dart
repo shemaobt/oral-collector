@@ -295,6 +295,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get home_complete => 'Completar';
 
   @override
+  String get home_offline =>
+      'Sem internet. O que você gravar fica guardado aqui.';
+
+  @override
+  String home_waitingInternet(int count) {
+    return '$count esperando internet';
+  }
+
+  @override
+  String home_waitingWifi(int count) {
+    return '$count esperando Wi-Fi';
+  }
+
+  @override
   String get home_loadingProjects => 'Carregando projetos...';
 
   @override

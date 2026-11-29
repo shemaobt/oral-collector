@@ -297,6 +297,19 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_complete => 'Kamilisha';
 
   @override
+  String get home_offline => 'Hakuna intaneti. Unachorekodi kinabaki hapa.';
+
+  @override
+  String home_waitingInternet(int count) {
+    return '$count zinasubiri intaneti';
+  }
+
+  @override
+  String home_waitingWifi(int count) {
+    return '$count zinasubiri Wi-Fi';
+  }
+
+  @override
   String get home_loadingProjects => 'Inapakia miradi...';
 
   @override
