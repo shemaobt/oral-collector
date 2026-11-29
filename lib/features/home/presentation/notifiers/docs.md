@@ -26,6 +26,9 @@ Path: @/lib/features/home/presentation/notifiers
   project whose sending stopped for good (`getStoppedUploadIds`: the terminal
   `failed_*` statuses and the refusals; `failed`, still queued, does not
   count). Device-only, so it reads at once offline and stays empty on web.
+- `HomeState.notFinishedCount` feeds the web's row «não terminou de enviar»:
+  the browser's `web_uploading` rows of the active project
+  (`getPendingWebUploads`). It stays 0 off the web.
 - `latestRecordingsProvider` feeds «Últimas gravações»: the device's rows at
   once, the server's page merged on top, per project (ADR-0004).
 
@@ -54,8 +57,9 @@ Path: @/lib/features/home/presentation/notifiers
 
 ### Core Implementation
 
-- `refreshAll()` reloads both addends from Drift (native only — `kIsWeb`
-  skips the repository calls and the local addends stay `0`, so on web the
+- `refreshAll()` reloads both addends from Drift (native only — on the web,
+  read from `isWebPlatformProvider` so a test can run it, it only counts the
+  sendings begun, skips the other repository calls and the local addends stay `0`, so on web the
   total is purely the server's genre stats) and recomputes. It runs on pull-
   to-refresh and whenever the active project id changes
   ([../home_screen.dart](../home_screen.dart)).

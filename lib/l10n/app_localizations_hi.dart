@@ -317,6 +317,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_notSent => 'नहीं भेजा गया';
 
   @override
+  String get home_notFinished => 'भेजना पूरा नहीं हुआ';
+
+  @override
   String get home_resolve => 'हल करें';
 
   @override

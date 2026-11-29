@@ -102,6 +102,7 @@
   "home_needsDoing": "À faire",
   "home_toSave": "à enregistrer",
   "home_notSent": "non envoyé",
+  "home_notFinished": "envoi non terminé",
   "home_resolve": "Résoudre",
   "home_incomplete": "sans fiche complète",
   "home_complete": "Compléter",

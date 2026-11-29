@@ -704,6 +704,12 @@ abstract class AppLocalizations {
   /// **'not sent'**
   String get home_notSent;
 
+  /// No description provided for @home_notFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'did not finish sending'**
+  String get home_notFinished;
+
   /// No description provided for @home_resolve.
   ///
   /// In en, this message translates to:

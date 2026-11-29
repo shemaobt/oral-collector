@@ -25,6 +25,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/stats_sta
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 
@@ -97,9 +98,11 @@ void main() {
     Map<String, GenreStat> genreStats = const {},
     Future<ProjectStats> Function()? projectStats,
     bool online = true,
+    bool web = false,
   }) {
     final container = ProviderContainer(
       overrides: [
+        isWebPlatformProvider.overrideWithValue(web),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         projectNotifierProvider.overrideWith(
           () => _FakeProjectNotifier(
@@ -360,5 +363,28 @@ void main() {
         expect(container.read(homeNotifierProvider).notSentCount, 5);
       },
     );
+  });
+
+  group('web', () {
+    test('reads the sending begun in this project and the server\'s '
+        'missing details, and nothing stopped for good', () async {
+      await seed(id: 'begun', uploadStatus: 'web_uploading');
+      await seed(id: 'stopped', uploadStatus: 'failed_conflict');
+      for (final id in ['elsewhere', 'elsewhere-too']) {
+        await seed(id: id, projectId: 'proj-2', uploadStatus: 'web_uploading');
+      }
+      final container = makeContainer(
+        web: true,
+        projectStats: () =>
+            Future.value(const ProjectStats(recordingsWithReviewFlags: 9)),
+      );
+      await container.read(projectStatsProvider('proj-1').future);
+      await container.read(homeNotifierProvider.notifier).refreshAll();
+
+      final state = container.read(homeNotifierProvider);
+      expect(state.notFinishedCount, 1);
+      expect(state.incompleteCount, 9);
+      expect(state.notSentCount, 0);
+    });
   });
 }

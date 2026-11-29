@@ -199,6 +199,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     padding: padding,
     unsavedCount: ref.watch(interruptedSessionsProvider).length,
     notSentCount: homeState.notSentCount,
+    notFinishedCount: homeState.notFinishedCount,
     incompleteCount: homeState.incompleteCount,
     onSave: () => UnsavedRecordingsSheet.show(
       context,

@@ -319,6 +319,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get home_notSent => 'non envoyé';
 
   @override
+  String get home_notFinished => 'envoi non terminé';
+
+  @override
   String get home_resolve => 'Résoudre';
 
   @override

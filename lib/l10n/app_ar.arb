@@ -102,6 +102,7 @@
   "home_needsDoing": "المتبقي",
   "home_toSave": "للحفظ",
   "home_notSent": "لم يُرسل",
+  "home_notFinished": "لم يكتمل الإرسال",
   "home_resolve": "حل",
   "home_incomplete": "بيانات غير مكتملة",
   "home_complete": "إكمال",

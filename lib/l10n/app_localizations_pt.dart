@@ -315,6 +315,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get home_notSent => 'não enviou';
 
   @override
+  String get home_notFinished => 'não terminou de enviar';
+
+  @override
   String get home_resolve => 'Resolver';
 
   @override

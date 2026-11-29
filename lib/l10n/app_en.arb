@@ -132,6 +132,7 @@
   "home_needsDoing": "To do",
   "home_toSave": "to save",
   "home_notSent": "not sent",
+  "home_notFinished": "did not finish sending",
   "home_resolve": "Resolve",
   "home_incomplete": "without a complete record",
   "home_complete": "Complete",

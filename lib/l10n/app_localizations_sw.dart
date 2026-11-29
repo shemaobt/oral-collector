@@ -316,6 +316,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_notSent => 'haikutumwa';
 
   @override
+  String get home_notFinished => 'haikumaliza kutumwa';
+
+  @override
   String get home_resolve => 'Tatua';
 
   @override
