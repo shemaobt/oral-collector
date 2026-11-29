@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import '../widgets/brush_sign.dart';
+
 IconData mapGenreIcon(String? iconName) {
   switch (iconName) {
     case 'book-open':
@@ -29,3 +31,11 @@ IconData mapGenreIcon(String? iconName) {
       return LucideIcons.layoutGrid;
   }
 }
+
+Sign genreSign(String? iconName) => switch (iconName) {
+  'book-open' => Sign.book,
+  'music' => Sign.music,
+  'clipboard-list' => Sign.clipboard,
+  'message-circle' => Sign.speak,
+  _ => Sign.layers,
+};
