@@ -6,7 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/auth/presentation/login_screen.dart';
+import 'package:oral_collector/features/auth/presentation/widgets/entrance_fields.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_password_field.dart';
 
 class _NoSession extends AuthNotifier {
   @override
@@ -38,6 +41,20 @@ Future<AppLocalizations> _pumpSignIn(
   return lookupAppLocalizations(locale);
 }
 
+final _password = find.descendant(
+  of: find.byType(AppPasswordField),
+  matching: find.byType(EditableText),
+);
+
+Future<void> _focusPassword(WidgetTester tester, double keyboard) async {
+  await tester.ensureVisible(_password);
+  await tester.pumpAndSettle();
+  await tester.tap(_password);
+  await tester.pump();
+  tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _loadFont(String family, List<String> files) async {
   final loader = FontLoader(family);
   for (final file in files) {
@@ -51,6 +68,74 @@ void main() {
     await _loadFont('Geist', ['Geist-Medium.ttf', 'Geist-SemiBold.ttf']);
     await _loadFont('CaveatBrush', ['CaveatBrush-Regular.ttf']);
   });
+
+  testWidgets(
+    'with the keyboard open on the password, the field and the whole sign-in '
+    'button stay above it, typed into or refused, and the photo stays put',
+    (tester) async {
+      const keyboard = 336.0;
+      const height = 844.0;
+      const visibleBottom = height - keyboard;
+      final l10n = await _pumpSignIn(tester, size: const Size(390, height));
+      final photo = find.image(const AssetImage('assets/hero_login.jpg'));
+      final photoTop = tester.getTopLeft(photo).dy;
+      final signIn = find.widgetWithText(AppButton, l10n.auth_signIn);
+
+      void expectClear() {
+        expect(
+          tester.getBottomLeft(_password).dy,
+          lessThanOrEqualTo(visibleBottom),
+        );
+        expect(
+          tester.getBottomLeft(signIn).dy,
+          lessThanOrEqualTo(visibleBottom),
+        );
+        expect(tester.getTopLeft(photo).dy, photoTop);
+      }
+
+      await _focusPassword(tester, keyboard);
+      expectClear();
+
+      await tester.enterText(_password, 'x');
+      await tester.pumpAndSettle();
+      expectClear();
+
+      await tester.tap(signIn);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.auth_emailRequired), findsOne);
+      expectClear();
+    },
+  );
+
+  testWidgets(
+    'on a short landscape phone with the keyboard open, the password stays '
+    'below the status bar and scrolling brings the sign-in button into view',
+    (tester) async {
+      const keyboard = 162.0;
+      const height = 320.0;
+      const statusBar = 24.0;
+      const visible = height - keyboard;
+      final l10n = await _pumpSignIn(
+        tester,
+        size: const Size(568, height),
+        padding: const FakeViewPadding(top: statusBar, bottom: 21),
+      );
+      await _focusPassword(tester, keyboard);
+      final signIn = find.widgetWithText(AppButton, l10n.auth_signIn);
+
+      expect(
+        tester.getTopLeft(find.byType(EntrancePasswordField)).dy,
+        greaterThanOrEqualTo(statusBar),
+      );
+      expect(tester.getBottomLeft(_password).dy, lessThanOrEqualTo(visible));
+      expect(tester.getBottomLeft(signIn).dy, greaterThan(visible));
+
+      await tester.drag(_password, const Offset(0, -100));
+      await tester.pumpAndSettle();
+
+      expect(tester.getBottomLeft(signIn).dy, lessThanOrEqualTo(visible));
+    },
+  );
 
   for (final width in const [390.0, 320.0]) {
     for (final code in const ['pt', 'id', 'es', 'fr']) {
