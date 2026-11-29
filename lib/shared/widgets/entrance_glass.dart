@@ -4,7 +4,10 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/tokens.dart';
+import 'app_mark.dart';
 
 enum EntrancePhoto {
   login('assets/hero_login.jpg'),
@@ -154,4 +157,109 @@ class _TopLine extends CustomPainter {
 
   @override
   bool shouldRepaint(_TopLine old) => old.color != color;
+}
+
+class EntrancePhotoPanel extends StatelessWidget {
+  const EntrancePhotoPanel({super.key});
+
+  static const double width = 540;
+  static const double _corner = 22;
+  static const double _blur = 14;
+  static const double _taglineWidth = 380;
+  static const double _taglineAlpha = 0.92;
+  static const BorderRadius _cardShape = BorderRadius.all(
+    Radius.circular(RadiusScale.r20),
+  );
+  static const EdgeInsets _cardPadding = EdgeInsets.symmetric(
+    horizontal: SpacingScale.s20,
+    vertical: 18,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    return SizedBox(
+      width: width,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_corner),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ExcludeSemantics(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(EntrancePhoto.login.asset, fit: BoxFit.cover),
+                  ColoredBox(color: colors.photoShade),
+                ],
+              ),
+            ),
+            Positioned(
+              left: SpacingScale.s20,
+              right: SpacingScale.s20,
+              bottom: SpacingScale.s20,
+              child: ClipRRect(
+                borderRadius: _cardShape,
+                child: BackdropFilter(
+                  filter: ImageFilter.compose(
+                    outer: ImageFilter.blur(sigmaX: _blur, sigmaY: _blur),
+                    inner: EntranceGlass._saturate,
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.glassCard,
+                      borderRadius: _cardShape,
+                      border: Border.all(color: AppColors.glassRing),
+                    ),
+                    child: Padding(
+                      padding: _cardPadding,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 10,
+                        children: [
+                          Row(
+                            spacing: SpacingScale.s12,
+                            children: [
+                              AppMark(
+                                size: MarkSize.panel,
+                                color: colors.onColor,
+                              ),
+                              Flexible(
+                                child: Text(
+                                  l10n.auth_oralCollector,
+                                  style: text.titleLarge?.copyWith(
+                                    color: colors.onColor,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: _taglineWidth,
+                            ),
+                            child: Text(
+                              l10n.auth_heroTagline,
+                              style: text.bodyMedium?.copyWith(
+                                color: colors.onColor.withValues(
+                                  alpha: _taglineAlpha,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
