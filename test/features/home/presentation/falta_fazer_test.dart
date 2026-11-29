@@ -7,9 +7,15 @@ import 'package:oral_collector/features/genre/presentation/notifiers/genre_notif
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
 import 'package:oral_collector/features/home/presentation/widgets/home_top.dart';
+import 'package:oral_collector/features/recording/data/local_recording_to_entity.dart';
+import 'package:oral_collector/features/recording/data/server_to_local_recording.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/sync/data/providers.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/shared/widgets/slab_card.dart';
 
 import '../../../support/router_app.dart';
@@ -35,6 +41,19 @@ class _OneGenre extends FakeGenreNotifier {
   );
 }
 
+class _Waiting extends OnlineSync {
+  _Waiting({required bool online}) : _online = online;
+
+  final bool _online;
+
+  @override
+  SyncState build() => SyncState(
+    isOnline: _online,
+    pendingUploadCount: 2,
+    autoUploadWifiOnly: true,
+  );
+}
+
 InterruptedSession _session(String id) => InterruptedSession(
   sessionId: id,
   genreId: 'g1',
@@ -50,6 +69,7 @@ Future<ProviderContainer> _pumpHome(
   int incomplete = 0,
   List<String> notSent = const [],
   HomeState Function()? read,
+  List<Override> extra = const [],
 }) => pumpApp(
   tester,
   at: '/home',
@@ -64,6 +84,7 @@ Future<ProviderContainer> _pumpHome(
     interruptedSessionsProvider.overrideWith(
       (ref) => [for (var i = 0; i < unsaved; i++) _session('s$i')],
     ),
+    ...extra,
   ],
 );
 
@@ -111,27 +132,62 @@ void main() {
     });
   }
 
-  testWidgets('Complete opens the recordings with no filter on', (
-    tester,
-  ) async {
-    final app = await _pumpHome(tester, incomplete: 3);
-    app.read(recordingsListNotifierProvider.notifier)
-      ..setGenreFilter('g1')
-      ..setSubcategoryFilter('s1')
-      ..setSearchQuery('hunter');
+  final doors = <(String, String, List<Override>)>[
+    ('Complete', 'Complete', []),
+    (
+      'See all',
+      'See all',
+      [
+        latestRecordingsProvider.overrideWith(
+          (ref) => AsyncData([
+            (
+              recording: localRecordingToEntity(
+                serverRecordingToLocal(serverRecording),
+              ),
+              storytellerName: null,
+            ),
+          ]),
+        ),
+      ],
+    ),
+    (
+      'the line waiting for internet',
+      '2 waiting for internet',
+      [syncNotifierProvider.overrideWith(() => _Waiting(online: false))],
+    ),
+    (
+      'the line waiting for Wi-Fi',
+      '2 waiting for Wi-Fi',
+      [
+        syncNotifierProvider.overrideWith(() => _Waiting(online: true)),
+        onWifiProvider.overrideWith((ref) => Stream.value(false)),
+      ],
+    ),
+  ];
 
-    await tester.tap(find.text('Complete'));
-    await settle(tester);
+  for (final (door, label, overrides) in doors) {
+    testWidgets('$door opens the recordings with no filter on', (tester) async {
+      final app = await _pumpHome(tester, incomplete: 3, extra: overrides);
+      app.read(recordingsListNotifierProvider.notifier)
+        ..setGenreFilter('g1')
+        ..setSubcategoryFilter('s1')
+        ..setSearchQuery('hunter');
 
-    final list = app.read(recordingsListNotifierProvider);
-    expect(list.selectedGenreId, isNull);
-    expect(list.selectedSubcategoryId, isNull);
-    expect(list.searchQuery, isEmpty);
-    expect(
-      tester.widget<TextField>(find.byType(TextField).first).controller!.text,
-      isEmpty,
-    );
-  });
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await settle(tester);
+
+      final list = app.read(recordingsListNotifierProvider);
+      expect(_location(app), '/recordings');
+      expect(list.selectedGenreId, isNull);
+      expect(list.selectedSubcategoryId, isNull);
+      expect(list.searchQuery, isEmpty);
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+        isEmpty,
+      );
+    });
+  }
 
   testWidgets('not sent sits between unsaved and incomplete', (tester) async {
     await _pumpHome(tester, unsaved: 1, incomplete: 1, notSent: ['a', 'b']);
