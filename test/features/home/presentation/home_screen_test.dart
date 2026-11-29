@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/l10n/locale_provider.dart';
+import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/genre_detail_screen.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
@@ -136,7 +137,10 @@ class _Server implements InviteRepository, ProjectRepository {
     required this.joined,
     this.refusesAccept = false,
     this.refusesDecline = false,
-  });
+    bool invited = true,
+  }) {
+    if (!invited) pending.clear();
+  }
 
   final List<Project> joined;
   final bool refusesAccept;
@@ -224,12 +228,14 @@ Future<ProviderContainer> _homeWith(
   WidgetTester tester,
   _Server server, {
   bool online = true,
+  bool canCreate = false,
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
     tester,
     at: '/home',
     overrides: [
+      canCreateProjectProvider.overrideWithValue(canCreate),
       homeNotifierProvider.overrideWith(_Home.new),
       localeProvider.overrideWith(_English.new),
       statsNotifierProvider.overrideWith(_NoStats.new),
@@ -330,6 +336,46 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  group('sem projeto', () {
+    const notInProject = 'You are not in a project yet';
+
+    for (final (who, canCreate, invited, offered) in [
+      ('a creator', true, false, true),
+      ('anyone else', false, false, false),
+      ('a creator with an invitation pending', true, true, false),
+    ]) {
+      testWidgets('«New Project» ${offered ? 'is' : 'is not'} offered to '
+          '$who', (tester) async {
+        await _homeWith(
+          tester,
+          _Server(joined: [], invited: invited),
+          canCreate: canCreate,
+        );
+
+        expect(
+          find.text('New Project'),
+          offered ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    testWidgets('the sentence waits for the server\'s empty answer', (
+      tester,
+    ) async {
+      final home = await _homeWith(
+        tester,
+        _Server(joined: [], invited: false),
+        online: false,
+      );
+      expect(find.text(notInProject), findsNothing);
+
+      (home.read(syncNotifierProvider.notifier) as _Connection).comeBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text(notInProject), findsOneWidget);
     });
   });
 

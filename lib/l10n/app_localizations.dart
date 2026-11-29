@@ -764,6 +764,36 @@ abstract class AppLocalizations {
   /// **'Loading genres...'**
   String get home_loadingGenres;
 
+  /// No description provided for @home_noProject.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in a project yet'**
+  String get home_noProject;
+
+  /// No description provided for @home_noProjectAskInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask whoever looks after the project to invite you.'**
+  String get home_noProjectAskInvite;
+
+  /// No description provided for @home_noProjectAcceptInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the invitation to begin.'**
+  String get home_noProjectAcceptInvite;
+
+  /// No description provided for @home_noProjectCreateOrAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a project or ask for an invitation.'**
+  String get home_noProjectCreateOrAsk;
+
+  /// No description provided for @nav_recordOffNoProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Record, off: you are not in a project yet'**
+  String get nav_recordOffNoProject;
+
   /// No description provided for @format_spokenHours.
   ///
   /// In en, this message translates to:

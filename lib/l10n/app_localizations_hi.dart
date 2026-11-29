@@ -353,6 +353,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_loadingGenres => 'विधाएँ लोड हो रही हैं...';
 
   @override
+  String get home_noProject => 'आप अभी किसी प्रोजेक्ट में नहीं हैं';
+
+  @override
+  String get home_noProjectAskInvite =>
+      'प्रोजेक्ट संभालने वाले व्यक्ति से आपको आमंत्रित करने को कहें।';
+
+  @override
+  String get home_noProjectAcceptInvite =>
+      'शुरू करने के लिए आमंत्रण स्वीकार करें।';
+
+  @override
+  String get home_noProjectCreateOrAsk => 'प्रोजेक्ट बनाएँ या आमंत्रण माँगें।';
+
+  @override
+  String get nav_recordOffNoProject =>
+      'रिकॉर्ड, बंद: आप अभी किसी प्रोजेक्ट में नहीं हैं';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

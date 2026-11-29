@@ -34,7 +34,8 @@ Path: @/lib/shared/widgets
 - `ScreenHeader` / `ScreenHeaderSliver` are the standard per-screen `AppBar`,
   used by the home, recordings, projects, profile, and recording-flow screens.
 - `EmptyState` is the shared "no content yet" placeholder for the recordings,
-  projects, and storytellers lists.
+  projects, and storytellers lists; `EmptyState.sign` puts a brush `Sign` on
+  the disc in place of an icon (Home with no project).
 - These widgets are downstream of [/lib/core/theme](/lib/core/theme) (their
   only design dependency) and of [/lib/l10n](/lib/l10n); they do not own domain
   state, so they fit the app as a thin, reusable presentation layer over the
@@ -96,7 +97,8 @@ Path: @/lib/shared/widgets
 - **The phone bar is Início, the record disc and Gravações (ENG-3035)**: equal
   sides that always show sign and word, a 68 disc with no word lifted 17 inside
   the bar's box so all of it takes taps, nothing moves on a choice. Projects and
-  Profile open from Home; the web menu keeps its five rows.
+  Profile open from Home; the web menu keeps its five rows. With no active
+  project the disc is switched off and says why (ENG-3095).
 - **Switching tabs away from the confirmation form is a second way out of it,
   and it offers the same three doors (ENG-518, slice 2).**
   `_AppShellState._navigateToTab` sees the form through

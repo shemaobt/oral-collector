@@ -353,6 +353,24 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_loadingGenres => 'Lodim ol kain...';
 
   @override
+  String get home_noProject => 'Yu no stap long wanpela projek yet';
+
+  @override
+  String get home_noProjectAskInvite =>
+      'Askim husat i lukautim projek long singautim yu.';
+
+  @override
+  String get home_noProjectAcceptInvite => 'Orait long singaut bilong stat.';
+
+  @override
+  String get home_noProjectCreateOrAsk =>
+      'Mekim wanpela projek o askim long singaut.';
+
+  @override
+  String get nav_recordOffNoProject =>
+      'Rekod, i of: yu no stap long wanpela projek yet';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

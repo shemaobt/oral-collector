@@ -364,6 +364,22 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_loadingGenres => 'Inapakia aina...';
 
   @override
+  String get home_noProject => 'Bado hauko kwenye mradi';
+
+  @override
+  String get home_noProjectAskInvite => 'Mwombe anayesimamia mradi akualike.';
+
+  @override
+  String get home_noProjectAcceptInvite => 'Kubali mwaliko ili uanze.';
+
+  @override
+  String get home_noProjectCreateOrAsk => 'Unda mradi au omba mwaliko.';
+
+  @override
+  String get nav_recordOffNoProject =>
+      'Rekodi, imezimwa: bado hauko kwenye mradi';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

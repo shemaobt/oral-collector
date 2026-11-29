@@ -345,6 +345,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_loadingGenres => '加载体裁中...';
 
   @override
+  String get home_noProject => '你还没有加入任何项目';
+
+  @override
+  String get home_noProjectAskInvite => '请负责项目的人邀请你。';
+
+  @override
+  String get home_noProjectAcceptInvite => '接受邀请即可开始。';
+
+  @override
+  String get home_noProjectCreateOrAsk => '创建项目或请求邀请。';
+
+  @override
+  String get nav_recordOffNoProject => '录音，已停用：你还没有加入任何项目';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
