@@ -1,0 +1,206 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/storyteller/data/providers.dart';
+import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+
+class _SwitchableProject extends ProjectNotifier {
+  @override
+  ProjectState build() => _stateFor('proj-1');
+
+  void switchTo(String id) => state = _stateFor(id);
+
+  static ProjectState _stateFor(String id) => ProjectState(
+    activeProject: Project(id: id, name: id, languageId: 'pt'),
+  );
+}
+
+class _QuietSync extends SyncNotifier {
+  _QuietSync(this._online);
+
+  final bool _online;
+
+  @override
+  SyncState build() => SyncState(isOnline: _online);
+}
+
+class _ServerPages implements RecordingApiRepository {
+  final pages = <String, Completer<List<ServerRecording>>>{};
+
+  @override
+  Future<List<ServerRecording>> listRecordings(
+    String projectId, {
+    int offset = 0,
+    int limit = 50,
+    String? userId,
+    String? storytellerId,
+    String? uploadStatus,
+    String? title,
+    String? reviewFlag,
+  }) => pages.putIfAbsent(projectId, Completer.new).future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+ServerRecording _onServer(String id, int day, {String? teller}) =>
+    ServerRecording(
+      id: id,
+      projectId: 'proj-1',
+      genreId: 'genre-1',
+      registerId: 'register-1',
+      storytellerName: teller,
+      durationSeconds: 60,
+      fileSizeBytes: 1,
+      format: 'm4a',
+      uploadStatus: 'verified',
+      cleaningStatus: 'none',
+      recordedAt: DateTime(2026, 5, day),
+    );
+
+void main() {
+  late AppDatabase db;
+  late _ServerPages server;
+
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    server = _ServerPages();
+  });
+
+  tearDown(() => db.close());
+
+  Future<void> onDevice(
+    String id,
+    int day, {
+    String projectId = 'proj-1',
+    String? serverId,
+    String? tellerId,
+  }) => LocalRecordingRepository(db).insertRecording(
+    LocalRecordingsCompanion(
+      id: Value(id),
+      projectId: Value(projectId),
+      genreId: const Value('genre-1'),
+      localFilePath: Value('/tmp/$id.m4a'),
+      uploadStatus: Value(serverId == null ? 'local' : 'uploaded'),
+      serverId: Value(serverId),
+      storytellerId: Value(tellerId),
+      recordedAt: Value(DateTime(2026, 5, day)),
+    ),
+  );
+
+  Future<void> teller(String id, String name) => db
+      .into(db.localStorytellers)
+      .insert(
+        LocalStorytellersCompanion.insert(
+          id: id,
+          projectId: 'proj-1',
+          name: name,
+          sex: 'female',
+        ),
+      );
+
+  ProviderContainer makeContainer({bool online = true}) {
+    final container = ProviderContainer(
+      overrides: [
+        localRecordingRepositoryProvider.overrideWithValue(
+          LocalRecordingRepository(db),
+        ),
+        localStorytellerRepositoryProvider.overrideWithValue(
+          LocalStorytellerRepository(db),
+        ),
+        recordingApiRepositoryProvider.overrideWithValue(server),
+        projectNotifierProvider.overrideWith(_SwitchableProject.new),
+        syncNotifierProvider.overrideWith(() => _QuietSync(online)),
+      ],
+    );
+    container.listen(latestRecordingsProvider, (_, _) {});
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  void answer(String projectId, List<ServerRecording> page) =>
+      server.pages.putIfAbsent(projectId, Completer.new).complete(page);
+
+  Future<List<(String, String?)>> settled(ProviderContainer container) async {
+    for (var i = 0; i < 50; i++) {
+      if (!container.read(latestRecordingsProvider).isLoading) break;
+      await Future<void>.delayed(Duration.zero);
+    }
+    return [
+      for (final r in container.read(latestRecordingsProvider).requireValue)
+        (r.recording.id, r.storytellerName),
+    ];
+  }
+
+  group('últimas gravações', () {
+    setUp(() async {
+      await onDevice('sent', 5, serverId: 's-sent', tellerId: 'st-iraci');
+      await onDevice('device-a', 4, tellerId: 'st-teresa');
+      await onDevice('device-b', 3);
+      await teller('st-iraci', 'Dona Iraci');
+      await teller('st-teresa', 'Dona Teresa');
+    });
+
+    test('holds the three newest, newest first, each once', () async {
+      final container = makeContainer();
+      answer('proj-1', [
+        _onServer('s-new', 6, teller: 'Seu Joaquim'),
+        _onServer('s-sent', 5, teller: 'Dona Iraci'),
+        _onServer('s-old', 1),
+      ]);
+
+      expect(await settled(container), [
+        ('s-new', 'Seu Joaquim'),
+        ('s-sent', 'Dona Iraci'),
+        ('device-a', 'Dona Teresa'),
+      ]);
+    });
+
+    test('with no internet holds the device\'s, with its names', () async {
+      final container = makeContainer(online: false);
+
+      expect(await settled(container), [
+        ('sent', 'Dona Iraci'),
+        ('device-a', 'Dona Teresa'),
+        ('device-b', null),
+      ]);
+    });
+
+    test(
+      'after a change of project holds none of the previous one\'s',
+      () async {
+        await onDevice('other-device', 2, projectId: 'proj-2');
+        final container = makeContainer();
+        answer('proj-1', [_onServer('s-new', 6)]);
+        final previous = [for (final (id, _) in await settled(container)) id];
+
+        (container.read(projectNotifierProvider.notifier) as _SwitchableProject)
+            .switchTo('proj-2');
+        final before = container.read(latestRecordingsProvider).valueOrNull;
+        expect([
+          for (final r in before ?? const <LatestRecording>[]) r.recording.id,
+        ], everyElement(isNot(isIn(previous))));
+
+        answer('proj-2', [_onServer('other-server', 7)]);
+        expect(
+          [for (final (id, _) in await settled(container)) id],
+          ['other-server', 'other-device'],
+        );
+      },
+    );
+  });
+}

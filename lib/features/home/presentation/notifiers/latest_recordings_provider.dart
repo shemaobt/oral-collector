@@ -1,0 +1,77 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/errors/app_exception.dart';
+import '../../../project/presentation/notifiers/project_notifier.dart';
+import '../../../recording/data/local_recording_to_entity.dart';
+import '../../../recording/data/providers.dart';
+import '../../../recording/data/server_to_local_recording.dart';
+import '../../../recording/domain/entities/local_recording_entity.dart';
+import '../../../recording/domain/entities/server_recording.dart';
+import '../../../storyteller/data/providers.dart';
+import '../../../sync/presentation/notifiers/sync_notifier.dart';
+
+const _shown = 3;
+
+typedef LatestRecording = ({
+  LocalRecordingEntity recording,
+  String? storytellerName,
+});
+
+final latestRecordingsProvider =
+    Provider.autoDispose<AsyncValue<List<LatestRecording>>>((ref) {
+      final projectId = ref.watch(
+        projectNotifierProvider.select((s) => s.activeProject?.id),
+      );
+      if (projectId == null) return const AsyncData([]);
+      return ref.watch(_latestOf(projectId));
+    });
+
+final _latestOf = FutureProvider.autoDispose
+    .family<List<LatestRecording>, String>((ref, projectId) async {
+      final online = ref.watch(syncNotifierProvider.select((s) => s.isOnline));
+      ref.watch(syncNotifierProvider.select((s) => s.lastSyncAt));
+      final device = await _onDevice(ref, projectId);
+      final server = online ? await _onServer(ref, projectId) : null;
+      if (server == null) return device.take(_shown).toList();
+      final onServer = {for (final s in server) s.id};
+      return ([
+            for (final d in device)
+              if (!onServer.contains(d.recording.serverId)) d,
+            for (final s in server)
+              (
+                recording: localRecordingToEntity(
+                  serverRecordingToLocal(s),
+                ).copyWith(serverUploadStatus: s.uploadStatus),
+                storytellerName: s.storytellerName,
+              ),
+          ]..sort(
+            (a, b) => b.recording.recordedAt.compareTo(a.recording.recordedAt),
+          ))
+          .take(_shown)
+          .toList();
+    });
+
+Future<List<LatestRecording>> _onDevice(Ref ref, String projectId) async {
+  final tellers = ref.read(localStorytellerRepositoryProvider);
+  final names = {
+    for (final s in await tellers.getByProject(projectId)) s.id: s.name,
+  };
+  final rows = ref.read(localRecordingRepositoryProvider);
+  return [
+    for (final row in await rows.getAllRecordings(projectId))
+      (
+        recording: localRecordingToEntity(row),
+        storytellerName: names[row.storytellerId],
+      ),
+  ];
+}
+
+Future<List<ServerRecording>?> _onServer(Ref ref, String projectId) async {
+  try {
+    return await ref
+        .read(recordingApiRepositoryProvider)
+        .listRecordings(projectId, limit: _shown);
+  } on AppException {
+    return null;
+  }
+}

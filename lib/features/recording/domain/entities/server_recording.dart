@@ -11,6 +11,7 @@ class ServerRecording {
   final String? secondarySubcategoryId;
   final String? secondaryRegisterId;
   final String? storytellerId;
+  final String? storytellerName;
   final String? userId;
   final String? title;
   final String? description;
@@ -37,6 +38,7 @@ class ServerRecording {
     this.secondarySubcategoryId,
     this.secondaryRegisterId,
     this.storytellerId,
+    this.storytellerName,
     this.userId,
     this.title,
     this.description,
@@ -79,6 +81,7 @@ class ServerRecording {
       secondarySubcategoryId: json['secondary_subcategory_id'] as String?,
       secondaryRegisterId: json['secondary_register_id'] as String?,
       storytellerId: json['storyteller_id'] as String?,
+      storytellerName: json['storyteller_name'] as String?,
       userId: json['user_id'] as String?,
       title: json['title'] as String?,
       description: json['description'] as String?,
