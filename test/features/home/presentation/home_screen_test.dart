@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/l10n/locale_provider.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/genre_detail_screen.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
@@ -10,7 +13,16 @@ import 'package:oral_collector/features/home/presentation/notifiers/home_notifie
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/home/presentation/widgets/falta_fazer.dart';
 import 'package:oral_collector/features/home/presentation/widgets/internet_line.dart';
+import 'package:oral_collector/features/invite/data/providers.dart';
+import 'package:oral_collector/features/invite/domain/entities/invite.dart';
+import 'package:oral_collector/features/invite/domain/repositories/invite_repository.dart';
+import 'package:oral_collector/features/project/data/project_cache.dart';
+import 'package:oral_collector/features/project/data/providers.dart';
+import 'package:oral_collector/features/project/domain/entities/language.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/domain/entities/stats.dart';
+import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
@@ -19,6 +31,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/shared/widgets/quiet_line.dart';
 import 'package:oral_collector/shared/widgets/status_banner.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/router_app.dart';
 
@@ -115,7 +128,211 @@ const _heldForWifi = SyncState(
   blockReason: SyncBlockReason.wifiOnly,
 );
 
+const _guarani = Project(id: 'g', name: 'Guarani · Jonas', languageId: 'l');
+const _asMember = 'Invitation to join as a member';
+
+class _Server implements InviteRepository, ProjectRepository {
+  _Server({
+    required this.joined,
+    this.refusesAccept = false,
+    this.refusesDecline = false,
+  });
+
+  final List<Project> joined;
+  final bool refusesAccept;
+  final bool refusesDecline;
+  Completer<void>? hold;
+  final pending = [
+    const Invite(
+      id: 'i1',
+      projectId: 'g',
+      projectName: 'Guarani · Jonas',
+      role: 'member',
+      status: 'pending',
+    ),
+  ];
+
+  @override
+  Future<List<Invite>> fetchMyInvites() async {
+    final asked = List.of(pending);
+    if (hold case final held?) await held.future;
+    return asked;
+  }
+
+  @override
+  Future<void> acceptInvite(String inviteId) async {
+    if (refusesAccept) throw const ServerException(statusCode: 500);
+    pending.removeWhere((i) => i.id == inviteId);
+    joined.add(_guarani);
+  }
+
+  @override
+  Future<void> declineInvite(String inviteId) async {
+    if (refusesDecline) throw const ServerException(statusCode: 500);
+    pending.removeWhere((i) => i.id == inviteId);
+  }
+
+  @override
+  Future<List<Project>> listProjects() async => List.of(joined);
+
+  @override
+  Future<List<Language>> listLanguages() async => const [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected');
+}
+
+class _NoCache implements ProjectCache {
+  @override
+  Future<ProjectCacheSnapshot?> read() async => null;
+
+  @override
+  Future<void> write(List<Project> projects, List<Language> languages) async {}
+}
+
+class _NoStats extends StatsNotifier {
+  @override
+  StatsState build() => const StatsState();
+
+  @override
+  Future<void> fetchGenreStats(String projectId) async {}
+}
+
+class _English extends LocaleNotifier {
+  @override
+  Locale? build() => const Locale('en');
+}
+
+class _Connection extends SyncNotifier {
+  _Connection({required bool online}) : _online = online;
+
+  final bool _online;
+
+  @override
+  SyncState build() => SyncState(isOnline: _online);
+
+  void comeBack() => state = const SyncState(isOnline: true);
+
+  void goOffline() => state = const SyncState();
+
+  @override
+  Future<void> processQueue() async {}
+}
+
+Future<ProviderContainer> _homeWith(
+  WidgetTester tester,
+  _Server server, {
+  bool online = true,
+}) {
+  SharedPreferences.setMockInitialValues({});
+  return pumpApp(
+    tester,
+    at: '/home',
+    overrides: [
+      homeNotifierProvider.overrideWith(_Home.new),
+      localeProvider.overrideWith(_English.new),
+      statsNotifierProvider.overrideWith(_NoStats.new),
+      projectNotifierProvider.overrideWith(ProjectNotifier.new),
+      projectRepositoryProvider.overrideWithValue(server),
+      projectCacheProvider.overrideWithValue(_NoCache()),
+      inviteRepositoryProvider.overrideWithValue(server),
+      syncNotifierProvider.overrideWith(() => _Connection(online: online)),
+      connectivityServiceProvider.overrideWithValue(_Network(wifi: true)),
+    ],
+  );
+}
+
 void main() {
+  group('convite', () {
+    testWidgets('Home asks for the invitations when the internet returns', (
+      tester,
+    ) async {
+      final home = await _homeWith(
+        tester,
+        _Server(joined: [project]),
+        online: false,
+      );
+      expect(find.text(_asMember), findsNothing);
+
+      (home.read(syncNotifierProvider.notifier) as _Connection).comeBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_asMember), findsOneWidget);
+    });
+
+    testWidgets('accepting with no project makes the accepted one active', (
+      tester,
+    ) async {
+      await _homeWith(tester, _Server(joined: []));
+
+      await tester.tap(find.text('Accept'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_asMember), findsNothing);
+      expect(find.text('Guarani · Jonas'), findsOneWidget);
+    });
+
+    testWidgets('a refused accept keeps the card and the invite pending', (
+      tester,
+    ) async {
+      await _homeWith(tester, _Server(joined: [project], refusesAccept: true));
+
+      await tester.tap(find.text('Accept'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_asMember).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('an older answer landing after «Accept» does not bring the '
+        'card back', (tester) async {
+      final server = _Server(joined: [project]);
+      final home = await _homeWith(tester, server);
+      final connection = home.read(syncNotifierProvider.notifier) as _Connection
+        ..goOffline();
+      await tester.pump();
+      server.hold = Completer();
+      connection.comeBack();
+      await tester.pump();
+
+      await tester.tap(find.text('Accept'));
+      await tester.pumpAndSettle();
+      server.hold!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_asMember), findsNothing);
+    });
+
+    testWidgets('«Decline» asks nothing more and the card leaves', (
+      tester,
+    ) async {
+      await _homeWith(tester, _Server(joined: [project]));
+
+      await tester.tap(find.text('Decline'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_asMember), findsNothing);
+      expect(find.text('Invite declined'), findsOneWidget);
+    });
+
+    testWidgets('a refused decline keeps the card and says why', (
+      tester,
+    ) async {
+      await _homeWith(tester, _Server(joined: [project], refusesDecline: true));
+
+      await tester.tap(find.text('Decline'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_asMember).hitTestable(), findsOneWidget);
+      expect(
+        find.text(
+          'The server could not complete the request. Please try again.',
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('internet line', () {
     for (final (name, sync, wifi, saying) in [
       ('offline, nothing waiting', const SyncState(), false, _offline),
