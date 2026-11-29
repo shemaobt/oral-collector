@@ -219,6 +219,19 @@ class _Held implements ProjectCache {
   Future<void> write(List<Project> projects, List<Language> languages) async {}
 }
 
+class _LateCache implements ProjectCache {
+  final answers = Completer<void>();
+
+  @override
+  Future<ProjectCacheSnapshot?> read() async {
+    await answers.future;
+    return null;
+  }
+
+  @override
+  Future<void> write(List<Project> projects, List<Language> languages) async {}
+}
+
 class _NoStats extends StatsNotifier {
   @override
   StatsState build() => const StatsState();
@@ -415,13 +428,11 @@ void main() {
     testWidgets('the sentence waits for the server\'s empty answer', (
       tester,
     ) async {
-      final home = await _homeWith(
-        tester,
-        _Server(joined: [], invited: false),
-        online: false,
-      );
+      final server = _Server(joined: [], invited: false)..down = true;
+      final home = await _homeWith(tester, server, online: false);
       expect(find.text(notInProject), findsNothing);
 
+      server.down = false;
       (home.read(syncNotifierProvider.notifier) as _Connection).comeBack();
       await tester.pumpAndSettle();
 
@@ -448,6 +459,59 @@ void main() {
         },
       );
     }
+
+    testWidgets('a cold start online, before connectivity is known: never '
+        'the failed card while the server is slow, then the project', (
+      tester,
+    ) async {
+      final server = _Server(joined: [project], invited: false)
+        ..slow = Completer();
+      final home = await _homeWith(
+        tester,
+        server,
+        online: false,
+        settled: false,
+      );
+      final frames = <bool>[];
+      Future<void> watch() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+          frames.add(find.text(notLoaded).evaluate().isNotEmpty);
+        }
+      }
+
+      await watch();
+      (home.read(syncNotifierProvider.notifier) as _Connection).comeBack();
+      await watch();
+      server.slow!.complete();
+      await tester.pumpAndSettle();
+
+      expect(frames, everyElement(isFalse));
+      expect(find.text(project.name), findsOneWidget);
+    });
+
+    testWidgets('no internet and a cache still being read: neither the failed '
+        'card nor the no-project sentence until the cache answers', (
+      tester,
+    ) async {
+      final cache = _LateCache();
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false)..down = true,
+        online: false,
+        cache: cache,
+        settled: false,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(notLoaded), findsNothing);
+      expect(find.text('You are not in a project yet'), findsNothing);
+
+      cache.answers.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(notLoaded), findsOneWidget);
+    });
 
     testWidgets('«Retry» asks the server again and brings the project', (
       tester,
