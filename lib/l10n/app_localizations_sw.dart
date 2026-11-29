@@ -328,7 +328,32 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_loadingGenres => 'Inapakia aina...';
 
   @override
-  String get home_noGenres => 'Hakuna aina bado';
+  String format_spokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'saa $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dakika $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenHoursAndMinutes(Object hours, Object minutes) {
+    return '$hours na $minutes';
+  }
+
+  @override
+  String get home_noGenres => 'Mradi huu bado hauna aina.';
 
   @override
   String get home_noProjectTitle => 'Chagua mradi ili kuanza';

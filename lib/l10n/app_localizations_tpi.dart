@@ -314,7 +314,32 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_loadingGenres => 'Lodim ol kain...';
 
   @override
-  String get home_noGenres => 'I no gat kain i stap yet';
+  String format_spokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aua',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenHoursAndMinutes(Object hours, Object minutes) {
+    return '$hours na $minutes';
+  }
+
+  @override
+  String get home_noGenres => 'Dispela projek i no gat kain yet.';
 
   @override
   String get home_noProjectTitle => 'Makim wanpela projek bilong stat';

@@ -22,6 +22,28 @@ String formatDurationCompact(double totalSeconds) {
   return '${m}m';
 }
 
+(int, int) _hoursMinutes(double totalSeconds) {
+  final minutes = totalSeconds ~/ 60;
+  return (minutes ~/ 60, minutes % 60);
+}
+
+String formatHoursMinutes(double totalSeconds) {
+  final (h, m) = _hoursMinutes(totalSeconds);
+  if (h == 0) return '$m min';
+  if (m == 0) return '$h h';
+  return '$h h $m min';
+}
+
+String spokenHoursMinutes(AppLocalizations l10n, double totalSeconds) {
+  final (h, m) = _hoursMinutes(totalSeconds);
+  if (h == 0) return l10n.format_spokenMinutes(m);
+  if (m == 0) return l10n.format_spokenHours(h);
+  return l10n.format_spokenHoursAndMinutes(
+    l10n.format_spokenHours(h),
+    l10n.format_spokenMinutes(m),
+  );
+}
+
 String formatDurationCompactWithSeconds(Duration d) {
   final secs = d.inSeconds;
   if (secs < 0) return '0s';

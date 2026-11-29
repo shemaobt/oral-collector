@@ -313,7 +313,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_loadingGenres => 'جارٍ تحميل الأنواع...';
 
   @override
-  String get home_noGenres => 'لا توجد أنواع متاحة بعد';
+  String format_spokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      many: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتان',
+      one: 'ساعة واحدة',
+      zero: '$count ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+      zero: '$count دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenHoursAndMinutes(Object hours, Object minutes) {
+    return '$hours و$minutes';
+  }
+
+  @override
+  String get home_noGenres => 'لا توجد أنواع في هذا المشروع بعد.';
 
   @override
   String get home_noProjectTitle => 'اختر مشروعاً للبدء';

@@ -309,7 +309,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_loadingGenres => '加载体裁中...';
 
   @override
-  String get home_noGenres => '暂无可用体裁';
+  String format_spokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count小时',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenHoursAndMinutes(Object hours, Object minutes) {
+    return '$hours$minutes';
+  }
+
+  @override
+  String get home_noGenres => '这个项目还没有体裁。';
 
   @override
   String get home_noProjectTitle => '选择一个项目以开始';

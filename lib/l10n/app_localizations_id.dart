@@ -317,7 +317,32 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_loadingGenres => 'Memuat genre...';
 
   @override
-  String get home_noGenres => 'Belum ada genre tersedia';
+  String format_spokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jam',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count menit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenHoursAndMinutes(Object hours, Object minutes) {
+    return '$hours $minutes';
+  }
+
+  @override
+  String get home_noGenres => 'Proyek ini belum punya genre.';
 
   @override
   String get home_noProjectTitle => 'Pilih proyek untuk memulai';

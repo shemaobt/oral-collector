@@ -315,7 +315,34 @@ class AppLocalizationsPt extends AppLocalizations {
   String get home_loadingGenres => 'Carregando gêneros...';
 
   @override
-  String get home_noGenres => 'Nenhum gênero disponível ainda';
+  String format_spokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas',
+      one: '1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenHoursAndMinutes(Object hours, Object minutes) {
+    return '$hours e $minutes';
+  }
+
+  @override
+  String get home_noGenres => 'Este projeto ainda não tem gêneros.';
 
   @override
   String get home_noProjectTitle => 'Selecione um projeto para começar';
