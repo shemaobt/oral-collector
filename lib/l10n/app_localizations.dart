@@ -476,24 +476,6 @@ abstract class AppLocalizations {
   /// **'Hide the password'**
   String get auth_hidePasswordLabel;
 
-  /// No description provided for @auth_confirmPasswordHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Re-enter password'**
-  String get auth_confirmPasswordHint;
-
-  /// No description provided for @auth_confirmPasswordRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Please confirm your password'**
-  String get auth_confirmPasswordRequired;
-
-  /// No description provided for @auth_confirmPasswordMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Passwords do not match'**
-  String get auth_confirmPasswordMismatch;
-
   /// No description provided for @auth_nameLabel.
   ///
   /// In en, this message translates to:
@@ -608,12 +590,6 @@ abstract class AppLocalizations {
   /// **'New password'**
   String get auth_newPassword;
 
-  /// No description provided for @auth_confirmNewPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm New Password'**
-  String get auth_confirmNewPassword;
-
   /// No description provided for @auth_resetPasswordSubtitle.
   ///
   /// In en, this message translates to:
@@ -625,12 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save password'**
   String get auth_resetPasswordButton;
-
-  /// No description provided for @auth_resetting.
-  ///
-  /// In en, this message translates to:
-  /// **'Resetting...'**
-  String get auth_resetting;
 
   /// No description provided for @auth_resetSuccess.
   ///

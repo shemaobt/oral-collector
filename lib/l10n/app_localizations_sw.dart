@@ -193,16 +193,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Ficha nenosiri';
 
   @override
-  String get auth_confirmPasswordHint => 'Ingiza nenosiri tena';
-
-  @override
-  String get auth_confirmPasswordRequired =>
-      'Tafadhali thibitisha nenosiri lako';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'Nenosiri hazilingani';
-
-  @override
   String get auth_nameLabel => 'Jina';
 
   @override
@@ -263,17 +253,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_newPassword => 'Nenosiri jipya';
 
   @override
-  String get auth_confirmNewPassword => 'Thibitisha Nenosiri Jipya';
-
-  @override
   String get auth_resetPasswordSubtitle =>
       'Chagua nenosiri utakalotumia kuingia.';
 
   @override
   String get auth_resetPasswordButton => 'Hifadhi nenosiri';
-
-  @override
-  String get auth_resetting => 'Inaweka upya...';
 
   @override
   String get auth_resetSuccess =>

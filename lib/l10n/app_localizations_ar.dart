@@ -193,15 +193,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_hidePasswordLabel => 'إخفاء كلمة المرور';
 
   @override
-  String get auth_confirmPasswordHint => 'أعد إدخال كلمة المرور';
-
-  @override
-  String get auth_confirmPasswordRequired => 'يرجى تأكيد كلمة المرور';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'كلمتا المرور غير متطابقتين';
-
-  @override
   String get auth_nameLabel => 'الاسم';
 
   @override
@@ -262,17 +253,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_newPassword => 'كلمة مرور جديدة';
 
   @override
-  String get auth_confirmNewPassword => 'تأكيد كلمة المرور الجديدة';
-
-  @override
   String get auth_resetPasswordSubtitle =>
       'اختر كلمة المرور التي ستستخدمها لتسجيل الدخول.';
 
   @override
   String get auth_resetPasswordButton => 'حفظ كلمة المرور';
-
-  @override
-  String get auth_resetting => 'جارٍ إعادة التعيين...';
 
   @override
   String get auth_resetSuccess =>

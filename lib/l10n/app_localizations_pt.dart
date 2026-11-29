@@ -192,15 +192,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Ocultar a senha';
 
   @override
-  String get auth_confirmPasswordHint => 'Digite a senha novamente';
-
-  @override
-  String get auth_confirmPasswordRequired => 'Por favor, confirme sua senha';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'As senhas não coincidem';
-
-  @override
   String get auth_nameLabel => 'Nome';
 
   @override
@@ -261,17 +252,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_newPassword => 'Nova senha';
 
   @override
-  String get auth_confirmNewPassword => 'Confirmar Nova Senha';
-
-  @override
   String get auth_resetPasswordSubtitle =>
       'Escolha a senha que você vai usar para entrar.';
 
   @override
   String get auth_resetPasswordButton => 'Salvar senha';
-
-  @override
-  String get auth_resetting => 'Redefinindo...';
 
   @override
   String get auth_resetSuccess =>

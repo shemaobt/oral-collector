@@ -194,16 +194,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_hidePasswordLabel => 'पासवर्ड छिपाएँ';
 
   @override
-  String get auth_confirmPasswordHint => 'पासवर्ड पुनः दर्ज करें';
-
-  @override
-  String get auth_confirmPasswordRequired =>
-      'कृपया अपने पासवर्ड की पुष्टि करें';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'पासवर्ड मेल नहीं खाते';
-
-  @override
   String get auth_nameLabel => 'नाम';
 
   @override
@@ -263,17 +253,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_newPassword => 'नया पासवर्ड';
 
   @override
-  String get auth_confirmNewPassword => 'नया पासवर्ड पुष्टि करें';
-
-  @override
   String get auth_resetPasswordSubtitle =>
       'वह पासवर्ड चुनें जिससे आप साइन इन करेंगे।';
 
   @override
   String get auth_resetPasswordButton => 'पासवर्ड सहेजें';
-
-  @override
-  String get auth_resetting => 'रीसेट हो रहा है...';
 
   @override
   String get auth_resetSuccess =>

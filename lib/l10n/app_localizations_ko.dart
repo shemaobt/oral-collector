@@ -189,15 +189,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_hidePasswordLabel => '비밀번호 숨기기';
 
   @override
-  String get auth_confirmPasswordHint => '비밀번호 재입력';
-
-  @override
-  String get auth_confirmPasswordRequired => '비밀번호를 확인해 주세요';
-
-  @override
-  String get auth_confirmPasswordMismatch => '비밀번호가 일치하지 않습니다';
-
-  @override
   String get auth_nameLabel => '이름';
 
   @override
@@ -257,16 +248,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_newPassword => '새 비밀번호';
 
   @override
-  String get auth_confirmNewPassword => '새 비밀번호 확인';
-
-  @override
   String get auth_resetPasswordSubtitle => '로그인할 때 사용할 비밀번호를 정하세요.';
 
   @override
   String get auth_resetPasswordButton => '비밀번호 저장';
-
-  @override
-  String get auth_resetting => '재설정 중...';
 
   @override
   String get auth_resetSuccess => '비밀번호가 성공적으로 재설정되었습니다! 새 비밀번호로 로그인할 수 있습니다.';

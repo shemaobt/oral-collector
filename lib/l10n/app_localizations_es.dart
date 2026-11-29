@@ -196,16 +196,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Ocultar la contraseña';
 
   @override
-  String get auth_confirmPasswordHint => 'Vuelve a escribir la contraseña';
-
-  @override
-  String get auth_confirmPasswordRequired =>
-      'Por favor, confirma tu contraseña';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'Las contraseñas no coinciden';
-
-  @override
   String get auth_nameLabel => 'Nombre';
 
   @override
@@ -266,17 +256,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_newPassword => 'Nueva contraseña';
 
   @override
-  String get auth_confirmNewPassword => 'Confirmar Nueva Contraseña';
-
-  @override
   String get auth_resetPasswordSubtitle =>
       'Elige la contraseña que usarás para entrar.';
 
   @override
   String get auth_resetPasswordButton => 'Guardar contraseña';
-
-  @override
-  String get auth_resetting => 'Restableciendo...';
 
   @override
   String get auth_resetSuccess =>
