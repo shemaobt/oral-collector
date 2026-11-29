@@ -601,7 +601,24 @@ void main() {
   });
 
   group('the person at the foot of the web menu (ENG-3039)', () {
-    Finder profileTap() => find.text('Test User');
+    Finder profileTap() => find.bySemanticsLabel('Profile of Test User');
+
+    testWidgets('a screen reader hears the person and the exit by name', (
+      tester,
+    ) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+      await _pumpShell(tester, rec: rec, auth: auth);
+
+      for (final name in ['Profile of Test User', 'Log Out']) {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(name)),
+          isSemantics(label: name, isButton: true, hasTapAction: true),
+          reason: name,
+        );
+      }
+    });
 
     testWidgets(
       'while a recording is being saved it shows the notice and stays',
@@ -614,7 +631,7 @@ void main() {
         final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
 
         await _pumpShell(tester, rec: rec, auth: auth);
-        await tester.tap(profileTap(), warnIfMissed: false);
+        await tester.tap(profileTap());
         await tester.pump();
 
         expect(
@@ -631,7 +648,7 @@ void main() {
       final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
 
       await _pumpShell(tester, rec: rec, auth: auth);
-      await tester.tap(profileTap(), warnIfMissed: false);
+      await tester.tap(profileTap());
       await tester.pumpAndSettle();
 
       expect(find.text('profile page'), findsOneWidget);
@@ -649,11 +666,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(
-          find.byWidgetPredicate(
-            (w) => w is BrushSign && w.sign == Sign.logout,
-          ),
-        );
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -674,11 +687,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(
-          find.byWidgetPredicate(
-            (w) => w is BrushSign && w.sign == Sign.logout,
-          ),
-        );
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -701,11 +710,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(
-          find.byWidgetPredicate(
-            (w) => w is BrushSign && w.sign == Sign.logout,
-          ),
-        );
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -726,11 +731,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(
-          find.byWidgetPredicate(
-            (w) => w is BrushSign && w.sign == Sign.logout,
-          ),
-        );
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();

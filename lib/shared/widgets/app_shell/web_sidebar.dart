@@ -223,29 +223,31 @@ class _SidebarUserRow extends StatelessWidget {
             child: Pressable(
               onTap: onOpenProfile,
               label: l10n.profile_openFor(name),
-              child: Padding(
-                padding: const EdgeInsets.only(left: 14),
-                child: Row(
-                  children: [
-                    UserAvatar(
-                      radius: 16,
-                      avatarUrl: avatarUrl,
-                      displayName: displayName,
-                      email: email,
-                    ),
-                    const SizedBox(width: SpacingScale.s12),
-                    Expanded(
-                      child: Text(
-                        name,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontSize: 15,
-                          color: colors.secondary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+              child: ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 14),
+                  child: Row(
+                    children: [
+                      UserAvatar(
+                        radius: 16,
+                        avatarUrl: avatarUrl,
+                        displayName: displayName,
+                        email: email,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: SpacingScale.s12),
+                      Expanded(
+                        child: Text(
+                          name,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 15,
+                            color: colors.secondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

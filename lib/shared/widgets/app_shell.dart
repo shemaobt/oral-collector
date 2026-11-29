@@ -53,8 +53,14 @@ class AppShell extends ConsumerStatefulWidget {
       label: l10n.nav_projects,
       icon: LucideIcons.folderOpen,
     ),
-    TabItem(path: '/profile', label: l10n.nav_profile, icon: LucideIcons.user),
+    _profileTab(l10n),
   ];
+
+  static TabItem _profileTab(AppLocalizations l10n) => TabItem(
+    path: '/profile',
+    label: l10n.nav_profile,
+    icon: LucideIcons.user,
+  );
 
   static const _phonePaths = {'/home', '/record', '/recordings'};
 
@@ -195,12 +201,12 @@ class _AppShellState extends ConsumerState<AppShell> {
               tabs: tabs,
               selectedIndex: selectedIndex,
               onTabTapped: (index) => _navigateToTab(tabs[index]),
-              onOpenProfile: () => _navigateToTab(
-                tabs.firstWhere((tab) => tab.path == '/profile'),
-              ),
+              onOpenProfile: () => _navigateToTab(AppShell._profileTab(l10n)),
               pendingInvites: pendingInvites,
             ),
-            Expanded(child: _shellWithVisits()),
+            Expanded(
+              child: Semantics(container: true, child: _shellWithVisits()),
+            ),
           ],
         ),
       );
