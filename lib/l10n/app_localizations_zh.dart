@@ -235,11 +235,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String auth_resetEmailSent(String email) {
-    return '我们已向 $email 发送了密码重置链接。请查看您的收件箱并点击链接设置新密码。';
+    return '我们已向 $email 发送了链接。';
   }
-
-  @override
-  String get auth_openEmailApp => '打开邮箱';
 
   @override
   String get auth_resendEmail => '重新发送';

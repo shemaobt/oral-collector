@@ -71,8 +71,8 @@
   "auth_sendResetLink": "Kirim tautan",
   "auth_sending": "Mengirim…",
   "auth_saving": "Menyimpan…",
-  "auth_checkYourEmail": "Periksa Email Anda",
-  "auth_resetEmailSent": "Kami mengirimkan tautan pengaturan ulang kata sandi ke {email}. Periksa kotak masuk Anda dan ikuti tautan untuk membuat kata sandi baru.",
+  "auth_checkYourEmail": "Periksa email Anda",
+  "auth_resetEmailSent": "Kami mengirim tautan ke {email}.",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -80,7 +80,6 @@
       }
     }
   },
-  "auth_openEmailApp": "Buka Email",
   "auth_resendEmail": "Kirim Ulang",
   "auth_backToLogin": "Kembali ke Login",
   "auth_newPassword": "Kata sandi baru",

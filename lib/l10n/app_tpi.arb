@@ -71,8 +71,8 @@
   "auth_sendResetLink": "Salim link",
   "auth_sending": "I salim…",
   "auth_saving": "I seivim…",
-  "auth_checkYourEmail": "Lukim Imel bilong Yu",
-  "auth_resetEmailSent": "Mipela salim link bilong senisim paswod long {email}. Lukim inbox bilong yu na bihainim link bilong wokim nupela paswod.",
+  "auth_checkYourEmail": "Lukim imel bilong yu",
+  "auth_resetEmailSent": "Mipela salim wanpela link long {email}.",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -80,7 +80,6 @@
       }
     }
   },
-  "auth_openEmailApp": "Opim Imel",
   "auth_resendEmail": "Salim Gen",
   "auth_backToLogin": "Go bek long Log In",
   "auth_newPassword": "Nupela paswod",

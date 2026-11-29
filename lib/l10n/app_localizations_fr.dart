@@ -236,15 +236,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_saving => 'Enregistrement…';
 
   @override
-  String get auth_checkYourEmail => 'Vérifiez Votre E-mail';
+  String get auth_checkYourEmail => 'Vérifiez votre e-mail';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Nous avons envoyé un lien de réinitialisation à $email. Vérifiez votre boîte de réception et suivez le lien pour créer un nouveau mot de passe.';
+    return 'Nous avons envoyé un lien à $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Ouvrir l\'E-mail';
 
   @override
   String get auth_resendEmail => 'Renvoyer';

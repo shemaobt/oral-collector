@@ -236,15 +236,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_saving => 'सहेज रहे हैं…';
 
   @override
-  String get auth_checkYourEmail => 'अपना ईमेल जाँचें';
+  String get auth_checkYourEmail => 'अपना ईमेल देखें';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'हमने $email पर पासवर्ड रीसेट लिंक भेजा है। अपना इनबॉक्स जाँचें और नया पासवर्ड बनाने के लिए लिंक का अनुसरण करें।';
+    return 'हमने $email पर एक लिंक भेजा है।';
   }
-
-  @override
-  String get auth_openEmailApp => 'ईमेल खोलें';
 
   @override
   String get auth_resendEmail => 'पुनः भेजें';

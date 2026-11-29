@@ -239,15 +239,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_saving => 'Guardando…';
 
   @override
-  String get auth_checkYourEmail => 'Revisa Tu Correo';
+  String get auth_checkYourEmail => 'Revisa tu correo';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Enviamos un enlace para restablecer tu contraseña a $email. Revisa tu bandeja de entrada y sigue el enlace para crear una nueva contraseña.';
+    return 'Enviamos un enlace a $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Abrir Correo';
 
   @override
   String get auth_resendEmail => 'Reenviar';

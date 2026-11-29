@@ -236,15 +236,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_saving => 'I seivim…';
 
   @override
-  String get auth_checkYourEmail => 'Lukim Imel bilong Yu';
+  String get auth_checkYourEmail => 'Lukim imel bilong yu';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Mipela salim link bilong senisim paswod long $email. Lukim inbox bilong yu na bihainim link bilong wokim nupela paswod.';
+    return 'Mipela salim wanpela link long $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Opim Imel';
 
   @override
   String get auth_resendEmail => 'Salim Gen';

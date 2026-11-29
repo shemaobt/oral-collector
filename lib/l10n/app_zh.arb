@@ -72,7 +72,7 @@
   "auth_sending": "发送中…",
   "auth_saving": "保存中…",
   "auth_checkYourEmail": "请查看您的邮箱",
-  "auth_resetEmailSent": "我们已向 {email} 发送了密码重置链接。请查看您的收件箱并点击链接设置新密码。",
+  "auth_resetEmailSent": "我们已向 {email} 发送了链接。",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -80,7 +80,6 @@
       }
     }
   },
-  "auth_openEmailApp": "打开邮箱",
   "auth_resendEmail": "重新发送",
   "auth_backToLogin": "返回登录",
   "auth_newPassword": "新密码",

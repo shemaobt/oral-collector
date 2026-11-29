@@ -71,8 +71,8 @@
   "auth_sendResetLink": "Envoyer le lien",
   "auth_sending": "Envoi en cours…",
   "auth_saving": "Enregistrement…",
-  "auth_checkYourEmail": "Vérifiez Votre E-mail",
-  "auth_resetEmailSent": "Nous avons envoyé un lien de réinitialisation à {email}. Vérifiez votre boîte de réception et suivez le lien pour créer un nouveau mot de passe.",
+  "auth_checkYourEmail": "Vérifiez votre e-mail",
+  "auth_resetEmailSent": "Nous avons envoyé un lien à {email}.",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -80,7 +80,6 @@
       }
     }
   },
-  "auth_openEmailApp": "Ouvrir l'E-mail",
   "auth_resendEmail": "Renvoyer",
   "auth_backToLogin": "Retour à la Connexion",
   "auth_newPassword": "Nouveau mot de passe",

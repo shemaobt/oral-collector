@@ -235,15 +235,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_saving => 'Menyimpan…';
 
   @override
-  String get auth_checkYourEmail => 'Periksa Email Anda';
+  String get auth_checkYourEmail => 'Periksa email Anda';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Kami mengirimkan tautan pengaturan ulang kata sandi ke $email. Periksa kotak masuk Anda dan ikuti tautan untuk membuat kata sandi baru.';
+    return 'Kami mengirim tautan ke $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Buka Email';
 
   @override
   String get auth_resendEmail => 'Kirim Ulang';

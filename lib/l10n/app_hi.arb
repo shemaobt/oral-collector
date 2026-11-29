@@ -71,8 +71,8 @@
   "auth_sendResetLink": "लिंक भेजें",
   "auth_sending": "भेज रहे हैं…",
   "auth_saving": "सहेज रहे हैं…",
-  "auth_checkYourEmail": "अपना ईमेल जाँचें",
-  "auth_resetEmailSent": "हमने {email} पर पासवर्ड रीसेट लिंक भेजा है। अपना इनबॉक्स जाँचें और नया पासवर्ड बनाने के लिए लिंक का अनुसरण करें।",
+  "auth_checkYourEmail": "अपना ईमेल देखें",
+  "auth_resetEmailSent": "हमने {email} पर एक लिंक भेजा है।",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -80,7 +80,6 @@
       }
     }
   },
-  "auth_openEmailApp": "ईमेल खोलें",
   "auth_resendEmail": "पुनः भेजें",
   "auth_backToLogin": "लॉगिन पर वापस जाएँ",
   "auth_newPassword": "नया पासवर्ड",

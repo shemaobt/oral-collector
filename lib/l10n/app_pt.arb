@@ -71,8 +71,8 @@
   "auth_sendResetLink": "Enviar link",
   "auth_sending": "Enviando…",
   "auth_saving": "Salvando…",
-  "auth_checkYourEmail": "Verifique Seu E-mail",
-  "auth_resetEmailSent": "Enviamos um link de redefinição de senha para {email}. Verifique sua caixa de entrada e siga o link para criar uma nova senha.",
+  "auth_checkYourEmail": "Veja seu e-mail",
+  "auth_resetEmailSent": "Enviamos um link para {email}.",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -80,7 +80,6 @@
       }
     }
   },
-  "auth_openEmailApp": "Abrir E-mail",
   "auth_resendEmail": "Reenviar",
   "auth_backToLogin": "Voltar ao Login",
   "auth_newPassword": "Nova senha",

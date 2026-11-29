@@ -240,11 +240,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'أرسلنا رابط إعادة تعيين كلمة المرور إلى $email. تحقق من صندوق الوارد واتبع الرابط لإنشاء كلمة مرور جديدة.';
+    return 'أرسلنا رابطًا إلى $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'فتح البريد الإلكتروني';
 
   @override
   String get auth_resendEmail => 'إعادة الإرسال';
