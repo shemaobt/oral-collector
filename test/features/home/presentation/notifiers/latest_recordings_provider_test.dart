@@ -89,13 +89,14 @@ void main() {
     String projectId = 'proj-1',
     String? serverId,
     String? tellerId,
+    String? status,
   }) => LocalRecordingRepository(db).insertRecording(
     LocalRecordingsCompanion(
       id: Value(id),
       projectId: Value(projectId),
       genreId: const Value('genre-1'),
       localFilePath: Value('/tmp/$id.m4a'),
-      uploadStatus: Value(serverId == null ? 'local' : 'uploaded'),
+      uploadStatus: Value(status ?? (serverId == null ? 'local' : 'uploaded')),
       serverId: Value(serverId),
       storytellerId: Value(tellerId),
       recordedAt: Value(DateTime(2026, 5, day)),
@@ -137,7 +138,6 @@ void main() {
 
   Future<List<(String, String?)>> settled(ProviderContainer container) async {
     for (var i = 0; i < 50; i++) {
-      if (!container.read(latestRecordingsProvider).isLoading) break;
       await Future<void>.delayed(Duration.zero);
     }
     return [
@@ -202,5 +202,74 @@ void main() {
         );
       },
     );
+    test('shows the device\'s before the server answers', () async {
+      final container = makeContainer();
+
+      expect(await settled(container), [
+        ('sent', 'Dona Iraci'),
+        ('device-a', 'Dona Teresa'),
+        ('device-b', null),
+      ]);
+    });
+
+    test('a page that is not JSON leaves the device\'s', () async {
+      final container = makeContainer();
+      server.pages
+          .putIfAbsent('proj-1', Completer.new)
+          .completeError(const FormatException('<html>'));
+
+      expect(await settled(container), [
+        ('sent', 'Dona Iraci'),
+        ('device-a', 'Dona Teresa'),
+        ('device-b', null),
+      ]);
+    });
+
+    test('a recording being re-sent shows the device\'s state', () async {
+      await onDevice('resent', 7, serverId: 's-resent', status: 'uploading');
+      final container = makeContainer();
+      answer('proj-1', [_onServer('s-resent', 7), _onServer('s-sent', 5)]);
+      await settled(container);
+
+      expect(
+        [
+          for (final r in container.read(latestRecordingsProvider).requireValue)
+            (r.recording.id, r.recording.uploadStatus),
+        ],
+        [
+          ('resent', 'uploading'),
+          ('s-sent', 'verified'),
+          ('device-a', 'local'),
+        ],
+      );
+    });
+
+    test('a late answer of the previous project never shows', () async {
+      await onDevice('other-device', 2, projectId: 'proj-2');
+      final container = makeContainer();
+      for (var i = 0; i < 50 && !server.pages.containsKey('proj-1'); i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(server.pages.containsKey('proj-1'), isTrue);
+
+      final shown = <String>{};
+      container.listen(latestRecordingsProvider, (_, next) {
+        shown.addAll([
+          for (final r in next.valueOrNull ?? const <LatestRecording>[])
+            r.recording.id,
+        ]);
+      });
+      (container.read(projectNotifierProvider.notifier) as _SwitchableProject)
+          .switchTo('proj-2');
+      answer('proj-1', [_onServer('s-new', 6)]);
+      await settled(container);
+      expect(shown, {'other-device'});
+
+      answer('proj-2', [_onServer('other-server', 7)]);
+      expect(
+        [for (final (id, _) in await settled(container)) id],
+        ['other-server', 'other-device'],
+      );
+    });
   });
 }
