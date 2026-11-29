@@ -443,5 +443,24 @@ void main() {
         expect(await repo.checkResetLink('abc'), valid);
       });
     }
+
+    for (final unreadable in <Map<String, Object?>>[
+      {},
+      {'valid': null},
+      {'valid': 'false'},
+      {'valid': 0},
+    ]) {
+      test('throws instead of answering false when the answer is '
+          '$unreadable', () async {
+        stubPost(unreadable, 200);
+
+        await expectLater(
+          repo.checkResetLink('abc'),
+          throwsA(
+            isA<ParseException>().having((e) => e.field, 'field', 'valid'),
+          ),
+        );
+      });
+    }
   });
 }
