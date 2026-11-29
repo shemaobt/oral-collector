@@ -234,14 +234,15 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> resetPassword(String token, String newPassword) async {
-    final response = await _client.post(
-      Uri.parse('$_baseUrl/api/auth/reset-password'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'token': token, 'password': newPassword}),
+    final response = await guard(
+      () => _client
+          .post(
+            Uri.parse('$_baseUrl/api/auth/reset-password'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'token': token, 'password': newPassword}),
+          )
+          .timeout(_apiTimeout),
     );
-
-    if (response.statusCode != 200) {
-      throw Exception('Reset password failed: ${response.body}');
-    }
+    if (response.statusCode != 200) throwForResponse(response);
   }
 }

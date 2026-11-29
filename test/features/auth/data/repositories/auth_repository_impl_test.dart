@@ -337,4 +337,80 @@ void main() {
       expect(failure, isA<TimeoutException>());
     });
   });
+
+  group('resetPassword', () {
+    test(
+      'sends the token and the new password, and completes on 200',
+      () async {
+        stubPost({'message': 'changed'}, 200);
+
+        await repo.resetPassword('abc', '12345678');
+
+        final body = verify(
+          () => client.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: captureAny(named: 'body'),
+          ),
+        ).captured.single;
+        expect(jsonDecode(body as String), {
+          'token': 'abc',
+          'password': '12345678',
+        });
+      },
+    );
+
+    final refusals = <int, TypeMatcher<AppException>>{
+      401: isA<UnauthorizedException>(),
+      400: isA<ValidationException>(),
+      422: isA<ValidationException>(),
+      500: isA<ServerException>(),
+    };
+    for (final MapEntry(key: status, value: type) in refusals.entries) {
+      test('a $status refusal throws the type its status names', () async {
+        stubPost({'detail': 'refused'}, status);
+
+        await expectLater(repo.resetPassword('abc', '12345678'), throwsA(type));
+      });
+    }
+
+    test(
+      'throws a NetworkException when the server cannot be reached',
+      () async {
+        when(
+          () => client.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          ),
+        ).thenThrow(http.ClientException('Connection refused'));
+
+        await expectLater(
+          repo.resetPassword('abc', '12345678'),
+          throwsA(isA<NetworkException>()),
+        );
+      },
+    );
+
+    testWidgets('gives up with a TimeoutException when the server never '
+        'answers', (tester) async {
+      when(
+        () => client.post(
+          any(),
+          headers: any(named: 'headers'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) => Completer<http.Response>().future);
+
+      Object? failure;
+      unawaited(
+        repo
+            .resetPassword('abc', '12345678')
+            .catchError((Object e) => failure = e),
+      );
+      await tester.pump(const Duration(seconds: 30));
+
+      expect(failure, isA<TimeoutException>());
+    });
+  });
 }
