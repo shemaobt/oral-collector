@@ -121,29 +121,40 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_backToSignIn => 'Rudi kuingia';
 
   @override
-  String get auth_emailLabel => 'Anwani ya Barua Pepe';
+  String get auth_emailLabel => 'Barua pepe';
 
   @override
   String get auth_emailHint => 'yako@barua.com';
 
   @override
-  String get auth_emailRequired => 'Tafadhali ingiza barua pepe yako';
+  String get auth_emailRequired => 'Tafadhali ingiza barua pepe yako.';
 
   @override
-  String get auth_emailInvalid => 'Tafadhali ingiza barua pepe halali';
+  String get auth_emailInvalid => 'Tafadhali ingiza barua pepe halali.';
 
   @override
   String get auth_passwordLabel => 'Nenosiri';
 
   @override
-  String get auth_passwordHint => 'Angalau herufi 6';
+  String get auth_passwordHint => 'Angalau herufi 8';
 
   @override
-  String get auth_passwordRequired => 'Tafadhali ingiza nenosiri lako';
+  String get auth_passwordRequired => 'Tafadhali ingiza nenosiri lako.';
 
   @override
-  String get auth_passwordTooShort =>
-      'Nenosiri lazima liwe na herufi 6 au zaidi';
+  String get auth_passwordTooShort => 'Angalau herufi 8.';
+
+  @override
+  String get auth_showPassword => 'Onyesha';
+
+  @override
+  String get auth_hidePassword => 'Ficha';
+
+  @override
+  String get auth_showPasswordLabel => 'Onyesha nenosiri';
+
+  @override
+  String get auth_hidePasswordLabel => 'Ficha nenosiri';
 
   @override
   String get auth_confirmPasswordLabel => 'Thibitisha Nenosiri';
@@ -165,7 +176,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_nameHint => 'Jina lako kamili';
 
   @override
-  String get auth_nameRequired => 'Tafadhali ingiza jina lako la kuonyesha';
+  String get auth_nameRequired => 'Tafadhali ingiza jina lako la kuonyesha.';
 
   @override
   String get auth_signIn => 'Ingia';

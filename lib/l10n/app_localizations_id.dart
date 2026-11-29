@@ -122,28 +122,40 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_backToSignIn => 'Kembali ke masuk';
 
   @override
-  String get auth_emailLabel => 'Alamat Email';
+  String get auth_emailLabel => 'Email';
 
   @override
   String get auth_emailHint => 'email@anda.com';
 
   @override
-  String get auth_emailRequired => 'Silakan masukkan email Anda';
+  String get auth_emailRequired => 'Silakan masukkan email Anda.';
 
   @override
-  String get auth_emailInvalid => 'Silakan masukkan email yang valid';
+  String get auth_emailInvalid => 'Silakan masukkan email yang valid.';
 
   @override
   String get auth_passwordLabel => 'Kata Sandi';
 
   @override
-  String get auth_passwordHint => 'Minimal 6 karakter';
+  String get auth_passwordHint => 'Minimal 8 karakter';
 
   @override
-  String get auth_passwordRequired => 'Silakan masukkan kata sandi Anda';
+  String get auth_passwordRequired => 'Silakan masukkan kata sandi Anda.';
 
   @override
-  String get auth_passwordTooShort => 'Kata sandi harus minimal 6 karakter';
+  String get auth_passwordTooShort => 'Minimal 8 karakter.';
+
+  @override
+  String get auth_showPassword => 'Tampilkan';
+
+  @override
+  String get auth_hidePassword => 'Sembunyikan';
+
+  @override
+  String get auth_showPasswordLabel => 'Tampilkan kata sandi';
+
+  @override
+  String get auth_hidePasswordLabel => 'Sembunyikan kata sandi';
 
   @override
   String get auth_confirmPasswordLabel => 'Konfirmasi Kata Sandi';
@@ -165,7 +177,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_nameHint => 'Nama lengkap Anda';
 
   @override
-  String get auth_nameRequired => 'Silakan masukkan nama tampilan Anda';
+  String get auth_nameRequired => 'Silakan masukkan nama tampilan Anda.';
 
   @override
   String get auth_signIn => 'Masuk';

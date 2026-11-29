@@ -341,7 +341,7 @@ abstract class AppLocalizations {
   /// No description provided for @auth_emailLabel.
   ///
   /// In en, this message translates to:
-  /// **'Email Address'**
+  /// **'Email'**
   String get auth_emailLabel;
 
   /// No description provided for @auth_emailHint.
@@ -353,13 +353,13 @@ abstract class AppLocalizations {
   /// No description provided for @auth_emailRequired.
   ///
   /// In en, this message translates to:
-  /// **'Please enter your email'**
+  /// **'Please enter your email.'**
   String get auth_emailRequired;
 
   /// No description provided for @auth_emailInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Please enter a valid email'**
+  /// **'Please enter a valid email.'**
   String get auth_emailInvalid;
 
   /// No description provided for @auth_passwordLabel.
@@ -371,20 +371,44 @@ abstract class AppLocalizations {
   /// No description provided for @auth_passwordHint.
   ///
   /// In en, this message translates to:
-  /// **'At least 6 characters'**
+  /// **'At least 8 characters'**
   String get auth_passwordHint;
 
   /// No description provided for @auth_passwordRequired.
   ///
   /// In en, this message translates to:
-  /// **'Please enter your password'**
+  /// **'Please enter your password.'**
   String get auth_passwordRequired;
 
   /// No description provided for @auth_passwordTooShort.
   ///
   /// In en, this message translates to:
-  /// **'Password must be at least 6 characters'**
+  /// **'At least 8 characters.'**
   String get auth_passwordTooShort;
+
+  /// No description provided for @auth_showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get auth_showPassword;
+
+  /// No description provided for @auth_hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get auth_hidePassword;
+
+  /// No description provided for @auth_showPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the password'**
+  String get auth_showPasswordLabel;
+
+  /// No description provided for @auth_hidePasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the password'**
+  String get auth_hidePasswordLabel;
 
   /// No description provided for @auth_confirmPasswordLabel.
   ///
@@ -425,7 +449,7 @@ abstract class AppLocalizations {
   /// No description provided for @auth_nameRequired.
   ///
   /// In en, this message translates to:
-  /// **'Please enter your display name'**
+  /// **'Please enter your display name.'**
   String get auth_nameRequired;
 
   /// No description provided for @auth_signIn.

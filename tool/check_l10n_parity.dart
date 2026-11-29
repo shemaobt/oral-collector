@@ -30,6 +30,11 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     reason: 'Nome do produto; não se traduz.',
   ),
 
+  'auth_emailLabel': (
+    locales: ['id'],
+    reason: 'Indonésio escreve "Email" como o inglês.',
+  ),
+
   // Endônimos: o seletor mostra cada idioma escrito na própria língua, então o
   // valor é por definição o mesmo em todos os arquivos.
   'locale_arabic': (

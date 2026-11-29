@@ -120,28 +120,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_backToSignIn => '로그인으로 돌아가기';
 
   @override
-  String get auth_emailLabel => '이메일 주소';
+  String get auth_emailLabel => '이메일';
 
   @override
   String get auth_emailHint => '내@이메일.com';
 
   @override
-  String get auth_emailRequired => '이메일을 입력해 주세요';
+  String get auth_emailRequired => '이메일을 입력해 주세요.';
 
   @override
-  String get auth_emailInvalid => '유효한 이메일을 입력해 주세요';
+  String get auth_emailInvalid => '유효한 이메일을 입력해 주세요.';
 
   @override
   String get auth_passwordLabel => '비밀번호';
 
   @override
-  String get auth_passwordHint => '6자 이상';
+  String get auth_passwordHint => '8자 이상';
 
   @override
-  String get auth_passwordRequired => '비밀번호를 입력해 주세요';
+  String get auth_passwordRequired => '비밀번호를 입력해 주세요.';
 
   @override
-  String get auth_passwordTooShort => '비밀번호는 6자 이상이어야 합니다';
+  String get auth_passwordTooShort => '8자 이상.';
+
+  @override
+  String get auth_showPassword => '보기';
+
+  @override
+  String get auth_hidePassword => '숨기기';
+
+  @override
+  String get auth_showPasswordLabel => '비밀번호 보기';
+
+  @override
+  String get auth_hidePasswordLabel => '비밀번호 숨기기';
 
   @override
   String get auth_confirmPasswordLabel => '비밀번호 확인';
@@ -162,7 +174,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_nameHint => '이름을 입력하세요';
 
   @override
-  String get auth_nameRequired => '표시 이름을 입력해 주세요';
+  String get auth_nameRequired => '표시 이름을 입력해 주세요.';
 
   @override
   String get auth_signIn => '로그인';

@@ -122,29 +122,40 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_backToSignIn => 'साइन इन पर वापस जाएँ';
 
   @override
-  String get auth_emailLabel => 'ईमेल पता';
+  String get auth_emailLabel => 'ईमेल';
 
   @override
   String get auth_emailHint => 'आपका@ईमेल.com';
 
   @override
-  String get auth_emailRequired => 'कृपया अपना ईमेल दर्ज करें';
+  String get auth_emailRequired => 'कृपया अपना ईमेल दर्ज करें।';
 
   @override
-  String get auth_emailInvalid => 'कृपया एक वैध ईमेल दर्ज करें';
+  String get auth_emailInvalid => 'कृपया एक वैध ईमेल दर्ज करें।';
 
   @override
   String get auth_passwordLabel => 'पासवर्ड';
 
   @override
-  String get auth_passwordHint => 'कम से कम 6 अक्षर';
+  String get auth_passwordHint => 'कम से कम 8 अक्षर';
 
   @override
-  String get auth_passwordRequired => 'कृपया अपना पासवर्ड दर्ज करें';
+  String get auth_passwordRequired => 'कृपया अपना पासवर्ड दर्ज करें।';
 
   @override
-  String get auth_passwordTooShort =>
-      'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए';
+  String get auth_passwordTooShort => 'कम से कम 8 अक्षर।';
+
+  @override
+  String get auth_showPassword => 'दिखाएँ';
+
+  @override
+  String get auth_hidePassword => 'छिपाएँ';
+
+  @override
+  String get auth_showPasswordLabel => 'पासवर्ड दिखाएँ';
+
+  @override
+  String get auth_hidePasswordLabel => 'पासवर्ड छिपाएँ';
 
   @override
   String get auth_confirmPasswordLabel => 'पासवर्ड की पुष्टि करें';
@@ -166,7 +177,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_nameHint => 'आपका पूरा नाम';
 
   @override
-  String get auth_nameRequired => 'कृपया अपना प्रदर्शन नाम दर्ज करें';
+  String get auth_nameRequired => 'कृपया अपना प्रदर्शन नाम दर्ज करें।';
 
   @override
   String get auth_signIn => 'साइन इन';

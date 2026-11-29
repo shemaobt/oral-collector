@@ -121,28 +121,40 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_backToSignIn => 'Go bek long sain in';
 
   @override
-  String get auth_emailLabel => 'Imel Adres';
+  String get auth_emailLabel => 'Imel';
 
   @override
   String get auth_emailHint => 'yu@imel.com';
 
   @override
-  String get auth_emailRequired => 'Plis putim imel bilong yu';
+  String get auth_emailRequired => 'Plis putim imel bilong yu.';
 
   @override
-  String get auth_emailInvalid => 'Plis putim wanpela stretpela imel';
+  String get auth_emailInvalid => 'Plis putim wanpela stretpela imel.';
 
   @override
   String get auth_passwordLabel => 'Paswod';
 
   @override
-  String get auth_passwordHint => '6-pela leta o moa';
+  String get auth_passwordHint => '8-pela leta o moa';
 
   @override
-  String get auth_passwordRequired => 'Plis putim paswod bilong yu';
+  String get auth_passwordRequired => 'Plis putim paswod bilong yu.';
 
   @override
-  String get auth_passwordTooShort => 'Paswod i mas gat 6-pela leta o moa';
+  String get auth_passwordTooShort => '8-pela leta o moa.';
+
+  @override
+  String get auth_showPassword => 'Soim';
+
+  @override
+  String get auth_hidePassword => 'Haitim';
+
+  @override
+  String get auth_showPasswordLabel => 'Soim paswod';
+
+  @override
+  String get auth_hidePasswordLabel => 'Haitim paswod';
 
   @override
   String get auth_confirmPasswordLabel => 'Konfemim Paswod';
@@ -163,7 +175,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_nameHint => 'Ful nem bilong yu';
 
   @override
-  String get auth_nameRequired => 'Plis putim nem bilong yu';
+  String get auth_nameRequired => 'Plis putim nem bilong yu.';
 
   @override
   String get auth_signIn => 'Sain In';

@@ -122,29 +122,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_backToSignIn => 'Retour à la connexion';
 
   @override
-  String get auth_emailLabel => 'Adresse E-mail';
+  String get auth_emailLabel => 'E-mail';
 
   @override
   String get auth_emailHint => 'votre@email.com';
 
   @override
-  String get auth_emailRequired => 'Veuillez entrer votre e-mail';
+  String get auth_emailRequired => 'Veuillez entrer votre e-mail.';
 
   @override
-  String get auth_emailInvalid => 'Veuillez entrer un e-mail valide';
+  String get auth_emailInvalid => 'Veuillez entrer un e-mail valide.';
 
   @override
   String get auth_passwordLabel => 'Mot de passe';
 
   @override
-  String get auth_passwordHint => 'Au moins 6 caractères';
+  String get auth_passwordHint => 'Au moins 8 caractères';
 
   @override
-  String get auth_passwordRequired => 'Veuillez entrer votre mot de passe';
+  String get auth_passwordRequired => 'Veuillez entrer votre mot de passe.';
 
   @override
-  String get auth_passwordTooShort =>
-      'Le mot de passe doit contenir au moins 6 caractères';
+  String get auth_passwordTooShort => 'Au moins 8 caractères.';
+
+  @override
+  String get auth_showPassword => 'Afficher';
+
+  @override
+  String get auth_hidePassword => 'Masquer';
+
+  @override
+  String get auth_showPasswordLabel => 'Afficher le mot de passe';
+
+  @override
+  String get auth_hidePasswordLabel => 'Masquer le mot de passe';
 
   @override
   String get auth_confirmPasswordLabel => 'Confirmer le Mot de Passe';
@@ -167,7 +178,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_nameHint => 'Votre nom complet';
 
   @override
-  String get auth_nameRequired => 'Veuillez entrer votre nom d\'affichage';
+  String get auth_nameRequired => 'Veuillez entrer votre nom d\'affichage.';
 
   @override
   String get auth_signIn => 'Se Connecter';
