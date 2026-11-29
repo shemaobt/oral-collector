@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:oral_collector/core/auth/auth_repository.dart';
 import 'package:oral_collector/core/auth/providers.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:oral_collector/features/auth/presentation/entrance_failure.dart';
@@ -17,12 +18,13 @@ import 'package:oral_collector/shared/widgets/app_button.dart';
 
 class _HeldReset implements AuthRepository {
   final asked = <String>[];
-  final answer = Completer<void>();
+  final answers = <Completer<void>>[];
 
   @override
   Future<void> requestPasswordReset(String email) {
     asked.add(email);
-    return answer.future;
+    answers.add(Completer<void>());
+    return answers.last.future;
   }
 
   @override
@@ -87,5 +89,60 @@ void main() {
     await tester.pump();
 
     expect(repository.asked, ['marta@email.com']);
+  });
+
+  group('«Resend» on the e-mail-sent state', () {
+    Future<_HeldReset> sentScreen(WidgetTester tester) async {
+      final repository = _HeldReset();
+      await tester.pumpWidget(_screen(repository));
+      await tester.enterText(find.byType(EditableText), 'marta@email.com');
+      await tester.tap(find.widgetWithText(AppButton, l10n.auth_sendResetLink));
+      await tester.pump();
+      repository.answers.last.complete();
+      await tester.pumpAndSettle();
+      return repository;
+    }
+
+    final resend = find.widgetWithText(AppButton, l10n.auth_resendEmail);
+
+    testWidgets('asks again once with the same e-mail and keeps the sent '
+        'state while awaited', (tester) async {
+      final repository = await sentScreen(tester);
+
+      await tester.tap(resend);
+      await tester.pump();
+      expect(find.byType(EditableText), findsNothing);
+      expect(sent, findsOneWidget);
+      expect(find.widgetWithText(AppButton, l10n.auth_sending), findsOneWidget);
+      await tester.tap(find.byType(AppButton), warnIfMissed: false);
+      await tester.pump();
+      expect(repository.asked, ['marta@email.com', 'marta@email.com']);
+
+      repository.answers.last.complete();
+      await tester.pumpAndSettle();
+      expect(sent, findsOneWidget);
+      expect(find.byType(EditableText), findsNothing);
+      expect(resend, findsOneWidget);
+      expect(find.byType(EntranceBand), findsNothing);
+    });
+
+    testWidgets('a failure keeps the sent state under the band, and the next '
+        'try removes the band', (tester) async {
+      final repository = await sentScreen(tester);
+
+      await tester.tap(resend);
+      await tester.pump();
+      repository.answers.last.completeError(const NetworkException());
+      await tester.pumpAndSettle();
+      expect(sent, findsOneWidget);
+      expect(band(l10n.auth_failNetworkTitle), findsOneWidget);
+      expect(band(l10n.auth_failNetworkBody), findsOneWidget);
+
+      await tester.tap(resend);
+      await tester.pump();
+      expect(find.byType(EntranceBand), findsNothing);
+      expect(sent, findsOneWidget);
+      expect(repository.asked, hasLength(3));
+    });
   });
 }

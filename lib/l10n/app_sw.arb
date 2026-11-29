@@ -74,8 +74,8 @@
   "auth_sendResetLink": "Tuma kiungo",
   "auth_sending": "Inatuma…",
   "auth_saving": "Inahifadhi…",
-  "auth_checkYourEmail": "Angalia Barua Pepe Yako",
-  "auth_resetEmailSent": "Tumetuma kiungo cha kuweka upya nenosiri kwa {email}. Angalia kikasha chako na ufuate kiungo ili kuweka nenosiri jipya.",
+  "auth_checkYourEmail": "Angalia barua pepe yako",
+  "auth_resetEmailSent": "Tumetuma kiungo kwa {email}.",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -83,7 +83,6 @@
       }
     }
   },
-  "auth_openEmailApp": "Fungua Barua Pepe",
   "auth_resendEmail": "Tuma Tena",
   "auth_backToLogin": "Rudi kwenye Kuingia",
   "auth_newPassword": "Nenosiri jipya",

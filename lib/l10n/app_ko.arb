@@ -75,7 +75,7 @@
   "auth_sending": "보내는 중…",
   "auth_saving": "저장 중…",
   "auth_checkYourEmail": "이메일을 확인하세요",
-  "auth_resetEmailSent": "{email}로 비밀번호 재설정 링크를 보냈습니다. 받은 편지함을 확인하고 링크를 따라 새 비밀번호를 설정하세요.",
+  "auth_resetEmailSent": "{email}(으)로 링크를 보냈습니다.",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -83,7 +83,6 @@
       }
     }
   },
-  "auth_openEmailApp": "이메일 열기",
   "auth_resendEmail": "재전송",
   "auth_backToLogin": "로그인으로 돌아가기",
   "auth_newPassword": "새 비밀번호",

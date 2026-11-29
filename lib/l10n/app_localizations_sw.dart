@@ -246,15 +246,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_saving => 'Inahifadhi…';
 
   @override
-  String get auth_checkYourEmail => 'Angalia Barua Pepe Yako';
+  String get auth_checkYourEmail => 'Angalia barua pepe yako';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Tumetuma kiungo cha kuweka upya nenosiri kwa $email. Angalia kikasha chako na ufuate kiungo ili kuweka nenosiri jipya.';
+    return 'Tumetuma kiungo kwa $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Fungua Barua Pepe';
 
   @override
   String get auth_resendEmail => 'Tuma Tena';

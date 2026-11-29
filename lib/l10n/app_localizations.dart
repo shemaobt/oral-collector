@@ -581,20 +581,14 @@ abstract class AppLocalizations {
   /// No description provided for @auth_checkYourEmail.
   ///
   /// In en, this message translates to:
-  /// **'Check Your Email'**
+  /// **'Check your email'**
   String get auth_checkYourEmail;
 
   /// No description provided for @auth_resetEmailSent.
   ///
   /// In en, this message translates to:
-  /// **'We sent a password reset link to {email}. Check your inbox and follow the link to set a new password.'**
+  /// **'We sent a link to {email}.'**
   String auth_resetEmailSent(String email);
-
-  /// No description provided for @auth_openEmailApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Email App'**
-  String get auth_openEmailApp;
 
   /// No description provided for @auth_resendEmail.
   ///

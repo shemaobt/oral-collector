@@ -74,8 +74,8 @@
   "auth_sendResetLink": "Enviar enlace",
   "auth_sending": "Enviando…",
   "auth_saving": "Guardando…",
-  "auth_checkYourEmail": "Revisa Tu Correo",
-  "auth_resetEmailSent": "Enviamos un enlace para restablecer tu contraseña a {email}. Revisa tu bandeja de entrada y sigue el enlace para crear una nueva contraseña.",
+  "auth_checkYourEmail": "Revisa tu correo",
+  "auth_resetEmailSent": "Enviamos un enlace a {email}.",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -83,7 +83,6 @@
       }
     }
   },
-  "auth_openEmailApp": "Abrir Correo",
   "auth_resendEmail": "Reenviar",
   "auth_backToLogin": "Volver al Inicio de Sesión",
   "auth_newPassword": "Nueva contraseña",
