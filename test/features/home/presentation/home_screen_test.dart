@@ -152,6 +152,7 @@ class _Server implements InviteRepository, ProjectRepository {
 
   final List<Project> joined;
   bool down = false;
+  Completer<void>? slow;
   final bool refusesAccept;
   final bool refusesDecline;
   Completer<void>? hold;
@@ -188,6 +189,7 @@ class _Server implements InviteRepository, ProjectRepository {
   @override
   Future<List<Project>> listProjects() async {
     if (down) throw const ServerException(statusCode: 503);
+    if (slow case final held?) await held.future;
     return List.of(joined);
   }
 
@@ -253,11 +255,13 @@ Future<ProviderContainer> _homeWith(
   bool genresLoading = false,
   ProjectCache? cache,
   HomeState home = const HomeState(),
+  bool settled = true,
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
     tester,
     at: '/home',
+    settled: settled,
     overrides: [
       if (genresLoading) genreNotifierProvider.overrideWith(_GenresLoading.new),
       canCreateProjectProvider.overrideWithValue(canCreate),
@@ -410,13 +414,11 @@ void main() {
     testWidgets('the sentence waits for the server\'s empty answer', (
       tester,
     ) async {
-      final home = await _homeWith(
-        tester,
-        _Server(joined: [], invited: false),
-        online: false,
-      );
+      final server = _Server(joined: [], invited: false)..down = true;
+      final home = await _homeWith(tester, server, online: false);
       expect(find.text(notInProject), findsNothing);
 
+      server.down = false;
       (home.read(syncNotifierProvider.notifier) as _Connection).comeBack();
       await tester.pumpAndSettle();
 
@@ -443,6 +445,36 @@ void main() {
         },
       );
     }
+
+    testWidgets('a cold start online, before connectivity is known: never '
+        'the failed card while the server is slow, then the project', (
+      tester,
+    ) async {
+      final server = _Server(joined: [project], invited: false)
+        ..slow = Completer();
+      final home = await _homeWith(
+        tester,
+        server,
+        online: false,
+        settled: false,
+      );
+      final frames = <bool>[];
+      Future<void> watch() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+          frames.add(find.text(notLoaded).evaluate().isNotEmpty);
+        }
+      }
+
+      await watch();
+      (home.read(syncNotifierProvider.notifier) as _Connection).comeBack();
+      await watch();
+      server.slow!.complete();
+      await tester.pumpAndSettle();
+
+      expect(frames, everyElement(isFalse));
+      expect(find.text(project.name), findsOneWidget);
+    });
 
     testWidgets('«Retry» asks the server again and brings the project', (
       tester,

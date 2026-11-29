@@ -44,7 +44,7 @@ const double _sectionGap = 18;
 
 typedef _Load = ({bool waiting, bool failed, bool noProject});
 
-_Load _loadOf(ProjectState project, {required bool online}) {
+_Load _loadOf(ProjectState project) {
   final held = project.activeProject != null;
   final answered = project.lastFetched != null;
   final failed =
@@ -52,7 +52,7 @@ _Load _loadOf(ProjectState project, {required bool online}) {
       !answered &&
       !project.isLoading &&
       project.cacheRead &&
-      (project.error != null || !online);
+      project.error != null;
   return (
     waiting: !held && !answered && !failed,
     failed: failed,
@@ -90,9 +90,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     });
   }
 
-  void _fetchAndAskLocale() => _fetchRemoteData().then((fetched) {
-    if (fetched) _checkFirstLoginLocale();
-  });
+  void _fetchAndAskLocale() {
+    if (!ref.read(syncNotifierProvider).isOnline) {
+      unawaited(ref.read(projectNotifierProvider.notifier).fetchProjects());
+      return;
+    }
+    _askServer().then((fetched) {
+      if (fetched) _checkFirstLoginLocale();
+    });
+  }
 
   Future<bool> _fetchRemoteData() {
     if (!ref.read(syncNotifierProvider).isOnline) return Future.value(false);
@@ -182,10 +188,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     final authState = ref.watch(authNotifierProvider);
     final homeState = ref.watch(homeNotifierProvider);
     final activeProject = projectState.activeProject;
-    final (:waiting, :failed, :noProject) = _loadOf(
-      projectState,
-      online: ref.watch(syncNotifierProvider.select((s) => s.isOnline)),
-    );
+    final (:waiting, :failed, :noProject) = _loadOf(projectState);
     final colors = AppColors.of(context);
 
     // Re-fetch remote data when connectivity is restored
