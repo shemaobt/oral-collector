@@ -3,11 +3,14 @@ import 'dart:convert';
 import 'dart:io' show HandshakeException;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/providers.dart';
+import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
@@ -50,7 +53,7 @@ void main() {
   final form = find.byType(EditableText);
   const resetAsked = {'token': 'abc', 'password': '12345678'};
 
-  Future<void> open(
+  Future<ProviderContainer> open(
     WidgetTester tester,
     _Server server, {
     String at = '/reset-password?token=abc',
@@ -189,6 +192,44 @@ void main() {
     expect(dead, findsOne);
     expect(form, findsNothing);
     expect(changed, findsNothing);
+  });
+
+  testWidgets('the router drops the token from its location without a new '
+      'history entry, also after a rebuild, and the screen still sends it', (
+    tester,
+  ) async {
+    final replaces = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.navigation, (call) async {
+      if (call.method == 'routeInformationUpdated') {
+        replaces.add((call.arguments as Map)['replace']);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.navigation, null),
+    );
+    final answer = Completer<http.Response>();
+    final server = _Server(check: () => answer.future);
+    final container = await open(tester, server);
+    final router = container.read(routerProvider);
+    String location() => router.routeInformationProvider.value.uri.toString();
+
+    expect(form, findsOne);
+    expect(location(), '/reset-password');
+    router.refresh();
+    await tester.pumpAndSettle();
+    answer.complete(_valid(true));
+    await tester.pumpAndSettle();
+    expect(location(), '/reset-password');
+    expect(replaces, allOf(isNotEmpty, everyElement(isTrue)));
+
+    await save(tester);
+    await tester.pumpAndSettle();
+    expect(server.checks, [
+      {'token': 'abc'},
+    ]);
+    expect(server.resets, [resetAsked]);
   });
 
   final failures = <String, (Object, String)>{
