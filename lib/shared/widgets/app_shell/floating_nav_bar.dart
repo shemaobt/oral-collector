@@ -34,7 +34,6 @@ class FloatingNavBar extends StatelessWidget {
 
   static bool hasSolidBarBelow(MediaQueryData media) =>
       defaultTargetPlatform == TargetPlatform.android &&
-      media.viewPadding.bottom > 0 &&
       media.systemGestureInsets.left == 0 &&
       media.systemGestureInsets.right == 0;
 

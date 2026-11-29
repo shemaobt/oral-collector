@@ -151,11 +151,11 @@ class SubcategorySelectionStep extends StatelessWidget {
         ),
 
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             SpacingScale.s16,
             SpacingScale.s16,
             SpacingScale.s16,
-            AppShell.scrollBottomPadding,
+            AppShell.scrollPaddingFor(context),
           ),
           child: SizedBox(
             width: double.infinity,
