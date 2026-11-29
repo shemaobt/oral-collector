@@ -9,6 +9,7 @@ import 'package:oral_collector/features/genre/presentation/notifiers/genre_state
 import 'package:oral_collector/features/home/presentation/home_screen.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
@@ -142,6 +143,7 @@ Future<ProviderContainer> _pump(
   at: at,
   overrides: [
     homeNotifierProvider.overrideWith(() => _QuietHome(onHomeRefresh)),
+    latestRecordingsProvider.overrideWith((ref) => const AsyncData([])),
     ...overrides,
   ],
 );
