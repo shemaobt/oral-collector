@@ -140,6 +140,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_failOtherBody => 'Silakan coba lagi nanti.';
 
   @override
+  String get auth_failSignupTitle => 'Akun Anda tidak dapat dibuat.';
+
+  @override
+  String get auth_failSignupBody => 'Periksa data Anda dan coba lagi.';
+
+  @override
+  String get auth_failAccountExistsTitle => 'Sudah ada akun dengan email ini.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Bergabunglah dengan komunitas pengumpul cerita kami.';
 
@@ -212,6 +221,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get auth_createAccount => 'Buat akun';
+
+  @override
+  String get auth_creatingAccount => 'Membuat akun…';
+
+  @override
+  String get auth_haveAccountSignIn => 'Sudah punya akun? Masuk';
 
   @override
   String get auth_haveAccount => 'Sudah punya akun? ';

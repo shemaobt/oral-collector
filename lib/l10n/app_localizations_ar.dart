@@ -141,6 +141,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_failOtherBody => 'يرجى المحاولة مرة أخرى لاحقاً.';
 
   @override
+  String get auth_failSignupTitle => 'تعذّر إنشاء حسابك.';
+
+  @override
+  String get auth_failSignupBody => 'تحقق من بياناتك وحاول مرة أخرى.';
+
+  @override
+  String get auth_failAccountExistsTitle =>
+      'يوجد حساب بهذا البريد الإلكتروني بالفعل.';
+
+  @override
   String get auth_signUpSubtitle => 'انضم إلى مجتمعنا من جامعي القصص.';
 
   @override
@@ -211,6 +221,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auth_createAccount => 'إنشاء حساب';
+
+  @override
+  String get auth_creatingAccount => 'جارٍ إنشاء الحساب…';
+
+  @override
+  String get auth_haveAccountSignIn => 'لديك حساب؟ سجّل الدخول';
 
   @override
   String get auth_haveAccount => 'لديك حساب بالفعل؟ ';

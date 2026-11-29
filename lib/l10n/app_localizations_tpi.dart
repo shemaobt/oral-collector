@@ -140,6 +140,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_failOtherBody => 'Plis traim gen bihain.';
 
   @override
+  String get auth_failSignupTitle => 'Mipela i no inap mekim akaun bilong yu.';
+
+  @override
+  String get auth_failSignupBody => 'Lukim gen ol save bilong yu na traim gen.';
+
+  @override
+  String get auth_failAccountExistsTitle =>
+      'Wanpela akaun i gat pinis long dispela imel.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Joinim komuniti bilong ol man i bungim stori.';
 
@@ -211,6 +221,12 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get auth_createAccount => 'Mekim akaun';
+
+  @override
+  String get auth_creatingAccount => 'Mekim akaun nau…';
+
+  @override
+  String get auth_haveAccountSignIn => 'Yu gat akaun pinis? Go insait';
 
   @override
   String get auth_haveAccount => 'Yu gat akaun pinis? ';

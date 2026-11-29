@@ -142,6 +142,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_failOtherBody => 'Inténtalo más tarde.';
 
   @override
+  String get auth_failSignupTitle => 'No se pudo crear tu cuenta.';
+
+  @override
+  String get auth_failSignupBody => 'Revisa tus datos e inténtalo de nuevo.';
+
+  @override
+  String get auth_failAccountExistsTitle =>
+      'Ya existe una cuenta con este correo electrónico.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Únete a nuestra comunidad de recopiladores de historias.';
 
@@ -215,6 +225,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get auth_createAccount => 'Crear cuenta';
+
+  @override
+  String get auth_creatingAccount => 'Creando cuenta…';
+
+  @override
+  String get auth_haveAccountSignIn => '¿Ya tienes cuenta? Inicia sesión';
 
   @override
   String get auth_haveAccount => '¿Ya tienes una cuenta? ';

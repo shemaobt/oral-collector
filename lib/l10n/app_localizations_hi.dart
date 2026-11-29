@@ -141,6 +141,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_failOtherBody => 'कृपया बाद में पुनः प्रयास करें।';
 
   @override
+  String get auth_failSignupTitle => 'आपका खाता नहीं बनाया जा सका।';
+
+  @override
+  String get auth_failSignupBody => 'अपना विवरण जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get auth_failAccountExistsTitle =>
+      'इस ईमेल से एक खाता पहले से मौजूद है।';
+
+  @override
   String get auth_signUpSubtitle =>
       'कहानी संग्रहकर्ताओं के हमारे समुदाय से जुड़ें।';
 
@@ -213,6 +223,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get auth_createAccount => 'खाता बनाएँ';
+
+  @override
+  String get auth_creatingAccount => 'खाता बनाया जा रहा है…';
+
+  @override
+  String get auth_haveAccountSignIn => 'पहले से खाता है? साइन इन करें';
 
   @override
   String get auth_haveAccount => 'खाता है? ';

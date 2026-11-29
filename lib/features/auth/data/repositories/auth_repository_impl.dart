@@ -61,15 +61,16 @@ class AuthRepositoryImpl implements AuthRepository {
       body['display_name'] = displayName;
     }
 
-    final response = await _client.post(
-      Uri.parse('$_baseUrl/api/auth/signup'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(body),
+    final response = await guard(
+      () => _client
+          .post(
+            Uri.parse('$_baseUrl/api/auth/signup'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(body),
+          )
+          .timeout(_apiTimeout),
     );
-
-    if (response.statusCode != 201) {
-      throw Exception('Signup failed: ${response.body}');
-    }
+    if (response.statusCode != 201) throwForResponse(response);
 
     final data = decodeObject(response);
     final tokens = readMap(data, 'tokens');

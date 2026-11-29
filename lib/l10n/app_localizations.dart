@@ -374,6 +374,24 @@ abstract class AppLocalizations {
   /// **'Please try again later.'**
   String get auth_failOtherBody;
 
+  /// No description provided for @auth_failSignupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t create your account.'**
+  String get auth_failSignupTitle;
+
+  /// No description provided for @auth_failSignupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your details and try again.'**
+  String get auth_failSignupBody;
+
+  /// No description provided for @auth_failAccountExistsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get auth_failAccountExistsTitle;
+
   /// No description provided for @auth_signUpSubtitle.
   ///
   /// In en, this message translates to:
@@ -517,6 +535,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create account'**
   String get auth_createAccount;
+
+  /// No description provided for @auth_creatingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating account…'**
+  String get auth_creatingAccount;
+
+  /// No description provided for @auth_haveAccountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an account? Sign in'**
+  String get auth_haveAccountSignIn;
 
   /// No description provided for @auth_haveAccount.
   ///

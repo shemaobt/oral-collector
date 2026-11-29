@@ -138,6 +138,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_failOtherBody => '나중에 다시 시도해 주세요.';
 
   @override
+  String get auth_failSignupTitle => '계정을 만들 수 없습니다.';
+
+  @override
+  String get auth_failSignupBody => '정보를 확인하고 다시 시도하세요.';
+
+  @override
+  String get auth_failAccountExistsTitle => '이 이메일로 된 계정이 이미 있습니다.';
+
+  @override
   String get auth_signUpSubtitle => '이야기 수집 커뮤니티에 참여하세요.';
 
   @override
@@ -208,6 +217,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get auth_createAccount => '계정 만들기';
+
+  @override
+  String get auth_creatingAccount => '계정 만드는 중…';
+
+  @override
+  String get auth_haveAccountSignIn => '계정이 있으신가요? 로그인';
 
   @override
   String get auth_haveAccount => '이미 계정이 있으신가요? ';

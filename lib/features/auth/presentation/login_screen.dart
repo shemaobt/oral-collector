@@ -9,10 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_mark.dart';
-import '../../../shared/widgets/arrive.dart';
-import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/entrance_glass.dart';
-import '../../../shared/widgets/status_banner.dart';
 import 'entrance_failure.dart';
 import 'widgets/hero_panel.dart';
 import 'widgets/login_form.dart';
@@ -77,21 +74,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget? _band(AppLocalizations l10n) {
     final failure = _failure;
     if (failure == null) return null;
-    final words = entranceFailure(failure, l10n);
-    return Arrive(
+    return EntranceBand(
       key: ObjectKey(failure),
-      turn: 0,
-      afterShapes: false,
-      child: Semantics(
-        liveRegion: true,
-        child: StatusBanner(
-          tone: StatusBannerTone.failed,
-          sign: Sign.info,
-          title: words.title,
-          text: words.body,
-          margin: EdgeInsets.zero,
-        ),
-      ),
+      words: entranceFailure(failure, l10n),
     );
   }
 

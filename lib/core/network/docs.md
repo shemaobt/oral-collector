@@ -173,13 +173,11 @@ Path: @/lib/core/network
 - **The decoder applies the *full* status table; conservative sites must guard
   status before calling it.** Because `decodeObject` / `decodeList` route any
   non-2xx through `throwForResponse`, a site that needs a non-exceptional status
-  outcome (404 → `null`, non-200 → empty/`{}`, or a signup failure that must
-  keep its `Exception('Signup failed')` text) checks the status and
+  outcome (404 → `null`, non-200 → empty/`{}`) checks the status and
   returns/throws **before** calling the decoder, then uses the decoder only for
   the 2xx safe decode. The known conservative callers are `auth_repository_impl`
-  (signup keeps `Exception('Signup failed')`; login does not: its 401 is an
-  `UnauthorizedException`, read by the sign-in screen as "wrong e-mail or
-  password" — and note this repository is also the one that runs on
+  (login and signup throw the status table's types, read by the entrance
+  screens' band — and note this repository is also the one that runs on
   a **raw** `http.Client`, not `AuthenticatedClient`; see "How it fits"),
   `user_lookup_provider` (404 → `null`), and the stats reads
   (`StatsRepositoryImpl`, `ProjectRepositoryImpl.getProjectStats`) which return
