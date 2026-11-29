@@ -18,6 +18,7 @@ import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/locale_picker_sheet.dart';
 import '../../../shared/widgets/status_banner.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../invite/presentation/notifiers/invite_notifier.dart';
 import '../../project/presentation/create_project_dialog.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
@@ -33,6 +34,7 @@ import 'widgets/falta_fazer.dart';
 import 'widgets/genres_hours_card.dart';
 import 'widgets/home_top.dart';
 import 'widgets/internet_line.dart';
+import 'widgets/invitation_card.dart';
 import 'widgets/latest_recordings.dart';
 import 'widgets/no_project_card.dart';
 import 'widgets/project_switcher_sheet.dart';
@@ -75,6 +77,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
 
   Future<bool> _fetchRemoteData() {
     if (!ref.read(syncNotifierProvider).isOnline) return Future.value(false);
+    ref.read(inviteNotifierProvider.notifier).fetchInvites();
     return ref.read(projectNotifierProvider.notifier).fetchProjects().then((_) {
       if (!mounted) return false;
       ref.read(genreNotifierProvider.notifier).fetchGenres();
@@ -115,6 +118,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     if (!ref.read(syncNotifierProvider).isOnline) return;
     ref.read(genreNotifierProvider.notifier).invalidate();
     await Future.wait([
+      ref.read(inviteNotifierProvider.notifier).fetchInvites(),
       ref.read(projectNotifierProvider.notifier).fetchProjects(),
       ref.read(genreNotifierProvider.notifier).fetchGenres(),
     ]);
@@ -219,6 +223,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   onOpenProfile: () => context.go('/profile'),
                 ),
               ),
+            ),
+
+            const SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: SpacingScale.s20),
+              sliver: SliverToBoxAdapter(child: InvitationCards()),
             ),
 
             if (hasNoProjects)

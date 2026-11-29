@@ -294,6 +294,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get home_seeAll => 'Ver todas';
 
   @override
+  String get home_inviteAsMember => 'Convite para entrar como membro';
+
+  @override
+  String get home_inviteAsManager => 'Convite para entrar como gerente';
+
+  @override
   String get home_needsDoing => 'Falta fazer';
 
   @override
@@ -1354,7 +1360,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String profile_joinedSuccess(String name) {
-    return 'Entrou em \"$name\" com sucesso';
+    return 'Você entrou em $name';
   }
 
   @override

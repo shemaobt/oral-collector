@@ -298,6 +298,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get home_seeAll => 'Ver todas';
 
   @override
+  String get home_inviteAsMember => 'Invitación para entrar como miembro';
+
+  @override
+  String get home_inviteAsManager => 'Invitación para entrar como gerente';
+
+  @override
   String get home_needsDoing => 'Falta hacer';
 
   @override

@@ -293,6 +293,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_seeAll => 'See all';
 
   @override
+  String get home_inviteAsMember => 'Invitation to join as a member';
+
+  @override
+  String get home_inviteAsManager => 'Invitation to join as a manager';
+
+  @override
   String get home_needsDoing => 'To do';
 
   @override

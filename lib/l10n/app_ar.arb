@@ -95,6 +95,8 @@
   "home_genres": "الأنواع",
   "home_latestRecordings": "آخر التسجيلات",
   "home_seeAll": "عرض الكل",
+  "home_inviteAsMember": "دعوة للانضمام كعضو",
+  "home_inviteAsManager": "دعوة للانضمام كمدير",
   "home_needsDoing": "المتبقي",
   "home_toSave": "للحفظ",
   "home_notSent": "لم يُرسل",

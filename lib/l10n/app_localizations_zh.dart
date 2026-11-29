@@ -290,6 +290,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_seeAll => '查看全部';
 
   @override
+  String get home_inviteAsMember => '邀请以成员身份加入';
+
+  @override
+  String get home_inviteAsManager => '邀请以管理员身份加入';
+
+  @override
   String get home_needsDoing => '待办';
 
   @override
