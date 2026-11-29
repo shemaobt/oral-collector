@@ -239,9 +239,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_resendEmail => '重新发送';
 
   @override
-  String get auth_backToLogin => '返回登录';
-
-  @override
   String get auth_newPassword => '新密码';
 
   @override
@@ -254,13 +251,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_resetSuccess => '密码重置成功！您现在可以使用新密码登录。';
 
   @override
-  String get auth_invalidResetLink => '无效链接';
+  String get auth_invalidResetLink => '此链接已失效';
 
   @override
-  String get auth_invalidResetLinkMessage => '此密码重置链接无效或已过期。';
+  String get auth_invalidResetLinkMessage => '它已过期或已被使用过。';
 
   @override
-  String get auth_requestNewLink => '请求新链接';
+  String get auth_requestNewLink => '再申请一个链接';
+
+  @override
+  String get auth_deadLinkSign => '没有成功';
 
   @override
   String get home_greetingMorning => '早上好';

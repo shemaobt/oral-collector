@@ -239,9 +239,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_resendEmail => '재전송';
 
   @override
-  String get auth_backToLogin => '로그인으로 돌아가기';
-
-  @override
   String get auth_newPassword => '새 비밀번호';
 
   @override
@@ -254,13 +251,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_resetSuccess => '비밀번호가 성공적으로 재설정되었습니다! 새 비밀번호로 로그인할 수 있습니다.';
 
   @override
-  String get auth_invalidResetLink => '유효하지 않은 링크';
+  String get auth_invalidResetLink => '이 링크는 더 이상 유효하지 않습니다';
 
   @override
-  String get auth_invalidResetLinkMessage => '이 비밀번호 재설정 링크가 유효하지 않거나 만료되었습니다.';
+  String get auth_invalidResetLinkMessage => '만료되었거나 이미 사용된 링크입니다.';
 
   @override
-  String get auth_requestNewLink => '새 링크 요청';
+  String get auth_requestNewLink => '다른 링크 요청';
+
+  @override
+  String get auth_deadLinkSign => '잘 되지 않았어요';
 
   @override
   String get home_greetingMorning => '좋은 아침입니다';

@@ -81,4 +81,12 @@ void main() {
       expect(signupFailure(error, l10n), (title: title, body: body));
     });
   });
+
+  test('on the new password screen a 401 reads «Este link não vale mais» '
+      '«Ele venceu ou já foi usado.»', () {
+    expect(resetFailure(const UnauthorizedException(), l10n), (
+      title: 'Este link não vale mais',
+      body: 'Ele venceu ou já foi usado.',
+    ));
+  });
 }

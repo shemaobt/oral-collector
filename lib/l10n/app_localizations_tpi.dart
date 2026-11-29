@@ -243,9 +243,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_resendEmail => 'Salim Gen';
 
   @override
-  String get auth_backToLogin => 'Go bek long Log In';
-
-  @override
   String get auth_newPassword => 'Nupela paswod';
 
   @override
@@ -260,14 +257,17 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Paswod i senis pinis! Nau yu ken log in wantaim nupela paswod bilong yu.';
 
   @override
-  String get auth_invalidResetLink => 'Link i no stret';
+  String get auth_invalidResetLink => 'Dispela link i no gat wok moa';
 
   @override
   String get auth_invalidResetLinkMessage =>
-      'Dispela link bilong senisim paswod i no stret o taim bilong en i pinis.';
+      'Taim bilong en i pinis o ol i yusim pinis.';
 
   @override
-  String get auth_requestNewLink => 'Askim Nupela Link';
+  String get auth_requestNewLink => 'Askim narapela link';
+
+  @override
+  String get auth_deadLinkSign => 'I no kamap';
 
   @override
   String get home_greetingMorning => 'Moning tru';

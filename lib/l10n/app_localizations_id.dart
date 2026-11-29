@@ -243,9 +243,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_resendEmail => 'Kirim Ulang';
 
   @override
-  String get auth_backToLogin => 'Kembali ke Login';
-
-  @override
   String get auth_newPassword => 'Kata sandi baru';
 
   @override
@@ -260,14 +257,17 @@ class AppLocalizationsId extends AppLocalizations {
       'Kata sandi berhasil diatur ulang! Anda sekarang dapat masuk dengan kata sandi baru.';
 
   @override
-  String get auth_invalidResetLink => 'Tautan Tidak Valid';
+  String get auth_invalidResetLink => 'Tautan ini sudah tidak berlaku';
 
   @override
   String get auth_invalidResetLinkMessage =>
-      'Tautan pengaturan ulang ini tidak valid atau telah kedaluwarsa.';
+      'Tautan kedaluwarsa atau sudah dipakai.';
 
   @override
-  String get auth_requestNewLink => 'Minta Tautan Baru';
+  String get auth_requestNewLink => 'Minta tautan lain';
+
+  @override
+  String get auth_deadLinkSign => 'Tidak berhasil';
 
   @override
   String get home_greetingMorning => 'Selamat pagi';

@@ -243,9 +243,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_resendEmail => 'पुनः भेजें';
 
   @override
-  String get auth_backToLogin => 'लॉगिन पर वापस जाएँ';
-
-  @override
   String get auth_newPassword => 'नया पासवर्ड';
 
   @override
@@ -260,14 +257,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'पासवर्ड सफलतापूर्वक रीसेट हो गया! अब आप अपने नए पासवर्ड से साइन इन कर सकते हैं।';
 
   @override
-  String get auth_invalidResetLink => 'अमान्य लिंक';
+  String get auth_invalidResetLink => 'यह लिंक अब मान्य नहीं है';
 
   @override
   String get auth_invalidResetLinkMessage =>
-      'यह पासवर्ड रीसेट लिंक अमान्य है या समाप्त हो गया है।';
+      'यह समाप्त हो गया या पहले ही इस्तेमाल हो चुका है।';
 
   @override
-  String get auth_requestNewLink => 'नया लिंक अनुरोध करें';
+  String get auth_requestNewLink => 'दूसरा लिंक मांगें';
+
+  @override
+  String get auth_deadLinkSign => 'यह काम नहीं किया';
 
   @override
   String get home_greetingMorning => 'सुप्रभात';
