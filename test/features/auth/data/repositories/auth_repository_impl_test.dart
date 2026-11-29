@@ -1,5 +1,6 @@
 import 'dart:async' show Completer, unawaited;
 import 'dart:convert';
+import 'dart:io' show SocketException;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -162,6 +163,45 @@ void main() {
         await expectLater(repo.signup('a@b.com', 'pw', 'Ana'), throwsA(type));
       });
     }
+
+    test(
+      'throws a NetworkException when the server cannot be reached',
+      () async {
+        when(
+          () => client.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          ),
+        ).thenThrow(const SocketException('Network is unreachable'));
+
+        await expectLater(
+          repo.signup('a@b.com', 'pw', 'Ana'),
+          throwsA(isA<NetworkException>()),
+        );
+      },
+    );
+
+    testWidgets('gives up with a TimeoutException when the server never '
+        'answers', (tester) async {
+      when(
+        () => client.post(
+          any(),
+          headers: any(named: 'headers'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) => Completer<http.Response>().future);
+
+      Object? failure;
+      unawaited(
+        repo
+            .signup('a@b.com', 'pw', 'Ana')
+            .then<void>((_) {}, onError: (Object e) => failure = e),
+      );
+      await tester.pump(const Duration(seconds: 30));
+
+      expect(failure, isA<TimeoutException>());
+    });
 
     test('sends the name and the app key', () async {
       stubPost({'user': user, 'tokens': tokens}, 201);

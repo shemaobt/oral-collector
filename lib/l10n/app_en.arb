@@ -1255,7 +1255,6 @@
   "error_accountExists": "An account with this email already exists.",
   "error_emailRequired": "Please enter your email address.",
   "error_passwordRequired": "Please enter your password.",
-  "error_signupFailed": "Could not create your account. Please check your details and try again.",
   "error_sessionExpired": "Your session has expired. Please sign in again.",
   "error_profileLoadFailed": "Could not load your profile. Please try again.",
   "error_profileUpdateFailed": "Could not update your profile. Please try again.",

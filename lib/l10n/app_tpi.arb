@@ -802,7 +802,6 @@
   "error_accountExists": "Akaunt wantaim dispela imel i stap pinis.",
   "error_emailRequired": "Plis putim imel adres bilong yu.",
   "error_passwordRequired": "Plis putim paswod bilong yu.",
-  "error_signupFailed": "No inap wokim akaunt bilong yu. Plis sekim ol deteil bilong yu na traim gen.",
   "error_sessionExpired": "Taim bilong yu i pinis. Plis log in gen.",
   "error_profileLoadFailed": "No inap lodim profail bilong yu. Plis traim gen.",
   "error_profileUpdateFailed": "No inap apdetim profail bilong yu. Plis traim gen.",

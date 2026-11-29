@@ -2493,10 +2493,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get error_passwordRequired => 'Por favor, insira sua senha.';
 
   @override
-  String get error_signupFailed =>
-      'Não foi possível criar sua conta. Verifique seus dados e tente novamente.';
-
-  @override
   String get error_sessionExpired =>
       'Sua sessão expirou. Faça login novamente.';
 

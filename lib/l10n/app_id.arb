@@ -802,7 +802,6 @@
   "error_accountExists": "Akun dengan email ini sudah ada.",
   "error_emailRequired": "Silakan masukkan alamat email Anda.",
   "error_passwordRequired": "Silakan masukkan kata sandi Anda.",
-  "error_signupFailed": "Tidak dapat membuat akun Anda. Periksa detail Anda dan coba lagi.",
   "error_sessionExpired": "Sesi Anda telah berakhir. Silakan masuk kembali.",
   "error_profileLoadFailed": "Tidak dapat memuat profil Anda. Silakan coba lagi.",
   "error_profileUpdateFailed": "Tidak dapat memperbarui profil Anda. Silakan coba lagi.",

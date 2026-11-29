@@ -802,7 +802,6 @@
   "error_accountExists": "Akaunti yenye barua pepe hii tayari ipo.",
   "error_emailRequired": "Tafadhali ingiza anwani yako ya barua pepe.",
   "error_passwordRequired": "Tafadhali ingiza nenosiri lako.",
-  "error_signupFailed": "Haikuweza kuunda akaunti yako. Tafadhali angalia maelezo yako na ujaribu tena.",
   "error_sessionExpired": "Kikao chako kimeisha muda. Tafadhali ingia tena.",
   "error_profileLoadFailed": "Haikuweza kupakia wasifu wako. Tafadhali jaribu tena.",
   "error_profileUpdateFailed": "Haikuweza kusasisha wasifu wako. Tafadhali jaribu tena.",

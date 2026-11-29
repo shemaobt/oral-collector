@@ -2486,10 +2486,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get error_passwordRequired => 'कृपया अपना पासवर्ड दर्ज करें।';
 
   @override
-  String get error_signupFailed =>
-      'आपका खाता नहीं बनाया जा सका। कृपया अपने विवरण जाँचें और पुनः प्रयास करें।';
-
-  @override
   String get error_sessionExpired =>
       'आपका सत्र समाप्त हो गया है। कृपया पुनः साइन इन करें।';
 

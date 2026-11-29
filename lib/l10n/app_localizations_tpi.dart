@@ -2468,10 +2468,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get error_passwordRequired => 'Plis putim paswod bilong yu.';
 
   @override
-  String get error_signupFailed =>
-      'No inap wokim akaunt bilong yu. Plis sekim ol deteil bilong yu na traim gen.';
-
-  @override
   String get error_sessionExpired => 'Taim bilong yu i pinis. Plis log in gen.';
 
   @override

@@ -2477,10 +2477,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_passwordRequired => 'Please enter your password.';
 
   @override
-  String get error_signupFailed =>
-      'Could not create your account. Please check your details and try again.';
-
-  @override
   String get error_sessionExpired =>
       'Your session has expired. Please sign in again.';
 

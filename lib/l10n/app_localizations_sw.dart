@@ -2491,10 +2491,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get error_passwordRequired => 'Tafadhali ingiza nenosiri lako.';
 
   @override
-  String get error_signupFailed =>
-      'Haikuweza kuunda akaunti yako. Tafadhali angalia maelezo yako na ujaribu tena.';
-
-  @override
   String get error_sessionExpired =>
       'Kikao chako kimeisha muda. Tafadhali ingia tena.';
 

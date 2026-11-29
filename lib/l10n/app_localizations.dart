@@ -4376,12 +4376,6 @@ abstract class AppLocalizations {
   /// **'Please enter your password.'**
   String get error_passwordRequired;
 
-  /// No description provided for @error_signupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not create your account. Please check your details and try again.'**
-  String get error_signupFailed;
-
   /// No description provided for @error_sessionExpired.
   ///
   /// In en, this message translates to:

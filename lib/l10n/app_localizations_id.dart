@@ -2482,10 +2482,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get error_passwordRequired => 'Silakan masukkan kata sandi Anda.';
 
   @override
-  String get error_signupFailed =>
-      'Tidak dapat membuat akun Anda. Periksa detail Anda dan coba lagi.';
-
-  @override
   String get error_sessionExpired =>
       'Sesi Anda telah berakhir. Silakan masuk kembali.';
 

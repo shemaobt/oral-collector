@@ -802,7 +802,6 @@
   "error_accountExists": "Ya existe una cuenta con este correo electrónico.",
   "error_emailRequired": "Por favor, ingresa tu correo electrónico.",
   "error_passwordRequired": "Por favor, ingresa tu contraseña.",
-  "error_signupFailed": "No se pudo crear tu cuenta. Verifica tus datos e inténtalo de nuevo.",
   "error_sessionExpired": "Tu sesión ha expirado. Inicia sesión de nuevo.",
   "error_profileLoadFailed": "No se pudo cargar tu perfil. Inténtalo de nuevo.",
   "error_profileUpdateFailed": "No se pudo actualizar tu perfil. Inténtalo de nuevo.",

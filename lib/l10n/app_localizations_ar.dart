@@ -2469,10 +2469,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get error_passwordRequired => 'يرجى إدخال كلمة المرور.';
 
   @override
-  String get error_signupFailed =>
-      'تعذر إنشاء حسابك. يرجى التحقق من بياناتك والمحاولة مرة أخرى.';
-
-  @override
   String get error_sessionExpired =>
       'انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى.';
 

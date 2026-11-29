@@ -2515,10 +2515,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get error_passwordRequired => 'Veuillez entrer votre mot de passe.';
 
   @override
-  String get error_signupFailed =>
-      'Impossible de créer votre compte. Vérifiez vos informations et réessayez.';
-
-  @override
   String get error_sessionExpired =>
       'Votre session a expiré. Veuillez vous reconnecter.';
 
