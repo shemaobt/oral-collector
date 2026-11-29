@@ -73,6 +73,7 @@
   "auth_forgotPasswordSubtitle": "我们会把链接发送到你的邮箱。",
   "auth_sendResetLink": "发送链接",
   "auth_sending": "发送中…",
+  "auth_saving": "保存中…",
   "auth_checkYourEmail": "请查看您的邮箱",
   "auth_resetEmailSent": "我们已向 {email} 发送了链接。",
   "@auth_resetEmailSent": {
@@ -86,8 +87,8 @@
   "auth_backToLogin": "返回登录",
   "auth_newPassword": "新密码",
   "auth_confirmNewPassword": "确认新密码",
-  "auth_resetPasswordSubtitle": "请在下方输入您的新密码。",
-  "auth_resetPasswordButton": "重置密码",
+  "auth_resetPasswordSubtitle": "选择你登录时要用的密码。",
+  "auth_resetPasswordButton": "保存密码",
   "auth_resetting": "重置中...",
   "auth_resetSuccess": "密码重置成功！您现在可以使用新密码登录。",
   "auth_invalidResetLink": "无效链接",

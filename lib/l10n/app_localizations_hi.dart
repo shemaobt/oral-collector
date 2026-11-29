@@ -243,6 +243,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_sending => 'भेज रहे हैं…';
 
   @override
+  String get auth_saving => 'सहेज रहे हैं…';
+
+  @override
   String get auth_checkYourEmail => 'अपना ईमेल देखें';
 
   @override
@@ -263,10 +266,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_confirmNewPassword => 'नया पासवर्ड पुष्टि करें';
 
   @override
-  String get auth_resetPasswordSubtitle => 'नीचे अपना नया पासवर्ड दर्ज करें।';
+  String get auth_resetPasswordSubtitle =>
+      'वह पासवर्ड चुनें जिससे आप साइन इन करेंगे।';
 
   @override
-  String get auth_resetPasswordButton => 'पासवर्ड रीसेट करें';
+  String get auth_resetPasswordButton => 'पासवर्ड सहेजें';
 
   @override
   String get auth_resetting => 'रीसेट हो रहा है...';

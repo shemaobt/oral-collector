@@ -242,6 +242,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_sending => 'I salim…';
 
   @override
+  String get auth_saving => 'I seivim…';
+
+  @override
   String get auth_checkYourEmail => 'Lukim imel bilong yu';
 
   @override
@@ -256,16 +259,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_backToLogin => 'Go bek long Log In';
 
   @override
-  String get auth_newPassword => 'Nupela Paswod';
+  String get auth_newPassword => 'Nupela paswod';
 
   @override
   String get auth_confirmNewPassword => 'Konfemim Nupela Paswod';
 
   @override
-  String get auth_resetPasswordSubtitle => 'Putim nupela paswod bilong yu hia.';
+  String get auth_resetPasswordSubtitle =>
+      'Makim paswod bai yu usim long go insait.';
 
   @override
-  String get auth_resetPasswordButton => 'Senisim Paswod';
+  String get auth_resetPasswordButton => 'Seivim paswod';
 
   @override
   String get auth_resetting => 'I senisim...';

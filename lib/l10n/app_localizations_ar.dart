@@ -242,6 +242,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_sending => 'جارٍ الإرسال…';
 
   @override
+  String get auth_saving => 'جارٍ الحفظ…';
+
+  @override
   String get auth_checkYourEmail => 'تحقق من بريدك الإلكتروني';
 
   @override
@@ -256,16 +259,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_backToLogin => 'العودة إلى تسجيل الدخول';
 
   @override
-  String get auth_newPassword => 'كلمة المرور الجديدة';
+  String get auth_newPassword => 'كلمة مرور جديدة';
 
   @override
   String get auth_confirmNewPassword => 'تأكيد كلمة المرور الجديدة';
 
   @override
-  String get auth_resetPasswordSubtitle => 'أدخل كلمة المرور الجديدة أدناه.';
+  String get auth_resetPasswordSubtitle =>
+      'اختر كلمة المرور التي ستستخدمها لتسجيل الدخول.';
 
   @override
-  String get auth_resetPasswordButton => 'إعادة تعيين كلمة المرور';
+  String get auth_resetPasswordButton => 'حفظ كلمة المرور';
 
   @override
   String get auth_resetting => 'جارٍ إعادة التعيين...';

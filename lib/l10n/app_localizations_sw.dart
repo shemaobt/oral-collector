@@ -243,6 +243,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_sending => 'Inatuma…';
 
   @override
+  String get auth_saving => 'Inahifadhi…';
+
+  @override
   String get auth_checkYourEmail => 'Angalia barua pepe yako';
 
   @override
@@ -257,17 +260,17 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_backToLogin => 'Rudi kwenye Kuingia';
 
   @override
-  String get auth_newPassword => 'Nenosiri Jipya';
+  String get auth_newPassword => 'Nenosiri jipya';
 
   @override
   String get auth_confirmNewPassword => 'Thibitisha Nenosiri Jipya';
 
   @override
   String get auth_resetPasswordSubtitle =>
-      'Ingiza nenosiri lako jipya hapa chini.';
+      'Chagua nenosiri utakalotumia kuingia.';
 
   @override
-  String get auth_resetPasswordButton => 'Weka Nenosiri Upya';
+  String get auth_resetPasswordButton => 'Hifadhi nenosiri';
 
   @override
   String get auth_resetting => 'Inaweka upya...';
