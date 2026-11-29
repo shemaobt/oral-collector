@@ -1,4 +1,5 @@
 import '../../../../core/network/authenticated_client.dart';
+import '../../../../core/network/error_boundary.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/serialization/parse_list.dart';
@@ -17,7 +18,7 @@ class GenreRepositoryImpl implements GenreRepository {
 
   @override
   Future<List<Genre>> listGenres() async {
-    final response = await _client.get('/api/oc/genres');
+    final response = await guard(() => _client.get('/api/oc/genres'));
     return parseList(
       decodeList(response),
       Genre.fromJson,
