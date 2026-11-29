@@ -12,7 +12,6 @@ import '../../../shared/widgets/app_mark.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/entrance_glass.dart';
 import 'entrance_failure.dart';
-import 'widgets/entrance_photo_panel.dart';
 import 'widgets/login_form.dart';
 
 @Preview(name: 'Login Screen', wrapper: previewWrapper)
@@ -57,14 +56,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (isWide) {
       return Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            spacing: 28,
-            children: [
-              const EntrancePhotoPanel(),
-              Expanded(child: _buildDesktopForm(authState, colors, l10n)),
-            ],
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(SpacingScale.s16),
+            child: Row(
+              spacing: SpacingScale.s28,
+              children: [
+                const EntrancePhotoPanel(),
+                Expanded(child: _buildDesktopForm(authState, colors, l10n)),
+              ],
+            ),
           ),
         ),
       );
