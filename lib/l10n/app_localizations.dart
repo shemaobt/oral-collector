@@ -272,12 +272,6 @@ abstract class AppLocalizations {
   /// **'Oral Collector'**
   String get auth_oralCollector;
 
-  /// No description provided for @auth_byShema.
-  ///
-  /// In en, this message translates to:
-  /// **'by Shema'**
-  String get auth_byShema;
-
   /// No description provided for @auth_heroTagline.
   ///
   /// In en, this message translates to:
@@ -289,18 +283,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome back'**
   String get auth_welcomeBack;
-
-  /// No description provided for @auth_createWord.
-  ///
-  /// In en, this message translates to:
-  /// **'Create '**
-  String get auth_createWord;
-
-  /// No description provided for @auth_account.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get auth_account;
 
   /// No description provided for @auth_signInSubtitle.
   ///

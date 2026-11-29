@@ -87,19 +87,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'من Shema';
-
-  @override
   String get auth_heroTagline => 'احفظ الأصوات. شارك القصص.';
 
   @override
   String get auth_welcomeBack => 'مرحباً بعودتك';
-
-  @override
-  String get auth_createWord => 'إنشاء ';
-
-  @override
-  String get auth_account => 'حساب';
 
   @override
   String get auth_signInSubtitle => 'سجّل الدخول لمتابعة جمع القصص.';

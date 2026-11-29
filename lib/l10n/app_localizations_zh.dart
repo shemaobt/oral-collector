@@ -87,19 +87,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => '由 Shema 提供';
-
-  @override
   String get auth_heroTagline => '保存声音。分享故事。';
 
   @override
   String get auth_welcomeBack => '欢迎回来';
-
-  @override
-  String get auth_createWord => '创建 ';
-
-  @override
-  String get auth_account => '账户';
 
   @override
   String get auth_signInSubtitle => '登录以继续收集故事。';

@@ -29,11 +29,8 @@
     "description": "Spoken by screen readers when a thin line starts running over a screen that is checking the server again."
   },
   "auth_oralCollector": "Oral Collector",
-  "auth_byShema": "by Shema",
   "auth_heroTagline": "Preserve voices. Share stories.",
   "auth_welcomeBack": "Welcome back",
-  "auth_createWord": "Create ",
-  "auth_account": "Account",
   "auth_signInSubtitle": "Sign in to continue collecting stories.",
   "auth_failCredentialsTitle": "Invalid email or password.",
   "auth_failCredentialsBody": "Please try again.",

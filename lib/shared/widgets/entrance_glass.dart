@@ -160,7 +160,9 @@ class _TopLine extends CustomPainter {
 }
 
 class EntrancePhotoPanel extends StatelessWidget {
-  const EntrancePhotoPanel({super.key});
+  const EntrancePhotoPanel({super.key, this.photo = EntrancePhoto.login});
+
+  final EntrancePhoto photo;
 
   static const double width = 540;
   static const double _corner = 22;
@@ -191,7 +193,7 @@ class EntrancePhotoPanel extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(EntrancePhoto.login.asset, fit: BoxFit.cover),
+                  Image.asset(photo.asset, fit: BoxFit.cover),
                   ColoredBox(color: colors.photoShade),
                 ],
               ),

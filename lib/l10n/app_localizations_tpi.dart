@@ -87,19 +87,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'long Shema';
-
-  @override
   String get auth_heroTagline => 'Lukautim ol vois. Serim ol stori.';
 
   @override
   String get auth_welcomeBack => 'Welkam bek';
-
-  @override
-  String get auth_createWord => 'Wokim ';
-
-  @override
-  String get auth_account => 'Akaun';
 
   @override
   String get auth_signInSubtitle => 'Sainim in bilong kisim moa stori.';

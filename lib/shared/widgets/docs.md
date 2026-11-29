@@ -80,7 +80,8 @@ Path: @/lib/shared/widgets
   lay out with unbounded height, so a child that needs a bounded one fails.
 - `EntrancePhotoPanel`, beside it, is the wide entrance's photo: 540 wide with
   rounded corners, and a glass card at its foot with the mark, the app's name
-  and the tagline. It fills the height it is given.
+  and the tagline. It fills the height it is given. `photo` picks the picture
+  (sign-in's by default).
 - [app_mark.dart](app_mark.dart) is the app's mark without a frame: two colours
   in light, one (`foreground`) in dark, or `color` when given. `label` makes it
   an image for screen readers; with none it is skipped.

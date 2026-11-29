@@ -87,19 +87,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'by Shema';
-
-  @override
   String get auth_heroTagline => 'Preserve voices. Share stories.';
 
   @override
   String get auth_welcomeBack => 'Welcome back';
-
-  @override
-  String get auth_createWord => 'Create ';
-
-  @override
-  String get auth_account => 'Account';
 
   @override
   String get auth_signInSubtitle => 'Sign in to continue collecting stories.';
