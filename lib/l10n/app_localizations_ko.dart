@@ -290,6 +290,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_complete => '완성';
 
   @override
+  String get home_offline => '인터넷 없음. 녹음한 내용은 여기에 보관됩니다.';
+
+  @override
+  String home_waitingInternet(int count) {
+    return '$count개 인터넷 대기 중';
+  }
+
+  @override
+  String home_waitingWifi(int count) {
+    return '$count개 Wi-Fi 대기 중';
+  }
+
+  @override
   String get home_loadingProjects => '프로젝트 로딩 중...';
 
   @override

@@ -299,6 +299,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get home_complete => 'Compléter';
 
   @override
+  String get home_offline =>
+      'Pas d\'internet. Ce que vous enregistrez reste ici.';
+
+  @override
+  String home_waitingInternet(int count) {
+    return '$count en attente d\'internet';
+  }
+
+  @override
+  String home_waitingWifi(int count) {
+    return '$count en attente du Wi-Fi';
+  }
+
+  @override
   String get home_loadingProjects => 'Chargement des projets...';
 
   @override

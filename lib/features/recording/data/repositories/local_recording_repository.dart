@@ -235,6 +235,9 @@ class LocalRecordingRepository {
         .get();
   }
 
+  Stream<void> watchChanges() =>
+      _db.tableUpdates(TableUpdateQuery.onTable(_db.localRecordings));
+
   Future<List<LocalRecording>> getPendingWebUploads() async {
     return (_db.select(_db.localRecordings)
           ..where((t) => t.uploadStatus.equals('web_uploading'))

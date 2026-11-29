@@ -63,6 +63,7 @@ final syncNotifierProvider = NotifierProvider<SyncNotifier, SyncState>(
 
 class SyncNotifier extends Notifier<SyncState> {
   StreamSubscription<bool>? _connectivitySub;
+  StreamSubscription<void>? _recordingsSub;
   bool _sawConnectivityEvent = false;
   bool _settingsTouched = false;
   DateTime? _speedSampleTime;
@@ -89,6 +90,9 @@ class SyncNotifier extends Notifier<SyncState> {
     ref.onDispose(_cleanup);
     _loadSettings();
     _initConnectivity();
+    _recordingsSub = _recordingRepo.watchChanges().listen(
+      (_) => _refreshPendingCount(),
+    );
     return const SyncState();
   }
 
@@ -128,7 +132,7 @@ class SyncNotifier extends Notifier<SyncState> {
     final wasOffline = !state.isOnline;
     state = state.copyWith(isOnline: online);
 
-    if (online && wasOffline) {
+    if (online && (wasOffline || _heldForWifi)) {
       processQueue();
     }
   }
@@ -222,6 +226,7 @@ class SyncNotifier extends Notifier<SyncState> {
       _kAutoRemoveAfterUploadKey,
       settings.autoRemoveAfterUpload,
     );
+    if (_heldForWifi && !settings.autoUploadWifiOnly) await processQueue();
   }
 
   Future<int> getLocalStorageUsed() async {
@@ -321,6 +326,8 @@ class SyncNotifier extends Notifier<SyncState> {
   }
 
   bool _isProcessing = false;
+
+  bool get _heldForWifi => state.blockReason == SyncBlockReason.wifiOnly;
 
   Future<void> processQueue() async {
     if (!state.isOnline) {
@@ -487,5 +494,6 @@ class SyncNotifier extends Notifier<SyncState> {
 
   void _cleanup() {
     _connectivitySub?.cancel();
+    _recordingsSub?.cancel();
   }
 }

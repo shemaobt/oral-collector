@@ -297,6 +297,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_complete => 'पूरा करें';
 
   @override
+  String get home_offline =>
+      'इंटरनेट नहीं है। आप जो रिकॉर्ड करेंगे, वह यहीं सुरक्षित रहेगा।';
+
+  @override
+  String home_waitingInternet(int count) {
+    return '$count इंटरनेट की प्रतीक्षा में';
+  }
+
+  @override
+  String home_waitingWifi(int count) {
+    return '$count Wi-Fi की प्रतीक्षा में';
+  }
+
+  @override
   String get home_loadingProjects => 'प्रोजेक्ट्स लोड हो रहे हैं...';
 
   @override

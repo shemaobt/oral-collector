@@ -23,6 +23,8 @@ class FaltaFazer extends StatelessWidget {
   final VoidCallback onComplete;
   final EdgeInsetsGeometry padding;
 
+  bool get isEmpty => unsavedCount + notSentCount + incompleteCount == 0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -49,7 +51,7 @@ class FaltaFazer extends StatelessWidget {
           onTap: onComplete,
         ),
     ];
-    if (rows.isEmpty) return const SizedBox.shrink();
+    if (isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: padding,
       child: SlabCard(title: l10n.home_needsDoing, rows: rows),

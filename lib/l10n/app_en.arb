@@ -125,6 +125,23 @@
   "home_resolve": "Resolve",
   "home_incomplete": "without a complete record",
   "home_complete": "Complete",
+  "home_offline": "No internet. What you record stays here.",
+  "home_waitingInternet": "{count} waiting for internet",
+  "@home_waitingInternet": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_waitingWifi": "{count} waiting for Wi-Fi",
+  "@home_waitingWifi": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "home_loadingProjects": "Loading projects...",
   "home_loadingGenres": "Loading genres...",
   "home_noGenres": "No genres available yet",
