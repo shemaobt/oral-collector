@@ -279,7 +279,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             const SizedBox(height: 18),
             EntranceBand(
               key: ObjectKey(failure),
-              words: entranceFailure(failure, l10n),
+              words: resetFailure(failure, l10n),
             ),
           ],
           const SizedBox(height: 18),
