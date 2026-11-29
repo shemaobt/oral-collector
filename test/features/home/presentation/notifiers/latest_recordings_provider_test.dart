@@ -1,10 +1,11 @@
-import 'dart:async';
+import 'dart:async' show Completer;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
@@ -36,6 +37,8 @@ class _QuietSync extends SyncNotifier {
 
   @override
   SyncState build() => SyncState(isOnline: _online);
+
+  void synced() => state = state.copyWith(lastSyncAt: DateTime.now());
 }
 
 class _ServerPages implements RecordingApiRepository {
@@ -57,20 +60,25 @@ class _ServerPages implements RecordingApiRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-ServerRecording _onServer(String id, int day, {String? teller}) =>
-    ServerRecording(
-      id: id,
-      projectId: 'proj-1',
-      genreId: 'genre-1',
-      registerId: 'register-1',
-      storytellerName: teller,
-      durationSeconds: 60,
-      fileSizeBytes: 1,
-      format: 'm4a',
-      uploadStatus: 'verified',
-      cleaningStatus: 'none',
-      recordedAt: DateTime(2026, 5, day),
-    );
+ServerRecording _onServer(
+  String id,
+  int day, {
+  String? teller,
+  String? tellerId,
+}) => ServerRecording(
+  id: id,
+  projectId: 'proj-1',
+  genreId: 'genre-1',
+  registerId: 'register-1',
+  storytellerId: tellerId,
+  storytellerName: teller,
+  durationSeconds: 60,
+  fileSizeBytes: 1,
+  format: 'm4a',
+  uploadStatus: 'verified',
+  cleaningStatus: 'none',
+  recordedAt: DateTime(2026, 5, day),
+);
 
 void main() {
   late AppDatabase db;
@@ -103,7 +111,7 @@ void main() {
     ),
   );
 
-  Future<void> teller(String id, String name) => db
+  Future<void> teller(String id, String name, {String? serverId}) => db
       .into(db.localStorytellers)
       .insert(
         LocalStorytellersCompanion.insert(
@@ -111,6 +119,7 @@ void main() {
           projectId: 'proj-1',
           name: name,
           sex: 'female',
+          serverId: Value(serverId),
         ),
       );
 
@@ -135,6 +144,11 @@ void main() {
 
   void answer(String projectId, List<ServerRecording> page) =>
       server.pages.putIfAbsent(projectId, Completer.new).complete(page);
+
+  void refresh(ProviderContainer container) {
+    server.pages.clear();
+    (container.read(syncNotifierProvider.notifier) as _QuietSync).synced();
+  }
 
   Future<List<(String, String?)>> settled(ProviderContainer container) async {
     for (var i = 0; i < 50; i++) {
@@ -271,5 +285,54 @@ void main() {
         ['other-server', 'other-device'],
       );
     });
+    test(
+      'a storyteller made on the device keeps the name once its recording is sent',
+      () async {
+        await teller('st-local', 'Dona Rosa', serverId: 'st-server');
+        await onDevice('mine', 7, tellerId: 'st-local');
+        final container = makeContainer();
+        answer('proj-1', []);
+        expect((await settled(container)).first, ('mine', 'Dona Rosa'));
+
+        await (db.update(
+          db.localRecordings,
+        )..where((r) => r.id.equals('mine'))).write(
+          const LocalRecordingsCompanion(
+            serverId: Value('s-mine'),
+            uploadStatus: Value('uploaded'),
+          ),
+        );
+        refresh(container);
+        answer('proj-1', [_onServer('s-mine', 7, tellerId: 'st-server')]);
+
+        expect((await settled(container)).first, ('s-mine', 'Dona Rosa'));
+      },
+    );
+
+    for (final failure in const [
+      ServerException(statusCode: 500),
+      TimeoutException(),
+    ]) {
+      test(
+        'a refresh the server fails with ${failure.code} still shows a recording just made',
+        () async {
+          final container = makeContainer();
+          answer('proj-1', [_onServer('s-sent', 5)]);
+          await settled(container);
+
+          await onDevice('just-made', 8);
+          refresh(container);
+          await settled(container);
+          server.pages
+              .putIfAbsent('proj-1', Completer.new)
+              .completeError(failure);
+
+          expect(
+            [for (final (id, _) in await settled(container)) id],
+            ['just-made', 'sent', 'device-a'],
+          );
+        },
+      );
+    }
   });
 }

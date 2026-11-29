@@ -51,6 +51,18 @@ class LocalStorytellerRepository {
     return rows.map(_fromRow).toList();
   }
 
+  Future<Map<String, String>> namesByProject(String projectId) async {
+    final rows = await (_db.select(
+      _db.localStorytellers,
+    )..where((tbl) => tbl.projectId.equals(projectId))).get();
+    return {
+      for (final row in rows) ...{
+        row.id: row.name,
+        if (row.serverId case final serverId?) serverId: row.name,
+      },
+    };
+  }
+
   Future<Storyteller?> getById(String id) async {
     final row = await (_db.select(
       _db.localStorytellers,
