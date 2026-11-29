@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/network/error_boundary.dart' show guard;
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../recording/data/local_recording_to_entity.dart';
 import '../../../recording/data/providers.dart';
@@ -90,9 +91,11 @@ Future<List<LatestRecording>> _onDevice(
 
 Future<List<ServerRecording>?> _onServer(Ref ref, String projectId) async {
   try {
-    return await ref
-        .read(recordingApiRepositoryProvider)
-        .listRecordings(projectId, limit: _shown);
+    return await guard(
+      () => ref
+          .read(recordingApiRepositoryProvider)
+          .listRecordings(projectId, limit: _shown),
+    );
   } on AppException {
     return null;
   } on FormatException {
