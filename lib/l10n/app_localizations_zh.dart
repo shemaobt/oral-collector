@@ -330,6 +330,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_loadingGenres => '加载体裁中...';
 
   @override
+  String get home_loadFailed => '无法加载项目。';
+
+  @override
   String get home_noProject => '你还没有加入任何项目';
 
   @override

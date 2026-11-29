@@ -334,6 +334,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_loadingGenres => 'Loading genres...';
 
   @override
+  String get home_loadFailed => 'Could not load the project.';
+
+  @override
   String get home_noProject => 'You are not in a project yet';
 
   @override

@@ -151,6 +151,10 @@
   },
   "home_loadingProjects": "Loading projects...",
   "home_loadingGenres": "Loading genres...",
+  "home_loadFailed": "Could not load the project.",
+  "@home_loadFailed": {
+    "description": "Home when nothing is held on the device and the projects could not be loaded"
+  },
   "home_noProject": "You are not in a project yet",
   "home_noProjectAskInvite": "Ask whoever looks after the project to invite you.",
   "home_noProjectAcceptInvite": "Accept the invitation to begin.",

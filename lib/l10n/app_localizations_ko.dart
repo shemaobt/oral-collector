@@ -330,6 +330,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_loadingGenres => '장르 로딩 중...';
 
   @override
+  String get home_loadFailed => '프로젝트를 불러오지 못했습니다.';
+
+  @override
   String get home_noProject => '아직 프로젝트에 참여하지 않았습니다';
 
   @override

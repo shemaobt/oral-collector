@@ -17,6 +17,7 @@ class HomeTop extends StatelessWidget {
     required this.avatarUrl,
     required this.onSwitchProject,
     required this.onOpenProfile,
+    this.standIn,
   });
 
   final String? projectName;
@@ -25,6 +26,7 @@ class HomeTop extends StatelessWidget {
   final String? avatarUrl;
   final VoidCallback onSwitchProject;
   final VoidCallback onOpenProfile;
+  final Widget? standIn;
 
   static const double _touch = 48;
   static const double _disc = 44;
@@ -42,14 +44,15 @@ class HomeTop extends StatelessWidget {
       children: [
         Expanded(
           child: name == null
-              ? Text(
-                  l10n.nav_home,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.displayMedium?.copyWith(color: ink),
-                )
+              ? standIn ??
+                    Text(
+                      l10n.nav_home,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.displayMedium?.copyWith(color: ink),
+                    )
               : Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Semantics(

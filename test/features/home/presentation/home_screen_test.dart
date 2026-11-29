@@ -151,6 +151,9 @@ class _Server implements InviteRepository, ProjectRepository {
   }
 
   final List<Project> joined;
+  bool down = false;
+  int asked = 0;
+  Completer<void>? slow;
   final bool refusesAccept;
   final bool refusesDecline;
   Completer<void>? hold;
@@ -185,7 +188,12 @@ class _Server implements InviteRepository, ProjectRepository {
   }
 
   @override
-  Future<List<Project>> listProjects() async => List.of(joined);
+  Future<List<Project>> listProjects() async {
+    asked++;
+    if (down) throw const ServerException(statusCode: 503);
+    if (slow case final held?) await held.future;
+    return List.of(joined);
+  }
 
   @override
   Future<List<Language>> listLanguages() async => const [];
@@ -198,6 +206,15 @@ class _Server implements InviteRepository, ProjectRepository {
 class _NoCache implements ProjectCache {
   @override
   Future<ProjectCacheSnapshot?> read() async => null;
+
+  @override
+  Future<void> write(List<Project> projects, List<Language> languages) async {}
+}
+
+class _Held implements ProjectCache {
+  @override
+  Future<ProjectCacheSnapshot?> read() async =>
+      const ProjectCacheSnapshot(projects: [project], languages: []);
 
   @override
   Future<void> write(List<Project> projects, List<Language> languages) async {}
@@ -217,16 +234,20 @@ class _English extends LocaleNotifier {
 }
 
 class _Connection extends SyncNotifier {
-  _Connection({required bool online}) : _online = online;
+  _Connection({required bool online, required bool known})
+    : _online = online,
+      _known = known;
 
   final bool _online;
+  final bool _known;
 
   @override
-  SyncState build() => SyncState(isOnline: _online);
+  SyncState build() => SyncState(isOnline: _online, connectivityKnown: _known);
 
-  void comeBack() => state = const SyncState(isOnline: true);
+  void comeBack() =>
+      state = const SyncState(isOnline: true, connectivityKnown: true);
 
-  void goOffline() => state = const SyncState();
+  void goOffline() => state = const SyncState(connectivityKnown: true);
 
   @override
   Future<void> processQueue() async {}
@@ -238,22 +259,30 @@ Future<ProviderContainer> _homeWith(
   bool online = true,
   bool canCreate = false,
   bool genresLoading = false,
+  ProjectCache? cache,
+  HomeState home = const HomeState(),
+  bool settled = true,
+  bool connectivityKnown = true,
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
     tester,
     at: '/home',
+    settled: settled,
     overrides: [
       if (genresLoading) genreNotifierProvider.overrideWith(_GenresLoading.new),
       canCreateProjectProvider.overrideWithValue(canCreate),
-      homeNotifierProvider.overrideWith(_Home.new),
+      homeNotifierProvider.overrideWith(() => _Home(home)),
+      if (cache != null) genreNotifierProvider.overrideWith(_Genres.new),
       localeProvider.overrideWith(_English.new),
       statsNotifierProvider.overrideWith(_NoStats.new),
       projectNotifierProvider.overrideWith(ProjectNotifier.new),
       projectRepositoryProvider.overrideWithValue(server),
-      projectCacheProvider.overrideWithValue(_NoCache()),
+      projectCacheProvider.overrideWithValue(cache ?? _NoCache()),
       inviteRepositoryProvider.overrideWithValue(server),
-      syncNotifierProvider.overrideWith(() => _Connection(online: online)),
+      syncNotifierProvider.overrideWith(
+        () => _Connection(online: online, known: connectivityKnown),
+      ),
       connectivityServiceProvider.overrideWithValue(_Network(wifi: true)),
     ],
   );
@@ -408,6 +437,90 @@ void main() {
     });
   });
 
+  group('carregando', () {
+    const notLoaded = 'Could not load the project.';
+
+    testWidgets('nothing held and the server fails: Home says it could not '
+        'load, no spinner', (tester) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false)..down = true,
+      );
+
+      expect(find.text(notLoaded), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('nothing held and no internet: Home says it could not load '
+        'without asking the server', (tester) async {
+      final server = _Server(joined: [project], invited: false);
+      await _homeWith(tester, server, online: false);
+
+      expect(find.text(notLoaded), findsOneWidget);
+      expect(server.asked, 0);
+    });
+
+    testWidgets('a cold start online, before connectivity is known: never '
+        'the failed card while the server is slow, then the project', (
+      tester,
+    ) async {
+      final server = _Server(joined: [project], invited: false)
+        ..slow = Completer();
+      final home = await _homeWith(
+        tester,
+        server,
+        online: false,
+        connectivityKnown: false,
+        settled: false,
+      );
+      final frames = <bool>[];
+      Future<void> watch() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+          frames.add(find.text(notLoaded).evaluate().isNotEmpty);
+        }
+      }
+
+      await watch();
+      (home.read(syncNotifierProvider.notifier) as _Connection).comeBack();
+      await watch();
+      server.slow!.complete();
+      await tester.pumpAndSettle();
+
+      expect(frames, everyElement(isFalse));
+      expect(find.text(project.name), findsOneWidget);
+    });
+
+    testWidgets('«Retry» asks the server again and brings the project', (
+      tester,
+    ) async {
+      final server = _Server(joined: [project], invited: false)..down = true;
+      await _homeWith(tester, server);
+
+      server.down = false;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(project.name), findsOneWidget);
+      expect(find.text(notLoaded), findsNothing);
+    });
+
+    testWidgets('a held project keeps its name and numbers when a check '
+        'fails', (tester) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false)..down = true,
+        cache: _Held(),
+        home: const HomeState(totalDuration: 41400),
+      );
+      await tester.scrollUntilVisible(find.text('11 h 30 min'), 200);
+
+      expect(find.text(project.name), findsOneWidget);
+      expect(find.text('11 h 30 min'), findsOneWidget);
+      expect(find.text(notLoaded), findsNothing);
+    });
+  });
+
   group('internet line', () {
     for (final (name, sync, wifi, saying) in [
       ('offline, nothing waiting', const SyncState(), false, _offline),
@@ -439,6 +552,7 @@ void main() {
           at: '/home',
           overrides: [
             homeNotifierProvider.overrideWith(_Home.new),
+            statsNotifierProvider.overrideWith(_NoStats.new),
             syncNotifierProvider.overrideWith(() => _SyncAt(sync)),
             connectivityServiceProvider.overrideWithValue(_Network(wifi: wifi)),
           ],
@@ -489,6 +603,7 @@ void main() {
         ),
         genreNotifierProvider.overrideWith(_Genres.new),
         statsNotifierProvider.overrideWith(_ServerHours.new),
+        localeProvider.overrideWith(_English.new),
         connectivityServiceProvider.overrideWithValue(_Network(wifi: true)),
       ],
     );

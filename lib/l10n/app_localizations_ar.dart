@@ -336,6 +336,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_loadingGenres => 'جارٍ تحميل الأنواع...';
 
   @override
+  String get home_loadFailed => 'تعذّر تحميل المشروع.';
+
+  @override
   String get home_noProject => 'أنت لست في مشروع بعد';
 
   @override

@@ -347,6 +347,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_loadingGenres => 'Inapakia aina...';
 
   @override
+  String get home_loadFailed => 'Imeshindwa kupakia mradi.';
+
+  @override
   String get home_noProject => 'Bado hauko kwenye mradi';
 
   @override

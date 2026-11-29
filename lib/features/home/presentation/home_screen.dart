@@ -20,6 +20,7 @@ import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
 import '../../project/presentation/create_project_dialog.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
+import '../../project/presentation/notifiers/project_state.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
 import '../../recording/data/services/recovery_coordinator.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
@@ -31,6 +32,7 @@ import 'notifiers/latest_recordings_provider.dart';
 import 'widgets/expandable_record_fab.dart';
 import 'widgets/falta_fazer.dart';
 import 'widgets/genres_hours_card.dart';
+import 'widgets/home_not_loaded.dart';
 import 'widgets/home_top.dart';
 import 'widgets/internet_line.dart';
 import 'widgets/invitation_card.dart';
@@ -39,6 +41,24 @@ import 'widgets/no_project_home.dart';
 import 'widgets/project_switcher_sheet.dart';
 
 const double _sectionGap = 18;
+
+typedef _Load = ({bool waiting, bool failed, bool noProject});
+
+_Load _loadOf(ProjectState project, {required bool knownOffline}) {
+  final held = project.activeProject != null;
+  final answered = project.lastFetched != null;
+  final failed =
+      !held &&
+      !answered &&
+      !project.isLoading &&
+      project.cacheRead &&
+      (project.error != null || knownOffline);
+  return (
+    waiting: !held && !answered && !failed,
+    failed: failed,
+    noProject: !held && answered && project.projects.isEmpty,
+  );
+}
 
 @Preview(name: 'Home Screen', wrapper: previewWrapper)
 Widget homeScreenPreview() => const HomeScreen();
@@ -76,6 +96,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
 
   Future<bool> _fetchRemoteData() {
     if (!ref.read(syncNotifierProvider).isOnline) return Future.value(false);
+    return _askServer();
+  }
+
+  Future<bool> _askServer() {
     ref.read(inviteNotifierProvider.notifier).fetchInvites();
     return ref.read(projectNotifierProvider.notifier).fetchProjects().then((_) {
       if (!mounted) return false;
@@ -158,11 +182,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     final authState = ref.watch(authNotifierProvider);
     final homeState = ref.watch(homeNotifierProvider);
     final activeProject = projectState.activeProject;
-    final noProject =
-        activeProject == null &&
-        !projectState.isLoading &&
-        projectState.lastFetched != null &&
-        projectState.projects.isEmpty;
+    final (:waiting, :failed, :noProject) = _loadOf(
+      projectState,
+      knownOffline: ref.watch(
+        syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
+      ),
+    );
     final colors = AppColors.of(context);
 
     // Re-fetch remote data when connectivity is restored
@@ -222,6 +247,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   avatarUrl: user?.avatarUrl,
                   onSwitchProject: () => _showProjectSwitcher(context),
                   onOpenProfile: () => context.go('/profile'),
+                  standIn: failed ? const SizedBox.shrink() : null,
                 ),
               ),
             ),
@@ -298,7 +324,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                 ),
               ),
 
-            if (projectState.isLoading && activeProject == null)
+            if (failed)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    SpacingScale.s20,
+                    _sectionGap,
+                    SpacingScale.s20,
+                    0,
+                  ),
+                  child: HomeNotLoaded(onRetry: () => unawaited(_askServer())),
+                ),
+              ),
+
+            if (waiting)
               SliverFillRemaining(
                 child: Center(
                   child: Column(

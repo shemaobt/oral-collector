@@ -337,6 +337,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_loadingGenres => 'विधाएँ लोड हो रही हैं...';
 
   @override
+  String get home_loadFailed => 'प्रोजेक्ट लोड नहीं हो सका।';
+
+  @override
   String get home_noProject => 'आप अभी किसी प्रोजेक्ट में नहीं हैं';
 
   @override

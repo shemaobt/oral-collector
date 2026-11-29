@@ -107,6 +107,7 @@
   "home_waitingWifi": "{count, plural, one{{count} inasubiri Wi-Fi} other{{count} zinasubiri Wi-Fi}}",
   "home_loadingProjects": "Inapakia miradi...",
   "home_loadingGenres": "Inapakia aina...",
+  "home_loadFailed": "Imeshindwa kupakia mradi.",
   "home_noProject": "Bado hauko kwenye mradi",
   "home_noProjectAskInvite": "Mwombe anayesimamia mradi akualike.",
   "home_noProjectAcceptInvite": "Kubali mwaliko ili uanze.",
