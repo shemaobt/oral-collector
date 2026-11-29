@@ -15,5 +15,6 @@ The reset screen keeps the token it was opened with, then moves the router to `/
 ## Consequences
 
 - The address bar reads `/reset-password` once the form shows, and Back and Forward never show the token.
+- A browser refresh after the scrub opens the dead-link state, because the token is no longer in the address. Opening the e-mail link again works.
 - A widget test can hold the router to it: the router's location carries no token, and every route report it sends is a replacement.
 - The token still reaches the web server on the first request and is in the address bar until the first frame, as ADR-0005 already records.
