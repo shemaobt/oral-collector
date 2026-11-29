@@ -44,9 +44,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _failure = null);
 
-    await ref
-        .read(authNotifierProvider.notifier)
-        .login(_emailController.text.trim(), _passwordController.text);
+    final auth = ref.read(authNotifierProvider.notifier);
+    await auth.login(_emailController.text.trim(), _passwordController.text);
+    if (!mounted) return;
+    setState(() => _failure = ref.read(authNotifierProvider).error);
   }
 
   @override
@@ -55,12 +56,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final isWide = MediaQuery.of(context).size.width >= 720;
     final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
-
-    ref.listen<AuthState>(authNotifierProvider, (previous, next) {
-      if (next.error != null && previous?.error != next.error) {
-        setState(() => _failure = next.error);
-      }
-    });
 
     if (isWide) {
       return Scaffold(
@@ -86,6 +81,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Arrive(
       key: ObjectKey(failure),
       turn: 0,
+      afterShapes: false,
       child: Semantics(
         liveRegion: true,
         child: StatusBanner(

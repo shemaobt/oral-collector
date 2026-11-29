@@ -48,9 +48,15 @@ class _ArriveSwapState extends State<ArriveSwap>
 }
 
 class Arrive extends StatefulWidget {
-  const Arrive({super.key, required this.turn, required this.child});
+  const Arrive({
+    super.key,
+    required this.turn,
+    this.afterShapes = true,
+    required this.child,
+  });
 
   final int? turn;
+  final bool afterShapes;
   final Widget child;
 
   @override
@@ -74,7 +80,8 @@ class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
       _clock.value = 1;
       return;
     }
-    final delay = motion.fast + motion.stagger * turn;
+    final lead = widget.afterShapes ? motion.fast : Duration.zero;
+    final delay = lead + motion.stagger * turn;
     final total = delay + motion.base;
     _begin = delay.inMicroseconds / total.inMicroseconds;
     _shown = CurvedAnimation(
