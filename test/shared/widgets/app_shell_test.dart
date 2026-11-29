@@ -13,6 +13,9 @@ import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/register_selection_step.dart';
@@ -22,6 +25,7 @@ import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 
 import '../../support/notice_fill.dart';
 
@@ -75,10 +79,21 @@ const _testUser = User(
   isPlatformAdmin: false,
 );
 
+class _Projects extends ProjectNotifier {
+  _Projects(this._active);
+  final Project? _active;
+
+  @override
+  ProjectState build() => ProjectState(activeProject: _active);
+}
+
+const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
+
 Widget _harness({
   required RecordingState recordingState,
   RecordingResult? pendingDecision,
   required GoRouter router,
+  Project? activeProject = _project,
 }) {
   return ProviderScope(
     overrides: [
@@ -88,6 +103,7 @@ Widget _harness({
       pendingRecordingDecisionProvider.overrideWith((_) => pendingDecision),
       inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
       roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
+      projectNotifierProvider.overrideWith(() => _Projects(activeProject)),
     ],
     child: MaterialApp.router(
       routerConfig: router,
@@ -191,6 +207,7 @@ Future<void> _pumpAtTextScale(
         pendingRecordingDecisionProvider.overrideWith((_) => null),
         inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
         roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
+        projectNotifierProvider.overrideWith(() => _Projects(_project)),
       ],
       child: MaterialApp.router(
         routerConfig: router ?? _buildRouter(),
@@ -518,6 +535,30 @@ void main() {
       expect(find.text('home page'), findsOneWidget);
     },
   );
+
+  for (final (name, active, opens) in [
+    ('with no active project leaves the person where they are', null, false),
+    ('with an active project opens the record page', _project, true),
+  ]) {
+    testWidgets('a tap on the record disc $name', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _harness(
+          recordingState: const RecordingState(),
+          router: _buildRouter(),
+          activeProject: active,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(RoundButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text(opens ? 'record page' : 'home page'), findsOneWidget);
+    });
+  }
 
   testWidgets('idle state allows tab navigation without snackbar or dialog', (
     tester,

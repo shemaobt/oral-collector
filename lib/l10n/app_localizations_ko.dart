@@ -345,6 +345,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_loadingGenres => '장르 로딩 중...';
 
   @override
+  String get home_noProject => '아직 프로젝트에 참여하지 않았습니다';
+
+  @override
+  String get home_noProjectAskInvite => '프로젝트 관리자에게 초대를 요청하세요.';
+
+  @override
+  String get home_noProjectAcceptInvite => '초대를 수락하여 시작하세요.';
+
+  @override
+  String get home_noProjectCreateOrAsk => '프로젝트를 만들거나 초대를 요청하세요.';
+
+  @override
+  String get nav_recordOffNoProject => '녹음, 꺼짐: 아직 프로젝트에 참여하지 않았습니다';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

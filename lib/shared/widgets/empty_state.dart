@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import 'app_disc.dart';
+import 'brush_sign.dart';
 
 enum EmptyTone { calm, failed }
 
@@ -14,9 +15,18 @@ class EmptyState extends StatelessWidget {
     this.description,
     this.action,
     this.tone = EmptyTone.calm,
-  });
+  }) : sign = null;
+  const EmptyState.sign({
+    super.key,
+    required Sign this.sign,
+    required this.title,
+    this.description,
+    this.action,
+  }) : icon = null,
+       tone = EmptyTone.calm;
 
-  final IconData icon;
+  final IconData? icon;
+  final Sign? sign;
   final String title;
   final String? description;
   final Widget? action;
@@ -43,7 +53,7 @@ class EmptyState extends StatelessWidget {
                     tone: tone == EmptyTone.failed
                         ? DiscTone.failed
                         : DiscTone.onCard,
-                    child: Icon(icon),
+                    child: sign == null ? Icon(icon) : BrushSign(sign!),
                   ),
                   const SizedBox(height: _gap),
                   Text(

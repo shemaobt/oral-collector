@@ -352,6 +352,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_loadingGenres => 'Memuat genre...';
 
   @override
+  String get home_noProject => 'Anda belum berada di proyek mana pun';
+
+  @override
+  String get home_noProjectAskInvite =>
+      'Minta orang yang mengelola proyek untuk mengundang Anda.';
+
+  @override
+  String get home_noProjectAcceptInvite => 'Terima undangan untuk memulai.';
+
+  @override
+  String get home_noProjectCreateOrAsk => 'Buat proyek atau minta undangan.';
+
+  @override
+  String get nav_recordOffNoProject =>
+      'Rekam, nonaktif: Anda belum berada di proyek mana pun';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

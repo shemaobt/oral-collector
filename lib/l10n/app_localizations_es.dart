@@ -354,6 +354,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get home_loadingGenres => 'Cargando géneros...';
 
   @override
+  String get home_noProject => 'Todavía no estás en un proyecto';
+
+  @override
+  String get home_noProjectAskInvite =>
+      'Pide a quien cuida el proyecto que te invite.';
+
+  @override
+  String get home_noProjectAcceptInvite => 'Acepta la invitación para empezar.';
+
+  @override
+  String get home_noProjectCreateOrAsk =>
+      'Crea un proyecto o pide una invitación.';
+
+  @override
+  String get nav_recordOffNoProject =>
+      'Grabar, desactivado: todavía no estás en un proyecto';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

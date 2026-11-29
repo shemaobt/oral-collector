@@ -8,6 +8,7 @@ import '../../core/router/tab_visits.dart';
 import '../../core/theme/app_colors.dart';
 import '../../features/auth/data/providers/role_provider.dart';
 import '../../features/invite/presentation/notifiers/invite_notifier.dart';
+import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../features/recording/presentation/widgets/leave_recording_dialog.dart';
@@ -213,6 +214,9 @@ class _AppShellState extends ConsumerState<AppShell> {
         selectedIndex: _currentIndexFrom(context, mobileTabs),
         onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
         colors: colors,
+        recordOff: ref.watch(
+          projectNotifierProvider.select((s) => s.activeProject == null),
+        ),
       ),
     );
   }

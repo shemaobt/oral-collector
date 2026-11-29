@@ -16,7 +16,6 @@ import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/locale_picker_sheet.dart';
-import '../../../shared/widgets/status_banner.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
 import '../../project/presentation/create_project_dialog.dart';
@@ -36,7 +35,7 @@ import 'widgets/home_top.dart';
 import 'widgets/internet_line.dart';
 import 'widgets/invitation_card.dart';
 import 'widgets/latest_recordings.dart';
-import 'widgets/no_project_card.dart';
+import 'widgets/no_project_home.dart';
 import 'widgets/project_switcher_sheet.dart';
 
 const double _sectionGap = 18;
@@ -125,20 +124,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     _fetchStatsIfNeeded();
   }
 
+  Future<void> _createProject(BuildContext context) async {
+    final created = await showCreateProjectSheet(context);
+    if (created == true && mounted) {
+      unawaited(ref.read(projectNotifierProvider.notifier).fetchProjects());
+    }
+  }
+
   void _showProjectSwitcher(BuildContext context) {
     showAppSheet(
       context: context,
       constraints: const BoxConstraints(maxWidth: 600),
-      builder: (_) => ProjectSwitcherSheet(
-        onNewProject: () async {
-          final created = await showCreateProjectSheet(context);
-          if (created == true && mounted) {
-            unawaited(
-              ref.read(projectNotifierProvider.notifier).fetchProjects(),
-            );
-          }
-        },
-      ),
+      builder: (_) =>
+          ProjectSwitcherSheet(onNewProject: () => _createProject(context)),
     );
   }
 
@@ -160,8 +158,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     final authState = ref.watch(authNotifierProvider);
     final homeState = ref.watch(homeNotifierProvider);
     final activeProject = projectState.activeProject;
-    final hasNoProjects =
-        !projectState.isLoading && projectState.projects.isEmpty;
+    final noProject =
+        activeProject == null &&
+        !projectState.isLoading &&
+        projectState.lastFetched != null &&
+        projectState.projects.isEmpty;
     final colors = AppColors.of(context);
 
     // Re-fetch remote data when connectivity is restored
@@ -230,9 +231,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
               sliver: SliverToBoxAdapter(child: InvitationCards()),
             ),
 
-            if (hasNoProjects)
-              SliverToBoxAdapter(child: StatusBanner.noProject(l10n)),
-
             if (activeProject != null)
               SliverToBoxAdapter(
                 child: Consumer(
@@ -286,10 +284,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                     );
                   },
                 ),
-              )
-            else if (!projectState.isLoading)
-              SliverToBoxAdapter(
-                child: NoProjectCard(onBrowse: () => context.go('/projects')),
+              ),
+
+            if (noProject)
+              SliverFillRemaining(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: AppShell.scrollPaddingFor(context),
+                  ),
+                  child: NoProjectHome(
+                    onNewProject: () => _createProject(context),
+                  ),
+                ),
               ),
 
             if (projectState.isLoading && activeProject == null)
@@ -360,9 +366,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   },
                 ),
               ),
-            SliverToBoxAdapter(
-              child: SizedBox(height: AppShell.scrollPaddingFor(context)),
-            ),
+            if (!noProject)
+              SliverToBoxAdapter(
+                child: SizedBox(height: AppShell.scrollPaddingFor(context)),
+              ),
           ],
         ),
       ),
