@@ -272,6 +272,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_genres => '장르';
 
   @override
+  String get home_latestRecordings => '최근 녹음';
+
+  @override
+  String get home_seeAll => '모두 보기';
+
+  @override
   String get home_needsDoing => '할 일';
 
   @override
@@ -782,6 +788,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sendState_sent => '보냄';
+
+  @override
+  String get sendState_missingDetails => '정보 부족';
 
   @override
   String get sendState_needsYou => '확인 필요';

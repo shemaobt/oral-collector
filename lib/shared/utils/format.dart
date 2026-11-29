@@ -213,3 +213,7 @@ String formatPositionMS(Duration d) {
   final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
   return '$m:$s';
 }
+
+String formatDayAndTime(DateTime date, String locale) =>
+    '${intl.DateFormat.MMMd(locale).format(date)}, '
+    '${intl.DateFormat.jm(locale).format(date)}';

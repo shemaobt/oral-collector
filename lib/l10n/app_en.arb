@@ -119,6 +119,8 @@
     }
   },
   "home_genres": "Genres",
+  "home_latestRecordings": "Latest recordings",
+  "home_seeAll": "See all",
   "home_needsDoing": "To do",
   "home_toSave": "to save",
   "home_notSent": "not sent",
@@ -357,6 +359,7 @@
   "sendState_onDevice": "On the device",
   "sendState_sending": "Sending",
   "sendState_sent": "Sent",
+  "sendState_missingDetails": "Details missing",
   "sendState_needsYou": "Needs you",
   "sendState_sendingPercent": "Sending {percent}%",
   "@sendState_sendingPercent": {

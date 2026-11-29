@@ -272,6 +272,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_genres => '体裁';
 
   @override
+  String get home_latestRecordings => '最新录音';
+
+  @override
+  String get home_seeAll => '查看全部';
+
+  @override
   String get home_needsDoing => '待办';
 
   @override
@@ -776,6 +782,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sendState_sent => '已发送';
+
+  @override
+  String get sendState_missingDetails => '信息未填完';
 
   @override
   String get sendState_needsYou => '需要你处理';

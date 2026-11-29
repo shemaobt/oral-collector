@@ -276,6 +276,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_genres => 'الأنواع';
 
   @override
+  String get home_latestRecordings => 'آخر التسجيلات';
+
+  @override
+  String get home_seeAll => 'عرض الكل';
+
+  @override
   String get home_needsDoing => 'المتبقي';
 
   @override
@@ -802,6 +808,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sendState_sent => 'تم الإرسال';
+
+  @override
+  String get sendState_missingDetails => 'تنقصها البيانات';
 
   @override
   String get sendState_needsYou => 'يحتاج إليك';
