@@ -240,6 +240,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_sending => 'Sending…';
 
   @override
+  String get auth_saving => 'Saving…';
+
+  @override
   String get auth_checkYourEmail => 'Check Your Email';
 
   @override
@@ -257,16 +260,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_backToLogin => 'Back to Sign In';
 
   @override
-  String get auth_newPassword => 'New Password';
+  String get auth_newPassword => 'New password';
 
   @override
   String get auth_confirmNewPassword => 'Confirm New Password';
 
   @override
-  String get auth_resetPasswordSubtitle => 'Enter your new password below.';
+  String get auth_resetPasswordSubtitle =>
+      'Choose the password you will use to sign in.';
 
   @override
-  String get auth_resetPasswordButton => 'Reset Password';
+  String get auth_resetPasswordButton => 'Save password';
 
   @override
   String get auth_resetting => 'Resetting...';

@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show HandshakeException;
 
 import 'package:flutter/material.dart';
@@ -8,6 +10,7 @@ import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/providers.dart';
 import 'package:oral_collector/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 
 import '../../../support/router_app.dart';
 
@@ -28,11 +31,33 @@ void main() {
       auth: _NoSession.new,
       overrides: [authRepositoryProvider.overrideWithValue(repository)],
     );
-    await tester.enterText(find.byType(EditableText).at(0), '12345678');
-    await tester.enterText(find.byType(EditableText).at(1), '12345678');
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.enterText(find.byType(EditableText), '12345678');
+    await tester.tap(find.text(l10n.auth_resetPasswordButton));
     await tester.pump();
   }
+
+  testWidgets('«Save password» asks to reset once with the token and the '
+      'password, ignores a second tap and «Done» while waiting, and then '
+      'shows the password changed', (tester) async {
+    final asked = <Object?>[];
+    final answer = Completer<http.Response>();
+    await save(tester, (request) {
+      asked.add(jsonDecode(request.body));
+      return answer.future;
+    });
+    await tester.tap(find.byType(AppButton), warnIfMissed: false);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+
+    expect(asked, [
+      {'token': 'abc', 'password': '12345678'},
+    ]);
+
+    answer.complete(http.Response('{}', 200));
+    await tester.pumpAndSettle();
+
+    expect(changed, findsOne);
+  });
 
   final failures = <String, (Object, String)>{
     'a 500': (http.Response('', 500), l10n.auth_failOtherTitle),

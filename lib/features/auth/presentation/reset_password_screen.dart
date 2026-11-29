@@ -10,6 +10,8 @@ import '../../../core/observability/error_reporter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/web/url_history.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_disc.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/round_button.dart';
 import 'entrance_failure.dart';
@@ -28,7 +30,6 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _passwordController = TextEditingController();
-  final _confirmController = TextEditingController();
   bool _isLoading = false;
   bool _success = false;
   Object? _failure;
@@ -47,7 +48,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   @override
   void dispose() {
     _passwordController.dispose();
-    _confirmController.dispose();
     super.dispose();
   }
 
@@ -247,25 +247,30 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     AppLocalizations l10n,
   ) {
     final failure = _failure;
+    final save = _isLoading ? null : _handleReset;
     return Form(
       key: _formKey,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: colors.accent.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(RadiusScale.r16),
+          const SizedBox(height: 18),
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppDisc(
+              size: DiscSize.sign,
+              tone: DiscTone.onCard,
+              child: BrushSign(Sign.lock),
             ),
-            child: Icon(LucideIcons.keyRound, color: colors.accent, size: 28),
           ),
-          const SizedBox(height: SpacingScale.s24),
-          Text(
-            l10n.auth_resetPassword,
-            style: theme.textTheme.displayLarge?.copyWith(
-              color: colors.foreground,
+          const SizedBox(height: 14),
+          Semantics(
+            header: true,
+            headingLevel: 1,
+            child: Text(
+              l10n.auth_newPassword,
+              style: theme.textTheme.displayMedium?.copyWith(
+                color: colors.foreground,
+              ),
             ),
           ),
           const SizedBox(height: SpacingScale.s8),
@@ -283,73 +288,21 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             ),
           ],
           const SizedBox(height: 18),
-
           EntrancePasswordField(
-            label: l10n.auth_newPassword,
-            hint: l10n.auth_passwordHint,
+            label: l10n.auth_passwordLabel,
+            hint: '••••••••',
+            helper: l10n.auth_passwordHint,
             controller: _passwordController,
-            textInputAction: TextInputAction.next,
-            validator: (value) => checkPassword(l10n, value),
-          ),
-          const SizedBox(height: SpacingScale.s20),
-
-          EntrancePasswordField(
-            label: l10n.auth_confirmNewPassword,
-            hint: l10n.auth_confirmPasswordHint,
-            sign: Sign.shield,
-            controller: _confirmController,
             textInputAction: TextInputAction.done,
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return l10n.auth_confirmPasswordRequired;
-              }
-              if (value != _passwordController.text) {
-                return l10n.auth_confirmPasswordMismatch;
-              }
-              return null;
-            },
-            onFieldSubmitted: (_) => _handleReset(),
+            validator: (value) => checkPassword(l10n, value),
+            onFieldSubmitted: (_) => save?.call(),
           ),
-          const SizedBox(height: SpacingScale.s32),
-
-          SizedBox(
-            width: double.infinity,
-            height: 54,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _handleReset,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.accent,
-                foregroundColor: AppColors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(RadiusScale.r16),
-                ),
-                textStyle: theme.textTheme.labelLarge,
-              ),
-              child: _isLoading
-                  ? const SizedBox(
-                      width: SpacingScale.s24,
-                      height: SpacingScale.s24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.white,
-                      ),
-                    )
-                  : Text(l10n.auth_resetPasswordButton),
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s24),
-          Center(
-            child: TextButton(
-              onPressed: () => context.go('/login'),
-              child: Text(
-                l10n.auth_backToLogin,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colors.accent,
-                ),
-              ),
-            ),
+          const SizedBox(height: 18),
+          AppButton(
+            label: _isLoading
+                ? l10n.auth_saving
+                : l10n.auth_resetPasswordButton,
+            onPressed: save,
           ),
         ],
       ),

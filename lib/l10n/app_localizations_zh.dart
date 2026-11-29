@@ -237,6 +237,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_sending => '发送中…';
 
   @override
+  String get auth_saving => '保存中…';
+
+  @override
   String get auth_checkYourEmail => '请查看您的邮箱';
 
   @override
@@ -260,10 +263,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_confirmNewPassword => '确认新密码';
 
   @override
-  String get auth_resetPasswordSubtitle => '请在下方输入您的新密码。';
+  String get auth_resetPasswordSubtitle => '选择你登录时要用的密码。';
 
   @override
-  String get auth_resetPasswordButton => '重置密码';
+  String get auth_resetPasswordButton => '保存密码';
 
   @override
   String get auth_resetting => '重置中...';

@@ -237,6 +237,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_sending => '보내는 중…';
 
   @override
+  String get auth_saving => '저장 중…';
+
+  @override
   String get auth_checkYourEmail => '이메일을 확인하세요';
 
   @override
@@ -260,10 +263,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_confirmNewPassword => '새 비밀번호 확인';
 
   @override
-  String get auth_resetPasswordSubtitle => '아래에 새 비밀번호를 입력하세요.';
+  String get auth_resetPasswordSubtitle => '로그인할 때 사용할 비밀번호를 정하세요.';
 
   @override
-  String get auth_resetPasswordButton => '비밀번호 재설정';
+  String get auth_resetPasswordButton => '비밀번호 저장';
 
   @override
   String get auth_resetting => '재설정 중...';

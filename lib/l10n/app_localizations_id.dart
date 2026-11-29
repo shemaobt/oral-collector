@@ -242,6 +242,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_sending => 'Mengirim…';
 
   @override
+  String get auth_saving => 'Menyimpan…';
+
+  @override
   String get auth_checkYourEmail => 'Periksa Email Anda';
 
   @override
@@ -259,17 +262,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_backToLogin => 'Kembali ke Login';
 
   @override
-  String get auth_newPassword => 'Kata Sandi Baru';
+  String get auth_newPassword => 'Kata sandi baru';
 
   @override
   String get auth_confirmNewPassword => 'Konfirmasi Kata Sandi Baru';
 
   @override
   String get auth_resetPasswordSubtitle =>
-      'Masukkan kata sandi baru Anda di bawah.';
+      'Pilih kata sandi yang akan Anda pakai untuk masuk.';
 
   @override
-  String get auth_resetPasswordButton => 'Atur Ulang Kata Sandi';
+  String get auth_resetPasswordButton => 'Simpan kata sandi';
 
   @override
   String get auth_resetting => 'Mengatur ulang...';

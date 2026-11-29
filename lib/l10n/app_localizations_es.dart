@@ -246,6 +246,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_sending => 'Enviando…';
 
   @override
+  String get auth_saving => 'Guardando…';
+
+  @override
   String get auth_checkYourEmail => 'Revisa Tu Correo';
 
   @override
@@ -263,17 +266,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_backToLogin => 'Volver al Inicio de Sesión';
 
   @override
-  String get auth_newPassword => 'Nueva Contraseña';
+  String get auth_newPassword => 'Nueva contraseña';
 
   @override
   String get auth_confirmNewPassword => 'Confirmar Nueva Contraseña';
 
   @override
   String get auth_resetPasswordSubtitle =>
-      'Ingresa tu nueva contraseña a continuación.';
+      'Elige la contraseña que usarás para entrar.';
 
   @override
-  String get auth_resetPasswordButton => 'Restablecer Contraseña';
+  String get auth_resetPasswordButton => 'Guardar contraseña';
 
   @override
   String get auth_resetting => 'Restableciendo...';

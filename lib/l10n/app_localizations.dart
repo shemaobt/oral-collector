@@ -572,6 +572,12 @@ abstract class AppLocalizations {
   /// **'Sending…'**
   String get auth_sending;
 
+  /// No description provided for @auth_saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get auth_saving;
+
   /// No description provided for @auth_checkYourEmail.
   ///
   /// In en, this message translates to:
@@ -605,7 +611,7 @@ abstract class AppLocalizations {
   /// No description provided for @auth_newPassword.
   ///
   /// In en, this message translates to:
-  /// **'New Password'**
+  /// **'New password'**
   String get auth_newPassword;
 
   /// No description provided for @auth_confirmNewPassword.
@@ -617,13 +623,13 @@ abstract class AppLocalizations {
   /// No description provided for @auth_resetPasswordSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter your new password below.'**
+  /// **'Choose the password you will use to sign in.'**
   String get auth_resetPasswordSubtitle;
 
   /// No description provided for @auth_resetPasswordButton.
   ///
   /// In en, this message translates to:
-  /// **'Reset Password'**
+  /// **'Save password'**
   String get auth_resetPasswordButton;
 
   /// No description provided for @auth_resetting.

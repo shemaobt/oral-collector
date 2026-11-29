@@ -73,6 +73,7 @@
   "auth_forgotPasswordSubtitle": "हम आपके ईमेल पर एक लिंक भेजेंगे।",
   "auth_sendResetLink": "लिंक भेजें",
   "auth_sending": "भेज रहे हैं…",
+  "auth_saving": "सहेज रहे हैं…",
   "auth_checkYourEmail": "अपना ईमेल जाँचें",
   "auth_resetEmailSent": "हमने {email} पर पासवर्ड रीसेट लिंक भेजा है। अपना इनबॉक्स जाँचें और नया पासवर्ड बनाने के लिए लिंक का अनुसरण करें।",
   "@auth_resetEmailSent": {
@@ -87,8 +88,8 @@
   "auth_backToLogin": "लॉगिन पर वापस जाएँ",
   "auth_newPassword": "नया पासवर्ड",
   "auth_confirmNewPassword": "नया पासवर्ड पुष्टि करें",
-  "auth_resetPasswordSubtitle": "नीचे अपना नया पासवर्ड दर्ज करें।",
-  "auth_resetPasswordButton": "पासवर्ड रीसेट करें",
+  "auth_resetPasswordSubtitle": "वह पासवर्ड चुनें जिससे आप साइन इन करेंगे।",
+  "auth_resetPasswordButton": "पासवर्ड सहेजें",
   "auth_resetting": "रीसेट हो रहा है...",
   "auth_resetSuccess": "पासवर्ड सफलतापूर्वक रीसेट हो गया! अब आप अपने नए पासवर्ड से साइन इन कर सकते हैं।",
   "auth_invalidResetLink": "अमान्य लिंक",
