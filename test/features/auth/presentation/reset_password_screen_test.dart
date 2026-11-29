@@ -37,7 +37,8 @@ void main() {
   }
 
   testWidgets('«Save password» asks to reset once with the token and the '
-      'password, ignores a second tap and «Done» while waiting, and then '
+      'password, reads «Saving…» switched off while waiting, ignores a second tap and '
+      '«Done», and then '
       'shows the password changed', (tester) async {
     final asked = <Object?>[];
     final answer = Completer<http.Response>();
@@ -52,6 +53,12 @@ void main() {
     expect(asked, [
       {'token': 'abc', 'password': '12345678'},
     ]);
+    expect(
+      tester.widget<AppButton>(find.byType(AppButton)),
+      isA<AppButton>()
+          .having((b) => b.label, 'label', l10n.auth_saving)
+          .having((b) => b.onPressed, 'onPressed', isNull),
+    );
 
     answer.complete(http.Response('{}', 200));
     await tester.pumpAndSettle();
