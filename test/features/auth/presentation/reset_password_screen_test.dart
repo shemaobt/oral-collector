@@ -37,7 +37,8 @@ void main() {
   }
 
   testWidgets('«Save password» asks to reset once with the token and the '
-      'password, ignores a second tap and «Done» while waiting, and then '
+      'password, reads «Saving…» switched off while waiting, ignores a second tap and '
+      '«Done», and then '
       'shows the password changed', (tester) async {
     final asked = <Object?>[];
     final answer = Completer<http.Response>();
@@ -52,6 +53,12 @@ void main() {
     expect(asked, [
       {'token': 'abc', 'password': '12345678'},
     ]);
+    expect(
+      tester.widget<AppButton>(find.byType(AppButton)),
+      isA<AppButton>()
+          .having((b) => b.label, 'label', l10n.auth_saving)
+          .having((b) => b.onPressed, 'onPressed', isNull),
+    );
 
     answer.complete(http.Response('{}', 200));
     await tester.pumpAndSettle();
@@ -60,6 +67,7 @@ void main() {
   });
 
   final failures = <String, (Object, String)>{
+    'a dead link': (http.Response('', 401), l10n.auth_invalidResetLinkMessage),
     'a 500': (http.Response('', 500), l10n.auth_failOtherTitle),
     'a network failure': (http.ClientException(''), l10n.auth_failNetworkTitle),
     'a TLS failure': (const HandshakeException(), l10n.auth_failOtherTitle),
@@ -73,6 +81,10 @@ void main() {
       await t.pumpAndSettle();
 
       expect(find.textContaining(title, findRichText: true), findsOne);
+      expect(
+        find.textContaining(l10n.auth_failCredentialsTitle, findRichText: true),
+        findsNothing,
+      );
       expect(changed, findsNothing);
     });
   }
