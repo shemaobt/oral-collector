@@ -90,8 +90,4 @@ class RoleNotifier extends Notifier<RoleState> {
       // parse failure break the app.
     }
   }
-
-  void invalidate() {
-    state = const RoleState();
-  }
 }
