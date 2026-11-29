@@ -182,10 +182,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_signIn => 'Ingia';
 
   @override
-  String get auth_signUp => 'Jisajili';
+  String get auth_signingIn => 'Inaingia…';
 
   @override
-  String get auth_noAccount => 'Huna akaunti? ';
+  String get auth_createAccount => 'Fungua akaunti';
 
   @override
   String get auth_haveAccount => 'Una akaunti? ';
@@ -194,7 +194,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_continueButton => 'Endelea';
 
   @override
-  String get auth_forgotPassword => 'Umesahau nenosiri?';
+  String get auth_forgotPassword => 'Nimesahau nenosiri';
 
   @override
   String get auth_resetPassword => 'Weka Nenosiri Upya';

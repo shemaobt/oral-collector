@@ -180,10 +180,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_signIn => '로그인';
 
   @override
-  String get auth_signUp => '회원가입';
+  String get auth_signingIn => '로그인 중…';
 
   @override
-  String get auth_noAccount => '계정이 없으신가요? ';
+  String get auth_createAccount => '계정 만들기';
 
   @override
   String get auth_haveAccount => '이미 계정이 있으신가요? ';
@@ -192,7 +192,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_continueButton => '계속';
 
   @override
-  String get auth_forgotPassword => '비밀번호를 잊으셨나요?';
+  String get auth_forgotPassword => '비밀번호를 잊었어요';
 
   @override
   String get auth_resetPassword => '비밀번호 재설정';

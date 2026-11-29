@@ -180,10 +180,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_signIn => '登录';
 
   @override
-  String get auth_signUp => '注册';
+  String get auth_signingIn => '正在登录…';
 
   @override
-  String get auth_noAccount => '还没有账户？';
+  String get auth_createAccount => '创建账户';
 
   @override
   String get auth_haveAccount => '已有账户？';
@@ -192,7 +192,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_continueButton => '继续';
 
   @override
-  String get auth_forgotPassword => '忘记密码？';
+  String get auth_forgotPassword => '忘记密码';
 
   @override
   String get auth_resetPassword => '重置密码';

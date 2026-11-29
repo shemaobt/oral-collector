@@ -458,17 +458,17 @@ abstract class AppLocalizations {
   /// **'Sign In'**
   String get auth_signIn;
 
-  /// No description provided for @auth_signUp.
+  /// No description provided for @auth_signingIn.
   ///
   /// In en, this message translates to:
-  /// **'Sign Up'**
-  String get auth_signUp;
+  /// **'Signing in…'**
+  String get auth_signingIn;
 
-  /// No description provided for @auth_noAccount.
+  /// No description provided for @auth_createAccount.
   ///
   /// In en, this message translates to:
-  /// **'Don\'t have an account? '**
-  String get auth_noAccount;
+  /// **'Create account'**
+  String get auth_createAccount;
 
   /// No description provided for @auth_haveAccount.
   ///
@@ -485,7 +485,7 @@ abstract class AppLocalizations {
   /// No description provided for @auth_forgotPassword.
   ///
   /// In en, this message translates to:
-  /// **'Forgot password?'**
+  /// **'Forgot password'**
   String get auth_forgotPassword;
 
   /// No description provided for @auth_resetPassword.

@@ -7,6 +7,7 @@ import 'package:oral_collector/features/auth/presentation/login_screen.dart';
 import 'package:oral_collector/features/auth/presentation/reset_password_screen.dart';
 import 'package:oral_collector/features/auth/presentation/signup_screen.dart';
 import 'package:oral_collector/features/auth/presentation/widgets/entrance_fields.dart';
+import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
 
 import '../../../../support/text_scale.dart';
@@ -48,19 +49,26 @@ void main() {
     });
   });
 
-  final screens = <String, (Widget, List<String>)>{
-    'sign-in': (const LoginScreen(), ['marta@email.com', '1234567']),
+  final screens = <String, (Widget, List<String>, Finder)>{
+    'sign-in': (
+      const LoginScreen(),
+      ['marta@email.com', '1234567'],
+      find.text(AppLocalizationsEn().auth_signIn),
+    ),
     'sign-up': (
       const SignupScreen(),
       ['Marta', 'marta@email.com', '1234567', '1234567'],
+      find.byType(ElevatedButton),
     ),
     'new password': (
       const ResetPasswordScreen(token: 'tok'),
       ['1234567', '1234567'],
+      find.byType(ElevatedButton),
     ),
   };
 
-  for (final MapEntry(key: name, value: (screen, texts)) in screens.entries) {
+  for (final MapEntry(key: name, value: (screen, texts, submit))
+      in screens.entries) {
     testWidgets('$name with a 7-character password asks no server', (
       tester,
     ) async {
@@ -76,9 +84,8 @@ void main() {
       for (var i = 0; i < texts.length; i++) {
         await tester.enterText(find.byType(TextFormField).at(i), texts[i]);
       }
-      final main = find.byType(ElevatedButton);
-      await tester.ensureVisible(main);
-      await tester.tap(main);
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
       await tester.pump();
 
       verifyZeroInteractions(repo);

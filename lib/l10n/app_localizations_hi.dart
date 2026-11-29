@@ -183,10 +183,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_signIn => 'साइन इन';
 
   @override
-  String get auth_signUp => 'साइन अप';
+  String get auth_signingIn => 'साइन इन हो रहा है…';
 
   @override
-  String get auth_noAccount => 'खाता नहीं है? ';
+  String get auth_createAccount => 'खाता बनाएँ';
 
   @override
   String get auth_haveAccount => 'खाता है? ';
@@ -195,7 +195,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_continueButton => 'जारी रखें';
 
   @override
-  String get auth_forgotPassword => 'पासवर्ड भूल गए?';
+  String get auth_forgotPassword => 'पासवर्ड भूल गए';
 
   @override
   String get auth_resetPassword => 'पासवर्ड रीसेट करें';

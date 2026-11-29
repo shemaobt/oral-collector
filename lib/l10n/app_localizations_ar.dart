@@ -180,10 +180,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_signIn => 'تسجيل الدخول';
 
   @override
-  String get auth_signUp => 'إنشاء حساب';
+  String get auth_signingIn => 'جارٍ تسجيل الدخول…';
 
   @override
-  String get auth_noAccount => 'ليس لديك حساب؟ ';
+  String get auth_createAccount => 'إنشاء حساب';
 
   @override
   String get auth_haveAccount => 'لديك حساب بالفعل؟ ';
@@ -192,7 +192,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_continueButton => 'متابعة';
 
   @override
-  String get auth_forgotPassword => 'نسيت كلمة المرور؟';
+  String get auth_forgotPassword => 'نسيت كلمة المرور';
 
   @override
   String get auth_resetPassword => 'إعادة تعيين كلمة المرور';

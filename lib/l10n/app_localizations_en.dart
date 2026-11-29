@@ -180,10 +180,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_signIn => 'Sign In';
 
   @override
-  String get auth_signUp => 'Sign Up';
+  String get auth_signingIn => 'Signing in…';
 
   @override
-  String get auth_noAccount => 'Don\'t have an account? ';
+  String get auth_createAccount => 'Create account';
 
   @override
   String get auth_haveAccount => 'Have an account? ';
@@ -192,7 +192,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_continueButton => 'Continue';
 
   @override
-  String get auth_forgotPassword => 'Forgot password?';
+  String get auth_forgotPassword => 'Forgot password';
 
   @override
   String get auth_resetPassword => 'Reset Password';

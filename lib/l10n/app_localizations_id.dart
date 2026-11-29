@@ -183,10 +183,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_signIn => 'Masuk';
 
   @override
-  String get auth_signUp => 'Daftar';
+  String get auth_signingIn => 'Sedang masuk…';
 
   @override
-  String get auth_noAccount => 'Belum punya akun? ';
+  String get auth_createAccount => 'Buat akun';
 
   @override
   String get auth_haveAccount => 'Sudah punya akun? ';
@@ -195,7 +195,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_continueButton => 'Lanjutkan';
 
   @override
-  String get auth_forgotPassword => 'Lupa kata sandi?';
+  String get auth_forgotPassword => 'Lupa kata sandi';
 
   @override
   String get auth_resetPassword => 'Atur Ulang Kata Sandi';
