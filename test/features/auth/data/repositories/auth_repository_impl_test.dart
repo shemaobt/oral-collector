@@ -73,14 +73,19 @@ void main() {
       expect(result.user.id, 'u-1');
     });
 
-    test('throws an UnauthorizedException on 401', () async {
-      stubPost({'detail': 'Invalid credentials'}, 401);
+    final refusals = <int, TypeMatcher<AppException>>{
+      401: isA<UnauthorizedException>(),
+      403: isA<ForbiddenException>(),
+      422: isA<ValidationException>(),
+      500: isA<ServerException>(),
+    };
+    for (final MapEntry(key: status, value: type) in refusals.entries) {
+      test('a $status refusal throws the type its status names', () async {
+        stubPost({'detail': 'refused'}, status);
 
-      await expectLater(
-        repo.login('a@b.com', 'pw'),
-        throwsA(isA<UnauthorizedException>()),
-      );
-    });
+        await expectLater(repo.login('a@b.com', 'pw'), throwsA(type));
+      });
+    }
 
     test(
       'throws a NetworkException when the server cannot be reached',
