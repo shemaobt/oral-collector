@@ -186,6 +186,57 @@ void main() {
     expect(filterOf(tester), PendencyKind.storyteller);
   });
 
+  testWidgets('clearing every filter keeps the search text and the field', (
+    tester,
+  ) async {
+    await openList(tester, null);
+    await tester.enterText(find.byType(TextField), 'hunter');
+    await tester.pump();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    );
+    expect(
+      container.read(recordingsListNotifierProvider).searchQuery,
+      'hunter',
+    );
+
+    await container
+        .read(recordingsListNotifierProvider.notifier)
+        .clearAllFilters();
+    await tester.pump();
+
+    expect(
+      container.read(recordingsListNotifierProvider).searchQuery,
+      'hunter',
+    );
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'hunter',
+    );
+  });
+
+  testWidgets('clearing the search empties the field on screen', (
+    tester,
+  ) async {
+    await openList(tester, null);
+    await tester.enterText(find.byType(TextField), 'hunter');
+    await tester.pump();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    );
+
+    await container
+        .read(recordingsListNotifierProvider.notifier)
+        .clearAllFilters(clearSearch: true);
+    await tester.pump();
+
+    expect(container.read(recordingsListNotifierProvider).searchQuery, '');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '',
+    );
+  });
+
   testWidgets('following the route back to no pendency re-asks the server', (
     tester,
   ) async {
