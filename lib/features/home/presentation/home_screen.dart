@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/router/navigation.dart';
@@ -15,7 +14,10 @@ import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/arrive.dart';
+import '../../../shared/widgets/clay_bar.dart';
 import '../../../shared/widgets/locale_picker_sheet.dart';
+import '../../../shared/widgets/updating_line.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
 import '../../project/presentation/create_project_dialog.dart';
@@ -33,6 +35,7 @@ import 'widgets/expandable_record_fab.dart';
 import 'widgets/falta_fazer.dart';
 import 'widgets/genres_hours_card.dart';
 import 'widgets/home_not_loaded.dart';
+import 'widgets/home_still_shapes.dart';
 import 'widgets/home_top.dart';
 import 'widgets/internet_line.dart';
 import 'widgets/invitation_card.dart';
@@ -41,7 +44,6 @@ import 'widgets/no_project_home.dart';
 import 'widgets/project_switcher_sheet.dart';
 
 const double _sectionGap = 18;
-
 typedef _Load = ({bool waiting, bool failed, bool noProject});
 
 _Load _loadOf(ProjectState project, {required bool online}) {
@@ -60,6 +62,13 @@ _Load _loadOf(ProjectState project, {required bool online}) {
   );
 }
 
+const _sectionPadding = EdgeInsets.fromLTRB(
+  SpacingScale.s20,
+  _sectionGap,
+  SpacingScale.s20,
+  0,
+);
+
 @Preview(name: 'Home Screen', wrapper: previewWrapper)
 Widget homeScreenPreview() => const HomeScreen();
 
@@ -73,6 +82,10 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
   @override
   ShellTab get tab => ShellTab.home;
+
+  bool _pulling = false;
+  bool _genresWaited = false;
+  bool _latestWaited = false;
 
   @override
   void refreshOnReturn() {
@@ -135,6 +148,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     }
   }
 
+  Future<void> _pull() async {
+    setState(() => _pulling = true);
+    await _refresh();
+    if (mounted) setState(() => _pulling = false);
+  }
+
   Future<void> _refresh() async {
     ref.invalidate(latestRecordingsOfProvider);
     await ref.read(homeNotifierProvider.notifier).refreshAll();
@@ -175,17 +194,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final projectState = ref.watch(projectNotifierProvider);
+    final load = _loadOf(
+      projectState,
+      online: ref.watch(syncNotifierProvider.select((s) => s.isOnline)),
+    );
+    return UpdatingLine(
+      checking:
+          !load.waiting &&
+          (_pulling ||
+              projectState.isLoading ||
+              ref.watch(statsNotifierProvider.select((s) => s.isLoading))),
+      child: _scaffold(context, load),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, _Load load) {
     final projectState = ref.watch(projectNotifierProvider);
     final genreState = ref.watch(genreNotifierProvider);
     final statsState = ref.watch(statsNotifierProvider);
     final authState = ref.watch(authNotifierProvider);
     final homeState = ref.watch(homeNotifierProvider);
     final activeProject = projectState.activeProject;
-    final (:waiting, :failed, :noProject) = _loadOf(
-      projectState,
-      online: ref.watch(syncNotifierProvider.select((s) => s.isOnline)),
-    );
+    final (:waiting, :failed, :noProject) = load;
+    final genresWaiting =
+        waiting ||
+        (activeProject != null &&
+            ((genreState.genres.isEmpty && genreState.isLoading) ||
+                (statsState.genreStats.isEmpty && statsState.isLoading)));
+    _genresWaited |= genresWaiting;
     final colors = AppColors.of(context);
 
     // Re-fetch remote data when connectivity is restored
@@ -226,8 +263,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
               ),
             )
           : null,
-      body: RefreshIndicator(
-        onRefresh: _refresh,
+      body: RefreshIndicator.noSpinner(
+        onRefresh: _pull,
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
@@ -245,7 +282,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   avatarUrl: user?.avatarUrl,
                   onSwitchProject: () => _showProjectSwitcher(context),
                   onOpenProfile: () => context.go('/profile'),
-                  standIn: failed ? const SizedBox.shrink() : null,
+                  standIn: waiting
+                      ? const Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: ClayBar(width: 190, height: 26),
+                        )
+                      : failed
+                      ? const SizedBox.shrink()
+                      : null,
                 ),
               ),
             ),
@@ -325,84 +369,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
             if (failed)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    SpacingScale.s20,
-                    _sectionGap,
-                    SpacingScale.s20,
-                    0,
-                  ),
+                  padding: _sectionPadding,
                   child: HomeNotLoaded(onRetry: () => unawaited(_askServer())),
                 ),
               ),
-
-            if (waiting)
-              SliverFillRemaining(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const CircularProgressIndicator(),
-                      const SizedBox(height: SpacingScale.s16),
-                      Text(l10n.home_loadingProjects),
-                    ],
-                  ),
-                ),
-              )
-            else if (activeProject != null &&
-                (genreState.genres.isNotEmpty || !genreState.isLoading))
+            SliverToBoxAdapter(
+              key: const ValueKey('genres-shapes'),
+              child: ArriveSwap(
+                waiting: genresWaiting,
+                shapes: const HomeStillCard(padding: _sectionPadding),
+              ),
+            ),
+            if (activeProject != null && !genresWaiting)
               SliverToBoxAdapter(
-                child: GenresHoursCard(
-                  genres: genreState.genres,
-                  stats: statsState.genreStats,
-                  totalSeconds: homeState.totalDuration,
-                  padding: const EdgeInsets.fromLTRB(
-                    SpacingScale.s20,
-                    _sectionGap,
-                    SpacingScale.s20,
-                    0,
-                  ),
-                ),
-              )
-            else if (activeProject != null && genreState.isLoading)
-              SliverFillRemaining(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const CircularProgressIndicator(),
-                      const SizedBox(height: SpacingScale.s16),
-                      Text(l10n.home_loadingGenres),
-                    ],
+                child: Arrive(
+                  turn: _genresWaited ? 0 : null,
+                  child: GenresHoursCard(
+                    genres: genreState.genres,
+                    stats: statsState.genreStats,
+                    totalSeconds: homeState.totalDuration,
+                    padding: _sectionPadding,
                   ),
                 ),
               ),
-            if (activeProject != null)
-              SliverToBoxAdapter(
-                child: Consumer(
-                  builder: (context, ref, _) {
-                    final latest =
-                        ref.watch(latestRecordingsProvider).valueOrNull ??
-                        const [];
-                    if (latest.isEmpty) return const SizedBox.shrink();
-                    return LatestRecordings(
-                      recordings: latest,
-                      genres: genreState.genres,
-                      padding: const EdgeInsets.fromLTRB(
-                        SpacingScale.s20,
-                        _sectionGap,
-                        SpacingScale.s20,
-                        0,
+            SliverToBoxAdapter(
+              key: const ValueKey('latest'),
+              child: Consumer(
+                builder: (context, ref, _) {
+                  final latest = ref.watch(latestRecordingsProvider);
+                  final latestWaiting =
+                      waiting || (latest.isLoading && !latest.hasValue);
+                  _latestWaited |= latestWaiting;
+                  final shown = latest.valueOrNull ?? const [];
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ArriveSwap(
+                        waiting: latestWaiting,
+                        shapes: const HomeStillList(padding: _sectionPadding),
                       ),
-                      onSeeAll: _openRecordings,
-                      onOpen: (id) async {
-                        await openScreen<void>(context, ref, '/recording/$id');
-                        if (!context.mounted) return;
-                        ref.invalidate(latestRecordingsOfProvider);
-                      },
-                    );
-                  },
-                ),
+                      if (!latestWaiting && shown.isNotEmpty)
+                        Arrive(
+                          turn: _latestWaited ? 1 : null,
+                          child: LatestRecordings(
+                            recordings: shown,
+                            genres: genreState.genres,
+                            padding: _sectionPadding,
+                            onSeeAll: _openRecordings,
+                            onOpen: (id) async {
+                              await openScreen<void>(
+                                context,
+                                ref,
+                                '/recording/$id',
+                              );
+                              if (!context.mounted) return;
+                              ref.invalidate(latestRecordingsOfProvider);
+                            },
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
+            ),
             if (!noProject)
               SliverToBoxAdapter(
                 child: SizedBox(height: AppShell.scrollPaddingFor(context)),
