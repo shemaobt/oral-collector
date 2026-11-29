@@ -3,19 +3,21 @@ import 'package:flutter/material.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/genre_colors.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/utils/genre_helpers.dart';
 import '../../../../shared/widgets/app_disc.dart';
+import '../../../../shared/widgets/app_share_bar.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/name_and_state.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../genre/domain/entities/genre.dart';
 import '../../../project/domain/entities/stats.dart';
 import '../../../recording/domain/entities/classification.dart';
 
-const double _barGap = 3;
-const double _minPart = 6;
+const double _cardSide = 18;
 const _discTones = [DiscTone.g1, DiscTone.g2, DiscTone.g3, DiscTone.g4];
 
 class GenresHoursCard extends StatelessWidget {
@@ -36,6 +38,7 @@ class GenresHoursCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
+    final tones = GenreColors.of(context).tones;
     final text = Theme.of(context).textTheme;
     final shown = [
       for (final g in genres)
@@ -62,7 +65,7 @@ class GenresHoursCard extends StatelessWidget {
           ),
           if (shown.isEmpty)
             AppTile(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(_cardSide),
               child: Text(
                 l10n.home_noGenres,
                 style: text.bodyLarge?.copyWith(color: colors.secondary),
@@ -70,12 +73,25 @@ class GenresHoursCard extends StatelessWidget {
             )
           else
             AppTile(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+              padding: const EdgeInsets.fromLTRB(
+                _cardSide,
+                SpacingScale.s16,
+                _cardSide,
+                SpacingScale.s8,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _ShareBar(seconds: seconds),
-                  const SizedBox(height: 8),
+                  AppShareBar(
+                    parts: [
+                      for (var i = 0; i < shown.length; i++)
+                        AppSharePart(
+                          seconds[i],
+                          tones[i % _discTones.length].disc,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: SpacingScale.s8),
                   for (var i = 0; i < shown.length; i++)
                     _GenreHoursRow(
                       name: localizedGenreName(
@@ -95,60 +111,6 @@ class GenresHoursCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ShareBar extends StatelessWidget {
-  const _ShareBar({required this.seconds});
-
-  final List<double> seconds;
-
-  @override
-  Widget build(BuildContext context) {
-    final tones = GenreColors.of(context).tones;
-    return SizedBox(
-      height: 12,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final widths = _shareWidths(
-            seconds,
-            constraints.maxWidth - _barGap * (seconds.length - 1),
-          );
-          return Row(
-            spacing: _barGap,
-            children: [
-              for (var i = 0; i < widths.length; i++)
-                SizedBox(
-                  width: widths[i],
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: tones[i % tones.length].disc,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-List<double> _shareWidths(List<double> seconds, double width) {
-  final total = seconds.fold(0.0, (a, b) => a + b);
-  final shares = total == 0
-      ? List.filled(seconds.length, 1 / seconds.length)
-      : [for (final s in seconds) s / total];
-  final floored = [for (final s in shares) s * width < _minPart];
-  final rest = width - _minPart * floored.where((f) => f).length;
-  final restShare = [
-    for (var i = 0; i < shares.length; i++)
-      if (!floored[i]) shares[i],
-  ].fold(0.0, (a, b) => a + b);
-  return [
-    for (var i = 0; i < shares.length; i++)
-      floored[i] ? _minPart : rest * shares[i] / restShare,
-  ];
 }
 
 class _GenreHoursRow extends StatelessWidget {
@@ -176,15 +138,19 @@ class _GenreHoursRow extends StatelessWidget {
       label: '$name, ${spokenHoursMinutes(l10n, seconds)}',
       excludeSemantics: true,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 40),
+        constraints: const BoxConstraints(minHeight: SpacingScale.s40),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: SpacingScale.s4),
           child: Row(
             spacing: 14,
             children: [
               AppDisc(size: DiscSize.small, tone: tone, child: BrushSign(sign)),
-              Expanded(child: Text(name, style: nameStyle)),
-              Text(formatHoursMinutes(seconds), style: hoursStyle),
+              Expanded(
+                child: NameAndState(
+                  name: Text(name, style: nameStyle),
+                  state: Text(formatHoursMinutes(seconds), style: hoursStyle),
+                ),
+              ),
             ],
           ),
         ),

@@ -323,6 +323,7 @@ class AppLocalizationsHi extends AppLocalizations {
       locale: localeName,
       other: '$count घंटे',
       one: '$count घंटा',
+      zero: '0 घंटे',
     );
     return '$_temp0';
   }

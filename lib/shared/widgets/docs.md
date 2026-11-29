@@ -287,6 +287,7 @@ Path: @/lib/shared/widgets
   Lit beads start at the leading edge, so at the right under right-to-left.
   A bead lights at once, with no animation. Decoration beside a word the
   caller writes («Enviando 42%»): left out of semantics.
+- **`AppShareBar`** ([app_share_bar.dart](app_share_bar.dart)) splits its width by each part's value: 12 high, parts 3 apart with corners of 3, none under 6 (a part at zero keeps 6), in the colours the caller passes; out of semantics.
 - **`TodoMark`** ([todo_mark.dart](todo_mark.dart)) is what is still to do: a
   dashed circle of 13 (stroke 1.5, no fill), 6 apart, then the caller's `label`
   at 13, weight 500, all in `foreground`; no fill and no outline around the

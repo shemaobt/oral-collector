@@ -321,6 +321,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count horas',
       one: '1 hora',
+      zero: '0 horas',
     );
     return '$_temp0';
   }
@@ -332,6 +333,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count minutos',
       one: '1 minuto',
+      zero: '0 minutos',
     );
     return '$_temp0';
   }
