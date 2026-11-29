@@ -31,12 +31,14 @@ final _latestOf = StreamProvider.autoDispose
       final online = ref.watch(syncNotifierProvider.select((s) => s.isOnline));
       ref.watch(syncNotifierProvider.select((s) => s.lastSyncAt));
       final server = online ? _onServer(ref, projectId) : null;
-      final device = await _onDevice(ref, projectId);
+      final names = await ref
+          .read(localStorytellerRepositoryProvider)
+          .namesByProject(projectId);
+      final device = await _onDevice(ref, projectId, names);
       if (server == null || !ref.state.hasValue) {
-        yield device.take(_shown).toList();
+        yield _merged(device, const [], names);
       }
-      final page = await server;
-      if (page != null) yield _merged(device, page);
+      if (server != null) yield _merged(device, await server ?? [], names);
     });
 
 const _settled = {'uploaded', 'verified'};
@@ -44,6 +46,7 @@ const _settled = {'uploaded', 'verified'};
 List<LatestRecording> _merged(
   List<LatestRecording> device,
   List<ServerRecording> server,
+  Map<String, String> names,
 ) {
   final resending = {
     for (final d in device)
@@ -61,7 +64,7 @@ List<LatestRecording> _merged(
               recording: localRecordingToEntity(
                 serverRecordingToLocal(s),
               ).copyWith(serverUploadStatus: s.uploadStatus),
-              storytellerName: s.storytellerName,
+              storytellerName: s.storytellerName ?? names[s.storytellerId],
             ),
       ]..sort(
         (a, b) => b.recording.recordedAt.compareTo(a.recording.recordedAt),
@@ -70,11 +73,11 @@ List<LatestRecording> _merged(
       .toList();
 }
 
-Future<List<LatestRecording>> _onDevice(Ref ref, String projectId) async {
-  final tellers = ref.read(localStorytellerRepositoryProvider);
-  final names = {
-    for (final s in await tellers.getByProject(projectId)) s.id: s.name,
-  };
+Future<List<LatestRecording>> _onDevice(
+  Ref ref,
+  String projectId,
+  Map<String, String> names,
+) async {
   final rows = ref.read(localRecordingRepositoryProvider);
   return [
     for (final row in await rows.getAllRecordings(projectId))
