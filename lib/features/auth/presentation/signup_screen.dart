@@ -60,15 +60,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     setState(() => _failure = ref.read(authNotifierProvider).error);
   }
 
-  List<Widget> _band(AppLocalizations l10n) => [
-    if (_failure case final failure?) ...[
-      EntranceBand(
-        key: ObjectKey(failure),
-        words: signupFailure(failure, l10n),
-      ),
-      const SizedBox(height: SpacingScale.s24),
-    ],
-  ];
+  Widget? _band(AppLocalizations l10n) => switch (_failure) {
+    final failure? => EntranceBand(
+      key: ObjectKey(failure),
+      words: signupFailure(failure, l10n),
+    ),
+    null => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +146,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     ),
                   ),
                   const SizedBox(height: SpacingScale.s40),
-                  ..._band(l10n),
+                  if (_band(l10n) case final band?) ...[
+                    band,
+                    const SizedBox(height: SpacingScale.s24),
+                  ],
                   _buildFormFields(authState, colors, theme, l10n),
                 ],
               ),
@@ -195,16 +196,16 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 ),
               ],
             ),
-            ..._band(l10n),
+            ?_band(l10n),
             Form(
               key: _formKey,
               child: _buildFormFields(authState, colors, theme, l10n),
             ),
           ],
         ),
-        Positioned(
+        PositionedDirectional(
           top: MediaQuery.paddingOf(context).top + 6,
-          left: 18,
+          start: 18,
           child: RoundButton.sign(
             sign: Sign.back,
             semanticLabel: l10n.auth_backToSignIn,
