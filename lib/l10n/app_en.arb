@@ -360,6 +360,25 @@
   "sendState_sending": "Sending",
   "sendState_sent": "Sent",
   "sendState_missingDetails": "Details missing",
+  "when_now": "now",
+  "when_minutesAgo": "{count} min ago",
+  "@when_minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "when_hoursAgo": "{count} h ago",
+  "@when_hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "when_today": "today",
+  "when_yesterday": "yesterday",
   "sendState_needsYou": "Needs you",
   "sendState_sendingPercent": "Sending {percent}%",
   "@sendState_sendingPercent": {

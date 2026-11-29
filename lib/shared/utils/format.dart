@@ -217,3 +217,31 @@ String formatPositionMS(Duration d) {
 String formatDayAndTime(DateTime date, String locale) =>
     '${intl.DateFormat.MMMd(locale).format(date)}, '
     '${intl.DateFormat.jm(locale).format(date)}';
+
+String formatLength(double totalSeconds) {
+  final seconds = totalSeconds.round();
+  final ss = (seconds % 60).toString().padLeft(2, '0');
+  if (seconds < 3600) return '${seconds ~/ 60}:$ss';
+  final mm = (seconds % 3600 ~/ 60).toString().padLeft(2, '0');
+  return '${seconds ~/ 3600}:$mm:$ss';
+}
+
+String formatWhen(
+  DateTime date, {
+  required DateTime now,
+  required String locale,
+  required AppLocalizations l10n,
+}) {
+  final day = DateTime(date.year, date.month, date.day);
+  if (day == DateTime(now.year, now.month, now.day)) {
+    final ago = now.difference(date);
+    if (ago.inMinutes < 1) return l10n.when_now;
+    if (ago.inHours < 1) return l10n.when_minutesAgo(ago.inMinutes);
+    if (ago.inHours < 6) return l10n.when_hoursAgo(ago.inHours);
+    return l10n.when_today;
+  }
+  if (day == DateTime(now.year, now.month, now.day - 1)) {
+    return l10n.when_yesterday;
+  }
+  return intl.DateFormat.MMMd(locale).format(date);
+}

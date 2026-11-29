@@ -52,6 +52,103 @@ void main() {
     }
   });
 
+  group('formatWhen, the when of a recording, by the civil day', () {
+    final afternoon = DateTime(2026, 11, 28, 14);
+    final early = DateTime(2026, 11, 29, 3);
+    final pastMidnight = DateTime(2026, 11, 29, 0, 1);
+    final cases = [
+      ('just made', afternoon, afternoon, 'agora', 'now'),
+      (
+        '30 s',
+        afternoon.subtract(const Duration(seconds: 30)),
+        afternoon,
+        'agora',
+        'now',
+      ),
+      (
+        '5 min',
+        DateTime(2026, 11, 28, 13, 55),
+        afternoon,
+        'há 5 min',
+        '5 min ago',
+      ),
+      ('2 h', DateTime(2026, 11, 28, 12), afternoon, 'há 2 h', '2 h ago'),
+      ('5 h 59', DateTime(2026, 11, 28, 8, 1), afternoon, 'há 5 h', '5 h ago'),
+      ('6 h, same day', DateTime(2026, 11, 28, 8), afternoon, 'hoje', 'today'),
+      (
+        'yesterday',
+        DateTime(2026, 11, 27, 20),
+        afternoon,
+        'ontem',
+        'yesterday',
+      ),
+      (
+        '5 h across midnight',
+        DateTime(2026, 11, 28, 22),
+        early,
+        'ontem',
+        'yesterday',
+      ),
+      (
+        '23:59 to 00:01',
+        DateTime(2026, 11, 28, 23, 59),
+        pastMidnight,
+        'ontem',
+        'yesterday',
+      ),
+      ('older', DateTime(2026, 11, 26, 9), afternoon, '26 de nov.', 'Nov 26'),
+    ];
+
+    for (final (name, date, now, pt, en) in cases) {
+      test('$name reads «$pt» and «$en»', () {
+        String when(String locale) => formatWhen(
+          date,
+          now: now,
+          locale: locale,
+          l10n: lookupAppLocalizations(Locale(locale)),
+        );
+
+        expect((when('pt'), when('en')), (pt, en));
+      });
+    }
+
+    test('every language says the minutes and the hours', () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l10n = lookupAppLocalizations(locale);
+        String when(DateTime date) => formatWhen(
+          date,
+          now: afternoon,
+          locale: locale.languageCode,
+          l10n: l10n,
+        );
+
+        expect(when(DateTime(2026, 11, 28, 13, 55)), contains('5'));
+        expect(when(DateTime(2026, 11, 28, 12)), contains('2'));
+        expect(
+          {
+            when(afternoon),
+            when(DateTime(2026, 11, 28, 8)),
+            when(DateTime(2026, 11, 27, 20)),
+          },
+          hasLength(3),
+          reason: '$locale',
+        );
+      }
+    });
+  });
+
+  group('formatLength, minutes not padded', () {
+    for (final (seconds, shown) in [
+      (59.0, '0:59'),
+      (192.0, '3:12'),
+      (3725.0, '1:02:05'),
+    ]) {
+      test('$seconds s reads $shown', () {
+        expect(formatLength(seconds), shown);
+      });
+    }
+  });
+
   group('hours and minutes, minutes floored', () {
     final pt = lookupAppLocalizations(const Locale('pt'));
 

@@ -810,6 +810,25 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get sendState_missingDetails => 'Sampela save i no stap';
 
   @override
+  String get when_now => 'nau';
+
+  @override
+  String when_minutesAgo(int count) {
+    return '$count minit i go pinis';
+  }
+
+  @override
+  String when_hoursAgo(int count) {
+    return '$count aua i go pinis';
+  }
+
+  @override
+  String get when_today => 'tude';
+
+  @override
+  String get when_yesterday => 'asde';
+
+  @override
   String get sendState_needsYou => 'Yu mas mekim';
 
   @override

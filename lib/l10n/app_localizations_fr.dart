@@ -824,6 +824,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sendState_missingDetails => 'Fiche incomplète';
 
   @override
+  String get when_now => 'maintenant';
+
+  @override
+  String when_minutesAgo(int count) {
+    return 'il y a $count min';
+  }
+
+  @override
+  String when_hoursAgo(int count) {
+    return 'il y a $count h';
+  }
+
+  @override
+  String get when_today => 'aujourd\'hui';
+
+  @override
+  String get when_yesterday => 'hier';
+
+  @override
   String get sendState_needsYou => 'Besoin de vous';
 
   @override

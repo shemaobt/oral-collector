@@ -105,8 +105,13 @@ class _LatestRow extends ConsumerWidget {
         title: title.isEmpty ? formatDayAndTime(r.recordedAt, locale) : title,
         detail: [
           ?latest.storytellerName,
-          formatDurationHMS(r.durationSeconds),
-          formatRecordingDate(r.recordedAt, locale, l10n: l10n),
+          formatLength(r.durationSeconds),
+          formatWhen(
+            r.recordedAt,
+            now: DateTime.now(),
+            locale: locale,
+            l10n: l10n,
+          ),
         ].join(' · '),
         state: switch (percent) {
           final p? => UploadStatusBadge(
