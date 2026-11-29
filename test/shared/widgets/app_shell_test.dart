@@ -536,11 +536,21 @@ void main() {
     },
   );
 
-  for (final (name, active, opens) in [
-    ('with no active project leaves the person where they are', null, false),
-    ('with an active project opens the record page', _project, true),
+  for (final (name, active, opens, label) in [
+    (
+      'with no active project leaves the person where they are',
+      null,
+      false,
+      'Record, off: you are not in a project yet',
+    ),
+    (
+      'with an active project opens the record page',
+      _project,
+      true,
+      'Record tab',
+    ),
   ]) {
-    testWidgets('a tap on the record disc $name', (tester) async {
+    testWidgets('a tap on the record disc «$label» $name', (tester) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -552,6 +562,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(label), findsOneWidget);
 
       await tester.tap(find.byType(RoundButton));
       await tester.pumpAndSettle();

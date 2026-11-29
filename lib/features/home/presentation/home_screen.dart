@@ -326,7 +326,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   ),
                 ),
               )
-            else if (genreState.isLoading)
+            else if (activeProject != null && genreState.isLoading)
               SliverFillRemaining(
                 child: Center(
                   child: Column(

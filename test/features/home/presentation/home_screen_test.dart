@@ -61,6 +61,14 @@ class _Genres extends GenreNotifier {
   Future<void> fetchGenres() async {}
 }
 
+class _GenresLoading extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState(isLoading: true);
+
+  @override
+  Future<void> fetchGenres() async {}
+}
+
 class _ServerHours extends StatsNotifier {
   @override
   StatsState build() => StatsState(
@@ -229,12 +237,14 @@ Future<ProviderContainer> _homeWith(
   _Server server, {
   bool online = true,
   bool canCreate = false,
+  bool genresLoading = false,
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
     tester,
     at: '/home',
     overrides: [
+      if (genresLoading) genreNotifierProvider.overrideWith(_GenresLoading.new),
       canCreateProjectProvider.overrideWithValue(canCreate),
       homeNotifierProvider.overrideWith(_Home.new),
       localeProvider.overrideWith(_English.new),
@@ -342,13 +352,18 @@ void main() {
   group('sem projeto', () {
     const notInProject = 'You are not in a project yet';
 
-    for (final (who, canCreate, invited, offered) in [
-      ('a creator', true, false, true),
-      ('anyone else', false, false, false),
-      ('a creator with an invitation pending', true, true, false),
+    const create = 'Create a project or ask for an invitation.';
+    const ask = 'Ask whoever looks after the project to invite you.';
+    const accept = 'Accept the invitation to begin.';
+
+    for (final (who, canCreate, invited, offered, line) in [
+      ('a creator', true, false, true, create),
+      ('anyone else', false, false, false, ask),
+      ('a creator with an invitation pending', true, true, false, accept),
+      ('anyone else with an invitation pending', false, true, false, accept),
     ]) {
       testWidgets('«New Project» ${offered ? 'is' : 'is not'} offered to '
-          '$who', (tester) async {
+          '$who, who reads «$line»', (tester) async {
         await _homeWith(
           tester,
           _Server(joined: [], invited: invited),
@@ -359,8 +374,22 @@ void main() {
           find.text('New Project'),
           offered ? findsOneWidget : findsNothing,
         );
+        expect(find.text(line), findsOneWidget);
       });
     }
+
+    testWidgets('the sentence stands alone while the genres still load', (
+      tester,
+    ) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [], invited: false),
+        genresLoading: true,
+      );
+
+      expect(find.text(notInProject), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
 
     testWidgets('the sentence waits for the server\'s empty answer', (
       tester,
