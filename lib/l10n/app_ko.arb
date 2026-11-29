@@ -61,7 +61,7 @@
   "auth_confirmPasswordRequired": "비밀번호를 확인해 주세요",
   "auth_confirmPasswordMismatch": "비밀번호가 일치하지 않습니다",
   "auth_nameLabel": "이름",
-  "auth_nameHint": "이름",
+  "auth_nameHint": "내 이름",
   "auth_nameRequired": "표시 이름을 입력해 주세요.",
   "auth_signIn": "로그인",
   "auth_signingIn": "로그인 중…",

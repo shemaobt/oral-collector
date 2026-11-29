@@ -201,7 +201,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_nameLabel => '이름';
 
   @override
-  String get auth_nameHint => '이름';
+  String get auth_nameHint => '내 이름';
 
   @override
   String get auth_nameRequired => '표시 이름을 입력해 주세요.';
