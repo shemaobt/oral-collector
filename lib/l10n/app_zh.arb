@@ -70,9 +70,9 @@
   "auth_haveAccountSignIn": "已有账户？登录",
   "auth_forgotPassword": "忘记密码",
   "auth_resetPassword": "重置密码",
-  "auth_forgotPasswordSubtitle": "输入您的邮箱，我们将向您发送重置链接。",
+  "auth_forgotPasswordSubtitle": "我们会把链接发送到你的邮箱。",
   "auth_sendResetLink": "发送链接",
-  "auth_sending": "发送中...",
+  "auth_sending": "发送中…",
   "auth_checkYourEmail": "请查看您的邮箱",
   "auth_resetEmailSent": "我们已向 {email} 发送了密码重置链接。请查看您的收件箱并点击链接设置新密码。",
   "@auth_resetEmailSent": {

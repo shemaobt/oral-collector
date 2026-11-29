@@ -233,13 +233,13 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Putim imel bilong yu na bai mipela salim wanpela link bilong senisim.';
+      'Bai mipela salim wanpela link long imel bilong yu.';
 
   @override
-  String get auth_sendResetLink => 'Salim Link';
+  String get auth_sendResetLink => 'Salim link';
 
   @override
-  String get auth_sending => 'I salim...';
+  String get auth_sending => 'I salim…';
 
   @override
   String get auth_checkYourEmail => 'Lukim Imel bilong Yu';

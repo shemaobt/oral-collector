@@ -237,13 +237,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Ingresa tu correo y te enviaremos un enlace de restablecimiento.';
+      'Te enviaremos un enlace a tu correo.';
 
   @override
-  String get auth_sendResetLink => 'Enviar Enlace';
+  String get auth_sendResetLink => 'Enviar enlace';
 
   @override
-  String get auth_sending => 'Enviando...';
+  String get auth_sending => 'Enviando…';
 
   @override
   String get auth_checkYourEmail => 'Revisa Tu Correo';

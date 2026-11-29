@@ -76,9 +76,9 @@
   "auth_haveAccountSignIn": "Have an account? Sign in",
   "auth_forgotPassword": "Forgot password",
   "auth_resetPassword": "Reset Password",
-  "auth_forgotPasswordSubtitle": "Enter your email and we'll send you a reset link.",
-  "auth_sendResetLink": "Send Reset Link",
-  "auth_sending": "Sending...",
+  "auth_forgotPasswordSubtitle": "We'll send a link to your email.",
+  "auth_sendResetLink": "Send link",
+  "auth_sending": "Sending…",
   "auth_checkYourEmail": "Check Your Email",
   "auth_resetEmailSent": "We sent a password reset link to {email}. Check your inbox and follow the link to set a new password.",
   "@auth_resetEmailSent": {

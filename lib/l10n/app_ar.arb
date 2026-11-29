@@ -70,9 +70,9 @@
   "auth_haveAccountSignIn": "لديك حساب؟ سجّل الدخول",
   "auth_forgotPassword": "نسيت كلمة المرور",
   "auth_resetPassword": "إعادة تعيين كلمة المرور",
-  "auth_forgotPasswordSubtitle": "أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.",
+  "auth_forgotPasswordSubtitle": "سنرسل رابطًا إلى بريدك الإلكتروني.",
   "auth_sendResetLink": "إرسال الرابط",
-  "auth_sending": "جارٍ الإرسال...",
+  "auth_sending": "جارٍ الإرسال…",
   "auth_checkYourEmail": "تحقق من بريدك الإلكتروني",
   "auth_resetEmailSent": "أرسلنا رابط إعادة تعيين كلمة المرور إلى {email}. تحقق من صندوق الوارد واتبع الرابط لإنشاء كلمة مرور جديدة.",
   "@auth_resetEmailSent": {

@@ -233,13 +233,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Masukkan email Anda dan kami akan mengirimkan tautan pengaturan ulang.';
+      'Kami akan mengirim tautan ke email Anda.';
 
   @override
-  String get auth_sendResetLink => 'Kirim Tautan';
+  String get auth_sendResetLink => 'Kirim tautan';
 
   @override
-  String get auth_sending => 'Mengirim...';
+  String get auth_sending => 'Mengirim…';
 
   @override
   String get auth_checkYourEmail => 'Periksa Email Anda';

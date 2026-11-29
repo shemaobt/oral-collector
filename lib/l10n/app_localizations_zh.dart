@@ -228,13 +228,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_resetPassword => '重置密码';
 
   @override
-  String get auth_forgotPasswordSubtitle => '输入您的邮箱，我们将向您发送重置链接。';
+  String get auth_forgotPasswordSubtitle => '我们会把链接发送到你的邮箱。';
 
   @override
   String get auth_sendResetLink => '发送链接';
 
   @override
-  String get auth_sending => '发送中...';
+  String get auth_sending => '发送中…';
 
   @override
   String get auth_checkYourEmail => '请查看您的邮箱';

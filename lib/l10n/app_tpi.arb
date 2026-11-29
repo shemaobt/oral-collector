@@ -70,9 +70,9 @@
   "auth_haveAccountSignIn": "Yu gat akaun pinis? Go insait",
   "auth_forgotPassword": "Mi lusim paswod",
   "auth_resetPassword": "Senisim Paswod",
-  "auth_forgotPasswordSubtitle": "Putim imel bilong yu na bai mipela salim wanpela link bilong senisim.",
-  "auth_sendResetLink": "Salim Link",
-  "auth_sending": "I salim...",
+  "auth_forgotPasswordSubtitle": "Bai mipela salim wanpela link long imel bilong yu.",
+  "auth_sendResetLink": "Salim link",
+  "auth_sending": "I salim…",
   "auth_checkYourEmail": "Lukim Imel bilong Yu",
   "auth_resetEmailSent": "Mipela salim link bilong senisim paswod long {email}. Lukim inbox bilong yu na bihainim link bilong wokim nupela paswod.",
   "@auth_resetEmailSent": {

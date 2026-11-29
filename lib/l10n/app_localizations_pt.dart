@@ -153,7 +153,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Junte-se à nossa comunidade de coletores de histórias.';
 
   @override
-  String get auth_backToSignIn => 'Voltar para login';
+  String get auth_backToSignIn => 'Voltar para entrar';
 
   @override
   String get auth_emailLabel => 'E-mail';
@@ -232,13 +232,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Insira seu e-mail e enviaremos um link de redefinição.';
+      'Vamos mandar um link para o seu e-mail.';
 
   @override
-  String get auth_sendResetLink => 'Enviar Link';
+  String get auth_sendResetLink => 'Enviar link';
 
   @override
-  String get auth_sending => 'Enviando...';
+  String get auth_sending => 'Enviando…';
 
   @override
   String get auth_checkYourEmail => 'Verifique Seu E-mail';

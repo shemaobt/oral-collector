@@ -70,9 +70,9 @@
   "auth_haveAccountSignIn": "Una akaunti? Ingia",
   "auth_forgotPassword": "Nimesahau nenosiri",
   "auth_resetPassword": "Weka Nenosiri Upya",
-  "auth_forgotPasswordSubtitle": "Ingiza barua pepe yako na tutakutumia kiungo cha kuweka upya.",
-  "auth_sendResetLink": "Tuma Kiungo",
-  "auth_sending": "Inatuma...",
+  "auth_forgotPasswordSubtitle": "Tutakutumia kiungo kwenye barua pepe yako.",
+  "auth_sendResetLink": "Tuma kiungo",
+  "auth_sending": "Inatuma…",
   "auth_checkYourEmail": "Angalia Barua Pepe Yako",
   "auth_resetEmailSent": "Tumetuma kiungo cha kuweka upya nenosiri kwa {email}. Angalia kikasha chako na ufuate kiungo ili kuweka nenosiri jipya.",
   "@auth_resetEmailSent": {

@@ -9,8 +9,11 @@ import '../../../core/auth/providers.dart';
 import '../../../core/observability/error_reporter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_disc.dart';
 import '../../../shared/widgets/brush_sign.dart';
-import '../../../shared/widgets/error_notice.dart';
+import '../../../shared/widgets/round_button.dart';
+import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -26,6 +29,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _emailController = TextEditingController();
   bool _isLoading = false;
   bool _emailSent = false;
+  Object? _failure;
 
   @override
   void dispose() {
@@ -37,7 +41,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final reporter = ref.read(errorReporterProvider);
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _failure = null;
+    });
 
     try {
       await ref
@@ -46,7 +53,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (mounted) setState(() => _emailSent = true);
     } on Exception catch (e, st) {
       reporter.reportError(e, st);
-      if (mounted) showErrorNotice(context, e);
+      if (mounted) setState(() => _failure = e);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -59,25 +66,36 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft),
-          onPressed: () => context.go('/login'),
-        ),
-        backgroundColor: AppColors.transparent,
-        elevation: 0,
-      ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s28),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: _emailSent
-                  ? _buildConfirmation(colors, theme, l10n)
-                  : _buildForm(colors, theme, l10n),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: 6, start: 18),
+              child: RoundButton.sign(
+                sign: Sign.back,
+                semanticLabel: l10n.auth_backToSignIn,
+                onPressed: () => context.go('/login'),
+                size: RoundButtonSize.small,
+                tone: RoundButtonTone.resting,
+              ),
             ),
-          ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SpacingScale.s16,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: _emailSent
+                        ? _buildConfirmation(colors, theme, l10n)
+                        : _buildForm(colors, theme, l10n),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -88,25 +106,31 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     ThemeData theme,
     AppLocalizations l10n,
   ) {
+    final failure = _failure;
+    final send = _isLoading ? null : _handleSubmit;
     return Form(
       key: _formKey,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: colors.accent.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(RadiusScale.r16),
+          const SizedBox(height: 18),
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppDisc(
+              size: DiscSize.sign,
+              tone: DiscTone.onCard,
+              child: BrushSign(Sign.lock),
             ),
-            child: Icon(LucideIcons.keyRound, color: colors.accent, size: 28),
           ),
-          const SizedBox(height: SpacingScale.s24),
-          Text(
-            l10n.auth_resetPassword,
-            style: theme.textTheme.displayLarge?.copyWith(
-              color: colors.foreground,
+          const SizedBox(height: 14),
+          Semantics(
+            header: true,
+            headingLevel: 1,
+            child: Text(
+              l10n.auth_forgotPassword,
+              style: theme.textTheme.displayMedium?.copyWith(
+                color: colors.foreground,
+              ),
             ),
           ),
           const SizedBox(height: SpacingScale.s8),
@@ -116,7 +140,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               color: colors.secondary,
             ),
           ),
-          const SizedBox(height: SpacingScale.s32),
+          if (failure != null) ...[
+            const SizedBox(height: 18),
+            EntranceBand(
+              key: ObjectKey(failure),
+              words: entranceFailure(failure, l10n),
+            ),
+          ],
+          const SizedBox(height: 18),
           EntranceField(
             label: l10n.auth_emailLabel,
             hint: l10n.auth_emailHint,
@@ -126,47 +157,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             autocorrect: false,
             textInputAction: TextInputAction.done,
             validator: (value) => checkEmail(l10n, value),
-            onFieldSubmitted: (_) => _handleSubmit(),
+            onFieldSubmitted: (_) => send?.call(),
           ),
-          const SizedBox(height: SpacingScale.s32),
-          SizedBox(
-            width: double.infinity,
-            height: 54,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _handleSubmit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.accent,
-                foregroundColor: AppColors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(RadiusScale.r16),
-                ),
-                textStyle: theme.textTheme.labelLarge,
-              ),
-              child: _isLoading
-                  ? const SizedBox(
-                      width: SpacingScale.s24,
-                      height: SpacingScale.s24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.white,
-                      ),
-                    )
-                  : Text(l10n.auth_sendResetLink),
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s24),
-          Center(
-            child: TextButton(
-              onPressed: () => context.go('/login'),
-              child: Text(
-                l10n.auth_backToLogin,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colors.accent,
-                ),
-              ),
-            ),
+          const SizedBox(height: 18),
+          AppButton(
+            label: _isLoading ? l10n.auth_sending : l10n.auth_sendResetLink,
+            onPressed: send,
           ),
         ],
       ),
