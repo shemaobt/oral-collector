@@ -95,6 +95,8 @@
   "home_genres": "Genres",
   "home_latestRecordings": "Derniers enregistrements",
   "home_seeAll": "Tout voir",
+  "home_inviteAsMember": "Invitation à rejoindre en tant que membre",
+  "home_inviteAsManager": "Invitation à rejoindre en tant que gestionnaire",
   "home_needsDoing": "À faire",
   "home_toSave": "à enregistrer",
   "home_notSent": "non envoyé",

@@ -298,6 +298,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get home_seeAll => 'Tout voir';
 
   @override
+  String get home_inviteAsMember => 'Invitation à rejoindre en tant que membre';
+
+  @override
+  String get home_inviteAsManager =>
+      'Invitation à rejoindre en tant que gestionnaire';
+
+  @override
   String get home_needsDoing => 'À faire';
 
   @override

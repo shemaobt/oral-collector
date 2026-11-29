@@ -26,8 +26,8 @@ import '../../../shared/widgets/locale_picker_sheet.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../auth/data/providers/role_provider.dart';
+import '../../invite/presentation/answer_invite.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
-import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../recording/presentation/widgets/recording_navigation_guard.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -156,34 +156,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
     final invitationsWidget = InvitationsSection(
       inviteState: inviteState,
-      onAccept: (invite) async {
-        final accepted = await ref
-            .read(inviteNotifierProvider.notifier)
-            .acceptInvite(invite.id);
-        if (!context.mounted) return;
-        if (accepted) {
-          unawaited(ref.read(projectNotifierProvider.notifier).fetchProjects());
-          showQuickNotice(
-            context,
-            l10n.profile_joinedSuccess(invite.projectName),
-          );
-        } else {
-          final err = ref.read(inviteNotifierProvider).error;
-          showErrorNotice(context, err ?? l10n.profile_inviteAcceptFailed);
-        }
-      },
-      onDecline: (invite) async {
-        final declined = await ref
-            .read(inviteNotifierProvider.notifier)
-            .declineInvite(invite.id);
-        if (!context.mounted) return;
-        if (declined) {
-          showQuickNotice(context, l10n.profile_inviteDeclined);
-        } else {
-          final err = ref.read(inviteNotifierProvider).error;
-          showErrorNotice(context, err ?? l10n.profile_inviteDeclineFailed);
-        }
-      },
+      onAccept: (invite) => acceptInvite(context, ref, invite),
+      onDecline: (invite) => declineInvite(context, ref, invite),
       onRefresh: () {
         ref.read(inviteNotifierProvider.notifier).fetchInvites();
       },

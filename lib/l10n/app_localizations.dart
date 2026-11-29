@@ -662,6 +662,18 @@ abstract class AppLocalizations {
   /// **'See all'**
   String get home_seeAll;
 
+  /// No description provided for @home_inviteAsMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation to join as a member'**
+  String get home_inviteAsMember;
+
+  /// No description provided for @home_inviteAsManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation to join as a manager'**
+  String get home_inviteAsManager;
+
   /// No description provided for @home_needsDoing.
   ///
   /// In en, this message translates to:

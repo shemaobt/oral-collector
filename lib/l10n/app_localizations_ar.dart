@@ -293,6 +293,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_seeAll => 'عرض الكل';
 
   @override
+  String get home_inviteAsMember => 'دعوة للانضمام كعضو';
+
+  @override
+  String get home_inviteAsManager => 'دعوة للانضمام كمدير';
+
+  @override
   String get home_needsDoing => 'المتبقي';
 
   @override

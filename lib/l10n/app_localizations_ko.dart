@@ -290,6 +290,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_seeAll => '모두 보기';
 
   @override
+  String get home_inviteAsMember => '구성원으로 참여 초대';
+
+  @override
+  String get home_inviteAsManager => '관리자로 참여 초대';
+
+  @override
   String get home_needsDoing => '할 일';
 
   @override

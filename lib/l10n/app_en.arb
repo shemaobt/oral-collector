@@ -125,6 +125,8 @@
   "home_genres": "Genres",
   "home_latestRecordings": "Latest recordings",
   "home_seeAll": "See all",
+  "home_inviteAsMember": "Invitation to join as a member",
+  "home_inviteAsManager": "Invitation to join as a manager",
   "home_needsDoing": "To do",
   "home_toSave": "to save",
   "home_notSent": "not sent",

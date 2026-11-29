@@ -296,6 +296,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_seeAll => 'सभी देखें';
 
   @override
+  String get home_inviteAsMember => 'सदस्य के रूप में जुड़ने का निमंत्रण';
+
+  @override
+  String get home_inviteAsManager => 'प्रबंधक के रूप में जुड़ने का निमंत्रण';
+
+  @override
   String get home_needsDoing => 'करना बाकी';
 
   @override

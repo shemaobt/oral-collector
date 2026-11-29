@@ -297,6 +297,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_seeAll => 'Lihat semua';
 
   @override
+  String get home_inviteAsMember => 'Undangan bergabung sebagai anggota';
+
+  @override
+  String get home_inviteAsManager => 'Undangan bergabung sebagai manajer';
+
+  @override
   String get home_needsDoing => 'Yang perlu dikerjakan';
 
   @override

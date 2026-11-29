@@ -296,6 +296,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_seeAll => 'Ona zote';
 
   @override
+  String get home_inviteAsMember => 'Mwaliko wa kujiunga kama mwanachama';
+
+  @override
+  String get home_inviteAsManager => 'Mwaliko wa kujiunga kama meneja';
+
+  @override
   String get home_needsDoing => 'Yanayosubiri';
 
   @override
