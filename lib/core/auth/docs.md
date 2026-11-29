@@ -149,6 +149,12 @@ Path: @/lib/core/auth
   shows sign-in at once, then asks `POST /api/auth/logout` to revoke the refresh
   token. Offline or a timeout stays silent; any other failure, a keychain that
   fails to clear included, is reported, and none is thrown to the callers.
+- **Only the project roles follow the signed-in user, not a sign-out call
+  (ENG-3088).** `RoleNotifier` watches `currentUser?.id` and rebuilds empty
+  when it changes, and a fetch that returns after the user changed is dropped.
+  Until the new person's roles arrive, or if their fetch fails, they have the
+  lesser permission. The other per-person state (project list, active project,
+  invitations, recordings list, Home, storytellers) is not tied to the user yet.
 - **A real 401 on refresh logs the user out everywhere.** `handleUnauthorized`
   resetting state to `const AuthState()` clears `currentUser`, which the router
   and shells observe to redirect to login — there is no separate "session expired"

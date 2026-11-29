@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -21,6 +23,17 @@ class _FakeAuthNotifier extends AuthNotifier {
 
   @override
   AuthState build() => _initial;
+}
+
+class _Session extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState();
+
+  void signIn(String id, {bool admin = false}) => state = AuthState(
+    currentUser: User(id: id, email: '$id@x.org', isPlatformAdmin: admin),
+  );
+
+  void signOut() => state = const AuthState();
 }
 
 void main() {
@@ -139,6 +152,86 @@ void main() {
     test('is false for a non-admin with no manager role', () {
       final container = containerWith(admin: false);
       expect(container.read(canCreateProjectProvider), isFalse);
+    });
+  });
+
+  group('the roles follow the signed-in person', () {
+    late List<Future<http.Response>> answers;
+    late ProviderContainer container;
+
+    setUp(() {
+      answers = [];
+      when(() => client.get(any())).thenAnswer((_) => answers.removeAt(0));
+      container = ProviderContainer(
+        overrides: [
+          authenticatedClientProvider.overrideWithValue(client),
+          authNotifierProvider.overrideWith(_Session.new),
+        ],
+      );
+      addTearDown(container.dispose);
+    });
+
+    Future<void> signIn(String id, String roles, {bool admin = false}) async {
+      container.read(authNotifierProvider.notifier) as _Session
+        ..signOut()
+        ..signIn(id, admin: admin);
+      answers.add(Future.value(http.Response(roles, 200)));
+      await container.read(roleNotifierProvider.notifier).fetchRolesForProjects(
+        ['p1'],
+      );
+    }
+
+    bool canCreate() => container.read(canCreateProjectProvider);
+    bool canManage(String id) =>
+        container.read(roleNotifierProvider.notifier).canManageProject(id);
+
+    test('a member after an admin cannot create; a manager after a member '
+        'can', () async {
+      await signIn(
+        'admin',
+        '{"project_roles": {"p1": "manager"}}',
+        admin: true,
+      );
+      await signIn('member', '{"project_roles": {"p1": "member"}}');
+      expect((canCreate(), canManage('p1')), (false, false));
+
+      await signIn('manager', '{"project_roles": {"p1": "manager"}}');
+      expect((canCreate(), canManage('p1')), (true, true));
+    });
+
+    test('the next person gets their own roles from the server', () async {
+      await signIn('ana', '{"project_roles": {"p1": "manager"}}');
+      await signIn('bia', '{"project_roles": {"p2": "manager"}}');
+      expect((canManage('p1'), canManage('p2')), (false, true));
+    });
+
+    test('until their roles arrive, and when the fetch fails, the next person '
+        'has the lesser permission, never an earlier one\'s', () async {
+      await signIn('ana', '{"project_roles": {"p1": "manager"}}');
+
+      final session = container.read(authNotifierProvider.notifier) as _Session;
+      final roles = container.read(roleNotifierProvider.notifier);
+      Future<void> pendingFetch(String id, Completer<http.Response> answer) {
+        session
+          ..signOut()
+          ..signIn(id);
+        answers.add(answer.future);
+        return roles.fetchRolesForProjects(['p1']);
+      }
+
+      final caio = Completer<http.Response>();
+      final caioFetch = pendingFetch('caio', caio);
+      final bia = Completer<http.Response>();
+      final biaFetch = pendingFetch('bia', bia);
+      expect((canCreate(), canManage('p1')), (false, false));
+
+      caio.complete(http.Response('{"project_roles": {"p1": "manager"}}', 200));
+      await caioFetch;
+      expect((canCreate(), canManage('p1')), (false, false));
+
+      bia.complete(http.Response('boom', 500));
+      await biaFetch;
+      expect((canCreate(), canManage('p1')), (false, false));
     });
   });
 }
