@@ -308,12 +308,6 @@ abstract class AppLocalizations {
   /// **'Create '**
   String get auth_createWord;
 
-  /// No description provided for @auth_createNewline.
-  ///
-  /// In en, this message translates to:
-  /// **'Create\n'**
-  String get auth_createNewline;
-
   /// No description provided for @auth_account.
   ///
   /// In en, this message translates to:
@@ -395,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @auth_signUpSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Join our community of story collectors.'**
+  /// **'Join the story collectors.'**
   String get auth_signUpSubtitle;
 
   /// No description provided for @auth_backToSignIn.

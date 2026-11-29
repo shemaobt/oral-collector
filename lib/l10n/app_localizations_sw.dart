@@ -105,9 +105,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_createWord => 'Unda ';
 
   @override
-  String get auth_createNewline => 'Unda\n';
-
-  @override
   String get auth_account => 'Akaunti';
 
   @override
@@ -150,8 +147,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Tayari kuna akaunti yenye barua pepe hii.';
 
   @override
-  String get auth_signUpSubtitle =>
-      'Jiunge na jumuiya yetu ya wakusanyaji wa hadithi.';
+  String get auth_signUpSubtitle => 'Jiunge na wakusanyaji wa hadithi.';
 
   @override
   String get auth_backToSignIn => 'Rudi kuingia';

@@ -105,9 +105,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_createWord => 'बनाएँ ';
 
   @override
-  String get auth_createNewline => 'बनाएँ\n';
-
-  @override
   String get auth_account => 'खाता';
 
   @override
@@ -151,8 +148,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस ईमेल से एक खाता पहले से मौजूद है।';
 
   @override
-  String get auth_signUpSubtitle =>
-      'कहानी संग्रहकर्ताओं के हमारे समुदाय से जुड़ें।';
+  String get auth_signUpSubtitle => 'कहानी संग्रहकर्ताओं से जुड़ें।';
 
   @override
   String get auth_backToSignIn => 'साइन इन पर वापस जाएँ';

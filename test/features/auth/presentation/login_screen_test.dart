@@ -22,6 +22,7 @@ import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_password_field.dart';
 
 import '../../../support/router_app.dart';
+import '../../../support/system_back.dart';
 
 class _NoSession extends AuthNotifier {
   @override
@@ -358,7 +359,7 @@ void main() {
         'shows no band there', (tester) async {
       await pumpAt(tester, '/signup');
       await _fill(tester, ['Ana', 'a@b.co', 'longenough']);
-      await tester.tap(find.text(l10n.auth_createAccount));
+      await tester.tap(find.widgetWithText(AppButton, l10n.auth_createAccount));
       await tester.pump();
       await tester.ensureVisible(find.text(l10n.auth_haveAccountSignIn));
       await tester.tap(find.text(l10n.auth_haveAccountSignIn));
@@ -369,5 +370,24 @@ void main() {
       expect(find.text(l10n.auth_welcomeBack), findsOne);
       expect(otherBand, findsNothing);
     });
+  });
+
+  group('on the phone, a system back from the pages sign-in opens', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    for (final opener in [l10n.auth_createAccount, l10n.auth_forgotPassword]) {
+      testWidgets('«$opener» then back shows sign-in', (tester) async {
+        await pumpApp(tester, at: '/login', auth: _NoSession.new);
+        await tester.ensureVisible(find.text(opener));
+        await tester.tap(find.text(opener));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.auth_welcomeBack), findsNothing);
+
+        await simulateSystemBack();
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.auth_welcomeBack), findsOne);
+      });
+    }
   });
 }

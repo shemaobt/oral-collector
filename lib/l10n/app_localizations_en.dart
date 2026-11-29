@@ -105,9 +105,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_createWord => 'Create ';
 
   @override
-  String get auth_createNewline => 'Create\n';
-
-  @override
   String get auth_account => 'Account';
 
   @override
@@ -150,7 +147,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'An account with this email already exists.';
 
   @override
-  String get auth_signUpSubtitle => 'Join our community of story collectors.';
+  String get auth_signUpSubtitle => 'Join the story collectors.';
 
   @override
   String get auth_backToSignIn => 'Back to sign in';

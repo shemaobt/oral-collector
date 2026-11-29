@@ -105,9 +105,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_createWord => 'Wokim ';
 
   @override
-  String get auth_createNewline => 'Wokim\n';
-
-  @override
   String get auth_account => 'Akaun';
 
   @override
@@ -150,8 +147,7 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Wanpela akaun i gat pinis long dispela imel.';
 
   @override
-  String get auth_signUpSubtitle =>
-      'Joinim komuniti bilong ol man i bungim stori.';
+  String get auth_signUpSubtitle => 'Joinim ol man i bungim stori.';
 
   @override
   String get auth_backToSignIn => 'Go bek long sain in';

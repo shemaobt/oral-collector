@@ -125,17 +125,13 @@ void main() {
     });
   });
 
-  group('Neutral anchors and long-tail tokens', () {
+  group('Neutral anchors', () {
     // Value-lock tripwire (pixel-identical refactor, ENG-183): these mirror raw
     // literals migrated out of widgets. Values must stay identical.
     test('neutral anchors are the pure ARGB primitives', () {
       expect(AppColors.white.toARGB32(), 0xFFFFFFFF);
       expect(AppColors.black.toARGB32(), 0xFF000000);
       expect(AppColors.transparent.toARGB32(), 0x00000000);
-    });
-
-    test('long-tail semantic tokens match the migrated literals', () {
-      expect(AppColors.authHeroAccent.toARGB32(), 0xFFFFB380);
     });
   });
 

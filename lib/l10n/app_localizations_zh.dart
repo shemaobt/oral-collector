@@ -105,9 +105,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_createWord => '创建 ';
 
   @override
-  String get auth_createNewline => '创建\n';
-
-  @override
   String get auth_account => '账户';
 
   @override
@@ -147,7 +144,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_failAccountExistsTitle => '此邮箱已有账户。';
 
   @override
-  String get auth_signUpSubtitle => '加入我们的故事收集者社区。';
+  String get auth_signUpSubtitle => '加入故事收集者的行列。';
 
   @override
   String get auth_backToSignIn => '返回登录';

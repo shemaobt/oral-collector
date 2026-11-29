@@ -44,7 +44,7 @@ class LoginForm extends StatelessWidget {
           validator: (value) => checkEmail(l10n, value),
         ),
         const SizedBox(height: 18),
-        _InViewWhileFocused(
+        InViewWhileFocused(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -83,16 +83,16 @@ class LoginForm extends StatelessWidget {
   }
 }
 
-class _InViewWhileFocused extends StatefulWidget {
-  const _InViewWhileFocused({required this.child});
+class InViewWhileFocused extends StatefulWidget {
+  const InViewWhileFocused({super.key, required this.child});
 
   final Widget child;
 
   @override
-  State<_InViewWhileFocused> createState() => _InViewWhileFocusedState();
+  State<InViewWhileFocused> createState() => InViewWhileFocusedState();
 }
 
-class _InViewWhileFocusedState extends State<_InViewWhileFocused>
+class InViewWhileFocusedState extends State<InViewWhileFocused>
     with WidgetsBindingObserver {
   bool _focused = false;
   double _statusBar = 0;
