@@ -1246,6 +1246,39 @@ void main() {
       expect(state.blockReason, isNull);
       expect(state.lastSyncAt, isNotNull);
     });
+
+    test('clears the block when the device joins Wi-Fi while online', () async {
+      final controller = StreamController<bool>();
+      when(
+        () => mockConnectivity.onConnectivityChanged,
+      ).thenAnswer((_) => controller.stream);
+      addTearDown(controller.close);
+      container.read(syncNotifierProvider);
+      await Future<void>.delayed(Duration.zero);
+      await container.read(syncNotifierProvider.notifier).syncAll();
+
+      when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => true);
+      controller.add(true);
+      await pumpEventQueue();
+
+      expect(container.read(syncNotifierProvider).blockReason, isNull);
+    });
+
+    test('clears the block when Wi-Fi only is switched off', () async {
+      container.read(syncNotifierProvider);
+      await Future<void>.delayed(Duration.zero);
+      final notifier = container.read(syncNotifierProvider.notifier);
+      await notifier.syncAll();
+
+      await notifier.updateSettings(
+        const SyncSettings(
+          autoUploadWifiOnly: false,
+          autoRemoveAfterUpload: false,
+        ),
+      );
+
+      expect(container.read(syncNotifierProvider).blockReason, isNull);
+    });
   });
 
   // The Wi-Fi-only preference was state-only: turning it off lasted until the
