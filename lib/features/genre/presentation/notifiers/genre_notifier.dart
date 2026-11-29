@@ -74,6 +74,6 @@ class GenreNotifier extends Notifier<GenreState> {
   }
 
   void invalidate() {
-    state = state.copyWith(clearLastFetched: true, genres: const []);
+    state = state.copyWith(clearLastFetched: true);
   }
 }

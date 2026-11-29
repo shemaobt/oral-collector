@@ -6,7 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/l10n/locale_provider.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
+import 'package:oral_collector/features/genre/data/genre_cache.dart';
+import 'package:oral_collector/features/genre/data/providers.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/domain/repositories/genre_repository.dart';
 import 'package:oral_collector/features/genre/presentation/genre_detail_screen.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
@@ -24,6 +27,7 @@ import 'package:oral_collector/features/project/domain/entities/language.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/domain/entities/stats.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
+import 'package:oral_collector/features/project/domain/repositories/stats_repository.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
@@ -232,6 +236,35 @@ class _LateCache implements ProjectCache {
   Future<void> write(List<Project> projects, List<Language> languages) async {}
 }
 
+class _Checks implements GenreRepository, GenreCache, StatsRepository {
+  Completer<void>? slowGenres;
+  Completer<void>? slowStats;
+  bool down = false;
+
+  Future<void> _answer(Completer<void>? slow) async {
+    if (slow case final held?) await held.future;
+    if (down) throw const ServerException(statusCode: 503);
+  }
+
+  @override
+  Future<List<Genre>> listGenres() async {
+    await _answer(slowGenres);
+    return [for (final (id, name) in _genreNames) Genre(id: id, name: name)];
+  }
+
+  @override
+  Future<Map<String, GenreStat>> fetchGenreStats(String projectId) async {
+    await _answer(slowStats);
+    return const {};
+  }
+
+  @override
+  Future<List<Genre>?> read() async => null;
+
+  @override
+  Future<void> write(List<Genre> genres) async {}
+}
+
 class _NoStats extends StatsNotifier {
   @override
   StatsState build() => const StatsState();
@@ -270,6 +303,7 @@ Future<ProviderContainer> _homeWith(
   ProjectCache? cache,
   HomeState home = const HomeState(),
   bool settled = true,
+  _Checks? checks,
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
@@ -280,9 +314,17 @@ Future<ProviderContainer> _homeWith(
       if (genresLoading) genreNotifierProvider.overrideWith(_GenresLoading.new),
       canCreateProjectProvider.overrideWithValue(canCreate),
       homeNotifierProvider.overrideWith(() => _Home(home)),
-      if (cache != null) genreNotifierProvider.overrideWith(_Genres.new),
+      if (checks != null) ...[
+        genreNotifierProvider.overrideWith(GenreNotifier.new),
+        genreRepositoryProvider.overrideWithValue(checks),
+        genreCacheProvider.overrideWithValue(checks),
+        statsNotifierProvider.overrideWith(StatsNotifier.new),
+        statsRepositoryProvider.overrideWithValue(checks),
+      ] else ...[
+        if (cache != null) genreNotifierProvider.overrideWith(_Genres.new),
+        statsNotifierProvider.overrideWith(_NoStats.new),
+      ],
       localeProvider.overrideWith(_English.new),
-      statsNotifierProvider.overrideWith(_NoStats.new),
       projectNotifierProvider.overrideWith(ProjectNotifier.new),
       projectRepositoryProvider.overrideWithValue(server),
       projectCacheProvider.overrideWithValue(cache ?? _NoCache()),
@@ -560,6 +602,60 @@ void main() {
     expect(find.text('11 h 30 min'), findsOneWidget);
     expect(find.byType(HomeStillCard), findsNothing);
     server.slow!.complete();
+  });
+
+  group('puxar', () {
+    Future<_Checks> pulledHome(WidgetTester tester) async {
+      final checks = _Checks();
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: checks,
+      );
+      expect(find.text('Narrative'), findsOneWidget);
+      return checks;
+    }
+
+    Future<void> pull(WidgetTester tester) async {
+      await tester.fling(find.text(project.name), const Offset(0, 400), 1000);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    testWidgets('a pull keeps the genres card, even with no hours yet, while '
+        'it checks', (tester) async {
+      final checks = await pulledHome(tester)
+        ..slowGenres = Completer()
+        ..slowStats = Completer();
+      final shown = <bool>[];
+      void look() => shown.add(
+        find.text('Narrative').evaluate().isNotEmpty &&
+            find.byType(HomeStillCard).evaluate().isEmpty,
+      );
+
+      await pull(tester);
+      look();
+      checks.slowGenres!.complete();
+      await tester.pump(const Duration(milliseconds: 300));
+      look();
+      checks.slowStats!.complete();
+      await tester.pumpAndSettle();
+
+      expect(shown, [true, true]);
+    });
+
+    testWidgets('a failed pull keeps the genres card and the line stops', (
+      tester,
+    ) async {
+      (await pulledHome(tester)).down = true;
+
+      await pull(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Narrative'), findsOneWidget);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
   });
 
   group('internet line', () {

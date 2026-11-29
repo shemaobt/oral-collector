@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_notifier.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/router/tab_visits.dart';
@@ -165,11 +166,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     await ref.read(homeNotifierProvider.notifier).refreshAll();
     if (!ref.read(syncNotifierProvider).isOnline) return;
     ref.read(genreNotifierProvider.notifier).invalidate();
-    await Future.wait([
-      ref.read(inviteNotifierProvider.notifier).fetchInvites(),
-      ref.read(projectNotifierProvider.notifier).fetchProjects(),
-      ref.read(genreNotifierProvider.notifier).fetchGenres(),
-    ]);
+    try {
+      await Future.wait([
+        ref.read(inviteNotifierProvider.notifier).fetchInvites(),
+        ref.read(projectNotifierProvider.notifier).fetchProjects(),
+        ref.read(genreNotifierProvider.notifier).fetchGenres(),
+      ]);
+    } on AppException {
+      return;
+    }
     _fetchStatsIfNeeded();
   }
 
@@ -224,7 +229,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
         waiting ||
         (activeProject != null &&
             ((genreState.genres.isEmpty && genreState.isLoading) ||
-                (statsState.genreStats.isEmpty && statsState.isLoading)));
+                (statsState.answeredFor != activeProject.id &&
+                    statsState.isLoading)));
     _genresWaited |= genresWaiting;
     final colors = AppColors.of(context);
 
