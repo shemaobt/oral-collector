@@ -79,8 +79,8 @@
   "auth_forgotPasswordSubtitle": "We'll send a link to your email.",
   "auth_sendResetLink": "Send link",
   "auth_sending": "Sending…",
-  "auth_checkYourEmail": "Check Your Email",
-  "auth_resetEmailSent": "We sent a password reset link to {email}. Check your inbox and follow the link to set a new password.",
+  "auth_checkYourEmail": "Check your email",
+  "auth_resetEmailSent": "We sent a link to {email}.",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -88,7 +88,6 @@
       }
     }
   },
-  "auth_openEmailApp": "Open Email App",
   "auth_resendEmail": "Resend",
   "auth_backToLogin": "Back to Sign In",
   "auth_newPassword": "New Password",
