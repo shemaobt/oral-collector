@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../features/recording/presentation/widgets/recording_navigation_guard.dart';
 import '../../../l10n/app_localizations.dart';
+import '../brush_sign.dart';
+import '../pressable.dart';
 import '../user_avatar.dart';
 import 'tab_item.dart';
 
@@ -17,12 +18,14 @@ class WebSidebar extends ConsumerWidget {
     required this.tabs,
     required this.selectedIndex,
     required this.onTabTapped,
+    required this.onOpenProfile,
     required this.pendingInvites,
   });
 
   final List<TabItem> tabs;
   final int selectedIndex;
   final ValueChanged<int> onTabTapped;
+  final VoidCallback onOpenProfile;
   final int pendingInvites;
 
   @override
@@ -79,6 +82,7 @@ class WebSidebar extends ConsumerWidget {
                 email: user.email,
                 colors: colors,
                 theme: theme,
+                onOpenProfile: onOpenProfile,
                 onLogout: () async {
                   final canGo = await confirmRecordingNavigationFromTab(
                     context,
@@ -194,6 +198,7 @@ class _SidebarUserRow extends StatelessWidget {
     required this.email,
     required this.colors,
     required this.theme,
+    required this.onOpenProfile,
     required this.onLogout,
   });
 
@@ -202,50 +207,58 @@ class _SidebarUserRow extends StatelessWidget {
   final String? email;
   final AppColorSet colors;
   final ThemeData theme;
+  final VoidCallback onOpenProfile;
   final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
-    final avatar = UserAvatar(
-      radius: 16,
-      avatarUrl: avatarUrl,
-      displayName: displayName,
-      email: email,
-    );
+    final l10n = AppLocalizations.of(context);
+    final name = displayName ?? email ?? '';
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: SpacingScale.s8,
-      ),
-      decoration: BoxDecoration(
-        color: colors.surfaceAlt.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(RadiusScale.r8),
-      ),
+    return SizedBox(
+      height: _pillHeight,
       child: Row(
         children: [
-          avatar,
-          const SizedBox(width: SpacingScale.s8),
           Expanded(
-            child: Text(
-              displayName ?? email ?? '',
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
+            child: Pressable(
+              onTap: onOpenProfile,
+              label: l10n.profile_openFor(name),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 14),
+                child: Row(
+                  children: [
+                    UserAvatar(
+                      radius: 16,
+                      avatarUrl: avatarUrl,
+                      displayName: displayName,
+                      email: email,
+                    ),
+                    const SizedBox(width: SpacingScale.s12),
+                    Expanded(
+                      child: Text(
+                        name,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 15,
+                          color: colors.secondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
-          Material(
-            color: AppColors.transparent,
-            child: InkWell(
+          SizedBox(
+            width: 48,
+            child: Pressable(
               onTap: onLogout,
-              borderRadius: BorderRadius.circular(RadiusScale.r8),
-              child: Padding(
-                padding: const EdgeInsets.all(SpacingScale.s4),
-                child: Icon(
-                  LucideIcons.logOut,
-                  size: 16,
+              label: l10n.profile_logOut,
+              child: Center(
+                child: BrushSign(
+                  Sign.logout,
+                  size: 18,
                   color: colors.secondary,
                 ),
               ),

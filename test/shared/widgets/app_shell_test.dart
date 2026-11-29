@@ -4,7 +4,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
@@ -144,6 +143,13 @@ GoRouter _buildRouter({Map<String, WidgetBuilder> screens = const {}}) {
         ],
       ),
       GoRoute(
+        path: '/profile',
+        builder: (_, _) => const Scaffold(
+          key: ValueKey('profile-screen'),
+          body: Center(child: Text('profile page')),
+        ),
+      ),
+      GoRoute(
         path: '/login',
         builder: (_, _) => const Scaffold(
           key: ValueKey('login-screen'),
@@ -159,7 +165,7 @@ Future<void> _pumpShell(
   required _FakeRecordingSessionNotifier rec,
   required _FakeAuthNotifier auth,
 }) async {
-  tester.view.physicalSize = const Size(1024, 800);
+  tester.view.physicalSize = const Size(1280, 810);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {
     tester.view.resetPhysicalSize();
@@ -594,6 +600,44 @@ void main() {
     );
   });
 
+  group('the person at the foot of the web menu (ENG-3039)', () {
+    Finder profileTap() => find.text('Test User');
+
+    testWidgets(
+      'while a recording is being saved it shows the notice and stays',
+      (tester) async {
+        final rec = _FakeRecordingSessionNotifier(
+          const RecordingState(
+            finalizationStage: FinalizationStage.compressingAudio,
+          ),
+        );
+        final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+        await _pumpShell(tester, rec: rec, auth: auth);
+        await tester.tap(profileTap(), warnIfMissed: false);
+        await tester.pump();
+
+        expect(
+          find.text('Saving your recording — please wait a moment.'),
+          findsOneWidget,
+        );
+        expect(find.text('profile page'), findsNothing);
+        expect(find.text('home page'), findsOneWidget);
+      },
+    );
+
+    testWidgets('when idle it opens the profile page', (tester) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+      await _pumpShell(tester, rec: rec, auth: auth);
+      await tester.tap(profileTap(), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.text('profile page'), findsOneWidget);
+    });
+  });
+
   group('AppShell logout guard (G1)', () {
     testWidgets(
       'logout while recording shows the block-nav dialog and does not log out yet',
@@ -605,7 +649,11 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is BrushSign && w.sign == Sign.logout,
+          ),
+        );
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -626,7 +674,11 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is BrushSign && w.sign == Sign.logout,
+          ),
+        );
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -649,7 +701,11 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is BrushSign && w.sign == Sign.logout,
+          ),
+        );
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -670,7 +726,11 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is BrushSign && w.sign == Sign.logout,
+          ),
+        );
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();

@@ -195,6 +195,9 @@ class _AppShellState extends ConsumerState<AppShell> {
               tabs: tabs,
               selectedIndex: selectedIndex,
               onTabTapped: (index) => _navigateToTab(tabs[index]),
+              onOpenProfile: () => _navigateToTab(
+                tabs.firstWhere((tab) => tab.path == '/profile'),
+              ),
               pendingInvites: pendingInvites,
             ),
             Expanded(child: _shellWithVisits()),
