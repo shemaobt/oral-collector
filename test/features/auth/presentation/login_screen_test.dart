@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/auth/presentation/login_screen.dart';
+import 'package:oral_collector/features/auth/presentation/widgets/entrance_fields.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_password_field.dart';
 
 class _NoSession extends AuthNotifier {
@@ -45,6 +47,8 @@ final _password = find.descendant(
 );
 
 Future<void> _focusPassword(WidgetTester tester, double keyboard) async {
+  await tester.ensureVisible(_password);
+  await tester.pumpAndSettle();
   await tester.tap(_password);
   await tester.pump();
   tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
@@ -66,61 +70,69 @@ void main() {
   });
 
   testWidgets(
-    'with the keyboard open on the password, the field and the sign-in '
-    'button stay above it and the photo stays put',
+    'with the keyboard open on the password, the field and the whole sign-in '
+    'button stay above it, typed into or refused, and the photo stays put',
     (tester) async {
       const keyboard = 336.0;
       const height = 844.0;
+      const visibleBottom = height - keyboard;
       final l10n = await _pumpSignIn(tester, size: const Size(390, height));
       final photo = find.image(const AssetImage('assets/hero_login.jpg'));
       final photoTop = tester.getTopLeft(photo).dy;
+      final signIn = find.widgetWithText(AppButton, l10n.auth_signIn);
+
+      void expectClear() {
+        expect(
+          tester.getBottomLeft(_password).dy,
+          lessThanOrEqualTo(visibleBottom),
+        );
+        expect(
+          tester.getBottomLeft(signIn).dy,
+          lessThanOrEqualTo(visibleBottom),
+        );
+        expect(tester.getTopLeft(photo).dy, photoTop);
+      }
 
       await _focusPassword(tester, keyboard);
+      expectClear();
 
-      const visibleBottom = height - keyboard;
-      expect(
-        tester.getBottomLeft(_password).dy,
-        lessThanOrEqualTo(visibleBottom),
-      );
-      expect(
-        tester.getBottomLeft(find.text(l10n.auth_signIn)).dy,
-        lessThanOrEqualTo(visibleBottom),
-      );
-      expect(tester.getTopLeft(photo).dy, photoTop);
+      await tester.enterText(_password, 'x');
+      await tester.pumpAndSettle();
+      expectClear();
+
+      await tester.tap(signIn);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.auth_emailRequired), findsOne);
+      expectClear();
     },
   );
 
   testWidgets(
-    'on a short landscape phone with the keyboard open, scrolling brings the '
-    'sign-in button into view',
+    'on a short landscape phone with the keyboard open, the password stays '
+    'below the status bar and scrolling brings the sign-in button into view',
     (tester) async {
       const keyboard = 162.0;
       const height = 320.0;
+      const statusBar = 24.0;
       const visible = height - keyboard;
       final l10n = await _pumpSignIn(
         tester,
         size: const Size(568, height),
-        padding: const FakeViewPadding(left: 47, right: 47, bottom: 21),
+        padding: const FakeViewPadding(top: statusBar, bottom: 21),
       );
       await _focusPassword(tester, keyboard);
-      final signIn = find.text(l10n.auth_signIn);
+      final signIn = find.widgetWithText(AppButton, l10n.auth_signIn);
 
-      final sheet = find
-          .byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-          )
-          .first;
-      await tester.drag(sheet, const Offset(0, 1000));
-      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.byType(EntrancePasswordField)).dy,
+        greaterThanOrEqualTo(statusBar),
+      );
+      expect(tester.getBottomLeft(_password).dy, lessThanOrEqualTo(visible));
       expect(tester.getBottomLeft(signIn).dy, greaterThan(visible));
 
-      for (var i = 0; i < 10; i++) {
-        if (tester.getBottomLeft(signIn).dy <= visible) break;
-        await tester.drag(sheet, const Offset(0, -60));
-        await tester.pumpAndSettle();
-      }
+      await tester.drag(_password, const Offset(0, -100));
+      await tester.pumpAndSettle();
 
-      expect(tester.getTopLeft(signIn).dy, greaterThanOrEqualTo(0));
       expect(tester.getBottomLeft(signIn).dy, lessThanOrEqualTo(visible));
     },
   );

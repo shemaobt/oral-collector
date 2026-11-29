@@ -243,13 +243,12 @@ Path: @/lib/shared/widgets
 - **`AppField`** ([app_field.dart](app_field.dart)) is the one text field a screen
   may use. It wraps `TextFormField` and takes its whole look from the theme; it
   has no style of its own. `onCard` gives the on-a-card field.
-  `enabled: false` switches it off. `scrollPadding` is how much room around the
-  field a scroll keeps clear of the keyboard when it takes focus (20 unless asked).
+  `enabled: false` switches it off.
 
 - **`AppPasswordField`** ([app_password_field.dart](app_password_field.dart))
   is an `AppField` for a password: the lock (18) at the start, the text hidden,
   and an eye (18) plus the word Mostrar/Ocultar at the end that gives way to the
-  typed text at large type. It passes `scrollPadding` on to its `AppField`.
+  typed text at large type.
 
 - **`AppTick` and `AppSwitch`** ([app_tick.dart](app_tick.dart),
   [app_switch.dart](app_switch.dart)) are the kit's hand-cut tick (26 square,

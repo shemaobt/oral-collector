@@ -16,7 +16,6 @@ class AppPasswordField extends StatefulWidget {
     this.sign = Sign.lock,
     this.textInputAction,
     this.onFieldSubmitted,
-    this.scrollPadding = const EdgeInsets.all(20),
   });
 
   final String hint;
@@ -25,7 +24,6 @@ class AppPasswordField extends StatefulWidget {
   final Sign sign;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onFieldSubmitted;
-  final EdgeInsets scrollPadding;
 
   @override
   State<AppPasswordField> createState() => _AppPasswordFieldState();
@@ -50,7 +48,6 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       obscureText: _hidden,
       textInputAction: widget.textInputAction,
       onFieldSubmitted: widget.onFieldSubmitted,
-      scrollPadding: widget.scrollPadding,
       suffixIcon: Pressable(
         onTap: () => setState(() => _hidden = !_hidden),
         label: _hidden

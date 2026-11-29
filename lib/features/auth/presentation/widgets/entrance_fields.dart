@@ -110,7 +110,6 @@ class EntrancePasswordField extends StatelessWidget {
     this.sign = Sign.lock,
     this.textInputAction,
     this.onFieldSubmitted,
-    this.scrollPadding = const EdgeInsets.all(20),
   });
 
   final String label;
@@ -120,7 +119,6 @@ class EntrancePasswordField extends StatelessWidget {
   final Sign sign;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onFieldSubmitted;
-  final EdgeInsets scrollPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +134,6 @@ class EntrancePasswordField extends StatelessWidget {
           validator: validator,
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
-          scrollPadding: scrollPadding,
         ),
       ],
     );
