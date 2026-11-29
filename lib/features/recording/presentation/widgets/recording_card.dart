@@ -28,12 +28,8 @@ Color? _statusAccent(String uploadStatus, AppColorSet colors) =>
     switch (uploadStatus) {
       'uploaded' || 'verified' => colors.info,
       'uploading' => colors.accent,
-      'failed' ||
-      'failed_conflict' ||
-      'failed_description' ||
-      'failed_exhausted' ||
-      'failed_missing_file' => colors.error,
-      final status when isRefusalStatus(status) => colors.error,
+      'failed' => colors.error,
+      final status when stoppedUploadStatuses.contains(status) => colors.error,
       _ => null,
     };
 

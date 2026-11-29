@@ -311,13 +311,9 @@ class LocalRecordingRepository {
               ..addColumns([_db.localRecordings.id])
               ..where(
                 _db.localRecordings.projectId.equals(projectId) &
-                    _db.localRecordings.uploadStatus.isIn([
-                      'failed_conflict',
-                      'failed_description',
-                      'failed_exhausted',
-                      'failed_missing_file',
-                      ...refusalStatuses,
-                    ]),
+                    _db.localRecordings.uploadStatus.isIn(
+                      stoppedUploadStatuses,
+                    ),
               ))
             .get();
     return [for (final row in rows) row.read(_db.localRecordings.id)!];
