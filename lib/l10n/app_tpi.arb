@@ -87,6 +87,7 @@
   "auth_invalidResetLink": "Dispela link i no gat wok moa",
   "auth_invalidResetLinkMessage": "Taim bilong en i pinis o ol i yusim pinis.",
   "auth_requestNewLink": "Askim narapela link",
+  "auth_deadLinkSign": "I no kamap",
   "home_greetingMorning": "Moning tru",
   "home_greetingAfternoon": "Apinun tru",
   "home_greetingEvening": "Gut nait",

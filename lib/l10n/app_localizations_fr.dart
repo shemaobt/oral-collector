@@ -267,6 +267,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_requestNewLink => 'Demander un autre lien';
 
   @override
+  String get auth_deadLinkSign => 'Ça n\'a pas marché';
+
+  @override
   String get home_greetingMorning => 'Bonjour';
 
   @override

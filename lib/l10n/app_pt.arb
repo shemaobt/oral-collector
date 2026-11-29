@@ -87,6 +87,7 @@
   "auth_invalidResetLink": "Este link não vale mais",
   "auth_invalidResetLinkMessage": "Ele venceu ou já foi usado.",
   "auth_requestNewLink": "Pedir outro link",
+  "auth_deadLinkSign": "Não deu certo",
   "home_greetingMorning": "Bom dia",
   "home_greetingAfternoon": "Boa tarde",
   "home_greetingEvening": "Boa noite",

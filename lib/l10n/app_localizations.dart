@@ -614,6 +614,12 @@ abstract class AppLocalizations {
   /// **'Ask for another link'**
   String get auth_requestNewLink;
 
+  /// No description provided for @auth_deadLinkSign.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work'**
+  String get auth_deadLinkSign;
+
   /// No description provided for @home_greetingMorning.
   ///
   /// In en, this message translates to:

@@ -87,6 +87,7 @@
   "auth_invalidResetLink": "Tautan ini sudah tidak berlaku",
   "auth_invalidResetLinkMessage": "Tautan kedaluwarsa atau sudah dipakai.",
   "auth_requestNewLink": "Minta tautan lain",
+  "auth_deadLinkSign": "Tidak berhasil",
   "home_greetingMorning": "Selamat pagi",
   "home_greetingAfternoon": "Selamat siang",
   "home_greetingEvening": "Selamat malam",

@@ -257,7 +257,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_invalidResetLinkMessage => '它已过期或已被使用过。';
 
   @override
-  String get auth_requestNewLink => '请求新链接';
+  String get auth_requestNewLink => '再申请一个链接';
+
+  @override
+  String get auth_deadLinkSign => '没有成功';
 
   @override
   String get home_greetingMorning => '早上好';

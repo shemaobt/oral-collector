@@ -87,6 +87,7 @@
   "auth_invalidResetLink": "Kiungo hiki hakifai tena",
   "auth_invalidResetLinkMessage": "Kimeisha muda au kimeshatumika.",
   "auth_requestNewLink": "Omba kiungo kingine",
+  "auth_deadLinkSign": "Haikufanikiwa",
   "home_greetingMorning": "Habari za asubuhi",
   "home_greetingAfternoon": "Habari za mchana",
   "home_greetingEvening": "Habari za jioni",

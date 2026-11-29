@@ -266,6 +266,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_requestNewLink => 'Minta tautan lain';
 
   @override
+  String get auth_deadLinkSign => 'Tidak berhasil';
+
+  @override
   String get home_greetingMorning => 'Selamat pagi';
 
   @override

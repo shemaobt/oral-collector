@@ -130,6 +130,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     return EntranceOutcome(
       sign: Sign.info,
       tone: DiscTone.failed,
+      signLabel: l10n.auth_deadLinkSign,
       title: l10n.auth_invalidResetLink,
       sentence: EntranceSentence(
         text: l10n.auth_invalidResetLinkMessage,

@@ -266,6 +266,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_requestNewLink => 'اطلب رابطًا آخر';
 
   @override
+  String get auth_deadLinkSign => 'لم ينجح الأمر';
+
+  @override
   String get home_greetingMorning => 'صباح الخير';
 
   @override

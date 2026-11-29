@@ -266,6 +266,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_requestNewLink => 'Askim narapela link';
 
   @override
+  String get auth_deadLinkSign => 'I no kamap';
+
+  @override
   String get home_greetingMorning => 'Moning tru';
 
   @override
