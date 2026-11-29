@@ -112,6 +112,7 @@
   "home_waitingWifi": "{count}개 Wi-Fi 대기 중",
   "home_loadingProjects": "프로젝트 로딩 중...",
   "home_loadingGenres": "장르 로딩 중...",
+  "home_loadFailed": "프로젝트를 불러오지 못했습니다.",
   "home_noProject": "아직 프로젝트에 참여하지 않았습니다",
   "home_noProjectAskInvite": "프로젝트 관리자에게 초대를 요청하세요.",
   "home_noProjectAcceptInvite": "초대를 수락하여 시작하세요.",

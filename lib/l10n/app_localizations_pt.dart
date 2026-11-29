@@ -60,7 +60,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_next => 'Próximo';
 
   @override
-  String get common_retry => 'Tentar novamente';
+  String get common_retry => 'Tentar de novo';
 
   @override
   String get common_move => 'Mover';
@@ -348,6 +348,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get home_loadingGenres => 'Carregando gêneros...';
+
+  @override
+  String get home_loadFailed => 'Não deu para carregar o projeto.';
 
   @override
   String get home_noProject => 'Você ainda não está em um projeto';

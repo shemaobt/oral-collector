@@ -122,6 +122,7 @@
   "home_waitingWifi": "{count} 个等待 Wi-Fi",
   "home_loadingProjects": "加载项目中...",
   "home_loadingGenres": "加载体裁中...",
+  "home_loadFailed": "无法加载项目。",
   "home_noProject": "你还没有加入任何项目",
   "home_noProjectAskInvite": "请负责项目的人邀请你。",
   "home_noProjectAcceptInvite": "接受邀请即可开始。",

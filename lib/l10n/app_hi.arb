@@ -112,6 +112,7 @@
   "home_waitingWifi": "{count} Wi-Fi की प्रतीक्षा में",
   "home_loadingProjects": "प्रोजेक्ट्स लोड हो रहे हैं...",
   "home_loadingGenres": "विधाएँ लोड हो रही हैं...",
+  "home_loadFailed": "प्रोजेक्ट लोड नहीं हो सका।",
   "home_noProject": "आप अभी किसी प्रोजेक्ट में नहीं हैं",
   "home_noProjectAskInvite": "प्रोजेक्ट संभालने वाले व्यक्ति से आपको आमंत्रित करने को कहें।",
   "home_noProjectAcceptInvite": "शुरू करने के लिए आमंत्रण स्वीकार करें।",

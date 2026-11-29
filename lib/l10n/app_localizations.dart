@@ -764,6 +764,12 @@ abstract class AppLocalizations {
   /// **'Loading genres...'**
   String get home_loadingGenres;
 
+  /// Home when nothing is held on the device and the projects could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the project.'**
+  String get home_loadFailed;
+
   /// No description provided for @home_noProject.
   ///
   /// In en, this message translates to:

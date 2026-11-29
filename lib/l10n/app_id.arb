@@ -112,6 +112,7 @@
   "home_waitingWifi": "{count} menunggu Wi-Fi",
   "home_loadingProjects": "Memuat proyek...",
   "home_loadingGenres": "Memuat genre...",
+  "home_loadFailed": "Proyek tidak dapat dimuat.",
   "home_noProject": "Anda belum berada di proyek mana pun",
   "home_noProjectAskInvite": "Minta orang yang mengelola proyek untuk mengundang Anda.",
   "home_noProjectAcceptInvite": "Terima undangan untuk memulai.",

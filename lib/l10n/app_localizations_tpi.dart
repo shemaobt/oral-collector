@@ -352,6 +352,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_loadingGenres => 'Lodim ol kain...';
 
   @override
+  String get home_loadFailed => 'I no inap lodim projek.';
+
+  @override
   String get home_noProject => 'Yu no stap long wanpela projek yet';
 
   @override

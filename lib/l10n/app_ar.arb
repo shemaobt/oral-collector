@@ -112,6 +112,7 @@
   "home_waitingWifi": "{count} بانتظار Wi-Fi",
   "home_loadingProjects": "جارٍ تحميل المشاريع...",
   "home_loadingGenres": "جارٍ تحميل الأنواع...",
+  "home_loadFailed": "تعذّر تحميل المشروع.",
   "home_noProject": "أنت لست في مشروع بعد",
   "home_noProjectAskInvite": "اطلب من المسؤول عن المشروع أن يدعوك.",
   "home_noProjectAcceptInvite": "اقبل الدعوة لتبدأ.",

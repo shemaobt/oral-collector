@@ -352,6 +352,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_loadingGenres => 'Memuat genre...';
 
   @override
+  String get home_loadFailed => 'Proyek tidak dapat dimuat.';
+
+  @override
   String get home_noProject => 'Anda belum berada di proyek mana pun';
 
   @override

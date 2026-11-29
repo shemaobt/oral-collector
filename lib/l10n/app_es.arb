@@ -112,6 +112,7 @@
   "home_waitingWifi": "{count} esperando Wi-Fi",
   "home_loadingProjects": "Cargando proyectos...",
   "home_loadingGenres": "Cargando géneros...",
+  "home_loadFailed": "No se pudo cargar el proyecto.",
   "home_noProject": "Todavía no estás en un proyecto",
   "home_noProjectAskInvite": "Pide a quien cuida el proyecto que te invite.",
   "home_noProjectAcceptInvite": "Acepta la invitación para empezar.",

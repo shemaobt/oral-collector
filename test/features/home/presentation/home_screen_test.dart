@@ -151,6 +151,7 @@ class _Server implements InviteRepository, ProjectRepository {
   }
 
   final List<Project> joined;
+  bool down = false;
   final bool refusesAccept;
   final bool refusesDecline;
   Completer<void>? hold;
@@ -185,7 +186,10 @@ class _Server implements InviteRepository, ProjectRepository {
   }
 
   @override
-  Future<List<Project>> listProjects() async => List.of(joined);
+  Future<List<Project>> listProjects() async {
+    if (down) throw const ServerException(statusCode: 503);
+    return List.of(joined);
+  }
 
   @override
   Future<List<Language>> listLanguages() async => const [];
@@ -198,6 +202,15 @@ class _Server implements InviteRepository, ProjectRepository {
 class _NoCache implements ProjectCache {
   @override
   Future<ProjectCacheSnapshot?> read() async => null;
+
+  @override
+  Future<void> write(List<Project> projects, List<Language> languages) async {}
+}
+
+class _Held implements ProjectCache {
+  @override
+  Future<ProjectCacheSnapshot?> read() async =>
+      const ProjectCacheSnapshot(projects: [project], languages: []);
 
   @override
   Future<void> write(List<Project> projects, List<Language> languages) async {}
@@ -238,6 +251,8 @@ Future<ProviderContainer> _homeWith(
   bool online = true,
   bool canCreate = false,
   bool genresLoading = false,
+  ProjectCache? cache,
+  HomeState home = const HomeState(),
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
@@ -246,12 +261,13 @@ Future<ProviderContainer> _homeWith(
     overrides: [
       if (genresLoading) genreNotifierProvider.overrideWith(_GenresLoading.new),
       canCreateProjectProvider.overrideWithValue(canCreate),
-      homeNotifierProvider.overrideWith(_Home.new),
+      homeNotifierProvider.overrideWith(() => _Home(home)),
+      if (cache != null) genreNotifierProvider.overrideWith(_Genres.new),
       localeProvider.overrideWith(_English.new),
       statsNotifierProvider.overrideWith(_NoStats.new),
       projectNotifierProvider.overrideWith(ProjectNotifier.new),
       projectRepositoryProvider.overrideWithValue(server),
-      projectCacheProvider.overrideWithValue(_NoCache()),
+      projectCacheProvider.overrideWithValue(cache ?? _NoCache()),
       inviteRepositoryProvider.overrideWithValue(server),
       syncNotifierProvider.overrideWith(() => _Connection(online: online)),
       connectivityServiceProvider.overrideWithValue(_Network(wifi: true)),
@@ -408,6 +424,56 @@ void main() {
     });
   });
 
+  group('carregando', () {
+    const notLoaded = 'Could not load the project.';
+
+    for (final online in [true, false]) {
+      testWidgets(
+        'nothing held and ${online ? 'the server fails' : 'no '
+                  'internet'}: Home says it could not load, no spinner',
+        (tester) async {
+          await _homeWith(
+            tester,
+            _Server(joined: [project], invited: false)..down = true,
+            online: online,
+          );
+
+          expect(find.text(notLoaded), findsOneWidget);
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+        },
+      );
+    }
+
+    testWidgets('«Retry» asks the server again and brings the project', (
+      tester,
+    ) async {
+      final server = _Server(joined: [project], invited: false)..down = true;
+      await _homeWith(tester, server);
+
+      server.down = false;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(project.name), findsOneWidget);
+      expect(find.text(notLoaded), findsNothing);
+    });
+
+    testWidgets('a held project keeps its name and numbers when a check '
+        'fails', (tester) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false)..down = true,
+        cache: _Held(),
+        home: const HomeState(totalDuration: 41400),
+      );
+      await tester.scrollUntilVisible(find.text('11 h 30 min'), 200);
+
+      expect(find.text(project.name), findsOneWidget);
+      expect(find.text('11 h 30 min'), findsOneWidget);
+      expect(find.text(notLoaded), findsNothing);
+    });
+  });
+
   group('internet line', () {
     for (final (name, sync, wifi, saying) in [
       ('offline, nothing waiting', const SyncState(), false, _offline),
@@ -439,6 +505,7 @@ void main() {
           at: '/home',
           overrides: [
             homeNotifierProvider.overrideWith(_Home.new),
+            statsNotifierProvider.overrideWith(_NoStats.new),
             syncNotifierProvider.overrideWith(() => _SyncAt(sync)),
             connectivityServiceProvider.overrideWithValue(_Network(wifi: wifi)),
           ],
@@ -489,6 +556,7 @@ void main() {
         ),
         genreNotifierProvider.overrideWith(_Genres.new),
         statsNotifierProvider.overrideWith(_ServerHours.new),
+        localeProvider.overrideWith(_English.new),
         connectivityServiceProvider.overrideWithValue(_Network(wifi: true)),
       ],
     );
