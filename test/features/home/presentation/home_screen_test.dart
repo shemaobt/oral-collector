@@ -4,18 +4,24 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
+import 'package:oral_collector/features/home/presentation/widgets/falta_fazer.dart';
 import 'package:oral_collector/features/home/presentation/widgets/internet_line.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/shared/widgets/quiet_line.dart';
 import 'package:oral_collector/shared/widgets/status_banner.dart';
 
 import '../../../support/router_app.dart';
 
 class _Home extends HomeNotifier {
+  _Home([this._home = const HomeState()]);
+
+  final HomeState _home;
+
   @override
-  HomeState build() => const HomeState();
+  HomeState build() => _home;
 
   @override
   Future<void> refreshAll() async {}
@@ -107,5 +113,26 @@ void main() {
         expect(find.byType(StatusBanner), findsNothing);
       });
     }
+
+    testWidgets('under «Falta fazer», 2 px below it', (tester) async {
+      await pumpApp(
+        tester,
+        at: '/home',
+        overrides: [
+          homeNotifierProvider.overrideWith(
+            () => _Home(const HomeState(incompleteCount: 1)),
+          ),
+          syncNotifierProvider.overrideWith(() => _SyncAt(const SyncState())),
+          connectivityServiceProvider.overrideWithValue(_Network(wifi: false)),
+        ],
+      );
+
+      expect(find.text(_offline), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(QuietLine)).dy -
+            tester.getBottomLeft(find.byType(FaltaFazer)).dy,
+        2,
+      );
+    });
   });
 }

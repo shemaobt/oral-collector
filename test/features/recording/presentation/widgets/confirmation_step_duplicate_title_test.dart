@@ -490,6 +490,10 @@ void main() {
         realSync: true,
       );
       addTearDown(container.dispose);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump();
+      });
       await tester.runAsync(() async {
         await tester.pumpWidget(_harness(container));
         await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -500,9 +504,6 @@ void main() {
       await _pickStorytellerAndSave(tester);
 
       expect(container.read(syncNotifierProvider).pendingUploadCount, 1);
-
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump();
     });
 
     testWidgets('a title used in another project does not block the save', (

@@ -18,19 +18,34 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_s
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_api_repository_impl.dart';
+import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
+import 'package:oral_collector/features/sync/data/providers.dart';
+import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockApi extends Mock implements RecordingApiRepository {}
 
 class _MockLocal extends Mock implements LocalRecordingRepository {}
 
 class _MockClient extends Mock implements AuthenticatedClient {}
+
+class _Offline implements ConnectivityService {
+  @override
+  Future<bool> get isOnline async => false;
+
+  @override
+  Future<bool> get isOnWifi async => false;
+
+  @override
+  Stream<bool> get onConnectivityChanged => const Stream.empty();
+}
 
 class _RecordingReporter implements ErrorReporter {
   final List<Object> reported = [];
@@ -1619,6 +1634,72 @@ void main() {
         expect(await realLocal.getAllRecordings('proj-1'), isEmpty);
       },
     );
+
+    group('the waiting count, offline', () {
+      Future<(ProviderContainer, LocalRecordingEntity)> oneWaiting({
+        String? serverId,
+      }) async {
+        SharedPreferences.setMockInitialValues({});
+        await realLocal.insertRecording(
+          LocalRecordingsCompanion.insert(
+            id: 'waiting',
+            projectId: 'proj-1',
+            genreId: 'genre-1',
+            localFilePath: seedFile('waiting.m4a').path,
+            recordedAt: DateTime(2026, 1, 1),
+            serverId: Value(serverId),
+          ),
+        );
+        final container = ProviderContainer(
+          overrides: [
+            recordingApiRepositoryProvider.overrideWithValue(api),
+            localRecordingRepositoryProvider.overrideWithValue(realLocal),
+            connectivityServiceProvider.overrideWithValue(_Offline()),
+            projectNotifierProvider.overrideWith(
+              () => _FakeProjectNotifier(
+                ProjectState(activeProject: activeProject),
+              ),
+            ),
+            errorReporterProvider.overrideWithValue(reporter),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(syncNotifierProvider, (_, _) {});
+        await pumpEventQueue();
+        expect(container.read(syncNotifierProvider).pendingUploadCount, 1);
+        final entity = await realLocal.getRecordingEntityById('waiting');
+        return (container, entity!);
+      }
+
+      test('a delete counts the recording out', () async {
+        final (container, waiting) = await oneWaiting();
+
+        await container
+            .read(recordingsListNotifierProvider.notifier)
+            .deleteRecording(waiting);
+        await pumpEventQueue();
+
+        expect(container.read(syncNotifierProvider).pendingUploadCount, 0);
+      });
+
+      for (final refusal in [
+        const ForbiddenException(),
+        const ServerException(statusCode: 500, code: 'server_500'),
+      ]) {
+        test('a delete the server refuses (${refusal.runtimeType}) keeps it '
+            'counted', () async {
+          when(() => api.deleteRecording('srv-w')).thenThrow(refusal);
+          final (container, waiting) = await oneWaiting(serverId: 'srv-w');
+
+          await container
+              .read(recordingsListNotifierProvider.notifier)
+              .deleteRecording(waiting);
+          await pumpEventQueue();
+
+          expect(container.read(syncNotifierProvider).pendingUploadCount, 1);
+        });
+      }
+    });
   });
 
   group('RecordingsListNotifier.fetchRecordings — server-side deletion', () {
