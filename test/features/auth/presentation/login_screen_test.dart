@@ -422,6 +422,68 @@ void main() {
       expect(find.text(l10n.auth_welcomeBack), findsOne);
       expect(otherBand, findsNothing);
     });
+
+    List<String> backClaims(WidgetTester tester) {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final claims = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+            claims.add(call.method);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      return claims;
+    }
+
+    testWidgets('a refused sign-up keeps the pushed form and does not take '
+        'the back from the keyboard, so one back only closes the keyboard', (
+      tester,
+    ) async {
+      await pumpAt(tester, '/login');
+      await tester.ensureVisible(find.text(l10n.auth_createAccount));
+      await tester.tap(find.text(l10n.auth_createAccount));
+      await tester.pumpAndSettle();
+      await _fill(tester, ['Ana', 'a@b.co', 'longenough']);
+      final form = tester.state(find.byType(SignupScreen));
+      final claims = backClaims(tester);
+
+      await tester.tap(find.widgetWithText(AppButton, l10n.auth_createAccount));
+      await tester.pump();
+      await answer(tester, error: const ServerException(statusCode: 500));
+
+      expect(claims, isEmpty);
+      expect(tester.state(find.byType(SignupScreen)), same(form));
+      expect(find.text('a@b.co'), findsOne);
+
+      await simulateSystemBack();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.auth_welcomeBack), findsOne);
+    });
+
+    testWidgets('a refused sign-in keeps what was typed and does not take '
+        'the back from the keyboard', (tester) async {
+      await pumpAt(tester, '/login');
+      await _fill(tester, ['a@b.co', 'longenough']);
+      final form = tester.state(find.byType(LoginScreen));
+      final claims = backClaims(tester);
+
+      await tester.tap(signIn);
+      await tester.pump();
+      await answer(tester, error: const UnauthorizedException());
+
+      expect(claims, isEmpty);
+      expect(tester.state(find.byType(LoginScreen)), same(form));
+      expect(find.text('a@b.co'), findsOne);
+    });
   });
 
   group('the pages sign-in opens', () {
