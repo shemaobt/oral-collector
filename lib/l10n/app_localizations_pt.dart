@@ -93,7 +93,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_heroTagline => 'Preserve vozes.\nCompartilhe histórias.';
 
   @override
-  String get auth_welcomeBack => 'Bem-vindo\nde Volta';
+  String get auth_welcomeBack => 'Bem-vindo de volta';
 
   @override
   String get auth_welcome => 'Bem-vindo ';
@@ -111,8 +111,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_account => 'Conta';
 
   @override
-  String get auth_signInSubtitle =>
-      'Faça login para continuar coletando histórias.';
+  String get auth_signInSubtitle => 'Entre para continuar coletando histórias.';
 
   @override
   String get auth_signUpSubtitle =>

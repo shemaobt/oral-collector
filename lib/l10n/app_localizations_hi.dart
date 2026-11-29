@@ -93,7 +93,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_heroTagline => 'आवाज़ें सहेजें।\nकहानियाँ साझा करें।';
 
   @override
-  String get auth_welcomeBack => 'वापसी पर\nस्वागत है';
+  String get auth_welcomeBack => 'वापसी पर स्वागत है';
 
   @override
   String get auth_welcome => 'स्वागत है ';

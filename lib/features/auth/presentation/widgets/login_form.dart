@@ -7,6 +7,8 @@ import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import 'entrance_fields.dart';
 
+const _signInClearOfKeyboard = EdgeInsets.fromLTRB(20, 20, 20, 140);
+
 class LoginForm extends StatelessWidget {
   const LoginForm({
     super.key,
@@ -51,6 +53,7 @@ class LoginForm extends StatelessWidget {
           textInputAction: TextInputAction.done,
           validator: (value) => checkPassword(l10n, value),
           onFieldSubmitted: (_) => login?.call(),
+          scrollPadding: _signInClearOfKeyboard,
         ),
         const SizedBox(height: SpacingScale.s8),
         Align(

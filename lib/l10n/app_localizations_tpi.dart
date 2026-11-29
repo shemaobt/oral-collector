@@ -93,7 +93,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_heroTagline => 'Lukautim ol vois.\nSerim ol stori.';
 
   @override
-  String get auth_welcomeBack => 'Welkam\nBek';
+  String get auth_welcomeBack => 'Welkam bek';
 
   @override
   String get auth_welcome => 'Welkam ';
