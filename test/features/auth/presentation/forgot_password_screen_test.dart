@@ -1,11 +1,16 @@
 import 'dart:async';
+import 'dart:io' show HandshakeException;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:oral_collector/core/auth/auth_repository.dart';
 import 'package:oral_collector/core/auth/providers.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:oral_collector/features/auth/presentation/entrance_failure.dart';
 import 'package:oral_collector/features/auth/presentation/forgot_password_screen.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
@@ -24,24 +29,55 @@ class _HeldReset implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+Widget _screen(AuthRepository repository) => ProviderScope(
+  overrides: [authRepositoryProvider.overrideWithValue(repository)],
+  child: MaterialApp(
+    theme: AppTheme.lightTheme,
+    locale: const Locale('en'),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    home: const ForgotPasswordScreen(),
+  ),
+);
+
 void main() {
+  final l10n = lookupAppLocalizations(const Locale('en'));
+
+  Finder band(String title) => find.textContaining(title, findRichText: true);
+  final other = band(l10n.auth_failOtherTitle);
+  final sent = find.text(l10n.auth_checkYourEmail);
+  final answers = <String, (Object, Finder, Finder)>{
+    'a 500': (http.Response('', 500), other, sent),
+    'a network failure': (
+      http.ClientException('down'),
+      band(l10n.auth_failNetworkTitle),
+      sent,
+    ),
+    'a TLS failure': (const HandshakeException('bad certificate'), other, sent),
+    'a 200': (http.Response('{}', 200), sent, find.byType(EntranceBand)),
+  };
+  for (final MapEntry(key: name, value: (answer, shown, hidden))
+      in answers.entries) {
+    testWidgets('$name shows ${shown.describeMatch(Plurality.one)}, never '
+        '${hidden.describeMatch(Plurality.one)}', (tester) async {
+      final client = MockClient(
+        (_) async => answer is http.Response ? answer : throw answer,
+      );
+      await tester.pumpWidget(_screen(AuthRepositoryImpl(client: client)));
+      await tester.enterText(find.byType(EditableText), 'marta@email.com');
+      await tester.tap(find.widgetWithText(AppButton, l10n.auth_sendResetLink));
+      await tester.pumpAndSettle();
+
+      expect(shown, findsOneWidget);
+      expect(hidden, findsNothing);
+    });
+  }
+
   testWidgets('«Send link» asks for the link once with the typed e-mail, and '
       'neither a second tap nor «Done» asks again while the answer is '
       'awaited', (tester) async {
     final repository = _HeldReset();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [authRepositoryProvider.overrideWithValue(repository)],
-        child: MaterialApp(
-          theme: AppTheme.lightTheme,
-          locale: const Locale('en'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: const ForgotPasswordScreen(),
-        ),
-      ),
-    );
-    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.pumpWidget(_screen(repository));
 
     await tester.enterText(find.byType(EditableText), 'marta@email.com');
     await tester.tap(find.widgetWithText(AppButton, l10n.auth_sendResetLink));

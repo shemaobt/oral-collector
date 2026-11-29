@@ -6,7 +6,6 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/providers.dart';
-import '../../../core/errors/app_exception.dart';
 import '../../../core/observability/error_reporter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -52,7 +51,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           .read(authRepositoryProvider)
           .requestPasswordReset(_emailController.text.trim());
       if (mounted) setState(() => _emailSent = true);
-    } on AppException catch (e, st) {
+    } on Exception catch (e, st) {
       reporter.reportError(e, st);
       if (mounted) setState(() => _failure = e);
     } finally {
