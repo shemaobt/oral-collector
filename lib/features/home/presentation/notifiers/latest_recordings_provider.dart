@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/network/error_boundary.dart' show guard;
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../recording/data/local_recording_to_entity.dart';
 import '../../../recording/data/providers.dart';
@@ -26,36 +27,58 @@ final latestRecordingsProvider =
       return ref.watch(_latestOf(projectId));
     });
 
-final _latestOf = FutureProvider.autoDispose
-    .family<List<LatestRecording>, String>((ref, projectId) async {
+final _latestOf = StreamProvider.autoDispose
+    .family<List<LatestRecording>, String>((ref, projectId) async* {
       final online = ref.watch(syncNotifierProvider.select((s) => s.isOnline));
       ref.watch(syncNotifierProvider.select((s) => s.lastSyncAt));
-      final device = await _onDevice(ref, projectId);
-      final server = online ? await _onServer(ref, projectId) : null;
-      if (server == null) return device.take(_shown).toList();
-      final onServer = {for (final s in server) s.id};
-      return ([
-            for (final d in device)
-              if (!onServer.contains(d.recording.serverId)) d,
-            for (final s in server)
-              (
-                recording: localRecordingToEntity(
-                  serverRecordingToLocal(s),
-                ).copyWith(serverUploadStatus: s.uploadStatus),
-                storytellerName: s.storytellerName,
-              ),
-          ]..sort(
-            (a, b) => b.recording.recordedAt.compareTo(a.recording.recordedAt),
-          ))
-          .take(_shown)
-          .toList();
+      final server = online ? _onServer(ref, projectId) : null;
+      final names = await ref
+          .read(localStorytellerRepositoryProvider)
+          .namesByProject(projectId);
+      final device = await _onDevice(ref, projectId, names);
+      if (server == null || !ref.state.hasValue) {
+        yield _merged(device, const [], names);
+      }
+      if (server != null) yield _merged(device, await server ?? [], names);
     });
 
-Future<List<LatestRecording>> _onDevice(Ref ref, String projectId) async {
-  final tellers = ref.read(localStorytellerRepositoryProvider);
-  final names = {
-    for (final s in await tellers.getByProject(projectId)) s.id: s.name,
+const _settled = {'uploaded', 'verified'};
+
+List<LatestRecording> _merged(
+  List<LatestRecording> device,
+  List<ServerRecording> server,
+  Map<String, String> names,
+) {
+  final resending = {
+    for (final d in device)
+      if (!_settled.contains(d.recording.uploadStatus)) d.recording.serverId,
   };
+  final onServer = {for (final s in server) s.id};
+  return ([
+        for (final d in device)
+          if (!onServer.contains(d.recording.serverId) ||
+              resending.contains(d.recording.serverId))
+            d,
+        for (final s in server)
+          if (!resending.contains(s.id))
+            (
+              recording: localRecordingToEntity(
+                serverRecordingToLocal(s),
+              ).copyWith(serverUploadStatus: s.uploadStatus),
+              storytellerName: s.storytellerName ?? names[s.storytellerId],
+            ),
+      ]..sort(
+        (a, b) => b.recording.recordedAt.compareTo(a.recording.recordedAt),
+      ))
+      .take(_shown)
+      .toList();
+}
+
+Future<List<LatestRecording>> _onDevice(
+  Ref ref,
+  String projectId,
+  Map<String, String> names,
+) async {
   final rows = ref.read(localRecordingRepositoryProvider);
   return [
     for (final row in await rows.getAllRecordings(projectId))
@@ -68,10 +91,14 @@ Future<List<LatestRecording>> _onDevice(Ref ref, String projectId) async {
 
 Future<List<ServerRecording>?> _onServer(Ref ref, String projectId) async {
   try {
-    return await ref
-        .read(recordingApiRepositoryProvider)
-        .listRecordings(projectId, limit: _shown);
+    return await guard(
+      () => ref
+          .read(recordingApiRepositoryProvider)
+          .listRecordings(projectId, limit: _shown),
+    );
   } on AppException {
+    return null;
+  } on FormatException {
     return null;
   }
 }
