@@ -524,12 +524,6 @@ abstract class AppLocalizations {
   /// **'Forgot password'**
   String get auth_forgotPassword;
 
-  /// No description provided for @auth_resetPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset Password'**
-  String get auth_resetPassword;
-
   /// No description provided for @auth_forgotPasswordSubtitle.
   ///
   /// In en, this message translates to:
@@ -593,8 +587,14 @@ abstract class AppLocalizations {
   /// No description provided for @auth_resetSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Password reset successfully! You can now sign in with your new password.'**
+  /// **'Now sign in with your new password.'**
   String get auth_resetSuccess;
+
+  /// No description provided for @auth_passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get auth_passwordChanged;
 
   /// No description provided for @auth_invalidResetLink.
   ///

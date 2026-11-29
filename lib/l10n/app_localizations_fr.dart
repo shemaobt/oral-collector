@@ -216,9 +216,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_forgotPassword => 'Mot de passe oublié';
 
   @override
-  String get auth_resetPassword => 'Réinitialiser le Mot de Passe';
-
-  @override
   String get auth_forgotPasswordSubtitle =>
       'Nous vous enverrons un lien par e-mail.';
 
@@ -254,7 +251,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get auth_resetSuccess =>
-      'Mot de passe réinitialisé avec succès ! Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.';
+      'Connectez-vous maintenant avec le nouveau mot de passe.';
+
+  @override
+  String get auth_passwordChanged => 'Mot de passe changé';
 
   @override
   String get auth_invalidResetLink => 'Ce lien n\'est plus valable';

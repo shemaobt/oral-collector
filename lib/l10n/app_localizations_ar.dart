@@ -217,9 +217,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_forgotPassword => 'نسيت كلمة المرور';
 
   @override
-  String get auth_resetPassword => 'إعادة تعيين كلمة المرور';
-
-  @override
   String get auth_forgotPasswordSubtitle =>
       'سنرسل رابطًا إلى بريدك الإلكتروني.';
 
@@ -254,8 +251,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_resetPasswordButton => 'حفظ كلمة المرور';
 
   @override
-  String get auth_resetSuccess =>
-      'تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.';
+  String get auth_resetSuccess => 'سجّل الدخول الآن بكلمة المرور الجديدة.';
+
+  @override
+  String get auth_passwordChanged => 'تم تغيير كلمة المرور';
 
   @override
   String get auth_invalidResetLink => 'لم يعد هذا الرابط صالحًا';

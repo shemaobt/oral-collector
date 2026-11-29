@@ -216,9 +216,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_forgotPassword => 'Lupa kata sandi';
 
   @override
-  String get auth_resetPassword => 'Atur Ulang Kata Sandi';
-
-  @override
   String get auth_forgotPasswordSubtitle =>
       'Kami akan mengirim tautan ke email Anda.';
 
@@ -253,8 +250,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_resetPasswordButton => 'Simpan kata sandi';
 
   @override
-  String get auth_resetSuccess =>
-      'Kata sandi berhasil diatur ulang! Anda sekarang dapat masuk dengan kata sandi baru.';
+  String get auth_resetSuccess => 'Sekarang masuk dengan kata sandi baru.';
+
+  @override
+  String get auth_passwordChanged => 'Kata sandi diganti';
 
   @override
   String get auth_invalidResetLink => 'Tautan ini sudah tidak berlaku';

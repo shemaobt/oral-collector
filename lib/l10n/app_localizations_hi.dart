@@ -217,9 +217,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_forgotPassword => 'पासवर्ड भूल गए';
 
   @override
-  String get auth_resetPassword => 'पासवर्ड रीसेट करें';
-
-  @override
   String get auth_forgotPasswordSubtitle => 'हम आपके ईमेल पर एक लिंक भेजेंगे।';
 
   @override
@@ -253,8 +250,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_resetPasswordButton => 'पासवर्ड सहेजें';
 
   @override
-  String get auth_resetSuccess =>
-      'पासवर्ड सफलतापूर्वक रीसेट हो गया! अब आप अपने नए पासवर्ड से साइन इन कर सकते हैं।';
+  String get auth_resetSuccess => 'अब नए पासवर्ड से साइन इन करें।';
+
+  @override
+  String get auth_passwordChanged => 'पासवर्ड बदल गया';
 
   @override
   String get auth_invalidResetLink => 'यह लिंक अब मान्य नहीं है';

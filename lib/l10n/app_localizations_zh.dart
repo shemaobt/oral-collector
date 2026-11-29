@@ -213,9 +213,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_forgotPassword => '忘记密码';
 
   @override
-  String get auth_resetPassword => '重置密码';
-
-  @override
   String get auth_forgotPasswordSubtitle => '我们会把链接发送到你的邮箱。';
 
   @override
@@ -248,7 +245,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_resetPasswordButton => '保存密码';
 
   @override
-  String get auth_resetSuccess => '密码重置成功！您现在可以使用新密码登录。';
+  String get auth_resetSuccess => '现在请用新密码登录。';
+
+  @override
+  String get auth_passwordChanged => '密码已更改';
 
   @override
   String get auth_invalidResetLink => '此链接已失效';
