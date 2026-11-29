@@ -28,15 +28,15 @@ import '../../features/storyteller/presentation/storytellers_list_screen.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../../shared/widgets/app_shell/tab_fade.dart';
 import '../auth/auth_notifier.dart';
-import '../auth/auth_state.dart';
 import '../config/recording_config.dart';
 import 'tab_visits.dart';
 
 class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(this._ref) {
-    _ref.listen<AuthState>(authNotifierProvider, (_, _) {
-      notifyListeners();
-    });
+    _ref.listen<bool>(
+      authNotifierProvider.select((auth) => auth.isAuthenticated),
+      (_, _) => notifyListeners(),
+    );
   }
 
   final Ref _ref;
