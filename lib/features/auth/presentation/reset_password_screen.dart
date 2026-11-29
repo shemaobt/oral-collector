@@ -11,7 +11,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/web/url_history.dart';
 import '../../../shared/widgets/brush_sign.dart';
-import '../../../shared/widgets/error_notice.dart';
+import '../../../shared/widgets/round_button.dart';
+import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
@@ -30,6 +31,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _confirmController = TextEditingController();
   bool _isLoading = false;
   bool _success = false;
+  Object? _failure;
 
   @override
   void initState() {
@@ -53,7 +55,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final reporter = ref.read(errorReporterProvider);
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _failure = null;
+    });
 
     try {
       await ref
@@ -62,7 +67,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       if (mounted) setState(() => _success = true);
     } on Exception catch (e, st) {
       reporter.reportError(e, st);
-      if (mounted) showErrorNotice(context, e);
+      if (mounted) setState(() => _failure = e);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -75,20 +80,38 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(backgroundColor: AppColors.transparent, elevation: 0),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s28),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: widget.token == null || widget.token!.isEmpty
-                  ? _buildInvalidToken(colors, theme, l10n)
-                  : _success
-                  ? _buildSuccess(colors, theme, l10n)
-                  : _buildForm(colors, theme, l10n),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: 6, start: 18),
+              child: RoundButton.sign(
+                sign: Sign.back,
+                semanticLabel: l10n.auth_backToSignIn,
+                onPressed: () => context.go('/login'),
+                size: RoundButtonSize.small,
+                tone: RoundButtonTone.resting,
+              ),
             ),
-          ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SpacingScale.s16,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: widget.token == null || widget.token!.isEmpty
+                        ? _buildInvalidToken(colors, theme, l10n)
+                        : _success
+                        ? _buildSuccess(colors, theme, l10n)
+                        : _buildForm(colors, theme, l10n),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -223,6 +246,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     ThemeData theme,
     AppLocalizations l10n,
   ) {
+    final failure = _failure;
     return Form(
       key: _formKey,
       child: Column(
@@ -251,7 +275,14 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               color: colors.secondary,
             ),
           ),
-          const SizedBox(height: SpacingScale.s32),
+          if (failure != null) ...[
+            const SizedBox(height: 18),
+            EntranceBand(
+              key: ObjectKey(failure),
+              words: entranceFailure(failure, l10n),
+            ),
+          ],
+          const SizedBox(height: 18),
 
           EntrancePasswordField(
             label: l10n.auth_newPassword,
