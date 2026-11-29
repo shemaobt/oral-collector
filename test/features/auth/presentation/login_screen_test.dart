@@ -69,41 +69,72 @@ void main() {
     await _loadFont('CaveatBrush', ['CaveatBrush-Regular.ttf']);
   });
 
+  for (final (typed, passwordErrors) in const [('x', 1), ('longenough', 0)]) {
+    testWidgets(
+      'with the keyboard open on the password, the field and the whole sign-in '
+      'button stay above it, typed into or refused with $passwordErrors '
+      'password errors, and the photo stays put',
+      (tester) async {
+        const keyboard = 336.0;
+        const height = 844.0;
+        const visibleBottom = height - keyboard;
+        final l10n = await _pumpSignIn(tester, size: const Size(390, height));
+        final photo = find.image(const AssetImage('assets/hero_login.jpg'));
+        final photoTop = tester.getTopLeft(photo).dy;
+        final signIn = find.widgetWithText(AppButton, l10n.auth_signIn);
+
+        void expectClear() {
+          expect(
+            tester.getBottomLeft(_password).dy,
+            lessThanOrEqualTo(visibleBottom),
+          );
+          expect(
+            tester.getBottomLeft(signIn).dy,
+            lessThanOrEqualTo(visibleBottom),
+          );
+          expect(tester.getTopLeft(photo).dy, photoTop);
+        }
+
+        await _focusPassword(tester, keyboard);
+        expectClear();
+
+        await tester.enterText(_password, typed);
+        await tester.pumpAndSettle();
+        expectClear();
+
+        await tester.tap(signIn);
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.auth_emailRequired), findsOne);
+        expect(
+          find.text(l10n.auth_passwordTooShort),
+          findsExactly(passwordErrors),
+        );
+        expectClear();
+      },
+    );
+  }
+
   testWidgets(
-    'with the keyboard open on the password, the field and the whole sign-in '
-    'button stay above it, typed into or refused, and the photo stays put',
+    'with the password focused, the forgot-password link and the sign-in '
+    'button stay their own screen-reader nodes',
     (tester) async {
-      const keyboard = 336.0;
-      const height = 844.0;
-      const visibleBottom = height - keyboard;
-      final l10n = await _pumpSignIn(tester, size: const Size(390, height));
-      final photo = find.image(const AssetImage('assets/hero_login.jpg'));
-      final photoTop = tester.getTopLeft(photo).dy;
-      final signIn = find.widgetWithText(AppButton, l10n.auth_signIn);
+      final l10n = await _pumpSignIn(tester, size: const Size(390, 844));
+      await _focusPassword(tester, 336);
 
-      void expectClear() {
+      for (final label in [l10n.auth_forgotPassword, l10n.auth_signIn]) {
+        final enclosing = <SemanticsData>[];
+        for (
+          var node = tester.getSemantics(find.text(label)).parent;
+          node != null;
+          node = node.parent
+        ) {
+          enclosing.add(node.getSemanticsData());
+        }
         expect(
-          tester.getBottomLeft(_password).dy,
-          lessThanOrEqualTo(visibleBottom),
+          enclosing.where((node) => node.flagsCollection.isTextField),
+          isEmpty,
         );
-        expect(
-          tester.getBottomLeft(signIn).dy,
-          lessThanOrEqualTo(visibleBottom),
-        );
-        expect(tester.getTopLeft(photo).dy, photoTop);
       }
-
-      await _focusPassword(tester, keyboard);
-      expectClear();
-
-      await tester.enterText(_password, 'x');
-      await tester.pumpAndSettle();
-      expectClear();
-
-      await tester.tap(signIn);
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.auth_emailRequired), findsOne);
-      expectClear();
     },
   );
 

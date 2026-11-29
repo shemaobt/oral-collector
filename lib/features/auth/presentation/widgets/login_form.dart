@@ -112,6 +112,12 @@ class _InViewWhileFocusedState extends State<_InViewWhileFocused>
   @override
   void didChangeMetrics() => _reveal();
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reveal();
+  }
+
   void _reveal() {
     if (!_focused) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -131,20 +137,16 @@ class _InViewWhileFocusedState extends State<_InViewWhileFocused>
   @override
   Widget build(BuildContext context) {
     _statusBar = MediaQuery.paddingOf(context).top;
+    Form.maybeOf(context);
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
+      includeSemantics: false,
       onFocusChange: (focused) {
         _focused = focused;
         _reveal();
       },
-      child: NotificationListener<SizeChangedLayoutNotification>(
-        onNotification: (_) {
-          _reveal();
-          return true;
-        },
-        child: SizeChangedLayoutNotifier(child: widget.child),
-      ),
+      child: widget.child,
     );
   }
 }
