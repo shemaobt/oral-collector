@@ -117,31 +117,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
   }
 
   void _showProjectSwitcher(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    final projectState = ref.read(projectNotifierProvider);
-    final projects = projectState.projects;
-    final activeId = projectState.activeProject?.id;
-
     showAppSheet(
       context: context,
       constraints: const BoxConstraints(maxWidth: 600),
-      builder: (ctx) {
-        return ProjectSwitcherSheet(
-          projects: projects,
-          activeProjectId: activeId,
-          onProjectSelected: (project) {
-            Navigator.pop(ctx);
-            if (project.id != activeId) {
-              ref
-                  .read(projectNotifierProvider.notifier)
-                  .setActiveProject(project);
-            }
-          },
-          colors: colors,
-          theme: theme,
-        );
-      },
+      builder: (_) => const ProjectSwitcherSheet(),
     );
   }
 

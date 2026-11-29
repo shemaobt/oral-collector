@@ -313,7 +313,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stats_members => 'membros';
 
   @override
-  String get project_switchTitle => 'Trocar Projeto';
+  String get project_switchTitle => 'Trocar projeto';
 
   @override
   String get project_projects => 'Projetos';
