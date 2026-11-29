@@ -20,6 +20,7 @@ class HomeNotifier extends Notifier<HomeState> {
   double _localOnlyDuration = 0;
   int _localUnclassifiedCount = 0;
   int _localIncompleteCount = 0;
+  List<String> _notSentIds = const [];
   ProviderSubscription<Object?>? _projectStats;
 
   @override
@@ -74,6 +75,7 @@ class HomeNotifier extends Notifier<HomeState> {
     _localOnlyDuration = 0;
     _localUnclassifiedCount = 0;
     _localIncompleteCount = 0;
+    _notSentIds = const [];
 
     if (!kIsWeb) {
       final repo = ref.read(localRecordingRepositoryProvider);
@@ -84,6 +86,7 @@ class HomeNotifier extends Notifier<HomeState> {
       final unclassified = await repo.getLocalUnclassifiedStats(projectId);
       _localUnclassifiedCount = unclassified.count;
       _localIncompleteCount = await repo.countLocalNeedingDetails(projectId);
+      _notSentIds = await repo.getStoppedUploadIds(projectId);
     }
 
     computeTotals();
@@ -111,6 +114,7 @@ class HomeNotifier extends Notifier<HomeState> {
               0;
     state = state.copyWith(
       incompleteCount: _localIncompleteCount + serverIncomplete,
+      notSentIds: _notSentIds,
       totalRecordings: recordings,
       totalDuration: duration,
       unclassifiedCount: _localUnclassifiedCount + serverUnclassified,

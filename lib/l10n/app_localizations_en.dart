@@ -281,6 +281,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_toSave => 'to save';
 
   @override
+  String get home_notSent => 'not sent';
+
+  @override
+  String get home_resolve => 'Resolve';
+
+  @override
   String get home_incomplete => 'without a complete record';
 
   @override

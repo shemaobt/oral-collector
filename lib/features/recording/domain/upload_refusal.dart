@@ -19,6 +19,14 @@ final refusalStatuses = [
   for (final reason in UploadRefusalReason.values) reason.status,
 ];
 
+final stoppedUploadStatuses = {
+  'failed_conflict',
+  'failed_description',
+  'failed_exhausted',
+  'failed_missing_file',
+  ...refusalStatuses,
+};
+
 String refusalStatusFor(String? code) {
   for (final reason in UploadRefusalReason.values) {
     if (reason.code == code) return reason.status;

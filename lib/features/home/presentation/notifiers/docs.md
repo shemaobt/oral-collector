@@ -22,6 +22,10 @@ Path: @/lib/features/home/presentation/notifiers
   other rows it has. The server part arrives through `projectStatsProvider`;
   with no answer yet (or offline) it reads 0 and the notifier recomputes when
   it lands.
+- `HomeState.notSentIds` feeds the row «não enviou»: the device's rows of the
+  project whose sending stopped for good (`getStoppedUploadIds`: the terminal
+  `failed_*` statuses and the refusals; `failed`, still queued, does not
+  count). Device-only, so it reads at once offline and stays empty on web.
 
 ### How it fits into the larger codebase
 

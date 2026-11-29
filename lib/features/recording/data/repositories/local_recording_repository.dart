@@ -305,6 +305,20 @@ class LocalRecordingRepository {
     );
   }
 
+  Future<List<String>> getStoppedUploadIds(String projectId) async {
+    final rows =
+        await (_db.selectOnly(_db.localRecordings)
+              ..addColumns([_db.localRecordings.id])
+              ..where(
+                _db.localRecordings.projectId.equals(projectId) &
+                    _db.localRecordings.uploadStatus.isIn(
+                      stoppedUploadStatuses,
+                    ),
+              ))
+            .get();
+    return [for (final row in rows) row.read(_db.localRecordings.id)!];
+  }
+
   Future<int> countLocalNeedingDetails(String projectId) async {
     final countExpr = _db.localRecordings.id.count();
     final query = _db.selectOnly(_db.localRecordings)

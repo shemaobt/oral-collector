@@ -134,6 +134,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     );
   }
 
+  void _openRecordings() {
+    unawaited(
+      ref
+          .read(recordingsListNotifierProvider.notifier)
+          .clearAllFilters(clearSearch: true),
+    );
+    context.go('/recordings');
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -228,19 +237,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                       0,
                     ),
                     unsavedCount: ref.watch(interruptedSessionsProvider).length,
+                    notSentCount: homeState.notSentCount,
                     incompleteCount: homeState.incompleteCount,
                     onSave: () => UnsavedRecordingsSheet.show(
                       context,
                       onSessionResumed: () => context.go('/quick-record'),
                     ),
-                    onComplete: () {
-                      unawaited(
-                        ref
-                            .read(recordingsListNotifierProvider.notifier)
-                            .clearAllFilters(clearSearch: true),
+                    onResolve: () async {
+                      if (homeState.notSentCount > 1) return _openRecordings();
+                      await openScreen<void>(
+                        context,
+                        ref,
+                        '/recording/${homeState.notSentIds.single}',
                       );
-                      context.go('/recordings');
+                      await ref
+                          .read(homeNotifierProvider.notifier)
+                          .refreshAll();
                     },
+                    onComplete: _openRecordings,
                   ),
                 ),
               )

@@ -133,6 +133,11 @@ Path: @/lib/features/recording/data/repositories
   `getPendingUploads` (a `List<LocalRecording>` scoped to the retryable subset
   `local`/`failed`/`uploading`, used to drive the actual upload queue, not to
   total a badge).
+- `getStoppedUploadIds(projectId)` (ENG-3090) returns the ids of a project's
+  rows whose `uploadStatus` is in `stoppedUploadStatuses`
+  (`@/lib/features/recording/domain/upload_refusal.dart`): sending stopped for
+  good and only the user can move them. It feeds the home screen's «não
+  enviou» row; ids, not a count, because one stopped recording opens directly.
 - `watchRecordingEntityById` is the **single detail watch stream** (ENG-195
   introduced it; ENG-199/ENG-200 made it the sole one by deleting the former
   row stream `watchRecordingById`). It is a `watchSingleOrNull` query that

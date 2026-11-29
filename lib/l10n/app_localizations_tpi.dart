@@ -282,6 +282,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_toSave => 'long sevim';
 
   @override
+  String get home_notSent => 'i no salim';
+
+  @override
+  String get home_resolve => 'Stretim';
+
+  @override
   String get home_incomplete => 'fom i no pinis';
 
   @override

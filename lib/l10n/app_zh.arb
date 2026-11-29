@@ -101,6 +101,8 @@
   "home_genres": "体裁",
   "home_needsDoing": "待办",
   "home_toSave": "待保存",
+  "home_notSent": "未发送",
+  "home_resolve": "处理",
   "home_incomplete": "资料未完整",
   "home_complete": "补全",
   "home_loadingProjects": "加载项目中...",

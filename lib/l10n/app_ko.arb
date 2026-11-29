@@ -91,6 +91,8 @@
   "home_genres": "장르",
   "home_needsDoing": "할 일",
   "home_toSave": "저장 대기",
+  "home_notSent": "전송 안 됨",
+  "home_resolve": "해결",
   "home_incomplete": "정보 미완성",
   "home_complete": "완성",
   "home_loadingProjects": "프로젝트 로딩 중...",

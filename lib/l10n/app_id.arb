@@ -91,6 +91,8 @@
   "home_genres": "Genre",
   "home_needsDoing": "Yang perlu dikerjakan",
   "home_toSave": "untuk disimpan",
+  "home_notSent": "tidak terkirim",
+  "home_resolve": "Selesaikan",
   "home_incomplete": "tanpa data lengkap",
   "home_complete": "Lengkapi",
   "home_loadingProjects": "Memuat proyek...",

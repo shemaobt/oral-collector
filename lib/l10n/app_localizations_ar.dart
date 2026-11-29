@@ -282,6 +282,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_toSave => 'للحفظ';
 
   @override
+  String get home_notSent => 'لم يُرسل';
+
+  @override
+  String get home_resolve => 'حل';
+
+  @override
   String get home_incomplete => 'بيانات غير مكتملة';
 
   @override

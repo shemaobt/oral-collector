@@ -91,6 +91,8 @@
   "home_genres": "विधाएँ",
   "home_needsDoing": "करना बाकी",
   "home_toSave": "सहेजने के लिए",
+  "home_notSent": "नहीं भेजा गया",
+  "home_resolve": "हल करें",
   "home_incomplete": "अधूरी जानकारी",
   "home_complete": "पूरा करें",
   "home_loadingProjects": "प्रोजेक्ट्स लोड हो रहे हैं...",

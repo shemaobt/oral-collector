@@ -287,6 +287,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get home_toSave => 'à enregistrer';
 
   @override
+  String get home_notSent => 'non envoyé';
+
+  @override
+  String get home_resolve => 'Résoudre';
+
+  @override
   String get home_incomplete => 'sans fiche complète';
 
   @override

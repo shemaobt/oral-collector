@@ -285,6 +285,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_toSave => 'untuk disimpan';
 
   @override
+  String get home_notSent => 'tidak terkirim';
+
+  @override
+  String get home_resolve => 'Selesaikan';
+
+  @override
   String get home_incomplete => 'tanpa data lengkap';
 
   @override

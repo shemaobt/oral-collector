@@ -285,6 +285,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_toSave => 'सहेजने के लिए';
 
   @override
+  String get home_notSent => 'नहीं भेजा गया';
+
+  @override
+  String get home_resolve => 'हल करें';
+
+  @override
   String get home_incomplete => 'अधूरी जानकारी';
 
   @override

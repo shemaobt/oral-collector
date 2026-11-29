@@ -287,6 +287,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get home_toSave => 'para guardar';
 
   @override
+  String get home_notSent => 'no se envió';
+
+  @override
+  String get home_resolve => 'Resolver';
+
+  @override
   String get home_incomplete => 'sin ficha completa';
 
   @override

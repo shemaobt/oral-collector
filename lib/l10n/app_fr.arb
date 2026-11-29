@@ -91,6 +91,8 @@
   "home_genres": "Genres",
   "home_needsDoing": "À faire",
   "home_toSave": "à enregistrer",
+  "home_notSent": "non envoyé",
+  "home_resolve": "Résoudre",
   "home_incomplete": "sans fiche complète",
   "home_complete": "Compléter",
   "home_loadingProjects": "Chargement des projets...",

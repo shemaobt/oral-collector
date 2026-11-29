@@ -91,6 +91,8 @@
   "home_genres": "الأنواع",
   "home_needsDoing": "المتبقي",
   "home_toSave": "للحفظ",
+  "home_notSent": "لم يُرسل",
+  "home_resolve": "حل",
   "home_incomplete": "بيانات غير مكتملة",
   "home_complete": "إكمال",
   "home_loadingProjects": "جارٍ تحميل المشاريع...",
