@@ -16,6 +16,7 @@ import '../../../shared/widgets/brush_sign.dart';
 import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
 import 'widgets/hero_panel.dart';
+import 'widgets/login_form.dart' show InViewWhileFocused;
 
 @Preview(name: 'Signup Screen', wrapper: previewWrapper)
 Widget signupScreenPreview() => const SignupScreen();
@@ -314,21 +315,28 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           validator: (value) => checkEmail(l10n, value),
         ),
         const SizedBox(height: 18),
-        EntrancePasswordField(
-          label: l10n.auth_passwordLabel,
-          hint: '••••••••',
-          controller: _passwordController,
-          textInputAction: TextInputAction.done,
-          helper: l10n.auth_passwordHint,
-          validator: (value) => checkPassword(l10n, value),
-          onFieldSubmitted: (_) => signup?.call(),
-        ),
-        const SizedBox(height: 18),
-        AppButton(
-          label: authState.isLoading
-              ? l10n.auth_creatingAccount
-              : l10n.auth_createAccount,
-          onPressed: signup,
+        InViewWhileFocused(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              EntrancePasswordField(
+                label: l10n.auth_passwordLabel,
+                hint: '••••••••',
+                controller: _passwordController,
+                textInputAction: TextInputAction.done,
+                helper: l10n.auth_passwordHint,
+                validator: (value) => checkPassword(l10n, value),
+                onFieldSubmitted: (_) => signup?.call(),
+              ),
+              const SizedBox(height: 18),
+              AppButton(
+                label: authState.isLoading
+                    ? l10n.auth_creatingAccount
+                    : l10n.auth_createAccount,
+                onPressed: signup,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: SpacingScale.s4),
         Center(
