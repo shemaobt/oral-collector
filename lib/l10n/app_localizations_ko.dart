@@ -278,6 +278,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_toSave => '저장 대기';
 
   @override
+  String get home_notSent => '전송 안 됨';
+
+  @override
+  String get home_resolve => '해결';
+
+  @override
   String get home_incomplete => '정보 미완성';
 
   @override

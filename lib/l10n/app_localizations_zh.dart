@@ -278,6 +278,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_toSave => '待保存';
 
   @override
+  String get home_notSent => '未发送';
+
+  @override
+  String get home_resolve => '处理';
+
+  @override
   String get home_incomplete => '资料未完整';
 
   @override

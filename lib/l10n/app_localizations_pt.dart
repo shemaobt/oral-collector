@@ -283,6 +283,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get home_toSave => 'para salvar';
 
   @override
+  String get home_notSent => 'não enviou';
+
+  @override
+  String get home_resolve => 'Resolver';
+
+  @override
   String get home_incomplete => 'sem ficha completa';
 
   @override

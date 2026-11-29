@@ -7,15 +7,19 @@ class FaltaFazer extends StatelessWidget {
   const FaltaFazer({
     super.key,
     required this.unsavedCount,
+    required this.notSentCount,
     required this.incompleteCount,
     required this.onSave,
+    required this.onResolve,
     required this.onComplete,
     this.padding = EdgeInsets.zero,
   });
 
   final int unsavedCount;
+  final int notSentCount;
   final int incompleteCount;
   final VoidCallback onSave;
+  final VoidCallback onResolve;
   final VoidCallback onComplete;
   final EdgeInsetsGeometry padding;
 
@@ -29,6 +33,13 @@ class FaltaFazer extends StatelessWidget {
           label: l10n.home_toSave,
           action: l10n.common_save,
           onTap: onSave,
+        ),
+      if (notSentCount > 0)
+        SlabRow(
+          count: notSentCount,
+          label: l10n.home_notSent,
+          action: l10n.home_resolve,
+          onTap: onResolve,
         ),
       if (incompleteCount > 0)
         SlabRow(

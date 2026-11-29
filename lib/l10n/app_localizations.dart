@@ -638,6 +638,18 @@ abstract class AppLocalizations {
   /// **'to save'**
   String get home_toSave;
 
+  /// No description provided for @home_notSent.
+  ///
+  /// In en, this message translates to:
+  /// **'not sent'**
+  String get home_notSent;
+
+  /// No description provided for @home_resolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve'**
+  String get home_resolve;
+
   /// No description provided for @home_incomplete.
   ///
   /// In en, this message translates to:

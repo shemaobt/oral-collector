@@ -121,6 +121,8 @@
   "home_genres": "Genres",
   "home_needsDoing": "To do",
   "home_toSave": "to save",
+  "home_notSent": "not sent",
+  "home_resolve": "Resolve",
   "home_incomplete": "without a complete record",
   "home_complete": "Complete",
   "home_loadingProjects": "Loading projects...",

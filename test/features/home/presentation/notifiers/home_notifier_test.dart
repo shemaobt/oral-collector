@@ -47,8 +47,12 @@ class _FakeStatsNotifier extends StatsNotifier {
 }
 
 class _QuietSync extends SyncNotifier {
+  _QuietSync({bool online = true}) : _online = online;
+
+  final bool _online;
+
   @override
-  SyncState build() => const SyncState(isOnline: true);
+  SyncState build() => SyncState(isOnline: _online);
 }
 
 void main() {
@@ -92,6 +96,7 @@ void main() {
   ProviderContainer makeContainer({
     Map<String, GenreStat> genreStats = const {},
     Future<ProjectStats> Function()? projectStats,
+    bool online = true,
   }) {
     final container = ProviderContainer(
       overrides: [
@@ -110,7 +115,7 @@ void main() {
         statsNotifierProvider.overrideWith(
           () => _FakeStatsNotifier(StatsState(genreStats: genreStats)),
         ),
-        syncNotifierProvider.overrideWith(_QuietSync.new),
+        syncNotifierProvider.overrideWith(() => _QuietSync(online: online)),
         projectStatsProvider.overrideWith(
           (ref, projectId) =>
               projectStats?.call() ?? Completer<ProjectStats>().future,
@@ -326,5 +331,34 @@ void main() {
 
       expect(container.read(homeNotifierProvider).incompleteCount, 4);
     });
+  });
+
+  group('não enviou', () {
+    test(
+      'counts the project recordings whose sending stopped for good',
+      () async {
+        for (final status in [
+          'failed_conflict',
+          'failed_description',
+          'failed_exhausted',
+          'failed_missing_file',
+          'failed_refused_size_mismatch',
+          'failed',
+          'local',
+        ]) {
+          await seed(id: status, uploadStatus: status);
+        }
+        await seed(
+          id: 'elsewhere',
+          projectId: 'proj-2',
+          uploadStatus: 'failed_conflict',
+        );
+
+        final container = makeContainer(online: false);
+        await container.read(homeNotifierProvider.notifier).refreshAll();
+
+        expect(container.read(homeNotifierProvider).notSentCount, 5);
+      },
+    );
   });
 }

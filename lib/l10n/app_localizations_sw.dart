@@ -285,6 +285,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_toSave => 'za kuhifadhi';
 
   @override
+  String get home_notSent => 'haikutumwa';
+
+  @override
+  String get home_resolve => 'Tatua';
+
+  @override
   String get home_incomplete => 'bila taarifa kamili';
 
   @override
