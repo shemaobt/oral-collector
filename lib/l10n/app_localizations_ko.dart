@@ -241,11 +241,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String auth_resetEmailSent(String email) {
-    return '$email로 비밀번호 재설정 링크를 보냈습니다. 받은 편지함을 확인하고 링크를 따라 새 비밀번호를 설정하세요.';
+    return '$email(으)로 링크를 보냈습니다.';
   }
-
-  @override
-  String get auth_openEmailApp => '이메일 열기';
 
   @override
   String get auth_resendEmail => '재전송';

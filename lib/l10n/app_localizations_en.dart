@@ -240,15 +240,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_sending => 'Sending…';
 
   @override
-  String get auth_checkYourEmail => 'Check Your Email';
+  String get auth_checkYourEmail => 'Check your email';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'We sent a password reset link to $email. Check your inbox and follow the link to set a new password.';
+    return 'We sent a link to $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Open Email App';
 
   @override
   String get auth_resendEmail => 'Resend';

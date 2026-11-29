@@ -74,7 +74,7 @@
   "auth_sendResetLink": "إرسال الرابط",
   "auth_sending": "جارٍ الإرسال…",
   "auth_checkYourEmail": "تحقق من بريدك الإلكتروني",
-  "auth_resetEmailSent": "أرسلنا رابط إعادة تعيين كلمة المرور إلى {email}. تحقق من صندوق الوارد واتبع الرابط لإنشاء كلمة مرور جديدة.",
+  "auth_resetEmailSent": "أرسلنا رابطًا إلى {email}.",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -82,7 +82,6 @@
       }
     }
   },
-  "auth_openEmailApp": "فتح البريد الإلكتروني",
   "auth_resendEmail": "إعادة الإرسال",
   "auth_backToLogin": "العودة إلى تسجيل الدخول",
   "auth_newPassword": "كلمة المرور الجديدة",
