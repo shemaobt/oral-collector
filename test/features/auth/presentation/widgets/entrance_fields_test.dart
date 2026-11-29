@@ -9,6 +9,7 @@ import 'package:oral_collector/features/auth/presentation/signup_screen.dart';
 import 'package:oral_collector/features/auth/presentation/widgets/entrance_fields.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 
 import '../../../../support/text_scale.dart';
 
@@ -58,7 +59,7 @@ void main() {
     'sign-up': (
       const SignupScreen(),
       ['Marta', 'marta@email.com', '1234567'],
-      find.text(AppLocalizationsEn().auth_createAccount),
+      find.widgetWithText(AppButton, AppLocalizationsEn().auth_createAccount),
     ),
     'new password': (
       const ResetPasswordScreen(token: 'tok'),

@@ -105,9 +105,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_createWord => 'إنشاء ';
 
   @override
-  String get auth_createNewline => 'إنشاء\n';
-
-  @override
   String get auth_account => 'حساب';
 
   @override
@@ -151,7 +148,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'يوجد حساب بهذا البريد الإلكتروني بالفعل.';
 
   @override
-  String get auth_signUpSubtitle => 'انضم إلى مجتمعنا من جامعي القصص.';
+  String get auth_signUpSubtitle => 'انضم إلى جامعي القصص.';
 
   @override
   String get auth_backToSignIn => 'العودة لتسجيل الدخول';

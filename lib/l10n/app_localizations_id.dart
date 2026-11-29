@@ -105,9 +105,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_createWord => 'Buat ';
 
   @override
-  String get auth_createNewline => 'Buat\n';
-
-  @override
   String get auth_account => 'Akun';
 
   @override
@@ -150,7 +147,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get auth_signUpSubtitle =>
-      'Bergabunglah dengan komunitas pengumpul cerita kami.';
+      'Bergabunglah dengan para pengumpul cerita.';
 
   @override
   String get auth_backToSignIn => 'Kembali ke masuk';

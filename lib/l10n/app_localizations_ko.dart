@@ -105,9 +105,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_createWord => '만들기 ';
 
   @override
-  String get auth_createNewline => '만들기\n';
-
-  @override
   String get auth_account => '계정';
 
   @override
@@ -147,7 +144,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_failAccountExistsTitle => '이 이메일로 된 계정이 이미 있습니다.';
 
   @override
-  String get auth_signUpSubtitle => '이야기 수집 커뮤니티에 참여하세요.';
+  String get auth_signUpSubtitle => '이야기 수집가들과 함께하세요.';
 
   @override
   String get auth_backToSignIn => '로그인으로 돌아가기';

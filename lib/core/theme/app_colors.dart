@@ -238,9 +238,6 @@ abstract class AppColors {
   static const Color black = Color(0xFF000000);
   static const Color transparent = Color(0x00000000);
 
-  // Long-tail semantic tokens migrated from inline literals (ENG-183).
-  static const Color authHeroAccent = Color(0xFFFFB380); // signup hero accent
-
   static AppColorSet of(BuildContext context) {
     final theme = Theme.of(context);
     return theme.extension<AppColorSet>() ??

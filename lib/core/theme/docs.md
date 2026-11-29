@@ -97,8 +97,7 @@ Path: @/lib/core/theme
   literals down to **zero** outside this folder and promoted both rules
   `info`→`warning` (ADR-0007). To absorb that migration `AppColors` gained the
   neutral anchors `white`/`black`/`transparent` (pure primitives, distinct from
-  the off-white `brandBranco` / near-black `brandPreto` brand tokens) plus a few
-  long-tail semantic tokens (`authHeroAccent`); the genre
+  the off-white `brandBranco` / near-black `brandPreto` brand tokens); the genre
   accents live in `GenreColors` ([genre_colors.dart](genre_colors.dart)) and the runtime hex parser to [color_hex.dart](color_hex.dart).
 - Token values and contracts are pinned by tests under
   [/test/core/theme/](/test/core/theme) (colors in `app_colors_test.dart`;

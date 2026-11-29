@@ -1,8 +1,6 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/auth_notifier.dart';
@@ -13,6 +11,8 @@ import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/brush_sign.dart';
+import '../../../shared/widgets/entrance_glass.dart';
+import '../../../shared/widgets/round_button.dart';
 import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
 import 'widgets/hero_panel.dart';
@@ -60,15 +60,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     setState(() => _failure = ref.read(authNotifierProvider).error);
   }
 
-  List<Widget> _band(AppLocalizations l10n) => [
-    if (_failure case final failure?) ...[
-      EntranceBand(
-        key: ObjectKey(failure),
-        words: signupFailure(failure, l10n),
-      ),
-      const SizedBox(height: SpacingScale.s24),
-    ],
-  ];
+  Widget? _band(AppLocalizations l10n) => switch (_failure) {
+    final failure? => EntranceBand(
+      key: ObjectKey(failure),
+      words: signupFailure(failure, l10n),
+    ),
+    null => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +146,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     ),
                   ),
                   const SizedBox(height: SpacingScale.s40),
-                  ..._band(l10n),
+                  if (_band(l10n) case final band?) ...[
+                    band,
+                    const SizedBox(height: SpacingScale.s24),
+                  ],
                   _buildFormFields(authState, colors, theme, l10n),
                 ],
               ),
@@ -165,123 +166,55 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     ThemeData theme,
     AppLocalizations l10n,
   ) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final topPadding = MediaQuery.of(context).padding.top;
-
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: screenHeight * 0.38,
-            child: Stack(
-              fit: StackFit.expand,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        EntranceGlass(
+          sheetTop: 150,
+          photo: EntrancePhoto.xingu,
+          photoAlignment: const Alignment(0, -0.56),
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: SpacingScale.s8,
               children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(RadiusScale.r32),
-                    bottomRight: Radius.circular(RadiusScale.r32),
-                  ),
-                  child: Image.asset(
-                    'assets/hero_woman.png',
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
-                  ),
-                ),
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(RadiusScale.r32),
-                        bottomRight: Radius.circular(RadiusScale.r32),
-                      ),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          AppColors.black.withValues(alpha: 0.08),
-                          AppColors.black.withValues(alpha: 0.55),
-                        ],
-                        stops: const [0.25, 1.0],
-                      ),
+                Semantics(
+                  header: true,
+                  headingLevel: 1,
+                  child: Text(
+                    l10n.auth_createAccount,
+                    style: theme.textTheme.displayMedium?.copyWith(
+                      color: colors.foreground,
                     ),
                   ),
                 ),
-                Positioned(
-                  top: topPadding + 12,
-                  left: 16,
-                  child: IconButton(
-                    onPressed: () => context.go('/login'),
-                    tooltip: l10n.auth_backToSignIn,
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.black.withValues(alpha: 0.3),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(RadiusScale.r12),
-                      ),
-                      minimumSize: const Size(44, 44),
-                    ),
-                    icon: const Icon(
-                      LucideIcons.arrowLeft,
-                      color: AppColors.white,
-                      size: 20,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 28,
-                  right: 28,
-                  bottom: 28,
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: l10n.auth_createNewline,
-                          style: theme.textTheme.displayLarge?.copyWith(
-                            color: AppColors.white,
-                            height: 1.15,
-                          ),
-                        ),
-                        TextSpan(
-                          text: l10n.auth_account,
-                          style: theme.textTheme.displayLarge?.copyWith(
-                            color: AppColors.authHeroAccent,
-                            height: 1.15,
-                          ),
-                        ),
-                      ],
-                    ),
+                Text(
+                  l10n.auth_signUpSubtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.secondary,
                   ),
                 ),
               ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              SpacingScale.s28,
-              SpacingScale.s24,
-              SpacingScale.s28,
-              SpacingScale.s24,
-            ),
-            child: Form(
+            ?_band(l10n),
+            Form(
               key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.auth_signUpSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.secondary,
-                    ),
-                  ),
-                  const SizedBox(height: SpacingScale.s24),
-                  ..._band(l10n),
-                  _buildFormFields(authState, colors, theme, l10n),
-                ],
-              ),
+              child: _buildFormFields(authState, colors, theme, l10n),
             ),
+          ],
+        ),
+        PositionedDirectional(
+          top: MediaQuery.paddingOf(context).top + 6,
+          start: 18,
+          child: RoundButton.sign(
+            sign: Sign.back,
+            semanticLabel: l10n.auth_backToSignIn,
+            onPressed: () => context.go('/login'),
+            size: RoundButtonSize.small,
+            tone: RoundButtonTone.resting,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

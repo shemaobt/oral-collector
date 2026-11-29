@@ -105,9 +105,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_createWord => 'Créer ';
 
   @override
-  String get auth_createNewline => 'Créer\n';
-
-  @override
   String get auth_account => 'Compte';
 
   @override
@@ -150,8 +147,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un compte existe déjà avec cette adresse e-mail.';
 
   @override
-  String get auth_signUpSubtitle =>
-      'Rejoignez notre communauté de collecteurs d\'histoires.';
+  String get auth_signUpSubtitle => 'Rejoignez les collecteurs d\'histoires.';
 
   @override
   String get auth_backToSignIn => 'Retour à la connexion';

@@ -10,6 +10,7 @@ import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_repository.dart';
 import 'package:oral_collector/core/auth/providers.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/auth/presentation/login_screen.dart';
@@ -18,12 +19,14 @@ import 'package:oral_collector/features/auth/presentation/widgets/entrance_field
 import 'package:oral_collector/features/home/presentation/home_screen.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_password_field.dart';
 import 'package:oral_collector/shared/widgets/status_banner.dart';
 
 import '../../../support/router_app.dart';
+import '../../../support/system_back.dart';
 
 class _NoSession extends AuthNotifier {
   @override
@@ -408,7 +411,7 @@ void main() {
         'shows no band there', (tester) async {
       await pumpAt(tester, '/signup');
       await _fill(tester, ['Ana', 'a@b.co', 'longenough']);
-      await tester.tap(find.text(l10n.auth_createAccount));
+      await tester.tap(find.widgetWithText(AppButton, l10n.auth_createAccount));
       await tester.pump();
       await tester.ensureVisible(find.text(l10n.auth_haveAccountSignIn));
       await tester.tap(find.text(l10n.auth_haveAccountSignIn));
@@ -419,5 +422,50 @@ void main() {
       expect(find.text(l10n.auth_welcomeBack), findsOne);
       expect(otherBand, findsNothing);
     });
+  });
+
+  group('the pages sign-in opens', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    for (final opener in [l10n.auth_createAccount, l10n.auth_forgotPassword]) {
+      testWidgets('on the phone, «$opener» then a system back shows sign-in', (
+        tester,
+      ) async {
+        await pumpApp(tester, at: '/login', auth: _NoSession.new);
+        await tester.ensureVisible(find.text(opener));
+        await tester.tap(find.text(opener));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.auth_welcomeBack), findsNothing);
+
+        await simulateSystemBack();
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.auth_welcomeBack), findsOne);
+      });
+    }
+
+    for (final (opener, path) in [
+      (l10n.auth_createAccount, '/signup'),
+      (l10n.auth_forgotPassword, '/forgot-password'),
+    ]) {
+      testWidgets('on the web «$opener» changes the address to $path', (
+        tester,
+      ) async {
+        final app = await pumpApp(
+          tester,
+          at: '/login',
+          auth: _NoSession.new,
+          overrides: [isWebPlatformProvider.overrideWithValue(true)],
+        );
+        await tester.ensureVisible(find.text(opener));
+        await tester.tap(find.text(opener));
+        await tester.pumpAndSettle();
+
+        expect(
+          app.read(routerProvider).routerDelegate.currentConfiguration.uri.path,
+          path,
+        );
+      });
+    }
   });
 }
