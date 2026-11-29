@@ -1,8 +1,6 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/providers.dart';
@@ -12,6 +10,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/web/url_history.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
+import '../../../shared/widgets/arrive.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/round_button.dart';
 import 'entrance_failure.dart';
@@ -86,23 +85,28 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: 6, start: 18),
-              child: RoundButton.sign(
-                sign: Sign.back,
-                semanticLabel: l10n.auth_backToSignIn,
-                onPressed: () => context.go('/login'),
-                size: RoundButtonSize.small,
-                tone: RoundButtonTone.resting,
+            if (_success)
+              const SizedBox(height: 48)
+            else
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 6, start: 18),
+                child: RoundButton.sign(
+                  sign: Sign.back,
+                  semanticLabel: l10n.auth_backToSignIn,
+                  onPressed: () => context.go('/login'),
+                  size: RoundButtonSize.small,
+                  tone: RoundButtonTone.resting,
+                ),
               ),
-            ),
             Expanded(
-              child: deadLink
+              child: deadLink || _success
                   ? Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: SpacingScale.s16,
                       ),
-                      child: _buildDeadLink(l10n),
+                      child: deadLink
+                          ? _buildDeadLink(l10n)
+                          : _buildChanged(l10n, colors),
                     )
                   : SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(
@@ -111,9 +115,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 420),
-                          child: _success
-                              ? _buildSuccess(colors, theme, l10n)
-                              : _buildForm(colors, theme, l10n),
+                          child: _buildForm(colors, theme, l10n),
                         ),
                       ),
                     ),
@@ -140,61 +142,20 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
   }
 
-  Widget _buildSuccess(
-    AppColorSet colors,
-    ThemeData theme,
-    AppLocalizations l10n,
-  ) {
-    return Column(
-      children: [
-        Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            color: colors.accent.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(LucideIcons.checkCircle, color: colors.accent, size: 32),
+  Widget _buildChanged(AppLocalizations l10n, AppColorSet colors) {
+    return Arrive(
+      turn: 0,
+      afterShapes: false,
+      child: EntranceOutcome(
+        sign: Sign.check,
+        signColor: colors.info,
+        title: l10n.auth_passwordChanged,
+        sentence: EntranceSentence(text: l10n.auth_resetSuccess, emphasis: ''),
+        button: AppButton(
+          label: l10n.auth_signIn,
+          onPressed: () => context.go('/login'),
         ),
-        const SizedBox(height: SpacingScale.s24),
-        Text(
-          l10n.auth_resetPassword,
-          style: theme.textTheme.displayLarge?.copyWith(
-            color: colors.foreground,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: SpacingScale.s12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s8),
-          child: Text(
-            l10n.auth_resetSuccess,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.secondary,
-              height: 1.5,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s32),
-        SizedBox(
-          width: double.infinity,
-          height: 54,
-          child: ElevatedButton(
-            onPressed: () => context.go('/login'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colors.accent,
-              foregroundColor: AppColors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(RadiusScale.r16),
-              ),
-              textStyle: theme.textTheme.labelLarge,
-            ),
-            child: Text(l10n.auth_signIn),
-          ),
-        ),
-      ],
+      ),
     );
   }
 

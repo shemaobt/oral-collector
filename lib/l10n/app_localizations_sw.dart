@@ -216,9 +216,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_forgotPassword => 'Nimesahau nenosiri';
 
   @override
-  String get auth_resetPassword => 'Weka Nenosiri Upya';
-
-  @override
   String get auth_forgotPasswordSubtitle =>
       'Tutakutumia kiungo kwenye barua pepe yako.';
 
@@ -253,8 +250,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_resetPasswordButton => 'Hifadhi nenosiri';
 
   @override
-  String get auth_resetSuccess =>
-      'Nenosiri limewekwa upya kwa mafanikio! Sasa unaweza kuingia na nenosiri lako jipya.';
+  String get auth_resetSuccess => 'Sasa ingia kwa nenosiri jipya.';
+
+  @override
+  String get auth_passwordChanged => 'Nenosiri limebadilishwa';
 
   @override
   String get auth_invalidResetLink => 'Kiungo hiki hakifai tena';

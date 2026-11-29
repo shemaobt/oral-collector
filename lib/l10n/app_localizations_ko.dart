@@ -213,9 +213,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_forgotPassword => '비밀번호를 잊었어요';
 
   @override
-  String get auth_resetPassword => '비밀번호 재설정';
-
-  @override
   String get auth_forgotPasswordSubtitle => '이메일로 링크를 보내 드릴게요.';
 
   @override
@@ -248,7 +245,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_resetPasswordButton => '비밀번호 저장';
 
   @override
-  String get auth_resetSuccess => '비밀번호가 성공적으로 재설정되었습니다! 새 비밀번호로 로그인할 수 있습니다.';
+  String get auth_resetSuccess => '이제 새 비밀번호로 로그인하세요.';
+
+  @override
+  String get auth_passwordChanged => '비밀번호가 변경되었습니다';
 
   @override
   String get auth_invalidResetLink => '이 링크는 더 이상 유효하지 않습니다';

@@ -216,9 +216,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_forgotPassword => 'Mi lusim paswod';
 
   @override
-  String get auth_resetPassword => 'Senisim Paswod';
-
-  @override
   String get auth_forgotPasswordSubtitle =>
       'Bai mipela salim wanpela link long imel bilong yu.';
 
@@ -253,8 +250,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_resetPasswordButton => 'Seivim paswod';
 
   @override
-  String get auth_resetSuccess =>
-      'Paswod i senis pinis! Nau yu ken log in wantaim nupela paswod bilong yu.';
+  String get auth_resetSuccess => 'Nau yu ken sain in wantaim nupela paswod.';
+
+  @override
+  String get auth_passwordChanged => 'Paswod i senis pinis';
 
   @override
   String get auth_invalidResetLink => 'Dispela link i no gat wok moa';

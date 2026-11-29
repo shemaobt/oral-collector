@@ -219,9 +219,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_forgotPassword => 'Olvidé mi contraseña';
 
   @override
-  String get auth_resetPassword => 'Restablecer Contraseña';
-
-  @override
   String get auth_forgotPasswordSubtitle =>
       'Te enviaremos un enlace a tu correo.';
 
@@ -257,7 +254,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get auth_resetSuccess =>
-      '¡Contraseña restablecida con éxito! Ya puedes iniciar sesión con tu nueva contraseña.';
+      'Ahora inicia sesión con la nueva contraseña.';
+
+  @override
+  String get auth_passwordChanged => 'Contraseña cambiada';
 
   @override
   String get auth_invalidResetLink => 'Este enlace ya no es válido';
