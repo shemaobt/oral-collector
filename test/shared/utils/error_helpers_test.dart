@@ -283,7 +283,6 @@ void main() {
       'Failed to decline invite': l10n.error_serverFailure,
       'Failed to trigger cleaning': l10n.error_serverFailure,
       'Failed to clear cache': l10n.error_serverFailure,
-      'password reset failed': l10n.error_serverFailure,
       'reset password failed': l10n.error_serverFailure,
       'auth error occurred': l10n.error_serverFailure,
       'Operation failed (404)': l10n.error_serverFailure, // regex failed(NNN)

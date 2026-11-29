@@ -275,4 +275,66 @@ void main() {
       expect(failure, isA<TimeoutException>());
     });
   });
+
+  group('requestPasswordReset', () {
+    test(
+      'completes on 200, whether or not the e-mail has an account',
+      () async {
+        stubPost({'message': 'sent'}, 200);
+
+        await expectLater(repo.requestPasswordReset('a@b.com'), completes);
+      },
+    );
+
+    final refusals = <int, TypeMatcher<AppException>>{
+      429: isA<ValidationException>(),
+      500: isA<ServerException>(),
+    };
+    for (final MapEntry(key: status, value: type) in refusals.entries) {
+      test('a $status refusal throws the type its status names', () async {
+        stubPost({'detail': 'refused'}, status);
+
+        await expectLater(repo.requestPasswordReset('a@b.com'), throwsA(type));
+      });
+    }
+
+    test(
+      'throws a NetworkException when the server cannot be reached',
+      () async {
+        when(
+          () => client.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          ),
+        ).thenThrow(http.ClientException('Connection refused'));
+
+        await expectLater(
+          repo.requestPasswordReset('a@b.com'),
+          throwsA(isA<NetworkException>()),
+        );
+      },
+    );
+
+    testWidgets('gives up with a TimeoutException when the server never '
+        'answers', (tester) async {
+      when(
+        () => client.post(
+          any(),
+          headers: any(named: 'headers'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) => Completer<http.Response>().future);
+
+      Object? failure;
+      unawaited(
+        repo
+            .requestPasswordReset('a@b.com')
+            .catchError((Object e) => failure = e),
+      );
+      await tester.pump(const Duration(seconds: 30));
+
+      expect(failure, isA<TimeoutException>());
+    });
+  });
 }
