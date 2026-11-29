@@ -189,16 +189,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Ficha nenosiri';
 
   @override
-  String get auth_confirmPasswordHint => 'Ingiza nenosiri tena';
-
-  @override
-  String get auth_confirmPasswordRequired =>
-      'Tafadhali thibitisha nenosiri lako';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'Nenosiri hazilingani';
-
-  @override
   String get auth_nameLabel => 'Jina';
 
   @override
@@ -230,24 +220,24 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Ingiza barua pepe yako na tutakutumia kiungo cha kuweka upya.';
+      'Tutakutumia kiungo kwenye barua pepe yako.';
 
   @override
-  String get auth_sendResetLink => 'Tuma Kiungo';
+  String get auth_sendResetLink => 'Tuma kiungo';
 
   @override
-  String get auth_sending => 'Inatuma...';
+  String get auth_sending => 'Inatuma…';
 
   @override
-  String get auth_checkYourEmail => 'Angalia Barua Pepe Yako';
+  String get auth_saving => 'Inahifadhi…';
+
+  @override
+  String get auth_checkYourEmail => 'Angalia barua pepe yako';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Tumetuma kiungo cha kuweka upya nenosiri kwa $email. Angalia kikasha chako na ufuate kiungo ili kuweka nenosiri jipya.';
+    return 'Tumetuma kiungo kwa $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Fungua Barua Pepe';
 
   @override
   String get auth_resendEmail => 'Tuma Tena';
@@ -256,20 +246,14 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_backToLogin => 'Rudi kwenye Kuingia';
 
   @override
-  String get auth_newPassword => 'Nenosiri Jipya';
-
-  @override
-  String get auth_confirmNewPassword => 'Thibitisha Nenosiri Jipya';
+  String get auth_newPassword => 'Nenosiri jipya';
 
   @override
   String get auth_resetPasswordSubtitle =>
-      'Ingiza nenosiri lako jipya hapa chini.';
+      'Chagua nenosiri utakalotumia kuingia.';
 
   @override
-  String get auth_resetPasswordButton => 'Weka Nenosiri Upya';
-
-  @override
-  String get auth_resetting => 'Inaweka upya...';
+  String get auth_resetPasswordButton => 'Hifadhi nenosiri';
 
   @override
   String get auth_resetSuccess =>

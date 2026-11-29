@@ -189,15 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Hide the password';
 
   @override
-  String get auth_confirmPasswordHint => 'Re-enter password';
-
-  @override
-  String get auth_confirmPasswordRequired => 'Please confirm your password';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'Passwords do not match';
-
-  @override
   String get auth_nameLabel => 'Name';
 
   @override
@@ -228,25 +219,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_resetPassword => 'Reset Password';
 
   @override
-  String get auth_forgotPasswordSubtitle =>
-      'Enter your email and we\'ll send you a reset link.';
+  String get auth_forgotPasswordSubtitle => 'We\'ll send a link to your email.';
 
   @override
-  String get auth_sendResetLink => 'Send Reset Link';
+  String get auth_sendResetLink => 'Send link';
 
   @override
-  String get auth_sending => 'Sending...';
+  String get auth_sending => 'Sending…';
 
   @override
-  String get auth_checkYourEmail => 'Check Your Email';
+  String get auth_saving => 'Saving…';
+
+  @override
+  String get auth_checkYourEmail => 'Check your email';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'We sent a password reset link to $email. Check your inbox and follow the link to set a new password.';
+    return 'We sent a link to $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Open Email App';
 
   @override
   String get auth_resendEmail => 'Resend';
@@ -255,19 +245,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_backToLogin => 'Back to Sign In';
 
   @override
-  String get auth_newPassword => 'New Password';
+  String get auth_newPassword => 'New password';
 
   @override
-  String get auth_confirmNewPassword => 'Confirm New Password';
+  String get auth_resetPasswordSubtitle =>
+      'Choose the password you will use to sign in.';
 
   @override
-  String get auth_resetPasswordSubtitle => 'Enter your new password below.';
-
-  @override
-  String get auth_resetPasswordButton => 'Reset Password';
-
-  @override
-  String get auth_resetting => 'Resetting...';
+  String get auth_resetPasswordButton => 'Save password';
 
   @override
   String get auth_resetSuccess =>

@@ -56,9 +56,6 @@
   "auth_hidePassword": "إخفاء",
   "auth_showPasswordLabel": "إظهار كلمة المرور",
   "auth_hidePasswordLabel": "إخفاء كلمة المرور",
-  "auth_confirmPasswordHint": "أعد إدخال كلمة المرور",
-  "auth_confirmPasswordRequired": "يرجى تأكيد كلمة المرور",
-  "auth_confirmPasswordMismatch": "كلمتا المرور غير متطابقتين",
   "auth_nameLabel": "الاسم",
   "auth_nameHint": "اسمك",
   "auth_nameRequired": "يرجى إدخال اسم العرض.",
@@ -69,11 +66,12 @@
   "auth_haveAccountSignIn": "لديك حساب؟ سجّل الدخول",
   "auth_forgotPassword": "نسيت كلمة المرور",
   "auth_resetPassword": "إعادة تعيين كلمة المرور",
-  "auth_forgotPasswordSubtitle": "أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.",
+  "auth_forgotPasswordSubtitle": "سنرسل رابطًا إلى بريدك الإلكتروني.",
   "auth_sendResetLink": "إرسال الرابط",
-  "auth_sending": "جارٍ الإرسال...",
+  "auth_sending": "جارٍ الإرسال…",
+  "auth_saving": "جارٍ الحفظ…",
   "auth_checkYourEmail": "تحقق من بريدك الإلكتروني",
-  "auth_resetEmailSent": "أرسلنا رابط إعادة تعيين كلمة المرور إلى {email}. تحقق من صندوق الوارد واتبع الرابط لإنشاء كلمة مرور جديدة.",
+  "auth_resetEmailSent": "أرسلنا رابطًا إلى {email}.",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -81,14 +79,11 @@
       }
     }
   },
-  "auth_openEmailApp": "فتح البريد الإلكتروني",
   "auth_resendEmail": "إعادة الإرسال",
   "auth_backToLogin": "العودة إلى تسجيل الدخول",
-  "auth_newPassword": "كلمة المرور الجديدة",
-  "auth_confirmNewPassword": "تأكيد كلمة المرور الجديدة",
-  "auth_resetPasswordSubtitle": "أدخل كلمة المرور الجديدة أدناه.",
-  "auth_resetPasswordButton": "إعادة تعيين كلمة المرور",
-  "auth_resetting": "جارٍ إعادة التعيين...",
+  "auth_newPassword": "كلمة مرور جديدة",
+  "auth_resetPasswordSubtitle": "اختر كلمة المرور التي ستستخدمها لتسجيل الدخول.",
+  "auth_resetPasswordButton": "حفظ كلمة المرور",
   "auth_resetSuccess": "تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
   "auth_invalidResetLink": "رابط غير صالح",
   "auth_invalidResetLinkMessage": "رابط إعادة تعيين كلمة المرور هذا غير صالح أو منتهي الصلاحية.",

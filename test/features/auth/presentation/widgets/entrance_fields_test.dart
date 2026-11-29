@@ -63,8 +63,8 @@ void main() {
     ),
     'new password': (
       const ResetPasswordScreen(token: 'tok'),
-      ['1234567', '1234567'],
-      find.byType(ElevatedButton),
+      ['1234567'],
+      find.text(AppLocalizationsEn().auth_resetPasswordButton),
     ),
   };
 

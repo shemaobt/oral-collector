@@ -188,15 +188,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Ocultar a senha';
 
   @override
-  String get auth_confirmPasswordHint => 'Digite a senha novamente';
-
-  @override
-  String get auth_confirmPasswordRequired => 'Por favor, confirme sua senha';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'As senhas não coincidem';
-
-  @override
   String get auth_nameLabel => 'Nome';
 
   @override
@@ -228,24 +219,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Insira seu e-mail e enviaremos um link de redefinição.';
+      'Vamos mandar um link para o seu e-mail.';
 
   @override
-  String get auth_sendResetLink => 'Enviar Link';
+  String get auth_sendResetLink => 'Enviar link';
 
   @override
-  String get auth_sending => 'Enviando...';
+  String get auth_sending => 'Enviando…';
 
   @override
-  String get auth_checkYourEmail => 'Verifique Seu E-mail';
+  String get auth_saving => 'Salvando…';
+
+  @override
+  String get auth_checkYourEmail => 'Veja seu e-mail';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Enviamos um link de redefinição de senha para $email. Verifique sua caixa de entrada e siga o link para criar uma nova senha.';
+    return 'Enviamos um link para $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Abrir E-mail';
 
   @override
   String get auth_resendEmail => 'Reenviar';
@@ -254,19 +245,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_backToLogin => 'Voltar ao Login';
 
   @override
-  String get auth_newPassword => 'Nova Senha';
+  String get auth_newPassword => 'Nova senha';
 
   @override
-  String get auth_confirmNewPassword => 'Confirmar Nova Senha';
+  String get auth_resetPasswordSubtitle =>
+      'Escolha a senha que você vai usar para entrar.';
 
   @override
-  String get auth_resetPasswordSubtitle => 'Digite sua nova senha abaixo.';
-
-  @override
-  String get auth_resetPasswordButton => 'Redefinir Senha';
-
-  @override
-  String get auth_resetting => 'Redefinindo...';
+  String get auth_resetPasswordButton => 'Salvar senha';
 
   @override
   String get auth_resetSuccess =>

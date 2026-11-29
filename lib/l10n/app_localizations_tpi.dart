@@ -189,15 +189,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Haitim paswod';
 
   @override
-  String get auth_confirmPasswordHint => 'Putim paswod gen';
-
-  @override
-  String get auth_confirmPasswordRequired => 'Plis konfemim paswod bilong yu';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'Ol paswod i no wankain';
-
-  @override
   String get auth_nameLabel => 'Nem';
 
   @override
@@ -229,24 +220,24 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Putim imel bilong yu na bai mipela salim wanpela link bilong senisim.';
+      'Bai mipela salim wanpela link long imel bilong yu.';
 
   @override
-  String get auth_sendResetLink => 'Salim Link';
+  String get auth_sendResetLink => 'Salim link';
 
   @override
-  String get auth_sending => 'I salim...';
+  String get auth_sending => 'I salim…';
 
   @override
-  String get auth_checkYourEmail => 'Lukim Imel bilong Yu';
+  String get auth_saving => 'I seivim…';
+
+  @override
+  String get auth_checkYourEmail => 'Lukim imel bilong yu';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Mipela salim link bilong senisim paswod long $email. Lukim inbox bilong yu na bihainim link bilong wokim nupela paswod.';
+    return 'Mipela salim wanpela link long $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Opim Imel';
 
   @override
   String get auth_resendEmail => 'Salim Gen';
@@ -255,19 +246,14 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_backToLogin => 'Go bek long Log In';
 
   @override
-  String get auth_newPassword => 'Nupela Paswod';
+  String get auth_newPassword => 'Nupela paswod';
 
   @override
-  String get auth_confirmNewPassword => 'Konfemim Nupela Paswod';
+  String get auth_resetPasswordSubtitle =>
+      'Makim paswod bai yu usim long go insait.';
 
   @override
-  String get auth_resetPasswordSubtitle => 'Putim nupela paswod bilong yu hia.';
-
-  @override
-  String get auth_resetPasswordButton => 'Senisim Paswod';
-
-  @override
-  String get auth_resetting => 'I senisim...';
+  String get auth_resetPasswordButton => 'Seivim paswod';
 
   @override
   String get auth_resetSuccess =>

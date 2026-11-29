@@ -190,16 +190,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_hidePasswordLabel => 'पासवर्ड छिपाएँ';
 
   @override
-  String get auth_confirmPasswordHint => 'पासवर्ड पुनः दर्ज करें';
-
-  @override
-  String get auth_confirmPasswordRequired =>
-      'कृपया अपने पासवर्ड की पुष्टि करें';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'पासवर्ड मेल नहीं खाते';
-
-  @override
   String get auth_nameLabel => 'नाम';
 
   @override
@@ -230,25 +220,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_resetPassword => 'पासवर्ड रीसेट करें';
 
   @override
-  String get auth_forgotPasswordSubtitle =>
-      'अपना ईमेल दर्ज करें और हम आपको एक रीसेट लिंक भेजेंगे।';
+  String get auth_forgotPasswordSubtitle => 'हम आपके ईमेल पर एक लिंक भेजेंगे।';
 
   @override
   String get auth_sendResetLink => 'लिंक भेजें';
 
   @override
-  String get auth_sending => 'भेज रहे हैं...';
+  String get auth_sending => 'भेज रहे हैं…';
 
   @override
-  String get auth_checkYourEmail => 'अपना ईमेल जाँचें';
+  String get auth_saving => 'सहेज रहे हैं…';
+
+  @override
+  String get auth_checkYourEmail => 'अपना ईमेल देखें';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'हमने $email पर पासवर्ड रीसेट लिंक भेजा है। अपना इनबॉक्स जाँचें और नया पासवर्ड बनाने के लिए लिंक का अनुसरण करें।';
+    return 'हमने $email पर एक लिंक भेजा है।';
   }
-
-  @override
-  String get auth_openEmailApp => 'ईमेल खोलें';
 
   @override
   String get auth_resendEmail => 'पुनः भेजें';
@@ -260,16 +249,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_newPassword => 'नया पासवर्ड';
 
   @override
-  String get auth_confirmNewPassword => 'नया पासवर्ड पुष्टि करें';
+  String get auth_resetPasswordSubtitle =>
+      'वह पासवर्ड चुनें जिससे आप साइन इन करेंगे।';
 
   @override
-  String get auth_resetPasswordSubtitle => 'नीचे अपना नया पासवर्ड दर्ज करें।';
-
-  @override
-  String get auth_resetPasswordButton => 'पासवर्ड रीसेट करें';
-
-  @override
-  String get auth_resetting => 'रीसेट हो रहा है...';
+  String get auth_resetPasswordButton => 'पासवर्ड सहेजें';
 
   @override
   String get auth_resetSuccess =>
