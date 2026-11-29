@@ -24,7 +24,7 @@ class AppShell extends ConsumerStatefulWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  static const double scrollBottomPadding = 120;
+  static const double scrollBottomPadding = 124;
   static const double wideBreakpoint = 1024;
 
   static double scrollPaddingFor(BuildContext context) {
