@@ -139,6 +139,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_failOtherBody => 'Tente novamente mais tarde.';
 
   @override
+  String get auth_failSignupTitle => 'Não foi possível criar sua conta.';
+
+  @override
+  String get auth_failSignupBody => 'Verifique seus dados e tente novamente.';
+
+  @override
+  String get auth_failAccountExistsTitle =>
+      'Já existe uma conta com este e-mail.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Junte-se à nossa comunidade de coletores de histórias.';
 
@@ -161,7 +171,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_passwordLabel => 'Senha';
 
   @override
-  String get auth_passwordHint => 'No mínimo 8 caracteres';
+  String get auth_passwordHint => 'Pelo menos 8 caracteres';
 
   @override
   String get auth_passwordRequired => 'Por favor, insira sua senha.';
@@ -210,6 +220,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get auth_createAccount => 'Criar conta';
+
+  @override
+  String get auth_creatingAccount => 'Criando conta…';
+
+  @override
+  String get auth_haveAccountSignIn => 'Já tem conta? Entrar';
 
   @override
   String get auth_haveAccount => 'Já tem uma conta? ';

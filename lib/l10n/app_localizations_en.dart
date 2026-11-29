@@ -140,6 +140,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_failOtherBody => 'Please try again later.';
 
   @override
+  String get auth_failSignupTitle => 'We couldn\'t create your account.';
+
+  @override
+  String get auth_failSignupBody => 'Check your details and try again.';
+
+  @override
+  String get auth_failAccountExistsTitle =>
+      'An account with this email already exists.';
+
+  @override
   String get auth_signUpSubtitle => 'Join our community of story collectors.';
 
   @override
@@ -210,6 +220,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auth_createAccount => 'Create account';
+
+  @override
+  String get auth_creatingAccount => 'Creating account…';
+
+  @override
+  String get auth_haveAccountSignIn => 'Have an account? Sign in';
 
   @override
   String get auth_haveAccount => 'Have an account? ';

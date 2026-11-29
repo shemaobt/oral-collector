@@ -140,6 +140,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_failOtherBody => 'Tafadhali jaribu tena baadaye.';
 
   @override
+  String get auth_failSignupTitle => 'Hatukuweza kuunda akaunti yako.';
+
+  @override
+  String get auth_failSignupBody => 'Kagua taarifa zako kisha ujaribu tena.';
+
+  @override
+  String get auth_failAccountExistsTitle =>
+      'Tayari kuna akaunti yenye barua pepe hii.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Jiunge na jumuiya yetu ya wakusanyaji wa hadithi.';
 
@@ -212,6 +222,12 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get auth_createAccount => 'Fungua akaunti';
+
+  @override
+  String get auth_creatingAccount => 'Inaunda akaunti…';
+
+  @override
+  String get auth_haveAccountSignIn => 'Una akaunti? Ingia';
 
   @override
   String get auth_haveAccount => 'Una akaunti? ';

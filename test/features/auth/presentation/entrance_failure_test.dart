@@ -41,4 +41,44 @@ void main() {
       expect(entranceFailure(error, l10n), (title: title, body: body));
     });
   });
+
+  final signupCases = <String, (Object, String, String?)>{
+    'a 400': (
+      const ValidationException(code: 'client_400', statusCode: 400),
+      'Não foi possível criar sua conta.',
+      'Verifique seus dados e tente novamente.',
+    ),
+    'a 422': (
+      const ValidationException(code: 'client_422', statusCode: 422),
+      'Não foi possível criar sua conta.',
+      'Verifique seus dados e tente novamente.',
+    ),
+    'a 409': (
+      const ConflictException(),
+      'Já existe uma conta com este e-mail.',
+      null,
+    ),
+    'no connection': (
+      const NetworkException(),
+      'Não foi possível acessar o servidor.',
+      'Verifique sua conexão com a internet e tente novamente.',
+    ),
+    'a timeout': (
+      const TimeoutException(),
+      'A solicitação expirou.',
+      'Verifique sua conexão e tente novamente.',
+    ),
+    'a 500': (
+      const ServerException(statusCode: 500, code: 'server_500'),
+      'Algo deu errado.',
+      'Tente novamente mais tarde.',
+    ),
+  };
+
+  signupCases.forEach((name, row) {
+    final (error, title, body) = row;
+    test('on sign-up $name reads «$title» «$body»', () {
+      expect(signupFailure(error, l10n), (title: title, body: body));
+    });
+  });
 }

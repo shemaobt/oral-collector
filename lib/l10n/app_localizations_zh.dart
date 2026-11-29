@@ -138,6 +138,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_failOtherBody => '请稍后重试。';
 
   @override
+  String get auth_failSignupTitle => '无法创建您的账户。';
+
+  @override
+  String get auth_failSignupBody => '请检查您的信息后重试。';
+
+  @override
+  String get auth_failAccountExistsTitle => '此邮箱已有账户。';
+
+  @override
   String get auth_signUpSubtitle => '加入我们的故事收集者社区。';
 
   @override
@@ -208,6 +217,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get auth_createAccount => '创建账户';
+
+  @override
+  String get auth_creatingAccount => '正在创建账户…';
+
+  @override
+  String get auth_haveAccountSignIn => '已有账户？登录';
 
   @override
   String get auth_haveAccount => '已有账户？';

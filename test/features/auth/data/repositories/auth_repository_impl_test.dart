@@ -148,6 +148,40 @@ void main() {
       expect(result.accessToken, 'at');
       expect(result.refreshToken, 'rt');
     });
+
+    final refusals = <int, TypeMatcher<AppException>>{
+      409: isA<ConflictException>(),
+      400: isA<ValidationException>(),
+      422: isA<ValidationException>(),
+      500: isA<ServerException>(),
+    };
+    for (final MapEntry(key: status, value: type) in refusals.entries) {
+      test('a $status refusal throws the type its status names', () async {
+        stubPost({'detail': 'refused'}, status);
+
+        await expectLater(repo.signup('a@b.com', 'pw', 'Ana'), throwsA(type));
+      });
+    }
+
+    test('sends the name and the app key', () async {
+      stubPost({'user': user, 'tokens': tokens}, 201);
+
+      await repo.signup('a@b.com', 'pw', 'Ana');
+
+      final sent = verify(
+        () => client.post(
+          any(),
+          headers: any(named: 'headers'),
+          body: captureAny(named: 'body'),
+        ),
+      ).captured.single;
+      expect(jsonDecode(sent as String), {
+        'email': 'a@b.com',
+        'password': 'pw',
+        'display_name': 'Ana',
+        'app_key': 'oral-collector',
+      });
+    });
   });
 
   group('logout', () {

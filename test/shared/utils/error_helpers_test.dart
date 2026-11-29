@@ -121,7 +121,6 @@ void main() {
       'HandshakeException: bad certificate': l10n.error_secureConnection,
       'TLS error': l10n.error_secureConnection,
       'Request timeout': l10n.error_timeout,
-      'Signup failed': l10n.error_signupFailed,
       'Token refresh failed': l10n.error_sessionExpired,
       'Failed to get user': l10n.error_profileLoadFailed,
       'Failed to update profile': l10n.error_profileUpdateFailed,
@@ -157,8 +156,8 @@ void main() {
 
     test('remove o prefixo "Exception:" antes de casar', () {
       expect(
-        friendlyErrorMessage('Exception: Signup failed', l10n),
-        l10n.error_signupFailed,
+        friendlyErrorMessage('Exception: Token refresh failed', l10n),
+        l10n.error_sessionExpired,
       );
     });
 
@@ -312,34 +311,37 @@ void main() {
   });
 
   group('friendlyErrorMessage: ordem JSON x ramos planos (ENG-204)', () {
-    test('JSON detail intercepta antes do ramo plano "signup failed"', () {
-      // detail desconhecido e curto volta verbatim; se o ramo plano "signup
-      // failed" rodasse antes, viria error_signupFailed.
-      expect(
-        friendlyErrorMessage(
-          'Signup failed: {"detail":"Account locked"}',
-          l10n,
-        ),
-        'Account locked',
-      );
-    });
+    test(
+      'JSON detail intercepta antes do ramo plano "token refresh failed"',
+      () {
+        // detail desconhecido e curto volta verbatim; se o ramo plano "token
+        // refresh failed" rodasse antes, viria error_sessionExpired.
+        expect(
+          friendlyErrorMessage(
+            'Token refresh failed: {"detail":"Account locked"}',
+            l10n,
+          ),
+          'Account locked',
+        );
+      },
+    );
 
     test('regex JSON roda sobre o texto já sem o prefixo "Exception:"', () {
       expect(
         friendlyErrorMessage(
-          'Exception: Signup failed: {"detail":"user not found"}',
+          'Exception: Token refresh failed: {"detail":"user not found"}',
           l10n,
         ),
         l10n.error_userNotFound,
       );
     });
 
-    test('detail não-String: JSON cai no ramo plano "signup failed"', () {
+    test('detail não-String: JSON cai no ramo plano "token refresh failed"', () {
       // o regex casa e o JSON decodifica, mas detail não é String: o caminho
-      // JSON não resolve e o loop segue para o ramo plano "signup failed".
+      // JSON não resolve e o loop segue para o ramo plano "token refresh failed".
       expect(
-        friendlyErrorMessage('Signup failed: {"detail": 42}', l10n),
-        l10n.error_signupFailed,
+        friendlyErrorMessage('Token refresh failed: {"detail": 42}', l10n),
+        l10n.error_sessionExpired,
       );
     });
   });
