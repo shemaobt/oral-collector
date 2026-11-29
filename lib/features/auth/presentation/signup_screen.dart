@@ -319,15 +319,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           hint: '••••••••',
           controller: _passwordController,
           textInputAction: TextInputAction.done,
+          helper: l10n.auth_passwordHint,
           validator: (value) => checkPassword(l10n, value),
           onFieldSubmitted: (_) => signup?.call(),
         ),
-        const SizedBox(height: SpacingScale.s8),
-        Text(
-          l10n.auth_passwordHint,
-          style: theme.textTheme.bodySmall?.copyWith(color: colors.secondary),
-        ),
-        const SizedBox(height: SpacingScale.s20),
+        const SizedBox(height: 18),
         AppButton(
           label: authState.isLoading
               ? l10n.auth_creatingAccount

@@ -201,7 +201,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_nameLabel => '이름';
 
   @override
-  String get auth_nameHint => '이름을 입력하세요';
+  String get auth_nameHint => '내 이름';
 
   @override
   String get auth_nameRequired => '표시 이름을 입력해 주세요.';
@@ -2390,9 +2390,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get error_passwordRequired => '비밀번호를 입력해 주세요.';
-
-  @override
-  String get error_signupFailed => '계정을 만들 수 없습니다. 정보를 확인하고 다시 시도해 주세요.';
 
   @override
   String get error_sessionExpired => '세션이 만료되었습니다. 다시 로그인해 주세요.';

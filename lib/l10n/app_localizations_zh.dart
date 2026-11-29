@@ -201,7 +201,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_nameLabel => '姓名';
 
   @override
-  String get auth_nameHint => '您的全名';
+  String get auth_nameHint => '您的名字';
 
   @override
   String get auth_nameRequired => '请输入您的显示名称。';
@@ -2371,9 +2371,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get error_passwordRequired => '请输入您的密码。';
-
-  @override
-  String get error_signupFailed => '无法创建您的账户。请检查您的信息并重试。';
 
   @override
   String get error_sessionExpired => '您的会话已过期。请重新登录。';

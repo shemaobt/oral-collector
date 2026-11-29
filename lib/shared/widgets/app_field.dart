@@ -10,6 +10,7 @@ class AppField extends StatelessWidget {
     this.controller,
     this.label,
     this.hint,
+    this.helper,
     this.prefixIcon,
     this.suffixIcon,
     this.validator,
@@ -32,6 +33,7 @@ class AppField extends StatelessWidget {
   final TextEditingController? controller;
   final String? label;
   final String? hint;
+  final String? helper;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final FormFieldValidator<String>? validator;
@@ -78,14 +80,55 @@ class AppField extends StatelessWidget {
         enabled: enabled,
         minLines: minLines,
         maxLines: maxLines,
+        errorBuilder: (_, message) =>
+            _FlushSentence(message, error: true, maxLines: errorMaxLines),
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
-          errorText: errorText,
-          errorMaxLines: errorMaxLines,
+          helper: helper == null ? null : _FlushSentence(helper!),
+          error: errorText == null
+              ? null
+              : _FlushSentence(
+                  errorText!,
+                  error: true,
+                  maxLines: errorMaxLines,
+                ),
           prefixIcon: prefixIcon,
           suffixIcon: suffixIcon,
         ),
+      ),
+    );
+  }
+}
+
+class _FlushSentence extends StatelessWidget {
+  const _FlushSentence(this.text, {this.error = false, this.maxLines});
+
+  final String text;
+  final bool error;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final decoration = Theme.of(context).inputDecorationTheme;
+    final direction = Directionality.of(context);
+    final gap = switch (decoration.border) {
+      final OutlineInputBorder border => border.gapPadding,
+      _ => 0.0,
+    };
+    final padding = decoration.contentPadding?.resolve(direction);
+    final start = direction == TextDirection.ltr
+        ? padding?.left
+        : padding?.right;
+    final indent = (start ?? 0) + gap;
+    final sign = direction == TextDirection.ltr ? -1 : 1;
+    return Transform.translate(
+      offset: Offset(sign * indent, 0),
+      child: Text(
+        text,
+        maxLines: maxLines,
+        overflow: maxLines == null ? null : TextOverflow.ellipsis,
+        style: error ? decoration.errorStyle : decoration.helperStyle,
       ),
     );
   }

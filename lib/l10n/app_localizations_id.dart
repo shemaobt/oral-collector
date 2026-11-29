@@ -205,7 +205,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_nameLabel => 'Nama';
 
   @override
-  String get auth_nameHint => 'Nama lengkap Anda';
+  String get auth_nameHint => 'Nama Anda';
 
   @override
   String get auth_nameRequired => 'Silakan masukkan nama tampilan Anda.';
@@ -2480,10 +2480,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get error_passwordRequired => 'Silakan masukkan kata sandi Anda.';
-
-  @override
-  String get error_signupFailed =>
-      'Tidak dapat membuat akun Anda. Periksa detail Anda dan coba lagi.';
 
   @override
   String get error_sessionExpired =>

@@ -205,7 +205,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_nameLabel => 'الاسم';
 
   @override
-  String get auth_nameHint => 'اسمك الكامل';
+  String get auth_nameHint => 'اسمك';
 
   @override
   String get auth_nameRequired => 'يرجى إدخال اسم العرض.';
@@ -2467,10 +2467,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get error_passwordRequired => 'يرجى إدخال كلمة المرور.';
-
-  @override
-  String get error_signupFailed =>
-      'تعذر إنشاء حسابك. يرجى التحقق من بياناتك والمحاولة مرة أخرى.';
 
   @override
   String get error_sessionExpired =>

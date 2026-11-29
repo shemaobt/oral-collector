@@ -206,7 +206,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_nameLabel => 'Jina';
 
   @override
-  String get auth_nameHint => 'Jina lako kamili';
+  String get auth_nameHint => 'Jina lako';
 
   @override
   String get auth_nameRequired => 'Tafadhali ingiza jina lako la kuonyesha.';
@@ -2489,10 +2489,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get error_passwordRequired => 'Tafadhali ingiza nenosiri lako.';
-
-  @override
-  String get error_signupFailed =>
-      'Haikuweza kuunda akaunti yako. Tafadhali angalia maelezo yako na ujaribu tena.';
 
   @override
   String get error_sessionExpired =>

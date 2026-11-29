@@ -207,7 +207,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_nameLabel => 'नाम';
 
   @override
-  String get auth_nameHint => 'आपका पूरा नाम';
+  String get auth_nameHint => 'आपका नाम';
 
   @override
   String get auth_nameRequired => 'कृपया अपना प्रदर्शन नाम दर्ज करें।';
@@ -2484,10 +2484,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get error_passwordRequired => 'कृपया अपना पासवर्ड दर्ज करें।';
-
-  @override
-  String get error_signupFailed =>
-      'आपका खाता नहीं बनाया जा सका। कृपया अपने विवरण जाँचें और पुनः प्रयास करें।';
 
   @override
   String get error_sessionExpired =>

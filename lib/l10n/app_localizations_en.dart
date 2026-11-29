@@ -204,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_nameLabel => 'Name';
 
   @override
-  String get auth_nameHint => 'Your full name';
+  String get auth_nameHint => 'Your name';
 
   @override
   String get auth_nameRequired => 'Please enter your display name.';
@@ -2475,10 +2475,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_passwordRequired => 'Please enter your password.';
-
-  @override
-  String get error_signupFailed =>
-      'Could not create your account. Please check your details and try again.';
 
   @override
   String get error_sessionExpired =>

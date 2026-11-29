@@ -87,6 +87,24 @@ void main() {
     expect(repo.signups, [('marta@email.com', '12345678', 'Marta')]);
   });
 
+  testWidgets('the password hint shows until a short password takes its '
+      'place with the error', (tester) async {
+    await pumpSignup(tester);
+
+    expect(find.text(l10n.auth_passwordHint), findsOne);
+
+    final fields = find.byType(EditableText);
+    await tester.enterText(fields.at(0), 'Marta');
+    await tester.enterText(fields.at(1), 'marta@email.com');
+    await tester.enterText(fields.at(2), '1234567');
+    await tester.ensureVisible(createAccount);
+    await tester.tap(createAccount);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining(l10n.auth_passwordHint), findsOne);
+    expect(find.text(l10n.auth_passwordTooShort), findsOne);
+  });
+
   testWidgets('an e-mail that already has an account says so alone in the '
       'band', (tester) async {
     await pumpSignup(tester);

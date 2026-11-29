@@ -503,7 +503,7 @@ abstract class AppLocalizations {
   /// No description provided for @auth_nameHint.
   ///
   /// In en, this message translates to:
-  /// **'Your full name'**
+  /// **'Your name'**
   String get auth_nameHint;
 
   /// No description provided for @auth_nameRequired.
@@ -4375,12 +4375,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter your password.'**
   String get error_passwordRequired;
-
-  /// No description provided for @error_signupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not create your account. Please check your details and try again.'**
-  String get error_signupFailed;
 
   /// No description provided for @error_sessionExpired.
   ///

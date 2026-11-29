@@ -181,6 +181,7 @@ abstract class AppTheme {
       hintStyle: label,
       labelStyle: label,
       floatingLabelStyle: label,
+      helperStyle: text.bodySmall?.copyWith(color: c.secondary),
       errorStyle: text.bodySmall?.copyWith(color: c.error),
       prefixIconColor: sign,
       suffixIconColor: sign,
