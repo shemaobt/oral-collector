@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_repository.dart';
+import 'package:oral_collector/core/auth/providers.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/auth/presentation/login_screen.dart';
 import 'package:oral_collector/features/auth/presentation/widgets/entrance_fields.dart';
@@ -11,9 +14,30 @@ import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_password_field.dart';
 
+import '../../../support/router_app.dart';
+
 class _NoSession extends AuthNotifier {
   @override
   Future<void> restoreSession() async {}
+}
+
+class _Refusing implements AuthRepository {
+  @override
+  Future<Never> login(String email, String password) async =>
+      throw const UnauthorizedException();
+
+  @override
+  Future<Never> signup(String email, String password, String? name) async =>
+      throw const ServerException(statusCode: 500);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Future<void> _fill(WidgetTester tester, List<String> texts) async {
+  for (final (i, text) in texts.indexed) {
+    await tester.enterText(find.byType(EditableText).at(i), text);
+  }
 }
 
 Future<AppLocalizations> _pumpSignIn(
@@ -204,4 +228,61 @@ void main() {
       );
     }
   }
+
+  group('the failed band', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final band = find.text(
+      '${l10n.auth_failCredentialsTitle} ${l10n.auth_failCredentialsBody}',
+      findRichText: true,
+    );
+
+    Future<void> pumpAt(WidgetTester tester, String at) => pumpApp(
+      tester,
+      at: at,
+      auth: _NoSession.new,
+      overrides: [authRepositoryProvider.overrideWithValue(_Refusing())],
+    );
+
+    testWidgets('a refused sign-in says the e-mail or password is wrong, '
+        'to the screen reader too, and typing keeps it', (tester) async {
+      await pumpAt(tester, '/login');
+      await _fill(tester, ['a@b.co', 'longenough']);
+      await tester.tap(find.widgetWithText(AppButton, l10n.auth_signIn));
+      await tester.pumpAndSettle();
+
+      expect(band, findsOne);
+      expect(
+        tester
+            .getSemantics(band)
+            .getSemanticsData()
+            .flagsCollection
+            .isLiveRegion,
+        isTrue,
+      );
+
+      await tester.enterText(find.byType(EditableText).first, 'a@b.com');
+      await tester.pumpAndSettle();
+      expect(band, findsOne);
+    });
+
+    testWidgets('a failed sign-up, then the link to sign-in, shows no band', (
+      tester,
+    ) async {
+      await pumpAt(tester, '/signup');
+      await _fill(tester, ['Ana', 'a@b.co', 'longenough', 'longenough']);
+      await tester.tap(find.text(l10n.auth_continueButton));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 10));
+      await tester.ensureVisible(find.text(l10n.auth_signIn));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.auth_signIn));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.auth_welcomeBack), findsOne);
+      expect(
+        find.textContaining(l10n.auth_failOtherTitle, findRichText: true),
+        findsNothing,
+      );
+    });
+  });
 }

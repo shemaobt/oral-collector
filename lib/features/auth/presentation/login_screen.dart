@@ -9,8 +9,11 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_mark.dart';
+import '../../../shared/widgets/arrive.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/entrance_glass.dart';
-import '../../../shared/widgets/error_notice.dart';
+import '../../../shared/widgets/status_banner.dart';
+import 'entrance_failure.dart';
 import 'widgets/hero_panel.dart';
 import 'widgets/login_form.dart';
 
@@ -28,6 +31,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  Object? _failure;
 
   @override
   void dispose() {
@@ -38,6 +42,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _failure = null);
 
     await ref
         .read(authNotifierProvider.notifier)
@@ -53,7 +58,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
       if (next.error != null && previous?.error != next.error) {
-        showErrorNotice(context, next.error!);
+        setState(() => _failure = next.error);
       }
     });
 
@@ -74,12 +79,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(body: _buildMobileLayout(authState, colors, l10n));
   }
 
+  Widget? _band(AppLocalizations l10n) {
+    final failure = _failure;
+    if (failure == null) return null;
+    final words = entranceFailure(failure, l10n);
+    return Arrive(
+      key: ObjectKey(failure),
+      turn: 0,
+      child: Semantics(
+        liveRegion: true,
+        child: StatusBanner(
+          tone: StatusBannerTone.failed,
+          sign: Sign.info,
+          title: words.title,
+          text: words.body,
+          margin: EdgeInsets.zero,
+        ),
+      ),
+    );
+  }
+
   Widget _buildMobileLayout(
     AuthState authState,
     AppColorSet colors,
     AppLocalizations l10n,
   ) {
     final text = Theme.of(context).textTheme;
+    final band = _band(l10n);
     return EntranceGlass(
       sheetTop: 178,
       children: [
@@ -113,6 +139,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ],
         ),
+        ?band,
         Form(
           key: _formKey,
           child: LoginForm(
@@ -182,7 +209,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: SpacingScale.s40),
-
+                  if (_band(l10n) case final band?) ...[
+                    band,
+                    const SizedBox(height: SpacingScale.s24),
+                  ],
                   LoginForm(
                     emailController: _emailController,
                     passwordController: _passwordController,

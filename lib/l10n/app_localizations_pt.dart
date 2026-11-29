@@ -114,6 +114,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_signInSubtitle => 'Entre para continuar coletando histórias.';
 
   @override
+  String get auth_failCredentialsTitle => 'E-mail ou senha inválidos.';
+
+  @override
+  String get auth_failCredentialsBody => 'Tente novamente.';
+
+  @override
+  String get auth_failNetworkTitle => 'Não foi possível acessar o servidor.';
+
+  @override
+  String get auth_failNetworkBody =>
+      'Verifique sua conexão com a internet e tente novamente.';
+
+  @override
+  String get auth_failTimeoutTitle => 'A solicitação expirou.';
+
+  @override
+  String get auth_failTimeoutBody => 'Verifique sua conexão e tente novamente.';
+
+  @override
+  String get auth_failOtherTitle => 'Algo deu errado.';
+
+  @override
+  String get auth_failOtherBody => 'Tente novamente mais tarde.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Junte-se à nossa comunidade de coletores de histórias.';
 

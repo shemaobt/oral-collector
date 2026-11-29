@@ -18,12 +18,19 @@ class StatusBanner extends StatelessWidget {
     required this.text,
     this.title,
     this.tone = StatusBannerTone.calm,
+    this.margin = const EdgeInsets.fromLTRB(
+      SpacingScale.s16,
+      SpacingScale.s12,
+      SpacingScale.s16,
+      0,
+    ),
   });
 
   final Sign sign;
   final String text;
   final String? title;
   final StatusBannerTone tone;
+  final EdgeInsets margin;
 
   factory StatusBanner.offline(AppLocalizations l10n, {Key? key}) =>
       StatusBanner(
@@ -55,12 +62,7 @@ class StatusBanner extends StatelessWidget {
     ).textTheme.bodyMedium!.copyWith(fontSize: 15, height: 1.35, color: ink);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        SpacingScale.s16,
-        SpacingScale.s12,
-        SpacingScale.s16,
-        0,
-      ),
+      padding: margin,
       child: CustomPaint(
         painter: HandCutRectPainter(fill: sheet, radius: RadiusScale.r16),
         child: Padding(

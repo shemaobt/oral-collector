@@ -114,6 +114,32 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_signInSubtitle => 'Sainim in bilong kisim moa stori.';
 
   @override
+  String get auth_failCredentialsTitle => 'Imel o paswod i no stret.';
+
+  @override
+  String get auth_failCredentialsBody => 'Plis traim gen.';
+
+  @override
+  String get auth_failNetworkTitle => 'No inap painim seva.';
+
+  @override
+  String get auth_failNetworkBody =>
+      'Plis sekim intanet koneksen bilong yu na traim gen.';
+
+  @override
+  String get auth_failTimeoutTitle => 'Rikwes i bin taim aut.';
+
+  @override
+  String get auth_failTimeoutBody =>
+      'Plis sekim koneksen bilong yu na traim gen.';
+
+  @override
+  String get auth_failOtherTitle => 'Samting i go rong.';
+
+  @override
+  String get auth_failOtherBody => 'Plis traim gen bihain.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Joinim komuniti bilong ol man i bungim stori.';
 

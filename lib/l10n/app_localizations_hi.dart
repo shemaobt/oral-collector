@@ -115,6 +115,32 @@ class AppLocalizationsHi extends AppLocalizations {
       'कहानियाँ संग्रह करना जारी रखने के लिए साइन इन करें।';
 
   @override
+  String get auth_failCredentialsTitle => 'अमान्य ईमेल या पासवर्ड।';
+
+  @override
+  String get auth_failCredentialsBody => 'कृपया पुनः प्रयास करें।';
+
+  @override
+  String get auth_failNetworkTitle => 'सर्वर तक नहीं पहुँचा जा सका।';
+
+  @override
+  String get auth_failNetworkBody =>
+      'कृपया अपना इंटरनेट कनेक्शन जाँचें और पुनः प्रयास करें।';
+
+  @override
+  String get auth_failTimeoutTitle => 'अनुरोध का समय समाप्त हो गया।';
+
+  @override
+  String get auth_failTimeoutBody =>
+      'कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।';
+
+  @override
+  String get auth_failOtherTitle => 'कुछ गड़बड़ हो गई।';
+
+  @override
+  String get auth_failOtherBody => 'कृपया बाद में पुनः प्रयास करें।';
+
+  @override
   String get auth_signUpSubtitle =>
       'कहानी संग्रहकर्ताओं के हमारे समुदाय से जुड़ें।';
 

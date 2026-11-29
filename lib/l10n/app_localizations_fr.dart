@@ -115,6 +115,31 @@ class AppLocalizationsFr extends AppLocalizations {
       'Connectez-vous pour continuer à collecter des histoires.';
 
   @override
+  String get auth_failCredentialsTitle => 'E-mail ou mot de passe incorrect.';
+
+  @override
+  String get auth_failCredentialsBody => 'Veuillez réessayer.';
+
+  @override
+  String get auth_failNetworkTitle => 'Impossible de joindre le serveur.';
+
+  @override
+  String get auth_failNetworkBody =>
+      'Vérifiez votre connexion internet et réessayez.';
+
+  @override
+  String get auth_failTimeoutTitle => 'La requête a expiré.';
+
+  @override
+  String get auth_failTimeoutBody => 'Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get auth_failOtherTitle => 'Une erreur est survenue.';
+
+  @override
+  String get auth_failOtherBody => 'Veuillez réessayer plus tard.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Rejoignez notre communauté de collecteurs d\'histoires.';
 

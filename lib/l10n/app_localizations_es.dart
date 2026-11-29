@@ -115,6 +115,33 @@ class AppLocalizationsEs extends AppLocalizations {
       'Inicia sesión para seguir recopilando historias.';
 
   @override
+  String get auth_failCredentialsTitle =>
+      'Correo electrónico o contraseña incorrectos.';
+
+  @override
+  String get auth_failCredentialsBody => 'Inténtalo de nuevo.';
+
+  @override
+  String get auth_failNetworkTitle => 'No se pudo conectar al servidor.';
+
+  @override
+  String get auth_failNetworkBody =>
+      'Verifica tu conexión a internet e inténtalo de nuevo.';
+
+  @override
+  String get auth_failTimeoutTitle => 'La solicitud ha expirado.';
+
+  @override
+  String get auth_failTimeoutBody =>
+      'Verifica tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get auth_failOtherTitle => 'Algo salió mal.';
+
+  @override
+  String get auth_failOtherBody => 'Inténtalo más tarde.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Únete a nuestra comunidad de recopiladores de historias.';
 

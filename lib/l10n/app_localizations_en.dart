@@ -114,6 +114,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_signInSubtitle => 'Sign in to continue collecting stories.';
 
   @override
+  String get auth_failCredentialsTitle => 'Invalid email or password.';
+
+  @override
+  String get auth_failCredentialsBody => 'Please try again.';
+
+  @override
+  String get auth_failNetworkTitle => 'Unable to reach the server.';
+
+  @override
+  String get auth_failNetworkBody =>
+      'Please check your internet connection and try again.';
+
+  @override
+  String get auth_failTimeoutTitle => 'The request timed out.';
+
+  @override
+  String get auth_failTimeoutBody =>
+      'Please check your connection and try again.';
+
+  @override
+  String get auth_failOtherTitle => 'Something went wrong.';
+
+  @override
+  String get auth_failOtherBody => 'Please try again later.';
+
+  @override
   String get auth_signUpSubtitle => 'Join our community of story collectors.';
 
   @override

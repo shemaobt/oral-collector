@@ -114,6 +114,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_signInSubtitle => 'سجّل الدخول لمتابعة جمع القصص.';
 
   @override
+  String get auth_failCredentialsTitle =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get auth_failCredentialsBody => 'يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get auth_failNetworkTitle => 'تعذر الوصول إلى الخادم.';
+
+  @override
+  String get auth_failNetworkBody =>
+      'يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.';
+
+  @override
+  String get auth_failTimeoutTitle => 'انتهت مهلة الطلب.';
+
+  @override
+  String get auth_failTimeoutBody =>
+      'يرجى التحقق من اتصالك والمحاولة مرة أخرى.';
+
+  @override
+  String get auth_failOtherTitle => 'حدث خطأ ما.';
+
+  @override
+  String get auth_failOtherBody => 'يرجى المحاولة مرة أخرى لاحقاً.';
+
+  @override
   String get auth_signUpSubtitle => 'انضم إلى مجتمعنا من جامعي القصص.';
 
   @override
