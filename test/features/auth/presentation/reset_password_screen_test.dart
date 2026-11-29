@@ -176,6 +176,45 @@ void main() {
     );
   }
 
+  final lateChecks = <String, (bool, int)>{
+    'while the save is in flight': (true, 200),
+    'after the save succeeded': (false, 200),
+    'after the save found the link dead': (false, 401),
+  };
+  for (final late in [false, true]) {
+    for (final MapEntry(key: moment, value: (checkFirst, resetStatus))
+        in lateChecks.entries) {
+      testWidgets('a check answering valid: $late $moment changes nothing', (
+        tester,
+      ) async {
+        final check = Completer<http.Response>();
+        final reset = Completer<http.Response>();
+        final server = _Server(
+          check: () => check.future,
+          reset: () => reset.future,
+        );
+        await open(tester, server);
+        await save(tester);
+
+        if (checkFirst) {
+          check.complete(_valid(late));
+          await tester.pump();
+          expect(form, findsOne);
+          expect(dead, findsNothing);
+        }
+        reset.complete(http.Response('{}', resetStatus));
+        await tester.pumpAndSettle();
+        if (!checkFirst) {
+          check.complete(_valid(late));
+          await tester.pumpAndSettle();
+        }
+
+        expect(dead, resetStatus == 401 ? findsOne : findsNothing);
+        expect(changed, resetStatus == 200 ? findsOne : findsNothing);
+      });
+    }
+  }
+
   testWidgets('a link found dead by «Save password» puts the dead link in '
       'place of the form', (tester) async {
     final server = _Server(
