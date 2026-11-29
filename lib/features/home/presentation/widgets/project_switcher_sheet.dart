@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,22 +8,44 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/router/navigation.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/still_rows.dart';
+import '../../../auth/data/providers/role_provider.dart';
 import '../../../project/domain/entities/project.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 
-class ProjectSwitcherSheet extends ConsumerWidget {
-  const ProjectSwitcherSheet({super.key});
+class ProjectSwitcherSheet extends ConsumerStatefulWidget {
+  const ProjectSwitcherSheet({super.key, required this.onNewProject});
+
+  final VoidCallback onNewProject;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProjectSwitcherSheet> createState() =>
+      _ProjectSwitcherSheetState();
+}
+
+class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
+  @override
+  void initState() {
+    super.initState();
+    final projects = ref.read(projectNotifierProvider).projects;
+    unawaited(
+      ref.read(roleNotifierProvider.notifier).fetchRolesForProjects([
+        for (final project in projects) project.id,
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectNotifierProvider);
+    final canCreate = ref.watch(canCreateProjectProvider);
     final active = state.activeProject;
     return SafeArea(
       top: false,
@@ -73,6 +97,19 @@ class ProjectSwitcherSheet extends ConsumerWidget {
                       ),
                     if (active != null) const AppRule(),
                   ],
+                ),
+              ),
+            if (canCreate)
+              Padding(
+                padding: const EdgeInsets.only(top: SpacingScale.s4),
+                child: AppButton(
+                  label: l10n.project_newProject,
+                  sign: Sign.plus,
+                  tone: HandCutButtonTone.quietOnCard,
+                  onPressed: () {
+                    Navigator.pop(context);
+                    widget.onNewProject();
+                  },
                 ),
               ),
           ],

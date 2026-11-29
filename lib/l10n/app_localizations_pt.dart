@@ -335,7 +335,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Crie seu primeiro projeto para começar a coletar histórias orais.';
 
   @override
-  String get project_newProject => 'Novo Projeto';
+  String get project_newProject => 'Novo projeto';
 
   @override
   String get project_projectName => 'Nome do Projeto';

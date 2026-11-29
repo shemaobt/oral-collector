@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
+import 'package:oral_collector/core/network/authenticated_client.dart';
+import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/home/presentation/widgets/project_switcher_sheet.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
@@ -30,18 +37,32 @@ class _Held extends ProjectNotifier {
   ProjectState build() => _held;
 }
 
+class _Client extends Mock implements AuthenticatedClient {}
+
+class _Manager extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(id: 'u1', email: 'm@x.org', isPlatformAdmin: false),
+  );
+}
+
 Future<ProviderContainer> _openSheet(
   WidgetTester tester, {
   ProjectState held = const ProjectState(
     projects: [_p1, _p2],
     activeProject: _p1,
   ),
+  bool canCreate = false,
+  List<Override>? roles,
 }) async {
   SharedPreferences.setMockInitialValues({});
   await pumpAtTextScale(
     tester,
     locale: const Locale('pt'),
-    overrides: [projectNotifierProvider.overrideWith(() => _Held(held))],
+    overrides: [
+      projectNotifierProvider.overrideWith(() => _Held(held)),
+      ...roles ?? [canCreateProjectProvider.overrideWithValue(canCreate)],
+    ],
     child: Router.withConfig(
       config: GoRouter(
         routes: [
@@ -50,7 +71,7 @@ Future<ProviderContainer> _openSheet(
             builder: (context, _) => TextButton(
               onPressed: () => showAppSheet<void>(
                 context: context,
-                builder: (_) => const ProjectSwitcherSheet(),
+                builder: (_) => ProjectSwitcherSheet(onNewProject: () {}),
               ),
               child: const Text('open'),
             ),
@@ -84,6 +105,21 @@ void main() {
         expect(container.read(projectNotifierProvider).activeProject, chosen);
       },
     );
+  }
+
+  for (final (who, canCreate) in [
+    ('whoever can create', true),
+    ('a member', false),
+  ]) {
+    testWidgets('«Novo projeto» is ${canCreate ? '' : 'not '}offered to $who', (
+      tester,
+    ) async {
+      await _openSheet(tester, canCreate: canCreate);
+      expect(
+        find.text('Novo projeto'),
+        canCreate ? findsOneWidget : findsNothing,
+      );
+    });
   }
 
   for (final (list, held, shows) in [
@@ -122,4 +158,32 @@ void main() {
     );
     expect(tester.getSize(disc), const Size(44, 44));
   });
+
+  for (final (who, status, body, offered) in [
+    ('a manager', 200, '{"project_roles": {"p1": "manager"}}', true),
+    ('a member', 200, '{"project_roles": {"p1": "member"}}', false),
+    ('a user whose roles fetch fails', 500, '{}', false),
+  ]) {
+    testWidgets(
+      '$who cold on Home: «Novo projeto» is ${offered ? '' : 'not '}offered',
+      (tester) async {
+        final client = _Client();
+        when(
+          () => client.get(any()),
+        ).thenAnswer((_) async => http.Response(body, status));
+        await _openSheet(
+          tester,
+          roles: [
+            authenticatedClientProvider.overrideWithValue(client),
+            authNotifierProvider.overrideWith(_Manager.new),
+          ],
+        );
+
+        expect(
+          find.text('Novo projeto'),
+          offered ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+  }
 }
