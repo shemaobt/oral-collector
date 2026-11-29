@@ -244,9 +244,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_resendEmail => 'إعادة الإرسال';
 
   @override
-  String get auth_backToLogin => 'العودة إلى تسجيل الدخول';
-
-  @override
   String get auth_newPassword => 'كلمة مرور جديدة';
 
   @override
@@ -261,14 +258,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.';
 
   @override
-  String get auth_invalidResetLink => 'رابط غير صالح';
+  String get auth_invalidResetLink => 'لم يعد هذا الرابط صالحًا';
 
   @override
-  String get auth_invalidResetLinkMessage =>
-      'رابط إعادة تعيين كلمة المرور هذا غير صالح أو منتهي الصلاحية.';
+  String get auth_invalidResetLinkMessage => 'انتهت صلاحيته أو سبق استخدامه.';
 
   @override
-  String get auth_requestNewLink => 'طلب رابط جديد';
+  String get auth_requestNewLink => 'اطلب رابطًا آخر';
 
   @override
   String get home_greetingMorning => 'صباح الخير';

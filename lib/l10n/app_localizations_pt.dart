@@ -242,9 +242,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_resendEmail => 'Reenviar';
 
   @override
-  String get auth_backToLogin => 'Voltar ao Login';
-
-  @override
   String get auth_newPassword => 'Nova senha';
 
   @override
@@ -259,14 +256,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Senha redefinida com sucesso! Agora você pode entrar com sua nova senha.';
 
   @override
-  String get auth_invalidResetLink => 'Link Inválido';
+  String get auth_invalidResetLink => 'Este link não vale mais';
 
   @override
-  String get auth_invalidResetLinkMessage =>
-      'Este link de redefinição de senha é inválido ou expirou.';
+  String get auth_invalidResetLinkMessage => 'Ele venceu ou já foi usado.';
 
   @override
-  String get auth_requestNewLink => 'Solicitar Novo Link';
+  String get auth_requestNewLink => 'Pedir outro link';
 
   @override
   String get home_greetingMorning => 'Bom dia';

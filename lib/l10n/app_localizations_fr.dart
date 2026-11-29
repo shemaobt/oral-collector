@@ -243,9 +243,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_resendEmail => 'Renvoyer';
 
   @override
-  String get auth_backToLogin => 'Retour à la Connexion';
-
-  @override
   String get auth_newPassword => 'Nouveau mot de passe';
 
   @override
@@ -260,14 +257,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Mot de passe réinitialisé avec succès ! Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.';
 
   @override
-  String get auth_invalidResetLink => 'Lien Invalide';
+  String get auth_invalidResetLink => 'Ce lien n\'est plus valable';
 
   @override
   String get auth_invalidResetLinkMessage =>
-      'Ce lien de réinitialisation est invalide ou a expiré.';
+      'Il a expiré ou a déjà été utilisé.';
 
   @override
-  String get auth_requestNewLink => 'Demander un Nouveau Lien';
+  String get auth_requestNewLink => 'Demander un autre lien';
 
   @override
   String get home_greetingMorning => 'Bonjour';

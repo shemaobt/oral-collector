@@ -243,9 +243,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_resendEmail => 'Tuma Tena';
 
   @override
-  String get auth_backToLogin => 'Rudi kwenye Kuingia';
-
-  @override
   String get auth_newPassword => 'Nenosiri jipya';
 
   @override
@@ -260,14 +257,13 @@ class AppLocalizationsSw extends AppLocalizations {
       'Nenosiri limewekwa upya kwa mafanikio! Sasa unaweza kuingia na nenosiri lako jipya.';
 
   @override
-  String get auth_invalidResetLink => 'Kiungo si Sahihi';
+  String get auth_invalidResetLink => 'Kiungo hiki hakifai tena';
 
   @override
-  String get auth_invalidResetLinkMessage =>
-      'Kiungo hiki cha kuweka upya nenosiri si sahihi au kimekwisha muda.';
+  String get auth_invalidResetLinkMessage => 'Kimeisha muda au kimeshatumika.';
 
   @override
-  String get auth_requestNewLink => 'Omba Kiungo Kipya';
+  String get auth_requestNewLink => 'Omba kiungo kingine';
 
   @override
   String get home_greetingMorning => 'Habari za asubuhi';

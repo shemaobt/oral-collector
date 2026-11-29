@@ -246,9 +246,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_resendEmail => 'Reenviar';
 
   @override
-  String get auth_backToLogin => 'Volver al Inicio de Sesión';
-
-  @override
   String get auth_newPassword => 'Nueva contraseña';
 
   @override
@@ -263,14 +260,13 @@ class AppLocalizationsEs extends AppLocalizations {
       '¡Contraseña restablecida con éxito! Ya puedes iniciar sesión con tu nueva contraseña.';
 
   @override
-  String get auth_invalidResetLink => 'Enlace Inválido';
+  String get auth_invalidResetLink => 'Este enlace ya no es válido';
 
   @override
-  String get auth_invalidResetLinkMessage =>
-      'Este enlace de restablecimiento es inválido o ha expirado.';
+  String get auth_invalidResetLinkMessage => 'Venció o ya se usó.';
 
   @override
-  String get auth_requestNewLink => 'Solicitar Nuevo Enlace';
+  String get auth_requestNewLink => 'Pedir otro enlace';
 
   @override
   String get home_greetingMorning => 'Buenos días';

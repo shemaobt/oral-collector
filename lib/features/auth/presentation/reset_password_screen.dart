@@ -16,6 +16,7 @@ import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/round_button.dart';
 import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
+import 'widgets/entrance_outcome.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key, required this.token});
@@ -78,6 +79,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final colors = AppColors.of(context);
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final deadLink = widget.token == null || widget.token!.isEmpty;
 
     return Scaffold(
       body: SafeArea(
@@ -95,21 +97,26 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SpacingScale.s16,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: widget.token == null || widget.token!.isEmpty
-                        ? _buildInvalidToken(colors, theme, l10n)
-                        : _success
-                        ? _buildSuccess(colors, theme, l10n)
-                        : _buildForm(colors, theme, l10n),
-                  ),
-                ),
-              ),
+              child: deadLink
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SpacingScale.s16,
+                      ),
+                      child: _buildDeadLink(l10n),
+                    )
+                  : SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SpacingScale.s16,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: _success
+                              ? _buildSuccess(colors, theme, l10n)
+                              : _buildForm(colors, theme, l10n),
+                        ),
+                      ),
+                    ),
             ),
           ],
         ),
@@ -117,69 +124,19 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
   }
 
-  Widget _buildInvalidToken(
-    AppColorSet colors,
-    ThemeData theme,
-    AppLocalizations l10n,
-  ) {
-    return Column(
-      children: [
-        Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            color: colors.error.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(LucideIcons.shieldAlert, color: colors.error, size: 32),
-        ),
-        const SizedBox(height: SpacingScale.s24),
-        Text(
-          l10n.auth_invalidResetLink,
-          style: theme.textTheme.displayLarge?.copyWith(
-            color: colors.foreground,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: SpacingScale.s12),
-        Text(
-          l10n.auth_invalidResetLinkMessage,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colors.secondary,
-            height: 1.5,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: SpacingScale.s32),
-        SizedBox(
-          width: double.infinity,
-          height: 54,
-          child: ElevatedButton(
-            onPressed: () => context.go('/forgot-password'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colors.accent,
-              foregroundColor: AppColors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(RadiusScale.r16),
-              ),
-              textStyle: theme.textTheme.labelLarge,
-            ),
-            child: Text(l10n.auth_requestNewLink),
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s16),
-        TextButton(
-          onPressed: () => context.go('/login'),
-          child: Text(
-            l10n.auth_backToLogin,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colors.accent,
-            ),
-          ),
-        ),
-      ],
+  Widget _buildDeadLink(AppLocalizations l10n) {
+    return EntranceOutcome(
+      sign: Sign.info,
+      tone: DiscTone.failed,
+      title: l10n.auth_invalidResetLink,
+      sentence: EntranceSentence(
+        text: l10n.auth_invalidResetLinkMessage,
+        emphasis: '',
+      ),
+      button: AppButton(
+        label: l10n.auth_requestNewLink,
+        onPressed: () => context.go('/forgot-password'),
+      ),
     );
   }
 

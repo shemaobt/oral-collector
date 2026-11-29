@@ -572,12 +572,6 @@ abstract class AppLocalizations {
   /// **'Resend'**
   String get auth_resendEmail;
 
-  /// No description provided for @auth_backToLogin.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to Sign In'**
-  String get auth_backToLogin;
-
   /// No description provided for @auth_newPassword.
   ///
   /// In en, this message translates to:
@@ -605,19 +599,19 @@ abstract class AppLocalizations {
   /// No description provided for @auth_invalidResetLink.
   ///
   /// In en, this message translates to:
-  /// **'Invalid Reset Link'**
+  /// **'This link is no longer valid'**
   String get auth_invalidResetLink;
 
   /// No description provided for @auth_invalidResetLinkMessage.
   ///
   /// In en, this message translates to:
-  /// **'This password reset link is invalid or has expired.'**
+  /// **'It expired or was already used.'**
   String get auth_invalidResetLinkMessage;
 
   /// No description provided for @auth_requestNewLink.
   ///
   /// In en, this message translates to:
-  /// **'Request a New Link'**
+  /// **'Ask for another link'**
   String get auth_requestNewLink;
 
   /// No description provided for @home_greetingMorning.

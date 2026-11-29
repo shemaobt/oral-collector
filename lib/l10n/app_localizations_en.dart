@@ -242,9 +242,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_resendEmail => 'Resend';
 
   @override
-  String get auth_backToLogin => 'Back to Sign In';
-
-  @override
   String get auth_newPassword => 'New password';
 
   @override
@@ -259,14 +256,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password reset successfully! You can now sign in with your new password.';
 
   @override
-  String get auth_invalidResetLink => 'Invalid Reset Link';
+  String get auth_invalidResetLink => 'This link is no longer valid';
 
   @override
-  String get auth_invalidResetLinkMessage =>
-      'This password reset link is invalid or has expired.';
+  String get auth_invalidResetLinkMessage => 'It expired or was already used.';
 
   @override
-  String get auth_requestNewLink => 'Request a New Link';
+  String get auth_requestNewLink => 'Ask for another link';
 
   @override
   String get home_greetingMorning => 'Good morning';
