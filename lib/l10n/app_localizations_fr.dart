@@ -189,17 +189,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Masquer le mot de passe';
 
   @override
-  String get auth_confirmPasswordHint => 'Retapez le mot de passe';
-
-  @override
-  String get auth_confirmPasswordRequired =>
-      'Veuillez confirmer votre mot de passe';
-
-  @override
-  String get auth_confirmPasswordMismatch =>
-      'Les mots de passe ne correspondent pas';
-
-  @override
   String get auth_nameLabel => 'Nom';
 
   @override
@@ -231,24 +220,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Entrez votre e-mail et nous vous enverrons un lien de réinitialisation.';
+      'Nous vous enverrons un lien par e-mail.';
 
   @override
-  String get auth_sendResetLink => 'Envoyer le Lien';
+  String get auth_sendResetLink => 'Envoyer le lien';
 
   @override
-  String get auth_sending => 'Envoi...';
+  String get auth_sending => 'Envoi en cours…';
 
   @override
-  String get auth_checkYourEmail => 'Vérifiez Votre E-mail';
+  String get auth_saving => 'Enregistrement…';
+
+  @override
+  String get auth_checkYourEmail => 'Vérifiez votre e-mail';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Nous avons envoyé un lien de réinitialisation à $email. Vérifiez votre boîte de réception et suivez le lien pour créer un nouveau mot de passe.';
+    return 'Nous avons envoyé un lien à $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Ouvrir l\'E-mail';
 
   @override
   String get auth_resendEmail => 'Renvoyer';
@@ -257,20 +246,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_backToLogin => 'Retour à la Connexion';
 
   @override
-  String get auth_newPassword => 'Nouveau Mot de Passe';
-
-  @override
-  String get auth_confirmNewPassword => 'Confirmer le Nouveau Mot de Passe';
+  String get auth_newPassword => 'Nouveau mot de passe';
 
   @override
   String get auth_resetPasswordSubtitle =>
-      'Entrez votre nouveau mot de passe ci-dessous.';
+      'Choisissez le mot de passe que vous utiliserez pour vous connecter.';
 
   @override
-  String get auth_resetPasswordButton => 'Réinitialiser le Mot de Passe';
-
-  @override
-  String get auth_resetting => 'Réinitialisation...';
+  String get auth_resetPasswordButton => 'Enregistrer le mot de passe';
 
   @override
   String get auth_resetSuccess =>

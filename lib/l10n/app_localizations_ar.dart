@@ -190,15 +190,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_hidePasswordLabel => 'إخفاء كلمة المرور';
 
   @override
-  String get auth_confirmPasswordHint => 'أعد إدخال كلمة المرور';
-
-  @override
-  String get auth_confirmPasswordRequired => 'يرجى تأكيد كلمة المرور';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'كلمتا المرور غير متطابقتين';
-
-  @override
   String get auth_nameLabel => 'الاسم';
 
   @override
@@ -230,24 +221,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.';
+      'سنرسل رابطًا إلى بريدك الإلكتروني.';
 
   @override
   String get auth_sendResetLink => 'إرسال الرابط';
 
   @override
-  String get auth_sending => 'جارٍ الإرسال...';
+  String get auth_sending => 'جارٍ الإرسال…';
+
+  @override
+  String get auth_saving => 'جارٍ الحفظ…';
 
   @override
   String get auth_checkYourEmail => 'تحقق من بريدك الإلكتروني';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'أرسلنا رابط إعادة تعيين كلمة المرور إلى $email. تحقق من صندوق الوارد واتبع الرابط لإنشاء كلمة مرور جديدة.';
+    return 'أرسلنا رابطًا إلى $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'فتح البريد الإلكتروني';
 
   @override
   String get auth_resendEmail => 'إعادة الإرسال';
@@ -256,19 +247,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_backToLogin => 'العودة إلى تسجيل الدخول';
 
   @override
-  String get auth_newPassword => 'كلمة المرور الجديدة';
+  String get auth_newPassword => 'كلمة مرور جديدة';
 
   @override
-  String get auth_confirmNewPassword => 'تأكيد كلمة المرور الجديدة';
+  String get auth_resetPasswordSubtitle =>
+      'اختر كلمة المرور التي ستستخدمها لتسجيل الدخول.';
 
   @override
-  String get auth_resetPasswordSubtitle => 'أدخل كلمة المرور الجديدة أدناه.';
-
-  @override
-  String get auth_resetPasswordButton => 'إعادة تعيين كلمة المرور';
-
-  @override
-  String get auth_resetting => 'جارٍ إعادة التعيين...';
+  String get auth_resetPasswordButton => 'حفظ كلمة المرور';
 
   @override
   String get auth_resetSuccess =>

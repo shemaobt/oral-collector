@@ -56,9 +56,6 @@
   "auth_hidePassword": "छिपाएँ",
   "auth_showPasswordLabel": "पासवर्ड दिखाएँ",
   "auth_hidePasswordLabel": "पासवर्ड छिपाएँ",
-  "auth_confirmPasswordHint": "पासवर्ड पुनः दर्ज करें",
-  "auth_confirmPasswordRequired": "कृपया अपने पासवर्ड की पुष्टि करें",
-  "auth_confirmPasswordMismatch": "पासवर्ड मेल नहीं खाते",
   "auth_nameLabel": "नाम",
   "auth_nameHint": "आपका नाम",
   "auth_nameRequired": "कृपया अपना प्रदर्शन नाम दर्ज करें।",
@@ -69,11 +66,12 @@
   "auth_haveAccountSignIn": "पहले से खाता है? साइन इन करें",
   "auth_forgotPassword": "पासवर्ड भूल गए",
   "auth_resetPassword": "पासवर्ड रीसेट करें",
-  "auth_forgotPasswordSubtitle": "अपना ईमेल दर्ज करें और हम आपको एक रीसेट लिंक भेजेंगे।",
+  "auth_forgotPasswordSubtitle": "हम आपके ईमेल पर एक लिंक भेजेंगे।",
   "auth_sendResetLink": "लिंक भेजें",
-  "auth_sending": "भेज रहे हैं...",
-  "auth_checkYourEmail": "अपना ईमेल जाँचें",
-  "auth_resetEmailSent": "हमने {email} पर पासवर्ड रीसेट लिंक भेजा है। अपना इनबॉक्स जाँचें और नया पासवर्ड बनाने के लिए लिंक का अनुसरण करें।",
+  "auth_sending": "भेज रहे हैं…",
+  "auth_saving": "सहेज रहे हैं…",
+  "auth_checkYourEmail": "अपना ईमेल देखें",
+  "auth_resetEmailSent": "हमने {email} पर एक लिंक भेजा है।",
   "@auth_resetEmailSent": {
     "placeholders": {
       "email": {
@@ -81,14 +79,11 @@
       }
     }
   },
-  "auth_openEmailApp": "ईमेल खोलें",
   "auth_resendEmail": "पुनः भेजें",
   "auth_backToLogin": "लॉगिन पर वापस जाएँ",
   "auth_newPassword": "नया पासवर्ड",
-  "auth_confirmNewPassword": "नया पासवर्ड पुष्टि करें",
-  "auth_resetPasswordSubtitle": "नीचे अपना नया पासवर्ड दर्ज करें।",
-  "auth_resetPasswordButton": "पासवर्ड रीसेट करें",
-  "auth_resetting": "रीसेट हो रहा है...",
+  "auth_resetPasswordSubtitle": "वह पासवर्ड चुनें जिससे आप साइन इन करेंगे।",
+  "auth_resetPasswordButton": "पासवर्ड सहेजें",
   "auth_resetSuccess": "पासवर्ड सफलतापूर्वक रीसेट हो गया! अब आप अपने नए पासवर्ड से साइन इन कर सकते हैं।",
   "auth_invalidResetLink": "अमान्य लिंक",
   "auth_invalidResetLinkMessage": "यह पासवर्ड रीसेट लिंक अमान्य है या समाप्त हो गया है।",

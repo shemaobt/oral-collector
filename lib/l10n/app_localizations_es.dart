@@ -192,16 +192,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Ocultar la contraseña';
 
   @override
-  String get auth_confirmPasswordHint => 'Vuelve a escribir la contraseña';
-
-  @override
-  String get auth_confirmPasswordRequired =>
-      'Por favor, confirma tu contraseña';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'Las contraseñas no coinciden';
-
-  @override
   String get auth_nameLabel => 'Nombre';
 
   @override
@@ -233,24 +223,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Ingresa tu correo y te enviaremos un enlace de restablecimiento.';
+      'Te enviaremos un enlace a tu correo.';
 
   @override
-  String get auth_sendResetLink => 'Enviar Enlace';
+  String get auth_sendResetLink => 'Enviar enlace';
 
   @override
-  String get auth_sending => 'Enviando...';
+  String get auth_sending => 'Enviando…';
 
   @override
-  String get auth_checkYourEmail => 'Revisa Tu Correo';
+  String get auth_saving => 'Guardando…';
+
+  @override
+  String get auth_checkYourEmail => 'Revisa tu correo';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Enviamos un enlace para restablecer tu contraseña a $email. Revisa tu bandeja de entrada y sigue el enlace para crear una nueva contraseña.';
+    return 'Enviamos un enlace a $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Abrir Correo';
 
   @override
   String get auth_resendEmail => 'Reenviar';
@@ -259,20 +249,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_backToLogin => 'Volver al Inicio de Sesión';
 
   @override
-  String get auth_newPassword => 'Nueva Contraseña';
-
-  @override
-  String get auth_confirmNewPassword => 'Confirmar Nueva Contraseña';
+  String get auth_newPassword => 'Nueva contraseña';
 
   @override
   String get auth_resetPasswordSubtitle =>
-      'Ingresa tu nueva contraseña a continuación.';
+      'Elige la contraseña que usarás para entrar.';
 
   @override
-  String get auth_resetPasswordButton => 'Restablecer Contraseña';
-
-  @override
-  String get auth_resetting => 'Restableciendo...';
+  String get auth_resetPasswordButton => 'Guardar contraseña';
 
   @override
   String get auth_resetSuccess =>
