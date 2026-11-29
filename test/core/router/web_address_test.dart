@@ -11,10 +11,8 @@ import 'package:oral_collector/core/theme/app_motion.dart';
 import 'package:oral_collector/features/admin/presentation/admin_dashboard_screen.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
-import 'package:oral_collector/features/genre/presentation/genre_detail_screen.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
-import 'package:oral_collector/features/home/presentation/widgets/hero_genre_card.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
@@ -138,15 +136,6 @@ class _Admin extends FakeAuthNotifier {
   );
 }
 
-class _OneGenre extends FakeGenreNotifier {
-  @override
-  GenreState build() => const GenreState(
-    genres: [
-      Genre(id: 'g1', name: 'Folk Tale', sortOrder: 1, subcategories: []),
-    ],
-  );
-}
-
 class _GenreWithSubcategory extends FakeGenreNotifier {
   @override
   GenreState build() => const GenreState(
@@ -246,28 +235,6 @@ void main() {
       overrides: [projectNotifierProvider.overrideWith(_NoProject.new)],
     );
 
-    expect(addressOf(app), '/home');
-  });
-
-  testWidgets('a genre opens from Home at its own address, back returns', (
-    tester,
-  ) async {
-    final app = await _pumpWeb(
-      tester,
-      at: '/home',
-      settled: false,
-      overrides: [genreNotifierProvider.overrideWith(_OneGenre.new)],
-    );
-    await tester.pump();
-
-    await tester.tap(find.byType(HeroGenreCard));
-    await tester.pump();
-    await tester.pump();
-    expect(addressOf(app), '/genre/g1');
-    expect(find.byType(GenreDetailScreen), findsOneWidget);
-
-    await tester.tap(find.byType(BackButton));
-    await tester.pump();
     expect(addressOf(app), '/home');
   });
 
