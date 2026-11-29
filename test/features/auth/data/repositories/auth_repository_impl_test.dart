@@ -72,6 +72,59 @@ void main() {
       expect(result.refreshToken, 'rt');
       expect(result.user.id, 'u-1');
     });
+
+    final refusals = <int, TypeMatcher<AppException>>{
+      401: isA<UnauthorizedException>(),
+      403: isA<ForbiddenException>(),
+      422: isA<ValidationException>(),
+      500: isA<ServerException>(),
+    };
+    for (final MapEntry(key: status, value: type) in refusals.entries) {
+      test('a $status refusal throws the type its status names', () async {
+        stubPost({'detail': 'refused'}, status);
+
+        await expectLater(repo.login('a@b.com', 'pw'), throwsA(type));
+      });
+    }
+
+    test(
+      'throws a NetworkException when the server cannot be reached',
+      () async {
+        when(
+          () => client.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          ),
+        ).thenThrow(http.ClientException('Connection refused'));
+
+        await expectLater(
+          repo.login('a@b.com', 'pw'),
+          throwsA(isA<NetworkException>()),
+        );
+      },
+    );
+
+    testWidgets('gives up with a TimeoutException when the server never '
+        'answers', (tester) async {
+      when(
+        () => client.post(
+          any(),
+          headers: any(named: 'headers'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) => Completer<http.Response>().future);
+
+      Object? failure;
+      unawaited(
+        repo
+            .login('a@b.com', 'pw')
+            .then<void>((_) {}, onError: (Object e) => failure = e),
+      );
+      await tester.pump(const Duration(seconds: 30));
+
+      expect(failure, isA<TimeoutException>());
+    });
   });
 
   group('signup', () {

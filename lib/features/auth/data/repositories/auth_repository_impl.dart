@@ -13,6 +13,8 @@ import '../../../../core/serialization/safe_read.dart';
 import '../../domain/entities/user.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
+  static const Duration _apiTimeout = Duration(seconds: 30);
+
   final http.Client _client;
 
   AuthRepositoryImpl({http.Client? client}) : _client = client ?? http.Client();
@@ -24,15 +26,16 @@ class AuthRepositoryImpl implements AuthRepository {
     String email,
     String password,
   ) async {
-    final response = await _client.post(
-      Uri.parse('$_baseUrl/api/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': password}),
+    final response = await guard(
+      () => _client
+          .post(
+            Uri.parse('$_baseUrl/api/auth/login'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email, 'password': password}),
+          )
+          .timeout(_apiTimeout),
     );
-
-    if (response.statusCode != 200) {
-      throw Exception('Login failed: ${response.body}');
-    }
+    if (response.statusCode != 200) throwForResponse(response);
 
     final data = decodeObject(response);
     final tokens = readMap(data, 'tokens');
