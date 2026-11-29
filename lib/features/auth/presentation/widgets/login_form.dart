@@ -44,26 +44,33 @@ class LoginForm extends StatelessWidget {
           validator: (value) => checkEmail(l10n, value),
         ),
         const SizedBox(height: 18),
-        EntrancePasswordField(
-          label: l10n.auth_passwordLabel,
-          hint: '••••••••',
-          controller: passwordController,
-          textInputAction: TextInputAction.done,
-          validator: (value) => checkPassword(l10n, value),
-          onFieldSubmitted: (_) => login?.call(),
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: AppLink(
-            label: l10n.auth_forgotPassword,
-            onPressed: onForgotPassword,
+        _InViewWhileFocused(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              EntrancePasswordField(
+                label: l10n.auth_passwordLabel,
+                hint: '••••••••',
+                controller: passwordController,
+                textInputAction: TextInputAction.done,
+                validator: (value) => checkPassword(l10n, value),
+                onFieldSubmitted: (_) => login?.call(),
+              ),
+              const SizedBox(height: SpacingScale.s8),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: AppLink(
+                  label: l10n.auth_forgotPassword,
+                  onPressed: onForgotPassword,
+                ),
+              ),
+              const SizedBox(height: 18),
+              AppButton(
+                label: isLoading ? l10n.auth_signingIn : l10n.auth_signIn,
+                onPressed: login,
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 18),
-        AppButton(
-          label: isLoading ? l10n.auth_signingIn : l10n.auth_signIn,
-          onPressed: login,
         ),
         const SizedBox(height: SpacingScale.s12),
         AppButton(
@@ -72,6 +79,74 @@ class LoginForm extends StatelessWidget {
           onPressed: onGoToSignup,
         ),
       ],
+    );
+  }
+}
+
+class _InViewWhileFocused extends StatefulWidget {
+  const _InViewWhileFocused({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_InViewWhileFocused> createState() => _InViewWhileFocusedState();
+}
+
+class _InViewWhileFocusedState extends State<_InViewWhileFocused>
+    with WidgetsBindingObserver {
+  bool _focused = false;
+  double _statusBar = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() => _reveal();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reveal();
+  }
+
+  void _reveal() {
+    if (!_focused) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final box = mounted ? context.findRenderObject() : null;
+      if (box is! RenderBox || !_focused) return;
+      box.showOnScreen(
+        rect: Rect.fromLTRB(
+          0,
+          -_statusBar,
+          box.size.width,
+          box.size.height + SpacingScale.s8,
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _statusBar = MediaQuery.paddingOf(context).top;
+    Form.maybeOf(context);
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: (focused) {
+        _focused = focused;
+        _reveal();
+      },
+      child: widget.child,
     );
   }
 }
