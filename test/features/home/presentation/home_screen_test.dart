@@ -647,6 +647,29 @@ void main() {
     server.slow!.complete();
   });
 
+  testWidgets('a held project waits in shapes for its stats, then shows '
+      'even an empty answer', (tester) async {
+    final checks = _Checks()..slowStats = Completer();
+    await _homeWith(
+      tester,
+      _Server(joined: [project], invited: false),
+      cache: _Held(),
+      checks: checks,
+      settled: false,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(HomeStillCard), findsOneWidget);
+    expect(find.text('Narrative'), findsNothing);
+
+    checks.slowStats!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeStillCard), findsNothing);
+    expect(find.text('Narrative'), findsOneWidget);
+    expect(find.text('0 min'), findsWidgets);
+  });
+
   group('puxar', () {
     Future<_Checks> pulledHome(WidgetTester tester, {_Wire? wire}) async {
       final checks = _Checks();
