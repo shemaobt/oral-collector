@@ -100,7 +100,7 @@
   "home_waitingWifi": "{count} Wi-Fi की प्रतीक्षा में",
   "home_loadingProjects": "प्रोजेक्ट्स लोड हो रहे हैं...",
   "home_loadingGenres": "विधाएँ लोड हो रही हैं...",
-  "format_spokenHours": "{count, plural, one{{count} घंटा} other{{count} घंटे}}",
+  "format_spokenHours": "{count, plural, =0{0 घंटे} one{{count} घंटा} other{{count} घंटे}}",
   "format_spokenMinutes": "{count, plural, other{{count} मिनट}}",
   "format_spokenHoursAndMinutes": "{hours} और {minutes}",
   "home_noGenres": "इस परियोजना में अभी कोई विधा नहीं है।",
