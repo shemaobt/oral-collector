@@ -1,9 +1,11 @@
 import 'dart:async' show Completer;
+import 'dart:io' show SocketException;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
@@ -309,12 +311,13 @@ void main() {
       },
     );
 
-    for (final failure in const [
-      ServerException(statusCode: 500),
-      TimeoutException(),
+    for (final failure in <Object>[
+      const ServerException(statusCode: 500),
+      http.ClientException('Connection refused'),
+      const SocketException('Connection refused'),
     ]) {
       test(
-        'a refresh the server fails with ${failure.code} still shows a recording just made',
+        'a refresh the server fails with ${failure.runtimeType} still shows a recording just made',
         () async {
           final container = makeContainer();
           answer('proj-1', [_onServer('s-sent', 5)]);
