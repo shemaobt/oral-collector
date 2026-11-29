@@ -22,6 +22,7 @@ class EntranceGlass extends StatelessWidget {
     required this.children,
     this.photo = EntrancePhoto.login,
     this.photoAlignment = Alignment.center,
+    this.overPhoto,
   });
 
   static const double photoHeight = 350;
@@ -35,6 +36,7 @@ class EntranceGlass extends StatelessWidget {
   final List<Widget> children;
   final EntrancePhoto photo;
   final Alignment photoAlignment;
+  final Widget? overPhoto;
 
   static Future<void> precache() {
     final decoded = Completer<void>();
@@ -89,7 +91,13 @@ class EntranceGlass extends StatelessWidget {
             physics: const ClampingScrollPhysics(),
             child: Column(
               children: [
-                SizedBox(height: top),
+                SizedBox(
+                  height: top,
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: overPhoto,
+                  ),
+                ),
                 ConstrainedBox(
                   constraints: BoxConstraints(
                     minHeight: max(0, box.maxHeight - top),
