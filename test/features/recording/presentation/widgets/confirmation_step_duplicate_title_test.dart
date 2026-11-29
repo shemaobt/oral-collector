@@ -35,6 +35,8 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/proje
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_picker.dart';
 import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_tile.dart';
+import 'package:oral_collector/features/sync/data/providers.dart';
+import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -138,6 +140,17 @@ class _FakeSyncNotifier extends SyncNotifier {
   Future<void> processQueue() async {}
 }
 
+class _Offline implements ConnectivityService {
+  @override
+  Future<bool> get isOnline async => false;
+
+  @override
+  Future<bool> get isOnWifi async => false;
+
+  @override
+  Stream<bool> get onConnectivityChanged => const Stream.empty();
+}
+
 final _storyteller = Storyteller(
   id: 'st1',
   projectId: _projectId,
@@ -157,9 +170,16 @@ ProviderContainer _container({
   required LocalRecordingRepository repo,
   required _TitleLookupApiRepo api,
   bool isOnline = true,
+  bool realSync = false,
 }) {
   return ProviderContainer(
     overrides: [
+      if (realSync)
+        connectivityServiceProvider.overrideWithValue(_Offline())
+      else
+        syncNotifierProvider.overrideWith(
+          () => _FakeSyncNotifier(online: isOnline),
+        ),
       projectNotifierProvider.overrideWith(_FakeProjectNotifier.new),
       projectStorytellersNotifierProvider.overrideWith(
         () => _FakeProjectStorytellersNotifier(
@@ -168,9 +188,6 @@ ProviderContainer _container({
             storytellers: [_storyteller],
           ),
         ),
-      ),
-      syncNotifierProvider.overrideWith(
-        () => _FakeSyncNotifier(online: isOnline),
       ),
       localRecordingRepositoryProvider.overrideWithValue(repo),
       recordingApiRepositoryProvider.overrideWithValue(api),
@@ -464,6 +481,29 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
+    });
+
+    testWidgets('an offline save is counted as waiting', (tester) async {
+      final container = _container(
+        repo: repo,
+        api: _TitleLookupApiRepo(),
+        realSync: true,
+      );
+      addTearDown(container.dispose);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump();
+      });
+      await tester.runAsync(() async {
+        await tester.pumpWidget(_harness(container));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump();
+      expect(container.read(syncNotifierProvider).pendingUploadCount, 0);
+
+      await _pickStorytellerAndSave(tester);
+
+      expect(container.read(syncNotifierProvider).pendingUploadCount, 1);
     });
 
     testWidgets('a title used in another project does not block the save', (
