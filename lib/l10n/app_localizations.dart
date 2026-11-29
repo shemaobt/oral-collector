@@ -326,6 +326,54 @@ abstract class AppLocalizations {
   /// **'Sign in to continue collecting stories.'**
   String get auth_signInSubtitle;
 
+  /// No description provided for @auth_failCredentialsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password.'**
+  String get auth_failCredentialsTitle;
+
+  /// No description provided for @auth_failCredentialsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again.'**
+  String get auth_failCredentialsBody;
+
+  /// No description provided for @auth_failNetworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to reach the server.'**
+  String get auth_failNetworkTitle;
+
+  /// No description provided for @auth_failNetworkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your internet connection and try again.'**
+  String get auth_failNetworkBody;
+
+  /// No description provided for @auth_failTimeoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out.'**
+  String get auth_failTimeoutTitle;
+
+  /// No description provided for @auth_failTimeoutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your connection and try again.'**
+  String get auth_failTimeoutBody;
+
+  /// No description provided for @auth_failOtherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong.'**
+  String get auth_failOtherTitle;
+
+  /// No description provided for @auth_failOtherBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again later.'**
+  String get auth_failOtherBody;
+
   /// No description provided for @auth_signUpSubtitle.
   ///
   /// In en, this message translates to:

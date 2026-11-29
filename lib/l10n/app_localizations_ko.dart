@@ -114,6 +114,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_signInSubtitle => '이야기를 계속 수집하려면 로그인하세요.';
 
   @override
+  String get auth_failCredentialsTitle => '이메일 또는 비밀번호가 올바르지 않습니다.';
+
+  @override
+  String get auth_failCredentialsBody => '다시 시도해 주세요.';
+
+  @override
+  String get auth_failNetworkTitle => '서버에 연결할 수 없습니다.';
+
+  @override
+  String get auth_failNetworkBody => '인터넷 연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get auth_failTimeoutTitle => '요청 시간이 초과되었습니다.';
+
+  @override
+  String get auth_failTimeoutBody => '연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get auth_failOtherTitle => '문제가 발생했습니다.';
+
+  @override
+  String get auth_failOtherBody => '나중에 다시 시도해 주세요.';
+
+  @override
   String get auth_signUpSubtitle => '이야기 수집 커뮤니티에 참여하세요.';
 
   @override

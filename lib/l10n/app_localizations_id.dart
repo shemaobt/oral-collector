@@ -115,6 +115,31 @@ class AppLocalizationsId extends AppLocalizations {
       'Masuk untuk melanjutkan mengumpulkan cerita.';
 
   @override
+  String get auth_failCredentialsTitle => 'Email atau kata sandi salah.';
+
+  @override
+  String get auth_failCredentialsBody => 'Silakan coba lagi.';
+
+  @override
+  String get auth_failNetworkTitle => 'Tidak dapat menghubungi server.';
+
+  @override
+  String get auth_failNetworkBody =>
+      'Periksa koneksi internet Anda dan coba lagi.';
+
+  @override
+  String get auth_failTimeoutTitle => 'Permintaan telah habis waktu.';
+
+  @override
+  String get auth_failTimeoutBody => 'Periksa koneksi Anda dan coba lagi.';
+
+  @override
+  String get auth_failOtherTitle => 'Terjadi kesalahan.';
+
+  @override
+  String get auth_failOtherBody => 'Silakan coba lagi nanti.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Bergabunglah dengan komunitas pengumpul cerita kami.';
 

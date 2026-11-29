@@ -178,7 +178,8 @@ Path: @/lib/shared/widgets
   quiet heading, 46-high rows and 1 px `border` lines.
 - **`StatusBanner`** ([status_banner.dart](status_banner.dart)) is a notice on a
   hand-cut sheet in one of three tones: calm (`pale`), attention (`wood`) or
-  failed (`soft`, text in `onSoft`). **`NeedsYouBlock`**
+  failed (`soft`, text in `onSoft`); `margin` (16 at the sides, 12 on top)
+  is zero where the parent spaces it, as on the entrance sheet. **`NeedsYouBlock`**
   ([needs_you_block.dart](needs_you_block.dart)) is the «Precisa de você» block:
   a brush title, one sentence and the button that solves it, passed in as a
   widget and held to the block's width at 44 high.

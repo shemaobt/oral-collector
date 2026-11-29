@@ -114,6 +114,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_signInSubtitle => '登录以继续收集故事。';
 
   @override
+  String get auth_failCredentialsTitle => '邮箱或密码不正确。';
+
+  @override
+  String get auth_failCredentialsBody => '请重试。';
+
+  @override
+  String get auth_failNetworkTitle => '无法连接到服务器。';
+
+  @override
+  String get auth_failNetworkBody => '请检查您的网络连接并重试。';
+
+  @override
+  String get auth_failTimeoutTitle => '请求超时。';
+
+  @override
+  String get auth_failTimeoutBody => '请检查您的网络连接并重试。';
+
+  @override
+  String get auth_failOtherTitle => '出了点问题。';
+
+  @override
+  String get auth_failOtherBody => '请稍后重试。';
+
+  @override
   String get auth_signUpSubtitle => '加入我们的故事收集者社区。';
 
   @override

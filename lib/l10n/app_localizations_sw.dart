@@ -114,6 +114,32 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_signInSubtitle => 'Ingia ili kuendelea kukusanya hadithi.';
 
   @override
+  String get auth_failCredentialsTitle => 'Barua pepe au nenosiri si sahihi.';
+
+  @override
+  String get auth_failCredentialsBody => 'Tafadhali jaribu tena.';
+
+  @override
+  String get auth_failNetworkTitle => 'Haiwezi kufikia seva.';
+
+  @override
+  String get auth_failNetworkBody =>
+      'Tafadhali angalia muunganisho wako wa intaneti na ujaribu tena.';
+
+  @override
+  String get auth_failTimeoutTitle => 'Ombi limekwisha muda.';
+
+  @override
+  String get auth_failTimeoutBody =>
+      'Tafadhali angalia muunganisho wako na ujaribu tena.';
+
+  @override
+  String get auth_failOtherTitle => 'Kuna tatizo limetokea.';
+
+  @override
+  String get auth_failOtherBody => 'Tafadhali jaribu tena baadaye.';
+
+  @override
   String get auth_signUpSubtitle =>
       'Jiunge na jumuiya yetu ya wakusanyaji wa hadithi.';
 

@@ -160,6 +160,7 @@ Future<ProviderContainer> pumpApp(
   required String at,
   List<Override> overrides = const [],
   bool settled = true,
+  AuthNotifier Function() auth = FakeAuthNotifier.new,
 }) async {
   tester.view.physicalSize = kPhoneSize * 3.0;
   tester.view.devicePixelRatio = 3.0;
@@ -170,7 +171,7 @@ Future<ProviderContainer> pumpApp(
 
   final container = ProviderContainer(
     overrides: [
-      authNotifierProvider.overrideWith(FakeAuthNotifier.new),
+      authNotifierProvider.overrideWith(auth),
       syncNotifierProvider.overrideWith(OnlineSync.new),
       genreNotifierProvider.overrideWith(FakeGenreNotifier.new),
       projectNotifierProvider.overrideWith(FakeProjectNotifier.new),
