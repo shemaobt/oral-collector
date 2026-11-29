@@ -9,6 +9,7 @@ import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/app_row.dart';
 import '../../../../shared/widgets/app_rule.dart';
+import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_table.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
@@ -43,6 +44,15 @@ class LatestRecordings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint) {
+      return LatestTable(
+        recordings: recordings,
+        genres: genres,
+        onOpen: onOpen,
+        onSeeAll: onSeeAll,
+        padding: padding,
+      );
+    }
     final l10n = AppLocalizations.of(context);
     final signs = {for (final g in genres) g.id: genreSign(g.icon)};
     return Padding(

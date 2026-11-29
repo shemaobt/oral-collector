@@ -1,4 +1,3 @@
-// ignore_for_file: only_kit_pieces
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -31,6 +30,7 @@ import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
 import '../../recording/presentation/widgets/unsaved_recordings_sheet.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/home_notifier.dart';
+import 'notifiers/home_state.dart';
 import 'notifiers/latest_recordings_provider.dart';
 import 'widgets/expandable_record_fab.dart';
 import 'widgets/falta_fazer.dart';
@@ -69,6 +69,8 @@ const _sectionPadding = EdgeInsets.fromLTRB(
   SpacingScale.s20,
   0,
 );
+const _wideSection = EdgeInsetsDirectional.fromSTEB(28, 22, 12, 0);
+const double _wideGap = 22;
 
 @Preview(name: 'Home Screen', wrapper: previewWrapper)
 Widget homeScreenPreview() => const HomeScreen();
@@ -188,6 +190,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     );
   }
 
+  FaltaFazer _falta(
+    BuildContext context,
+    WidgetRef ref,
+    HomeState homeState,
+    EdgeInsetsGeometry padding,
+  ) => FaltaFazer(
+    padding: padding,
+    unsavedCount: ref.watch(interruptedSessionsProvider).length,
+    notSentCount: homeState.notSentCount,
+    incompleteCount: homeState.incompleteCount,
+    onSave: () => UnsavedRecordingsSheet.show(
+      context,
+      onSessionResumed: () => context.go('/quick-record'),
+    ),
+    onResolve: () async {
+      if (homeState.notSentCount > 1) {
+        return _openRecordings();
+      }
+      await openScreen<void>(
+        context,
+        ref,
+        '/recording/${homeState.notSentIds.single}',
+      );
+      await ref.read(homeNotifierProvider.notifier).refreshAll();
+    },
+    onComplete: _openRecordings,
+  );
+
+  static Widget _wideRow(Widget? start, Widget end) => Padding(
+    padding: _wideSection,
+    child: IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: _wideGap,
+        children: [
+          if (start != null) Expanded(flex: 11, child: start),
+          Expanded(flex: 10, child: end),
+        ],
+      ),
+    ),
+  );
+
   void _openRecordings() {
     unawaited(
       ref
@@ -259,6 +303,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     final user = authState.currentUser;
 
     final fabOffset = AppShell.fabBottomOffset(context);
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    final section = wide ? _wideSection : _sectionPadding;
 
     return Scaffold(
       floatingActionButton: activeProject != null
@@ -277,13 +323,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  SpacingScale.s20,
-                  MediaQuery.of(context).padding.top + 6,
-                  SpacingScale.s20,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  wide ? 28 : SpacingScale.s20,
+                  MediaQuery.of(context).padding.top + (wide ? 20 : 6),
+                  wide ? 12 : SpacingScale.s20,
                   0,
                 ),
                 child: HomeTop(
+                  showPerson: !wide,
                   projectName: activeProject?.name,
                   displayName: user?.displayName,
                   email: user?.email,
@@ -302,45 +349,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
               ),
             ),
 
-            const SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: SpacingScale.s20),
-              sliver: SliverToBoxAdapter(child: InvitationCards()),
+            SliverPadding(
+              padding: wide
+                  ? const EdgeInsetsDirectional.only(start: 28, end: 12)
+                  : const EdgeInsets.symmetric(horizontal: SpacingScale.s20),
+              sliver: const SliverToBoxAdapter(child: InvitationCards()),
             ),
 
-            if (activeProject != null)
+            if (activeProject != null && !wide)
               SliverToBoxAdapter(
                 child: Consumer(
                   builder: (context, ref, _) {
-                    final falta = FaltaFazer(
-                      padding: const EdgeInsets.fromLTRB(
+                    final falta = _falta(
+                      context,
+                      ref,
+                      homeState,
+                      const EdgeInsets.fromLTRB(
                         SpacingScale.s20,
                         _sectionGap,
                         SpacingScale.s20,
                         0,
                       ),
-                      unsavedCount: ref
-                          .watch(interruptedSessionsProvider)
-                          .length,
-                      notSentCount: homeState.notSentCount,
-                      incompleteCount: homeState.incompleteCount,
-                      onSave: () => UnsavedRecordingsSheet.show(
-                        context,
-                        onSessionResumed: () => context.go('/quick-record'),
-                      ),
-                      onResolve: () async {
-                        if (homeState.notSentCount > 1) {
-                          return _openRecordings();
-                        }
-                        await openScreen<void>(
-                          context,
-                          ref,
-                          '/recording/${homeState.notSentIds.single}',
-                        );
-                        await ref
-                            .read(homeNotifierProvider.notifier)
-                            .refreshAll();
-                      },
-                      onComplete: _openRecordings,
                     );
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -377,7 +406,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
             if (failed)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: _sectionPadding,
+                  padding: section,
                   child: HomeNotLoaded(onRetry: () => unawaited(_askServer())),
                 ),
               ),
@@ -385,19 +414,52 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
               key: const ValueKey('genres-shapes'),
               child: ArriveSwap(
                 waiting: genresWaiting,
-                shapes: const HomeStillCard(padding: _sectionPadding),
+                shapes: wide
+                    ? _wideRow(
+                        const HomeStillCard(padding: EdgeInsets.zero),
+                        const HomeStillCard(padding: EdgeInsets.zero),
+                      )
+                    : const HomeStillCard(padding: _sectionPadding),
               ),
             ),
             if (activeProject != null && !genresWaiting)
               SliverToBoxAdapter(
-                child: Arrive(
-                  turn: _genresWaited ? 0 : null,
-                  child: GenresHoursCard(
-                    genres: genreState.genres,
-                    stats: statsState.genreStats,
-                    totalSeconds: homeState.totalDuration,
-                    padding: _sectionPadding,
-                  ),
+                child: Consumer(
+                  builder: (context, ref, _) {
+                    final genres = GenresHoursCard(
+                      genres: genreState.genres,
+                      stats: statsState.genreStats,
+                      totalSeconds: homeState.totalDuration,
+                      padding: wide ? EdgeInsets.zero : _sectionPadding,
+                      fill: wide,
+                    );
+                    if (!wide) {
+                      return Arrive(
+                        turn: _genresWaited ? 0 : null,
+                        child: genres,
+                      );
+                    }
+                    final falta = _falta(
+                      context,
+                      ref,
+                      homeState,
+                      EdgeInsets.zero,
+                    );
+                    return Arrive(
+                      turn: _genresWaited ? 0 : null,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _wideRow(falta.isEmpty ? null : falta, genres),
+                          if (!ref.watch(isWebPlatformProvider))
+                            InternetLine(
+                              padding: _wideSection,
+                              onOpen: _openRecordings,
+                            ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
             SliverToBoxAdapter(
@@ -414,7 +476,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                     children: [
                       ArriveSwap(
                         waiting: latestWaiting,
-                        shapes: const HomeStillList(padding: _sectionPadding),
+                        shapes: HomeStillList(padding: section),
                       ),
                       if (!latestWaiting && shown.isNotEmpty)
                         Arrive(
@@ -422,7 +484,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                           child: LatestRecordings(
                             recordings: shown,
                             genres: genreState.genres,
-                            padding: _sectionPadding,
+                            padding: section,
                             onSeeAll: _openRecordings,
                             onOpen: (id) async {
                               await openScreen<void>(
