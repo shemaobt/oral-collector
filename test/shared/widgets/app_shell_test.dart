@@ -236,6 +236,37 @@ void main() {
     });
   });
 
+  group('the places a screen reader can open (ENG-3035)', () {
+    testWidgets('the phone bar has three places, each one tappable', (
+      tester,
+    ) async {
+      await _pumpAtTextScale(tester, size: const Size(400, 800), scale: 1.0);
+      for (final place in ['Home tab', 'Record tab', 'Recordings tab']) {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(place)),
+          containsSemantics(isButton: true, hasTapAction: true),
+          reason: place,
+        );
+      }
+      expect(find.bySemanticsLabel(RegExp('Projects|Profile')), findsNothing);
+    });
+
+    testWidgets('the web menu keeps its five places', (tester) async {
+      await _pumpAtTextScale(tester, size: const Size(1024, 800), scale: 1.0);
+      final menu = find.byType(WebSidebar);
+      for (final row in [
+        'Home',
+        'Record',
+        'Recordings',
+        'Projects',
+        'Profile',
+      ]) {
+        final found = find.descendant(of: menu, matching: find.text(row));
+        expect(found, findsOneWidget, reason: row);
+      }
+    });
+  });
+
   group('web side menu look (ENG-2866)', () {
     final colors = AppColors.light;
 

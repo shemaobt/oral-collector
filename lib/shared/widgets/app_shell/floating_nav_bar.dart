@@ -88,25 +88,28 @@ class FloatingNavBar extends StatelessWidget {
     final tab = tabs[index];
     final isSelected = index == selectedIndex;
     final color = isSelected ? colors.primary : colors.secondary;
+    void open() => onTabTapped(index);
 
     return Semantics(
       label: AppLocalizations.of(context).a11y_tabLabel(tab.label),
+      button: true,
       selected: isSelected,
+      onTap: open,
       excludeSemantics: true,
       child: Material(
         color: isSelected ? colors.surfaceAlt : AppColors.transparent,
         borderRadius: BorderRadius.circular(RadiusScale.r24),
         child: InkWell(
-          onTap: () => onTabTapped(index),
+          onTap: open,
           borderRadius: BorderRadius.circular(RadiusScale.r24),
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(tab.icon, size: 20, color: color),
-                  Text(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(tab.icon, size: 20, color: color),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
                     tab.label,
                     maxLines: 1,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -114,9 +117,9 @@ class FloatingNavBar extends StatelessWidget {
                       color: color,
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
