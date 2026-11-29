@@ -189,16 +189,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Sembunyikan kata sandi';
 
   @override
-  String get auth_confirmPasswordHint => 'Masukkan ulang kata sandi';
-
-  @override
-  String get auth_confirmPasswordRequired =>
-      'Silakan konfirmasi kata sandi Anda';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'Kata sandi tidak cocok';
-
-  @override
   String get auth_nameLabel => 'Nama';
 
   @override
@@ -230,24 +220,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Masukkan email Anda dan kami akan mengirimkan tautan pengaturan ulang.';
+      'Kami akan mengirim tautan ke email Anda.';
 
   @override
-  String get auth_sendResetLink => 'Kirim Tautan';
+  String get auth_sendResetLink => 'Kirim tautan';
 
   @override
-  String get auth_sending => 'Mengirim...';
+  String get auth_sending => 'Mengirim…';
 
   @override
-  String get auth_checkYourEmail => 'Periksa Email Anda';
+  String get auth_saving => 'Menyimpan…';
+
+  @override
+  String get auth_checkYourEmail => 'Periksa email Anda';
 
   @override
   String auth_resetEmailSent(String email) {
-    return 'Kami mengirimkan tautan pengaturan ulang kata sandi ke $email. Periksa kotak masuk Anda dan ikuti tautan untuk membuat kata sandi baru.';
+    return 'Kami mengirim tautan ke $email.';
   }
-
-  @override
-  String get auth_openEmailApp => 'Buka Email';
 
   @override
   String get auth_resendEmail => 'Kirim Ulang';
@@ -256,20 +246,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_backToLogin => 'Kembali ke Login';
 
   @override
-  String get auth_newPassword => 'Kata Sandi Baru';
-
-  @override
-  String get auth_confirmNewPassword => 'Konfirmasi Kata Sandi Baru';
+  String get auth_newPassword => 'Kata sandi baru';
 
   @override
   String get auth_resetPasswordSubtitle =>
-      'Masukkan kata sandi baru Anda di bawah.';
+      'Pilih kata sandi yang akan Anda pakai untuk masuk.';
 
   @override
-  String get auth_resetPasswordButton => 'Atur Ulang Kata Sandi';
-
-  @override
-  String get auth_resetting => 'Mengatur ulang...';
+  String get auth_resetPasswordButton => 'Simpan kata sandi';
 
   @override
   String get auth_resetSuccess =>

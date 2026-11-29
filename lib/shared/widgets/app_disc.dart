@@ -11,6 +11,7 @@ enum DiscSize {
   medium(44),
   large(56),
   big(68),
+  sign(72),
   empty(88),
   huge(96);
 

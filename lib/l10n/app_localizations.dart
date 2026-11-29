@@ -470,24 +470,6 @@ abstract class AppLocalizations {
   /// **'Hide the password'**
   String get auth_hidePasswordLabel;
 
-  /// No description provided for @auth_confirmPasswordHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Re-enter password'**
-  String get auth_confirmPasswordHint;
-
-  /// No description provided for @auth_confirmPasswordRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Please confirm your password'**
-  String get auth_confirmPasswordRequired;
-
-  /// No description provided for @auth_confirmPasswordMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Passwords do not match'**
-  String get auth_confirmPasswordMismatch;
-
   /// No description provided for @auth_nameLabel.
   ///
   /// In en, this message translates to:
@@ -551,38 +533,38 @@ abstract class AppLocalizations {
   /// No description provided for @auth_forgotPasswordSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter your email and we\'ll send you a reset link.'**
+  /// **'We\'ll send a link to your email.'**
   String get auth_forgotPasswordSubtitle;
 
   /// No description provided for @auth_sendResetLink.
   ///
   /// In en, this message translates to:
-  /// **'Send Reset Link'**
+  /// **'Send link'**
   String get auth_sendResetLink;
 
   /// No description provided for @auth_sending.
   ///
   /// In en, this message translates to:
-  /// **'Sending...'**
+  /// **'Sending…'**
   String get auth_sending;
+
+  /// No description provided for @auth_saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get auth_saving;
 
   /// No description provided for @auth_checkYourEmail.
   ///
   /// In en, this message translates to:
-  /// **'Check Your Email'**
+  /// **'Check your email'**
   String get auth_checkYourEmail;
 
   /// No description provided for @auth_resetEmailSent.
   ///
   /// In en, this message translates to:
-  /// **'We sent a password reset link to {email}. Check your inbox and follow the link to set a new password.'**
+  /// **'We sent a link to {email}.'**
   String auth_resetEmailSent(String email);
-
-  /// No description provided for @auth_openEmailApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Email App'**
-  String get auth_openEmailApp;
 
   /// No description provided for @auth_resendEmail.
   ///
@@ -599,32 +581,20 @@ abstract class AppLocalizations {
   /// No description provided for @auth_newPassword.
   ///
   /// In en, this message translates to:
-  /// **'New Password'**
+  /// **'New password'**
   String get auth_newPassword;
-
-  /// No description provided for @auth_confirmNewPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm New Password'**
-  String get auth_confirmNewPassword;
 
   /// No description provided for @auth_resetPasswordSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter your new password below.'**
+  /// **'Choose the password you will use to sign in.'**
   String get auth_resetPasswordSubtitle;
 
   /// No description provided for @auth_resetPasswordButton.
   ///
   /// In en, this message translates to:
-  /// **'Reset Password'**
+  /// **'Save password'**
   String get auth_resetPasswordButton;
-
-  /// No description provided for @auth_resetting.
-  ///
-  /// In en, this message translates to:
-  /// **'Resetting...'**
-  String get auth_resetting;
 
   /// No description provided for @auth_resetSuccess.
   ///

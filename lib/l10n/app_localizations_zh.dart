@@ -186,15 +186,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_hidePasswordLabel => '隐藏密码';
 
   @override
-  String get auth_confirmPasswordHint => '重新输入密码';
-
-  @override
-  String get auth_confirmPasswordRequired => '请确认您的密码';
-
-  @override
-  String get auth_confirmPasswordMismatch => '两次输入的密码不一致';
-
-  @override
   String get auth_nameLabel => '姓名';
 
   @override
@@ -225,24 +216,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_resetPassword => '重置密码';
 
   @override
-  String get auth_forgotPasswordSubtitle => '输入您的邮箱，我们将向您发送重置链接。';
+  String get auth_forgotPasswordSubtitle => '我们会把链接发送到你的邮箱。';
 
   @override
   String get auth_sendResetLink => '发送链接';
 
   @override
-  String get auth_sending => '发送中...';
+  String get auth_sending => '发送中…';
+
+  @override
+  String get auth_saving => '保存中…';
 
   @override
   String get auth_checkYourEmail => '请查看您的邮箱';
 
   @override
   String auth_resetEmailSent(String email) {
-    return '我们已向 $email 发送了密码重置链接。请查看您的收件箱并点击链接设置新密码。';
+    return '我们已向 $email 发送了链接。';
   }
-
-  @override
-  String get auth_openEmailApp => '打开邮箱';
 
   @override
   String get auth_resendEmail => '重新发送';
@@ -254,16 +245,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_newPassword => '新密码';
 
   @override
-  String get auth_confirmNewPassword => '确认新密码';
+  String get auth_resetPasswordSubtitle => '选择你登录时要用的密码。';
 
   @override
-  String get auth_resetPasswordSubtitle => '请在下方输入您的新密码。';
-
-  @override
-  String get auth_resetPasswordButton => '重置密码';
-
-  @override
-  String get auth_resetting => '重置中...';
+  String get auth_resetPasswordButton => '保存密码';
 
   @override
   String get auth_resetSuccess => '密码重置成功！您现在可以使用新密码登录。';
