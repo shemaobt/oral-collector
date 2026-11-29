@@ -1,6 +1,17 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/auth/auth_repository.dart';
+import 'package:oral_collector/core/auth/providers.dart';
+import 'package:oral_collector/features/auth/presentation/login_screen.dart';
+import 'package:oral_collector/features/auth/presentation/reset_password_screen.dart';
+import 'package:oral_collector/features/auth/presentation/signup_screen.dart';
 import 'package:oral_collector/features/auth/presentation/widgets/entrance_fields.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
+
+import '../../../../support/text_scale.dart';
+
+class _MockAuthRepository extends Mock implements AuthRepository {}
 
 void main() {
   final pt = AppLocalizationsPt();
@@ -36,4 +47,41 @@ void main() {
       expect(checkPassword(pt, '12345678'), isNull);
     });
   });
+
+  final screens = <String, (Widget, List<String>)>{
+    'sign-in': (const LoginScreen(), ['marta@email.com', '1234567']),
+    'sign-up': (
+      const SignupScreen(),
+      ['Marta', 'marta@email.com', '1234567', '1234567'],
+    ),
+    'new password': (
+      const ResetPasswordScreen(token: 'tok'),
+      ['1234567', '1234567'],
+    ),
+  };
+
+  for (final MapEntry(key: name, value: (screen, texts)) in screens.entries) {
+    testWidgets('$name with a 7-character password asks no server', (
+      tester,
+    ) async {
+      final repo = _MockAuthRepository();
+      await pumpAtTextScale(
+        tester,
+        child: screen,
+        size: const Size(480, 1000),
+        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+      );
+      await tester.pump();
+
+      for (var i = 0; i < texts.length; i++) {
+        await tester.enterText(find.byType(TextFormField).at(i), texts[i]);
+      }
+      final main = find.byType(ElevatedButton);
+      await tester.ensureVisible(main);
+      await tester.tap(main);
+      await tester.pump();
+
+      verifyZeroInteractions(repo);
+    });
+  }
 }

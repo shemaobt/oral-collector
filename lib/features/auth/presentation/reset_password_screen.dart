@@ -10,7 +10,9 @@ import '../../../core/observability/error_reporter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/web/url_history.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
+import 'widgets/entrance_fields.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key, required this.token});
@@ -26,8 +28,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
-  bool _obscurePassword = true;
-  bool _obscureConfirm = true;
   bool _isLoading = false;
   bool _success = false;
 
@@ -253,76 +253,21 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           ),
           const SizedBox(height: SpacingScale.s32),
 
-          Text(
-            l10n.auth_newPassword,
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colors.foreground,
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s8),
-          TextFormField(
+          EntrancePasswordField(
+            label: l10n.auth_newPassword,
+            hint: l10n.auth_passwordHint,
             controller: _passwordController,
-            obscureText: _obscurePassword,
             textInputAction: TextInputAction.next,
-            style: theme.textTheme.bodyMedium,
-            decoration: InputDecoration(
-              hintText: l10n.auth_passwordHint,
-              prefixIcon: const Icon(LucideIcons.lock, size: 18),
-              hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.border,
-              ),
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _obscurePassword ? LucideIcons.eyeOff : LucideIcons.eye,
-                  color: colors.secondary,
-                  size: 18,
-                ),
-                onPressed: () =>
-                    setState(() => _obscurePassword = !_obscurePassword),
-              ),
-            ),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return l10n.auth_passwordRequired;
-              }
-              if (value.length < 8) {
-                return l10n.auth_passwordTooShort;
-              }
-              return null;
-            },
+            validator: (value) => checkPassword(l10n, value),
           ),
           const SizedBox(height: SpacingScale.s20),
 
-          Text(
-            l10n.auth_confirmNewPassword,
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colors.foreground,
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s8),
-          TextFormField(
+          EntrancePasswordField(
+            label: l10n.auth_confirmNewPassword,
+            hint: l10n.auth_confirmPasswordHint,
+            sign: Sign.shield,
             controller: _confirmController,
-            obscureText: _obscureConfirm,
             textInputAction: TextInputAction.done,
-            style: theme.textTheme.bodyMedium,
-            decoration: InputDecoration(
-              hintText: l10n.auth_confirmPasswordHint,
-              prefixIcon: const Icon(LucideIcons.shieldCheck, size: 18),
-              hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.border,
-              ),
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _obscureConfirm ? LucideIcons.eyeOff : LucideIcons.eye,
-                  color: colors.secondary,
-                  size: 18,
-                ),
-                onPressed: () =>
-                    setState(() => _obscureConfirm = !_obscureConfirm),
-              ),
-            ),
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return l10n.auth_confirmPasswordRequired;
