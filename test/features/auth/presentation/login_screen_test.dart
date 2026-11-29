@@ -1,15 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_repository.dart';
 import 'package:oral_collector/core/auth/providers.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/auth/presentation/login_screen.dart';
 import 'package:oral_collector/features/auth/presentation/widgets/entrance_fields.dart';
+import 'package:oral_collector/features/home/presentation/home_screen.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_password_field.dart';
@@ -21,14 +28,31 @@ class _NoSession extends AuthNotifier {
   Future<void> restoreSession() async {}
 }
 
-class _Refusing implements AuthRepository {
+class _QuietHome extends HomeNotifier {
   @override
-  Future<Never> login(String email, String password) async =>
-      throw const UnauthorizedException();
+  HomeState build() => const HomeState();
 
   @override
-  Future<Never> signup(String email, String password, String? name) async =>
-      throw const ServerException(statusCode: 500);
+  Future<void> refreshAll() async {}
+}
+
+typedef _Session = ({User user, String accessToken, String refreshToken});
+
+class _Held implements AuthRepository {
+  final answers = <Completer<_Session>>[];
+
+  Future<_Session> _hold() {
+    final answer = Completer<_Session>();
+    answers.add(answer);
+    return answer.future;
+  }
+
+  @override
+  Future<_Session> login(String email, String password) => _hold();
+
+  @override
+  Future<_Session> signup(String email, String password, String? name) =>
+      _hold();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -235,20 +259,53 @@ void main() {
       '${l10n.auth_failCredentialsTitle} ${l10n.auth_failCredentialsBody}',
       findRichText: true,
     );
-
-    Future<void> pumpAt(WidgetTester tester, String at) => pumpApp(
-      tester,
-      at: at,
-      auth: _NoSession.new,
-      overrides: [authRepositoryProvider.overrideWithValue(_Refusing())],
+    final otherBand = find.textContaining(
+      l10n.auth_failOtherTitle,
+      findRichText: true,
     );
+    final signIn = find.widgetWithText(AppButton, l10n.auth_signIn);
+    late _Held repo;
+
+    Future<void> pumpAt(WidgetTester tester, String at) {
+      repo = _Held();
+      return pumpApp(
+        tester,
+        at: at,
+        auth: _NoSession.new,
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repo),
+          homeNotifierProvider.overrideWith(_QuietHome.new),
+        ],
+      );
+    }
+
+    Future<void> answer(WidgetTester tester, {Object? error}) async {
+      final last = repo.answers.last;
+      error == null
+          ? last.complete((
+              user: const User(
+                id: 'u',
+                email: 'a@b.co',
+                isPlatformAdmin: false,
+              ),
+              accessToken: 'at',
+              refreshToken: 'rt',
+            ))
+          : last.completeError(error);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> refuse(WidgetTester tester) async {
+      await pumpAt(tester, '/login');
+      await _fill(tester, ['a@b.co', 'longenough']);
+      await tester.tap(signIn);
+      await tester.pump();
+      await answer(tester, error: const UnauthorizedException());
+    }
 
     testWidgets('a refused sign-in says the e-mail or password is wrong, '
         'to the screen reader too, and typing keeps it', (tester) async {
-      await pumpAt(tester, '/login');
-      await _fill(tester, ['a@b.co', 'longenough']);
-      await tester.tap(find.widgetWithText(AppButton, l10n.auth_signIn));
-      await tester.pumpAndSettle();
+      await refuse(tester);
 
       expect(band, findsOne);
       expect(
@@ -265,24 +322,52 @@ void main() {
       expect(band, findsOne);
     });
 
-    testWidgets('a failed sign-up, then the link to sign-in, shows no band', (
+    testWidgets('the next «Entrar» clears the band as its try starts', (
       tester,
     ) async {
+      await refuse(tester);
+      await tester.tap(signIn);
+      await tester.pump();
+
+      expect(band, findsNothing);
+    });
+
+    testWidgets('a new failure shows its own band', (tester) async {
+      await refuse(tester);
+      await tester.tap(signIn);
+      await tester.pump();
+      await answer(tester, error: const ServerException(statusCode: 500));
+
+      expect(band, findsNothing);
+      expect(otherBand, findsOne);
+    });
+
+    testWidgets('the right password after a refused one opens Início', (
+      tester,
+    ) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      await refuse(tester);
+      await tester.tap(signIn);
+      await tester.pump();
+      await answer(tester);
+
+      expect(find.byType(HomeScreen), findsOne);
+    });
+
+    testWidgets('a sign-up that fails after the person went to sign-in '
+        'shows no band there', (tester) async {
       await pumpAt(tester, '/signup');
       await _fill(tester, ['Ana', 'a@b.co', 'longenough', 'longenough']);
       await tester.tap(find.text(l10n.auth_continueButton));
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 10));
+      await tester.pump();
       await tester.ensureVisible(find.text(l10n.auth_signIn));
-      await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.auth_signIn));
       await tester.pumpAndSettle();
+      await answer(tester, error: const ConflictException());
+      await tester.pump(const Duration(seconds: 10));
 
       expect(find.text(l10n.auth_welcomeBack), findsOne);
-      expect(
-        find.textContaining(l10n.auth_failOtherTitle, findRichText: true),
-        findsNothing,
-      );
+      expect(otherBand, findsNothing);
     });
   });
 }

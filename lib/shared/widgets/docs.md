@@ -320,6 +320,8 @@ Path: @/lib/shared/widgets
   gives a `turn` only to the rows built in the frame the waiting ended, and
   null to every row built later (scrolled to, refreshed, new data). The row's
   tree keeps one shape before and after, so a tap across its end still lands.
+  `afterShapes: false` drops the `fast` lead for a child that replaces no
+  shape (a status band): it starts arriving on the frame it is built.
 
 - **`AppButton`** ([app_button.dart](app_button.dart)) is the kit's pressable
   word, built on [hand_cut_button_style.dart](hand_cut_button_style.dart):
