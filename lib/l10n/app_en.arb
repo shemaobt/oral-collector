@@ -45,7 +45,7 @@
   "auth_emailRequired": "Please enter your email.",
   "auth_emailInvalid": "Please enter a valid email.",
   "auth_passwordLabel": "Password",
-  "auth_passwordHint": "At least 6 characters",
+  "auth_passwordHint": "At least 8 characters",
   "auth_passwordRequired": "Please enter your password.",
   "auth_passwordTooShort": "At least 8 characters.",
   "auth_showPassword": "Show",

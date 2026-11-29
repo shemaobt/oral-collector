@@ -135,7 +135,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_passwordLabel => '비밀번호';
 
   @override
-  String get auth_passwordHint => '6자 이상';
+  String get auth_passwordHint => '8자 이상';
 
   @override
   String get auth_passwordRequired => '비밀번호를 입력해 주세요.';

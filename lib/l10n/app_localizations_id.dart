@@ -137,7 +137,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_passwordLabel => 'Kata Sandi';
 
   @override
-  String get auth_passwordHint => 'Minimal 6 karakter';
+  String get auth_passwordHint => 'Minimal 8 karakter';
 
   @override
   String get auth_passwordRequired => 'Silakan masukkan kata sandi Anda.';

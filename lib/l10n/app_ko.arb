@@ -39,7 +39,7 @@
   "auth_emailRequired": "이메일을 입력해 주세요.",
   "auth_emailInvalid": "유효한 이메일을 입력해 주세요.",
   "auth_passwordLabel": "비밀번호",
-  "auth_passwordHint": "6자 이상",
+  "auth_passwordHint": "8자 이상",
   "auth_passwordRequired": "비밀번호를 입력해 주세요.",
   "auth_passwordTooShort": "8자 이상.",
   "auth_showPassword": "보기",

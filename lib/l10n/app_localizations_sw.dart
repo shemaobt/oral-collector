@@ -136,7 +136,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_passwordLabel => 'Nenosiri';
 
   @override
-  String get auth_passwordHint => 'Angalau herufi 6';
+  String get auth_passwordHint => 'Angalau herufi 8';
 
   @override
   String get auth_passwordRequired => 'Tafadhali ingiza nenosiri lako.';

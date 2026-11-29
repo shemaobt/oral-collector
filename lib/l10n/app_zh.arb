@@ -39,7 +39,7 @@
   "auth_emailRequired": "请输入您的电子邮箱。",
   "auth_emailInvalid": "请输入有效的电子邮箱。",
   "auth_passwordLabel": "密码",
-  "auth_passwordHint": "至少6个字符",
+  "auth_passwordHint": "至少8个字符",
   "auth_passwordRequired": "请输入您的密码。",
   "auth_passwordTooShort": "至少8个字符。",
   "auth_showPassword": "显示",

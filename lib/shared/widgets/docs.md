@@ -240,6 +240,11 @@ Path: @/lib/shared/widgets
   has no style of its own. `onCard` gives the on-a-card field.
   `enabled: false` switches it off.
 
+- **`AppPasswordField`** ([app_password_field.dart](app_password_field.dart))
+  is an `AppField` for a password: the lock (18) at the start, the text hidden,
+  and an eye (18) plus the word Mostrar/Ocultar at the end that gives way to the
+  typed text at large type.
+
 - **`AppTick` and `AppSwitch`** ([app_tick.dart](app_tick.dart),
   [app_switch.dart](app_switch.dart)) are the kit's hand-cut tick (26 square,
   `check` sign when marked) and switch (52 × 30, knob at the start edge off, the
