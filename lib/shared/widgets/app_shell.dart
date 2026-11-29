@@ -28,9 +28,10 @@ class AppShell extends ConsumerStatefulWidget {
   static const double wideBreakpoint = 1024;
 
   static double scrollPaddingFor(BuildContext context) {
-    return MediaQuery.of(context).size.width >= wideBreakpoint
+    final media = MediaQuery.of(context);
+    return media.size.width >= wideBreakpoint
         ? 40.0
-        : scrollBottomPadding;
+        : 100 + FloatingNavBar.bottomGap(media);
   }
 
   static double fabBottomOffset(BuildContext context) {
@@ -210,7 +211,6 @@ class _AppShellState extends ConsumerState<AppShell> {
         selectedIndex: _currentIndexFrom(context, mobileTabs),
         onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
         colors: colors,
-        bottomPadding: MediaQuery.of(context).padding.bottom,
       ),
     );
   }

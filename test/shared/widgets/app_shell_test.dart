@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
+import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
@@ -236,6 +238,32 @@ void main() {
     });
   });
 
+  group('the pill never sits behind a system bar with buttons (ENG-3036)', () {
+    MediaQueryData media(double inset, {required double sideGesture}) =>
+        MediaQueryData(
+          viewPadding: EdgeInsets.only(bottom: inset),
+          systemGestureInsets: EdgeInsets.symmetric(horizontal: sideGesture),
+        );
+
+    for (final (name, inset, side, gap) in [
+      ('home indicator', 34.0, 0.0, 24.0),
+      ('no inset', 0.0, 0.0, 24.0),
+      ('gesture bar', 48.0, 24.0, 38.0),
+      ('three buttons', 48.0, 0.0, 72.0),
+    ]) {
+      testWidgets('$name leaves $gap dp under the pill', (tester) async {
+        debugDefaultTargetPlatformOverride = name == 'home indicator'
+            ? TargetPlatform.iOS
+            : TargetPlatform.android;
+        final result = FloatingNavBar.bottomGap(
+          media(inset, sideGesture: side),
+        );
+        debugDefaultTargetPlatformOverride = null;
+        expect(result, gap);
+      });
+    }
+  });
+
   group('the places a screen reader can open (ENG-3035)', () {
     testWidgets('the phone bar has three places, each one tappable', (
       tester,
@@ -249,6 +277,25 @@ void main() {
         );
       }
       expect(find.bySemanticsLabel(RegExp('Projects|Profile')), findsNothing);
+    });
+
+    testWidgets('the record disc stands 17 px above the pill middle line', (
+      tester,
+    ) async {
+      await _pumpAtTextScale(tester, size: const Size(400, 800), scale: 1.0);
+      final disc = tester.getRect(find.bySemanticsLabel('Record tab'));
+      final pill = tester.getRect(
+        find.descendant(
+          of: find.byType(FloatingNavBar),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Container &&
+                w.decoration is BoxDecoration &&
+                (w.decoration! as BoxDecoration).boxShadow != null,
+          ),
+        ),
+      );
+      expect(pill.center.dy - disc.center.dy, closeTo(17, 0.5));
     });
 
     testWidgets('the web menu keeps its five places', (tester) async {
