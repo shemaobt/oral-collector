@@ -60,6 +60,7 @@ void main() {
   });
 
   final failures = <String, (Object, String)>{
+    'a dead link': (http.Response('', 401), l10n.auth_invalidResetLinkMessage),
     'a 500': (http.Response('', 500), l10n.auth_failOtherTitle),
     'a network failure': (http.ClientException(''), l10n.auth_failNetworkTitle),
     'a TLS failure': (const HandshakeException(), l10n.auth_failOtherTitle),
@@ -73,6 +74,10 @@ void main() {
       await t.pumpAndSettle();
 
       expect(find.textContaining(title, findRichText: true), findsOne);
+      expect(
+        find.textContaining(l10n.auth_failCredentialsTitle, findRichText: true),
+        findsNothing,
+      );
       expect(changed, findsNothing);
     });
   }
