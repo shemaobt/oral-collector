@@ -196,9 +196,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Ocultar la contraseña';
 
   @override
-  String get auth_confirmPasswordLabel => 'Confirmar Contraseña';
-
-  @override
   String get auth_confirmPasswordHint => 'Vuelve a escribir la contraseña';
 
   @override
@@ -231,12 +228,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get auth_haveAccountSignIn => '¿Ya tienes cuenta? Inicia sesión';
-
-  @override
-  String get auth_haveAccount => '¿Ya tienes una cuenta? ';
-
-  @override
-  String get auth_continueButton => 'Continuar';
 
   @override
   String get auth_forgotPassword => 'Olvidé mi contraseña';

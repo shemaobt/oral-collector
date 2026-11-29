@@ -357,11 +357,11 @@ void main() {
     testWidgets('a sign-up that fails after the person went to sign-in '
         'shows no band there', (tester) async {
       await pumpAt(tester, '/signup');
-      await _fill(tester, ['Ana', 'a@b.co', 'longenough', 'longenough']);
-      await tester.tap(find.text(l10n.auth_continueButton));
+      await _fill(tester, ['Ana', 'a@b.co', 'longenough']);
+      await tester.tap(find.text(l10n.auth_createAccount));
       await tester.pump();
-      await tester.ensureVisible(find.text(l10n.auth_signIn));
-      await tester.tap(find.text(l10n.auth_signIn));
+      await tester.ensureVisible(find.text(l10n.auth_haveAccountSignIn));
+      await tester.tap(find.text(l10n.auth_haveAccountSignIn));
       await tester.pumpAndSettle();
       await answer(tester, error: const ConflictException());
       await tester.pump(const Duration(seconds: 10));

@@ -192,9 +192,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Ocultar a senha';
 
   @override
-  String get auth_confirmPasswordLabel => 'Confirmar Senha';
-
-  @override
   String get auth_confirmPasswordHint => 'Digite a senha novamente';
 
   @override
@@ -226,12 +223,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get auth_haveAccountSignIn => 'Já tem conta? Entrar';
-
-  @override
-  String get auth_haveAccount => 'Já tem uma conta? ';
-
-  @override
-  String get auth_continueButton => 'Continuar';
 
   @override
   String get auth_forgotPassword => 'Esqueci a senha';

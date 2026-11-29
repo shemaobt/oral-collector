@@ -193,9 +193,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Haitim paswod';
 
   @override
-  String get auth_confirmPasswordLabel => 'Konfemim Paswod';
-
-  @override
   String get auth_confirmPasswordHint => 'Putim paswod gen';
 
   @override
@@ -227,12 +224,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get auth_haveAccountSignIn => 'Yu gat akaun pinis? Go insait';
-
-  @override
-  String get auth_haveAccount => 'Yu gat akaun pinis? ';
-
-  @override
-  String get auth_continueButton => 'Go het';
 
   @override
   String get auth_forgotPassword => 'Mi lusim paswod';

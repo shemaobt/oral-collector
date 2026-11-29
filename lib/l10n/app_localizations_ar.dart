@@ -193,9 +193,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_hidePasswordLabel => 'إخفاء كلمة المرور';
 
   @override
-  String get auth_confirmPasswordLabel => 'تأكيد كلمة المرور';
-
-  @override
   String get auth_confirmPasswordHint => 'أعد إدخال كلمة المرور';
 
   @override
@@ -227,12 +224,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auth_haveAccountSignIn => 'لديك حساب؟ سجّل الدخول';
-
-  @override
-  String get auth_haveAccount => 'لديك حساب بالفعل؟ ';
-
-  @override
-  String get auth_continueButton => 'متابعة';
 
   @override
   String get auth_forgotPassword => 'نسيت كلمة المرور';
