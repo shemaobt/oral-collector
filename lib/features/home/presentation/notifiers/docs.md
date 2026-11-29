@@ -26,10 +26,8 @@ Path: @/lib/features/home/presentation/notifiers
   project whose sending stopped for good (`getStoppedUploadIds`: the terminal
   `failed_*` statuses and the refusals; `failed`, still queued, does not
   count). Device-only, so it reads at once offline and stays empty on web.
-- `latestRecordingsProvider` feeds «Últimas gravações»: the server's three
-  newest plus the device's rows the page lacks, newest first, three kept.
-  It is keyed by project id, so a change of project never shows the previous
-  project's rows (ADR-0004, «a new question holds nothing»).
+- `latestRecordingsProvider` feeds «Últimas gravações»: the device's rows at
+  once, the server's page merged on top, per project (ADR-0004).
 
 ### How it fits into the larger codebase
 
