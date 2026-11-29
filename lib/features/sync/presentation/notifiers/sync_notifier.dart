@@ -121,7 +121,7 @@ class SyncNotifier extends Notifier<SyncState> {
     // A live event during the await already set a fresher value; don't let the
     // now-stale snapshot clobber it.
     if (!_sawConnectivityEvent) {
-      state = state.copyWith(isOnline: online);
+      state = state.copyWith(isOnline: online, connectivityKnown: true);
     }
 
     await _refreshPendingCount();
@@ -130,7 +130,7 @@ class SyncNotifier extends Notifier<SyncState> {
   void _onConnectivityChanged(bool online) {
     _sawConnectivityEvent = true;
     final wasOffline = !state.isOnline;
-    state = state.copyWith(isOnline: online);
+    state = state.copyWith(isOnline: online, connectivityKnown: true);
 
     if (online && (wasOffline || _heldForWifi)) {
       processQueue();

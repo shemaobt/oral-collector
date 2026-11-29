@@ -6,6 +6,7 @@ enum SyncBlockReason { wifiOnly }
 
 class SyncState {
   final bool isOnline;
+  final bool connectivityKnown;
   final int pendingCount;
 
   /// The uploads alone, for the one surface that shows a number beside the list
@@ -26,6 +27,7 @@ class SyncState {
 
   const SyncState({
     this.isOnline = false,
+    this.connectivityKnown = false,
     this.pendingCount = 0,
     this.pendingUploadCount = 0,
     this.uploadingId,
@@ -49,6 +51,7 @@ class SyncState {
 
   SyncState copyWith({
     bool? isOnline,
+    bool? connectivityKnown,
     int? pendingCount,
     int? pendingUploadCount,
     String? uploadingId,
@@ -68,6 +71,7 @@ class SyncState {
   }) {
     return SyncState(
       isOnline: isOnline ?? this.isOnline,
+      connectivityKnown: connectivityKnown ?? this.connectivityKnown,
       pendingCount: pendingCount ?? this.pendingCount,
       pendingUploadCount: pendingUploadCount ?? this.pendingUploadCount,
       uploadingId: clearUploadingId ? null : (uploadingId ?? this.uploadingId),
