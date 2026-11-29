@@ -16,7 +16,7 @@ import '../../../shared/widgets/entrance_glass.dart';
 import '../../../shared/widgets/round_button.dart';
 import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
-import 'widgets/login_form.dart' show InViewWhileFocused;
+import 'widgets/login_form.dart' show InViewWhileFocused, wideButtonsTop;
 
 @Preview(name: 'Signup Screen', wrapper: previewWrapper)
 Widget signupScreenPreview() => const SignupScreen();
@@ -137,7 +137,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   ],
                 ),
                 ?_band(l10n),
-                _buildFormFields(authState, colors, theme, l10n),
+                _buildFormFields(
+                  authState,
+                  colors,
+                  theme,
+                  l10n,
+                  buttonsTop: wideButtonsTop,
+                ),
               ],
             ),
           ),
@@ -205,8 +211,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     AuthState authState,
     AppColorSet colors,
     ThemeData theme,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    double buttonsTop = 18,
+  }) {
     final signup = authState.isLoading ? null : _handleSignup;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -244,7 +251,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 validator: (value) => checkPassword(l10n, value),
                 onFieldSubmitted: (_) => signup?.call(),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: buttonsTop),
               AppButton(
                 label: authState.isLoading
                     ? l10n.auth_creatingAccount

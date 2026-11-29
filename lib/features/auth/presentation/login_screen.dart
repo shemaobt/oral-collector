@@ -183,7 +183,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   passwordController: _passwordController,
                   onLogin: _handleLogin,
                   isLoading: authState.isLoading,
-                  buttonsTop: 22,
+                  buttonsTop: wideButtonsTop,
                   onGoToSignup: () => openScreen(context, ref, '/signup'),
                   onForgotPassword: () =>
                       openScreen(context, ref, '/forgot-password'),

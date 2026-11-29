@@ -7,6 +7,8 @@ import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import 'entrance_fields.dart';
 
+const double wideButtonsTop = 22;
+
 class LoginForm extends StatelessWidget {
   const LoginForm({
     super.key,
