@@ -87,19 +87,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'na Shema';
-
-  @override
   String get auth_heroTagline => 'Hifadhi sauti. Shiriki hadithi.';
 
   @override
   String get auth_welcomeBack => 'Karibu tena';
-
-  @override
-  String get auth_createWord => 'Unda ';
-
-  @override
-  String get auth_account => 'Akaunti';
 
   @override
   String get auth_signInSubtitle => 'Ingia ili kuendelea kukusanya hadithi.';

@@ -87,19 +87,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'oleh Shema';
-
-  @override
   String get auth_heroTagline => 'Lestarikan suara. Bagikan cerita.';
 
   @override
   String get auth_welcomeBack => 'Selamat datang kembali';
-
-  @override
-  String get auth_createWord => 'Buat ';
-
-  @override
-  String get auth_account => 'Akun';
 
   @override
   String get auth_signInSubtitle =>

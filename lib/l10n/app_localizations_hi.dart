@@ -87,19 +87,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'Shema द्वारा';
-
-  @override
   String get auth_heroTagline => 'आवाज़ें सहेजें। कहानियाँ साझा करें।';
 
   @override
   String get auth_welcomeBack => 'वापसी पर स्वागत है';
-
-  @override
-  String get auth_createWord => 'बनाएँ ';
-
-  @override
-  String get auth_account => 'खाता';
 
   @override
   String get auth_signInSubtitle =>
