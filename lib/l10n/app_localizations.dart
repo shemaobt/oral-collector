@@ -692,10 +692,28 @@ abstract class AppLocalizations {
   /// **'Loading genres...'**
   String get home_loadingGenres;
 
+  /// No description provided for @format_spokenHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String format_spokenHours(int count);
+
+  /// No description provided for @format_spokenMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String format_spokenMinutes(int count);
+
+  /// No description provided for @format_spokenHoursAndMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} and {minutes}'**
+  String format_spokenHoursAndMinutes(Object hours, Object minutes);
+
   /// No description provided for @home_noGenres.
   ///
   /// In en, this message translates to:
-  /// **'No genres available yet'**
+  /// **'This project has no genres yet.'**
   String get home_noGenres;
 
   /// No description provided for @home_noProjectTitle.

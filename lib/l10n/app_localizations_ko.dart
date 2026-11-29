@@ -309,7 +309,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_loadingGenres => '장르 로딩 중...';
 
   @override
-  String get home_noGenres => '아직 사용 가능한 장르가 없습니다';
+  String format_spokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count시간',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count분',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String format_spokenHoursAndMinutes(Object hours, Object minutes) {
+    return '$hours $minutes';
+  }
+
+  @override
+  String get home_noGenres => '이 프로젝트에는 아직 장르가 없습니다.';
 
   @override
   String get home_noProjectTitle => '시작하려면 프로젝트를 선택하세요';

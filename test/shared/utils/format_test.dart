@@ -3,8 +3,10 @@
 /// not use one, and the string is the only thing identifying the recording.
 library;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/utils/format.dart';
 
 void main() {
@@ -36,5 +38,42 @@ void main() {
         isNot(formatUntitledRecordingTime(oneSecondLater, 'en')),
       );
     });
+  });
+
+  group('hours and minutes, minutes floored', () {
+    final pt = lookupAppLocalizations(const Locale('pt'));
+
+    for (final (seconds, shown, spoken) in [
+      (0.0, '0 min', '0 minutos'),
+      (59.0, '0 min', '0 minutos'),
+      (60.0, '1 min', '1 minuto'),
+      (3000.0, '50 min', '50 minutos'),
+      (3599.0, '59 min', '59 minutos'),
+      (3600.0, '1 h', '1 hora'),
+      (7200.0, '2 h', '2 horas'),
+      (3660.0, '1 h 1 min', '1 hora e 1 minuto'),
+      (11400.0, '3 h 10 min', '3 horas e 10 minutos'),
+      (18659.0, '5 h 10 min', '5 horas e 10 minutos'),
+      (40200.0, '11 h 10 min', '11 horas e 10 minutos'),
+      (360000.0, '100 h', '100 horas'),
+      (363000.0, '100 h 50 min', '100 horas e 50 minutos'),
+    ]) {
+      test('$seconds s reads «$shown» and is heard «$spoken»', () {
+        expect(formatHoursMinutes(seconds), shown);
+        expect(spokenHoursMinutes(pt, seconds), spoken);
+      });
+    }
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      test('$locale hears nothing recorded as 0, not as one minute', () {
+        final l10n = lookupAppLocalizations(locale);
+
+        expect(spokenHoursMinutes(l10n, 0), contains('0'));
+        expect(
+          spokenHoursMinutes(l10n, 0),
+          isNot(spokenHoursMinutes(l10n, 60)),
+        );
+      });
+    }
   });
 }

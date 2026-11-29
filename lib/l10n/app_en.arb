@@ -144,7 +144,16 @@
   },
   "home_loadingProjects": "Loading projects...",
   "home_loadingGenres": "Loading genres...",
-  "home_noGenres": "No genres available yet",
+  "format_spokenHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "format_spokenMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "format_spokenHoursAndMinutes": "{hours} and {minutes}",
+  "@format_spokenHours": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "@format_spokenMinutes": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "home_noGenres": "This project has no genres yet.",
   "home_noProjectTitle": "Select a project to get started",
   "home_browseProjects": "Browse Projects",
   "stats_recordings": "recordings",
