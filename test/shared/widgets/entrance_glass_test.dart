@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/entrance_glass.dart';
 
 void main() {
@@ -25,34 +27,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the photo panel is 540 wide and names the app on its card', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1280, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'the photo panel is 540 wide and names the app on a ringed glass card',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: Locale('en'),
-        home: Scaffold(
-          body: Row(
-            children: [
-              EntrancePhotoPanel(),
-              Expanded(child: SizedBox()),
-            ],
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: Locale('en'),
+          home: Scaffold(
+            body: Row(
+              children: [
+                EntrancePhotoPanel(),
+                Expanded(child: SizedBox()),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(
-      tester.getSize(find.byType(EntrancePhotoPanel)),
-      const Size(540, 800),
-    );
-    expect(find.text('Oral Collector'), findsOneWidget);
-    expect(find.text('Preserve voices. Share stories.'), findsOneWidget);
-  });
+      expect(
+        tester.getSize(find.byType(EntrancePhotoPanel)),
+        const Size(540, 800),
+      );
+      expect(find.text('Oral Collector'), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().auth_heroTagline), findsOneWidget);
+      final card = find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration ==
+                BoxDecoration(
+                  color: AppColors.glassCard,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.glassRing),
+                ),
+      );
+      expect(card, findsOneWidget);
+    },
+  );
 }
