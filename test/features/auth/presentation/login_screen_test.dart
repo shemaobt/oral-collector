@@ -13,6 +13,7 @@ import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/auth/presentation/login_screen.dart';
+import 'package:oral_collector/features/auth/presentation/signup_screen.dart';
 import 'package:oral_collector/features/auth/presentation/widgets/entrance_fields.dart';
 import 'package:oral_collector/features/home/presentation/home_screen.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
@@ -20,6 +21,7 @@ import 'package:oral_collector/features/home/presentation/notifiers/home_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_password_field.dart';
+import 'package:oral_collector/shared/widgets/status_banner.dart';
 
 import '../../../support/router_app.dart';
 import '../../../support/system_back.dart';
@@ -70,6 +72,8 @@ Future<AppLocalizations> _pumpSignIn(
   required Size size,
   FakeViewPadding padding = const FakeViewPadding(top: 47, bottom: 34),
   Locale locale = const Locale('en'),
+  Widget home = const LoginScreen(),
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -77,13 +81,16 @@ Future<AppLocalizations> _pumpSignIn(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [authNotifierProvider.overrideWith(_NoSession.new)],
+      overrides: [
+        authNotifierProvider.overrideWith(_NoSession.new),
+        ...overrides,
+      ],
       child: MaterialApp(
         theme: AppTheme.lightTheme,
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: const LoginScreen(),
+        home: home,
       ),
     ),
   );
@@ -161,6 +168,49 @@ void main() {
         expectClear();
       },
     );
+  }
+
+  for (final (screen, fields, button, error) in [
+    (
+      const LoginScreen() as Widget,
+      ['a@b.co', 'longenough'],
+      (AppLocalizations l10n) => l10n.auth_signIn,
+      const ServerException(statusCode: 500) as Object,
+    ),
+    (
+      const SignupScreen(),
+      ['Ana', 'a@b.co', 'longenough'],
+      (AppLocalizations l10n) => l10n.auth_createAccount,
+      const NetworkException(),
+    ),
+  ]) {
+    testWidgets('with the keyboard open on the password, a server refusal on '
+        '${screen.runtimeType} shows its band and keeps the whole button above '
+        'the keyboard', (tester) async {
+      const keyboard = 336.0;
+      const height = 844.0;
+      final repo = _Held();
+      final l10n = await _pumpSignIn(
+        tester,
+        size: const Size(390, height),
+        home: screen,
+        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+      );
+      await _fill(tester, fields);
+      await _focusPassword(tester, keyboard);
+      final action = find.widgetWithText(AppButton, button(l10n));
+
+      await tester.tap(action);
+      await tester.pump();
+      repo.answers.last.completeError(error);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StatusBanner), findsOne);
+      expect(
+        tester.getRect(action).bottom,
+        lessThanOrEqualTo(height - keyboard),
+      );
+    });
   }
 
   testWidgets(

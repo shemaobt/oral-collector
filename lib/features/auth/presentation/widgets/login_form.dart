@@ -89,10 +89,10 @@ class InViewWhileFocused extends StatefulWidget {
   final Widget child;
 
   @override
-  State<InViewWhileFocused> createState() => InViewWhileFocusedState();
+  State<InViewWhileFocused> createState() => _InViewWhileFocusedState();
 }
 
-class InViewWhileFocusedState extends State<InViewWhileFocused>
+class _InViewWhileFocusedState extends State<InViewWhileFocused>
     with WidgetsBindingObserver {
   bool _focused = false;
   double _statusBar = 0;
@@ -111,6 +111,12 @@ class InViewWhileFocusedState extends State<InViewWhileFocused>
 
   @override
   void didChangeMetrics() => _reveal();
+
+  @override
+  void didUpdateWidget(InViewWhileFocused oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _reveal();
+  }
 
   @override
   void didChangeDependencies() {
