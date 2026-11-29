@@ -70,6 +70,48 @@ void main() {
     });
   });
 
+  group('under an IntrinsicHeight', () {
+    testWidgets('a helper does not throw and starts at the box edge', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const IntrinsicHeight(
+          child: AppField(label: 'Name', helper: hint),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getTopLeft(find.text(hint)).dx, _boxLeft(tester));
+    });
+
+    testWidgets('an error does not throw and starts at the box edge', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const IntrinsicHeight(
+          child: AppField(label: 'Name', errorText: wrong),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getTopLeft(find.text(wrong)).dx, _boxLeft(tester));
+    });
+  });
+
+  testWidgets('in a right-to-left language the sentence ends at the box edge', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const Directionality(
+        textDirection: TextDirection.rtl,
+        child: AppField(label: 'Name', helper: hint),
+      ),
+    );
+    final box = tester.getTopRight(find.byType(InputDecorator)).dx;
+    expect(tester.getTopRight(find.text(hint)).dx, box);
+  });
+
   testWidgets('the error takes the hint\'s slot without moving the box', (
     tester,
   ) async {
