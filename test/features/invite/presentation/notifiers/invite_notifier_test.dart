@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/invite/data/providers.dart';
+import 'package:oral_collector/features/invite/domain/entities/invite.dart';
 import 'package:oral_collector/features/invite/domain/repositories/invite_repository.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
@@ -21,6 +24,25 @@ class _ThrowingAuthNotifier extends AuthNotifier {
   @override
   Future<bool> handleUnauthorized() async => throw const TimeoutException();
 }
+
+class _Session extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState();
+
+  void signIn(String id) => state = AuthState(
+    currentUser: User(id: id, email: '$id@x.org', isPlatformAdmin: false),
+  );
+
+  void signOut() => state = const AuthState();
+}
+
+const _invite = Invite(
+  id: 'i1',
+  projectId: 'g',
+  projectName: 'Guarani',
+  role: 'member',
+  status: 'pending',
+);
 
 /// Sink que registra os erros reportados, para asseverar que o detalhe técnico
 /// é encaminhado (5xx) ou silenciado (401) sem depender de um mock.
@@ -76,8 +98,9 @@ void main() {
       overrides: [
         inviteRepositoryProvider.overrideWithValue(repo),
         errorReporterProvider.overrideWithValue(reporter),
-        if (throwingAuth)
-          authNotifierProvider.overrideWith(_ThrowingAuthNotifier.new),
+        authNotifierProvider.overrideWith(
+          throwingAuth ? _ThrowingAuthNotifier.new : _Session.new,
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -177,5 +200,99 @@ void main() {
       expect(uncaught, isNull);
       expect(reporter.reported, isEmpty);
     });
+  });
+
+  group('a fetch answer never outlives what came after it', () {
+    late List<Completer<List<Invite>>> answers;
+    late ProviderContainer container;
+
+    setUp(() {
+      answers = [];
+      when(() => repo.fetchMyInvites()).thenAnswer((_) {
+        final answer = Completer<List<Invite>>();
+        answers.add(answer);
+        return answer.future;
+      });
+      when(() => repo.acceptInvite(any())).thenAnswer((_) async {});
+      when(() => repo.declineInvite(any())).thenAnswer((_) async {});
+      container = makeContainer();
+    });
+
+    InviteNotifier notifier() =>
+        container.read(inviteNotifierProvider.notifier);
+    List<String> shown() => [
+      for (final i in container.read(inviteNotifierProvider).invites) i.id,
+    ];
+    _Session session() =>
+        container.read(authNotifierProvider.notifier) as _Session;
+
+    for (final (name, answer) in [
+      ('accepted', (InviteNotifier n) => n.acceptInvite('i1')),
+      ('declined', (InviteNotifier n) => n.declineInvite('i1')),
+    ]) {
+      test(
+        'an invite $name while an older fetch was in flight stays gone',
+        () async {
+          final first = notifier().fetchInvites();
+          answers.single.complete([_invite]);
+          await first;
+          final older = notifier().fetchInvites();
+
+          expect(await answer(notifier()), isTrue);
+          answers.last.complete([_invite]);
+          await older;
+
+          expect(shown(), isEmpty);
+          expect(container.read(inviteNotifierProvider).isLoading, isFalse);
+        },
+      );
+    }
+
+    test(
+      'an older fetch landing after a newer one does not overwrite it',
+      () async {
+        final older = notifier().fetchInvites();
+        final newer = notifier().fetchInvites();
+        answers.last.complete([]);
+        await newer;
+        answers.first.complete([_invite]);
+        await older;
+
+        expect(shown(), isEmpty);
+        expect(container.read(inviteNotifierProvider).isLoading, isFalse);
+      },
+    );
+
+    test(
+      'the next person starts with none of the last one\'s invites',
+      () async {
+        session().signIn('a');
+        final fetch = notifier().fetchInvites();
+        answers.single.complete([_invite]);
+        await fetch;
+        expect(shown(), ['i1']);
+
+        session()
+          ..signOut()
+          ..signIn('b');
+
+        expect(shown(), isEmpty);
+      },
+    );
+
+    test(
+      'an answer for the last person landing after the switch never shows',
+      () async {
+        session().signIn('a');
+        final fetch = notifier().fetchInvites();
+        session()
+          ..signOut()
+          ..signIn('b');
+        answers.single.complete([_invite]);
+        await fetch;
+
+        expect(shown(), isEmpty);
+      },
+    );
   });
 }
