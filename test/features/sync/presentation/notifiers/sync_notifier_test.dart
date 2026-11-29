@@ -111,6 +111,9 @@ void main() {
       () => mockRecordingRepo.getPendingMetadataSyncs(),
     ).thenAnswer((_) async => []);
     when(
+      () => mockRecordingRepo.watchChanges(),
+    ).thenAnswer((_) => const Stream.empty());
+    when(
       () => mockSyncEngine.processQueue(
         deleteAfterUpload: any(named: 'deleteAfterUpload'),
         wifiOnly: any(named: 'wifiOnly'),

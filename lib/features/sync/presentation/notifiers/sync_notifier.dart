@@ -63,6 +63,7 @@ final syncNotifierProvider = NotifierProvider<SyncNotifier, SyncState>(
 
 class SyncNotifier extends Notifier<SyncState> {
   StreamSubscription<bool>? _connectivitySub;
+  StreamSubscription<void>? _recordingsSub;
   bool _sawConnectivityEvent = false;
   bool _settingsTouched = false;
   DateTime? _speedSampleTime;
@@ -89,6 +90,9 @@ class SyncNotifier extends Notifier<SyncState> {
     ref.onDispose(_cleanup);
     _loadSettings();
     _initConnectivity();
+    _recordingsSub = _recordingRepo.watchChanges().listen(
+      (_) => _refreshPendingCount(),
+    );
     return const SyncState();
   }
 
@@ -490,5 +494,6 @@ class SyncNotifier extends Notifier<SyncState> {
 
   void _cleanup() {
     _connectivitySub?.cancel();
+    _recordingsSub?.cancel();
   }
 }
