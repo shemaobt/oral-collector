@@ -75,7 +75,6 @@ final List<_Matcher> _matchers = <_Matcher>[
   ], (l10n) => l10n.error_secureConnection),
   _containsAny(['timeout', 'timed out'], (l10n) => l10n.error_timeout),
   _matchJsonDetail,
-  _containsAny(['login failed'], (l10n) => l10n.error_invalidCredentials),
   _containsAny(['signup failed'], (l10n) => l10n.error_signupFailed),
   _containsAny(['token refresh failed'], (l10n) => l10n.error_sessionExpired),
   _containsAny(['failed to get user'], (l10n) => l10n.error_profileLoadFailed),

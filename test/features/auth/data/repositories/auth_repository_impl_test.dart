@@ -72,6 +72,54 @@ void main() {
       expect(result.refreshToken, 'rt');
       expect(result.user.id, 'u-1');
     });
+
+    test('throws an UnauthorizedException on 401', () async {
+      stubPost({'detail': 'Invalid credentials'}, 401);
+
+      await expectLater(
+        repo.login('a@b.com', 'pw'),
+        throwsA(isA<UnauthorizedException>()),
+      );
+    });
+
+    test(
+      'throws a NetworkException when the server cannot be reached',
+      () async {
+        when(
+          () => client.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          ),
+        ).thenThrow(http.ClientException('Connection refused'));
+
+        await expectLater(
+          repo.login('a@b.com', 'pw'),
+          throwsA(isA<NetworkException>()),
+        );
+      },
+    );
+
+    testWidgets('gives up with a TimeoutException when the server never '
+        'answers', (tester) async {
+      when(
+        () => client.post(
+          any(),
+          headers: any(named: 'headers'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) => Completer<http.Response>().future);
+
+      Object? failure;
+      unawaited(
+        repo
+            .login('a@b.com', 'pw')
+            .then<void>((_) {}, onError: (Object e) => failure = e),
+      );
+      await tester.pump(const Duration(seconds: 30));
+
+      expect(failure, isA<TimeoutException>());
+    });
   });
 
   group('signup', () {
