@@ -199,7 +199,10 @@ class LatestTable extends StatelessWidget {
               cell(latest.storytellerName ?? '', body),
               cell(
                 formatLength(latest.recording.durationSeconds),
-                body?.copyWith(fontWeight: FontWeight.w500),
+                body?.copyWith(
+                  fontWeight: FontWeight.w500,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
               cell(
                 formatWhen(
