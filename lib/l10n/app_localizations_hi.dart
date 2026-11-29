@@ -234,14 +234,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_resetPassword => 'पासवर्ड रीसेट करें';
 
   @override
-  String get auth_forgotPasswordSubtitle =>
-      'अपना ईमेल दर्ज करें और हम आपको एक रीसेट लिंक भेजेंगे।';
+  String get auth_forgotPasswordSubtitle => 'हम आपके ईमेल पर एक लिंक भेजेंगे।';
 
   @override
   String get auth_sendResetLink => 'लिंक भेजें';
 
   @override
-  String get auth_sending => 'भेज रहे हैं...';
+  String get auth_sending => 'भेज रहे हैं…';
 
   @override
   String get auth_checkYourEmail => 'अपना ईमेल जाँचें';

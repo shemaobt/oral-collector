@@ -234,13 +234,13 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Ingiza barua pepe yako na tutakutumia kiungo cha kuweka upya.';
+      'Tutakutumia kiungo kwenye barua pepe yako.';
 
   @override
-  String get auth_sendResetLink => 'Tuma Kiungo';
+  String get auth_sendResetLink => 'Tuma kiungo';
 
   @override
-  String get auth_sending => 'Inatuma...';
+  String get auth_sending => 'Inatuma…';
 
   @override
   String get auth_checkYourEmail => 'Angalia Barua Pepe Yako';

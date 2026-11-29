@@ -235,13 +235,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'Entrez votre e-mail et nous vous enverrons un lien de réinitialisation.';
+      'Nous vous enverrons un lien par e-mail.';
 
   @override
-  String get auth_sendResetLink => 'Envoyer le Lien';
+  String get auth_sendResetLink => 'Envoyer le lien';
 
   @override
-  String get auth_sending => 'Envoi...';
+  String get auth_sending => 'Envoi en cours…';
 
   @override
   String get auth_checkYourEmail => 'Vérifiez Votre E-mail';

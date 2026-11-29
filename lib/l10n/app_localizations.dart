@@ -557,19 +557,19 @@ abstract class AppLocalizations {
   /// No description provided for @auth_forgotPasswordSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter your email and we\'ll send you a reset link.'**
+  /// **'We\'ll send a link to your email.'**
   String get auth_forgotPasswordSubtitle;
 
   /// No description provided for @auth_sendResetLink.
   ///
   /// In en, this message translates to:
-  /// **'Send Reset Link'**
+  /// **'Send link'**
   String get auth_sendResetLink;
 
   /// No description provided for @auth_sending.
   ///
   /// In en, this message translates to:
-  /// **'Sending...'**
+  /// **'Sending…'**
   String get auth_sending;
 
   /// No description provided for @auth_checkYourEmail.

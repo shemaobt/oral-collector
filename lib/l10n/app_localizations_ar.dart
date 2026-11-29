@@ -233,13 +233,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auth_forgotPasswordSubtitle =>
-      'أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.';
+      'سنرسل رابطًا إلى بريدك الإلكتروني.';
 
   @override
   String get auth_sendResetLink => 'إرسال الرابط';
 
   @override
-  String get auth_sending => 'جارٍ الإرسال...';
+  String get auth_sending => 'جارٍ الإرسال…';
 
   @override
   String get auth_checkYourEmail => 'تحقق من بريدك الإلكتروني';

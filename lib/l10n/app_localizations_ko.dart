@@ -228,13 +228,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_resetPassword => '비밀번호 재설정';
 
   @override
-  String get auth_forgotPasswordSubtitle => '이메일을 입력하시면 재설정 링크를 보내드립니다.';
+  String get auth_forgotPasswordSubtitle => '이메일로 링크를 보내 드릴게요.';
 
   @override
   String get auth_sendResetLink => '링크 보내기';
 
   @override
-  String get auth_sending => '전송 중...';
+  String get auth_sending => '보내는 중…';
 
   @override
   String get auth_checkYourEmail => '이메일을 확인하세요';

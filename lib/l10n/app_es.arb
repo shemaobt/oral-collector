@@ -70,9 +70,9 @@
   "auth_haveAccountSignIn": "¿Ya tienes cuenta? Inicia sesión",
   "auth_forgotPassword": "Olvidé mi contraseña",
   "auth_resetPassword": "Restablecer Contraseña",
-  "auth_forgotPasswordSubtitle": "Ingresa tu correo y te enviaremos un enlace de restablecimiento.",
-  "auth_sendResetLink": "Enviar Enlace",
-  "auth_sending": "Enviando...",
+  "auth_forgotPasswordSubtitle": "Te enviaremos un enlace a tu correo.",
+  "auth_sendResetLink": "Enviar enlace",
+  "auth_sending": "Enviando…",
   "auth_checkYourEmail": "Revisa Tu Correo",
   "auth_resetEmailSent": "Enviamos un enlace para restablecer tu contraseña a {email}. Revisa tu bandeja de entrada y sigue el enlace para crear una nueva contraseña.",
   "@auth_resetEmailSent": {
