@@ -57,8 +57,8 @@ void main() {
     ),
     'sign-up': (
       const SignupScreen(),
-      ['Marta', 'marta@email.com', '1234567', '1234567'],
-      find.byType(ElevatedButton),
+      ['Marta', 'marta@email.com', '1234567'],
+      find.text(AppLocalizationsEn().auth_createAccount),
     ),
     'new password': (
       const ResetPasswordScreen(token: 'tok'),

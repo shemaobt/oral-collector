@@ -192,9 +192,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Sembunyikan kata sandi';
 
   @override
-  String get auth_confirmPasswordLabel => 'Konfirmasi Kata Sandi';
-
-  @override
   String get auth_confirmPasswordHint => 'Masukkan ulang kata sandi';
 
   @override
@@ -227,12 +224,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get auth_haveAccountSignIn => 'Sudah punya akun? Masuk';
-
-  @override
-  String get auth_haveAccount => 'Sudah punya akun? ';
-
-  @override
-  String get auth_continueButton => 'Lanjutkan';
 
   @override
   String get auth_forgotPassword => 'Lupa kata sandi';

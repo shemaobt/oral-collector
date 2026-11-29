@@ -189,9 +189,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_hidePasswordLabel => '隐藏密码';
 
   @override
-  String get auth_confirmPasswordLabel => '确认密码';
-
-  @override
   String get auth_confirmPasswordHint => '重新输入密码';
 
   @override
@@ -223,12 +220,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get auth_haveAccountSignIn => '已有账户？登录';
-
-  @override
-  String get auth_haveAccount => '已有账户？';
-
-  @override
-  String get auth_continueButton => '继续';
 
   @override
   String get auth_forgotPassword => '忘记密码';

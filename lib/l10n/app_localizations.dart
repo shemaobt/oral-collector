@@ -476,12 +476,6 @@ abstract class AppLocalizations {
   /// **'Hide the password'**
   String get auth_hidePasswordLabel;
 
-  /// No description provided for @auth_confirmPasswordLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm Password'**
-  String get auth_confirmPasswordLabel;
-
   /// No description provided for @auth_confirmPasswordHint.
   ///
   /// In en, this message translates to:
@@ -547,18 +541,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Have an account? Sign in'**
   String get auth_haveAccountSignIn;
-
-  /// No description provided for @auth_haveAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Have an account? '**
-  String get auth_haveAccount;
-
-  /// No description provided for @auth_continueButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get auth_continueButton;
 
   /// No description provided for @auth_forgotPassword.
   ///

@@ -189,9 +189,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_hidePasswordLabel => '비밀번호 숨기기';
 
   @override
-  String get auth_confirmPasswordLabel => '비밀번호 확인';
-
-  @override
   String get auth_confirmPasswordHint => '비밀번호 재입력';
 
   @override
@@ -223,12 +220,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get auth_haveAccountSignIn => '계정이 있으신가요? 로그인';
-
-  @override
-  String get auth_haveAccount => '이미 계정이 있으신가요? ';
-
-  @override
-  String get auth_continueButton => '계속';
 
   @override
   String get auth_forgotPassword => '비밀번호를 잊었어요';

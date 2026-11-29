@@ -10,8 +10,10 @@ import '../../../core/auth/auth_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/brush_sign.dart';
-import '../../../shared/widgets/error_notice.dart';
+import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
 import 'widgets/hero_panel.dart';
 
@@ -30,19 +32,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _emailController = TextEditingController();
   final _displayNameController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
+  Object? _failure;
 
   @override
   void dispose() {
     _emailController.dispose();
     _displayNameController.dispose();
     _passwordController.dispose();
-    _confirmPasswordController.dispose();
     super.dispose();
   }
 
   Future<void> _handleSignup() async {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _failure = null);
 
     await ref
         .read(authNotifierProvider.notifier)
@@ -53,7 +55,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               ? _displayNameController.text.trim()
               : null,
         );
+    if (!mounted) return;
+    setState(() => _failure = ref.read(authNotifierProvider).error);
   }
+
+  List<Widget> _band(AppLocalizations l10n) => [
+    if (_failure case final failure?) ...[
+      EntranceBand(
+        key: ObjectKey(failure),
+        words: signupFailure(failure, l10n),
+      ),
+      const SizedBox(height: SpacingScale.s24),
+    ],
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -62,12 +76,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     final theme = Theme.of(context);
     final isWide = MediaQuery.of(context).size.width >= 720;
     final l10n = AppLocalizations.of(context);
-
-    ref.listen<AuthState>(authNotifierProvider, (previous, next) {
-      if (next.error != null && previous?.error != next.error) {
-        showErrorNotice(context, next.error!);
-      }
-    });
 
     if (isWide) {
       return Scaffold(
@@ -139,6 +147,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     ),
                   ),
                   const SizedBox(height: SpacingScale.s40),
+                  ..._band(l10n),
                   _buildFormFields(authState, colors, theme, l10n),
                 ],
               ),
@@ -264,6 +273,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     ),
                   ),
                   const SizedBox(height: SpacingScale.s24),
+                  ..._band(l10n),
                   _buildFormFields(authState, colors, theme, l10n),
                 ],
               ),
@@ -280,8 +290,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     ThemeData theme,
     AppLocalizations l10n,
   ) {
+    final signup = authState.isLoading ? null : _handleSignup;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         EntranceField(
           label: l10n.auth_nameLabel,
@@ -291,7 +302,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           textInputAction: TextInputAction.next,
           validator: (value) => checkName(l10n, value),
         ),
-        const SizedBox(height: SpacingScale.s16),
+        const SizedBox(height: 18),
         EntranceField(
           label: l10n.auth_emailLabel,
           hint: l10n.auth_emailHint,
@@ -302,86 +313,33 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           textInputAction: TextInputAction.next,
           validator: (value) => checkEmail(l10n, value),
         ),
-        const SizedBox(height: SpacingScale.s16),
+        const SizedBox(height: 18),
         EntrancePasswordField(
           label: l10n.auth_passwordLabel,
-          hint: l10n.auth_passwordHint,
+          hint: '••••••••',
           controller: _passwordController,
-          textInputAction: TextInputAction.next,
-          validator: (value) => checkPassword(l10n, value),
-        ),
-        const SizedBox(height: SpacingScale.s16),
-        EntrancePasswordField(
-          label: l10n.auth_confirmPasswordLabel,
-          hint: l10n.auth_confirmPasswordHint,
-          sign: Sign.shield,
-          controller: _confirmPasswordController,
           textInputAction: TextInputAction.done,
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return l10n.auth_confirmPasswordRequired;
-            }
-            if (value != _passwordController.text) {
-              return l10n.auth_confirmPasswordMismatch;
-            }
-            return null;
-          },
-          onFieldSubmitted: (_) => _handleSignup(),
+          validator: (value) => checkPassword(l10n, value),
+          onFieldSubmitted: (_) => signup?.call(),
         ),
-        const SizedBox(height: SpacingScale.s28),
-        SizedBox(
-          width: double.infinity,
-          height: 54,
-          child: ElevatedButton(
-            onPressed: authState.isLoading ? null : _handleSignup,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colors.accent,
-              foregroundColor: AppColors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(RadiusScale.r16),
-              ),
-              textStyle: theme.textTheme.labelLarge,
-            ),
-            child: authState.isLoading
-                ? const SizedBox(
-                    width: SpacingScale.s24,
-                    height: SpacingScale.s24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.white,
-                    ),
-                  )
-                : Text(l10n.auth_continueButton),
-          ),
+        const SizedBox(height: SpacingScale.s8),
+        Text(
+          l10n.auth_passwordHint,
+          style: theme.textTheme.bodySmall?.copyWith(color: colors.secondary),
         ),
         const SizedBox(height: SpacingScale.s20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              l10n.auth_haveAccount,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.secondary,
-              ),
-            ),
-            TextButton(
-              onPressed: () => context.go('/login'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(44, 44),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SpacingScale.s8,
-                ),
-              ),
-              child: Text(
-                l10n.auth_signIn,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.accent,
-                ),
-              ),
-            ),
-          ],
+        AppButton(
+          label: authState.isLoading
+              ? l10n.auth_creatingAccount
+              : l10n.auth_createAccount,
+          onPressed: signup,
+        ),
+        const SizedBox(height: SpacingScale.s4),
+        Center(
+          child: AppLink(
+            label: l10n.auth_haveAccountSignIn,
+            onPressed: () => context.go('/login'),
+          ),
         ),
         const SizedBox(height: SpacingScale.s16),
       ],
