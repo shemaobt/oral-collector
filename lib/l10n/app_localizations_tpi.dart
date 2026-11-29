@@ -193,15 +193,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Haitim paswod';
 
   @override
-  String get auth_confirmPasswordHint => 'Putim paswod gen';
-
-  @override
-  String get auth_confirmPasswordRequired => 'Plis konfemim paswod bilong yu';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'Ol paswod i no wankain';
-
-  @override
   String get auth_nameLabel => 'Nem';
 
   @override
@@ -265,17 +256,11 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_newPassword => 'Nupela paswod';
 
   @override
-  String get auth_confirmNewPassword => 'Konfemim Nupela Paswod';
-
-  @override
   String get auth_resetPasswordSubtitle =>
       'Makim paswod bai yu usim long go insait.';
 
   @override
   String get auth_resetPasswordButton => 'Seivim paswod';
-
-  @override
-  String get auth_resetting => 'I senisim...';
 
   @override
   String get auth_resetSuccess =>

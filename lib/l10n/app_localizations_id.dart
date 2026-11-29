@@ -192,16 +192,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Sembunyikan kata sandi';
 
   @override
-  String get auth_confirmPasswordHint => 'Masukkan ulang kata sandi';
-
-  @override
-  String get auth_confirmPasswordRequired =>
-      'Silakan konfirmasi kata sandi Anda';
-
-  @override
-  String get auth_confirmPasswordMismatch => 'Kata sandi tidak cocok';
-
-  @override
   String get auth_nameLabel => 'Nama';
 
   @override
@@ -265,17 +255,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_newPassword => 'Kata sandi baru';
 
   @override
-  String get auth_confirmNewPassword => 'Konfirmasi Kata Sandi Baru';
-
-  @override
   String get auth_resetPasswordSubtitle =>
       'Pilih kata sandi yang akan Anda pakai untuk masuk.';
 
   @override
   String get auth_resetPasswordButton => 'Simpan kata sandi';
-
-  @override
-  String get auth_resetting => 'Mengatur ulang...';
 
   @override
   String get auth_resetSuccess =>

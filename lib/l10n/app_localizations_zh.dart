@@ -189,15 +189,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_hidePasswordLabel => '隐藏密码';
 
   @override
-  String get auth_confirmPasswordHint => '重新输入密码';
-
-  @override
-  String get auth_confirmPasswordRequired => '请确认您的密码';
-
-  @override
-  String get auth_confirmPasswordMismatch => '两次输入的密码不一致';
-
-  @override
   String get auth_nameLabel => '姓名';
 
   @override
@@ -260,16 +251,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_newPassword => '新密码';
 
   @override
-  String get auth_confirmNewPassword => '确认新密码';
-
-  @override
   String get auth_resetPasswordSubtitle => '选择你登录时要用的密码。';
 
   @override
   String get auth_resetPasswordButton => '保存密码';
-
-  @override
-  String get auth_resetting => '重置中...';
 
   @override
   String get auth_resetSuccess => '密码重置成功！您现在可以使用新密码登录。';

@@ -193,17 +193,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_hidePasswordLabel => 'Masquer le mot de passe';
 
   @override
-  String get auth_confirmPasswordHint => 'Retapez le mot de passe';
-
-  @override
-  String get auth_confirmPasswordRequired =>
-      'Veuillez confirmer votre mot de passe';
-
-  @override
-  String get auth_confirmPasswordMismatch =>
-      'Les mots de passe ne correspondent pas';
-
-  @override
   String get auth_nameLabel => 'Nom';
 
   @override
@@ -267,17 +256,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_newPassword => 'Nouveau mot de passe';
 
   @override
-  String get auth_confirmNewPassword => 'Confirmer le Nouveau Mot de Passe';
-
-  @override
   String get auth_resetPasswordSubtitle =>
       'Choisissez le mot de passe que vous utiliserez pour vous connecter.';
 
   @override
   String get auth_resetPasswordButton => 'Enregistrer le mot de passe';
-
-  @override
-  String get auth_resetting => 'Réinitialisation...';
 
   @override
   String get auth_resetSuccess =>
