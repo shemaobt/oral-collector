@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/genre_detail_screen.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
@@ -188,7 +188,7 @@ void main() {
 
   testWidgets('«Gêneros» totals Home\'s hours, rows show the server\'s, and '
       'a row opens nothing', (tester) async {
-    final container = await pumpApp(
+    await pumpApp(
       tester,
       at: '/home',
       overrides: [
@@ -208,14 +208,10 @@ void main() {
     }
     await tester.tap(find.text('2 h'));
     await tester.pumpAndSettle();
+    expect(find.byType(GenreDetailScreen), findsNothing);
     expect(
-      container
-          .read(routerProvider)
-          .routerDelegate
-          .currentConfiguration
-          .uri
-          .path,
-      '/home',
+      Navigator.of(tester.element(find.byType(Scaffold).first)).canPop(),
+      isFalse,
     );
   });
 }
