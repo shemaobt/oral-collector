@@ -90,16 +90,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_byShema => 'oleh Shema';
 
   @override
-  String get auth_heroTagline => 'Lestarikan suara.\nBagikan cerita.';
+  String get auth_heroTagline => 'Lestarikan suara. Bagikan cerita.';
 
   @override
   String get auth_welcomeBack => 'Selamat datang kembali';
-
-  @override
-  String get auth_welcome => 'Selamat Datang ';
-
-  @override
-  String get auth_back => 'Kembali';
 
   @override
   String get auth_createWord => 'Buat ';

@@ -90,16 +90,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_byShema => 'na Shema';
 
   @override
-  String get auth_heroTagline => 'Hifadhi sauti.\nShiriki hadithi.';
+  String get auth_heroTagline => 'Hifadhi sauti. Shiriki hadithi.';
 
   @override
   String get auth_welcomeBack => 'Karibu tena';
-
-  @override
-  String get auth_welcome => 'Karibu ';
-
-  @override
-  String get auth_back => 'Rudi';
 
   @override
   String get auth_createWord => 'Unda ';

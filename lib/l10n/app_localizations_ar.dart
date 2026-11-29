@@ -90,16 +90,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_byShema => 'من Shema';
 
   @override
-  String get auth_heroTagline => 'احفظ الأصوات.\nشارك القصص.';
+  String get auth_heroTagline => 'احفظ الأصوات. شارك القصص.';
 
   @override
   String get auth_welcomeBack => 'مرحباً بعودتك';
-
-  @override
-  String get auth_welcome => 'مرحباً ';
-
-  @override
-  String get auth_back => 'رجوع';
 
   @override
   String get auth_createWord => 'إنشاء ';

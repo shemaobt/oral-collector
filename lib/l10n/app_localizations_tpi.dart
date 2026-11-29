@@ -90,16 +90,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_byShema => 'long Shema';
 
   @override
-  String get auth_heroTagline => 'Lukautim ol vois.\nSerim ol stori.';
+  String get auth_heroTagline => 'Lukautim ol vois. Serim ol stori.';
 
   @override
   String get auth_welcomeBack => 'Welkam bek';
-
-  @override
-  String get auth_welcome => 'Welkam ';
-
-  @override
-  String get auth_back => 'Go bek';
 
   @override
   String get auth_createWord => 'Wokim ';

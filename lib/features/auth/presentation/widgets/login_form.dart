@@ -16,6 +16,7 @@ class LoginForm extends StatelessWidget {
     required this.isLoading,
     required this.onGoToSignup,
     required this.onForgotPassword,
+    this.buttonsTop = 18,
   });
 
   final TextEditingController emailController;
@@ -24,6 +25,7 @@ class LoginForm extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onGoToSignup;
   final VoidCallback onForgotPassword;
+  final double buttonsTop;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +66,7 @@ class LoginForm extends StatelessWidget {
                   onPressed: onForgotPassword,
                 ),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: buttonsTop),
               AppButton(
                 label: isLoading ? l10n.auth_signingIn : l10n.auth_signIn,
                 onPressed: login,
