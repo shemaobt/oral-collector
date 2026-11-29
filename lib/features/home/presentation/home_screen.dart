@@ -226,59 +226,60 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
             if (activeProject != null)
               SliverToBoxAdapter(
                 child: Consumer(
-                  builder: (context, ref, _) => FaltaFazer(
-                    padding: const EdgeInsets.fromLTRB(
-                      SpacingScale.s20,
-                      _sectionGap,
-                      SpacingScale.s20,
-                      0,
-                    ),
-                    unsavedCount: ref.watch(interruptedSessionsProvider).length,
-                    notSentCount: homeState.notSentCount,
-                    incompleteCount: homeState.incompleteCount,
-                    onSave: () => UnsavedRecordingsSheet.show(
-                      context,
-                      onSessionResumed: () => context.go('/quick-record'),
-                    ),
-                    onResolve: () async {
-                      if (homeState.notSentCount > 1) return _openRecordings();
-                      await openScreen<void>(
+                  builder: (context, ref, _) {
+                    final falta = FaltaFazer(
+                      padding: const EdgeInsets.fromLTRB(
+                        SpacingScale.s20,
+                        _sectionGap,
+                        SpacingScale.s20,
+                        0,
+                      ),
+                      unsavedCount: ref
+                          .watch(interruptedSessionsProvider)
+                          .length,
+                      notSentCount: homeState.notSentCount,
+                      incompleteCount: homeState.incompleteCount,
+                      onSave: () => UnsavedRecordingsSheet.show(
                         context,
-                        ref,
-                        '/recording/${homeState.notSentIds.single}',
-                      );
-                      await ref
-                          .read(homeNotifierProvider.notifier)
-                          .refreshAll();
-                    },
-                    onComplete: _openRecordings,
-                  ),
+                        onSessionResumed: () => context.go('/quick-record'),
+                      ),
+                      onResolve: () async {
+                        if (homeState.notSentCount > 1) {
+                          return _openRecordings();
+                        }
+                        await openScreen<void>(
+                          context,
+                          ref,
+                          '/recording/${homeState.notSentIds.single}',
+                        );
+                        await ref
+                            .read(homeNotifierProvider.notifier)
+                            .refreshAll();
+                      },
+                      onComplete: _openRecordings,
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        falta,
+                        if (!ref.watch(isWebPlatformProvider))
+                          InternetLine(
+                            padding: EdgeInsets.fromLTRB(
+                              SpacingScale.s20,
+                              falta.isEmpty ? _sectionGap : 2,
+                              SpacingScale.s20,
+                              0,
+                            ),
+                            onOpen: _openRecordings,
+                          ),
+                      ],
+                    );
+                  },
                 ),
               )
             else if (!projectState.isLoading)
               SliverToBoxAdapter(
                 child: NoProjectCard(onBrowse: () => context.go('/projects')),
-              ),
-
-            if (activeProject != null && !ref.watch(isWebPlatformProvider))
-              SliverToBoxAdapter(
-                child: Consumer(
-                  builder: (context, ref, _) {
-                    final hasBlock =
-                        ref.watch(interruptedSessionsProvider).isNotEmpty ||
-                        homeState.notSentCount > 0 ||
-                        homeState.incompleteCount > 0;
-                    return InternetLine(
-                      padding: EdgeInsets.fromLTRB(
-                        SpacingScale.s20,
-                        hasBlock ? 2 : _sectionGap,
-                        SpacingScale.s20,
-                        0,
-                      ),
-                      onOpen: _openRecordings,
-                    );
-                  },
-                ),
               ),
 
             if (projectState.isLoading && activeProject == null)

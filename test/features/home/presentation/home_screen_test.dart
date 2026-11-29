@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
+import 'package:oral_collector/features/home/presentation/widgets/internet_line.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -32,40 +36,47 @@ class _SyncAt extends SyncNotifier {
 class _Network implements ConnectivityService {
   _Network({required this.wifi});
 
-  final bool wifi;
+  final bool? wifi;
 
   @override
   Future<bool> get isOnline async => true;
 
   @override
-  Future<bool> get isOnWifi async => wifi;
+  Future<bool> get isOnWifi => switch (wifi) {
+    final onWifi? => Future.value(onWifi),
+    null => Completer<bool>().future,
+  };
 
   @override
   Stream<bool> get onConnectivityChanged => const Stream.empty();
 }
 
-const _sayings = [
-  'No internet. What you record stays here.',
-  '3 waiting for internet',
-  '3 waiting for Wi-Fi',
-];
+const _offline = 'No internet. What you record stays here.';
+const _waitingWifi = '3 waiting for Wi-Fi';
+const _heldForWifi = SyncState(
+  isOnline: true,
+  pendingUploadCount: 3,
+  blockReason: SyncBlockReason.wifiOnly,
+);
 
 void main() {
   group('internet line', () {
     for (final (name, sync, wifi, saying) in [
-      ('offline, nothing waiting', const SyncState(), false, _sayings[0]),
+      ('offline, nothing waiting', const SyncState(), false, _offline),
       (
         'offline, 3 waiting',
         const SyncState(pendingUploadCount: 3),
         false,
-        _sayings[1],
+        '3 waiting for internet',
       ),
       (
         'online off Wi-Fi, 3 waiting for Wi-Fi only',
         const SyncState(isOnline: true, pendingUploadCount: 3),
         false,
-        _sayings[2],
+        _waitingWifi,
       ),
+      ('held for Wi-Fi, Wi-Fi unknown', _heldForWifi, null, _waitingWifi),
+      ('held for Wi-Fi, now on Wi-Fi', _heldForWifi, true, null),
       (
         'online on Wi-Fi, 3 waiting',
         const SyncState(isOnline: true, pendingUploadCount: 3),
@@ -85,12 +96,14 @@ void main() {
           ],
         );
 
-        for (final each in _sayings) {
-          expect(
-            find.text(each),
-            each == saying ? findsOneWidget : findsNothing,
-          );
-        }
+        final line = find.descendant(
+          of: find.byType(InternetLine),
+          matching: find.byType(Text),
+        );
+        expect(
+          saying == null ? line : find.text(saying),
+          saying == null ? findsNothing : findsOneWidget,
+        );
         expect(find.byType(StatusBanner), findsNothing);
       });
     }

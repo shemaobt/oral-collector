@@ -128,7 +128,7 @@ class SyncNotifier extends Notifier<SyncState> {
     final wasOffline = !state.isOnline;
     state = state.copyWith(isOnline: online);
 
-    if (online && wasOffline) {
+    if (online && (wasOffline || _heldForWifi)) {
       processQueue();
     }
   }
@@ -222,6 +222,7 @@ class SyncNotifier extends Notifier<SyncState> {
       _kAutoRemoveAfterUploadKey,
       settings.autoRemoveAfterUpload,
     );
+    if (_heldForWifi && !settings.autoUploadWifiOnly) await processQueue();
   }
 
   Future<int> getLocalStorageUsed() async {
@@ -321,6 +322,8 @@ class SyncNotifier extends Notifier<SyncState> {
   }
 
   bool _isProcessing = false;
+
+  bool get _heldForWifi => state.blockReason == SyncBlockReason.wifiOnly;
 
   Future<void> processQueue() async {
     if (!state.isOnline) {

@@ -502,7 +502,6 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
 
     final repo = ref.read(localRecordingRepositoryProvider);
     final syncNotifier = ref.read(syncNotifierProvider.notifier);
-    final isOnline = ref.read(syncNotifierProvider).isOnline;
 
     int fileSize = 0;
     try {
@@ -540,9 +539,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
 
       await _closeDraft();
 
-      if (isOnline) {
-        unawaited(syncNotifier.processQueue());
-      }
+      unawaited(syncNotifier.processQueue());
 
       if (mounted) {
         unawaited(HapticFeedback.mediumImpact());

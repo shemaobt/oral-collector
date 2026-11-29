@@ -301,12 +301,24 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String home_waitingInternet(int count) {
-    return '$count zinasubiri intaneti';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zinasubiri intaneti',
+      one: '$count inasubiri intaneti',
+    );
+    return '$_temp0';
   }
 
   @override
   String home_waitingWifi(int count) {
-    return '$count zinasubiri Wi-Fi';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zinasubiri Wi-Fi',
+      one: '$count inasubiri Wi-Fi',
+    );
+    return '$_temp0';
   }
 
   @override

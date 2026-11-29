@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
+import '../../../../shared/widgets/quiet_line.dart';
 import '../../../sync/data/providers.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../../sync/presentation/notifiers/sync_state.dart';
@@ -20,8 +20,11 @@ class InternetLine extends ConsumerWidget {
   final EdgeInsetsGeometry padding;
 
   bool _heldForWifi(SyncState sync, WidgetRef ref) =>
-      sync.blockReason == SyncBlockReason.wifiOnly ||
-      (sync.autoUploadWifiOnly && ref.watch(onWifiProvider).value == false);
+      sync.autoUploadWifiOnly &&
+      switch (ref.watch(onWifiProvider).value) {
+        final onWifi? => !onWifi,
+        null => sync.blockReason == SyncBlockReason.wifiOnly,
+      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,34 +42,8 @@ class InternetLine extends ConsumerWidget {
     };
     if (sign == null || text == null) return const SizedBox.shrink();
 
-    final muted = AppColors.of(context).secondary;
     final opens = count > 0;
-    final line = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Row(
-          children: [
-            BrushSign(sign, size: 18, color: muted),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: muted,
-                ),
-              ),
-            ),
-            if (opens) ...[
-              const SizedBox(width: 10),
-              BrushSign(Sign.next, size: 14, color: muted),
-            ],
-          ],
-        ),
-      ),
-    );
+    final line = QuietLine(sign: sign, text: text, fill: true, opens: opens);
     return Padding(
       padding: padding,
       child: opens ? Pressable(onTap: onOpen, child: line) : line,
