@@ -7,7 +7,10 @@ import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import 'entrance_fields.dart';
 
-const _signInClearOfKeyboard = EdgeInsets.fromLTRB(20, 20, 20, 140);
+const _linkHeight = 44.0;
+const _buttonHeight = 46.0;
+const _belowPassword =
+    SpacingScale.s8 + _linkHeight + 18 + _buttonHeight + SpacingScale.s20;
 
 class LoginForm extends StatelessWidget {
   const LoginForm({
@@ -31,6 +34,9 @@ class LoginForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final login = isLoading ? null : onLogin;
+    final keepSignInClear = const EdgeInsets.all(
+      SpacingScale.s20,
+    ).copyWith(bottom: MediaQuery.textScalerOf(context).scale(_belowPassword));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,7 +59,7 @@ class LoginForm extends StatelessWidget {
           textInputAction: TextInputAction.done,
           validator: (value) => checkPassword(l10n, value),
           onFieldSubmitted: (_) => login?.call(),
-          scrollPadding: _signInClearOfKeyboard,
+          scrollPadding: keepSignInClear,
         ),
         const SizedBox(height: SpacingScale.s8),
         Align(

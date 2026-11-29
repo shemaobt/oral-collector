@@ -7,6 +7,7 @@ import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/auth/presentation/login_screen.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_password_field.dart';
 
 class _NoSession extends AuthNotifier {
   @override
@@ -43,17 +44,21 @@ void main() {
           ),
         ),
       );
-      final photo = find.byType(Image).first;
+      final password = find.descendant(
+        of: find.byType(AppPasswordField),
+        matching: find.byType(EditableText),
+      );
+      final photo = find.image(const AssetImage('assets/hero_login.jpg'));
       final photoTop = tester.getTopLeft(photo).dy;
 
-      await tester.tap(find.byType(EditableText).last);
+      await tester.tap(password);
       await tester.pump();
       tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);
       await tester.pumpAndSettle();
 
       const visibleBottom = height - keyboard;
       expect(
-        tester.getBottomLeft(find.byType(EditableText).last).dy,
+        tester.getBottomLeft(password).dy,
         lessThanOrEqualTo(visibleBottom),
       );
       expect(
