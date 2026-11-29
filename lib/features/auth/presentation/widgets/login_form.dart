@@ -1,18 +1,17 @@
 // ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import 'entrance_fields.dart';
 
 class LoginForm extends StatelessWidget {
   const LoginForm({
     super.key,
     required this.emailController,
     required this.passwordController,
-    required this.obscurePassword,
-    required this.onToggleObscure,
     required this.onLogin,
     required this.isLoading,
     required this.colors,
@@ -23,8 +22,6 @@ class LoginForm extends StatelessWidget {
 
   final TextEditingController emailController;
   final TextEditingController passwordController;
-  final bool obscurePassword;
-  final VoidCallback onToggleObscure;
   final VoidCallback onLogin;
   final bool isLoading;
   final AppColorSet colors;
@@ -39,76 +36,23 @@ class LoginForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.auth_emailLabel,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colors.foreground,
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        TextFormField(
+        EntranceField(
+          label: l10n.auth_emailLabel,
+          hint: l10n.auth_emailHint,
+          sign: Sign.mail,
           controller: emailController,
           keyboardType: TextInputType.emailAddress,
           autocorrect: false,
           textInputAction: TextInputAction.next,
-          style: theme.textTheme.bodyMedium,
-          decoration: InputDecoration(
-            hintText: l10n.auth_emailHint,
-            prefixIcon: const Icon(LucideIcons.mail, size: 18),
-            hintStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.border,
-            ),
-          ),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return l10n.auth_emailRequired;
-            }
-            if (!value.contains('@') || !value.contains('.')) {
-              return l10n.auth_emailInvalid;
-            }
-            return null;
-          },
+          validator: (value) => checkEmail(l10n, value),
         ),
         const SizedBox(height: SpacingScale.s20),
-
-        Text(
-          l10n.auth_passwordLabel,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colors.foreground,
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        TextFormField(
+        EntrancePasswordField(
+          label: l10n.auth_passwordLabel,
+          hint: '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022',
           controller: passwordController,
-          obscureText: obscurePassword,
           textInputAction: TextInputAction.done,
-          style: theme.textTheme.bodyMedium,
-          decoration: InputDecoration(
-            hintText: '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022',
-            prefixIcon: const Icon(LucideIcons.lock, size: 18),
-            hintStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.border,
-            ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                obscurePassword ? LucideIcons.eyeOff : LucideIcons.eye,
-                color: colors.secondary,
-                size: 18,
-              ),
-              onPressed: onToggleObscure,
-            ),
-          ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return l10n.auth_passwordRequired;
-            }
-            if (value.length < 6) {
-              return l10n.auth_passwordTooShort;
-            }
-            return null;
-          },
+          validator: (value) => checkPassword(l10n, value),
           onFieldSubmitted: (_) => onLogin(),
         ),
         const SizedBox(height: SpacingScale.s8),
