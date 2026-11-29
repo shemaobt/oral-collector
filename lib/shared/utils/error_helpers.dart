@@ -133,7 +133,6 @@ String? _matchServerFailure(_Probe probe, AppLocalizations l10n) {
     'failed to decline invite',
     'failed to trigger cleaning',
     'failed to clear',
-    'password reset failed',
     'reset password failed',
   ];
   const substrings = ['client error', 'server error', 'auth error'];
