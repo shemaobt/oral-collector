@@ -87,6 +87,7 @@
   "auth_invalidResetLink": "이 링크는 더 이상 유효하지 않습니다",
   "auth_invalidResetLinkMessage": "만료되었거나 이미 사용된 링크입니다.",
   "auth_requestNewLink": "다른 링크 요청",
+  "auth_deadLinkSign": "잘 되지 않았어요",
   "home_greetingMorning": "좋은 아침입니다",
   "home_greetingAfternoon": "좋은 오후입니다",
   "home_greetingEvening": "좋은 저녁입니다",

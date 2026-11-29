@@ -93,6 +93,7 @@
   "auth_invalidResetLink": "This link is no longer valid",
   "auth_invalidResetLinkMessage": "It expired or was already used.",
   "auth_requestNewLink": "Ask for another link",
+  "auth_deadLinkSign": "That didn't work",
   "home_greetingMorning": "Good morning",
   "home_greetingAfternoon": "Good afternoon",
   "home_greetingEvening": "Good evening",

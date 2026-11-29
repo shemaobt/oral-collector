@@ -266,6 +266,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_requestNewLink => 'Omba kiungo kingine';
 
   @override
+  String get auth_deadLinkSign => 'Haikufanikiwa';
+
+  @override
   String get home_greetingMorning => 'Habari za asubuhi';
 
   @override

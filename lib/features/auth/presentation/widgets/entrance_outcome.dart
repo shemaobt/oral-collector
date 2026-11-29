@@ -14,6 +14,7 @@ class EntranceOutcome extends StatelessWidget {
     this.band,
     this.tone = DiscTone.onCard,
     this.signColor,
+    this.signLabel,
   });
 
   final Sign sign;
@@ -23,6 +24,7 @@ class EntranceOutcome extends StatelessWidget {
   final Widget? band;
   final DiscTone tone;
   final Color? signColor;
+  final String? signLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +50,11 @@ class EntranceOutcome extends StatelessWidget {
                       AppDisc(
                         size: DiscSize.sign,
                         tone: tone,
-                        child: BrushSign(sign, color: signColor),
+                        child: BrushSign(
+                          sign,
+                          color: signColor,
+                          label: signLabel,
+                        ),
                       ),
                       const SizedBox(height: 18),
                       Semantics(

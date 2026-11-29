@@ -66,6 +66,16 @@ void main() {
     expect(changed, findsOne);
   });
 
+  testWidgets('a link without a token names its sign for a screen reader', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, at: '/reset-password', auth: _NoSession.new);
+
+    expect(find.bySemanticsLabel(l10n.auth_deadLinkSign), findsOne);
+    semantics.dispose();
+  });
+
   final failures = <String, (Object, String)>{
     'a dead link': (http.Response('', 401), l10n.auth_invalidResetLink),
     'a 500': (http.Response('', 500), l10n.auth_failOtherTitle),

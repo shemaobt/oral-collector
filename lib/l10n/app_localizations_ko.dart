@@ -260,6 +260,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_requestNewLink => '다른 링크 요청';
 
   @override
+  String get auth_deadLinkSign => '잘 되지 않았어요';
+
+  @override
   String get home_greetingMorning => '좋은 아침입니다';
 
   @override

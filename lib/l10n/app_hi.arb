@@ -87,6 +87,7 @@
   "auth_invalidResetLink": "यह लिंक अब मान्य नहीं है",
   "auth_invalidResetLinkMessage": "यह समाप्त हो गया या पहले ही इस्तेमाल हो चुका है।",
   "auth_requestNewLink": "दूसरा लिंक मांगें",
+  "auth_deadLinkSign": "यह काम नहीं किया",
   "home_greetingMorning": "सुप्रभात",
   "home_greetingAfternoon": "नमस्कार",
   "home_greetingEvening": "शुभ संध्या",
