@@ -93,6 +93,10 @@ Path: @/lib/shared/widgets
 
 ### Things to Know
 
+- **The phone bar is Início, the record disc and Gravações (ENG-3035)**: equal
+  sides that always show sign and word, a 68 disc with no word lifted 17 inside
+  the bar's box so all of it takes taps, nothing moves on a choice. Projects and
+  Profile open from Home; the web menu keeps its five rows.
 - **Switching tabs away from the confirmation form is a second way out of it,
   and it offers the same three doors (ENG-518, slice 2).**
   `_AppShellState._navigateToTab` sees the form through

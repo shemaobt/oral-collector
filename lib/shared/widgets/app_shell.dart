@@ -55,7 +55,10 @@ class AppShell extends ConsumerStatefulWidget {
     TabItem(path: '/profile', label: l10n.nav_profile, icon: LucideIcons.user),
   ];
 
-  static List<TabItem> _mobileTabs(AppLocalizations l10n) => _allTabs(l10n);
+  static const _phonePaths = {'/home', '/record', '/recordings'};
+
+  static List<TabItem> _mobileTabs(AppLocalizations l10n) =>
+      _allTabs(l10n).where((tab) => _phonePaths.contains(tab.path)).toList();
   static List<TabItem> _webBaseTabs(AppLocalizations l10n) => _allTabs(l10n);
 
   @override
@@ -207,7 +210,6 @@ class _AppShellState extends ConsumerState<AppShell> {
         selectedIndex: _currentIndexFrom(context, mobileTabs),
         onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
         colors: colors,
-        pendingInvites: pendingInvites,
         bottomPadding: MediaQuery.of(context).padding.bottom,
       ),
     );

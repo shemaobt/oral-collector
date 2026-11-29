@@ -279,7 +279,7 @@ void main() {
     tester,
   ) async {
     final gained = <Project>[];
-    await _pump(
+    final app = await _pump(
       tester,
       at: '/projects',
       overrides: [
@@ -291,7 +291,8 @@ void main() {
     gained.add(
       const Project(id: 'p2', name: 'Lingala songs', languageId: 'l1'),
     );
-    await _tapTab(tester, 'Projects');
+    app.read(routerProvider).go('/projects');
+    await settle(tester);
 
     expect(find.text('Lingala songs'), findsOneWidget);
   });
@@ -300,7 +301,7 @@ void main() {
     tester,
   ) async {
     var bytes = 0;
-    await pumpApp(
+    final app = await pumpApp(
       tester,
       at: '/profile',
       settled: false,
@@ -317,7 +318,9 @@ void main() {
 
     await tapTab('Home');
     bytes = 2048;
-    await tapTab('Profile');
+    app.read(routerProvider).go('/profile');
+    await tester.pump();
+    await tester.pump();
 
     expect(find.text('2.0 KB'), findsOneWidget);
   });
