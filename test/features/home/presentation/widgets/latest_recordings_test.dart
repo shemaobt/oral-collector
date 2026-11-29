@@ -1,5 +1,9 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/home/presentation/widgets/latest_recordings.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
@@ -18,6 +22,8 @@ class _Uploading extends SyncNotifier {
   SyncState build() =>
       SyncState(isOnline: true, uploadingId: _id, syncProgress: 42);
 }
+
+const _teller = 'Dona Iraci Albuquerque da Conceição Ferreira';
 
 const _missingTeller = ReviewFlag(code: 'missing_storyteller', origin: 'auto');
 
@@ -39,7 +45,27 @@ LocalRecordingEntity _sent(List<ReviewFlag> flags) => LocalRecordingEntity(
   reviewFlags: flags,
 );
 
+Future<void> _loadGeist() async {
+  final bytes = File('assets/fonts/Geist-Medium.ttf').readAsBytesSync();
+  await (FontLoader(
+    'Geist',
+  )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+}
+
+RenderParagraph _line(WidgetTester tester, String fragment) =>
+    tester.renderObject(find.textContaining(fragment));
+
+bool _shows(WidgetTester tester, String fragment) {
+  final line = _line(tester, fragment);
+  final last = line.getPositionForOffset(
+    Offset(line.size.width, line.size.height / 2),
+  );
+  final text = line.text.toPlainText();
+  return last.offset >= text.indexOf(fragment) + fragment.length;
+}
+
 void main() {
+  setUpAll(_loadGeist);
   final pt = AppLocalizationsPt();
 
   final states = <(String, List<ReviewFlag>, String?, String)>[
@@ -61,15 +87,19 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     List<ReviewFlag> flags,
-    String? uploadingId,
-  ) => pumpAtTextScale(
+    String? uploadingId, {
+    String? teller,
+    double scale = 1,
+  }) => pumpAtTextScale(
     tester,
+    scale: scale,
     locale: const Locale('pt'),
+    theme: AppTheme.lightTheme,
     overrides: [
       syncNotifierProvider.overrideWith(() => _Uploading(uploadingId)),
     ],
     child: LatestRecordings(
-      recordings: [(recording: _sent(flags), storytellerName: null)],
+      recordings: [(recording: _sent(flags), storytellerName: teller)],
       genres: const [],
       onOpen: (_) {},
       onSeeAll: () {},
@@ -90,5 +120,31 @@ void main() {
     await pump(tester, const [], null);
 
     expect(find.text('3:12 · ${pt.when_now}'), findsOneWidget);
+  });
+
+  testWidgets('at 390 px the name gives way before the length and the when', (
+    tester,
+  ) async {
+    await pump(tester, [_missingTeller], null, teller: _teller);
+
+    expectNoOverflow(tester);
+    expect(_line(tester, _teller).didExceedMaxLines, isTrue);
+    expect(_line(tester, '3:12').didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('at 390 px and 2.0x the state and the length stay and the '
+      'reader hears the whole row', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, [_missingTeller], null, teller: _teller, scale: 2);
+
+    expectNoOverflow(tester);
+    expect(_line(tester, pt.sendState_missingDetails).didExceedMaxLines, false);
+    expect(_shows(tester, '3:12'), isTrue);
+    final row = RegExp(
+      '$_teller.*3:12 · ${pt.when_now}.*${pt.sendState_missingDetails}',
+      dotAll: true,
+    );
+    expect(find.bySemanticsLabel(row), findsOneWidget);
+    semantics.dispose();
   });
 }

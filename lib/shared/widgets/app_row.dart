@@ -29,6 +29,7 @@ class AppRow extends StatelessWidget {
     required this.title,
     this.kind = AppRowKind.recording,
     this.lead,
+    this.detailLead,
     this.detail,
     this.state,
     this.below,
@@ -38,6 +39,7 @@ class AppRow extends StatelessWidget {
   final String title;
   final AppRowKind kind;
   final Widget? lead;
+  final String? detailLead;
   final String? detail;
   final Widget? state;
   final Widget? below;
@@ -73,10 +75,10 @@ class AppRow extends StatelessWidget {
                     height: 1.25,
                   ),
                 ),
-                if (detail != null)
-                  Text(
-                    detail!,
+                if (detail != null || detailLead != null)
+                  DefaultTextStyle.merge(
                     style: text.bodySmall?.copyWith(color: colors.secondary),
+                    child: _Detail(lead: detailLead, rest: detail),
                   ),
               ],
             ),
@@ -112,6 +114,25 @@ class AppRow extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _Detail extends StatelessWidget {
+  const _Detail({required this.lead, required this.rest});
+
+  final String? lead;
+  final String? rest;
+
+  @override
+  Widget build(BuildContext context) {
+    final rest = this.rest;
+    final lead = this.lead;
+    if (lead == null || rest == null) return Text(lead ?? rest!);
+    return NameAndState(
+      adjacent: true,
+      name: Text('$lead · '),
+      state: Text(rest),
     );
   }
 }
