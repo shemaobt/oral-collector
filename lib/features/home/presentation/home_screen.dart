@@ -217,6 +217,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
       await ref.read(homeNotifierProvider.notifier).refreshAll();
     },
     onComplete: _openRecordings,
+    onContinue: _openRecordings,
   );
 
   static Widget _wideRow(Widget? start, Widget end) => Padding(
