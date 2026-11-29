@@ -26,30 +26,49 @@ final latestRecordingsProvider =
       return ref.watch(_latestOf(projectId));
     });
 
-final _latestOf = FutureProvider.autoDispose
-    .family<List<LatestRecording>, String>((ref, projectId) async {
+final _latestOf = StreamProvider.autoDispose
+    .family<List<LatestRecording>, String>((ref, projectId) async* {
       final online = ref.watch(syncNotifierProvider.select((s) => s.isOnline));
       ref.watch(syncNotifierProvider.select((s) => s.lastSyncAt));
+      final server = online ? _onServer(ref, projectId) : null;
       final device = await _onDevice(ref, projectId);
-      final server = online ? await _onServer(ref, projectId) : null;
-      if (server == null) return device.take(_shown).toList();
-      final onServer = {for (final s in server) s.id};
-      return ([
-            for (final d in device)
-              if (!onServer.contains(d.recording.serverId)) d,
-            for (final s in server)
-              (
-                recording: localRecordingToEntity(
-                  serverRecordingToLocal(s),
-                ).copyWith(serverUploadStatus: s.uploadStatus),
-                storytellerName: s.storytellerName,
-              ),
-          ]..sort(
-            (a, b) => b.recording.recordedAt.compareTo(a.recording.recordedAt),
-          ))
-          .take(_shown)
-          .toList();
+      if (server == null || !ref.state.hasValue) {
+        yield device.take(_shown).toList();
+      }
+      final page = await server;
+      if (page != null) yield _merged(device, page);
     });
+
+const _settled = {'uploaded', 'verified'};
+
+List<LatestRecording> _merged(
+  List<LatestRecording> device,
+  List<ServerRecording> server,
+) {
+  final resending = {
+    for (final d in device)
+      if (!_settled.contains(d.recording.uploadStatus)) d.recording.serverId,
+  };
+  final onServer = {for (final s in server) s.id};
+  return ([
+        for (final d in device)
+          if (!onServer.contains(d.recording.serverId) ||
+              resending.contains(d.recording.serverId))
+            d,
+        for (final s in server)
+          if (!resending.contains(s.id))
+            (
+              recording: localRecordingToEntity(
+                serverRecordingToLocal(s),
+              ).copyWith(serverUploadStatus: s.uploadStatus),
+              storytellerName: s.storytellerName,
+            ),
+      ]..sort(
+        (a, b) => b.recording.recordedAt.compareTo(a.recording.recordedAt),
+      ))
+      .take(_shown)
+      .toList();
+}
 
 Future<List<LatestRecording>> _onDevice(Ref ref, String projectId) async {
   final tellers = ref.read(localStorytellerRepositoryProvider);
@@ -72,6 +91,8 @@ Future<List<ServerRecording>?> _onServer(Ref ref, String projectId) async {
         .read(recordingApiRepositoryProvider)
         .listRecordings(projectId, limit: _shown);
   } on AppException {
+    return null;
+  } on FormatException {
     return null;
   }
 }
