@@ -731,6 +731,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
         child: ColoredBox(
           color: colors.background,
           child: SafeArea(
+            bottom: false,
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 child: ConstrainedBox(

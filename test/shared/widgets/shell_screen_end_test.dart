@@ -15,8 +15,13 @@ import 'package:oral_collector/features/invite/presentation/notifiers/invite_sta
 import 'package:oral_collector/features/project/presentation/create_project_dialog.dart';
 import 'package:oral_collector/features/project/presentation/projects_screen.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/router_app.dart';
 
@@ -56,6 +61,14 @@ class _Genres extends GenreNotifier {
 
   @override
   Future<void> fetchGenres() async {}
+}
+
+class _Storytellers extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() => const ProjectStorytellersState();
+
+  @override
+  Future<void> fetch(String projectId) async {}
 }
 
 final _latest = [
@@ -142,4 +155,45 @@ void main() {
       expect(tester.getBottomLeft(button).dy, lessThanOrEqualTo(discTop));
     },
   );
+
+  for (final (mode, inset) in [('gesture', 24.0), ('three buttons', 144.0)]) {
+    testWidgets(
+      '$mode: the confirmation step ends just above the disc, not a band over it',
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        tester.view.viewPadding = FakeViewPadding(bottom: inset);
+        tester.view.padding = FakeViewPadding(bottom: inset);
+        tester.view.systemGestureInsets = FakeViewPadding.zero;
+        addTearDown(tester.view.reset);
+        await pumpApp(
+          tester,
+          at: '/recovery-confirm',
+          overrides: [
+            projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
+            pendingRecoveryProvider.overrideWith(
+              (ref) => const PendingRecovery(
+                result: RecordingResult(
+                  filePath: '/none/confirmation_end.m4a',
+                  durationSeconds: 5,
+                  format: 'm4a',
+                ),
+                sessionId: 's1',
+                genreId: 'g1',
+                subcategoryId: null,
+              ),
+            ),
+          ],
+        );
+        await tester.drag(find.byType(Scrollable).last, const Offset(0, -4000));
+        await tester.pumpAndSettle();
+
+        final discTop = tester
+            .getTopLeft(find.bySemanticsLabel('Record tab'))
+            .dy;
+        final gap = discTop - tester.getBottomLeft(find.text('Discard')).dy;
+        expect(gap, inInclusiveRange(13, 30));
+      },
+    );
+  }
 }
