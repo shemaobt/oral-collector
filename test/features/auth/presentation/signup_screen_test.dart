@@ -140,4 +140,21 @@ void main() {
     expect(find.byType(StatusBanner), findsNothing);
     expect(find.text(friendlyErrorFor(failure, l10n)), findsNothing);
   });
+
+  testWidgets('the back disc scrolls away with the sheet', (tester) async {
+    await pumpSignup(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    final disc = find.bySemanticsLabel(l10n.auth_backToSignIn);
+    final top = tester.getTopLeft(disc).dy;
+
+    await tester.drag(
+      find.text(l10n.auth_signUpSubtitle),
+      const Offset(0, -80),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(disc).dy, lessThan(top));
+  });
 }

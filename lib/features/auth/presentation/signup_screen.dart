@@ -166,53 +166,50 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     ThemeData theme,
     AppLocalizations l10n,
   ) {
-    return Stack(
-      fit: StackFit.expand,
+    return EntranceGlass(
+      sheetTop: 150,
+      photo: EntrancePhoto.xingu,
+      photoAlignment: const Alignment(0, -0.56),
+      overPhoto: Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: 18,
+          top: MediaQuery.paddingOf(context).top + 6,
+        ),
+        child: RoundButton.sign(
+          sign: Sign.back,
+          semanticLabel: l10n.auth_backToSignIn,
+          onPressed: () => context.go('/login'),
+          size: RoundButtonSize.small,
+          tone: RoundButtonTone.resting,
+        ),
+      ),
       children: [
-        EntranceGlass(
-          sheetTop: 150,
-          photo: EntrancePhoto.xingu,
-          photoAlignment: const Alignment(0, -0.56),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: SpacingScale.s8,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: SpacingScale.s8,
-              children: [
-                Semantics(
-                  header: true,
-                  headingLevel: 1,
-                  child: Text(
-                    l10n.auth_createAccount,
-                    style: theme.textTheme.displayMedium?.copyWith(
-                      color: colors.foreground,
-                    ),
-                  ),
+            Semantics(
+              header: true,
+              headingLevel: 1,
+              child: Text(
+                l10n.auth_createAccount,
+                style: theme.textTheme.displayMedium?.copyWith(
+                  color: colors.foreground,
                 ),
-                Text(
-                  l10n.auth_signUpSubtitle,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.secondary,
-                  ),
-                ),
-              ],
+              ),
             ),
-            ?_band(l10n),
-            Form(
-              key: _formKey,
-              child: _buildFormFields(authState, colors, theme, l10n),
+            Text(
+              l10n.auth_signUpSubtitle,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.secondary,
+              ),
             ),
           ],
         ),
-        PositionedDirectional(
-          top: MediaQuery.paddingOf(context).top + 6,
-          start: 18,
-          child: RoundButton.sign(
-            sign: Sign.back,
-            semanticLabel: l10n.auth_backToSignIn,
-            onPressed: () => context.go('/login'),
-            size: RoundButtonSize.small,
-            tone: RoundButtonTone.resting,
-          ),
+        ?_band(l10n),
+        Form(
+          key: _formKey,
+          child: _buildFormFields(authState, colors, theme, l10n),
         ),
       ],
     );
