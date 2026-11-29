@@ -51,7 +51,7 @@ class EntranceGlass extends StatelessWidget {
     return decoded.future.whenComplete(() => stream.removeListener(listener));
   }
 
-  static const _saturate = ColorFilter.matrix(<double>[
+  static const saturate = ColorFilter.matrix(<double>[
     1.0787, -0.0715, -0.0072, 0, 0, //
     -0.0213, 1.0285, -0.0072, 0, 0, //
     -0.0213, -0.0715, 1.0928, 0, 0, //
@@ -107,7 +107,7 @@ class EntranceGlass extends StatelessWidget {
                     child: BackdropFilter(
                       filter: ImageFilter.compose(
                         outer: ImageFilter.blur(sigmaX: _blur, sigmaY: _blur),
-                        inner: _saturate,
+                        inner: saturate,
                       ),
                       child: CustomPaint(
                         foregroundPainter: _TopLine(colors.glassLine, radius),

@@ -281,7 +281,7 @@ abstract class AppLocalizations {
   /// No description provided for @auth_heroTagline.
   ///
   /// In en, this message translates to:
-  /// **'Preserve voices.\nShare stories.'**
+  /// **'Preserve voices. Share stories.'**
   String get auth_heroTagline;
 
   /// No description provided for @auth_welcomeBack.
@@ -289,18 +289,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome back'**
   String get auth_welcomeBack;
-
-  /// No description provided for @auth_welcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome '**
-  String get auth_welcome;
-
-  /// No description provided for @auth_back.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get auth_back;
 
   /// No description provided for @auth_createWord.
   ///

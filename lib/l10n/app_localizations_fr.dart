@@ -90,16 +90,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_byShema => 'par Shema';
 
   @override
-  String get auth_heroTagline => 'Préservez les voix.\nPartagez les histoires.';
+  String get auth_heroTagline => 'Préservez les voix. Partagez les histoires.';
 
   @override
   String get auth_welcomeBack => 'Content de vous revoir';
-
-  @override
-  String get auth_welcome => 'Bienvenue ';
-
-  @override
-  String get auth_back => 'Retour';
 
   @override
   String get auth_createWord => 'Créer ';

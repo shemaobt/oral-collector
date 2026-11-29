@@ -90,16 +90,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_byShema => '由 Shema 提供';
 
   @override
-  String get auth_heroTagline => '保存声音。\n分享故事。';
+  String get auth_heroTagline => '保存声音。分享故事。';
 
   @override
   String get auth_welcomeBack => '欢迎回来';
-
-  @override
-  String get auth_welcome => '欢迎 ';
-
-  @override
-  String get auth_back => '回来';
 
   @override
   String get auth_createWord => '创建 ';
