@@ -126,7 +126,7 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
 
     final bottomPadding = keyboardInset > 0
         ? keyboardInset + 16
-        : AppShell.scrollBottomPadding;
+        : AppShell.scrollPaddingFor(context);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -336,7 +336,7 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
     final keyboardInset = MediaQuery.of(context).viewInsets.bottom;
     final navBarPadding = keyboardInset > 0
         ? keyboardInset + 16
-        : AppShell.scrollBottomPadding;
+        : AppShell.scrollPaddingFor(context);
 
     return ConstrainedBox(
       constraints: BoxConstraints(

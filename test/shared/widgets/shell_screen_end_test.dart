@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,8 @@ import 'package:oral_collector/features/home/presentation/notifiers/latest_recor
 import 'package:oral_collector/features/home/presentation/widgets/latest_recordings.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
+import 'package:oral_collector/features/project/presentation/create_project_dialog.dart';
+import 'package:oral_collector/features/project/presentation/projects_screen.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
@@ -117,4 +121,25 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'three buttons: the create-project sheet ends above the pill and disc',
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+    (tester) async {
+      tester.view.viewPadding = const FakeViewPadding(bottom: 144);
+      tester.view.padding = const FakeViewPadding(bottom: 144);
+      tester.view.systemGestureInsets = FakeViewPadding.zero;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester, at: '/projects');
+
+      unawaited(
+        showCreateProjectSheet(tester.element(find.byType(ProjectsScreen))),
+      );
+      await tester.pumpAndSettle();
+
+      final discTop = tester.getTopLeft(find.bySemanticsLabel('Record tab')).dy;
+      final button = find.widgetWithText(ElevatedButton, 'Create Project');
+      expect(tester.getBottomLeft(button).dy, lessThanOrEqualTo(discTop));
+    },
+  );
 }
