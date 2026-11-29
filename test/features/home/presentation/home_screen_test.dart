@@ -13,6 +13,7 @@ import 'package:oral_collector/features/genre/presentation/notifiers/genre_state
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/home/presentation/widgets/falta_fazer.dart';
+import 'package:oral_collector/features/home/presentation/widgets/home_still_shapes.dart';
 import 'package:oral_collector/features/home/presentation/widgets/internet_line.dart';
 import 'package:oral_collector/features/invite/data/providers.dart';
 import 'package:oral_collector/features/invite/domain/entities/invite.dart';
@@ -555,6 +556,25 @@ void main() {
       expect(find.text('11 h 30 min'), findsOneWidget);
       expect(find.text(notLoaded), findsNothing);
     });
+  });
+
+  testWidgets('a check of held content keeps it, never still shapes', (
+    tester,
+  ) async {
+    final server = _Server(joined: [project], invited: false)
+      ..slow = Completer();
+    await _homeWith(
+      tester,
+      server,
+      cache: _Held(),
+      home: const HomeState(totalDuration: 41400),
+      settled: false,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('11 h 30 min'), findsOneWidget);
+    expect(find.byType(HomeStillCard), findsNothing);
+    server.slow!.complete();
   });
 
   group('internet line', () {
