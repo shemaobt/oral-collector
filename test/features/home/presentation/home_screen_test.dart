@@ -132,10 +132,16 @@ const _guarani = Project(id: 'g', name: 'Guarani · Jonas', languageId: 'l');
 const _asMember = 'Invitation to join as a member';
 
 class _Server implements InviteRepository, ProjectRepository {
-  _Server({required this.joined, this.refusesAccept = false});
+  _Server({
+    required this.joined,
+    this.refusesAccept = false,
+    this.refusesDecline = false,
+  });
 
   final List<Project> joined;
   final bool refusesAccept;
+  final bool refusesDecline;
+  Completer<void>? hold;
   final pending = [
     const Invite(
       id: 'i1',
@@ -147,7 +153,11 @@ class _Server implements InviteRepository, ProjectRepository {
   ];
 
   @override
-  Future<List<Invite>> fetchMyInvites() async => List.of(pending);
+  Future<List<Invite>> fetchMyInvites() async {
+    final asked = List.of(pending);
+    if (hold case final held?) await held.future;
+    return asked;
+  }
 
   @override
   Future<void> acceptInvite(String inviteId) async {
@@ -157,8 +167,10 @@ class _Server implements InviteRepository, ProjectRepository {
   }
 
   @override
-  Future<void> declineInvite(String inviteId) async =>
-      pending.removeWhere((i) => i.id == inviteId);
+  Future<void> declineInvite(String inviteId) async {
+    if (refusesDecline) throw const ServerException(statusCode: 500);
+    pending.removeWhere((i) => i.id == inviteId);
+  }
 
   @override
   Future<List<Project>> listProjects() async => List.of(joined);
@@ -201,6 +213,8 @@ class _Connection extends SyncNotifier {
   SyncState build() => SyncState(isOnline: _online);
 
   void comeBack() => state = const SyncState(isOnline: true);
+
+  void goOffline() => state = const SyncState();
 
   @override
   Future<void> processQueue() async {}
@@ -268,6 +282,54 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_asMember).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('an older answer landing after «Accept» does not bring the '
+        'card back', (tester) async {
+      final server = _Server(joined: [project]);
+      final home = await _homeWith(tester, server);
+      final connection = home.read(syncNotifierProvider.notifier) as _Connection
+        ..goOffline();
+      await tester.pump();
+      server.hold = Completer();
+      connection.comeBack();
+      await tester.pump();
+
+      await tester.tap(find.text('Accept'));
+      await tester.pumpAndSettle();
+      server.hold!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_asMember), findsNothing);
+    });
+
+    testWidgets('«Decline» asks nothing more and the card leaves', (
+      tester,
+    ) async {
+      await _homeWith(tester, _Server(joined: [project]));
+
+      await tester.tap(find.text('Decline'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_asMember), findsNothing);
+      expect(find.text('Invite declined'), findsOneWidget);
+    });
+
+    testWidgets('a refused decline keeps the card and says why', (
+      tester,
+    ) async {
+      await _homeWith(tester, _Server(joined: [project], refusesDecline: true));
+
+      await tester.tap(find.text('Decline'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_asMember).hitTestable(), findsOneWidget);
+      expect(
+        find.text(
+          'The server could not complete the request. Please try again.',
+        ),
+        findsOneWidget,
+      );
     });
   });
 
