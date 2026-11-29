@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HandshakeException;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -273,11 +274,12 @@ class _Checks implements GenreRepository, GenreCache, StatsRepository {
 }
 
 class _Wire extends Fake implements AuthenticatedClient {
-  bool refused = false;
+  Object? failure;
 
   @override
   Future<http.Response> get(String path) async {
-    if (refused) throw http.ClientException('Connection refused');
+    final failing = failure;
+    if (failing != null) throw failing;
     return http.Response(
       jsonEncode([
         for (final (id, name) in _genreNames) {'id': id, 'name': name},
@@ -724,19 +726,22 @@ void main() {
       expect(tester.binding.hasScheduledFrame, isFalse);
     });
 
-    testWidgets('a pull that cannot reach the server stops the line', (
-      tester,
-    ) async {
-      final wire = _Wire();
-      await pulledHome(tester, wire: wire);
-      wire.refused = true;
+    for (final (name, failure) in [
+      ('is refused', http.ClientException('Connection refused')),
+      ('fails the TLS handshake', const HandshakeException('wrong clock')),
+    ]) {
+      testWidgets('a pull that $name stops the line', (tester) async {
+        final wire = _Wire();
+        await pulledHome(tester, wire: wire);
+        wire.failure = failure;
 
-      await pull(tester);
-      await tester.pumpAndSettle();
+        await pull(tester);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Narrative'), findsOneWidget);
-      expect(tester.binding.hasScheduledFrame, isFalse);
-    });
+        expect(find.text('Narrative'), findsOneWidget);
+        expect(tester.binding.hasScheduledFrame, isFalse);
+      });
+    }
   });
 
   group('internet line', () {
