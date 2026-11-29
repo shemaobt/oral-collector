@@ -24,10 +24,10 @@ final latestRecordingsProvider =
         projectNotifierProvider.select((s) => s.activeProject?.id),
       );
       if (projectId == null) return const AsyncData([]);
-      return ref.watch(_latestOf(projectId));
+      return ref.watch(latestRecordingsOfProvider(projectId));
     });
 
-final _latestOf = StreamProvider.autoDispose
+final latestRecordingsOfProvider = StreamProvider.autoDispose
     .family<List<LatestRecording>, String>((ref, projectId) async* {
       final online = ref.watch(syncNotifierProvider.select((s) => s.isOnline));
       ref.watch(syncNotifierProvider.select((s) => s.lastSyncAt));

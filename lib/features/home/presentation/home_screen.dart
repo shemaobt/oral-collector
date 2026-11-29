@@ -27,11 +27,13 @@ import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
 import '../../recording/presentation/widgets/unsaved_recordings_sheet.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/home_notifier.dart';
+import 'notifiers/latest_recordings_provider.dart';
 import 'widgets/expandable_record_fab.dart';
 import 'widgets/falta_fazer.dart';
 import 'widgets/genres_hours_card.dart';
 import 'widgets/home_top.dart';
 import 'widgets/internet_line.dart';
+import 'widgets/latest_recordings.dart';
 import 'widgets/no_project_card.dart';
 import 'widgets/project_switcher_sheet.dart';
 
@@ -54,6 +56,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
   @override
   void refreshOnReturn() {
     ref.read(homeNotifierProvider.notifier).refreshAll();
+    ref.invalidate(latestRecordingsOfProvider);
     _fetchRemoteData();
   }
 
@@ -107,6 +110,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
   }
 
   Future<void> _refresh() async {
+    ref.invalidate(latestRecordingsOfProvider);
     await ref.read(homeNotifierProvider.notifier).refreshAll();
     if (!ref.read(syncNotifierProvider).isOnline) return;
     ref.read(genreNotifierProvider.notifier).invalidate();
@@ -299,11 +303,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   genres: genreState.genres,
                   stats: statsState.genreStats,
                   totalSeconds: homeState.totalDuration,
-                  padding: EdgeInsets.fromLTRB(
+                  padding: const EdgeInsets.fromLTRB(
                     SpacingScale.s20,
                     _sectionGap,
                     SpacingScale.s20,
-                    AppShell.scrollPaddingFor(context),
+                    0,
                   ),
                 ),
               )
@@ -320,6 +324,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   ),
                 ),
               ),
+            if (activeProject != null)
+              SliverToBoxAdapter(
+                child: Consumer(
+                  builder: (context, ref, _) {
+                    final latest =
+                        ref.watch(latestRecordingsProvider).valueOrNull ??
+                        const [];
+                    if (latest.isEmpty) return const SizedBox.shrink();
+                    return LatestRecordings(
+                      recordings: latest,
+                      genres: genreState.genres,
+                      padding: const EdgeInsets.fromLTRB(
+                        SpacingScale.s20,
+                        _sectionGap,
+                        SpacingScale.s20,
+                        0,
+                      ),
+                      onSeeAll: _openRecordings,
+                      onOpen: (id) async {
+                        await openScreen<void>(context, ref, '/recording/$id');
+                        if (!context.mounted) return;
+                        ref.invalidate(latestRecordingsOfProvider);
+                      },
+                    );
+                  },
+                ),
+              ),
+            SliverToBoxAdapter(
+              child: SizedBox(height: AppShell.scrollPaddingFor(context)),
+            ),
           ],
         ),
       ),

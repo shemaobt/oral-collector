@@ -288,6 +288,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_genres => 'Ol Kain';
 
   @override
+  String get home_latestRecordings => 'Ol nupela rekoding';
+
+  @override
+  String get home_seeAll => 'Lukim olgeta';
+
+  @override
   String get home_needsDoing => 'Wok i stap';
 
   @override
@@ -811,6 +817,9 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get sendState_sent => 'Salim pinis';
+
+  @override
+  String get sendState_missingDetails => 'Sampela save i no stap';
 
   @override
   String get sendState_needsYou => 'Yu mas mekim';

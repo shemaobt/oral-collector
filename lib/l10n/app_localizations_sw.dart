@@ -290,6 +290,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_genres => 'Aina';
 
   @override
+  String get home_latestRecordings => 'Rekodi za karibuni';
+
+  @override
+  String get home_seeAll => 'Ona zote';
+
+  @override
   String get home_needsDoing => 'Yanayosubiri';
 
   @override
@@ -823,6 +829,9 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get sendState_sent => 'Imetumwa';
+
+  @override
+  String get sendState_missingDetails => 'Taarifa hazijakamilika';
 
   @override
   String get sendState_needsYou => 'Inakuhitaji';

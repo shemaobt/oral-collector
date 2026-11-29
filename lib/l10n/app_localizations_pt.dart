@@ -289,6 +289,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get home_genres => 'Gêneros';
 
   @override
+  String get home_latestRecordings => 'Últimas gravações';
+
+  @override
+  String get home_seeAll => 'Ver todas';
+
+  @override
   String get home_needsDoing => 'Falta fazer';
 
   @override
@@ -820,6 +826,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sendState_sent => 'Enviada';
+
+  @override
+  String get sendState_missingDetails => 'Falta ficha';
 
   @override
   String get sendState_needsYou => 'Precisa de você';

@@ -290,6 +290,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_genres => 'विधाएँ';
 
   @override
+  String get home_latestRecordings => 'हाल की रिकॉर्डिंग';
+
+  @override
+  String get home_seeAll => 'सभी देखें';
+
+  @override
   String get home_needsDoing => 'करना बाकी';
 
   @override
@@ -816,6 +822,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sendState_sent => 'भेजी गई';
+
+  @override
+  String get sendState_missingDetails => 'विवरण बाकी';
 
   @override
   String get sendState_needsYou => 'आपकी ज़रूरत है';

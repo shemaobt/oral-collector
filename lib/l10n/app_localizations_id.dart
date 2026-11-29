@@ -291,6 +291,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_genres => 'Genre';
 
   @override
+  String get home_latestRecordings => 'Rekaman terbaru';
+
+  @override
+  String get home_seeAll => 'Lihat semua';
+
+  @override
   String get home_needsDoing => 'Yang perlu dikerjakan';
 
   @override
@@ -815,6 +821,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sendState_sent => 'Terkirim';
+
+  @override
+  String get sendState_missingDetails => 'Data belum lengkap';
 
   @override
   String get sendState_needsYou => 'Perlu Anda';

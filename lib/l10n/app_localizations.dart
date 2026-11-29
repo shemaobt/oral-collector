@@ -650,6 +650,18 @@ abstract class AppLocalizations {
   /// **'Genres'**
   String get home_genres;
 
+  /// No description provided for @home_latestRecordings.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest recordings'**
+  String get home_latestRecordings;
+
+  /// No description provided for @home_seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get home_seeAll;
+
   /// No description provided for @home_needsDoing.
   ///
   /// In en, this message translates to:
@@ -1573,6 +1585,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent'**
   String get sendState_sent;
+
+  /// No description provided for @sendState_missingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details missing'**
+  String get sendState_missingDetails;
 
   /// No description provided for @sendState_needsYou.
   ///
