@@ -826,6 +826,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get sendState_missingDetails => 'Data belum lengkap';
 
   @override
+  String get when_now => 'sekarang';
+
+  @override
+  String when_minutesAgo(int count) {
+    return '$count mnt lalu';
+  }
+
+  @override
+  String when_hoursAgo(int count) {
+    return '$count jam lalu';
+  }
+
+  @override
+  String get when_today => 'hari ini';
+
+  @override
+  String get when_yesterday => 'kemarin';
+
+  @override
   String get sendState_needsYou => 'Perlu Anda';
 
   @override

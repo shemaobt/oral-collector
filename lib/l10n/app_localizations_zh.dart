@@ -799,6 +799,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sendState_missingDetails => '信息未填完';
 
   @override
+  String get when_now => '刚刚';
+
+  @override
+  String when_minutesAgo(int count) {
+    return '$count 分钟前';
+  }
+
+  @override
+  String when_hoursAgo(int count) {
+    return '$count 小时前';
+  }
+
+  @override
+  String get when_today => '今天';
+
+  @override
+  String get when_yesterday => '昨天';
+
+  @override
   String get sendState_needsYou => '需要你处理';
 
   @override

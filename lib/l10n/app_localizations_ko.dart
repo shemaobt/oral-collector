@@ -805,6 +805,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sendState_missingDetails => '정보 부족';
 
   @override
+  String get when_now => '지금';
+
+  @override
+  String when_minutesAgo(int count) {
+    return '$count분 전';
+  }
+
+  @override
+  String when_hoursAgo(int count) {
+    return '$count시간 전';
+  }
+
+  @override
+  String get when_today => '오늘';
+
+  @override
+  String get when_yesterday => '어제';
+
+  @override
   String get sendState_needsYou => '확인 필요';
 
   @override

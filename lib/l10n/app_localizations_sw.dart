@@ -834,6 +834,37 @@ class AppLocalizationsSw extends AppLocalizations {
   String get sendState_missingDetails => 'Taarifa hazijakamilika';
 
   @override
+  String get when_now => 'sasa';
+
+  @override
+  String when_minutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dakika $count zilizopita',
+      one: 'dakika 1 iliyopita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String when_hoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'saa $count zilizopita',
+      one: 'saa 1 iliyopita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get when_today => 'leo';
+
+  @override
+  String get when_yesterday => 'jana';
+
+  @override
   String get sendState_needsYou => 'Inakuhitaji';
 
   @override

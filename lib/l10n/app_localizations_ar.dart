@@ -824,6 +824,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sendState_missingDetails => 'تنقصها البيانات';
 
   @override
+  String get when_now => 'الآن';
+
+  @override
+  String when_minutesAgo(int count) {
+    return 'منذ $count د';
+  }
+
+  @override
+  String when_hoursAgo(int count) {
+    return 'منذ $count س';
+  }
+
+  @override
+  String get when_today => 'اليوم';
+
+  @override
+  String get when_yesterday => 'أمس';
+
+  @override
   String get sendState_needsYou => 'يحتاج إليك';
 
   @override

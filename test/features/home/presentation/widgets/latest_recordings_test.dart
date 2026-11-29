@@ -32,7 +32,7 @@ LocalRecordingEntity _sent(List<ReviewFlag> flags) => LocalRecordingEntity(
   uploadStatus: 'uploaded',
   serverId: 's-1',
   cleaningStatus: 'none',
-  recordedAt: DateTime.now().subtract(const Duration(minutes: 5)),
+  recordedAt: DateTime.now(),
   createdAt: DateTime.now(),
   retryCount: 0,
   uploadedBytes: 0,
@@ -58,25 +58,37 @@ void main() {
     ('sent and complete shows the check', [], null, pt.sendState_sent),
   ];
 
+  Future<void> pump(
+    WidgetTester tester,
+    List<ReviewFlag> flags,
+    String? uploadingId,
+  ) => pumpAtTextScale(
+    tester,
+    locale: const Locale('pt'),
+    overrides: [
+      syncNotifierProvider.overrideWith(() => _Uploading(uploadingId)),
+    ],
+    child: LatestRecordings(
+      recordings: [(recording: _sent(flags), storytellerName: null)],
+      genres: const [],
+      onOpen: (_) {},
+      onSeeAll: () {},
+    ),
+  );
+
   for (final (name, flags, uploadingId, label) in states) {
     testWidgets('the row\'s state: $name', (tester) async {
       final semantics = tester.ensureSemantics();
-      await pumpAtTextScale(
-        tester,
-        locale: const Locale('pt'),
-        overrides: [
-          syncNotifierProvider.overrideWith(() => _Uploading(uploadingId)),
-        ],
-        child: LatestRecordings(
-          recordings: [(recording: _sent(flags), storytellerName: null)],
-          genres: const [],
-          onOpen: (_) {},
-          onSeeAll: () {},
-        ),
-      );
+      await pump(tester, flags, uploadingId);
 
       expect(find.bySemanticsLabel(RegExp(label)), findsOneWidget);
       semantics.dispose();
     });
   }
+
+  testWidgets('the meta reads the length and the when', (tester) async {
+    await pump(tester, const [], null);
+
+    expect(find.text('3:12 · ${pt.when_now}'), findsOneWidget);
+  });
 }

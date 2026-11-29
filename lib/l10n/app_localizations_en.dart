@@ -822,6 +822,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendState_missingDetails => 'Details missing';
 
   @override
+  String get when_now => 'now';
+
+  @override
+  String when_minutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String when_hoursAgo(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String get when_today => 'today';
+
+  @override
+  String get when_yesterday => 'yesterday';
+
+  @override
   String get sendState_needsYou => 'Needs you';
 
   @override

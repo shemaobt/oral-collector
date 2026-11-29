@@ -1592,6 +1592,36 @@ abstract class AppLocalizations {
   /// **'Details missing'**
   String get sendState_missingDetails;
 
+  /// No description provided for @when_now.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get when_now;
+
+  /// No description provided for @when_minutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String when_minutesAgo(int count);
+
+  /// No description provided for @when_hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h ago'**
+  String when_hoursAgo(int count);
+
+  /// No description provided for @when_today.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get when_today;
+
+  /// No description provided for @when_yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get when_yesterday;
+
   /// No description provided for @sendState_needsYou.
   ///
   /// In en, this message translates to:

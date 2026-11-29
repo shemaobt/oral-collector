@@ -827,6 +827,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sendState_missingDetails => 'विवरण बाकी';
 
   @override
+  String get when_now => 'अभी';
+
+  @override
+  String when_minutesAgo(int count) {
+    return '$count मिनट पहले';
+  }
+
+  @override
+  String when_hoursAgo(int count) {
+    return '$count घंटे पहले';
+  }
+
+  @override
+  String get when_today => 'आज';
+
+  @override
+  String get when_yesterday => 'कल';
+
+  @override
   String get sendState_needsYou => 'आपकी ज़रूरत है';
 
   @override
