@@ -218,6 +218,19 @@ class _Held implements ProjectCache {
   Future<void> write(List<Project> projects, List<Language> languages) async {}
 }
 
+class _LateCache implements ProjectCache {
+  final answers = Completer<void>();
+
+  @override
+  Future<ProjectCacheSnapshot?> read() async {
+    await answers.future;
+    return null;
+  }
+
+  @override
+  Future<void> write(List<Project> projects, List<Language> languages) async {}
+}
+
 class _NoStats extends StatsNotifier {
   @override
   StatsState build() => const StatsState();
@@ -474,6 +487,29 @@ void main() {
 
       expect(frames, everyElement(isFalse));
       expect(find.text(project.name), findsOneWidget);
+    });
+
+    testWidgets('no internet and a cache still being read: neither the failed '
+        'card nor the no-project sentence until the cache answers', (
+      tester,
+    ) async {
+      final cache = _LateCache();
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false)..down = true,
+        online: false,
+        cache: cache,
+        settled: false,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(notLoaded), findsNothing);
+      expect(find.text('You are not in a project yet'), findsNothing);
+
+      cache.answers.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(notLoaded), findsOneWidget);
     });
 
     testWidgets('«Retry» asks the server again and brings the project', (
