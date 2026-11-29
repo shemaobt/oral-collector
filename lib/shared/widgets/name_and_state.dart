@@ -9,13 +9,19 @@ const double _minName = SpacingScale.s48;
 const double _gap = SpacingScale.s16;
 
 class NameAndState extends StatelessWidget {
-  const NameAndState({super.key, required this.name, this.state});
+  const NameAndState({
+    super.key,
+    required this.name,
+    this.state,
+    this.adjacent = false,
+  });
 
   final Widget name;
   final Widget? state;
+  final bool adjacent;
 
   @override
-  Widget build(BuildContext context) => _Slots({
+  Widget build(BuildContext context) => _Slots(adjacent, {
     _Slot.name: DefaultTextStyle.merge(
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -34,8 +40,9 @@ class NameAndState extends StatelessWidget {
 enum _Slot { name, state }
 
 class _Slots extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
-  const _Slots(this.children);
+  const _Slots(this.adjacent, this.children);
 
+  final bool adjacent;
   final Map<_Slot, Widget> children;
 
   @override
@@ -46,17 +53,28 @@ class _Slots extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
 
   @override
   _RenderSlots createRenderObject(BuildContext context) =>
-      _RenderSlots(Directionality.of(context));
+      _RenderSlots(Directionality.of(context), adjacent);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderSlots render) =>
-      render.direction = Directionality.of(context);
+  void updateRenderObject(BuildContext context, _RenderSlots render) => render
+    ..direction = Directionality.of(context)
+    ..adjacent = adjacent;
 }
 
 class _RenderSlots extends RenderBox
     with SlottedContainerRenderObjectMixin<_Slot, RenderBox> {
-  _RenderSlots(this._direction);
+  _RenderSlots(this._direction, this._adjacent);
   TextDirection _direction;
+  bool _adjacent;
+  set adjacent(bool value) {
+    if (value == _adjacent) return;
+    _adjacent = value;
+    markNeedsLayout();
+  }
+
+  double get _min => _adjacent ? 0 : _minName;
+  double get _between => _adjacent ? 0 : _gap;
+
   set direction(TextDirection value) {
     if (value == _direction) return;
     _direction = value;
@@ -69,11 +87,12 @@ class _RenderSlots extends RenderBox
       ? 0
       : math.min(
           _state!.getMaxIntrinsicWidth(double.infinity),
-          math.max(0, width - _minName - _gap),
+          math.max(0, width - _min - _between),
         );
 
-  double _nameWidth(double width) =>
-      _state == null ? width : math.max(0, width - _stateWidth(width) - _gap);
+  double _nameWidth(double width) => _state == null
+      ? width
+      : math.max(0, width - _stateWidth(width) - _between);
 
   @override
   double computeMinIntrinsicWidth(double height) =>
@@ -101,9 +120,12 @@ class _RenderSlots extends RenderBox
     final state = _state == null
         ? Size.zero
         : layout(_state!, BoxConstraints(maxWidth: _stateWidth(width)));
+    final nameWidth = _nameWidth(width);
     final name = layout(
       _name,
-      BoxConstraints.tightFor(width: _nameWidth(width)),
+      _adjacent
+          ? BoxConstraints(maxWidth: nameWidth)
+          : BoxConstraints.tightFor(width: nameWidth),
     );
     return c.constrain(Size(width, math.max(name.height, state.height)));
   }
@@ -118,9 +140,12 @@ class _RenderSlots extends RenderBox
   void performLayout() {
     size = _measure(constraints, ChildLayoutHelper.layoutChild);
     for (final box in children) {
-      final atStart = (box == _name) == (_direction == TextDirection.ltr);
+      final ltr = _direction == TextDirection.ltr;
+      final before = box == _name || !_adjacent ? 0.0 : _name.size.width;
+      final atStart = (box == _name) == ltr;
+      final start = _adjacent ? ltr : atStart;
       (box.parentData! as BoxParentData).offset = Offset(
-        atStart ? 0 : size.width - box.size.width,
+        start ? before : size.width - before - box.size.width,
         (size.height - box.size.height) / 2,
       );
     }

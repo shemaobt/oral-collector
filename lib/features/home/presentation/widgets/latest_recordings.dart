@@ -103,8 +103,8 @@ class _LatestRow extends ConsumerWidget {
       child: AppRow(
         lead: AppDisc(tone: DiscTone.onCard, child: BrushSign(sign)),
         title: title.isEmpty ? formatDayAndTime(r.recordedAt, locale) : title,
+        detailLead: latest.storytellerName,
         detail: [
-          ?latest.storytellerName,
           formatLength(r.durationSeconds),
           formatWhen(
             r.recordedAt,
