@@ -1,13 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:oral_collector/core/network/authenticated_client.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/l10n/locale_provider.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/genre/data/genre_cache.dart';
 import 'package:oral_collector/features/genre/data/providers.dart';
+import 'package:oral_collector/features/genre/data/repositories/genre_repository.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/domain/repositories/genre_repository.dart';
 import 'package:oral_collector/features/genre/presentation/genre_detail_screen.dart';
@@ -267,6 +272,21 @@ class _Checks implements GenreRepository, GenreCache, StatsRepository {
   Future<void> write(List<Genre> genres) async {}
 }
 
+class _Wire extends Fake implements AuthenticatedClient {
+  bool refused = false;
+
+  @override
+  Future<http.Response> get(String path) async {
+    if (refused) throw http.ClientException('Connection refused');
+    return http.Response(
+      jsonEncode([
+        for (final (id, name) in _genreNames) {'id': id, 'name': name},
+      ]),
+      200,
+    );
+  }
+}
+
 class _NoStats extends StatsNotifier {
   @override
   StatsState build() => const StatsState();
@@ -310,6 +330,7 @@ Future<ProviderContainer> _homeWith(
   HomeState home = const HomeState(),
   bool settled = true,
   _Checks? checks,
+  _Wire? wire,
   bool connectivityKnown = true,
 }) {
   SharedPreferences.setMockInitialValues({});
@@ -323,7 +344,14 @@ Future<ProviderContainer> _homeWith(
       homeNotifierProvider.overrideWith(() => _Home(home)),
       if (checks != null) ...[
         genreNotifierProvider.overrideWith(GenreNotifier.new),
-        genreRepositoryProvider.overrideWithValue(checks),
+        genreRepositoryProvider.overrideWithValue(
+          wire == null
+              ? checks
+              : GenreRepositoryImpl(
+                  client: wire,
+                  reporter: const NoopErrorReporter(),
+                ),
+        ),
         genreCacheProvider.overrideWithValue(checks),
         statsNotifierProvider.overrideWith(StatsNotifier.new),
         statsRepositoryProvider.overrideWithValue(checks),
@@ -620,13 +648,14 @@ void main() {
   });
 
   group('puxar', () {
-    Future<_Checks> pulledHome(WidgetTester tester) async {
+    Future<_Checks> pulledHome(WidgetTester tester, {_Wire? wire}) async {
       final checks = _Checks();
       await _homeWith(
         tester,
         _Server(joined: [project], invited: false),
         cache: _Held(),
         checks: checks,
+        wire: wire,
       );
       expect(find.text('Narrative'), findsOneWidget);
       return checks;
@@ -664,6 +693,20 @@ void main() {
       tester,
     ) async {
       (await pulledHome(tester)).down = true;
+
+      await pull(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Narrative'), findsOneWidget);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('a pull that cannot reach the server stops the line', (
+      tester,
+    ) async {
+      final wire = _Wire();
+      await pulledHome(tester, wire: wire);
+      wire.refused = true;
 
       await pull(tester);
       await tester.pumpAndSettle();
