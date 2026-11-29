@@ -87,9 +87,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           spacing: 10,
           children: [
             const AppMark(),
-            Text(
-              l10n.auth_oralCollector,
-              style: text.titleLarge?.copyWith(color: colors.foreground),
+            Flexible(
+              child: Text(
+                l10n.auth_oralCollector,
+                style: text.titleLarge?.copyWith(color: colors.foreground),
+              ),
             ),
           ],
         ),
@@ -97,9 +99,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: SpacingScale.s8,
           children: [
-            Text(
-              l10n.auth_welcomeBack,
-              style: text.displayMedium?.copyWith(color: colors.foreground),
+            Semantics(
+              header: true,
+              headingLevel: 1,
+              child: Text(
+                l10n.auth_welcomeBack,
+                style: text.displayMedium?.copyWith(color: colors.foreground),
+              ),
             ),
             Text(
               l10n.auth_signInSubtitle,
