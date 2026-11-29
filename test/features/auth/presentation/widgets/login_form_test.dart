@@ -8,7 +8,10 @@ import '../../../../support/text_scale.dart';
 void main() {
   final en = AppLocalizationsEn();
 
-  Future<List<String>> pumpForm(WidgetTester tester, bool isLoading) async {
+  Future<List<String>> pumpForm(
+    WidgetTester tester, {
+    required bool isLoading,
+  }) async {
     final email = TextEditingController();
     final password = TextEditingController();
     addTearDown(email.dispose);
@@ -39,7 +42,7 @@ void main() {
   testWidgets('while waiting, neither the button nor Done signs in', (
     tester,
   ) async {
-    final calls = await pumpForm(tester, true);
+    final calls = await pumpForm(tester, isLoading: true);
 
     await tester.tap(find.text(en.auth_signingIn));
     await tester.pump();
@@ -49,7 +52,7 @@ void main() {
   });
 
   testWidgets('the button signs in once', (tester) async {
-    final calls = await pumpForm(tester, false);
+    final calls = await pumpForm(tester, isLoading: false);
 
     await tester.tap(find.text(en.auth_signIn));
     await tester.pump();
@@ -58,7 +61,7 @@ void main() {
   });
 
   testWidgets('Done in the password field signs in once', (tester) async {
-    final calls = await pumpForm(tester, false);
+    final calls = await pumpForm(tester, isLoading: false);
 
     await pressDone(tester);
 

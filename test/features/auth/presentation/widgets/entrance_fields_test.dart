@@ -67,7 +67,7 @@ void main() {
     ),
   };
 
-  for (final MapEntry(key: name, value: (screen, texts, main))
+  for (final MapEntry(key: name, value: (screen, texts, submit))
       in screens.entries) {
     testWidgets('$name with a 7-character password asks no server', (
       tester,
@@ -84,8 +84,8 @@ void main() {
       for (var i = 0; i < texts.length; i++) {
         await tester.enterText(find.byType(TextFormField).at(i), texts[i]);
       }
-      await tester.ensureVisible(main);
-      await tester.tap(main);
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
       await tester.pump();
 
       verifyZeroInteractions(repo);
