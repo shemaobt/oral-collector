@@ -1,8 +1,6 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/providers.dart';
@@ -11,10 +9,12 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
+import '../../../shared/widgets/arrive.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/round_button.dart';
 import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
+import 'widgets/entrance_outcome.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -28,7 +28,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   bool _isLoading = false;
-  bool _emailSent = false;
+  String? _sentTo;
   Object? _failure;
 
   @override
@@ -39,7 +39,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   Future<void> _handleSubmit() async {
     if (!_formKey.currentState!.validate()) return;
+    await _ask(_emailController.text.trim());
+  }
 
+  Future<void> _ask(String email) async {
     final reporter = ref.read(errorReporterProvider);
     setState(() {
       _isLoading = true;
@@ -47,10 +50,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     });
 
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .requestPasswordReset(_emailController.text.trim());
-      if (mounted) setState(() => _emailSent = true);
+      await ref.read(authRepositoryProvider).requestPasswordReset(email);
+      if (mounted) setState(() => _sentTo = email);
     } on Exception catch (e, st) {
       reporter.reportError(e, st);
       if (mounted) setState(() => _failure = e);
@@ -64,6 +65,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final colors = AppColors.of(context);
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final sentTo = _sentTo;
 
     return Scaffold(
       body: SafeArea(
@@ -81,19 +83,24 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SpacingScale.s16,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: _emailSent
-                        ? _buildConfirmation(colors, theme, l10n)
-                        : _buildForm(colors, theme, l10n),
-                  ),
-                ),
-              ),
+              child: sentTo == null
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SpacingScale.s16,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: _buildForm(colors, theme, l10n),
+                        ),
+                      ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SpacingScale.s16,
+                      ),
+                      child: _buildConfirmation(sentTo, l10n),
+                    ),
             ),
           ],
         ),
@@ -169,76 +176,30 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
   }
 
-  Widget _buildConfirmation(
-    AppColorSet colors,
-    ThemeData theme,
-    AppLocalizations l10n,
-  ) {
-    return Column(
-      children: [
-        Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            color: colors.accent.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(LucideIcons.mailCheck, color: colors.accent, size: 32),
-        ),
-        const SizedBox(height: SpacingScale.s24),
-        Text(
-          l10n.auth_checkYourEmail,
-          style: theme.textTheme.displayLarge?.copyWith(
-            color: colors.foreground,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: SpacingScale.s12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s8),
-          child: Text(
-            l10n.auth_resetEmailSent(_emailController.text.trim()),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.secondary,
-              height: 1.5,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s32),
-        SizedBox(
-          width: double.infinity,
-          height: 54,
-          child: OutlinedButton(
-            onPressed: _isLoading
-                ? null
-                : () {
-                    setState(() => _emailSent = false);
-                    _handleSubmit();
-                  },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: colors.foreground,
-              side: BorderSide(color: colors.border),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(RadiusScale.r16),
+  Widget _buildConfirmation(String email, AppLocalizations l10n) {
+    final failure = _failure;
+    return Arrive(
+      turn: 0,
+      afterShapes: false,
+      child: EntranceOutcome(
+        sign: Sign.mail,
+        title: l10n.auth_checkYourEmail,
+        band: failure == null
+            ? null
+            : EntranceBand(
+                key: ObjectKey(failure),
+                words: entranceFailure(failure, l10n),
               ),
-              textStyle: theme.textTheme.labelLarge,
-            ),
-            child: Text(l10n.auth_resendEmail),
-          ),
+        sentence: EntranceSentence(
+          text: l10n.auth_resetEmailSent(EntranceSentence.marker),
+          emphasis: email,
         ),
-        const SizedBox(height: SpacingScale.s24),
-        TextButton(
-          onPressed: () => context.go('/login'),
-          child: Text(
-            l10n.auth_backToLogin,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colors.accent,
-            ),
-          ),
+        button: AppButton(
+          label: _isLoading ? l10n.auth_sending : l10n.auth_resendEmail,
+          tone: HandCutButtonTone.quiet,
+          onPressed: _isLoading ? null : () => _ask(email),
         ),
-      ],
+      ),
     );
   }
 }
