@@ -38,15 +38,6 @@ EntranceFailure signupFailure(Object error, AppLocalizations l10n) =>
       _ => entranceFailure(error, l10n),
     };
 
-EntranceFailure resetFailure(Object error, AppLocalizations l10n) =>
-    switch (error) {
-      UnauthorizedException() => (
-        title: l10n.auth_invalidResetLink,
-        body: l10n.auth_invalidResetLinkMessage,
-      ),
-      _ => entranceFailure(error, l10n),
-    };
-
 class EntranceBand extends StatelessWidget {
   const EntranceBand({super.key, required this.words});
 

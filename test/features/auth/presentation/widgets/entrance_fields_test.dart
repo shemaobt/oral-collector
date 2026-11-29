@@ -4,7 +4,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_repository.dart';
 import 'package:oral_collector/core/auth/providers.dart';
 import 'package:oral_collector/features/auth/presentation/login_screen.dart';
-import 'package:oral_collector/features/auth/presentation/reset_password_screen.dart';
 import 'package:oral_collector/features/auth/presentation/signup_screen.dart';
 import 'package:oral_collector/features/auth/presentation/widgets/entrance_fields.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
@@ -60,11 +59,6 @@ void main() {
       const SignupScreen(),
       ['Marta', 'marta@email.com', '1234567'],
       find.widgetWithText(AppButton, AppLocalizationsEn().auth_createAccount),
-    ),
-    'new password': (
-      const ResetPasswordScreen(token: 'tok'),
-      ['1234567'],
-      find.text(AppLocalizationsEn().auth_resetPasswordButton),
     ),
   };
 

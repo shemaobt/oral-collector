@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/providers.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/observability/error_reporter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -27,22 +28,35 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
       _ResetPasswordScreenState();
 }
 
+enum _Stage { checking, form, saved, dead }
+
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _passwordController = TextEditingController();
+  late final String _token = widget.token ?? '';
+  late _Stage _stage = _token.isEmpty ? _Stage.dead : _Stage.checking;
   bool _isLoading = false;
-  bool _success = false;
   Object? _failure;
 
   @override
   void initState() {
     super.initState();
-    // Scrub the token from the address bar as soon as we have it, so it is not
-    // kept in browser history or leaked via Referer. The value is already held
-    // in widget.token, so _handleReset still works after the URL is cleaned.
-    if (widget.token?.isNotEmpty ?? false) {
-      stripUrlQueryParam('token');
+    if (_token.isEmpty) return;
+    stripUrlQueryParam('token');
+    _checkLink();
+  }
+
+  Future<void> _checkLink() async {
+    _Stage next;
+    try {
+      final valid = await ref
+          .read(authRepositoryProvider)
+          .checkResetLink(_token);
+      next = valid ? _Stage.form : _Stage.dead;
+    } on Exception {
+      next = _Stage.form;
     }
+    if (mounted && _stage == _Stage.checking) setState(() => _stage = next);
   }
 
   @override
@@ -56,6 +70,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
     final reporter = ref.read(errorReporterProvider);
     setState(() {
+      _stage = _Stage.form;
       _isLoading = true;
       _failure = null;
     });
@@ -63,8 +78,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     try {
       await ref
           .read(authRepositoryProvider)
-          .resetPassword(widget.token!, _passwordController.text);
-      if (mounted) setState(() => _success = true);
+          .resetPassword(_token, _passwordController.text);
+      if (mounted) setState(() => _stage = _Stage.saved);
+    } on UnauthorizedException {
+      if (mounted) setState(() => _stage = _Stage.dead);
     } on Exception catch (e, st) {
       reporter.reportError(e, st);
       if (mounted) setState(() => _failure = e);
@@ -78,14 +95,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final colors = AppColors.of(context);
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final deadLink = widget.token == null || widget.token!.isEmpty;
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (_success)
+            if (_stage == _Stage.saved)
               const SizedBox(height: 48)
             else
               Padding(
@@ -99,32 +115,32 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 ),
               ),
             Expanded(
-              child: deadLink || _success
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: SpacingScale.s16,
-                      ),
-                      child: deadLink
-                          ? _buildDeadLink(l10n)
-                          : _buildChanged(l10n, colors),
-                    )
-                  : SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: SpacingScale.s16,
-                      ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 420),
-                          child: _buildForm(colors, theme, l10n),
-                        ),
-                      ),
+              child: switch (_stage) {
+                _Stage.dead => _outcome(_buildDeadLink(l10n)),
+                _Stage.saved => _outcome(_buildChanged(l10n, colors)),
+                _Stage.checking || _Stage.form => SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SpacingScale.s16,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: _buildForm(colors, theme, l10n),
                     ),
+                  ),
+                ),
+              },
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _outcome(Widget child) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s16),
+    child: Arrive(turn: 0, afterShapes: false, child: child),
+  );
 
   Widget _buildDeadLink(AppLocalizations l10n) {
     return EntranceOutcome(
@@ -144,18 +160,14 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   }
 
   Widget _buildChanged(AppLocalizations l10n, AppColorSet colors) {
-    return Arrive(
-      turn: 0,
-      afterShapes: false,
-      child: EntranceOutcome(
-        sign: Sign.check,
-        signColor: colors.info,
-        title: l10n.auth_passwordChanged,
-        sentence: EntranceSentence(text: l10n.auth_resetSuccess, emphasis: ''),
-        button: AppButton(
-          label: l10n.auth_signIn,
-          onPressed: () => context.go('/login'),
-        ),
+    return EntranceOutcome(
+      sign: Sign.check,
+      signColor: colors.info,
+      title: l10n.auth_passwordChanged,
+      sentence: EntranceSentence(text: l10n.auth_resetSuccess, emphasis: ''),
+      button: AppButton(
+        label: l10n.auth_signIn,
+        onPressed: () => context.go('/login'),
       ),
     );
   }
@@ -203,7 +215,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             const SizedBox(height: 18),
             EntranceBand(
               key: ObjectKey(failure),
-              words: resetFailure(failure, l10n),
+              words: entranceFailure(failure, l10n),
             ),
           ],
           const SizedBox(height: 18),
