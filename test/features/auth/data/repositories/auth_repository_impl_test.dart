@@ -413,4 +413,35 @@ void main() {
       expect(failure, isA<TimeoutException>());
     });
   });
+
+  group('checkResetLink', () {
+    test('asks /api/auth/reset-password/validate with the token and no '
+        'Authorization header', () async {
+      stubPost({'valid': true}, 200);
+
+      await repo.checkResetLink('abc');
+
+      final [uri, headers, body] = verify(
+        () => client.post(
+          captureAny(),
+          headers: captureAny(named: 'headers'),
+          body: captureAny(named: 'body'),
+        ),
+      ).captured;
+      expect((uri as Uri).path, '/api/auth/reset-password/validate');
+      expect(
+        (headers as Map<String, String>).keys.map((k) => k.toLowerCase()),
+        isNot(contains('authorization')),
+      );
+      expect(jsonDecode(body as String), {'token': 'abc'});
+    });
+
+    for (final valid in [true, false]) {
+      test('answers $valid when the server says valid: $valid', () async {
+        stubPost({'valid': valid}, 200);
+
+        expect(await repo.checkResetLink('abc'), valid);
+      });
+    }
+  });
 }
