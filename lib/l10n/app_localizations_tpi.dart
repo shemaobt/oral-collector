@@ -181,10 +181,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_signIn => 'Sain In';
 
   @override
-  String get auth_signUp => 'Rejista';
+  String get auth_signingIn => 'Sain in nau…';
 
   @override
-  String get auth_noAccount => 'Yu no gat akaun? ';
+  String get auth_createAccount => 'Mekim akaun';
 
   @override
   String get auth_haveAccount => 'Yu gat akaun pinis? ';
@@ -193,7 +193,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_continueButton => 'Go het';
 
   @override
-  String get auth_forgotPassword => 'Lusim paswod?';
+  String get auth_forgotPassword => 'Mi lusim paswod';
 
   @override
   String get auth_resetPassword => 'Senisim Paswod';

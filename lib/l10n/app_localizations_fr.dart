@@ -184,10 +184,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_signIn => 'Se Connecter';
 
   @override
-  String get auth_signUp => 'S\'inscrire';
+  String get auth_signingIn => 'Connexion…';
 
   @override
-  String get auth_noAccount => 'Vous n\'avez pas de compte ? ';
+  String get auth_createAccount => 'Créer un compte';
 
   @override
   String get auth_haveAccount => 'Vous avez déjà un compte ? ';
@@ -196,7 +196,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_continueButton => 'Continuer';
 
   @override
-  String get auth_forgotPassword => 'Mot de passe oublié ?';
+  String get auth_forgotPassword => 'Mot de passe oublié';
 
   @override
   String get auth_resetPassword => 'Réinitialiser le Mot de Passe';
