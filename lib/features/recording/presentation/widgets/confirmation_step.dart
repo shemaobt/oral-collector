@@ -811,11 +811,11 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
                       ),
 
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(
+                        padding: EdgeInsets.fromLTRB(
                           SpacingScale.s20,
                           0,
                           SpacingScale.s20,
-                          AppShell.scrollBottomPadding,
+                          AppShell.scrollPaddingFor(context),
                         ),
                         child: Column(
                           children: [

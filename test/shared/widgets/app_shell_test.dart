@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,9 +15,11 @@ import 'package:oral_collector/features/invite/presentation/notifiers/invite_not
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/register_selection_step.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
+import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
@@ -100,7 +103,7 @@ Widget _harness({
   );
 }
 
-GoRouter _buildRouter() {
+GoRouter _buildRouter({Map<String, WidgetBuilder> screens = const {}}) {
   return GoRouter(
     initialLocation: '/home',
     routes: [
@@ -113,10 +116,12 @@ GoRouter _buildRouter() {
               routes: [
                 GoRoute(
                   path: '/$name',
-                  builder: (_, _) => Scaffold(
-                    key: ValueKey('$name-screen'),
-                    body: Center(child: Text('$name page')),
-                  ),
+                  builder: (context, _) =>
+                      screens['/$name']?.call(context) ??
+                      Scaffold(
+                        key: ValueKey('$name-screen'),
+                        body: Center(child: Text('$name page')),
+                      ),
                 ),
               ],
             ),
@@ -168,6 +173,7 @@ Future<void> _pumpAtTextScale(
   WidgetTester tester, {
   required Size size,
   required double scale,
+  GoRouter? router,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -187,7 +193,7 @@ Future<void> _pumpAtTextScale(
         roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
       ],
       child: MaterialApp.router(
-        routerConfig: _buildRouter(),
+        routerConfig: router ?? _buildRouter(),
         locale: const Locale('en'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -236,6 +242,85 @@ void main() {
     });
   });
 
+  group('the pill never sits behind a system bar with buttons (ENG-3036)', () {
+    MediaQueryData media(double inset, {required double sideGesture}) =>
+        MediaQueryData(
+          viewPadding: EdgeInsets.only(bottom: inset),
+          systemGestureInsets: EdgeInsets.symmetric(horizontal: sideGesture),
+        );
+
+    for (final (name, inset, side, gap) in [
+      ('home indicator', 34.0, 0.0, 24.0),
+      ('no inset', 0.0, 0.0, 24.0),
+      ('gesture bar', 48.0, 24.0, 38.0),
+      ('three buttons', 48.0, 0.0, 72.0),
+    ]) {
+      testWidgets('$name leaves $gap dp under the pill', (tester) async {
+        debugDefaultTargetPlatformOverride = name == 'home indicator'
+            ? TargetPlatform.iOS
+            : TargetPlatform.android;
+        final result = FloatingNavBar.bottomGap(
+          media(inset, sideGesture: side),
+        );
+        debugDefaultTargetPlatformOverride = null;
+        expect(result, gap);
+      });
+    }
+  });
+
+  group('under the shell, the end of a screen clears the pill (ENG-3036)', () {
+    Widget list(BuildContext context) => Scaffold(
+      body: ListView(
+        padding: EdgeInsets.only(bottom: AppShell.scrollPaddingFor(context)),
+        children: [
+          for (var i = 0; i < 30; i++)
+            SizedBox(height: 60, child: Text('row $i')),
+        ],
+      ),
+    );
+    final screens = <String, WidgetBuilder>{
+      '/home': list,
+      '/record': (_) => Scaffold(
+        body: RegisterSelectionStep(
+          selectedRegisterId: 'r',
+          onSelect: (_) {},
+          onNext: () {},
+        ),
+      ),
+    };
+
+    for (final (path, last) in [
+      ('/home', find.text('row 29')),
+      ('/record', find.byType(ElevatedButton)),
+    ]) {
+      testWidgets(
+        'three buttons: the last control of $path ends above the pill',
+        variant: TargetPlatformVariant.only(TargetPlatform.android),
+        (tester) async {
+          tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+          tester.view.padding = const FakeViewPadding(bottom: 48);
+          tester.view.systemGestureInsets = FakeViewPadding.zero;
+          await _pumpAtTextScale(
+            tester,
+            size: const Size(400, 800),
+            scale: 1.0,
+            router: _buildRouter(screens: screens)..go(path),
+          );
+          await tester.drag(
+            find.byType(Scrollable).last,
+            const Offset(0, -2000),
+          );
+          await tester.pumpAndSettle();
+
+          final pillTop =
+              tester.getTopLeft(find.byType(FloatingNavBar)).dy +
+              FloatingNavBar.discOverhang;
+          expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(pillTop));
+        },
+      );
+    }
+  });
+
   group('the places a screen reader can open (ENG-3035)', () {
     testWidgets('the phone bar has three places, each one tappable', (
       tester,
@@ -249,6 +334,25 @@ void main() {
         );
       }
       expect(find.bySemanticsLabel(RegExp('Projects|Profile')), findsNothing);
+    });
+
+    testWidgets('the record disc stands 17 px above the pill middle line', (
+      tester,
+    ) async {
+      await _pumpAtTextScale(tester, size: const Size(400, 800), scale: 1.0);
+      final disc = tester.getRect(find.bySemanticsLabel('Record tab'));
+      final pill = tester.getRect(
+        find.descendant(
+          of: find.byType(FloatingNavBar),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Container &&
+                w.decoration is BoxDecoration &&
+                (w.decoration! as BoxDecoration).boxShadow != null,
+          ),
+        ),
+      );
+      expect(pill.center.dy - disc.center.dy, closeTo(17, 0.5));
     });
 
     testWidgets('the web menu keeps its five places', (tester) async {

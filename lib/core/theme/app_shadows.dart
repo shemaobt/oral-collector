@@ -39,12 +39,22 @@ class ShadowTints {
   static const dark = ShadowTints(
     card: Color.fromRGBO(0, 0, 0, 0.45),
     lift: Color.fromRGBO(0, 0, 0, 0.35),
-    bar: Color.fromRGBO(0, 0, 0, 0.55),
+    bar: Color.fromRGBO(52, 51, 26, 0.55),
     slab: Color.fromRGBO(0, 0, 0, 0.7),
     edge: [
       BoxShadow(color: Color.fromRGBO(243, 239, 226, 0.07), spreadRadius: 1),
     ],
   );
+
+  List<BoxShadow> get pill => [
+    ...edge,
+    BoxShadow(
+      color: bar,
+      offset: const Offset(0, 20),
+      blurRadius: 36,
+      spreadRadius: -22,
+    ),
+  ];
 
   static ShadowTints of(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? dark : light;

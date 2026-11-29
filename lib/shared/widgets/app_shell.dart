@@ -24,13 +24,13 @@ class AppShell extends ConsumerStatefulWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  static const double scrollBottomPadding = 120;
+  static const double scrollBottomPadding = 124;
   static const double wideBreakpoint = 1024;
 
   static double scrollPaddingFor(BuildContext context) {
-    return MediaQuery.of(context).size.width >= wideBreakpoint
-        ? 40.0
-        : scrollBottomPadding;
+    if (MediaQuery.of(context).size.width >= wideBreakpoint) return 40.0;
+    final pill = context.dependOnInheritedWidgetOfExactType<_PillGap>();
+    return pill == null ? scrollBottomPadding : 100 + pill.gap;
   }
 
   static double fabBottomOffset(BuildContext context) {
@@ -204,14 +204,25 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     return Scaffold(
       extendBody: true,
-      body: QuickNoticeFloor(child: _shellWithVisits()),
+      body: _PillGap(
+        gap: FloatingNavBar.bottomGap(MediaQuery.of(context)),
+        child: QuickNoticeFloor(child: _shellWithVisits()),
+      ),
       bottomNavigationBar: FloatingNavBar(
         tabs: mobileTabs,
         selectedIndex: _currentIndexFrom(context, mobileTabs),
         onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
         colors: colors,
-        bottomPadding: MediaQuery.of(context).padding.bottom,
       ),
     );
   }
+}
+
+class _PillGap extends InheritedWidget {
+  const _PillGap({required this.gap, required super.child});
+
+  final double gap;
+
+  @override
+  bool updateShouldNotify(_PillGap oldWidget) => oldWidget.gap != gap;
 }

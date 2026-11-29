@@ -1,8 +1,14 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../brush_sign.dart';
+import '../pressable.dart';
 import '../round_button.dart';
 import 'tab_item.dart';
 
@@ -13,48 +19,57 @@ class FloatingNavBar extends StatelessWidget {
     required this.selectedIndex,
     required this.onTabTapped,
     required this.colors,
-    required this.bottomPadding,
   }) : assert(tabs.length == 3);
 
+  static const double height = 72;
+  static const double _sideMargin = 14;
+  static const double _placeHeight = 56;
+  static const double _discColumn = 88;
+  static const double _discRaise = 17;
   static final double discOverhang =
-      RoundButtonSize.big.diameter / 2 + 17 - 70 / 2;
+      RoundButtonSize.big.diameter / 2 + _discRaise - height / 2;
+  static const _signs = [Sign.home, Sign.mic, Sign.layers];
+
+  static const double _gapAboveSolidBar = 24;
+
+  static bool hasSolidBarBelow(MediaQueryData media) =>
+      defaultTargetPlatform == TargetPlatform.android &&
+      media.systemGestureInsets.left == 0 &&
+      media.systemGestureInsets.right == 0;
+
+  static double bottomGap(MediaQueryData media) {
+    final inset = media.viewPadding.bottom;
+    return hasSolidBarBelow(media)
+        ? inset + _gapAboveSolidBar
+        : math.max(24, inset - 10);
+  }
 
   final List<TabItem> tabs;
   final int selectedIndex;
   final ValueChanged<int> onTabTapped;
   final AppColorSet colors;
-  final double bottomPadding;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     final pill = Padding(
       padding: EdgeInsets.fromLTRB(
-        SpacingScale.s16,
-        SpacingScale.s8 + discOverhang,
-        SpacingScale.s16,
-        bottomPadding > 16 ? bottomPadding - 16 : 2,
+        _sideMargin,
+        discOverhang,
+        _sideMargin,
+        bottomGap(MediaQuery.of(context)),
       ),
       child: Container(
-        height: 70,
-        padding: const EdgeInsets.all(SpacingScale.s8),
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s8),
         decoration: BoxDecoration(
           color: colors.card,
-          borderRadius: BorderRadius.circular(RadiusScale.r32),
-          border: Border.all(color: colors.border, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.black.withValues(alpha: isDark ? 0.30 : 0.10),
-              blurRadius: 20,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(height / 2),
+          boxShadow: ShadowTints.of(context).pill,
         ),
         child: Row(
           children: [
             Expanded(child: _sidePlace(context, 0)),
-            const SizedBox(width: 88),
+            const SizedBox(width: _discColumn),
             Expanded(child: _sidePlace(context, 2)),
           ],
         ),
@@ -66,11 +81,12 @@ class FloatingNavBar extends StatelessWidget {
       children: [
         pill,
         Positioned(
-          top: SpacingScale.s8,
+          top: 0,
           child: Semantics(
             selected: selectedIndex == 1,
-            child: RoundButton(
-              icon: tabs[1].icon,
+            child: RoundButton.sign(
+              sign: _signs[1],
+              signSize: 32,
               semanticLabel: AppLocalizations.of(
                 context,
               ).a11y_tabLabel(tabs[1].label),
@@ -87,7 +103,7 @@ class FloatingNavBar extends StatelessWidget {
   Widget _sidePlace(BuildContext context, int index) {
     final tab = tabs[index];
     final isSelected = index == selectedIndex;
-    final color = isSelected ? colors.primary : colors.secondary;
+    final color = isSelected ? colors.foreground : colors.secondary;
     void open() => onTabTapped(index);
 
     return Semantics(
@@ -96,30 +112,43 @@ class FloatingNavBar extends StatelessWidget {
       selected: isSelected,
       onTap: open,
       excludeSemantics: true,
-      child: Material(
-        color: isSelected ? colors.surfaceAlt : AppColors.transparent,
-        borderRadius: BorderRadius.circular(RadiusScale.r24),
-        child: InkWell(
-          onTap: open,
-          borderRadius: BorderRadius.circular(RadiusScale.r24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(tab.icon, size: 20, color: color),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    tab.label,
-                    maxLines: 1,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: color,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s4),
+        child: SizedBox(
+          height: _placeHeight,
+          child: Pressable(
+            onTap: open,
+            customBorder: const StadiumBorder(),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isSelected ? colors.pale : AppColors.transparent,
+                borderRadius: BorderRadius.circular(_placeHeight / 2),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  BrushSign(_signs[index], size: 30, color: color),
+                  const SizedBox(height: 1),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        tab.label,
+                        maxLines: 1,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              fontSize: 13,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: color,
+                            ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
