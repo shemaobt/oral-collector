@@ -890,6 +890,33 @@ void main() {
       expect(find.text(_notFinished), findsOneWidget);
     });
 
+    testWidgets('on a short wide window «Switch Project» keeps its title '
+        'while only the projects scroll', (tester) async {
+      await _homeWith(
+        tester,
+        _Server(
+          joined: [
+            for (var i = 0; i < 12; i++)
+              Project(id: 'p$i', name: 'Project $i', languageId: 'l1'),
+          ],
+          invited: false,
+        ),
+        web: true,
+      );
+      tester.view.physicalSize = const Size(1280, 420) * 3;
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(RegExp('Switch project')).first);
+      await tester.pumpAndSettle();
+      final title = find.text('Switch Project');
+      final top = tester.getTopLeft(title).dy;
+
+      await tester.dragFrom(tester.getCenter(title), const Offset(0, -150));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getTopLeft(title).dy, top);
+    });
+
     testWidgets('Home shown again reads the count again', (tester) async {
       final browser = _Browser();
       final app = await pumpApp(
