@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -200,6 +201,7 @@ Future<void> _pumpAtTextScale(
   required Size size,
   required double scale,
   GoRouter? router,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -221,7 +223,7 @@ Future<void> _pumpAtTextScale(
       ],
       child: MaterialApp.router(
         routerConfig: router ?? _buildRouter(),
-        locale: const Locale('en'),
+        locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         builder: (context, child) => MediaQuery(
@@ -380,6 +382,46 @@ void main() {
         ),
       );
       expect(pill.center.dy - disc.center.dy, closeTo(17, 0.5));
+    });
+
+    testWidgets('in Arabic the card keeps 16 px from the right edge', (
+      tester,
+    ) async {
+      await _pumpAtTextScale(
+        tester,
+        size: const Size(1280, 810),
+        scale: 1.0,
+        locale: const Locale('ar'),
+      );
+      final card = find.descendant(
+        of: find.byType(WebSidebar),
+        matching: find.byType(Container),
+      );
+
+      expect(tester.getRect(card.first).right, 1280 - 16);
+    });
+
+    testWidgets('a web menu row under the mouse paints no grey', (
+      tester,
+    ) async {
+      await _pumpAtTextScale(tester, size: const Size(1280, 810), scale: 1.0);
+      final row = tester.getCenter(find.text('Recordings'));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: row);
+      await tester.pumpAndSettle();
+
+      final ink = tester.renderObject(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Recordings'),
+            matching: find.byType(Pressable),
+          ),
+          matching: find.byType(Material),
+        ),
+      );
+      final grey = Theme.of(tester.element(find.text('Recordings'))).hoverColor;
+      expect(ink, isNot(paints..rect(color: grey)));
+      await mouse.removePointer();
     });
 
     testWidgets(
