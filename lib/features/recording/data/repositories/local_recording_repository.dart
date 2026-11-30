@@ -57,6 +57,22 @@ class LocalRecordingRepository {
         .get();
   }
 
+  Future<List<String>> latestStorytellerIds(String projectId) async {
+    final t = _db.localRecordings;
+    final latest = t.recordedAt.max();
+    final query = _db.selectOnly(t)
+      ..addColumns([t.storytellerId, latest])
+      ..where(
+        t.projectId.equals(projectId) &
+            t.storytellerId.isNotNull() &
+            t.id.isNotExp(t.serverId),
+      )
+      ..groupBy([t.storytellerId])
+      ..orderBy([OrderingTerm.desc(latest)]);
+    final rows = await query.get();
+    return [for (final row in rows) row.read(t.storytellerId)!];
+  }
+
   Future<LocalRecording?> getRecordingById(String id) async {
     return (_db.select(
       _db.localRecordings,
