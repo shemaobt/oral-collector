@@ -41,6 +41,7 @@ class RecordingStep extends ConsumerStatefulWidget {
     required this.subcategoryName,
     this.registerName,
     required this.onRecordingComplete,
+    this.startsAtOnce = false,
   });
 
   final String genreId;
@@ -49,6 +50,7 @@ class RecordingStep extends ConsumerStatefulWidget {
   final String? subcategoryName;
   final String? registerName;
   final ValueChanged<RecordingResult> onRecordingComplete;
+  final bool startsAtOnce;
 
   @override
   ConsumerState<RecordingStep> createState() => _RecordingStepState();
@@ -59,6 +61,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   bool _wasBackgrounded = false;
   bool _showBackgroundResumeBanner = false;
   Timer? _backgroundBannerTimer;
+  bool _starting = false;
 
   @override
   void initState() {
@@ -67,7 +70,15 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     Future.microtask(() {
       if (!mounted) return;
       ref.read(inputDeviceNotifierProvider.notifier).refresh();
+      if (widget.startsAtOnce) _startOnce();
     });
+  }
+
+  void _startOnce() {
+    final notifier = ref.read(recordingSessionNotifierProvider.notifier);
+    unawaited(
+      _handleRecordTap(notifier, ref.read(recordingSessionNotifierProvider)),
+    );
   }
 
   @override
@@ -121,8 +132,16 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     RecordingSessionNotifier notifier,
     RecordingState recState,
   ) async {
-    if (recState.isRecording || recState.isPaused) return;
+    if (recState.isRecording || recState.isPaused || _starting) return;
+    _starting = true;
+    try {
+      await _start(notifier);
+    } finally {
+      _starting = false;
+    }
+  }
 
+  Future<void> _start(RecordingSessionNotifier notifier) async {
     final check = await notifier.checkStorageBeforeStart();
     if (!mounted) return;
 

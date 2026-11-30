@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -5,19 +8,30 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
 
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
+import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
+import 'package:oral_collector/features/home/presentation/home_screen.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/register_selection_step.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
@@ -27,9 +41,12 @@ import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
+import 'package:oral_collector/shared/widgets/record_button.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
+import 'package:record/record.dart';
 
 import '../../support/notice_fill.dart';
+import '../../support/router_app.dart';
 
 class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
   _FakeRecordingSessionNotifier(this._initial);
@@ -87,6 +104,43 @@ class _Projects extends ProjectNotifier {
 
   @override
   ProjectState build() => ProjectState(activeProject: _active);
+
+  @override
+  Future<void> fetchProjects() async {}
+}
+
+class _Recorder extends Mock implements AudioRecorder {}
+
+class _NoDevices extends InputDeviceNotifier {
+  @override
+  InputDeviceState build() => const InputDeviceState();
+
+  @override
+  Future<void> refresh() async {}
+}
+
+class _QuietHome extends HomeNotifier {
+  @override
+  HomeState build() => const HomeState();
+
+  @override
+  Future<void> refreshAll() async {}
+}
+
+const _roomy = StorageCheck(
+  severity: PreStartSeverity.ok,
+  freeBytes: 1 << 40,
+  estimatedSeconds: 1 << 20,
+);
+
+class _Storage extends StorageGuard {
+  _Storage([Completer<StorageCheck<PreStartSeverity>>? held])
+    : answer = held ?? (Completer()..complete(_roomy));
+
+  final Completer<StorageCheck<PreStartSeverity>> answer;
+
+  @override
+  Future<StorageCheck<PreStartSeverity>> checkBeforeStart() => answer.future;
 }
 
 const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
@@ -598,6 +652,115 @@ void main() {
       expect(find.text(opens ? 'record page' : 'home page'), findsOneWidget);
     });
   }
+
+  group('the record disc records at once (ENG-3121)', () {
+    late AppDatabase db;
+    late _Recorder recorder;
+
+    setUpAll(() {
+      registerFallbackValue(const RecordConfig());
+      registerFallbackValue(Duration.zero);
+    });
+
+    setUp(() {
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      recorder = _Recorder();
+      when(() => recorder.hasPermission()).thenAnswer((_) async => true);
+      when(
+        () => recorder.start(any(), path: any(named: 'path')),
+      ).thenAnswer((_) async {});
+      when(
+        () => recorder.onAmplitudeChanged(any()),
+      ).thenAnswer((_) => const Stream<Amplitude>.empty());
+      when(
+        () => recorder.onStateChanged(),
+      ).thenAnswer((_) => const Stream<RecordState>.empty());
+      when(() => recorder.dispose()).thenAnswer((_) async {});
+    });
+
+    Future<ProviderContainer> tapDisc(
+      WidgetTester tester, {
+      Project? activeProject = _project,
+      _Storage? storage,
+    }) async {
+      final app = await pumpApp(
+        tester,
+        at: '/home',
+        overrides: [
+          projectNotifierProvider.overrideWith(() => _Projects(activeProject)),
+          homeNotifierProvider.overrideWith(_QuietHome.new),
+          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
+          appDatabaseProvider.overrideWithValue(db),
+          isWebPlatformProvider.overrideWithValue(true),
+          webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
+          storageGuardProvider.overrideWithValue(storage ?? _Storage()),
+          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+        ],
+      );
+      addTearDown(db.close);
+      await tester.tap(find.byType(RoundButton));
+      await tester.pump();
+      await tester.pump();
+      return app;
+    }
+
+    Future<void> leave(WidgetTester tester, ProviderContainer app) async {
+      await tester.pumpWidget(const SizedBox());
+      app.dispose();
+    }
+
+    Future<List<RecordingSession>> sessions() =>
+        db.select(db.recordingSessions).get();
+
+    testWidgets('a tap opens the recording screen already recording, '
+        'with no question first', (tester) async {
+      final app = await tapDisc(tester);
+
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expect(find.byType(RegisterSelectionStep), findsNothing);
+      expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
+      await leave(tester, app);
+    });
+
+    testWidgets('the recording is classified with the unclassified sentinels '
+        'and no register', (tester) async {
+      final app = await tapDisc(tester);
+
+      final rows = await sessions();
+      expect(rows, hasLength(1));
+      expect(rows.single.projectId, _project.id);
+      expect(rows.single.genreId, kUnclassifiedGenreId);
+      expect(rows.single.subcategoryId, kUnclassifiedSubcategoryId);
+      expect(rows.single.registerId, isNull);
+      await leave(tester, app);
+    });
+
+    testWidgets('with no active project a tap records nothing and stays on '
+        'Home', (tester) async {
+      final app = await tapDisc(tester, activeProject: null);
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(app.read(recordingSessionNotifierProvider).isRecording, isFalse);
+      expect(await sessions(), isEmpty);
+    });
+
+    testWidgets('a tap on the record button while the disc is still starting '
+        'starts one recording, not two', (tester) async {
+      final storage = _Storage(Completer());
+      final app = await tapDisc(tester, storage: storage);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(app.read(recordingSessionNotifierProvider).isRecording, isFalse);
+      await tester.tap(find.byType(RecordButton));
+      await tester.pump();
+      storage.answer.complete(_roomy);
+      await tester.pump();
+      await tester.pump();
+
+      expect(await sessions(), hasLength(1));
+      await leave(tester, app);
+    });
+  });
 
   testWidgets('idle state allows tab navigation without snackbar or dialog', (
     tester,

@@ -16,7 +16,6 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/genre_selection_step.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_card.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 
@@ -285,24 +284,6 @@ void main() {
     expect(find.text('2.0 KB'), findsOneWidget);
   });
 
-  testWidgets('Record starts at its first step after a visit to Home', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      at: '/record',
-      overrides: [genreNotifierProvider.overrideWith(_OneGenre.new)],
-    );
-    await tester.tap(find.text('Folk Tale'));
-    await settle(tester);
-    expect(find.byType(GenreSelectionStep), findsNothing);
-
-    await _tapTab(tester, 'Home');
-    await _tapTab(tester, 'Record');
-
-    expect(find.byType(GenreSelectionStep), findsOneWidget);
-  });
-
   testWidgets('a second recovery opens on its own recording', (tester) async {
     final app = await _pump(tester, at: '/home');
     Future<RecordingResult> recover(String name) async {
@@ -324,23 +305,6 @@ void main() {
     final second = await recover('second');
 
     expect(app.read(pendingRecordingDecisionProvider), same(second));
-  });
-
-  testWidgets('Record starts at its first step after a visit to Home, '
-      'even when it was opened on a genre', (tester) async {
-    final app = await _pump(
-      tester,
-      at: '/home',
-      overrides: [genreNotifierProvider.overrideWith(_OneGenre.new)],
-    );
-    app.read(routerProvider).go('/record?genreId=g1');
-    await settle(tester);
-    expect(find.byType(GenreSelectionStep), findsNothing);
-
-    await _tapTab(tester, 'Home');
-    await _tapTab(tester, 'Record');
-
-    expect(find.byType(GenreSelectionStep), findsOneWidget);
   });
 
   testWidgets('a new entry into Record leaves no question for the tabs', (
