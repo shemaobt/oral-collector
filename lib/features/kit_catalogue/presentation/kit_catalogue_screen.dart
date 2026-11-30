@@ -6,6 +6,7 @@ import '../../../shared/widgets/app_switch.dart';
 import '../../../shared/widgets/section_header.dart';
 import 'sections/kit_colors.dart';
 import 'sections/kit_discs.dart';
+import 'sections/kit_fields.dart';
 import 'sections/kit_signs.dart';
 
 class KitSection {
@@ -19,6 +20,7 @@ const kitSections = <KitSection>[
   KitSection('Cores e letras', KitColors()),
   KitSection('Sinais e números, a pincel', KitSigns()),
   KitSection('Discos e botões', KitDiscs()),
+  KitSection('Campos e escolhas', KitFields()),
 ];
 
 class KitCatalogueScreen extends StatefulWidget {
