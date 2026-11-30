@@ -102,7 +102,7 @@ class _ScreenTop extends StatelessWidget {
     final titleText = _HeaderTitle(title: title);
     final trailing = [
       for (final (i, action) in (actions ?? const <Widget>[]).indexed) ...[
-        if (i > 0) const SizedBox(width: _actionsGap),
+        if (i > 0) const SizedBox(width: _actionsGap - 2 * _discInset),
         Semantics(container: true, child: action),
       ],
     ];
@@ -120,7 +120,7 @@ class _ScreenTop extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
                   start: back == null ? _edge : _edge - _discInset,
-                  end: _edge,
+                  end: trailing.isEmpty ? _edge : _edge - _discInset,
                 ),
                 child: Row(
                   children: [
