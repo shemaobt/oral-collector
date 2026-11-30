@@ -3013,4 +3013,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'وصل محتوى الصوت مختلفًا عمّا أُرسل';
+
+  @override
+  String get recordings_viewAll => 'الكل';
+
+  @override
+  String get recordings_viewMissing => 'ينقصه شيء';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'ينقصه شيء · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'في الانتظار';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'في الانتظار · $count';
+  }
 }

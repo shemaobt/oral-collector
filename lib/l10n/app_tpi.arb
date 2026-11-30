@@ -1051,5 +1051,10 @@
   "recording_uploadRefusedMessage": "Server i no laikim dispela send. Yu ken traim gen.",
   "recording_uploadRefusalObjectMissing": "audio i no kamap long server",
   "recording_uploadRefusalSizeMismatch": "bikpela bilong audio i no stret long dispela i stap long rekod",
-  "recording_uploadRefusalChecksumMismatch": "samting insait long audio i kamap narapela kain long wanem i go"
+  "recording_uploadRefusalChecksumMismatch": "samting insait long audio i kamap narapela kain long wanem i go",
+  "recordings_viewAll": "Olgeta",
+  "recordings_viewMissing": "I no pinis",
+  "recordings_viewMissingCount": "I no pinis · {count}",
+  "recordings_viewWaiting": "Wet",
+  "recordings_viewWaitingCount": "Wet · {count}"
 }

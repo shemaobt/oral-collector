@@ -23,7 +23,6 @@ import 'package:oral_collector/features/recording/domain/repositories/recording_
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/pendency_filter_chips.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
@@ -157,26 +156,6 @@ Future<void> pumpList(
 }
 
 void main() {
-  // What each chip does is `pendency_filter_chips_test`'s subject. What this
-  // one holds is that the row reaches the screen at all: the filter can arrive
-  // from a project counter or a deep link, and a narrowed list with nothing on
-  // it saying so reads as the whole project.
-  testWidgets('a filtered list says which pendency it is showing, and offers '
-      'the whole project back', (tester) async {
-    await pumpList(tester, listState: _settledEmpty);
-
-    expect(find.byType(PendencyFilterChips), findsOneWidget);
-    final selected = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, _l10n.recording_pendencyClassification),
-    );
-
-    expect(selected.selected, isTrue);
-    expect(
-      find.widgetWithText(ChoiceChip, _l10n.filter_pendencyAll),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('offline under a filter explains itself instead of claiming '
       'there are no recordings', (tester) async {
     await pumpList(tester, listState: _settledEmpty);

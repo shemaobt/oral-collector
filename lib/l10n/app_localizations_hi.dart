@@ -3015,4 +3015,23 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'ऑडियो की सामग्री भेजी गई सामग्री से अलग पहुँची';
+
+  @override
+  String get recordings_viewAll => 'सब';
+
+  @override
+  String get recordings_viewMissing => 'कुछ बाकी';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'कुछ बाकी · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'प्रतीक्षा में';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'प्रतीक्षा में · $count';
+  }
 }

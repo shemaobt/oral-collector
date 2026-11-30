@@ -793,9 +793,9 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     state = state.copyWith(selectedFilter: filter);
   }
 
-  Future<void> setView(RecordingsView view) async {
+  Future<void> setView(RecordingsView view, {bool refresh = true}) async {
     state = state.copyWith(view: view);
-    await fetchRecordings();
+    if (refresh) await fetchRecordings();
   }
 
   void setSearchQuery(String query) {

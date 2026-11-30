@@ -2895,4 +2895,23 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       '오디오 내용이 보낸 것과 다르게 도착했습니다';
+
+  @override
+  String get recordings_viewAll => '전체';
+
+  @override
+  String get recordings_viewMissing => '빠진 정보';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return '빠진 정보 · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => '대기 중';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return '대기 중 · $count';
+  }
 }

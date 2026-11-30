@@ -1235,5 +1235,10 @@
   "recording_uploadRefusedMessage": "上传被拒绝。您可以重试。",
   "recording_uploadRefusalObjectMissing": "音频未到达服务器",
   "recording_uploadRefusalSizeMismatch": "音频大小与记录的大小不一致",
-  "recording_uploadRefusalChecksumMismatch": "音频内容与发送的不一致"
+  "recording_uploadRefusalChecksumMismatch": "音频内容与发送的不一致",
+  "recordings_viewAll": "全部",
+  "recordings_viewMissing": "缺少信息",
+  "recordings_viewMissingCount": "缺少信息 · {count}",
+  "recordings_viewWaiting": "等待中",
+  "recordings_viewWaitingCount": "等待中 · {count}"
 }
