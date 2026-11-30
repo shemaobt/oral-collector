@@ -136,8 +136,9 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
       if (!kIsWeb) {
         await RecordingTrash.tidyAtLaunch(
           ref.read(recordingSessionRepositoryProvider),
+          thenScan: ref.read(recoveryCoordinatorProvider).scanOnStartup,
+          reporter: ref.read(errorReporterProvider),
         );
-        await ref.read(recoveryCoordinatorProvider).scanOnStartup();
         await RecordingLiveActivity.instance.endAll();
       } else {
         // The browser's counterpart to pruneOldTrash: recordings abandoned

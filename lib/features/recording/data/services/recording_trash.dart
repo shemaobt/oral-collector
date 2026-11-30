@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/observability/error_reporter.dart';
 import '../repositories/recording_session_repository.dart';
 import 'audio_path_resolver.dart';
 
@@ -110,9 +111,19 @@ class RecordingTrash {
     return true;
   }
 
-  static Future<void> tidyAtLaunch(RecordingSessionRepository sessions) async {
-    await _reconcileRecordings(sessions);
-    await pruneOldTrash();
+  static Future<void> tidyAtLaunch(
+    RecordingSessionRepository sessions, {
+    required Future<void> Function() thenScan,
+    required ErrorReporter reporter,
+  }) async {
+    try {
+      await _reconcileRecordings(sessions);
+      await pruneOldTrash();
+    } on FileSystemException catch (error, stack) {
+      reporter.reportError(error, stack);
+      return;
+    }
+    await thenScan();
   }
 
   static Future<void> _reconcileRecordings(

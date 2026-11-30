@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_trash.dart';
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
@@ -220,22 +221,49 @@ void main() {
     expect(await status(), 'active');
   });
 
-  Future<void> restart() => RecordingTrash.tidyAtLaunch(sessions);
+  Future<void> restart() => RecordingTrash.tidyAtLaunch(
+    sessions,
+    thenScan: () async {},
+    reporter: const NoopErrorReporter(),
+  );
 
-  test('a launch that cannot read the rows prunes nothing', () async {
-    final paths = await seedSession();
-    await RecordingTrash.putRecordingInTrash(sessions, 's1');
-    for (final f in trashed()) {
-      f.setLastModifiedSync(DateTime.now().subtract(const Duration(days: 2)));
-    }
+  test(
+    'a launch that cannot read the trash reports it, prunes nothing and skips the scan',
+    () async {
+      final paths = await seedSession();
+      await RecordingTrash.putRecordingInTrash(sessions, 's1');
+      for (final f in trashed()) {
+        f.setLastModifiedSync(DateTime.now().subtract(const Duration(days: 2)));
+      }
+      final trash = '${docs.path}/.trash';
+      Process.runSync('chmod', ['000', trash]);
+      final reporter = _Reported();
+      var scanned = false;
 
-    await expectLater(
-      RecordingTrash.tidyAtLaunch(_RowReadFails(db)),
-      throwsStateError,
+      await RecordingTrash.tidyAtLaunch(
+        sessions,
+        thenScan: () async => scanned = true,
+        reporter: reporter,
+      );
+      Process.runSync('chmod', ['755', trash]);
+
+      expect(reporter.errors.single, isA<FileSystemException>());
+      expect(scanned, isFalse);
+      expect(present(paths), isEmpty);
+      expect(trashedAudio(), hasLength(3));
+    },
+  );
+
+  test('a launch that reconciles the trash then scans', () async {
+    var scanned = false;
+
+    await RecordingTrash.tidyAtLaunch(
+      sessions,
+      thenScan: () async => scanned = true,
+      reporter: const NoopErrorReporter(),
     );
 
-    expect(present(paths), isEmpty);
-    expect(trashedAudio(), hasLength(3));
+    expect(scanned, isTrue);
   });
 
   for (final daysOff in [0, 2]) {
@@ -353,10 +381,15 @@ class _RowWriteFails extends RecordingSessionRepository {
       throw StateError('the row cannot be written');
 }
 
-class _RowReadFails extends RecordingSessionRepository {
-  _RowReadFails(super.db);
+class _Reported extends NoopErrorReporter {
+  final errors = <Object>[];
 
   @override
-  Future<RecordingSession?> getById(String id) =>
-      throw StateError('the rows cannot be read');
+  void reportError(
+    Object error,
+    StackTrace? stackTrace, {
+    Map<String, String>? tags,
+    Map<String, Object?>? context,
+    ErrorLevel level = ErrorLevel.error,
+  }) => errors.add(error);
 }
