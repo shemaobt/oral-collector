@@ -371,7 +371,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     // Bail while a full fetchRecordings is in flight (isLoading or
     // isRefreshing): it will reset the list and _serverOffset on apply, so a
     // page fetched against the current offset would be stale and drop records.
-    if (state.isLoadingMore ||
+    if (state.view == RecordingsView.waiting ||
+        state.isLoadingMore ||
         !state.hasMore ||
         state.isLoading ||
         state.isRefreshing) {

@@ -3038,6 +3038,35 @@ void main() {
       },
     );
 
+    test('scrolling «Esperando» never asks the server for a page', () async {
+      onServer(
+        anyMissing: false,
+        answer: () async =>
+            List.generate(50, (i) => _makeServerRecording('s$i')),
+      );
+      missingOnServer(0);
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.fetchRecordings();
+      expect(container.read(recordingsListNotifierProvider).hasMore, isTrue);
+      await notifier.setView(RecordingsView.waiting);
+
+      await notifier.loadMore();
+
+      verifyNever(
+        () => api.listRecordings(
+          any(),
+          offset: 50,
+          limit: any(named: 'limit'),
+          userId: any(named: 'userId'),
+          storytellerId: any(named: 'storytellerId'),
+          reviewFlag: any(named: 'reviewFlag'),
+          anyReviewFlag: any(named: 'anyReviewFlag'),
+        ),
+      );
+    });
+
     test('a search or a filter never changes the two numbers', () async {
       onServer(anyMissing: false, answer: () async => const []);
       onServer(anyMissing: true, answer: () async => const []);
