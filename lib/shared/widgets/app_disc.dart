@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/genre_colors.dart';
+import 'app_window.dart';
 import 'hand_cut_disc.dart';
 import 'printed_shadow_scope.dart';
 
@@ -55,7 +56,11 @@ class AppDisc extends StatelessWidget {
     final colors = AppColors.of(context);
     final genres = GenreColors.of(context).tones;
     final shadows = PrintedShadows.of(context);
-    final (fill, sign, shadow) = switch (tone) {
+    final DiscTone shown =
+        tone == DiscTone.onCard && AppWindow.contains(context)
+        ? DiscTone.resting
+        : tone;
+    final (fill, sign, shadow) = switch (shown) {
       DiscTone.resting => (colors.card, colors.foreground, shadows.paper),
       DiscTone.onCard => (colors.pale, colors.foreground, shadows.paper),
       DiscTone.action => (colors.primary, colors.card, shadows.ink),
