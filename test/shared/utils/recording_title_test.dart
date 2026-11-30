@@ -4,8 +4,7 @@ import 'package:oral_collector/shared/utils/recording_title.dart';
 
 void main() {
   setUpAll(() async {
-    await initializeDateFormatting('en');
-    await initializeDateFormatting('pt');
+    await initializeDateFormatting();
   });
 
   group('defaultRecordingTitle', () {
@@ -23,6 +22,34 @@ void main() {
         defaultRecordingTitle(locale: 'en', now: started),
         '23 Nov, 14:32',
       );
+    });
+
+    test('writes each supported language in its own order', () {
+      final titles = {
+        for (final locale in [
+          'es',
+          'fr',
+          'sw',
+          'id',
+          'zh',
+          'ko',
+          'ar',
+          'hi',
+          'tpi',
+        ])
+          locale: defaultRecordingTitle(locale: locale, now: started),
+      };
+      expect(titles, {
+        'es': '23 nov, 14:32',
+        'fr': '23 nov, 14:32',
+        'sw': '23 Nov, 14:32',
+        'id': '23 Nov, 14:32',
+        'zh': '11月23日 14:32',
+        'ko': '11월 23일 14:32',
+        'ar': '23 نوفمبر، 14:32',
+        'hi': '23 नव॰, 14:32',
+        'tpi': '23 Nov, 14:32',
+      });
     });
 
     test('adds the seconds when the project already holds that title', () {
@@ -54,27 +81,27 @@ void main() {
       expect(result, 'My Recording');
     });
 
-    // The default title carries the current second, so a single reference read
-    // races the call whenever the clock ticks between the two. Bracketing the
-    // call pins it without loosening the assertion.
-    void expectDefaultTitle(String? input) {
-      final before = defaultRecordingTitle(locale: 'en');
-      final result = resolveRecordingTitle(input, locale: 'en');
-      final after = defaultRecordingTitle(locale: 'en');
-      expect(result, isNotEmpty);
-      expect(result, anyOf(before, after));
+    final started = DateTime(2026, 11, 23, 14, 32, 7);
+
+    for (final input in ['', '   ', null]) {
+      test('names an empty input "$input" after the start time', () {
+        expect(
+          resolveRecordingTitle(input, locale: 'pt', now: started),
+          '23 nov, 14:32',
+        );
+      });
     }
 
-    test('returns default title when input is empty', () {
-      expectDefaultTitle('');
-    });
-
-    test('returns default title when input is whitespace only', () {
-      expectDefaultTitle('   ');
-    });
-
-    test('returns default title when input is null', () {
-      expectDefaultTitle(null);
+    test('adds the seconds to an empty input when the title is taken', () {
+      expect(
+        resolveRecordingTitle(
+          '',
+          locale: 'pt',
+          now: started,
+          existing: ['23 nov, 14:32'],
+        ),
+        '23 nov, 14:32:07',
+      );
     });
   });
 

@@ -1,26 +1,44 @@
 import 'package:intl/intl.dart' as intl;
 
+const _monthWithDayMark = {'zh', 'ko'};
+
 String defaultRecordingTitle({
   String? locale,
   DateTime? now,
   Iterable<String?> existing = const [],
 }) {
   final at = now ?? DateTime.now();
-  final month = intl.DateFormat.MMM(locale).format(at).replaceAll('.', '');
-  final time = intl.DateFormat.Hm(locale).format(at);
-  final title = '${at.day} $month, $time';
+  final known = intl.Intl.verifiedLocale(
+    locale,
+    intl.DateFormat.localeExists,
+    onFailure: (_) => 'en',
+  );
+  final title = '${_dayAndMonth(known, at)}${_two(at.hour)}:${_two(at.minute)}';
   if (!isTitleTaken(existing, title)) return title;
-  return '$title:${at.second.toString().padLeft(2, '0')}';
+  return '$title:${_two(at.second)}';
+}
+
+String _two(int n) => n.toString().padLeft(2, '0');
+
+String _dayAndMonth(String? locale, DateTime at) {
+  final language = intl.Intl.shortLocale(locale ?? 'en');
+  if (_monthWithDayMark.contains(language)) {
+    return '${intl.DateFormat.MMMd(locale).format(at)} ';
+  }
+  final month = intl.DateFormat.MMM(locale).format(at).replaceAll('.', '');
+  final comma = language == 'ar' ? '،' : ',';
+  return '${at.day} $month$comma ';
 }
 
 String resolveRecordingTitle(
   String? input, {
   String? locale,
+  DateTime? now,
   Iterable<String?> existing = const [],
 }) {
   final trimmed = input?.trim() ?? '';
   if (trimmed.isEmpty) {
-    return defaultRecordingTitle(locale: locale, existing: existing);
+    return defaultRecordingTitle(locale: locale, now: now, existing: existing);
   }
   return trimmed;
 }
