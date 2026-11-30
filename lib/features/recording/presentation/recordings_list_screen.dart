@@ -293,16 +293,17 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     // search sieve emptying the list is this device's doing, and blaming the
     // connection for it sends the user looking for a signal they do not need.
     final pendencyUnanswered =
-        (listState.selectedReviewFlag != null ||
-            listState.view == RecordingsView.missing) &&
-        listState.recordings.isEmpty &&
+        (listState.view == RecordingsView.missing
+            ? listState.viewIsEmpty
+            : listState.selectedReviewFlag != null &&
+                  listState.recordings.isEmpty) &&
         (isOffline || listState.fetchFailed);
     final activeProject = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject),
     );
 
     return UpdatingLine(
-      checking: listState.isRefreshing,
+      checking: listState.checking,
       child: Scaffold(
         body: activeProject == null
             ? EmptyState(
@@ -366,6 +367,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                 ? l10n.recordings_waitingLine(
                                     listState.waitingCount,
                                   )
+                                : listState.loading || listState.checking
+                                ? ''
                                 : listState.hasMore
                                 ? '${shown.length}+'
                                 : l10n.recordings_count(shown.length),
@@ -402,12 +405,12 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     ),
                     sliver: SliverToBoxAdapter(
                       child: ArriveSwap(
-                        waiting: listState.isLoading,
+                        waiting: listState.loading,
                         shapes: const StillRows(),
                       ),
                     ),
                   ),
-                  listState.isLoading
+                  listState.loading
                       ? const SliverToBoxAdapter(child: SizedBox.shrink())
                       : filtered.isEmpty
                       ? SliverFillRemaining(
@@ -514,7 +517,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                           ),
                         ),
 
-                  if (!listState.isLoading && listState.isLoadingMore)
+                  if (!listState.loading && listState.isLoadingMore)
                     const SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.symmetric(
@@ -723,7 +726,7 @@ class _PendencyFilterUnanswered extends ConsumerWidget {
       // is worth asking again before giving the filter up.
       action: offline
           ? FilledButton.icon(
-              onPressed: notifier.clearAllFilters,
+              onPressed: () => notifier.setView(RecordingsView.all),
               icon: const Icon(LucideIcons.x, size: 18),
               label: Text(l10n.filter_clearAll),
             )
