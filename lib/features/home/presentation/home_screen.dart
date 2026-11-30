@@ -135,6 +135,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
           context: context,
           isDismissible: false,
           isScrollControlled: true,
+          useRootNavigator: true,
           scrollable: false,
           constraints: const BoxConstraints(maxWidth: 600),
           builder: (_) => const LocalePickerSheet(closable: false),

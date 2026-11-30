@@ -485,6 +485,7 @@ class _LanguageSection extends StatelessWidget {
               showAppSheet(
                 context: context,
                 isScrollControlled: true,
+                useRootNavigator: true,
                 scrollable: false,
                 constraints: const BoxConstraints(maxWidth: 600),
                 builder: (_) => const LocalePickerSheet(),

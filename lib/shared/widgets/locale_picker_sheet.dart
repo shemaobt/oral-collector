@@ -117,6 +117,7 @@ class _LanguageRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = localeNativeNames[locale.languageCode] ?? locale.languageCode;
     return Semantics(
+      container: true,
       button: true,
       selected: chosen,
       inMutuallyExclusiveGroup: true,
