@@ -27,9 +27,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_profile => 'الملف الشخصي';
 
   @override
-  String get nav_admin => 'المشرف';
-
-  @override
   String get common_cancel => 'إلغاء';
 
   @override
@@ -87,25 +84,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'من Shema';
-
-  @override
-  String get auth_heroTagline => 'احفظ الأصوات.\nشارك القصص.';
+  String get auth_heroTagline => 'احفظ الأصوات. شارك القصص.';
 
   @override
   String get auth_welcomeBack => 'مرحباً بعودتك';
-
-  @override
-  String get auth_welcome => 'مرحباً ';
-
-  @override
-  String get auth_back => 'رجوع';
-
-  @override
-  String get auth_createWord => 'إنشاء ';
-
-  @override
-  String get auth_account => 'حساب';
 
   @override
   String get auth_signInSubtitle => 'سجّل الدخول لمتابعة جمع القصص.';
@@ -308,6 +290,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_seeAll => 'عرض الكل';
 
   @override
+  String get home_tableRecording => 'التسجيل';
+
+  @override
+  String get home_tableWhen => 'متى';
+
+  @override
+  String get home_tableState => 'الحالة';
+
+  @override
   String get home_inviteAsMember => 'دعوة للانضمام كعضو';
 
   @override
@@ -321,6 +312,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get home_notSent => 'لم يُرسل';
+
+  @override
+  String get home_notFinished => 'لم يكتمل الإرسال';
 
   @override
   String get home_resolve => 'حل';
@@ -349,6 +343,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get home_loadingGenres => 'جارٍ تحميل الأنواع...';
+
+  @override
+  String get home_loadFailed => 'تعذّر تحميل المشروع.';
+
+  @override
+  String get home_noProject => 'أنت لست في مشروع بعد';
+
+  @override
+  String get home_noProjectAskInvite => 'اطلب من المسؤول عن المشروع أن يدعوك.';
+
+  @override
+  String get home_noProjectAcceptInvite => 'اقبل الدعوة لتبدأ.';
+
+  @override
+  String get home_noProjectCreateOrAsk => 'أنشئ مشروعًا أو اطلب دعوة.';
+
+  @override
+  String get nav_recordOffNoProject => 'تسجيل، متوقف: أنت لست في مشروع بعد';
 
   @override
   String format_spokenHours(int count) {
@@ -1641,23 +1653,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return 'تم بدء التنظيف لـ $success من $total تسجيلات';
-  }
-
-  @override
-  String get genre_title => 'النوع';
-
-  @override
-  String get genre_notFound => 'النوع غير موجود';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count تسجيلات',
-      one: 'تسجيل واحد',
-    );
-    return '$_temp0';
   }
 
   @override

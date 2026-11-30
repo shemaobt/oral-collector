@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -17,6 +17,8 @@ class HomeTop extends StatelessWidget {
     required this.avatarUrl,
     required this.onSwitchProject,
     required this.onOpenProfile,
+    this.standIn,
+    this.showPerson = true,
   });
 
   final String? projectName;
@@ -25,6 +27,8 @@ class HomeTop extends StatelessWidget {
   final String? avatarUrl;
   final VoidCallback onSwitchProject;
   final VoidCallback onOpenProfile;
+  final Widget? standIn;
+  final bool showPerson;
 
   static const double _touch = 48;
   static const double _disc = 44;
@@ -42,7 +46,15 @@ class HomeTop extends StatelessWidget {
       children: [
         Expanded(
           child: name == null
-              ? const SizedBox.shrink()
+              ? standIn ??
+                    Text(
+                      l10n.nav_home,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.displayMedium?.copyWith(color: ink),
+                    )
               : Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Semantics(
@@ -79,28 +91,29 @@ class HomeTop extends StatelessWidget {
                   ),
                 ),
         ),
-        const SizedBox(width: SpacingScale.s16),
-        Semantics(
-          button: true,
-          label: l10n.profile_openFor(person),
-          onTap: onOpenProfile,
-          excludeSemantics: true,
-          child: SizedBox.square(
-            dimension: _touch,
-            child: Pressable(
-              onTap: onOpenProfile,
-              customBorder: const CircleBorder(),
-              child: Center(
-                child: UserAvatar(
-                  radius: _disc / 2,
-                  avatarUrl: avatarUrl,
-                  displayName: displayName,
-                  email: email,
+        if (showPerson) const SizedBox(width: SpacingScale.s16),
+        if (showPerson)
+          Semantics(
+            button: true,
+            label: l10n.profile_openFor(person),
+            onTap: onOpenProfile,
+            excludeSemantics: true,
+            child: SizedBox.square(
+              dimension: _touch,
+              child: Pressable(
+                onTap: onOpenProfile,
+                customBorder: const CircleBorder(),
+                child: Center(
+                  child: UserAvatar(
+                    radius: _disc / 2,
+                    avatarUrl: avatarUrl,
+                    displayName: displayName,
+                    email: email,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

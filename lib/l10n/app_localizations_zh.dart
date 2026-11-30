@@ -27,9 +27,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_profile => '个人资料';
 
   @override
-  String get nav_admin => '管理';
-
-  @override
   String get common_cancel => '取消';
 
   @override
@@ -87,25 +84,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => '由 Shema 提供';
-
-  @override
-  String get auth_heroTagline => '保存声音。\n分享故事。';
+  String get auth_heroTagline => '保存声音。分享故事。';
 
   @override
   String get auth_welcomeBack => '欢迎回来';
-
-  @override
-  String get auth_welcome => '欢迎 ';
-
-  @override
-  String get auth_back => '回来';
-
-  @override
-  String get auth_createWord => '创建 ';
-
-  @override
-  String get auth_account => '账户';
 
   @override
   String get auth_signInSubtitle => '登录以继续收集故事。';
@@ -302,6 +284,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_seeAll => '查看全部';
 
   @override
+  String get home_tableRecording => '录音';
+
+  @override
+  String get home_tableWhen => '时间';
+
+  @override
+  String get home_tableState => '状态';
+
+  @override
   String get home_inviteAsMember => '邀请以成员身份加入';
 
   @override
@@ -315,6 +306,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get home_notSent => '未发送';
+
+  @override
+  String get home_notFinished => '未发送完成';
 
   @override
   String get home_resolve => '处理';
@@ -343,6 +337,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get home_loadingGenres => '加载体裁中...';
+
+  @override
+  String get home_loadFailed => '无法加载项目。';
+
+  @override
+  String get home_noProject => '你还没有加入任何项目';
+
+  @override
+  String get home_noProjectAskInvite => '请负责项目的人邀请你。';
+
+  @override
+  String get home_noProjectAcceptInvite => '接受邀请即可开始。';
+
+  @override
+  String get home_noProjectCreateOrAsk => '创建项目或请求邀请。';
+
+  @override
+  String get nav_recordOffNoProject => '录音，已停用：你还没有加入任何项目';
 
   @override
   String format_spokenHours(int count) {
@@ -1574,23 +1586,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return '已触发 $total 条录音中 $success 条的清理';
-  }
-
-  @override
-  String get genre_title => '体裁';
-
-  @override
-  String get genre_notFound => '未找到体裁';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 条录音',
-      one: '1 条录音',
-    );
-    return '$_temp0';
   }
 
   @override

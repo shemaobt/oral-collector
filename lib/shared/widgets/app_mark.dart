@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 
 enum MarkSize {
   sheet(37, 30),
+  panel(42, 34),
   opening(80, 64);
 
   const MarkSize(this.width, this.height);

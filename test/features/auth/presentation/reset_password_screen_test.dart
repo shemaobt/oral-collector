@@ -80,7 +80,7 @@ void main() {
     'a dead link': (http.Response('', 401), l10n.auth_invalidResetLink),
     'a 500': (http.Response('', 500), l10n.auth_failOtherTitle),
     'a network failure': (http.ClientException(''), l10n.auth_failNetworkTitle),
-    'a TLS failure': (const HandshakeException(), l10n.auth_failOtherTitle),
+    'a TLS failure': (const HandshakeException(), l10n.auth_failNetworkTitle),
   };
   for (final MapEntry(key: name, value: (answer, title)) in failures.entries) {
     testWidgets('$name shows the band, never the password changed', (t) async {
