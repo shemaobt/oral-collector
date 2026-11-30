@@ -1,13 +1,22 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_trash.dart';
+import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
+import 'package:path/path.dart' as p;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Directory docs;
+  late AppDatabase db;
+  late RecordingSessionRepository sessions;
 
   setUp(() {
     docs = Directory.systemTemp.createTempSync('recording_trash_');
@@ -16,9 +25,62 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    sessions = RecordingSessionRepository(db);
   });
 
-  tearDown(() => docs.deleteSync(recursive: true));
+  tearDown(() async {
+    await db.close();
+    if (docs.existsSync()) docs.deleteSync(recursive: true);
+  });
+
+  Future<List<String>> seedSession({String? anchor, String? dir}) async {
+    final paths = [
+      for (var i = 0; i < 3; i++)
+        SegmentPaths.forSegment(
+          i == 2 && dir != null ? dir : docs.path,
+          's1',
+          i,
+        ),
+    ];
+    for (var i = 0; i < paths.length; i++) {
+      File(paths[i])
+        ..writeAsBytesSync([i, i + 10, i + 20])
+        ..setLastModifiedSync(DateTime.now().subtract(const Duration(days: 3)));
+    }
+    await sessions.insertSession(
+      RecordingSessionsCompanion.insert(
+        id: 's1',
+        projectId: 'proj-1',
+        genreId: 'genre-1',
+        startedAt: DateTime(2026, 11, 30),
+        status: const Value('active'),
+        segmentPathsJson: Value(jsonEncode(paths)),
+      ),
+    );
+    if (anchor == null) return paths;
+    File(anchor).writeAsBytesSync([9, 9, 9]);
+    await sessions.completeWithFinalizedAudio(
+      's1',
+      filePath: anchor,
+      durationSeconds: 3,
+    );
+    return [...paths, anchor];
+  }
+
+  List<File> trashed() {
+    final dir = Directory('${docs.path}/.trash');
+    if (!dir.existsSync()) return const [];
+    return dir.listSync().whereType<File>().toList();
+  }
+
+  List<File> trashedAudio() =>
+      trashed().where((f) => f.path.endsWith('.wav')).toList();
+
+  Iterable<String> present(List<String> paths) =>
+      paths.where((p) => File(p).existsSync());
+
+  Future<String?> status() async => (await sessions.getById('s1'))?.status;
 
   test(
     'audio recorded days ago and trashed now survives the next prune',
@@ -41,4 +103,121 @@ void main() {
       expect(trashedAudio, hasLength(1));
     },
   );
+
+  test('a recording of three segments goes whole to the trash', () async {
+    final paths = await seedSession();
+
+    await RecordingTrash.putRecordingInTrash(sessions, 's1');
+
+    expect(present(paths), isEmpty);
+    expect(
+      trashedAudio().map((f) => f.path),
+      unorderedMatches([for (final path in paths) endsWith(p.basename(path))]),
+    );
+    expect(await status(), 'discarded');
+  });
+
+  test('given back, every file is at its old path, byte for byte', () async {
+    final paths = await seedSession();
+    final bytes = [for (final p in paths) File(p).readAsBytesSync()];
+    await RecordingTrash.putRecordingInTrash(sessions, 's1');
+    await RecordingTrash.pruneOldTrash();
+
+    final found = await RecordingTrash.giveBackRecording(sessions, 's1');
+
+    expect(found, isTrue);
+    expect([for (final p in paths) File(p).readAsBytesSync()], bytes);
+    expect(trashed(), isEmpty);
+  });
+
+  for (final before in ['active', 'crashed', 'completed']) {
+    test('given back, a session that was $before reads $before', () async {
+      final paths = await seedSession(
+        anchor: before == 'completed' ? '${docs.path}/final_s1.m4a' : null,
+      );
+      if (before == 'crashed') await sessions.markCrashed('s1');
+      await RecordingTrash.putRecordingInTrash(sessions, 's1');
+
+      await RecordingTrash.giveBackRecording(sessions, 's1');
+
+      expect(await status(), before);
+      expect(present(paths), paths);
+    });
+  }
+
+  test('a recording trashed 25 h ago cannot be given back', () async {
+    final paths = await seedSession();
+    await RecordingTrash.putRecordingInTrash(sessions, 's1');
+    final aged = DateTime.now().subtract(const Duration(hours: 25));
+    for (final f in trashed()) {
+      f.setLastModifiedSync(aged);
+    }
+
+    await RecordingTrash.pruneOldTrash();
+    final found = await RecordingTrash.giveBackRecording(sessions, 's1');
+
+    expect(found, isFalse);
+    expect(trashed(), isEmpty);
+    expect(present(paths), isEmpty);
+    expect(await status(), 'discarded');
+  });
+
+  test('a give-back missing one file puts back none of them', () async {
+    final paths = await seedSession();
+    await RecordingTrash.putRecordingInTrash(sessions, 's1');
+    trashedAudio().firstWhere((f) => f.path.endsWith('_001.wav')).deleteSync();
+
+    final found = await RecordingTrash.giveBackRecording(sessions, 's1');
+
+    expect(found, isFalse);
+    expect(present(paths), isEmpty);
+    expect(trashedAudio(), hasLength(2));
+    expect(await status(), 'discarded');
+  });
+
+  test('a give-back never overwrites a file at the old path', () async {
+    final paths = await seedSession();
+    await RecordingTrash.putRecordingInTrash(sessions, 's1');
+    File(paths[2]).writeAsBytesSync([7]);
+
+    final found = await RecordingTrash.giveBackRecording(sessions, 's1');
+
+    expect(found, isFalse);
+    expect(File(paths[2]).readAsBytesSync(), [7]);
+    expect(present(paths), [paths[2]]);
+    expect(trashedAudio(), hasLength(3));
+    expect(await status(), 'discarded');
+  });
+
+  test('a discard that cannot move one file moves none of them', () async {
+    final locked = Directory('${docs.path}/locked')..createSync();
+    final paths = await seedSession(dir: locked.path);
+    Process.runSync('chmod', ['555', locked.path]);
+    addTearDown(() => Process.runSync('chmod', ['755', locked.path]));
+
+    await expectLater(
+      RecordingTrash.putRecordingInTrash(sessions, 's1'),
+      throwsA(isA<FileSystemException>()),
+    );
+
+    expect(present(paths), paths);
+    expect(trashed(), isEmpty);
+    expect(await status(), 'active');
+  });
+
+  test('on the web the trash does nothing and gives nothing back', () async {
+    final paths = await seedSession();
+
+    await RecordingTrash.putRecordingInTrash(sessions, 's1', isWeb: true);
+    final found = await RecordingTrash.giveBackRecording(
+      sessions,
+      's1',
+      isWeb: true,
+    );
+
+    expect(found, isFalse);
+    expect(present(paths), paths);
+    expect(trashed(), isEmpty);
+    expect(await status(), 'active');
+  });
 }
