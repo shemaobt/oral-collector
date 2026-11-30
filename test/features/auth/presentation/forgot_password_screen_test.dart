@@ -15,6 +15,7 @@ import 'package:oral_collector/features/auth/presentation/entrance_failure.dart'
 import 'package:oral_collector/features/auth/presentation/forgot_password_screen.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/hand_cut_button_style.dart';
 
 class _HeldReset implements AuthRepository {
   final asked = <String>[];
@@ -108,6 +109,20 @@ void main() {
     }
 
     final resend = find.widgetWithText(AppButton, l10n.auth_resendEmail);
+
+    for (final (width, tone) in [
+      (1280.0, HandCutButtonTone.quietOnCard),
+      (390.0, HandCutButtonTone.quiet),
+    ]) {
+      testWidgets('is the $tone button at $width wide', (tester) async {
+        tester.view.physicalSize = Size(width, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await sentScreen(tester);
+
+        expect(tester.widget<AppButton>(resend).tone, tone);
+      });
+    }
 
     testWidgets('asks again once with the same e-mail and keeps the sent '
         'state while awaited', (tester) async {

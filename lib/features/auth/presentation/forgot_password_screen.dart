@@ -173,7 +173,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         button: AppButton(
           label: _isLoading ? l10n.auth_sending : l10n.auth_resendEmail,
-          tone: HandCutButtonTone.quiet,
+          tone: inCard
+              ? HandCutButtonTone.quietOnCard
+              : HandCutButtonTone.quiet,
           onPressed: _isLoading ? null : () => _ask(email),
         ),
       ),
