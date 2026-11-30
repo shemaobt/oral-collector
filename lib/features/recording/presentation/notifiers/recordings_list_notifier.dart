@@ -239,6 +239,14 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final answered = _answered;
     final sameProject = _numbersProject == projectId;
     _numbersProject = projectId;
+    if (state.view == RecordingsView.waiting) {
+      state = state.copyWith(
+        device: sameProject ? null : const [],
+        clearMissingOnServer: !sameProject || !online,
+      );
+      _askNumbers(projectId, gen, online: online);
+      return;
+    }
     final held = answered == question && state.recordings.isNotEmpty;
 
     // Reset isLoadingMore here so a superseded in-flight loadMore that bails on
@@ -345,7 +353,9 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   Future<void> _showDevice(_Question question, int gen) async {
     final device = await _loadLocal(question.projectId);
     if (gen != _fetchGeneration || !state.isLoading) return;
-    if (device == null || device.isEmpty) return;
+    if (device == null || state.copyWith(recordings: device).viewIsEmpty) {
+      return;
+    }
     _answered = question;
     state = state.copyWith(
       recordings: _withoutDeleted(device, gen),
@@ -358,7 +368,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     // Bail while a full fetchRecordings is in flight (isLoading or
     // isRefreshing): it will reset the list and _serverOffset on apply, so a
     // page fetched against the current offset would be stale and drop records.
-    if (state.isLoadingMore ||
+    if (state.view == RecordingsView.waiting ||
+        state.isLoadingMore ||
         !state.hasMore ||
         state.isLoading ||
         state.isRefreshing) {
@@ -794,7 +805,12 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
 
   Future<void> setView(RecordingsView view, {bool refresh = true}) async {
     state = state.copyWith(view: view);
-    if (refresh) await fetchRecordings();
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    if (view != RecordingsView.waiting) {
+      if (refresh) await fetchRecordings();
+    } else if (projectId != null) {
+      await _readDevice(projectId, _fetchGeneration);
+    }
   }
 
   void setSearchQuery(String query) {
