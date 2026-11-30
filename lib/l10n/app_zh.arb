@@ -208,6 +208,9 @@
   "saveForm_other": "其他",
   "saveForm_otherPerson": "选择其他人",
   "saveForm_stepOf": "第 {step} 步，共 {total} 步",
+  "saveForm_whatAbout": "讲的是什么？",
+  "saveForm_atLeastLetters": "至少 {count} 个字。",
+  "saveForm_lettersMissing": "{count, plural, other{还差 {count} 个字}}",
   "recording_uploading": "正在上传录音…",
   "recording_uploadFailed": "上传失败:{error}",
   "@recording_uploadFailed": {

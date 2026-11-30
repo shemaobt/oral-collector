@@ -194,6 +194,9 @@
   "saveForm_other": "अन्य",
   "saveForm_otherPerson": "कोई और व्यक्ति चुनें",
   "saveForm_stepOf": "चरण {step} / {total}",
+  "saveForm_whatAbout": "यह किस बारे में है?",
+  "saveForm_atLeastLetters": "कम से कम {count} अक्षर।",
+  "saveForm_lettersMissing": "{count, plural, =1{1 अक्षर बाकी} other{{count} अक्षर बाकी}}",
   "recording_uploading": "रिकॉर्डिंग अपलोड की जा रही है…",
   "recording_uploadFailed": "अपलोड विफल: {error}",
   "@recording_uploadFailed": {

@@ -194,6 +194,9 @@
   "saveForm_other": "Narapela",
   "saveForm_otherPerson": "Makim narapela man",
   "saveForm_stepOf": "Step {step} long {total}",
+  "saveForm_whatAbout": "Em i toktok long wanem?",
+  "saveForm_atLeastLetters": "Liklik {count} leta.",
+  "saveForm_lettersMissing": "{count, plural, =1{1 leta i stap yet} other{{count} leta i stap yet}}",
   "recording_uploading": "Wok long aplotim rekoding…",
   "recording_uploadFailed": "Aplot i bagarap: {error}",
   "@recording_uploadFailed": {

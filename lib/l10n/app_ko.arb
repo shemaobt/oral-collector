@@ -194,6 +194,9 @@
   "saveForm_other": "기타",
   "saveForm_otherPerson": "다른 사람 선택",
   "saveForm_stepOf": "{total}단계 중 {step}단계",
+  "saveForm_whatAbout": "무엇에 관한 이야기인가요?",
+  "saveForm_atLeastLetters": "최소 {count}자.",
+  "saveForm_lettersMissing": "{count, plural, other{{count}자 남음}}",
   "recording_uploading": "녹음 업로드 중…",
   "recording_uploadFailed": "업로드 실패: {error}",
   "@recording_uploadFailed": {

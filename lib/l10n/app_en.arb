@@ -268,6 +268,23 @@
       }
     }
   },
+  "saveForm_whatAbout": "What is it about?",
+  "saveForm_atLeastLetters": "At least {count} letters.",
+  "@saveForm_atLeastLetters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveForm_lettersMissing": "{count, plural, =1{1 letter to go} other{{count} letters to go}}",
+  "@saveForm_lettersMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "recording_uploading": "Uploading recording…",
   "recording_uploadFailed": "Upload failed: {error}",
   "@recording_uploadFailed": {

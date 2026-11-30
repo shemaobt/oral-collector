@@ -613,6 +613,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get saveForm_whatAbout => '讲的是什么？';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return '至少 $count 个字。';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还差 $count 个字',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => '正在上传录音…';
 
   @override

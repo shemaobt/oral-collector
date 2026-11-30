@@ -630,6 +630,25 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get saveForm_whatAbout => 'Do que fala?';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return 'Pelo menos $count letras.';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltam $count letras',
+      one: 'falta 1 letra',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'Enviando gravação…';
 
   @override

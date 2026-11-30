@@ -194,6 +194,9 @@
   "saveForm_other": "آخر",
   "saveForm_otherPerson": "اختر شخصًا آخر",
   "saveForm_stepOf": "الخطوة {step} من {total}",
+  "saveForm_whatAbout": "عمّ تتحدث؟",
+  "saveForm_atLeastLetters": "{count} حرفًا على الأقل.",
+  "saveForm_lettersMissing": "{count, plural, =1{بقي حرف واحد} other{بقي {count} حرفًا}}",
   "recording_uploading": "جاري رفع التسجيل…",
   "recording_uploadFailed": "فشل الرفع: {error}",
   "@recording_uploadFailed": {

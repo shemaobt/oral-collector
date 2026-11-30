@@ -194,6 +194,9 @@
   "saveForm_other": "Mwingine",
   "saveForm_otherPerson": "Chagua mtu mwingine",
   "saveForm_stepOf": "Hatua {step} kati ya {total}",
+  "saveForm_whatAbout": "Inahusu nini?",
+  "saveForm_atLeastLetters": "Angalau herufi {count}.",
+  "saveForm_lettersMissing": "{count, plural, =1{imebaki herufi 1} other{zimebaki herufi {count}}}",
   "recording_uploading": "Inapakia rekodi…",
   "recording_uploadFailed": "Kupakia kumeshindikana: {error}",
   "@recording_uploadFailed": {
