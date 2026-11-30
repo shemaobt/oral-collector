@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/genre_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/brush_number.dart';
 import '../../../../shared/widgets/brush_sign.dart';
@@ -13,43 +14,49 @@ class KitColors extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         KitWrap(
           children: [
-            _swatch(c.background, 'Página'),
-            _swatch(c.card, 'Cartão'),
+            _swatch(c.background, 'Página', ring: c.border),
+            _swatch(c.card, 'Cartão', ring: c.border),
             _swatch(c.pale, 'Claro'),
-            _swatch(c.foreground, 'Tinta'),
+            _swatch(c.foreground, dark ? 'Creme' : 'Tinta'),
             _swatch(c.secondary, 'Apagado'),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: SpacingScale.s24),
         KitWrap(
           children: [
             _swatch(c.mic, 'Tijolo'),
             _swatch(c.accent, 'Telha'),
-            _swatch(c.error, 'Terracota'),
+            if (!dark) _swatch(c.error, 'Terracota'),
             _swatch(c.soft, 'Terracota clara'),
             _swatch(c.info, 'Azul-verde'),
             _swatch(c.clay, 'Argila'),
+            if (dark) _swatch(c.sand, 'Areia'),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: SpacingScale.s24),
         const _Genres(),
-        const SizedBox(height: 24),
+        const SizedBox(height: SpacingScale.s24),
         const _PrintedShadows(),
-        const SizedBox(height: 24),
+        const SizedBox(height: SpacingScale.s24),
         const _Letters(),
       ],
     );
   }
 
-  Widget _swatch(Color color, String name) => KitItem(
+  Widget _swatch(Color color, String name, {Color? ring}) => KitItem(
     label: name,
     child: DecoratedBox(
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color,
+        border: ring == null ? null : Border.all(color: ring),
+      ),
       child: const SizedBox.square(dimension: 56),
     ),
   );
@@ -137,7 +144,13 @@ class _Letters extends StatelessWidget {
         Text('Chegada da família ao rio', style: text.bodyLarge),
         Text('Dona Iraci · 3:12 · há 2 h', style: text.bodySmall),
         Text('Descrição', style: text.labelMedium),
-        const BrushNumber('2', height: 56),
+        Row(
+          children: [
+            const BrushNumber('2', height: 56),
+            const SizedBox(width: SpacingScale.s12),
+            Text('para salvar', style: text.bodyLarge),
+          ],
+        ),
       ],
     );
   }

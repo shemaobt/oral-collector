@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/brush_number.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../kit_item.dart';
@@ -73,9 +74,9 @@ class KitSigns extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: SpacingScale.s24),
         const BrushNumber('0123456789', height: 64),
-        const SizedBox(height: 12),
+        const SizedBox(height: SpacingScale.s12),
         const KitWrap(
           children: [
             KitItem(label: 'Gravando', child: BrushNumber('3:12', height: 40)),
