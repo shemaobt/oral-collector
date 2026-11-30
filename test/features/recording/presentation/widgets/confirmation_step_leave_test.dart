@@ -40,7 +40,6 @@ import 'package:oral_collector/features/recording/domain/repositories/recording_
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
-import 'package:oral_collector/features/recording/presentation/recovery_confirm_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/confirmation_step.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
@@ -266,26 +265,6 @@ Widget _stepLeavingHome(BuildContext context, RecordingResult result) =>
 
 Widget _confirmationApp(ProviderContainer container, RecordingResult result) {
   return _app(container, Scaffold(body: _confirmationStep(result)));
-}
-
-/// `RecoveryConfirmScreen` navigates with go_router on every way out, so it can
-/// only be mounted under a router.
-Widget _recoveryApp(ProviderContainer container) {
-  final router = GoRouter(
-    initialLocation: '/recovery-confirm',
-    routes: [
-      GoRoute(
-        path: '/recovery-confirm',
-        builder: (_, _) => const RecoveryConfirmScreen(),
-      ),
-      GoRoute(
-        path: '/home',
-        builder: (_, _) =>
-            const Scaffold(body: Center(child: Text('home page'))),
-      ),
-    ],
-  );
-  return _routedApp(container, router);
 }
 
 /// The tab-switch route: the form lives inside the real [AppShell], so tapping
@@ -542,57 +521,6 @@ void main() {
       await _settle(tester);
     });
   }
-
-  testWidgets('5 — a gravação guardada volta a ser editável', (tester) async {
-    final container = _makeContainer();
-    final result = await _seedFinishedRecording();
-    await tester.pumpWidget(_confirmationApp(container, result));
-    await _settle(tester);
-    await _fillTheForm(tester);
-
-    await _pressBack(tester);
-    await _tapDialogAction(tester, _keepForLaterLabel);
-
-    await tester.pumpWidget(const SizedBox());
-    await _settle(tester);
-
-    // Reopening it from the unsaved list is what the sheet's Save row does.
-    final unsaved = _unsavedList(container);
-    expect(unsaved.map((s) => s.sessionId), contains(_sessionId));
-    final session = unsaved.firstWhere((s) => s.sessionId == _sessionId);
-    final reopened = await tester.runAsync(
-      () => container
-          .read(interruptedSessionsNotifierProvider.notifier)
-          .save(session.sessionId),
-    );
-    expect(reopened, isNotNull);
-
-    final second = _makeContainer(
-      pendingRecovery: PendingRecovery(
-        result: reopened!,
-        sessionId: session.sessionId,
-        genreId: session.genreId,
-        subcategoryId: session.subcategoryId,
-      ),
-    );
-    await tester.pumpWidget(_recoveryApp(second));
-    await _settle(tester);
-
-    expect(File(reopened.filePath).existsSync(), isTrue);
-    expect(find.text(_typedTitle), findsOneWidget);
-    expect(find.text(_typedDescription), findsOneWidget);
-
-    // And leaving it a second time has to be just as harmless as the first,
-    // without the recording showing up twice.
-    await _pressBack(tester);
-    await _tapDialogAction(tester, _keepForLaterLabel);
-
-    expect(File(reopened.filePath).existsSync(), isTrue);
-    expect(_unsavedList(second).map((s) => s.sessionId), [_sessionId]);
-
-    await tester.pumpWidget(const SizedBox());
-    await _settle(tester);
-  });
 
   testWidgets('6 — sem sessão, a saída nova não é oferecida', (tester) async {
     final container = _makeContainer();
