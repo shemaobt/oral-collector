@@ -347,23 +347,9 @@ Path: @/lib/features/recording/presentation/notifiers
   them out; the deletions they authorise stay serial. A project of 50 or more
   recordings now heals as the user pages to the end of the list, which is what
   ENG-400 fixed — before it, only a short first page reconciled and a large
-  project never self-healed at all (see Things to Know). Status / genre /
+  project never self-healed at all (see Things to Know). Genre /
   subcategory / search filtering is computed client-side by
-  `RecordingsListState.filteredRecordings` (`StatusFilter.uploaded` matches
-  `uploadStatus` in `{'uploaded', 'verified'}` (ENG-376), not just
-  `'uploaded'` — a `verified` recording already shows the same
-  `recording_statusUploaded` badge on its card, so excluding it from the
-  `filter_uploaded` chip looked like a missing-recording bug rather than a
-  filter bug; `unclassified` reads the entity's
-  `isUnclassified` extension; `missingDescription`, added by ENG-354, negates
-  `isDescriptionSufficient` from
-  [../../../../shared/utils/recording_description.dart](../../../../shared/utils/recording_description.dart)
-  — the same predicate the save gates use, so a recording the filter surfaces
-  is exactly one the editor would reject; recordings predating ENG-354 keep
-  their local row untouched, but they **cannot upload** until the description is
-  fixed — the sync engine pre-flights the same predicate and parks them in
-  `uploadStatus='failed_description'`, so this filter is how the user finds them
-  and the detail banner is how they clear them) and never refetches, so only
+  `RecordingsListState.filteredRecordings` and never refetches, so only
   `setUserFilter`, `setStorytellerFilter`, `setReviewFlagFilter`,
   `clearAllFilters`, `retryFailedUploads`, and
   pull-to-refresh re-hit the server. `patchRecordingTitle` rerenders after an

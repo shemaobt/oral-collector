@@ -471,9 +471,7 @@ Path: @/lib/features/recording/presentation
   (it is a loose `String` throughout this layer, tracked as `needs-api` in
   ENG-174), so every "does the server already know this recording" gate has
   to independently spell out both statuses; besides `toggleCleaningStatus`
-  the idiom also guards `_needsGcsRefresh` and `replaceAudio` above, and the
-  `StatusFilter.uploaded` list filter
-  ([./notifiers/docs.md](notifiers/docs.md)). Before ENG-376,
+  the idiom also guards `_needsGcsRefresh` and `replaceAudio` above. Before ENG-376,
   `toggleCleaningStatus` checked only for `'uploaded'`, so a `verified`
   recording — most of what is listed once sync has caught up — silently
   skipped the server call: the local row was written, `load()` re-read it,

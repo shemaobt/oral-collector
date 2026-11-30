@@ -1,17 +1,6 @@
-import '../../../../shared/utils/recording_description.dart';
 import '../../domain/entities/local_recording_entity.dart';
-import '../../domain/entities/local_recording_entity_classification.dart';
 import '../../domain/entities/review_pendency.dart';
 import '../../domain/upload_refusal.dart';
-
-enum StatusFilter {
-  all,
-  pending,
-  uploaded,
-  needsCleaning,
-  unclassified,
-  missingDescription,
-}
 
 enum RecordingsView { all, missing, waiting }
 
@@ -41,7 +30,6 @@ class RecordingsListState {
   final String? selectedStorytellerId;
   final String? selectedUserId;
 
-  final StatusFilter selectedFilter;
   final String searchQuery;
   final Set<String> leaving;
   final RecordingsView view;
@@ -59,7 +47,6 @@ class RecordingsListState {
     this.selectedSubcategoryId,
     this.selectedStorytellerId,
     this.selectedUserId,
-    this.selectedFilter = StatusFilter.all,
     this.searchQuery = '',
     this.leaving = const {},
     this.view = RecordingsView.all,
@@ -78,7 +65,6 @@ class RecordingsListState {
     String? selectedSubcategoryId,
     String? selectedStorytellerId,
     String? selectedUserId,
-    StatusFilter? selectedFilter,
     String? searchQuery,
     Set<String>? leaving,
     RecordingsView? view,
@@ -109,7 +95,6 @@ class RecordingsListState {
       selectedUserId: clearUserId
           ? null
           : (selectedUserId ?? this.selectedUserId),
-      selectedFilter: selectedFilter ?? this.selectedFilter,
       searchQuery: searchQuery ?? this.searchQuery,
       leaving: leaving ?? this.leaving,
       view: view ?? this.view,
@@ -122,7 +107,6 @@ class RecordingsListState {
 
   int get activeFilterCount {
     var count = 0;
-    if (selectedFilter != StatusFilter.all) count++;
     if (selectedGenreId != null) count++;
     if (selectedSubcategoryId != null) count++;
     if (selectedStorytellerId != null) count++;
@@ -192,38 +176,6 @@ class RecordingsListState {
 
     if (selectedUserId != null) {
       list = list.where((r) => r.userId == selectedUserId).toList();
-    }
-
-    switch (selectedFilter) {
-      case StatusFilter.all:
-        break;
-      case StatusFilter.pending:
-        list = list
-            .where(
-              (r) =>
-                  r.uploadStatus == 'local' ||
-                  r.uploadStatus == 'failed' ||
-                  // Out of the upload queue for good (ENG-377), which makes
-                  // this list the only place they can still be seen and acted
-                  // on — the audio is still on the device.
-                  stoppedUploadStatuses.contains(r.uploadStatus) ||
-                  r.uploadStatus == 'uploading',
-            )
-            .toList();
-      case StatusFilter.uploaded:
-        list = list
-            .where(
-              (r) => const {'uploaded', 'verified'}.contains(r.uploadStatus),
-            )
-            .toList();
-      case StatusFilter.needsCleaning:
-        list = list.where((r) => r.cleaningStatus == 'needs_cleaning').toList();
-      case StatusFilter.unclassified:
-        list = list.where((r) => r.isUnclassified).toList();
-      case StatusFilter.missingDescription:
-        list = list
-            .where((r) => !isDescriptionSufficient(r.description))
-            .toList();
     }
 
     return list;

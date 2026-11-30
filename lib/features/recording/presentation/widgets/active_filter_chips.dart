@@ -11,27 +11,9 @@ import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../../project/presentation/notifiers/member_notifier.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../notifiers/recordings_list_notifier.dart';
-import '../notifiers/recordings_list_state.dart';
 
 class ActiveFilterChips extends ConsumerWidget {
   const ActiveFilterChips({super.key});
-
-  String _statusLabel(AppLocalizations l10n, StatusFilter f) {
-    switch (f) {
-      case StatusFilter.all:
-        return l10n.filter_all;
-      case StatusFilter.pending:
-        return l10n.filter_pending;
-      case StatusFilter.uploaded:
-        return l10n.filter_uploaded;
-      case StatusFilter.needsCleaning:
-        return l10n.filter_needsCleaning;
-      case StatusFilter.unclassified:
-        return l10n.filter_unclassified;
-      case StatusFilter.missingDescription:
-        return l10n.filter_missingDescription;
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,16 +25,6 @@ class ActiveFilterChips extends ConsumerWidget {
     if (state.activeFilterCount == 0) return const SizedBox.shrink();
 
     final chips = <Widget>[];
-
-    if (state.selectedFilter != StatusFilter.all) {
-      chips.add(
-        _buildChip(
-          context,
-          label: _statusLabel(l10n, state.selectedFilter),
-          onRemove: () => notifier.setStatusFilter(StatusFilter.all),
-        ),
-      );
-    }
 
     if (state.selectedGenreId != null) {
       final genres = ref.watch(genreNotifierProvider).genres;
