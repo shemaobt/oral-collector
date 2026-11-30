@@ -4,7 +4,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
@@ -25,6 +24,7 @@ import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 
 import '../../support/notice_fill.dart';
@@ -144,6 +144,13 @@ GoRouter _buildRouter({Map<String, WidgetBuilder> screens = const {}}) {
         ],
       ),
       GoRoute(
+        path: '/profile',
+        builder: (_, _) => const Scaffold(
+          key: ValueKey('profile-screen'),
+          body: Center(child: Text('profile page')),
+        ),
+      ),
+      GoRoute(
         path: '/login',
         builder: (_, _) => const Scaffold(
           key: ValueKey('login-screen'),
@@ -159,7 +166,7 @@ Future<void> _pumpShell(
   required _FakeRecordingSessionNotifier rec,
   required _FakeAuthNotifier auth,
 }) async {
-  tester.view.physicalSize = const Size(1024, 800);
+  tester.view.physicalSize = const Size(1280, 810);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {
     tester.view.resetPhysicalSize();
@@ -594,6 +601,81 @@ void main() {
     );
   });
 
+  group('the person at the foot of the web menu (ENG-3039)', () {
+    Finder profileTap() => find.bySemanticsLabel('Profile of Test User');
+
+    testWidgets('a screen reader hears the person and the exit by name', (
+      tester,
+    ) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+      await _pumpShell(tester, rec: rec, auth: auth);
+
+      for (final name in ['Profile of Test User', 'Log Out']) {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(name)),
+          isSemantics(label: name, isButton: true, hasTapAction: true),
+          reason: name,
+        );
+      }
+    });
+
+    testWidgets(
+      'while a recording is being saved it shows the notice and stays',
+      (tester) async {
+        final rec = _FakeRecordingSessionNotifier(
+          const RecordingState(
+            finalizationStage: FinalizationStage.compressingAudio,
+          ),
+        );
+        final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+        await _pumpShell(tester, rec: rec, auth: auth);
+        await tester.tap(profileTap());
+        await tester.pump();
+
+        expect(
+          find.text('Saving your recording — please wait a moment.'),
+          findsOneWidget,
+        );
+        expect(find.text('profile page'), findsNothing);
+        expect(find.text('home page'), findsOneWidget);
+      },
+    );
+
+    testWidgets('the person is a target as tall as the row, edge to edge', (
+      tester,
+    ) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+      await _pumpShell(tester, rec: rec, auth: auth);
+      final box = tester.getRect(
+        find.descendant(
+          of: find.ancestor(of: profileTap(), matching: find.byType(Pressable)),
+          matching: find.byType(InkWell),
+        ),
+      );
+      expect(box.height, 46);
+
+      await tester.tapAt(box.topCenter + const Offset(0, 1));
+      await tester.pumpAndSettle();
+      expect(find.text('profile page'), findsOneWidget);
+    });
+
+    testWidgets('when idle it opens the profile page', (tester) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+      await _pumpShell(tester, rec: rec, auth: auth);
+      await tester.tap(profileTap());
+      await tester.pumpAndSettle();
+
+      expect(find.text('profile page'), findsOneWidget);
+    });
+  });
+
   group('AppShell logout guard (G1)', () {
     testWidgets(
       'logout while recording shows the block-nav dialog and does not log out yet',
@@ -605,7 +687,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -626,7 +708,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -649,7 +731,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -670,7 +752,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();

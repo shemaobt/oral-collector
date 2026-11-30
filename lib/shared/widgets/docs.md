@@ -31,6 +31,11 @@ Path: @/lib/shared/widgets
   and reads Riverpod state (auth/role, the recording session, invites) to gate
   tab navigation through the recording navigation guard. Every routed screen
   renders inside it.
+- The web menu's foot is one 46 px row: the person (initials, name in the muted
+  colour; opens Profile through the same recording checks as a tab, whether or
+  not the menu lists Profile) and the `logout` sign named «Sair». The shell's
+  content is its own semantics container, so its route barrier does not hide
+  the menu from a screen reader.
 - `ScreenHeader` / `ScreenHeaderSliver` are the standard per-screen `AppBar`,
   used by the home, recordings, projects, profile, and recording-flow screens.
 - `EmptyState` is the shared "no content yet" placeholder for the recordings,
