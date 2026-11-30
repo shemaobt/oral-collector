@@ -359,7 +359,9 @@ Path: @/lib/features/recording/presentation/notifiers
   «Esperando». «Falta algo» is the one **server-side** view: every
   `listRecordings` call asks with `any_review_flag`; offline it lists the
   device's never-sent rows with something missing. «Esperando» lists the
-  device's own read and never asks the server. A change of view drops the last
+  device's own read and never asks the server, not even on a refresh; the web
+  has no «Esperando» (a browser holds nothing that waits), so there the device
+  is not read for it and the view falls to «Tudo». A change of view drops the last
   view's rows; the device's rows for the new one show at once, or the still
   shapes wait when there are none. The two numbers on
   the selector are project totals: the server's count plus the device's own
