@@ -25,6 +25,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
@@ -171,6 +172,7 @@ ProviderContainer _container({
   required _TitleLookupApiRepo api,
   bool isOnline = true,
   bool realSync = false,
+  RecordingSessionRepository? sessions,
 }) {
   return ProviderContainer(
     overrides: [
@@ -191,11 +193,16 @@ ProviderContainer _container({
       ),
       localRecordingRepositoryProvider.overrideWithValue(repo),
       recordingApiRepositoryProvider.overrideWithValue(api),
+      if (sessions != null)
+        recordingSessionRepositoryProvider.overrideWithValue(sessions),
     ],
   );
 }
 
-Widget _harness(ProviderContainer container) {
+Widget _harness(
+  ProviderContainer container, {
+  RecordingResult result = _result,
+}) {
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
@@ -209,7 +216,7 @@ Widget _harness(ProviderContainer container) {
       ],
       home: Scaffold(
         body: ConfirmationStep(
-          result: _result,
+          result: result,
           genreId: 'g1',
           subcategoryId: null,
           genreName: 'Genre',
@@ -420,16 +427,76 @@ void main() {
           ),
         );
 
-    Future<void> pumpReady(WidgetTester tester) async {
-      final container = _container(repo: repo, api: _TitleLookupApiRepo());
+    Future<void> pumpReady(
+      WidgetTester tester, {
+      RecordingResult result = _result,
+    }) async {
+      final container = _container(
+        repo: repo,
+        api: _TitleLookupApiRepo(),
+        sessions: RecordingSessionRepository(db),
+      );
       addTearDown(container.dispose);
       await tester.runAsync(() async {
-        await tester.pumpWidget(_harness(container));
+        await tester.pumpWidget(_harness(container, result: result));
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pump();
       await _pickStoryteller(tester);
     }
+
+    const started = RecordingResult(
+      filePath: '/tmp/oral_collector_title_started_test.m4a',
+      durationSeconds: 5.0,
+      sessionId: 'sess-title',
+    );
+
+    Future<void> startedAt(DateTime at) =>
+        RecordingSessionRepository(db).insertSession(
+          RecordingSessionsCompanion.insert(
+            id: started.sessionId!,
+            projectId: _projectId,
+            genreId: 'g1',
+            startedAt: at,
+          ),
+        );
+
+    String titleText(WidgetTester tester) =>
+        tester.widget<TextField>(_titleField).controller!.text;
+
+    testWidgets('adds the seconds once the device titles hold that minute', (
+      tester,
+    ) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await seed('23 Nov, 14:32');
+      await pumpReady(tester, result: started);
+
+      expect(titleText(tester), '23 Nov, 14:32:07');
+      expect(find.text('Name already used'), findsNothing);
+      expect(_saveButton(tester).onPressed, isNotNull);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    });
+
+    testWidgets('a form left for later takes the seconds once its minute is '
+        'taken', (tester) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await pumpReady(tester, result: started);
+      await tester.runAsync(() async {
+        await tester.pumpWidget(const SizedBox());
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+
+      await seed('23 Nov, 14:32');
+      await pumpReady(tester, result: started);
+
+      expect(titleText(tester), '23 Nov, 14:32:07');
+      expect(_saveButton(tester).onPressed, isNotNull);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    });
 
     testWidgets('blocks the save while the typed title is already used', (
       tester,

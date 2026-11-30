@@ -104,6 +104,8 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   Storyteller? _selectedStoryteller;
   List<String?> _existingTitles = const [];
   bool _titleConflict = false;
+  DateTime _startedAt = DateTime.now();
+  String? _generatedTitle;
   String? _descriptionError;
 
   static const _draftStore = ConfirmationDraftStore();
@@ -155,10 +157,16 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_titleController.text.isEmpty) {
-      final localeTag = Localizations.localeOf(context).toString();
-      _titleController.text = defaultRecordingTitle(locale: localeTag);
-    }
+    if (_titleController.text.isEmpty) _showGeneratedTitle();
+  }
+
+  void _showGeneratedTitle() {
+    _generatedTitle = defaultRecordingTitle(
+      locale: Localizations.localeOf(context).toString(),
+      now: _startedAt,
+      existing: _existingTitles,
+    );
+    _titleController.text = _generatedTitle!;
   }
 
   void _prefetchStorytellers() {
@@ -176,24 +184,44 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   /// [_titleTakenOnServer] cannot. Skipped on web, where the local mirror is
   /// written best-effort and may not hold the project's recordings.
   Future<void> _loadExistingTitles() async {
-    if (!mounted || kIsWeb) return;
+    if (!mounted) return;
+    final startedAt = _loadStartedAt();
+    final titles = await _loadDeviceTitles();
+    final started = await startedAt;
+    if (!mounted) return;
+    setState(() {
+      _startedAt = started ?? _startedAt;
+      _existingTitles = titles;
+      if (_titleController.text == _generatedTitle) _showGeneratedTitle();
+      _titleConflict = _titleTakenLocally(_titleController.text);
+    });
+  }
+
+  Future<DateTime?> _loadStartedAt() async {
+    final sessionId = widget.result.sessionId;
+    if (sessionId == null) return null;
+    final session = await ref
+        .read(recordingSessionRepositoryProvider)
+        .getById(sessionId);
+    return session?.startedAt;
+  }
+
+  Future<List<String?>> _loadDeviceTitles() async {
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
-    if (projectId == null || projectId.isEmpty) return;
+    if (kIsWeb || projectId == null || projectId.isEmpty) return const [];
     final recordings = await ref
         .read(localRecordingRepositoryProvider)
         .getAllRecordings(projectId);
-    if (!mounted) return;
-    setState(() {
-      _existingTitles = recordings.map((r) => r.title).toList();
-      _titleConflict = _titleTakenLocally(_titleController.text);
-    });
+    return recordings.map((r) => r.title).toList();
   }
 
   /// Judges the title the save would actually persist, not the raw text: `_save`
   /// stores `resolveRecordingTitle(...)`, so comparing the raw value lets
   /// `"Taken "` slip past the inline warning and collide once trimmed.
-  bool _titleTakenLocally(String value) =>
-      isTitleTaken(_existingTitles, resolveRecordingTitle(value));
+  bool _titleTakenLocally(String value) => isTitleTaken(
+    _existingTitles,
+    resolveRecordingTitle(value, now: _startedAt, existing: _existingTitles),
+  );
 
   void _clearDescriptionError() {
     if (_descriptionError != null) {
@@ -226,7 +254,9 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   }
 
   ConfirmationDraft get _currentDraft => ConfirmationDraft(
-    title: _titleController.text,
+    title: _titleController.text == _generatedTitle
+        ? ''
+        : _titleController.text,
     description: _descriptionController.text,
     storytellerId: _selectedStoryteller?.id ?? _pendingStorytellerId,
   );
@@ -485,6 +515,8 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     final resolvedTitle = resolveRecordingTitle(
       _titleController.text,
       locale: localeTag,
+      now: _startedAt,
+      existing: _existingTitles,
     );
 
     if (await _titleTakenOnServer(projectId, resolvedTitle)) {
@@ -569,6 +601,8 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     final resolvedTitle = resolveRecordingTitle(
       _titleController.text,
       locale: localeTag,
+      now: _startedAt,
+      existing: _existingTitles,
     );
     try {
       final bytes = await file_ops.readFileBytes(widget.result.filePath);
