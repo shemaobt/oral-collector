@@ -151,6 +151,7 @@ class _Microphone extends StatelessWidget {
           child: RoundButton.sign(
             sign: Sign.up,
             semanticLabel: 'Salvando',
+            onPressed: _nothing,
             tone: RoundButtonTone.working,
             size: RoundButtonSize.big,
           ),

@@ -4,15 +4,21 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 
 class KitItem extends StatelessWidget {
-  const KitItem({super.key, required this.label, required this.child});
+  const KitItem({
+    super.key,
+    required this.label,
+    required this.child,
+    this.width = 96,
+  });
 
   final String label;
   final Widget child;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 96,
+      width: width,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

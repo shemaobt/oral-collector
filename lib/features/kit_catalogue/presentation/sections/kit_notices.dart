@@ -6,15 +6,17 @@ import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_question.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
-import '../../../../shared/widgets/clay_bar.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/needs_you_block.dart';
 import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/quiet_line.dart';
 import '../../../../shared/widgets/status_banner.dart';
+import '../../../../shared/widgets/still_rows.dart';
 import '../../../../shared/widgets/todo_mark.dart';
 import '../kit_item.dart';
+
+const double _wide = 168;
 
 void _nothing() {}
 
@@ -183,17 +185,36 @@ class _Progress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Wrap(
-      spacing: SpacingScale.s24,
-      runSpacing: SpacingScale.s16,
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KitItem(label: 'Enviando 42%', child: ProgressBeads(percent: 42)),
-        KitItem(label: 'Enviada', child: ProgressBeads(percent: 100)),
-        KitItem(
-          label: 'Por fazer',
-          child: TodoMark(label: 'Falta ficha'),
+        Wrap(
+          spacing: SpacingScale.s24,
+          runSpacing: SpacingScale.s16,
+          children: [
+            KitItem(
+              label: 'Enviando 42%',
+              width: _wide,
+              child: ProgressBeads(percent: 42),
+            ),
+            KitItem(
+              label: 'Enviada',
+              width: _wide,
+              child: ProgressBeads(percent: 100),
+            ),
+            KitItem(
+              label: 'Por fazer',
+              width: _wide,
+              child: TodoMark(label: 'Falta ficha'),
+            ),
+          ],
         ),
-        KitItem(label: 'Carregando', child: ClayBar(width: 80)),
+        SizedBox(height: SpacingScale.s16),
+        KitItem(
+          label: 'Carregando',
+          width: double.infinity,
+          child: StillRows(),
+        ),
       ],
     );
   }
