@@ -220,6 +220,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     onContinue: _openRecordings,
   );
 
+  static Widget _wideGenresRow(
+    FaltaFazer falta,
+    Widget genres, {
+    required bool waiting,
+  }) {
+    const still = HomeStillCard(padding: EdgeInsets.zero);
+    return _wideRow(
+      falta.isEmpty ? (waiting ? still : null) : falta,
+      waiting ? still : genres,
+    );
+  }
+
   static Widget _wideRow(Widget? start, Widget end) => Padding(
     padding: _wideSection,
     child: IntrinsicHeight(
@@ -454,16 +466,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                       homeState,
                       EdgeInsets.zero,
                     );
-                    const still = HomeStillCard(padding: EdgeInsets.zero);
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _wideRow(
-                          falta.isEmpty
-                              ? (genresWaiting ? still : null)
-                              : falta,
-                          genresWaiting ? still : arrived,
-                        ),
+                        _wideGenresRow(falta, arrived, waiting: genresWaiting),
                         if (!ref.watch(isWebPlatformProvider))
                           InternetLine(
                             padding: _wideSection,
