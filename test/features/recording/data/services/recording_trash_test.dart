@@ -240,7 +240,7 @@ void main() {
 
   for (final daysOff in [0, 2]) {
     test(
-      'a discard killed after one move is undone at a launch $daysOff days later',
+      'a discard killed after the first move is undone at a launch $daysOff days later',
       () async {
         final paths = await seedSession();
         final bytes = [for (final p in paths) File(p).readAsBytesSync()];
@@ -274,6 +274,7 @@ void main() {
       RecordingTrash.putRecordingInTrash(failing, 's1'),
       throwsStateError,
     );
+    expect(present(paths), isEmpty);
     await restart();
 
     expect(present(paths), paths);
