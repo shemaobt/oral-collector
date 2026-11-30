@@ -243,7 +243,6 @@ void main() {
             limit: any(named: 'limit'),
             userId: any(named: 'userId'),
             storytellerId: any(named: 'storytellerId'),
-            uploadStatus: any(named: 'uploadStatus'),
           ),
         );
       },

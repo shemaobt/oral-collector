@@ -20,16 +20,18 @@ class _MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
 void main() {
   late Uri requested;
+  late String answer;
   late RecordingApiRepositoryImpl repo;
 
   setUp(() {
+    answer = '[]';
     final storage = _MockSecureStorage();
     when(
       () => storage.read(key: any(named: 'key')),
     ).thenAnswer((_) async => 'test-token');
     final httpClient = MockClient((request) async {
       requested = request.url;
-      return http.Response('[]', 200);
+      return http.Response(answer, 200);
     });
     repo = RecordingApiRepositoryImpl(
       client: AuthenticatedClient(client: httpClient, storage: storage),
@@ -73,5 +75,24 @@ void main() {
     expect(requested.queryParameters['review_flag'], 'missing_storyteller');
     expect(requested.queryParameters['user_id'], 'u-1');
     expect(requested.queryParameters['title'], 'My Recording');
+  });
+
+  test('asks for every recording missing a detail in one query', () async {
+    await repo.listRecordings('p-1', anyReviewFlag: true);
+
+    expect(requested.queryParameters['any_review_flag'], 'true');
+  });
+
+  test('reads how many recordings of the project miss a detail', () async {
+    answer = '{"count": 9}';
+
+    final count = await repo.countRecordings('p-1', anyReviewFlag: true);
+
+    expect(count, 9);
+    expect(requested.path, '/api/oc/recordings/count');
+    expect(requested.queryParameters, {
+      'project_id': 'p-1',
+      'any_review_flag': 'true',
+    });
   });
 }

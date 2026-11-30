@@ -81,9 +81,9 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
     int limit = 50,
     String? userId,
     String? storytellerId,
-    String? uploadStatus,
     String? title,
     String? reviewFlag,
+    bool anyReviewFlag = false,
   }) async {
     if (hang) return Completer<List<ServerRecording>>().future;
     final error = failure;

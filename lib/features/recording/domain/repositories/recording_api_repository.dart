@@ -25,10 +25,11 @@ abstract class RecordingApiRepository {
     int limit = 50,
     String? userId,
     String? storytellerId,
-    String? uploadStatus,
     String? title,
     String? reviewFlag,
+    bool anyReviewFlag = false,
   });
+  Future<int> countRecordings(String projectId, {bool anyReviewFlag = false});
   Future<void> deleteRecording(String serverId);
   Future<UpdateRecordingOutcome> updateRecording(
     String serverId,
