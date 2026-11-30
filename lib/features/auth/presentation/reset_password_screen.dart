@@ -16,6 +16,7 @@ import '../../../shared/widgets/round_button.dart';
 import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
 import 'widgets/entrance_outcome.dart';
+import 'widgets/password_form.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key, required this.token});
@@ -95,7 +96,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
@@ -127,7 +127,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 420),
-                      child: _buildForm(colors, theme, l10n),
+                      child: _buildForm(l10n),
                     ),
                   ),
                 ),
@@ -174,70 +174,31 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
   }
 
-  Widget _buildForm(
-    AppColorSet colors,
-    ThemeData theme,
-    AppLocalizations l10n,
-  ) {
+  Widget _buildForm(AppLocalizations l10n) {
     final failure = _failure;
     final save = _isLoading ? null : _handleReset;
-    return Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: 18),
-          const Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppDisc(
-              size: DiscSize.sign,
-              tone: DiscTone.onCard,
-              child: BrushSign(Sign.lock),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Semantics(
-            header: true,
-            headingLevel: 1,
-            child: Text(
-              l10n.auth_newPassword,
-              style: theme.textTheme.displayMedium?.copyWith(
-                color: colors.foreground,
-              ),
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s8),
-          Text(
-            l10n.auth_resetPasswordSubtitle,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.secondary,
-            ),
-          ),
-          if (failure != null) ...[
-            const SizedBox(height: 18),
-            EntranceBand(
+    return PasswordForm(
+      formKey: _formKey,
+      title: l10n.auth_newPassword,
+      subtitle: l10n.auth_resetPasswordSubtitle,
+      band: failure == null
+          ? null
+          : EntranceBand(
               key: ObjectKey(failure),
               words: entranceFailure(failure, l10n),
             ),
-          ],
-          const SizedBox(height: 18),
-          EntrancePasswordField(
-            label: l10n.auth_passwordLabel,
-            hint: '••••••••',
-            helper: l10n.auth_passwordHint,
-            controller: _passwordController,
-            textInputAction: TextInputAction.done,
-            validator: (value) => checkPassword(l10n, value),
-            onFieldSubmitted: (_) => save?.call(),
-          ),
-          const SizedBox(height: 18),
-          AppButton(
-            label: _isLoading
-                ? l10n.auth_saving
-                : l10n.auth_resetPasswordButton,
-            onPressed: save,
-          ),
-        ],
+      field: EntrancePasswordField(
+        label: l10n.auth_passwordLabel,
+        hint: '••••••••',
+        helper: l10n.auth_passwordHint,
+        controller: _passwordController,
+        textInputAction: TextInputAction.done,
+        validator: (value) => checkPassword(l10n, value),
+        onFieldSubmitted: (_) => save?.call(),
+      ),
+      button: AppButton(
+        label: _isLoading ? l10n.auth_saving : l10n.auth_resetPasswordButton,
+        onPressed: save,
       ),
     );
   }
