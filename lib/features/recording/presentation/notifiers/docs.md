@@ -336,7 +336,7 @@ Path: @/lib/features/recording/presentation/notifiers
   trial and turn one listing into a request storm. `_advanceSweep` does not
   re-check the filters itself, and that rests on an invariant that lives in
   this class rather than in it: **every server-side filter setter
-  (`setUserFilter`, `setStorytellerFilter`, `setReviewFlagFilter`,
+  (`setUserFilter`, `setStorytellerFilter`, `setView`,
   `clearAllFilters`) refetches**, and a fetch installs a fresh sweep — a
   filtered one installs none at all. Break that (a filter that mutates `state`
   without refetching) and a filtered pagination could close a sweep opened
@@ -350,35 +350,23 @@ Path: @/lib/features/recording/presentation/notifiers
   project never self-healed at all (see Things to Know). Genre /
   subcategory / search filtering is computed client-side by
   `RecordingsListState.filteredRecordings` and never refetches, so only
-  `setUserFilter`, `setStorytellerFilter`, `setReviewFlagFilter`,
+  `setUserFilter`, `setStorytellerFilter`, `setView`,
   `clearAllFilters`, `retryFailedUploads`, and
   pull-to-refresh re-hit the server. `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`
   rather than Drift's `Value(...)` wrapper.
-- `setReviewFlagFilter(PendencyKind?)` (ENG-381) is the one narrowing filter
-  that is **server-side**, unlike genre/status/subcategory/search: the API
-  accepts exactly one `review_flag` code from the closed
-  [`PendencyKind`](../../domain/entities/review_pendency.dart) enum and 422s on
-  anything else, and there is no "has any pendency" filter to ask for — the
-  headline pendency counter on
-  [project settings](../../../project/presentation/project_settings_screen.dart)
-  stays untappable for the same reason (see
-  [../../../project/data/docs.md](../../../project/data/docs.md) for why the
-  two review counters on that screen must never be summed as a substitute).
-  Setting a flag routes through `_reviewFlagCode` into every `listRecordings`
-  call (`fetchRecordings` and `loadMore`), and while it is set: local-only rows
-  are excluded from the merge (the server's counts only cover
-  `uploaded`/`verified` recordings, so a row that never left the device was
-  never part of the number tapped), and the offline fallback returns an empty
-  list instead of the device's local set (`_localFallback`) — the screen at
-  [../recordings_list_screen.dart](../recordings_list_screen.dart) renders a
-  dedicated "not available offline" empty state rather than either the full
-  local set or the ordinary "no recordings" state. `refresh: false` lets the
-  screen's `initState` apply the filter without double-fetching, since
-  `_refreshAll` fetches immediately after.
+- `setView(RecordingsView)` (ENG-3146) picks «Tudo», «Falta algo» or
+  «Esperando». «Falta algo» is the one **server-side** view: every
+  `listRecordings` call asks with `any_review_flag`, and offline the fallback
+  returns an empty list instead of the device's set (`_localFallback`), because
+  only the server can say which recordings carry a flag. The two numbers on
+  the selector are project totals: the server's count plus the device's own
+  unfiltered read, so search and filters never move them. `refresh: false`
+  lets the screen's `initState` apply the route's view without
+  double-fetching.
 - `RecordingsListState.fetchFailed` (ENG-381) records whether the last
   `fetchRecordings` ended in the `catch`. It exists because the local fallback
-  returns the same empty list for "offline under a pendency filter" and "the
+  returns the same empty list for "offline in «Falta algo»" and "the
   request threw", which left the screen unable to tell *no recordings* from *I
   could not find out* — and it picked the reassuring one, painting "no
   recordings yet / 0 recordings" under a chip saying "No classification" on

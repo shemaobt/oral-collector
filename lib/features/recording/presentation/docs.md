@@ -389,25 +389,17 @@ Path: @/lib/features/recording/presentation
   end to end except where the data layer still needs a row (the heal/server
   resolution inside `RecordingDetailNotifier.load`, the split child-companion
   build).
-- **The review-flag filter opens on a different empty state when the server
-  could not answer (ENG-381).** `recordings_list_screen.dart` computes
-  `pendencyUnanswered = selectedReviewFlag != null && recordings.isEmpty &&
-  (isOffline || fetchFailed)` ahead of the ordinary "no recordings" branch and
-  renders `_PendencyFilterUnanswered` instead: only the server can say which
-  recordings carry a flag, so an empty list here is the absence of an answer,
-  not an answer of zero. Two causes, two messages — offline gets "not
-  available offline" and a clear-filter action, a failed fetch gets a
-  "couldn't check right now" and a retry — because blaming the connection for
-  a 5xx, a timeout or an expired session sends the user after a signal they
-  already have. Three details that are load-bearing: the empty-project state
-  would read as "the work is done" seconds after the project screen said three
-  recordings still need details, which is why `fetchFailed` exists on the
-  state at all; the condition reads `recordings`, **not**
-  `filteredRecordings`, so a genre/status/search sieve emptying the list is
-  never blamed on connectivity; and the whole branch is scoped to the pendency
-  filter, since the other filters do have a local answer. See
-  [./notifiers/docs.md](notifiers/docs.md) for the notifier-side half
-  (`setReviewFlagFilter`, `_localFallback`, `fetchFailed`).
+- **«Falta algo» opens on a different empty state when the server could not
+  answer (ENG-381, ENG-3146).** `recordings_list_screen.dart` computes
+  `pendencyUnanswered` (the view is «Falta algo», `recordings` is empty, and
+  the device is offline or the fetch failed) ahead of the ordinary "no
+  recordings" branch and renders `_PendencyFilterUnanswered` instead: only the
+  server can say which recordings carry a flag, so an empty list here is the
+  absence of an answer, not an answer of zero. Offline gets "not available
+  offline", a failed fetch gets a retry. The condition reads `recordings`, not
+  `filteredRecordings`, so a search emptying the list is never blamed on the
+  connection. See [./notifiers/docs.md](notifiers/docs.md) for the notifier
+  side (`setView`, `_localFallback`, `fetchFailed`).
 - **Listener-driven re-renders (now in the notifier, ENG-194).** The
   recording shown is `RecordingDetailState.recording`, a `LocalRecordingEntity`
   (ENG-199/ENG-200), and `RecordingDetailNotifier.build` (native only)
@@ -476,9 +468,7 @@ Path: @/lib/features/recording/presentation
   recording — most of what is listed once sync has caught up — silently
   skipped the server call: the local row was written, `load()` re-read it,
   and the screen reported success while the server never learned of the
-  edit. The list filter had the matching gap, hiding `verified` recordings
-  (which already carry the same `recording_statusUploaded` badge on their
-  card) from the `filter_uploaded` chip.
+  edit.
   **When the call is made, ENG-399 classifies the result instead of
   collapsing every failure into `failed`.** All four mutations route the
   actual `updateRecording` call through the notifier's private
