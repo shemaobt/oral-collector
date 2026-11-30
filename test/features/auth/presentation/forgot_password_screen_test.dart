@@ -55,7 +55,11 @@ void main() {
       band(l10n.auth_failNetworkTitle),
       sent,
     ),
-    'a TLS failure': (const HandshakeException('bad certificate'), other, sent),
+    'a TLS failure': (
+      const HandshakeException('bad certificate'),
+      band(l10n.auth_failNetworkTitle),
+      sent,
+    ),
     'a 200': (http.Response('{}', 200), sent, find.byType(EntranceBand)),
   };
   for (final MapEntry(key: name, value: (answer, shown, hidden))

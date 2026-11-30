@@ -74,8 +74,7 @@ Path: @/lib/core/l10n
   subcategory is parsed into the entity and then rendered nowhere. A
   subcategory the app has never heard of therefore shows a name and no
   description line at all — which is why the function returns `String?` and both
-  call sites (the subcategory selection step and the genre detail screen) branch
-  on null to drop the line. Keep that return nullable: making it total would put
+  call site (the subcategory selection step) branches on null to drop the line. Keep that return nullable: making it total would put
   a description under every unknown subcategory.
 - The sentinel subcategory used to fall in that hole. The server seeds it with
   `'Default subcategory for pending classification'`, but since that sentence

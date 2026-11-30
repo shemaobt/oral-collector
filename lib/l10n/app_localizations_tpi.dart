@@ -27,9 +27,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get nav_profile => 'Profail';
 
   @override
-  String get nav_admin => 'Admin';
-
-  @override
   String get common_cancel => 'Lusim';
 
   @override
@@ -87,25 +84,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'long Shema';
-
-  @override
-  String get auth_heroTagline => 'Lukautim ol vois.\nSerim ol stori.';
+  String get auth_heroTagline => 'Lukautim ol vois. Serim ol stori.';
 
   @override
   String get auth_welcomeBack => 'Welkam bek';
-
-  @override
-  String get auth_welcome => 'Welkam ';
-
-  @override
-  String get auth_back => 'Go bek';
-
-  @override
-  String get auth_createWord => 'Wokim ';
-
-  @override
-  String get auth_account => 'Akaun';
 
   @override
   String get auth_signInSubtitle => 'Sainim in bilong kisim moa stori.';
@@ -308,6 +290,15 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_seeAll => 'Lukim olgeta';
 
   @override
+  String get home_tableRecording => 'Rekoding';
+
+  @override
+  String get home_tableWhen => 'Wanem taim';
+
+  @override
+  String get home_tableState => 'Stetas';
+
+  @override
   String get home_inviteAsMember => 'Invitesen long kam memba';
 
   @override
@@ -321,6 +312,9 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get home_notSent => 'i no salim';
+
+  @override
+  String get home_notFinished => 'i no pinis long salim';
 
   @override
   String get home_resolve => 'Stretim';
@@ -350,6 +344,27 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get home_loadingGenres => 'Lodim ol kain...';
+
+  @override
+  String get home_loadFailed => 'I no inap lodim projek.';
+
+  @override
+  String get home_noProject => 'Yu no stap long wanpela projek yet';
+
+  @override
+  String get home_noProjectAskInvite =>
+      'Askim husat i lukautim projek long singautim yu.';
+
+  @override
+  String get home_noProjectAcceptInvite => 'Orait long singaut bilong stat.';
+
+  @override
+  String get home_noProjectCreateOrAsk =>
+      'Mekim wanpela projek o askim long singaut.';
+
+  @override
+  String get nav_recordOffNoProject =>
+      'Rekod, i of: yu no stap long wanpela projek yet';
 
   @override
   String format_spokenHours(int count) {
@@ -1624,23 +1639,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return 'Klining i stat long $success bilong $total rekoding';
-  }
-
-  @override
-  String get genre_title => 'Kain';
-
-  @override
-  String get genre_notFound => 'Kain i no stap';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count rekoding',
-      one: '1 rekoding',
-    );
-    return '$_temp0';
   }
 
   @override

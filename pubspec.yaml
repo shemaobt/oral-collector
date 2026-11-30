@@ -119,10 +119,6 @@ flutter:
     - assets/logo.png
     - assets/hero_login.jpg
     - assets/hero_xingu.jpg
-    - assets/hero_heart.png
-    - assets/hero_wide.png
-    - assets/hero_hands.png
-    - assets/hero_listen.png
     - assets/fonts/OFL-Geist.txt
     - assets/fonts/OFL-CaveatBrush.txt
 

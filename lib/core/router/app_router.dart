@@ -8,7 +8,6 @@ import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
-import '../../features/genre/presentation/genre_detail_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/project/presentation/notifiers/project_notifier.dart';
@@ -99,11 +98,6 @@ List<RouteBase> _routesFor(Ref ref, {required bool isWeb}) => [
 
   if (!isWeb) ...[
     GoRoute(
-      path: '/genre/:id',
-      builder: (context, state) =>
-          GenreDetailScreen(genreId: state.pathParameters['id'] ?? ''),
-    ),
-    GoRoute(
       path: '/record-flow',
       redirect: _requireActiveProject(ref),
       builder: (context, state) => RecordingFlowScreen(
@@ -172,7 +166,7 @@ List<RouteBase> _routesFor(Ref ref, {required bool isWeb}) => [
         if (isWeb || tab != ShellTab.admin)
           StatefulShellBranch(
             routes: switch (tab) {
-              ShellTab.home => _homeRoutes(isWeb: isWeb),
+              ShellTab.home => _homeRoutes(),
               ShellTab.record => _recordRoutes(ref),
               ShellTab.recordings => _recordingsRoutes(ref, isWeb: isWeb),
               ShellTab.projects => _projectsRoutes(isWeb: isWeb),
@@ -191,15 +185,8 @@ Widget _freshOnEveryEntry(GoRouterState state, Widget page) => Builder(
   ),
 );
 
-List<RouteBase> _homeRoutes({required bool isWeb}) => [
+List<RouteBase> _homeRoutes() => [
   GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
-  if (isWeb) ...[
-    GoRoute(
-      path: '/genre/:id',
-      builder: (context, state) =>
-          GenreDetailScreen(genreId: state.pathParameters['id'] ?? ''),
-    ),
-  ],
 ];
 
 List<RouteBase> _recordRoutes(Ref ref) => [

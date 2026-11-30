@@ -238,6 +238,9 @@ abstract class AppColors {
   static const Color black = Color(0xFF000000);
   static const Color transparent = Color(0x00000000);
 
+  static const Color glassCard = Color.fromRGBO(28, 28, 16, 0.48);
+  static const Color glassRing = Color.fromRGBO(255, 255, 255, 0.20);
+
   static AppColorSet of(BuildContext context) {
     final theme = Theme.of(context);
     return theme.extension<AppColorSet>() ??

@@ -126,10 +126,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr', 'id'],
     reason: '"Genre" é palavra francesa e empréstimo dicionarizado no KBBI.',
   ),
-  'genre_title': (
-    locales: ['fr', 'id'],
-    reason: '"Genre" é palavra francesa e empréstimo dicionarizado no KBBI.',
-  ),
   'moveCategory_genre': (
     locales: ['fr', 'id'],
     reason: '"Genre" é palavra francesa e empréstimo dicionarizado no KBBI.',
@@ -168,10 +164,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
   'register_ceremonial': (
     locales: ['es'],
     reason: '"Ceremonial" é a grafia espanhola.',
-  ),
-  'nav_admin': (
-    locales: ['es', 'fr', 'id', 'pt', 'tpi'],
-    reason: '"Admin" é a abreviação corrente nestas cinco línguas.',
   ),
   'profile_adminBadge': (
     locales: ['es', 'fr', 'id', 'pt', 'tpi'],
