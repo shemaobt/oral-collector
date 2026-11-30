@@ -413,4 +413,54 @@ void main() {
       expect(failure, isA<TimeoutException>());
     });
   });
+
+  group('checkResetLink', () {
+    test('asks /api/auth/reset-password/validate with the token and no '
+        'Authorization header', () async {
+      stubPost({'valid': true}, 200);
+
+      await repo.checkResetLink('abc');
+
+      final [uri, headers, body] = verify(
+        () => client.post(
+          captureAny(),
+          headers: captureAny(named: 'headers'),
+          body: captureAny(named: 'body'),
+        ),
+      ).captured;
+      expect((uri as Uri).path, '/api/auth/reset-password/validate');
+      expect(
+        (headers as Map<String, String>).keys.map((k) => k.toLowerCase()),
+        isNot(contains('authorization')),
+      );
+      expect(jsonDecode(body as String), {'token': 'abc'});
+    });
+
+    for (final valid in [true, false]) {
+      test('answers $valid when the server says valid: $valid', () async {
+        stubPost({'valid': valid}, 200);
+
+        expect(await repo.checkResetLink('abc'), valid);
+      });
+    }
+
+    for (final unreadable in <Map<String, Object?>>[
+      {},
+      {'valid': null},
+      {'valid': 'false'},
+      {'valid': 0},
+    ]) {
+      test('throws instead of answering false when the answer is '
+          '$unreadable', () async {
+        stubPost(unreadable, 200);
+
+        await expectLater(
+          repo.checkResetLink('abc'),
+          throwsA(
+            isA<ParseException>().having((e) => e.field, 'field', 'valid'),
+          ),
+        );
+      });
+    }
+  });
 }

@@ -36,5 +36,7 @@ abstract class AuthRepository {
 
   Future<void> requestPasswordReset(String email);
 
+  Future<bool> checkResetLink(String token);
+
   Future<void> resetPassword(String token, String newPassword);
 }
