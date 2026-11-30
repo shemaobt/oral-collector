@@ -3039,7 +3039,7 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count في انتظار الإرسال',
-      one: '1 في انتظار الإرسال',
+      one: '$count في انتظار الإرسال',
     );
     return '$_temp0';
   }

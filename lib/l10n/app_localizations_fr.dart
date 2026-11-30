@@ -3077,7 +3077,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count en attente d\'envoi',
-      one: '1 en attente d\'envoi',
+      one: '$count en attente d\'envoi',
     );
     return '$_temp0';
   }

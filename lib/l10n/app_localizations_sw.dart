@@ -3042,7 +3042,7 @@ class AppLocalizationsSw extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count zinasubiri kutumwa',
-      one: '1 inasubiri kutumwa',
+      one: '$count inasubiri kutumwa',
     );
     return '$_temp0';
   }

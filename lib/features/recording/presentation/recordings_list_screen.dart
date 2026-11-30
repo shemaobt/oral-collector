@@ -296,6 +296,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         listState.view == RecordingsView.missing &&
         listState.viewIsEmpty &&
         (isOffline || listState.fetchFailed);
+    final waiting = listState.view == RecordingsView.waiting;
     final activeProject = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject),
     );
@@ -358,41 +359,46 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         SpacingScale.s16,
                         SpacingScale.s4,
                       ),
-                      child: Row(
-                        children: [
-                          Text(
-                            listState.view == RecordingsView.waiting
-                                ? l10n.recordings_waitingLine(
-                                    listState.waitingCount,
-                                  )
-                                : listState.loading || listState.checking
-                                ? ''
-                                : listState.hasMore
-                                ? '${shown.length}+'
-                                : l10n.recordings_count(shown.length),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.secondary,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.3,
-                            ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: waiting ? 44 : 0,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: waiting ? SpacingScale.s4 : 0,
                           ),
-                          const Spacer(),
-                          if (listState.view == RecordingsView.waiting &&
-                              ref
-                                  .watch(roleNotifierProvider.notifier)
-                                  .canManageProject(activeProject.id)) ...[
-                            BrushSign(
-                              Sign.again,
-                              size: 14,
-                              color: colors.foreground,
-                            ),
-                            const SizedBox(width: SpacingScale.s4),
-                            AppLink(
-                              label: l10n.recordings_retryAll,
-                              onPressed: _retryFailedUploads,
-                            ),
-                          ],
-                        ],
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  waiting
+                                      ? l10n.recordings_waitingLine(
+                                          listState.waitingCount,
+                                        )
+                                      : listState.loading || listState.checking
+                                      ? ''
+                                      : listState.hasMore
+                                      ? '${shown.length}+'
+                                      : l10n.recordings_count(shown.length),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.secondary,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                              ),
+                              if (waiting &&
+                                  ref
+                                      .watch(roleNotifierProvider.notifier)
+                                      .canManageProject(activeProject.id))
+                                AppLink(
+                                  label: l10n.recordings_retryAll,
+                                  sign: Sign.again,
+                                  onPressed: _retryFailedUploads,
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),

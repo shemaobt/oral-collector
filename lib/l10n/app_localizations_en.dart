@@ -3031,7 +3031,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count waiting to be sent',
-      one: '1 waiting to be sent',
+      one: '$count waiting to be sent',
     );
     return '$_temp0';
   }
