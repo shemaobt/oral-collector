@@ -147,24 +147,9 @@ Path: @/lib/features/recording/presentation/widgets
   genre it arrived with. Picking a *different* genre in the sheet drops it, for
   the same reason: kept across a genre change it would narrow the list to
   nothing while the badge counted it.
-- **Two sections in that sheet hold chips that read identically, on purpose.**
-  `filter_unclassified` (status) and `recording_pendencyClassification`
-  (pendency) are word-for-word the same string in ar, es, id, ko, sw, tpi and
-  zh — "Sin clasificar" twice in Spanish — and the description pair overlaps in
-  meaning everywhere. Both stay: the status filter sieves the recordings already
-  in memory and therefore **works offline**, which is how this app is used in
-  the field, while the pendency filter is a question only the server can answer.
-  What distinguishes them is the section, so the section is what the tree and
-  the copy lean on. `FilterSection` (same file, public so tests can scope a
-  finder to one section) groups a header, an optional supporting line and the
-  controls into a real subtree instead of leaving them as siblings; the two
-  colliding sections name where their answer comes from
-  (`filters_sectionStatus` → "Status on this device",
-  `filters_sectionPendency` → "What the server says is missing") and each
-  carries a line saying what it costs ("Works offline" against "Needs a
-  connection"). The copy deliberately describes the effect and never the
-  mechanism — no "client-side" on screen. Covered in Spanish by
-  [/test/features/recording/presentation/widgets/recordings_filter_sheet_test.dart](../../../../../test/features/recording/presentation/widgets/recordings_filter_sheet_test.dart).
+- `FilterSection` (same file, public so tests can scope a finder to one
+  section) groups a header, an optional supporting line and the controls into
+  a real subtree instead of leaving them as siblings.
 - **The card is three rows, and the design package is what makes it three.**
   Title line (title, upload glyph, date), an optional description line, and a
   footer (tag, full classification, pendency chip, chevron). The title line is

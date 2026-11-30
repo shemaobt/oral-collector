@@ -332,9 +332,6 @@ Path: @/lib/features/recording/data/repositories
   see Things to Know for why those two statuses and why all three columns. It
   replaced a hard delete of the same idea (ENG-46's `deleteStaleRecordings`,
   removed by ENG-404): the rows it touches are never deleted, only requeued.
-  The list's bulk-retry button only shows when `hasRetryableFailedUploads`
-  ([../../domain/docs.md](../../domain/docs.md)) finds a matching row, which
-  mirrors this same filter.
 - **The metadata-outbox lifecycle helpers (ENG-403)** — `markMetadataPending`,
   `clearPendingMetadataFields`, `getPendingMetadataSyncs`,
   `markMetadataSyncFailed`, `markMetadataSyncTerminal` — are
@@ -839,7 +836,7 @@ Path: @/lib/features/recording/data/repositories
   all because the sync engine's own eligibility filter skips that status (see
   [/lib/features/sync/docs.md](../../../sync/docs.md)) — a row left there
   would never be re-dispatched. It targets `local`, not `failed`: `failed` is
-  the status `requeueFailedUploads`/`hasRetryableFailedUploads` (ENG-404, see
+  the status `requeueFailedUploads` (ENG-404, see
   Things to Know and [../../domain/docs.md](../../domain/docs.md)) treat as a
   retryable failure, and a crash mid-transfer is not one — landing on `failed`
   would expose a resumable row to the bulk retry, which would reset the very
@@ -885,11 +882,9 @@ Path: @/lib/features/recording/data/repositories
   Each already has its own banner routing to its own fix (rename, edit the
   description; there is no fix for a missing file but delete). Requeueing
   them would only spend the user's tap on a request the server is going to
-  reject the same way. This is exactly what
-  `isRetryableFailure`/`hasRetryableFailedUploads` in
+  reject the same way. This is exactly what `isRetryableFailure` in
   [../../domain/upload_status_actions.dart](../../domain/upload_status_actions.dart)
-  (see [../../domain/docs.md](../../domain/docs.md)) encode, so the list's
-  bulk-retry button never appears over a row this write will not touch.
+  (see [../../domain/docs.md](../../domain/docs.md)) encodes.
 - **One `UPDATE`, not a loop over `resetAndRetry` (ENG-404).** The per-row
   alternative, `SyncNotifier.resetAndRetry`, ends in `syncOne`, which takes
   the same `_isProcessing` guard `processQueue` does (see
