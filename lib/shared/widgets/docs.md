@@ -271,10 +271,14 @@ Path: @/lib/shared/widgets
   owns the selection and the gap between options; a screen reader hears each as
   one choice of a group, with title and explanation.
 - **`AppSelector`** ([app_selector.dart](app_selector.dart)) switches between up
-  to three views of one list (asserted): a `tint` track, equal parts, the chosen
-  part hand-cut (`card`, `pale` in dark). Labels wrap rather than clip; a count
-  is part of the label the caller passes. The choice changes at once, with no
-  slide.
+  to three views of one list (asserted): a `tint` track, the chosen part
+  hand-cut (`card`, `pale` in dark). Parts are equal while every label fits its
+  share on one line; otherwise no part is narrower than its label at the chosen
+  weight plus its padding, and the others share what is left, so choosing a view
+  never moves a part. When no layout fits on one line, labels wrap rather than
+  clip. A count is part of the label the caller passes. Each part not chosen
+  takes the press of `Pressable`; the chosen one has nothing to do and does not
+  press. The choice changes at once, with no slide.
 
 - **`AppField`** ([app_field.dart](app_field.dart)) is the one text field a screen
   may use. It wraps `TextFormField` and takes its whole look from the theme; it
