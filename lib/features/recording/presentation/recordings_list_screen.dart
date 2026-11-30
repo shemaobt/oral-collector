@@ -43,10 +43,10 @@ import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
 import 'widgets/active_filter_chips.dart';
+import 'widgets/filter_sheet.dart';
 import 'widgets/import_drop_zone.dart';
 import 'widgets/pending_web_uploads_banner.dart';
 import 'widgets/recording_row.dart';
-import 'widgets/recordings_filter_sheet.dart';
 
 @Preview(name: 'Recordings List', wrapper: previewWrapper)
 Widget recordingsListPreview() => const RecordingsListScreen();

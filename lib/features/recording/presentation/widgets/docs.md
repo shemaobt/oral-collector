@@ -134,22 +134,9 @@ Path: @/lib/features/recording/presentation/widgets
 - `ActiveFilterChips` (`active_filter_chips.dart`) renders one chip per active
   filter on `RecordingsListState`, each removable back through the matching
   notifier setter.
-- `RecordingsFilterSheet` (`recordings_filter_sheet.dart`) must carry every
-  filter `RecordingsListState.activeFilterCount` counts, because that count is
-  the badge on the sheet's own button. The sheet mirrors the notifier's filters
-  into local fields in `initState` and writes them back on Apply, so Reset is a
-  local clear that only takes effect through Apply.
-- **The subcategory is carried without a control of its own (ENG-383).** It is
-  counted by `activeFilterCount` too, and it is reachable: the route
-  accepts `/recordings?genreId=…&subcategoryId=…`. The sheet mirrors
-  it into a field like every other filter, Reset clears it, and Apply writes it
-  — but it gets no chips, because a subcategory only means something under the
-  genre it arrived with. Picking a *different* genre in the sheet drops it, for
-  the same reason: kept across a genre change it would narrow the list to
-  nothing while the badge counted it.
-- `FilterSection` (same file, public so tests can scope a finder to one
-  section) groups a header, an optional supporting line and the controls into
-  a real subtree instead of leaving them as siblings.
+- `RecordingsFilterSheet` (`filter_sheet.dart`) edits a draft and applies it
+  in one `applyFilter`; its number is `countMatching` for the draft, and an
+  older answer never replaces a newer one.
 - **The card is three rows, and the design package is what makes it three.**
   Title line (title, upload glyph, date), an optional description line, and a
   footer (tag, full classification, pendency chip, chevron). The title line is
