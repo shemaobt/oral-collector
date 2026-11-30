@@ -11,29 +11,21 @@ import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
 import '../../support/notice_fill.dart';
 
-class _BlockedSyncNotifier extends SyncNotifier {
+class _SyncNotifier extends SyncNotifier {
+  _SyncNotifier(this._after);
+
+  final SyncState Function(SyncState) _after;
+
   @override
   SyncState build() => const SyncState(isOnline: true, pendingCount: 2);
 
   @override
-  Future<void> syncAll() async {
-    state = state.copyWith(blockReason: SyncBlockReason.wifiOnly);
-  }
+  Future<void> syncAll() async => state = _after(state);
 }
 
-class _RunningSyncNotifier extends SyncNotifier {
-  @override
-  SyncState build() => const SyncState(isOnline: true, pendingCount: 2);
-
-  @override
-  Future<void> syncAll() async {
-    state = state.copyWith(lastSyncAt: DateTime(2026), pendingCount: 0);
-  }
-}
-
-Widget _harnessWith(Override override) {
+Widget _harnessWith(SyncState Function(SyncState) after) {
   return ProviderScope(
-    overrides: [override],
+    overrides: [syncNotifierProvider.overrideWith(() => _SyncNotifier(after))],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -60,7 +52,7 @@ void main() {
 
   testWidgets('a queue held back by Wi-Fi-only says so', (tester) async {
     await tester.pumpWidget(
-      _harnessWith(syncNotifierProvider.overrideWith(_BlockedSyncNotifier.new)),
+      _harnessWith((s) => s.copyWith(blockReason: SyncBlockReason.wifiOnly)),
     );
     await tester.pumpAndSettle();
 
@@ -78,9 +70,7 @@ void main() {
   });
 
   testWidgets('a queue that runs says nothing', (tester) async {
-    await tester.pumpWidget(
-      _harnessWith(syncNotifierProvider.overrideWith(_RunningSyncNotifier.new)),
-    );
+    await tester.pumpWidget(_harnessWith((s) => s.copyWith(pendingCount: 0)));
     await tester.pumpAndSettle();
 
     await tapSync(tester);
