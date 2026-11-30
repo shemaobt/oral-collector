@@ -73,7 +73,10 @@ Path: @/lib/features/recording/presentation/widgets
   waveform, finalizing overlay, confirmation step) consume
   `recordingSessionNotifierProvider` and visualize the segmented
   recorder's progress; they call back into the notifier for transport
-  actions. `ConfirmationStep` is the only widget that triggers persisting a
+  actions. Reached from the bar's record disc, `RecordingStep` starts at once
+  with the unclassified sentinels; classification is asked after the recording
+  (ENG-3121).
+  `ConfirmationStep` is the only widget that triggers persisting a
   freshly captured `local_recording` row, but it does not build the Drift
   companion itself: both its save paths (`_save` native, `_saveWebDirect`
   web-direct) construct a `LocalRecordingEntity` and pass it to

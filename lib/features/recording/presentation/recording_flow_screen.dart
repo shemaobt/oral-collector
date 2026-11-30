@@ -10,6 +10,7 @@ import '../../genre/domain/entities/genre.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../genre/presentation/notifiers/genre_state.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
+import '../domain/entities/classification.dart';
 import '../domain/entities/register.dart';
 import 'notifiers/recording_session_state.dart';
 import 'widgets/confirmation_step.dart';
@@ -33,9 +34,9 @@ class RecordingFlowScreen extends ConsumerStatefulWidget {
 }
 
 class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
-  _FlowStep _currentStep = _FlowStep.genre;
-  String? _selectedGenreId;
-  String? _selectedSubcategoryId;
+  _FlowStep _currentStep = _FlowStep.recording;
+  String? _selectedGenreId = kUnclassifiedGenreId;
+  String? _selectedSubcategoryId = kUnclassifiedSubcategoryId;
   String? _selectedRegisterId;
   RecordingResult? _recordingResult;
 
@@ -47,15 +48,6 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
         ref.read(genreNotifierProvider.notifier).fetchGenres();
       }
     });
-
-    if (widget.genreId != null && widget.subcategoryId != null) {
-      _selectedGenreId = widget.genreId;
-      _selectedSubcategoryId = widget.subcategoryId;
-      _currentStep = _FlowStep.register;
-    } else if (widget.genreId != null) {
-      _selectedGenreId = widget.genreId;
-      _currentStep = _FlowStep.subcategory;
-    }
   }
 
   void _selectGenre(Genre genre) {
@@ -107,14 +99,6 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
     setState(() {
       _recordingResult = null;
       _currentStep = _FlowStep.recording;
-    });
-  }
-
-  void _resetToRegister() {
-    setState(() {
-      _recordingResult = null;
-      _selectedRegisterId = null;
-      _currentStep = _FlowStep.register;
     });
   }
 
@@ -199,6 +183,7 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
               ? localizedRegisterName(l10n, rawRegName)
               : null,
           onRecordingComplete: _onRecordingComplete,
+          startsAtOnce: true,
         );
       case _FlowStep.confirmation:
         final genre = genreState.genres
@@ -227,9 +212,7 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
               ? localizedRegisterName(l10n, rawRegName2)
               : null,
           onReRecord: _reRecord,
-          onDiscard: _resetToRegister,
-          // Home, not back to the flow: the person is leaving to do something
-          // else, and home is where the unsaved-recordings banner is.
+          onDiscard: () => context.go('/home'),
           onKeepForLater: () => context.go('/home'),
         );
     }
