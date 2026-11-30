@@ -2995,4 +2995,23 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'maudhui ya sauti yalifika tofauti na yaliyotumwa';
+
+  @override
+  String get recordings_viewAll => 'Zote';
+
+  @override
+  String get recordings_viewMissing => 'Kinakosekana';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'Kinakosekana · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'Inasubiri';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'Inasubiri · $count';
+  }
 }

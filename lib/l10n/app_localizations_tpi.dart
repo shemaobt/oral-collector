@@ -2969,4 +2969,23 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'samting insait long audio i kamap narapela kain long wanem i go';
+
+  @override
+  String get recordings_viewAll => 'Olgeta';
+
+  @override
+  String get recordings_viewMissing => 'I no pinis';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'I no pinis · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'Wet';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'Wet · $count';
+  }
 }

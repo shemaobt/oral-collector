@@ -23,10 +23,10 @@ import 'package:oral_collector/features/recording/domain/repositories/recording_
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/pendency_filter_chips.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_selector.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -139,6 +139,7 @@ Future<void> pumpList(
   WidgetTester tester, {
   required RecordingsListState listState,
   bool online = false,
+  PendencyKind? flag = PendencyKind.classification,
 }) async {
   await pumpAtTextScale(
     tester,
@@ -148,41 +149,31 @@ Future<void> pumpList(
         () => _SettledListNotifier(listState),
       ),
     ],
-    child: const RecordingsListScreen(
-      initialReviewFlag: PendencyKind.classification,
-    ),
+    child: RecordingsListScreen(initialReviewFlag: flag),
   );
   await tester.pump();
   await tester.pump();
 }
 
 void main() {
-  // What each chip does is `pendency_filter_chips_test`'s subject. What this
-  // one holds is that the row reaches the screen at all: the filter can arrive
-  // from a project counter or a deep link, and a narrowed list with nothing on
-  // it saying so reads as the whole project.
-  testWidgets('a filtered list says which pendency it is showing, and offers '
-      'the whole project back', (tester) async {
-    await pumpList(tester, listState: _settledEmpty);
-
-    expect(find.byType(PendencyFilterChips), findsOneWidget);
-    final selected = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, _l10n.recording_pendencyClassification),
-    );
-
-    expect(selected.selected, isTrue);
-    expect(
-      find.widgetWithText(ChoiceChip, _l10n.filter_pendencyAll),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('offline under a filter explains itself instead of claiming '
       'there are no recordings', (tester) async {
     await pumpList(tester, listState: _settledEmpty);
 
     expect(find.text(_l10n.recordings_offlineFilterTitle), findsOneWidget);
     expect(find.text(_l10n.recordings_noRecordings), findsNothing);
+  });
+
+  testWidgets('offline, the way out of «Falta algo» is «Tudo»', (tester) async {
+    await pumpList(tester, listState: _settledEmpty);
+
+    await tester.tap(find.widgetWithText(FilledButton, _l10n.filter_clearAll));
+    await tester.pump();
+
+    final list = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    ).read(recordingsListNotifierProvider);
+    expect(list.view, RecordingsView.all);
   });
 
   testWidgets('a fetch that failed under a filter is not reported as an '
@@ -240,5 +231,30 @@ void main() {
 
     expect(find.text(_l10n.recordings_offlineFilterTitle), findsNothing);
     expect(find.text(_l10n.recordings_noRecordings), findsOneWidget);
+  });
+
+  testWidgets('the selector names each view, counts only what it knows, and '
+      'a tap picks the view', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+    );
+    final selector = tester.widget<AppSelector>(find.byType(AppSelector));
+
+    expect(selector.labels, [
+      _l10n.recordings_viewAll,
+      _l10n.recordings_viewMissing,
+      _l10n.recordings_viewWaiting,
+    ]);
+    expect(selector.selectedIndex, RecordingsView.waiting.index);
+
+    await tester.tap(find.text(_l10n.recordings_viewMissing));
+    await tester.pump();
+
+    final list = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    ).read(recordingsListNotifierProvider);
+    expect(list.view, RecordingsView.missing);
   });
 }

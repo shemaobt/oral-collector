@@ -3008,4 +3008,23 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'el contenido del audio llegó distinto de lo enviado';
+
+  @override
+  String get recordings_viewAll => 'Todo';
+
+  @override
+  String get recordings_viewMissing => 'Falta algo';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'Falta algo · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'Esperando';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'Esperando · $count';
+  }
 }

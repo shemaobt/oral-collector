@@ -3028,4 +3028,23 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'le contenu de l\'audio est arrivé différent de celui envoyé';
+
+  @override
+  String get recordings_viewAll => 'Tout';
+
+  @override
+  String get recordings_viewMissing => 'À compléter';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'À compléter · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'En attente';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'En attente · $count';
+  }
 }

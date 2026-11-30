@@ -1044,5 +1044,10 @@
   "recording_uploadRefusedMessage": "Utumaji umekataliwa. Unaweza kujaribu tena.",
   "recording_uploadRefusalObjectMissing": "sauti haikufika kwenye seva",
   "recording_uploadRefusalSizeMismatch": "ukubwa wa sauti haulingani na uliorekodiwa",
-  "recording_uploadRefusalChecksumMismatch": "maudhui ya sauti yalifika tofauti na yaliyotumwa"
+  "recording_uploadRefusalChecksumMismatch": "maudhui ya sauti yalifika tofauti na yaliyotumwa",
+  "recordings_viewAll": "Zote",
+  "recordings_viewMissing": "Kinakosekana",
+  "recordings_viewMissingCount": "Kinakosekana · {count}",
+  "recordings_viewWaiting": "Inasubiri",
+  "recordings_viewWaitingCount": "Inasubiri · {count}"
 }

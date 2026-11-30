@@ -1044,5 +1044,10 @@
   "recording_uploadRefusedMessage": "업로드가 거부되었습니다. 다시 시도할 수 있습니다.",
   "recording_uploadRefusalObjectMissing": "오디오가 서버에 도착하지 않았습니다",
   "recording_uploadRefusalSizeMismatch": "오디오 크기가 기록된 크기와 일치하지 않습니다",
-  "recording_uploadRefusalChecksumMismatch": "오디오 내용이 보낸 것과 다르게 도착했습니다"
+  "recording_uploadRefusalChecksumMismatch": "오디오 내용이 보낸 것과 다르게 도착했습니다",
+  "recordings_viewAll": "전체",
+  "recordings_viewMissing": "빠진 정보",
+  "recordings_viewMissingCount": "빠진 정보 · {count}",
+  "recordings_viewWaiting": "대기 중",
+  "recordings_viewWaitingCount": "대기 중 · {count}"
 }

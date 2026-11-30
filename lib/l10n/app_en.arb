@@ -1595,5 +1595,16 @@
   "recording_uploadRefusedMessage": "The upload was refused. You can try again.",
   "recording_uploadRefusalObjectMissing": "the audio did not reach the server",
   "recording_uploadRefusalSizeMismatch": "the audio size does not match the recorded size",
-  "recording_uploadRefusalChecksumMismatch": "the audio content arrived different from what was sent"
+  "recording_uploadRefusalChecksumMismatch": "the audio content arrived different from what was sent",
+  "recordings_viewAll": "All",
+  "recordings_viewMissing": "Missing something",
+  "recordings_viewMissingCount": "Missing something · {count}",
+  "@recordings_viewMissingCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "recordings_viewWaiting": "Waiting",
+  "recordings_viewWaitingCount": "Waiting · {count}",
+  "@recordings_viewWaitingCount": {
+    "placeholders": {"count": {"type": "int"}}
+  }
 }

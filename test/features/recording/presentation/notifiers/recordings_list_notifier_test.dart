@@ -2846,6 +2846,19 @@ void main() {
       );
     });
 
+    test('offline, «Falta algo» lists what the device holds for it', () async {
+      await onDevice('no-teller', storytellerId: null);
+      await onDevice('complete');
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .setView(RecordingsView.missing);
+
+      expect(shownIds(container), {'no-teller'});
+    });
+
     test('«Esperando» lists what this phone will still send by itself, and a '
         'never-sent recording missing a detail is in both views', () async {
       onServer(anyMissing: false, answer: () async => const []);

@@ -2847,4 +2847,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_uploadRefusalChecksumMismatch => '音频内容与发送的不一致';
+
+  @override
+  String get recordings_viewAll => '全部';
+
+  @override
+  String get recordings_viewMissing => '缺少信息';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return '缺少信息 · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => '等待中';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return '等待中 · $count';
+  }
 }

@@ -5155,6 +5155,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'the audio content arrived different from what was sent'**
   String get recording_uploadRefusalChecksumMismatch;
+
+  /// No description provided for @recordings_viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get recordings_viewAll;
+
+  /// No description provided for @recordings_viewMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing something'**
+  String get recordings_viewMissing;
+
+  /// No description provided for @recordings_viewMissingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing something · {count}'**
+  String recordings_viewMissingCount(int count);
+
+  /// No description provided for @recordings_viewWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get recordings_viewWaiting;
+
+  /// No description provided for @recordings_viewWaitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting · {count}'**
+  String recordings_viewWaitingCount(int count);
 }
 
 class _AppLocalizationsDelegate

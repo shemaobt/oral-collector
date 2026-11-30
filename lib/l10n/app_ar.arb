@@ -1044,5 +1044,10 @@
   "recording_uploadRefusedMessage": "تم رفض الرفع. يمكنك المحاولة مرة أخرى.",
   "recording_uploadRefusalObjectMissing": "لم يصل الصوت إلى الخادم",
   "recording_uploadRefusalSizeMismatch": "حجم الصوت لا يطابق الحجم المسجَّل",
-  "recording_uploadRefusalChecksumMismatch": "وصل محتوى الصوت مختلفًا عمّا أُرسل"
+  "recording_uploadRefusalChecksumMismatch": "وصل محتوى الصوت مختلفًا عمّا أُرسل",
+  "recordings_viewAll": "الكل",
+  "recordings_viewMissing": "ينقصه شيء",
+  "recordings_viewMissingCount": "ينقصه شيء · {count}",
+  "recordings_viewWaiting": "في الانتظار",
+  "recordings_viewWaitingCount": "في الانتظار · {count}"
 }

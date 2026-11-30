@@ -17,6 +17,7 @@ import '../../../features/auth/data/providers/role_provider.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/arrive.dart';
@@ -42,7 +43,6 @@ import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
 import 'widgets/active_filter_chips.dart';
 import 'widgets/import_drop_zone.dart';
-import 'widgets/pendency_filter_chips.dart';
 import 'widgets/pending_web_uploads_banner.dart';
 import 'widgets/recording_card.dart';
 import 'widgets/recordings_filter_sheet.dart';
@@ -95,7 +95,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       // refresh: false — _refreshAll fetches on the next line, and the pendency
       // filter is a server-side one, so letting it fetch too would ask twice.
       if (flag != null) {
-        unawaited(notifier.setReviewFlagFilter(flag, refresh: false));
+        unawaited(notifier.setView(RecordingsView.missing, refresh: false));
       }
       _refreshAll();
     });
@@ -120,7 +120,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       unawaited(
         ref
             .read(recordingsListNotifierProvider.notifier)
-            .setReviewFlagFilter(flag),
+            .setView(
+              flag == null ? RecordingsView.all : RecordingsView.missing,
+            ),
       );
     });
   }
@@ -291,8 +293,10 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     // search sieve emptying the list is this device's doing, and blaming the
     // connection for it sends the user looking for a signal they do not need.
     final pendencyUnanswered =
-        listState.selectedReviewFlag != null &&
-        listState.recordings.isEmpty &&
+        (listState.view == RecordingsView.missing
+            ? listState.viewIsEmpty
+            : listState.selectedReviewFlag != null &&
+                  listState.recordings.isEmpty) &&
         (isOffline || listState.fetchFailed);
     final activeProject = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject),
@@ -341,9 +345,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     ),
                   ),
 
-                  SliverToBoxAdapter(
-                    child: PendencyFilterChips(projectId: activeProject.id),
-                  ),
+                  SliverToBoxAdapter(child: _ViewSelector(state: listState)),
 
                   const SliverToBoxAdapter(child: ActiveFilterChips()),
 
@@ -604,6 +606,42 @@ class _Header extends ConsumerWidget {
   }
 }
 
+class _ViewSelector extends ConsumerWidget {
+  const _ViewSelector({required this.state});
+
+  final RecordingsListState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final missing = state.missingCount ?? 0;
+    final waiting = state.waitingCount;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        SpacingScale.s16,
+        SpacingScale.s16,
+        SpacingScale.s16,
+        0,
+      ),
+      child: AppSelector(
+        labels: [
+          l10n.recordings_viewAll,
+          missing == 0
+              ? l10n.recordings_viewMissing
+              : l10n.recordings_viewMissingCount(missing),
+          waiting == 0
+              ? l10n.recordings_viewWaiting
+              : l10n.recordings_viewWaitingCount(waiting),
+        ],
+        selectedIndex: state.view.index,
+        onChanged: (index) => ref
+            .read(recordingsListNotifierProvider.notifier)
+            .setView(RecordingsView.values[index]),
+      ),
+    );
+  }
+}
+
 class _SearchField extends StatelessWidget {
   const _SearchField({
     required this.controller,
@@ -696,7 +734,7 @@ class _PendencyFilterUnanswered extends ConsumerWidget {
       // is worth asking again before giving the filter up.
       action: offline
           ? FilledButton.icon(
-              onPressed: notifier.clearAllFilters,
+              onPressed: () => notifier.setView(RecordingsView.all),
               icon: const Icon(LucideIcons.x, size: 18),
               label: Text(l10n.filter_clearAll),
             )

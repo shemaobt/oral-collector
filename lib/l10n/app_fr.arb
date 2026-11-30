@@ -1044,5 +1044,10 @@
   "recording_uploadRefusedMessage": "L'envoi a été refusé. Vous pouvez réessayer.",
   "recording_uploadRefusalObjectMissing": "l'audio n'est pas arrivé sur le serveur",
   "recording_uploadRefusalSizeMismatch": "la taille de l'audio ne correspond pas à celle enregistrée",
-  "recording_uploadRefusalChecksumMismatch": "le contenu de l'audio est arrivé différent de celui envoyé"
+  "recording_uploadRefusalChecksumMismatch": "le contenu de l'audio est arrivé différent de celui envoyé",
+  "recordings_viewAll": "Tout",
+  "recordings_viewMissing": "À compléter",
+  "recordings_viewMissingCount": "À compléter · {count}",
+  "recordings_viewWaiting": "En attente",
+  "recordings_viewWaitingCount": "En attente · {count}"
 }

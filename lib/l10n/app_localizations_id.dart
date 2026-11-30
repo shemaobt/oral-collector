@@ -2985,4 +2985,23 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'isi audio tiba berbeda dari yang dikirim';
+
+  @override
+  String get recordings_viewAll => 'Semua';
+
+  @override
+  String get recordings_viewMissing => 'Belum lengkap';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'Belum lengkap · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'Menunggu';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'Menunggu · $count';
+  }
 }

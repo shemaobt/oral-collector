@@ -163,6 +163,8 @@ class RecordingsListState {
     RecordingsView.waiting => _isWaiting(r),
   };
 
+  bool get viewIsEmpty => !recordings.any(_inView);
+
   List<LocalRecordingEntity> get shownRecordings =>
       filteredRecordings.where((r) => !isLeaving(r)).toList();
 
