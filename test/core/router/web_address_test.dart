@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,7 @@ import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -220,6 +223,40 @@ void main() {
     );
 
     expect(addressOf(app), '/home');
+  });
+
+  testWidgets('the project page by its address goes back to Home', (
+    tester,
+  ) async {
+    final app = await _pumpWeb(
+      tester,
+      at: '/project/p1/settings',
+      settled: false,
+    );
+    await tester.pump();
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pump();
+    await tester.pump();
+
+    expect(addressOf(app), '/home');
+  });
+
+  testWidgets('the project page opened over Recordings goes back to it', (
+    tester,
+  ) async {
+    final app = await _pumpWeb(tester, at: '/recordings');
+    unawaited(app.read(routerProvider).push('/project/p1/settings'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pump();
+    await tester.pump();
+
+    expect(addressOf(app), '/recordings');
   });
 
   testWidgets('the storytellers and their form each keep an address', (
