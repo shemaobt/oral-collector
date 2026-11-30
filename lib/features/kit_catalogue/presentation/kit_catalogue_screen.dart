@@ -19,12 +19,12 @@ class KitSection {
 }
 
 const kitSections = <KitSection>[
-  KitSection('Cores', KitColors()),
-  KitSection('Sinais', KitSigns()),
-  KitSection('Discos', KitDiscs()),
-  KitSection('Campos', KitFields()),
-  KitSection('Listas', KitLists()),
-  KitSection('Avisos', KitNotices()),
+  KitSection('Cores e letras', KitColors()),
+  KitSection('Sinais e números, a pincel', KitSigns()),
+  KitSection('Discos e botões', KitDiscs()),
+  KitSection('Campos e escolhas', KitFields()),
+  KitSection('Listas, cartões e números', KitLists()),
+  KitSection('Avisos e estados', KitNotices()),
 ];
 
 class KitCatalogueScreen extends StatefulWidget {

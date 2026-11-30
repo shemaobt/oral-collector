@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/genre_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_data_row.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/app_row.dart';
+import '../../../../shared/widgets/app_share_bar.dart';
 import '../../../../shared/widgets/app_switch.dart';
 import '../../../../shared/widgets/app_table.dart';
 import '../../../../shared/widgets/brush_sign.dart';
@@ -27,7 +30,7 @@ class KitLists extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 24,
+      spacing: SpacingScale.s24,
       children: [
         _Recordings(),
         _Settings(),
@@ -95,8 +98,8 @@ class _Settings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Wrap(
-      spacing: 16,
-      runSpacing: 16,
+      spacing: SpacingScale.s16,
+      runSpacing: SpacingScale.s16,
       children: [_SettingRows(), _DataRows()],
     );
   }
@@ -152,15 +155,55 @@ class _DataRows extends StatelessWidget {
 class _Headers extends StatelessWidget {
   const _Headers();
 
+  static const _hours = [
+    (Sign.book, DiscTone.g1, 'Narrativa', 310.0, '5 h 10 min'),
+    (Sign.music, DiscTone.g2, 'Poético', 120.0, '2 h'),
+    (Sign.clipboard, DiscTone.g3, 'Instrucional', 190.0, '3 h 10 min'),
+    (Sign.speak, DiscTone.g4, 'Discurso', 50.0, '50 min'),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    final tones = GenreColors.of(context).tones;
+    return Column(
       children: [
-        SectionHeader(
+        const SectionHeader(
           title: 'Últimas gravações',
           trailing: AppLink(label: 'Ver todas', onPressed: _nothing),
         ),
-        SectionHeader(title: 'Gêneros', trailing: Text('11 h 10 min')),
+        RowGroup(
+          children: [
+            AppRow(
+              title: 'Chegada da família ao rio',
+              lead: _genre(Sign.book, DiscTone.g1),
+              detailLead: 'Dona Iraci',
+              detail: '3:12 · há 2 h',
+              state: const UploadStatusBadge(status: 'uploaded'),
+            ),
+          ],
+        ),
+        const SectionHeader(title: 'Gêneros', trailing: Text('11 h 10 min')),
+        RowGroup(
+          children: [
+            AppShareBar(
+              parts: [
+                for (var i = 0; i < _hours.length; i++)
+                  AppSharePart(_hours[i].$4, tones[i].disc),
+              ],
+            ),
+            for (final (sign, tone, name, _, time) in _hours)
+              AppRow(
+                kind: AppRowKind.setting,
+                title: name,
+                lead: AppDisc(
+                  size: DiscSize.small,
+                  tone: tone,
+                  child: BrushSign(sign),
+                ),
+                detail: time,
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -203,10 +246,10 @@ class _Numbers extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
+      spacing: SpacingScale.s16,
       children: [
         Wrap(
-          spacing: 12,
+          spacing: SpacingScale.s12,
           children: [
             StatTile(value: '128', label: 'gravações'),
             StatTile(value: '12:40', label: 'gravado'),
