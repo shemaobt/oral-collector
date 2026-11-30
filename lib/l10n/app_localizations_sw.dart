@@ -2086,10 +2086,20 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_stopRecording => 'Simamisha kurekodi';
 
   @override
-  String get recording_stop => 'Simama';
+  String get recording_stop => 'Simamisha na uhifadhi';
 
   @override
   String get recording_resume => 'Endelea';
+
+  @override
+  String get recording_resumeSpoken => 'Endelea kurekodi';
+
+  @override
+  String get recording_minimize => 'Punguza';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'Punguza. Rekodi inaendelea ukitumia programu';
 
   @override
   String get recording_pause => 'Simamisha';
@@ -2232,7 +2242,8 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_continuedInBackground => 'Kurekodi kuliendelea nyuma';
+  String get recording_continuedInBackground =>
+      'Rekodi iliendelea nyuma ya pazia.';
 
   @override
   String get recording_continue => 'Endelea';

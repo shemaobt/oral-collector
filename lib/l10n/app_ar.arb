@@ -631,8 +631,11 @@
   "recording_sensitivityMed": "متوسط",
   "recording_sensitivityHigh": "مرتفع",
   "recording_stopRecording": "إيقاف التسجيل",
-  "recording_stop": "إيقاف",
-  "recording_resume": "استئناف",
+  "recording_stop": "إيقاف وحفظ",
+  "recording_resume": "متابعة",
+  "recording_resumeSpoken": "متابعة التسجيل",
+  "recording_minimize": "تصغير",
+  "recording_minimizeSpoken": "تصغير. يستمر التسجيل بينما تستخدم التطبيق",
   "recording_pause": "إيقاف مؤقت",
   "filter_unclassified": "غير مصنف",
   "filter_missingDescription": "بدون وصف",
@@ -698,7 +701,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "استمر التسجيل في الخلفية",
+  "recording_continuedInBackground": "استمر التسجيل في الخلفية.",
   "recording_continue": "متابعة",
   "recording_cancel": "إلغاء",
   "recording_recoverTitle": "هل تريد استعادة التسجيل المتوقف؟",

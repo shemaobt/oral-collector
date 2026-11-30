@@ -170,7 +170,9 @@ Path: @/lib/shared/widgets
   come from the caller; only pressable pieces pass a shadow.
 - [app_rule.dart](app_rule.dart) is the kit's 1 px rule in the border colour,
   full width; it separates rows inside a sheet or card.
-- `RoundButton.sign` takes `turns` (rotates the sign, as `BrushSign` does:
+- `RoundButton.sign` takes `signColor` (the sign's colour when not the disc's
+  own, as the brick microphone of a paused recording) and `turns` (rotates the
+  sign, as `BrushSign` does:
   «close» is `plus` at 0.125) and `RoundButtonTone.onCard`, the pale disc for
   a button that sits on a card or sheet.
 - **`AppDisc` is the kit's disc cut by hand** ([app_disc.dart](app_disc.dart),
@@ -374,7 +376,8 @@ Path: @/lib/shared/widgets
   word, built on [hand_cut_button_style.dart](hand_cut_button_style.dart):
   `ink` (the main one) or `quiet`; `quietOnCard` when it stands on a card;
   `record` is the brick one and `menu` its size, both for the web menu. An
-  optional `sign` leads the word. Off (`onPressed: null`) it takes the `tint`
+  optional `sign` leads the word, turned by `signTurns` (the `next` sign at 0.25
+  points down). Off (`onPressed: null`) it takes the `tint`
   fill and no printed shadow; inside a `PrintedShadowScope` it paints none
   either. The focus tint shows only under keyboard navigation. Its height is
   its size's, on a desktop browser too (no compact density). `small` makes

@@ -817,8 +817,11 @@
   "recording_sensitivityMed": "中",
   "recording_sensitivityHigh": "高",
   "recording_stopRecording": "停止录音",
-  "recording_stop": "停止",
+  "recording_stop": "停止并保存",
   "recording_resume": "继续",
+  "recording_resumeSpoken": "继续录音",
+  "recording_minimize": "最小化",
+  "recording_minimizeSpoken": "最小化。您使用应用时录音会继续",
   "recording_pause": "暂停",
   "quickRecord_title": "快速录音",
   "quickRecord_subtitle": "稍后分类",
@@ -882,7 +885,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "录音在后台继续",
+  "recording_continuedInBackground": "录音已在后台继续。",
   "recording_continue": "继续",
   "recording_cancel": "取消",
   "recording_recoverTitle": "恢复中断的录音？",

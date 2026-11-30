@@ -631,8 +631,11 @@
   "recording_sensitivityMed": "Namel",
   "recording_sensitivityHigh": "Antap",
   "recording_stopRecording": "Stopim rekodim",
-  "recording_stop": "Stopim",
-  "recording_resume": "Stat gen",
+  "recording_stop": "Stopim na sevim",
+  "recording_resume": "Go het",
+  "recording_resumeSpoken": "Go het long rekodim",
+  "recording_minimize": "Smolim",
+  "recording_minimizeSpoken": "Smolim. Rekod i go het taim yu yusim app",
   "recording_pause": "Stopim liklik",
   "filter_unclassified": "I no makim kain yet",
   "filter_missingDescription": "I no gat stori",
@@ -698,7 +701,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "Rekodim i go yet long bek",
+  "recording_continuedInBackground": "Rekod i go het long baksait.",
   "recording_continue": "Kontiniu",
   "recording_cancel": "Kanselim",
   "recording_recoverTitle": "Bringim bek rekodim i stop?",

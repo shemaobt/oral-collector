@@ -2083,10 +2083,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_stopRecording => 'रिकॉर्डिंग बंद करें';
 
   @override
-  String get recording_stop => 'बंद करें';
+  String get recording_stop => 'रोकें और सहेजें';
 
   @override
-  String get recording_resume => 'फिर शुरू करें';
+  String get recording_resume => 'जारी रखें';
+
+  @override
+  String get recording_resumeSpoken => 'रिकॉर्डिंग जारी रखें';
+
+  @override
+  String get recording_minimize => 'छोटा करें';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'छोटा करें। ऐप इस्तेमाल करते समय रिकॉर्डिंग चलती रहती है';
 
   @override
   String get recording_pause => 'रोकें';
@@ -2231,7 +2241,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground =>
-      'रिकॉर्डिंग बैकग्राउंड में जारी रही';
+      'रिकॉर्डिंग पृष्ठभूमि में जारी रही।';
 
   @override
   String get recording_continue => 'जारी रखें';

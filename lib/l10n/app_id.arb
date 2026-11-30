@@ -631,8 +631,11 @@
   "recording_sensitivityMed": "Sedang",
   "recording_sensitivityHigh": "Tinggi",
   "recording_stopRecording": "Hentikan perekaman",
-  "recording_stop": "Berhenti",
+  "recording_stop": "Berhenti dan simpan",
   "recording_resume": "Lanjutkan",
+  "recording_resumeSpoken": "Lanjutkan merekam",
+  "recording_minimize": "Kecilkan",
+  "recording_minimizeSpoken": "Kecilkan. Rekaman terus berjalan saat Anda memakai aplikasi",
   "recording_pause": "Jeda",
   "filter_unclassified": "Belum diklasifikasi",
   "filter_missingDescription": "Tanpa deskripsi",
@@ -698,7 +701,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "Perekaman berlanjut di latar belakang",
+  "recording_continuedInBackground": "Rekaman berlanjut di latar belakang.",
   "recording_continue": "Lanjutkan",
   "recording_cancel": "Batal",
   "recording_recoverTitle": "Pulihkan rekaman yang terputus?",

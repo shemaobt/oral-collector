@@ -13,9 +13,10 @@ class ControlButton extends StatelessWidget {
     required this.sign,
     required this.label,
     required this.onTap,
+    this.semanticLabel,
+    this.signColor,
   }) : stop = false,
-       sounding = false,
-       semanticLabel = null;
+       sounding = false;
 
   const ControlButton.stop({
     super.key,
@@ -24,11 +25,13 @@ class ControlButton extends StatelessWidget {
     required this.onTap,
     required this.sounding,
   }) : sign = Sign.stop,
+       signColor = null,
        stop = true;
 
   final Sign sign;
   final String label;
   final String? semanticLabel;
+  final Color? signColor;
   final VoidCallback onTap;
   final bool stop;
   final bool sounding;
@@ -48,6 +51,7 @@ class ControlButton extends StatelessWidget {
       size: size,
       tone: stop ? RoundButtonTone.record : RoundButtonTone.resting,
       signSize: size.diameter * 0.46,
+      signColor: signColor,
       onPressed: press,
     );
 

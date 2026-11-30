@@ -2006,10 +2006,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_stopRecording => '녹음 중지';
 
   @override
-  String get recording_stop => '중지';
+  String get recording_stop => '중지하고 저장';
 
   @override
-  String get recording_resume => '재개';
+  String get recording_resume => '계속';
+
+  @override
+  String get recording_resumeSpoken => '녹음 계속';
+
+  @override
+  String get recording_minimize => '최소화';
+
+  @override
+  String get recording_minimizeSpoken => '최소화. 앱을 사용하는 동안 녹음이 계속됩니다';
 
   @override
   String get recording_pause => '일시정지';
@@ -2147,7 +2156,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_continuedInBackground => '녹음이 백그라운드에서 계속되었습니다';
+  String get recording_continuedInBackground => '녹음이 백그라운드에서 계속되었습니다.';
 
   @override
   String get recording_continue => '계속';

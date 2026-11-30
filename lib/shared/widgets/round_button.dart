@@ -42,7 +42,8 @@ class RoundButton extends StatelessWidget {
     this.tone = RoundButtonTone.action,
   }) : sign = null,
        signSize = 18,
-       turns = 0;
+       turns = 0,
+       signColor = null;
   const RoundButton.sign({
     super.key,
     required Sign this.sign,
@@ -52,6 +53,7 @@ class RoundButton extends StatelessWidget {
     this.tone = RoundButtonTone.action,
     this.signSize = 18,
     this.turns = 0,
+    this.signColor,
   }) : icon = null;
 
   static const double minTouchTarget = 48;
@@ -64,6 +66,7 @@ class RoundButton extends StatelessWidget {
   final RoundButtonTone tone;
   final double signSize;
   final double turns;
+  final Color? signColor;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +91,12 @@ class RoundButton extends StatelessWidget {
               enabled: onPressed != null,
               child: sign == null
                   ? Icon(icon)
-                  : BrushSign(sign!, size: signSize, turns: turns),
+                  : BrushSign(
+                      sign!,
+                      size: signSize,
+                      turns: turns,
+                      color: signColor,
+                    ),
             ),
           ),
         ),

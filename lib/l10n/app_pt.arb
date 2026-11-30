@@ -658,8 +658,11 @@
   "recording_sensitivityMed": "Média",
   "recording_sensitivityHigh": "Alta",
   "recording_stopRecording": "Parar gravação",
-  "recording_stop": "Parar",
-  "recording_resume": "Retomar",
+  "recording_stop": "Parar e salvar",
+  "recording_resume": "Continuar",
+  "recording_resumeSpoken": "Continuar gravando",
+  "recording_minimize": "Minimizar",
+  "recording_minimizeSpoken": "Minimizar. A gravação continua enquanto você usa o app",
   "recording_pause": "Pausar",
   "quickRecord_title": "Gravação Rápida",
   "quickRecord_subtitle": "Classificar depois",
@@ -723,7 +726,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "Gravação continuou em segundo plano",
+  "recording_continuedInBackground": "A gravação continuou em segundo plano.",
   "recording_continue": "Continuar",
   "recording_cancel": "Cancelar",
   "recording_recoverTitle": "Recuperar gravação interrompida?",

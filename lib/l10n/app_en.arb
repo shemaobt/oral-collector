@@ -1049,8 +1049,11 @@
   "recording_sensitivityMed": "Med",
   "recording_sensitivityHigh": "High",
   "recording_stopRecording": "Stop recording",
-  "recording_stop": "Stop",
-  "recording_resume": "Resume",
+  "recording_stop": "Stop and save",
+  "recording_resume": "Continue",
+  "recording_resumeSpoken": "Continue recording",
+  "recording_minimize": "Minimize",
+  "recording_minimizeSpoken": "Minimize. The recording keeps going while you use the app",
   "recording_pause": "Pause",
   "quickRecord_title": "Quick Record",
   "quickRecord_subtitle": "Classify later",
@@ -1114,7 +1117,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "Recording continued in background",
+  "recording_continuedInBackground": "The recording continued in the background.",
   "recording_continue": "Continue",
   "recording_cancel": "Cancel",
   "recording_recoverTitle": "Recover interrupted recording?",

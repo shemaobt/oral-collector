@@ -2091,10 +2091,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_stopRecording => 'Detener grabación';
 
   @override
-  String get recording_stop => 'Detener';
+  String get recording_stop => 'Detener y guardar';
 
   @override
-  String get recording_resume => 'Reanudar';
+  String get recording_resume => 'Continuar';
+
+  @override
+  String get recording_resumeSpoken => 'Continuar grabando';
+
+  @override
+  String get recording_minimize => 'Minimizar';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'Minimizar. La grabación continúa mientras usas la app';
 
   @override
   String get recording_pause => 'Pausar';
@@ -2242,7 +2252,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground =>
-      'La grabación continuó en segundo plano';
+      'La grabación continuó en segundo plano.';
 
   @override
   String get recording_continue => 'Continuar';

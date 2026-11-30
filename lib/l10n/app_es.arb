@@ -631,8 +631,11 @@
   "recording_sensitivityMed": "Media",
   "recording_sensitivityHigh": "Alta",
   "recording_stopRecording": "Detener grabación",
-  "recording_stop": "Detener",
-  "recording_resume": "Reanudar",
+  "recording_stop": "Detener y guardar",
+  "recording_resume": "Continuar",
+  "recording_resumeSpoken": "Continuar grabando",
+  "recording_minimize": "Minimizar",
+  "recording_minimizeSpoken": "Minimizar. La grabación continúa mientras usas la app",
   "recording_pause": "Pausar",
   "filter_unclassified": "Sin clasificar",
   "filter_missingDescription": "Sin descripción",
@@ -698,7 +701,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "La grabación continuó en segundo plano",
+  "recording_continuedInBackground": "La grabación continuó en segundo plano.",
   "recording_continue": "Continuar",
   "recording_cancel": "Cancelar",
   "recording_recoverTitle": "¿Recuperar grabación interrumpida?",
