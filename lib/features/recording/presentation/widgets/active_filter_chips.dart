@@ -125,11 +125,6 @@ class ActiveFilterChips extends ConsumerWidget {
       );
     }
 
-    // No chip for the pendency: `PendencyFilterChips` sits directly above this
-    // row and already shows which one the list is narrowed to, with "all" as
-    // the way back. A second control for one filter is the case where the two
-    // can be seen to disagree.
-
     if (state.activeFilterCount >= 2) {
       chips.add(
         TextButton.icon(

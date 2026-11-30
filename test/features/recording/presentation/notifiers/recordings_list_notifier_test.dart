@@ -19,7 +19,6 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_api_repository_impl.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
-import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
@@ -610,10 +609,6 @@ void main() {
             hold();
             unawaited(n.setStorytellerFilter('s-1'));
           },
-          'a cold start under a pendency filter': (n) async {
-            hold();
-            unawaited(n.setReviewFlagFilter(PendencyKind.storyteller));
-          },
         };
     for (final entry in noDeviceRows.entries) {
       test('${entry.key} shows no device rows', () async {
@@ -716,8 +711,6 @@ void main() {
         <String, Future<void> Function(RecordingsListNotifier)>{
           'user filter': (n) => n.setUserFilter('u-1'),
           'storyteller filter': (n) => n.setStorytellerFilter('s-1'),
-          'pendency filter': (n) =>
-              n.setReviewFlagFilter(PendencyKind.storyteller),
           'filters cleared': (n) => n.clearAllFilters(),
         };
     final askedBefore = <String, Future<void> Function(RecordingsListNotifier)>{
@@ -2892,6 +2885,52 @@ void main() {
       expect(shownIds(container), {'srv-all'});
     });
 
+    test('a failed «Falta algo» is not an empty one, and a fetch that works '
+        'takes the failure back', () async {
+      var failing = true;
+      onServer(
+        anyMissing: true,
+        answer: () async {
+          if (failing) throw Exception('500 from the server');
+          return [_makeServerRecording('srv-1')];
+        },
+      );
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+
+      await notifier.setView(RecordingsView.missing);
+      expect(
+        container.read(recordingsListNotifierProvider).recordings,
+        isEmpty,
+      );
+      expect(
+        container.read(recordingsListNotifierProvider).fetchFailed,
+        isTrue,
+      );
+
+      failing = false;
+      await notifier.fetchRecordings();
+      expect(
+        container.read(recordingsListNotifierProvider).fetchFailed,
+        isFalse,
+      );
+    });
+
+    test('offline, «Falta algo» shows nothing and is not a failure', () async {
+      await onDevice('no-teller', storytellerId: null);
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .setView(RecordingsView.missing);
+
+      final state = container.read(recordingsListNotifierProvider);
+      expect(state.recordings, isEmpty);
+      expect(state.fetchFailed, isFalse);
+    });
+
     test('a search or a filter never changes the two numbers', () async {
       onServer(anyMissing: false, answer: () async => const []);
       onServer(anyMissing: true, answer: () async => const []);
@@ -2909,15 +2948,12 @@ void main() {
       await notifier.fetchRecordings();
       await pumpUntil(() => numbers() == (6, 2));
 
-      final narrowing = notifier.setReviewFlagFilter(PendencyKind.storyteller);
+      final narrowing = notifier.setStorytellerFilter('someone-else');
       expect(numbers(), (6, 2));
       await narrowing;
-      expect(numbers(), (6, 2));
-
       notifier
         ..setSearchQuery('nothing matches this')
         ..setGenreFilter('another-genre');
-      await notifier.setStorytellerFilter('someone-else');
 
       expect(
         container.read(recordingsListNotifierProvider).shownRecordings,

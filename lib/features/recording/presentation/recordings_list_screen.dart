@@ -293,8 +293,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     // search sieve emptying the list is this device's doing, and blaming the
     // connection for it sends the user looking for a signal they do not need.
     final pendencyUnanswered =
-        (listState.selectedReviewFlag != null ||
-            listState.view == RecordingsView.missing) &&
+        listState.view == RecordingsView.missing &&
         listState.recordings.isEmpty &&
         (isOffline || listState.fetchFailed);
     final activeProject = ref.watch(
