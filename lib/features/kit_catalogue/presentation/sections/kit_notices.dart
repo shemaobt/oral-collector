@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_question.dart';
@@ -24,7 +25,7 @@ class KitNotices extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 24,
+      spacing: SpacingScale.s24,
       children: [_Signs(), _Empty(), _Banners(), _Floating(), _Progress()],
     );
   }
@@ -65,10 +66,13 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const EmptyState.sign(
-      sign: Sign.mic,
-      title: 'Ainda não tem gravações neste projeto.',
-      action: AppButton(label: 'Gravar', onPressed: _nothing, sign: Sign.mic),
+    return const SizedBox(
+      height: 280,
+      child: EmptyState.sign(
+        sign: Sign.mic,
+        title: 'Ainda não tem gravações neste projeto.',
+        action: AppButton(label: 'Gravar', onPressed: _nothing, sign: Sign.mic),
+      ),
     );
   }
 }
@@ -79,7 +83,7 @@ class _Banners extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Column(
-      spacing: 12,
+      spacing: SpacingScale.s12,
       children: [
         StatusBanner(
           sign: Sign.info,
@@ -141,8 +145,8 @@ class _Floating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 12,
-      runSpacing: 12,
+      spacing: SpacingScale.s12,
+      runSpacing: SpacingScale.s12,
       children: [
         AppButton(
           label: 'Aviso rápido',
@@ -180,8 +184,8 @@ class _Progress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Wrap(
-      spacing: 24,
-      runSpacing: 16,
+      spacing: SpacingScale.s24,
+      runSpacing: SpacingScale.s16,
       children: [
         KitItem(label: 'Enviando 42%', child: ProgressBeads(percent: 42)),
         KitItem(label: 'Enviada', child: ProgressBeads(percent: 100)),
