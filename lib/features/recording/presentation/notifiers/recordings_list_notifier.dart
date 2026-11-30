@@ -60,6 +60,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   // Bumped on each fetchRecordings; a fetch/loadMore whose generation no longer
   // matches discards its result instead of clobbering a newer fetch.
   int _fetchGeneration = 0;
+  String? _numbersProject;
   // Every server id the current sweep has seen, stamped with the project it
   // was collected under. Null while there is no sweep worth finishing.
   ({String projectId, Set<String> serverIds})? _sweep;
@@ -236,6 +237,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       anyMissing: state.view == RecordingsView.missing,
     );
     final answered = _answered;
+    final sameProject = _numbersProject == projectId;
+    _numbersProject = projectId;
     final held = answered == question && state.recordings.isNotEmpty;
 
     // Reset isLoadingMore here so a superseded in-flight loadMore that bails on
@@ -252,6 +255,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         isLoading: true,
         isRefreshing: false,
         isLoadingMore: false,
+        device: sameProject ? null : const [],
+        clearMissingOnServer: !sameProject,
       );
       final sameFilters =
           answered == null ||
@@ -262,6 +267,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         unawaited(_showDevice(question, gen));
       }
     }
+
+    _askNumbers(projectId, gen, online: online);
 
     if (!online) {
       final local = await _localFallback(projectId);
@@ -279,7 +286,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       return;
     }
 
-    unawaited(_askMissingOnServer(projectId, gen));
     try {
       final result = await _fetchAndMerge(projectId, gen);
       if (gen != _fetchGeneration) return;
@@ -309,6 +315,17 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         fetchFailed: true,
       );
     }
+  }
+
+  void _askNumbers(String projectId, int gen, {required bool online}) {
+    unawaited(_readDevice(projectId, gen));
+    if (online) unawaited(_askMissingOnServer(projectId, gen));
+  }
+
+  Future<void> _readDevice(String projectId, int gen) async {
+    final device = await _loadLocal(projectId);
+    if (gen != _fetchGeneration || device == null) return;
+    state = state.copyWith(device: device);
   }
 
   Future<void> _askMissingOnServer(String projectId, int gen) async {
@@ -440,6 +457,14 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       await _deleteFromDevice(recording);
       for (final key in keys) {
         _deletedAtGeneration[key] = _fetchGeneration;
+      }
+      final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+      if (projectId != null) {
+        _askNumbers(
+          projectId,
+          _fetchGeneration,
+          online: ref.read(syncNotifierProvider).isOnline,
+        );
       }
       return DeleteRecordingResult.ok;
     } finally {
