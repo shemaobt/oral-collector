@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shadows.dart';
+import 'app_window.dart';
 import 'brush_sign.dart';
 import 'hand_cut_button_style.dart';
 
@@ -31,7 +32,9 @@ class AppButton extends StatelessWidget {
       style: handCutButtonStyle(
         AppColors.of(context),
         PrintedShadows.of(context),
-        tone,
+        tone == HandCutButtonTone.quietOnCard && AppWindow.contains(context)
+            ? HandCutButtonTone.quietInWindow
+            : tone,
         Theme.of(context).textTheme.labelLarge,
         size: size,
         dark: Theme.of(context).brightness == Brightness.dark,

@@ -243,6 +243,12 @@ Path: @/lib/shared/widgets
   opens: its own route. The frame (corner 26, grab) is the helper's; content
   leaves the top 24 free. The keyboard's insets are never read. `constraints`
   caps the sheet's width; `useRootNavigator` pushes it on the root navigator.
+  From `AppShell.wideBreakpoint` the same call opens an **`AppWindow`**
+  ([app_window.dart](app_window.dart)) in the middle through `showAppDialog`:
+  520 wide, `card`, corner 24, padded 24/22/18, the question's lifted shadow, no
+  grab; `constraints` is ignored. Content asks `AppWindow.contains(context)` and
+  drops its own padding there; a `quietOnCard` button turns `quietInWindow`
+  (`surfaceAlt`, no printed shadow).
 - **`showQuickNotice`** ([quick_notice.dart](quick_notice.dart)) says a short
   message on a hand-cut bar on the root `Overlay`, margin to margin. A new
   notice replaces the one on screen at once. Tones:
