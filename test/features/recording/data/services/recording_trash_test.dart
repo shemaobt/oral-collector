@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_trash.dart';
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
@@ -189,6 +190,21 @@ void main() {
     expect(await status(), 'discarded');
   });
 
+  test('a give-back that cannot move one file back puts back none', () async {
+    final locked = Directory('${docs.path}/locked')..createSync();
+    final paths = await seedSession(dir: locked.path);
+    await RecordingTrash.putRecordingInTrash(sessions, 's1');
+    Process.runSync('chmod', ['555', locked.path]);
+    addTearDown(() => Process.runSync('chmod', ['755', locked.path]));
+
+    final found = await RecordingTrash.giveBackRecording(sessions, 's1');
+
+    expect(found, isFalse);
+    expect(present(paths), isEmpty);
+    expect(trashedAudio(), hasLength(3));
+    expect(await status(), 'discarded');
+  });
+
   test('a discard that cannot move one file moves none of them', () async {
     final locked = Directory('${docs.path}/locked')..createSync();
     final paths = await seedSession(dir: locked.path);
@@ -205,6 +221,141 @@ void main() {
     expect(await status(), 'active');
   });
 
+  Future<void> restart() => RecordingTrash.tidyAtLaunch(
+    sessions,
+    thenScan: () async {},
+    reporter: const NoopErrorReporter(),
+  );
+
+  test(
+    'a launch that cannot read the trash reports it, prunes nothing and skips the scan',
+    () async {
+      final paths = await seedSession();
+      await RecordingTrash.putRecordingInTrash(sessions, 's1');
+      for (final f in trashed()) {
+        f.setLastModifiedSync(DateTime.now().subtract(const Duration(days: 2)));
+      }
+      final trash = '${docs.path}/.trash';
+      Process.runSync('chmod', ['000', trash]);
+      final reporter = _Reported();
+      var scanned = false;
+
+      await RecordingTrash.tidyAtLaunch(
+        sessions,
+        thenScan: () async => scanned = true,
+        reporter: reporter,
+      );
+      Process.runSync('chmod', ['755', trash]);
+
+      expect(reporter.errors.single, isA<FileSystemException>());
+      expect(scanned, isFalse);
+      expect(present(paths), isEmpty);
+      expect(trashedAudio(), hasLength(3));
+    },
+  );
+
+  test('a launch that reconciles the trash then scans', () async {
+    var scanned = false;
+
+    await RecordingTrash.tidyAtLaunch(
+      sessions,
+      thenScan: () async => scanned = true,
+      reporter: const NoopErrorReporter(),
+    );
+
+    expect(scanned, isTrue);
+  });
+
+  for (final daysOff in [0, 2]) {
+    test(
+      'a discard killed after the first move is undone at a launch $daysOff days later',
+      () async {
+        final paths = await seedSession();
+        final bytes = [for (final p in paths) File(p).readAsBytesSync()];
+        await RecordingTrash.putRecordingInTrash(sessions, 's1');
+        for (final path in paths.skip(1)) {
+          final name = p.basename(path);
+          trashedAudio()
+              .firstWhere((f) => f.path.endsWith(name))
+              .renameSync(path);
+        }
+        await sessions.restoreStatus('s1', 'active');
+        final off = DateTime.now().subtract(Duration(days: daysOff, hours: 1));
+        for (final f in trashed()) {
+          f.setLastModifiedSync(off);
+        }
+
+        await restart();
+
+        expect([for (final p in paths) File(p).readAsBytesSync()], bytes);
+        expect(trashed(), isEmpty);
+        expect(await status(), 'active');
+      },
+    );
+  }
+
+  test('a discard whose row cannot be written is undone at launch', () async {
+    final paths = await seedSession();
+    final failing = _RowWriteFails(db);
+
+    await expectLater(
+      RecordingTrash.putRecordingInTrash(failing, 's1'),
+      throwsStateError,
+    );
+    expect(present(paths), isEmpty);
+    await restart();
+
+    expect(present(paths), paths);
+    expect(trashed(), isEmpty);
+    expect(await status(), 'active');
+  });
+
+  test('a launch keeps a finished discard in the trash', () async {
+    final paths = await seedSession();
+    await RecordingTrash.putRecordingInTrash(sessions, 's1');
+
+    await restart();
+
+    expect(present(paths), isEmpty);
+    expect(trashedAudio(), hasLength(3));
+    expect(await status(), 'discarded');
+  });
+
+  test('a corrupt trash note answers not found and moves nothing', () async {
+    final paths = await seedSession();
+    await RecordingTrash.putRecordingInTrash(sessions, 's1');
+    trashed()
+        .firstWhere((f) => f.path.endsWith('.session.json'))
+        .writeAsStringSync('{"sess');
+
+    await restart();
+    final found = await RecordingTrash.giveBackRecording(sessions, 's1');
+
+    expect(found, isFalse);
+    expect(present(paths), isEmpty);
+    expect(trashedAudio(), hasLength(3));
+    expect(await status(), 'discarded');
+  });
+
+  test(
+    'on the web a recording trashed on the device is not given back',
+    () async {
+      final paths = await seedSession();
+      await RecordingTrash.putRecordingInTrash(sessions, 's1');
+
+      final found = await RecordingTrash.giveBackRecording(
+        sessions,
+        's1',
+        isWeb: true,
+      );
+
+      expect(found, isFalse);
+      expect(present(paths), isEmpty);
+      expect(trashedAudio(), hasLength(3));
+      expect(await status(), 'discarded');
+    },
+  );
+
   test('on the web the trash does nothing and gives nothing back', () async {
     final paths = await seedSession();
 
@@ -220,4 +371,25 @@ void main() {
     expect(trashed(), isEmpty);
     expect(await status(), 'active');
   });
+}
+
+class _RowWriteFails extends RecordingSessionRepository {
+  _RowWriteFails(super.db);
+
+  @override
+  Future<void> markDiscarded(String sessionId) =>
+      throw StateError('the row cannot be written');
+}
+
+class _Reported extends NoopErrorReporter {
+  final errors = <Object>[];
+
+  @override
+  void reportError(
+    Object error,
+    StackTrace? stackTrace, {
+    Map<String, String>? tags,
+    Map<String, Object?>? context,
+    ErrorLevel level = ErrorLevel.error,
+  }) => errors.add(error);
 }

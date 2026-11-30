@@ -134,8 +134,11 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
       // first processQueue() trigger reads a stuck-true flag and short-circuits
       // every chunk with pausedByRecording until the next state change.
       if (!kIsWeb) {
-        unawaited(RecordingTrash.pruneOldTrash(maxAgeHours: 24));
-        await ref.read(recoveryCoordinatorProvider).scanOnStartup();
+        await RecordingTrash.tidyAtLaunch(
+          ref.read(recordingSessionRepositoryProvider),
+          thenScan: ref.read(recoveryCoordinatorProvider).scanOnStartup,
+          reporter: ref.read(errorReporterProvider),
+        );
         await RecordingLiveActivity.instance.endAll();
       } else {
         // The browser's counterpart to pruneOldTrash: recordings abandoned

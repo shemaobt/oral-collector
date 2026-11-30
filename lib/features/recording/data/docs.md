@@ -354,6 +354,10 @@ Path: @/lib/features/recording/data
 - `RecordingTrash.putRecordingInTrash` moves a discarded session's segments and
   finalized file to `.trash` for 24 h, with the row's prior status beside
   them; `giveBackRecording` restores files and status, all or nothing (ENG-3120).
+  The row is the commit mark: at launch `tidyAtLaunch` moves back every trashed
+  session whose row is not `discarded`, prunes, then runs the recovery scan; a
+  kill mid-discard or mid-give-back loses nothing. A filesystem error there is
+  reported and skips the prune and the scan, never the rest of the boot.
 - `services/web_audio_sweeper.dart` exposes `sweepOrphanWebAudio`, the
   browser's counterpart to `RecordingTrash.pruneOldTrash` — same 24-hour
   window, same unawaited call from the startup microtask in
