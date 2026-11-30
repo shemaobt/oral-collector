@@ -110,7 +110,12 @@ class RecordingTrash {
     return true;
   }
 
-  static Future<void> reconcileRecordings(
+  static Future<void> tidyAtLaunch(RecordingSessionRepository sessions) async {
+    await _reconcileRecordings(sessions);
+    await pruneOldTrash();
+  }
+
+  static Future<void> _reconcileRecordings(
     RecordingSessionRepository sessions,
   ) async {
     final metas = [

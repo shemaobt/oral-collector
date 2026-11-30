@@ -220,10 +220,23 @@ void main() {
     expect(await status(), 'active');
   });
 
-  Future<void> restart() async {
-    await RecordingTrash.reconcileRecordings(sessions);
-    await RecordingTrash.pruneOldTrash();
-  }
+  Future<void> restart() => RecordingTrash.tidyAtLaunch(sessions);
+
+  test('a launch that cannot read the rows prunes nothing', () async {
+    final paths = await seedSession();
+    await RecordingTrash.putRecordingInTrash(sessions, 's1');
+    for (final f in trashed()) {
+      f.setLastModifiedSync(DateTime.now().subtract(const Duration(days: 2)));
+    }
+
+    await expectLater(
+      RecordingTrash.tidyAtLaunch(_RowReadFails(db)),
+      throwsStateError,
+    );
+
+    expect(present(paths), isEmpty);
+    expect(trashedAudio(), hasLength(3));
+  });
 
   for (final daysOff in [0, 2]) {
     test(
@@ -286,7 +299,7 @@ void main() {
         .firstWhere((f) => f.path.endsWith('.session.json'))
         .writeAsStringSync('{"sess');
 
-    await RecordingTrash.reconcileRecordings(sessions);
+    await restart();
     final found = await RecordingTrash.giveBackRecording(sessions, 's1');
 
     expect(found, isFalse);
@@ -337,4 +350,12 @@ class _RowWriteFails extends RecordingSessionRepository {
   @override
   Future<void> markDiscarded(String sessionId) =>
       throw StateError('the row cannot be written');
+}
+
+class _RowReadFails extends RecordingSessionRepository {
+  _RowReadFails(super.db);
+
+  @override
+  Future<RecordingSession?> getById(String id) =>
+      throw StateError('the rows cannot be read');
 }
