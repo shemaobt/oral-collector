@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import 'password_frame.dart';
 
 class PasswordForm extends StatelessWidget {
   const PasswordForm({
@@ -14,6 +15,8 @@ class PasswordForm extends StatelessWidget {
     required this.field,
     required this.button,
     this.band,
+    this.disc = true,
+    this.inCard = false,
   });
 
   final GlobalKey<FormState> formKey;
@@ -22,27 +25,39 @@ class PasswordForm extends StatelessWidget {
   final Widget field;
   final Widget button;
   final Widget? band;
+  final bool disc;
+  final bool inCard;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = AppColors.of(context);
     final band = this.band;
+    final gap = inCard ? SpacingScale.s16 : 18.0;
     return Form(
       key: formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 18),
-          const Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppDisc(
-              size: DiscSize.sign,
-              tone: DiscTone.onCard,
-              child: BrushSign(Sign.lock),
-            ),
+          SizedBox(height: inCard ? 0 : 18),
+          if (disc)
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppDisc(
+                size: DiscSize.sign,
+                tone: DiscTone.onCard,
+                child: BrushSign(Sign.lock),
+              ),
+            )
+          else
+            const SizedBox.shrink(),
+          SizedBox(
+            height: !disc
+                ? 0
+                : inCard
+                ? SpacingScale.s16
+                : 14,
           ),
-          const SizedBox(height: 14),
           Semantics(
             header: true,
             headingLevel: 1,
@@ -53,18 +68,22 @@ class PasswordForm extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: SpacingScale.s8),
+          SizedBox(height: inCard ? SpacingScale.s16 : SpacingScale.s8),
           Text(
             subtitle,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.secondary,
             ),
           ),
-          if (band != null) ...[const SizedBox(height: 18), band],
-          const SizedBox(height: 18),
+          if (band != null) ...[SizedBox(height: gap), band],
+          SizedBox(height: gap),
           field,
-          const SizedBox(height: 18),
+          SizedBox(height: gap),
           button,
+          if (inCard) ...[
+            const SizedBox(height: SpacingScale.s16),
+            const BackToSignIn(),
+          ],
         ],
       ),
     );

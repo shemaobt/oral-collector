@@ -14,6 +14,7 @@ import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
 import 'widgets/entrance_outcome.dart';
 import 'widgets/password_form.dart';
+import 'widgets/password_frame.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -64,6 +65,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final l10n = AppLocalizations.of(context);
     final sentTo = _sentTo;
 
+    if (PasswordFrame.isWide(context)) {
+      return PasswordFrame(
+        card: sentTo == null
+            ? _buildForm(l10n, inCard: true)
+            : _buildConfirmation(sentTo, l10n, inCard: true),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -105,11 +114,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
   }
 
-  Widget _buildForm(AppLocalizations l10n) {
+  Widget _buildForm(AppLocalizations l10n, {bool inCard = false}) {
     final failure = _failure;
     final send = _isLoading ? null : _handleSubmit;
     return PasswordForm(
       formKey: _formKey,
+      inCard: inCard,
+      disc: !inCard,
       title: l10n.auth_forgotPassword,
       subtitle: l10n.auth_forgotPasswordSubtitle,
       band: failure == null
@@ -136,12 +147,18 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
   }
 
-  Widget _buildConfirmation(String email, AppLocalizations l10n) {
+  Widget _buildConfirmation(
+    String email,
+    AppLocalizations l10n, {
+    bool inCard = false,
+  }) {
     final failure = _failure;
     return Arrive(
       turn: 0,
       afterShapes: false,
       child: EntranceOutcome(
+        inCard: inCard,
+        foot: inCard ? const BackToSignIn() : null,
         sign: Sign.mail,
         title: l10n.auth_checkYourEmail,
         band: failure == null
@@ -156,7 +173,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         button: AppButton(
           label: _isLoading ? l10n.auth_sending : l10n.auth_resendEmail,
-          tone: HandCutButtonTone.quiet,
+          tone: inCard
+              ? HandCutButtonTone.quietOnCard
+              : HandCutButtonTone.quiet,
           onPressed: _isLoading ? null : () => _ask(email),
         ),
       ),

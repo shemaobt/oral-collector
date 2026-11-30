@@ -17,6 +17,7 @@ import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
 import 'widgets/entrance_outcome.dart';
 import 'widgets/password_form.dart';
+import 'widgets/password_frame.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key, required this.token});
@@ -98,6 +99,16 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
 
+    if (PasswordFrame.isWide(context)) {
+      return PasswordFrame(
+        card: switch (_stage) {
+          _Stage.dead => _arrive(_buildDeadLink(l10n, inCard: true)),
+          _Stage.saved => _arrive(_buildChanged(l10n, colors, inCard: true)),
+          _Stage.checking || _Stage.form => _buildForm(l10n, inCard: true),
+        },
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -139,13 +150,18 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
   }
 
+  Widget _arrive(Widget child) =>
+      Arrive(turn: 0, afterShapes: false, child: child);
+
   Widget _outcome(Widget child) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s16),
-    child: Arrive(turn: 0, afterShapes: false, child: child),
+    child: _arrive(child),
   );
 
-  Widget _buildDeadLink(AppLocalizations l10n) {
+  Widget _buildDeadLink(AppLocalizations l10n, {bool inCard = false}) {
     return EntranceOutcome(
+      inCard: inCard,
+      foot: inCard ? const BackToSignIn() : null,
       sign: Sign.info,
       tone: DiscTone.failed,
       signLabel: l10n.auth_deadLinkSign,
@@ -161,8 +177,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
   }
 
-  Widget _buildChanged(AppLocalizations l10n, AppColorSet colors) {
+  Widget _buildChanged(
+    AppLocalizations l10n,
+    AppColorSet colors, {
+    bool inCard = false,
+  }) {
     return EntranceOutcome(
+      inCard: inCard,
       sign: Sign.check,
       signColor: colors.info,
       title: l10n.auth_passwordChanged,
@@ -174,11 +195,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
   }
 
-  Widget _buildForm(AppLocalizations l10n) {
+  Widget _buildForm(AppLocalizations l10n, {bool inCard = false}) {
     final failure = _failure;
     final save = _isLoading ? null : _handleReset;
     return PasswordForm(
       formKey: _formKey,
+      inCard: inCard,
       title: l10n.auth_newPassword,
       subtitle: l10n.auth_resetPasswordSubtitle,
       band: failure == null
