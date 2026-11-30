@@ -1999,7 +1999,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get locale_chineseSub => 'Saina';
 
   @override
-  String get locale_selectLanguage => 'Makim Tokples bilong Yu';
+  String get locale_selectLanguage => 'Tokples';
 
   @override
   String get locale_selectLanguageSubtitle =>

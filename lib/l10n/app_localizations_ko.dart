@@ -1940,7 +1940,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get locale_chineseSub => '중국어';
 
   @override
-  String get locale_selectLanguage => '언어를 선택하세요';
+  String get locale_selectLanguage => '언어';
 
   @override
   String get locale_selectLanguageSubtitle => '프로필 설정에서 나중에 변경할 수 있습니다.';

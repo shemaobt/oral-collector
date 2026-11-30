@@ -623,7 +623,7 @@
   "locale_arabicSub": "العربية",
   "locale_chinese": "中文",
   "locale_chineseSub": "الصينية",
-  "locale_selectLanguage": "اختر لغتك",
+  "locale_selectLanguage": "اللغة",
   "locale_selectLanguageSubtitle": "يمكنك تغيير هذا لاحقاً في إعدادات ملفك الشخصي.",
   "filter_all": "الكل",
   "filter_pending": "قيد الانتظار",

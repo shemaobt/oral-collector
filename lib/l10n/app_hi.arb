@@ -623,7 +623,7 @@
   "locale_arabicSub": "अरबी",
   "locale_chinese": "中文",
   "locale_chineseSub": "चीनी",
-  "locale_selectLanguage": "अपनी भाषा चुनें",
+  "locale_selectLanguage": "भाषा",
   "locale_selectLanguageSubtitle": "आप इसे बाद में अपनी प्रोफ़ाइल सेटिंग्स में बदल सकते हैं।",
   "filter_all": "सभी",
   "filter_pending": "लंबित",

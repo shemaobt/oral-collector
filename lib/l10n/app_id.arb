@@ -623,7 +623,7 @@
   "locale_arabicSub": "Arab",
   "locale_chinese": "中文",
   "locale_chineseSub": "Tionghoa",
-  "locale_selectLanguage": "Pilih Bahasa Anda",
+  "locale_selectLanguage": "Bahasa",
   "locale_selectLanguageSubtitle": "Anda dapat mengubah ini nanti di pengaturan profil.",
   "filter_all": "Semua",
   "filter_pending": "Tertunda",

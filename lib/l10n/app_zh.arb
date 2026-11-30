@@ -817,7 +817,7 @@
   "locale_arabicSub": "阿拉伯语",
   "locale_chinese": "中文",
   "locale_chineseSub": "中文",
-  "locale_selectLanguage": "选择您的语言",
+  "locale_selectLanguage": "语言",
   "locale_selectLanguageSubtitle": "您可以稍后在个人资料设置中更改。",
   "filter_all": "全部",
   "filter_pending": "待处理",

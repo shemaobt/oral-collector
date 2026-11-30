@@ -623,7 +623,7 @@
   "locale_arabicSub": "Árabe",
   "locale_chinese": "中文",
   "locale_chineseSub": "Chino",
-  "locale_selectLanguage": "Elige Tu Idioma",
+  "locale_selectLanguage": "Idioma",
   "locale_selectLanguageSubtitle": "Puedes cambiar esto más tarde en la configuración de tu perfil.",
   "filter_all": "Todos",
   "filter_pending": "Pendientes",

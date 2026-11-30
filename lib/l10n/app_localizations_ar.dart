@@ -2003,7 +2003,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get locale_chineseSub => 'الصينية';
 
   @override
-  String get locale_selectLanguage => 'اختر لغتك';
+  String get locale_selectLanguage => 'اللغة';
 
   @override
   String get locale_selectLanguageSubtitle =>
