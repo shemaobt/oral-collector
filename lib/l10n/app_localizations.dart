@@ -2882,24 +2882,6 @@ abstract class AppLocalizations {
   /// **'Cleaning triggered for {success} of {total} recordings'**
   String admin_cleaningPartial(int success, int total);
 
-  /// No description provided for @genre_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre'**
-  String get genre_title;
-
-  /// No description provided for @genre_notFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre not found'**
-  String get genre_notFound;
-
-  /// No description provided for @genre_recordingCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
-  String genre_recordingCount(int count);
-
   /// No description provided for @format_justNow.
   ///
   /// In en, this message translates to:

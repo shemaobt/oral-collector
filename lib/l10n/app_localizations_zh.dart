@@ -1589,23 +1589,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get genre_title => '体裁';
-
-  @override
-  String get genre_notFound => '未找到体裁';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 条录音',
-      one: '1 条录音',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get format_justNow => '刚刚';
 
   @override

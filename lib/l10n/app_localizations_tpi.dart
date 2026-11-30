@@ -1642,23 +1642,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get genre_title => 'Kain';
-
-  @override
-  String get genre_notFound => 'Kain i no stap';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count rekoding',
-      one: '1 rekoding',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get format_justNow => 'nau tasol';
 
   @override

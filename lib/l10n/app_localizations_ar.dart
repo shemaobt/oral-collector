@@ -1656,23 +1656,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get genre_title => 'النوع';
-
-  @override
-  String get genre_notFound => 'النوع غير موجود';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count تسجيلات',
-      one: 'تسجيل واحد',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get format_justNow => 'الآن';
 
   @override
