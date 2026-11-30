@@ -369,24 +369,25 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                           padding: EdgeInsets.symmetric(
                             horizontal: waiting ? SpacingScale.s4 : 0,
                           ),
-                          child: Row(
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            runAlignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Expanded(
-                                child: Text(
-                                  waiting
-                                      ? l10n.recordings_waitingLine(
-                                          listState.waitingCount,
-                                        )
-                                      : listState.loading || listState.checking
-                                      ? ''
-                                      : listState.hasMore
-                                      ? '${shown.length}+'
-                                      : l10n.recordings_count(shown.length),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colors.secondary,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0.3,
-                                  ),
+                              Text(
+                                waiting
+                                    ? l10n.recordings_waitingLine(
+                                        listState.waitingCount,
+                                      )
+                                    : listState.loading || listState.checking
+                                    ? ''
+                                    : listState.hasMore
+                                    ? '${shown.length}+'
+                                    : l10n.recordings_count(shown.length),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.secondary,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.3,
                                 ),
                               ),
                               if (waiting &&

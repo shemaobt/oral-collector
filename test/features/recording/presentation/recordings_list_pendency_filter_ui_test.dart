@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -143,10 +144,12 @@ Future<void> pumpList(
   PendencyKind? flag = PendencyKind.classification,
   bool manager = false,
   Locale locale = const Locale('en'),
+  double scale = 1.0,
 }) async {
   await pumpAtTextScale(
     tester,
     locale: locale,
+    scale: scale,
     overrides: [
       ..._overrides(online: online),
       roleNotifierProvider.overrideWith(() => _RoleAt(manager: manager)),
@@ -315,4 +318,29 @@ void main() {
       );
     });
   }
+
+  testWidgets('at large text the waiting line breaks no word', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      manager: true,
+      locale: const Locale('pt'),
+      scale: 2.0,
+      listState: _settledEmpty.copyWith(
+        view: RecordingsView.waiting,
+        device: [
+          for (final id in ['a', 'b', 'c'])
+            _entity(id).copyWith(uploadStatus: 'local'),
+        ],
+      ),
+    );
+
+    final line = tester.renderObject<RenderParagraph>(
+      find.text('3 esperando envio'),
+    );
+    final lineHeight = line.getFullHeightForCaret(
+      const TextPosition(offset: 0),
+    );
+    expect((line.size.height / lineHeight).round(), lessThanOrEqualTo(2));
+  });
 }
