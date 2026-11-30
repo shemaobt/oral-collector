@@ -60,6 +60,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   // Bumped on each fetchRecordings; a fetch/loadMore whose generation no longer
   // matches discards its result instead of clobbering a newer fetch.
   int _fetchGeneration = 0;
+  String? _numbersProject;
   // Every server id the current sweep has seen, stamped with the project it
   // was collected under. Null while there is no sweep worth finishing.
   ({String projectId, Set<String> serverIds})? _sweep;
@@ -236,7 +237,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       anyMissing: state.view == RecordingsView.missing,
     );
     final answered = _answered;
-    final sameProject = answered?.projectId == projectId;
+    final sameProject = _numbersProject == projectId;
+    _numbersProject = projectId;
     final held = answered == question && state.recordings.isNotEmpty;
 
     // Reset isLoadingMore here so a superseded in-flight loadMore that bails on
