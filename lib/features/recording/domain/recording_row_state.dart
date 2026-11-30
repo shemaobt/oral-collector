@@ -17,11 +17,10 @@ RecordingRowState recordingRowState(
   if (stoppedUploadStatuses.contains(status) || _collides(recording)) {
     return RecordingRowState.needsYou;
   }
-  if (sendingPercent != null || _sendingStatuses.contains(status)) {
-    return recordingActive
-        ? RecordingRowState.paused
-        : RecordingRowState.sending;
-  }
+  final inFlight = sendingPercent != null || _sendingStatuses.contains(status);
+  final begun = status == 'local' && recording.serverId != null;
+  if (recordingActive && (inFlight || begun)) return RecordingRowState.paused;
+  if (inFlight) return RecordingRowState.sending;
   if (recordingPendencies(recording).isNotEmpty) {
     return RecordingRowState.incomplete;
   }
@@ -38,3 +37,6 @@ bool _collides(LocalRecordingEntity r) => secondaryEqualsPrimary(
   secondaryGenreId: r.secondaryGenreId,
   secondarySubcategoryId: r.secondarySubcategoryId,
 );
+
+int sentPercent(LocalRecordingEntity r) =>
+    r.fileSizeBytes <= 0 ? 0 : r.uploadedBytes * 100 ~/ r.fileSizeBytes;

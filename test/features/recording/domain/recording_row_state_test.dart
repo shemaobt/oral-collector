@@ -12,6 +12,7 @@ LocalRecordingEntity _recording({
   String? serverId,
   List<ReviewFlag> flags = const [],
   String? secondaryGenreId,
+  int uploadedBytes = 0,
 }) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
@@ -22,7 +23,7 @@ LocalRecordingEntity _recording({
   secondaryGenreId: secondaryGenreId,
   secondaryRegisterId: secondaryGenreId == null ? null : 'formal',
   durationSeconds: 192,
-  fileSizeBytes: 1,
+  fileSizeBytes: 192,
   format: 'm4a',
   localFilePath: '/r-1.m4a',
   uploadStatus: status,
@@ -32,7 +33,7 @@ LocalRecordingEntity _recording({
   recordedAt: DateTime(2026, 11, 23, 14, 32),
   createdAt: DateTime(2026, 11, 23, 14, 32),
   retryCount: 0,
-  uploadedBytes: 0,
+  uploadedBytes: uploadedBytes,
 );
 
 RecordingRowState _stateOf(
@@ -89,6 +90,27 @@ void main() {
         _stateOf(_recording(status: 'local'), sendingPercent: 42),
         RecordingRowState.sending,
       );
+    });
+
+    test('a send a recording stopped, as the sync leaves it, is paused', () {
+      expect(
+        _stateOf(
+          _recording(status: 'local', serverId: 's-1', complete: false),
+          recordingActive: true,
+        ),
+        RecordingRowState.paused,
+      );
+    });
+
+    test('that send, once the recording ends, waits on the device', () {
+      expect(
+        _stateOf(_recording(status: 'local', serverId: 's-1')),
+        RecordingRowState.onDevice,
+      );
+    });
+
+    test('a paused send keeps the share of its bytes already sent', () {
+      expect(sentPercent(_recording(status: 'local', uploadedBytes: 48)), 25);
     });
 
     test('uploading while a recording is being made is paused', () {
