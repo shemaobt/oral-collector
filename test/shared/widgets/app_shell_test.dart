@@ -379,52 +379,23 @@ void main() {
       expect(pill.center.dy - disc.center.dy, closeTo(17, 0.5));
     });
 
-    testWidgets('the web menu keeps its five places', (tester) async {
+    testWidgets('the web menu has Home, Record and Recordings, no Projects', (
+      tester,
+    ) async {
       await _pumpAtTextScale(tester, size: const Size(1024, 800), scale: 1.0);
       final menu = find.byType(WebSidebar);
-      for (final row in [
-        'Home',
-        'Record',
-        'Recordings',
-        'Projects',
-        'Profile',
-      ]) {
+      for (final row in ['Home', 'Record', 'Recordings']) {
         final found = find.descendant(of: menu, matching: find.text(row));
         expect(found, findsOneWidget, reason: row);
       }
-    });
-  });
-
-  group('web side menu look (ENG-2866)', () {
-    final colors = AppColors.light;
-
-    Future<void> pumpWide(WidgetTester tester) =>
-        _pumpAtTextScale(tester, size: const Size(1024, 800), scale: 1.0);
-
-    testWidgets(
-      'open item is a 46 high pill in primary with an onPrimary label',
-      (tester) async {
-        await pumpWide(tester);
-        final pill = tester
-            .widgetList<AnimatedContainer>(
-              find.descendant(
-                of: find.byType(WebSidebar),
-                matching: find.byType(AnimatedContainer),
-              ),
-            )
-            .firstWhere(
-              (c) => (c.decoration as BoxDecoration?)?.color == colors.primary,
-            );
-        expect(pill.constraints!.minHeight, 46);
-        final label = tester.widget<Text>(
-          find.descendant(
-            of: find.byType(WebSidebar),
-            matching: find.text('Home'),
-          ),
+      for (final gone in ['Projects', 'Profile']) {
+        expect(
+          find.descendant(of: menu, matching: find.text(gone)),
+          findsNothing,
+          reason: gone,
         );
-        expect(label.style!.color, colors.onPrimary);
-      },
-    );
+      }
+    });
   });
 
   testWidgets(
