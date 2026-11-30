@@ -1057,6 +1057,6 @@
   "recordings_viewMissingCount": "कुछ बाकी · {count}",
   "recordings_viewWaiting": "प्रतीक्षा में",
   "recordings_viewWaitingCount": "प्रतीक्षा में · {count}",
-  "recordings_waitingLine": "{count, plural, =1{1 भेजे जाने की प्रतीक्षा में} other{{count} भेजे जाने की प्रतीक्षा में}}",
+  "recordings_waitingLine": "{count, plural, one{{count} भेजे जाने की प्रतीक्षा में} other{{count} भेजे जाने की प्रतीक्षा में}}",
   "recordings_retryAll": "सब फिर से आज़माएँ"
 }

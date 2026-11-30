@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
@@ -26,6 +27,7 @@ import 'package:oral_collector/features/recording/presentation/recordings_list_s
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_selector.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -138,21 +140,36 @@ Future<void> pumpList(
   WidgetTester tester, {
   required RecordingsListState listState,
   bool online = false,
+  PendencyKind? flag = PendencyKind.classification,
+  bool manager = false,
+  Locale locale = const Locale('en'),
 }) async {
   await pumpAtTextScale(
     tester,
+    locale: locale,
     overrides: [
       ..._overrides(online: online),
+      roleNotifierProvider.overrideWith(() => _RoleAt(manager: manager)),
       recordingsListNotifierProvider.overrideWith(
         () => _SettledListNotifier(listState),
       ),
     ],
-    child: const RecordingsListScreen(
-      initialReviewFlag: PendencyKind.classification,
-    ),
+    child: RecordingsListScreen(initialReviewFlag: flag),
   );
   await tester.pump();
   await tester.pump();
+}
+
+class _RoleAt extends RoleNotifier {
+  _RoleAt({required bool manager}) : _manager = manager;
+
+  final bool _manager;
+
+  @override
+  RoleState build() => const RoleState();
+
+  @override
+  bool canManageProject(String projectId) => _manager;
 }
 
 void main() {
@@ -162,6 +179,18 @@ void main() {
 
     expect(find.text(_l10n.recordings_offlineFilterTitle), findsOneWidget);
     expect(find.text(_l10n.recordings_noRecordings), findsNothing);
+  });
+
+  testWidgets('offline, the way out of «Falta algo» is «Tudo»', (tester) async {
+    await pumpList(tester, listState: _settledEmpty);
+
+    await tester.tap(find.widgetWithText(FilledButton, _l10n.filter_clearAll));
+    await tester.pump();
+
+    final list = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    ).read(recordingsListNotifierProvider);
+    expect(list.view, RecordingsView.all);
   });
 
   testWidgets('a fetch that failed under a filter is not reported as an '
@@ -220,4 +249,70 @@ void main() {
     expect(find.text(_l10n.recordings_offlineFilterTitle), findsNothing);
     expect(find.text(_l10n.recordings_noRecordings), findsOneWidget);
   });
+
+  testWidgets('the selector names each view, counts only what it knows, and '
+      'a tap picks the view', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+    );
+    final selector = tester.widget<AppSelector>(find.byType(AppSelector));
+
+    expect(selector.labels, [
+      _l10n.recordings_viewAll,
+      _l10n.recordings_viewMissing,
+      _l10n.recordings_viewWaiting,
+    ]);
+    expect(selector.selectedIndex, RecordingsView.waiting.index);
+
+    await tester.tap(find.text(_l10n.recordings_viewMissing));
+    await tester.pump();
+
+    final list = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    ).read(recordingsListNotifierProvider);
+    expect(list.view, RecordingsView.missing);
+  });
+
+  testWidgets('the count line waits for the answer', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      listState: _settledEmpty.copyWith(
+        recordings: [_entity('r1')],
+        isRefreshing: true,
+      ),
+    );
+
+    expect(find.text(_l10n.recordings_count(1)), findsNothing);
+  });
+
+  testWidgets('with nothing waiting the line says 0', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      locale: const Locale('pt'),
+      listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+    );
+
+    expect(find.text('0 esperando envio'), findsOneWidget);
+  });
+
+  for (final manager in [false, true]) {
+    testWidgets('«Tentar todos de novo» shows for a manager only '
+        '(manager: $manager)', (tester) async {
+      await pumpList(
+        tester,
+        flag: null,
+        manager: manager,
+        listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+      );
+
+      expect(
+        find.text(_l10n.recordings_retryAll),
+        manager ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 }

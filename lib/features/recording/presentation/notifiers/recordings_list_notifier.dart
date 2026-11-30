@@ -262,7 +262,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     _askNumbers(projectId, gen, online: online);
 
     if (!online) {
-      final local = await _localFallback(projectId);
+      final local = await _loadLocal(projectId);
       if (gen != _fetchGeneration) return;
       _serverOffset = 0;
       _answered = question;
@@ -291,7 +291,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       );
     } catch (e, st) {
       _reportUnexpected(e, st);
-      final local = await _localFallback(projectId);
+      final local = await _loadLocal(projectId);
       if (gen != _fetchGeneration) return;
       _serverOffset = 0;
       _answered = question;
@@ -336,7 +336,9 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   Future<void> _showDevice(_Question question, int gen) async {
     final device = await _loadLocal(question.projectId);
     if (gen != _fetchGeneration || !state.isLoading) return;
-    if (device == null || device.isEmpty) return;
+    if (device == null || state.copyWith(recordings: device).viewIsEmpty) {
+      return;
+    }
     _answered = question;
     state = state.copyWith(
       recordings: _withoutDeleted(device, gen),
@@ -737,18 +739,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
-  /// What to show when the server is out of reach.
-  ///
-  /// Nothing, in «Falta algo»: only the server can say which recordings carry
-  /// a flag, so falling back to the device would put the whole project on
-  /// screen under a view that says otherwise.
-  Future<List<LocalRecordingEntity>?> _localFallback(String projectId) async {
-    if (state.view == RecordingsView.missing) {
-      return const <LocalRecordingEntity>[];
-    }
-    return _loadLocal(projectId);
-  }
-
   void setGenreFilter(String? genreId) {
     if (genreId == null) {
       state = state.copyWith(clearGenreId: true);
@@ -767,7 +757,12 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
 
   Future<void> setView(RecordingsView view, {bool refresh = true}) async {
     state = state.copyWith(view: view);
-    if (refresh) await fetchRecordings();
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    if (view != RecordingsView.waiting) {
+      if (refresh) await fetchRecordings();
+    } else if (projectId != null) {
+      await _readDevice(projectId, _fetchGeneration);
+    }
   }
 
   void setSearchQuery(String query) {
