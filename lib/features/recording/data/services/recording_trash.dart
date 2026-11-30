@@ -69,6 +69,8 @@ class RecordingTrash {
       for (final (i, from) in sources.indexed)
         (from: from, to: '${dir.path}/${stamp}_${i}_${p.basename(from)}'),
     ];
+    final now = DateTime.now();
+    await Future.wait([for (final f in sources) File(f).setLastModified(now)]);
     final meta = File('${dir.path}/$stamp${_sessionMetaSuffix(sessionId)}');
     await meta.writeAsString(
       jsonEncode({
@@ -84,9 +86,6 @@ class RecordingTrash {
       await meta.delete();
       throw FileSystemException('could not trash the recording', sessionId);
     }
-    for (final m in moves) {
-      await File(m.to).setLastModified(DateTime.now());
-    }
     await sessions.markDiscarded(sessionId);
   }
 
@@ -97,27 +96,71 @@ class RecordingTrash {
   }) async {
     if (isWeb) return false;
     final meta = await _sessionMeta(sessionId);
-    if (meta == null) return false;
+    final data = meta == null ? null : await _readMeta(meta);
+    if (data == null) return false;
+    final moves = _movesBack(data);
+    if (!await _canMove(moves)) return false;
 
-    final data = jsonDecode(await meta.readAsString()) as Map<String, dynamic>;
-    final moves = [
-      for (final f in (data['files'] as List).cast<Map<String, dynamic>>())
-        (from: f['to'] as String, to: f['from'] as String),
-    ];
-    for (final m in moves) {
-      if (await FileSystemEntity.type(m.to) != FileSystemEntityType.notFound) {
-        return false;
-      }
-    }
-
-    if (!await _moveAll(moves)) return false;
     await sessions.restoreStatus(sessionId, data['status'] as String);
-    await meta.delete();
+    if (!await _moveAll(moves)) {
+      await sessions.markDiscarded(sessionId);
+      return false;
+    }
+    await meta!.delete();
     return true;
   }
 
+  static Future<void> reconcileRecordings(
+    RecordingSessionRepository sessions,
+  ) async {
+    final metas = [
+      await for (final entity in (await _trashDir()).list())
+        if (entity is File && entity.path.endsWith(_sessionSuffix)) entity,
+    ];
+    for (final meta in metas) {
+      final data = await _readMeta(meta);
+      if (data == null) continue;
+      final row = await sessions.getById(data['sessionId'] as String);
+      if (row == null || row.status == 'discarded') continue;
+      final pending = [
+        for (final m in _movesBack(data))
+          if (await File(m.from).exists()) m,
+      ];
+      if (await _canMove(pending) && await _moveAll(pending)) {
+        await meta.delete();
+      }
+    }
+  }
+
+  static Future<Map<String, dynamic>?> _readMeta(File meta) async {
+    try {
+      return jsonDecode(await meta.readAsString()) as Map<String, dynamic>;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  static List<({String from, String to})> _movesBack(
+    Map<String, dynamic> data,
+  ) => [
+    for (final f in (data['files'] as List).cast<Map<String, dynamic>>())
+      (from: f['to'] as String, to: f['from'] as String),
+  ];
+
+  static Future<bool> _canMove(List<({String from, String to})> moves) async {
+    for (final m in moves) {
+      if (!await File(m.from).exists() ||
+          await FileSystemEntity.type(m.to) != FileSystemEntityType.notFound) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static const _sessionSuffix = '.session$_metadataSuffix';
+
   static String _sessionMetaSuffix(String sessionId) =>
-      '_$sessionId.session$_metadataSuffix';
+      '_$sessionId$_sessionSuffix';
 
   static Future<File?> _sessionMeta(String sessionId) async {
     final suffix = _sessionMetaSuffix(sessionId);
