@@ -384,7 +384,7 @@ Path: @/lib/shared/widgets
 - **`BigChoice` and `BigChoiceRow`** ([big_choice.dart](big_choice.dart)) are the
   big choice of a person (`.person`: hand-cut disc of 56 with initials at 17,
   weight 600, or `plus` at 18 when there are none) or a genre (`.genre`: hand-cut
-  square of 64 with its `sign` at 28). At rest the card colour on the paper
+  disc of 64 with its `sign` at 30). At rest the card colour on the paper
   shadow; on a sheet (`AppWindow`) the `pale` tone with no shadow; chosen, `primary`
   with the mark in the card colour and the ink shadow, no ring. The name sits 8
   below at 13, weight 500 (600 chosen), centred, up to two lines. A button in

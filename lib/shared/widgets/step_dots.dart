@@ -22,6 +22,8 @@ class StepDots extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     return Semantics(
+      container: true,
+      image: true,
       label: semanticLabel,
       excludeSemantics: true,
       child: Row(

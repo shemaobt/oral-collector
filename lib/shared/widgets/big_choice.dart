@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_radii.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import 'app_window.dart';
 import 'brush_sign.dart';
 import 'hand_cut_disc.dart';
-import 'hand_cut_rect.dart';
 import 'pressable.dart';
 
 const double _disc = 56;
 const double _square = 64;
 const double _initialsSize = 17;
 const double _plusSize = 18;
-const double _genreSignSize = 28;
+const double _genreSignSize = 30;
 const double _nameSize = 13;
 
 enum _Mark { person, genre }
@@ -61,39 +59,32 @@ class BigChoice extends StatelessWidget {
         ? null
         : shadows.paper;
     final ink = chosen ? colors.card : colors.foreground;
-    final mark = switch (_mark) {
-      _Mark.person => SizedBox.square(
-        dimension: _disc,
-        child: CustomPaint(
-          painter: HandCutDiscPainter(fill: fill, shadow: shadow),
-          child: Center(
-            child: initials == null
-                ? BrushSign(Sign.plus, size: _plusSize, color: ink)
-                : Text(
-                    initials!,
-                    style: TextStyle(
-                      fontSize: _initialsSize,
-                      fontWeight: FontWeight.w600,
-                      color: ink,
-                    ),
-                  ),
-          ),
-        ),
+    final (size, content) = switch (_mark) {
+      _Mark.person => (
+        _disc,
+        initials == null
+            ? BrushSign(Sign.plus, size: _plusSize, color: ink)
+            : Text(
+                initials!,
+                style: TextStyle(
+                  fontSize: _initialsSize,
+                  fontWeight: FontWeight.w600,
+                  color: ink,
+                ),
+              ),
       ),
-      _Mark.genre => SizedBox.square(
-        dimension: _square,
-        child: CustomPaint(
-          painter: HandCutRectPainter(
-            fill: fill,
-            radius: RadiusScale.r20,
-            shadow: shadow,
-          ),
-          child: Center(
-            child: BrushSign(sign!, size: _genreSignSize, color: ink),
-          ),
-        ),
+      _Mark.genre => (
+        _square,
+        BrushSign(sign!, size: _genreSignSize, color: ink),
       ),
     };
+    final mark = SizedBox.square(
+      dimension: size,
+      child: CustomPaint(
+        painter: HandCutDiscPainter(fill: fill, shadow: shadow),
+        child: Center(child: content),
+      ),
+    );
     return Semantics(
       button: true,
       selected: chosen,

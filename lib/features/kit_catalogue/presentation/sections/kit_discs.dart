@@ -6,6 +6,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/app_word_button.dart';
+import '../../../../shared/widgets/big_choice.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/round_button.dart';
@@ -35,6 +36,8 @@ class KitDiscs extends StatelessWidget {
         _FullWidth(),
         SizedBox(height: SpacingScale.s24),
         _OnCard(),
+        SizedBox(height: SpacingScale.s24),
+        _BigChoices(),
       ],
     );
   }
@@ -268,6 +271,71 @@ class _OnCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _BigChoices extends StatelessWidget {
+  const _BigChoices();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SpacingScale.s16,
+      children: [
+        BigChoiceRow(
+          choices: [
+            BigChoice.person(
+              label: 'Maria Silva',
+              initials: 'MS',
+              chosen: true,
+              onTap: _nothing,
+            ),
+            BigChoice.person(
+              label: 'João',
+              initials: 'JO',
+              chosen: false,
+              onTap: _nothing,
+            ),
+            BigChoice.person(
+              label: 'Ana Paula Souza',
+              initials: 'AS',
+              chosen: false,
+              onTap: _nothing,
+            ),
+            BigChoice.person(label: 'Outro', chosen: false, onTap: _nothing),
+          ],
+        ),
+        BigChoiceRow(
+          choices: [
+            BigChoice.genre(
+              label: 'Narrativa',
+              sign: Sign.mic,
+              chosen: true,
+              onTap: _nothing,
+            ),
+            BigChoice.genre(
+              label: 'Canto',
+              sign: Sign.play,
+              chosen: false,
+              onTap: _nothing,
+            ),
+            BigChoice.genre(
+              label: 'Conversa',
+              sign: Sign.person,
+              chosen: false,
+              onTap: _nothing,
+            ),
+            BigChoice.genre(
+              label: 'Outro',
+              sign: Sign.plus,
+              chosen: false,
+              onTap: _nothing,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
