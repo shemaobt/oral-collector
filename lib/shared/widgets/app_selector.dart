@@ -142,6 +142,8 @@ class AppSelector extends StatelessWidget {
   }
 }
 
+void _stay() {}
+
 Widget _sized(double? width, Widget part) =>
     width == null ? Expanded(child: part) : SizedBox(width: width, child: part);
 
@@ -165,7 +167,11 @@ class _Part extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final part = Pressable(
-      onTap: selected ? null : onTap,
+      onTap: selected ? _stay : onTap,
+      still: selected,
+      customBorder: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_partRadius),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: _partPadX),
         child: Center(
@@ -179,19 +185,19 @@ class _Part extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       label: label,
-      child: selected
-          ? PrintedShadowScope(
-              child: CustomPaint(
-                painter: HandCutRectPainter(
+      child: PrintedShadowScope(
+        child: CustomPaint(
+          painter: selected
+              ? HandCutRectPainter(
                   fill: fill,
                   radius: _partRadius,
                   shadow: shadow,
                   shadowOffset: markShadowOffset,
-                ),
-                child: part,
-              ),
-            )
-          : part,
+                )
+              : null,
+          child: part,
+        ),
+      ),
     );
   }
 }

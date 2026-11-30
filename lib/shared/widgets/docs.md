@@ -186,6 +186,8 @@ Path: @/lib/shared/widgets
   `pressScale` over `pressIn` and darkens by the same amount; let go, it springs
   back over `pressOut` with `pressBack`. With less motion it only darkens. `Pressable` keeps `InkWell`'s focus, Enter and
   Space, cursor and tap target, and shows nothing when it has nothing to do.
+  `still` keeps the focus and the keys but never presses, for a piece with
+  nothing to do that must stay in the Tab order.
   It follows the pointer, not Material's pressed state, so it answers at once in
   scroll views. `RoundButton`, `RecordButton` and the button pieces use it; the theme turns the spreading ink
   off everywhere (`NoSplash`).
@@ -278,7 +280,8 @@ Path: @/lib/shared/widgets
   never moves a part. When no layout fits on one line, labels wrap rather than
   clip. A count is part of the label the caller passes. Each part not chosen
   takes the press of `Pressable`; the chosen one has nothing to do and does not
-  press. The choice changes at once, with no slide.
+  press, but stays in the Tab order. Focus keeps the part's rounded corner. The
+  choice changes at once, with no slide.
 
 - **`AppField`** ([app_field.dart](app_field.dart)) is the one text field a screen
   may use. It wraps `TextFormField` and takes its whole look from the theme; it
@@ -381,7 +384,8 @@ Path: @/lib/shared/widgets
   word in `error` («Descartar») with no fill and no printed shadow.
 - **`AppLink`** ([app_link.dart](app_link.dart)) is an underlined word
   («Ver todas») with no fill. The underline sits flush with the word: Flutter
-  has no offset for it, so the kit's 4px gap is not drawn.
+  has no offset for it, so the kit's 4px gap is not drawn. An optional `sign`
+  sits before the word, inside the link and its 44 target.
 - **`AppSignButton`** ([app_sign_button.dart](app_sign_button.dart)) is a lone
   sign with no ring and a touch area of 44 by 44. `semanticLabel` names it for
   the screen reader, which can press it.

@@ -3056,7 +3056,7 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count esperando envío',
-      one: '1 esperando envío',
+      one: '$count esperando envío',
     );
     return '$_temp0';
   }

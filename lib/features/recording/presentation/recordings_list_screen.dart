@@ -294,14 +294,15 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     // connection for it sends the user looking for a signal they do not need.
     final pendencyUnanswered =
         listState.view == RecordingsView.missing &&
-        listState.recordings.isEmpty &&
+        listState.viewIsEmpty &&
         (isOffline || listState.fetchFailed);
+    final waiting = listState.view == RecordingsView.waiting;
     final activeProject = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject),
     );
 
     return UpdatingLine(
-      checking: listState.isRefreshing,
+      checking: listState.checking,
       child: Scaffold(
         body: activeProject == null
             ? EmptyState(
@@ -358,39 +359,46 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         SpacingScale.s16,
                         SpacingScale.s4,
                       ),
-                      child: Row(
-                        children: [
-                          Text(
-                            listState.view == RecordingsView.waiting
-                                ? l10n.recordings_waitingLine(
-                                    listState.waitingCount,
-                                  )
-                                : listState.hasMore
-                                ? '${shown.length}+'
-                                : l10n.recordings_count(shown.length),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.secondary,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.3,
-                            ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: waiting ? 44 : 0,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: waiting ? SpacingScale.s4 : 0,
                           ),
-                          const Spacer(),
-                          if (listState.view == RecordingsView.waiting &&
-                              ref
-                                  .watch(roleNotifierProvider.notifier)
-                                  .canManageProject(activeProject.id)) ...[
-                            BrushSign(
-                              Sign.again,
-                              size: 14,
-                              color: colors.foreground,
-                            ),
-                            const SizedBox(width: SpacingScale.s4),
-                            AppLink(
-                              label: l10n.recordings_retryAll,
-                              onPressed: _retryFailedUploads,
-                            ),
-                          ],
-                        ],
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  waiting
+                                      ? l10n.recordings_waitingLine(
+                                          listState.waitingCount,
+                                        )
+                                      : listState.loading || listState.checking
+                                      ? ''
+                                      : listState.hasMore
+                                      ? '${shown.length}+'
+                                      : l10n.recordings_count(shown.length),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.secondary,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                              ),
+                              if (waiting &&
+                                  ref
+                                      .watch(roleNotifierProvider.notifier)
+                                      .canManageProject(activeProject.id))
+                                AppLink(
+                                  label: l10n.recordings_retryAll,
+                                  sign: Sign.again,
+                                  onPressed: _retryFailedUploads,
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -401,12 +409,12 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     ),
                     sliver: SliverToBoxAdapter(
                       child: ArriveSwap(
-                        waiting: listState.isLoading,
+                        waiting: listState.loading,
                         shapes: const StillRows(),
                       ),
                     ),
                   ),
-                  listState.isLoading
+                  listState.loading
                       ? const SliverToBoxAdapter(child: SizedBox.shrink())
                       : filtered.isEmpty
                       ? SliverFillRemaining(
@@ -513,7 +521,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                           ),
                         ),
 
-                  if (!listState.isLoading && listState.isLoadingMore)
+                  if (!listState.loading && listState.isLoadingMore)
                     const SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.symmetric(
@@ -722,7 +730,7 @@ class _PendencyFilterUnanswered extends ConsumerWidget {
       // is worth asking again before giving the filter up.
       action: offline
           ? FilledButton.icon(
-              onPressed: notifier.clearAllFilters,
+              onPressed: () => notifier.setView(RecordingsView.all),
               icon: const Icon(LucideIcons.x, size: 18),
               label: Text(l10n.filter_clearAll),
             )
