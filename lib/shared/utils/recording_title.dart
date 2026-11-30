@@ -1,17 +1,27 @@
 import 'package:intl/intl.dart' as intl;
 
-String defaultRecordingTitle({String? locale}) {
-  final now = DateTime.now();
-  final day = intl.DateFormat.EEEE(locale).format(now);
-  final h = now.hour.toString().padLeft(2, '0');
-  final m = now.minute.toString().padLeft(2, '0');
-  final s = now.second.toString().padLeft(2, '0');
-  return '$day $h:$m:$s';
+String defaultRecordingTitle({
+  String? locale,
+  DateTime? now,
+  Iterable<String?> existing = const [],
+}) {
+  final at = now ?? DateTime.now();
+  final month = intl.DateFormat.MMM(locale).format(at).replaceAll('.', '');
+  final time = intl.DateFormat.Hm(locale).format(at);
+  final title = '${at.day} $month, $time';
+  if (!isTitleTaken(existing, title)) return title;
+  return '$title:${at.second.toString().padLeft(2, '0')}';
 }
 
-String resolveRecordingTitle(String? input, {String? locale}) {
+String resolveRecordingTitle(
+  String? input, {
+  String? locale,
+  Iterable<String?> existing = const [],
+}) {
   final trimmed = input?.trim() ?? '';
-  if (trimmed.isEmpty) return defaultRecordingTitle(locale: locale);
+  if (trimmed.isEmpty) {
+    return defaultRecordingTitle(locale: locale, existing: existing);
+  }
   return trimmed;
 }
 

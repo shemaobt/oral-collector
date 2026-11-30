@@ -5,6 +5,47 @@ import 'package:oral_collector/shared/utils/recording_title.dart';
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('en');
+    await initializeDateFormatting('pt');
+  });
+
+  group('defaultRecordingTitle', () {
+    final started = DateTime(2026, 11, 23, 14, 32, 7);
+
+    test('is the day, short month and time, without seconds', () {
+      expect(
+        defaultRecordingTitle(locale: 'pt', now: started),
+        '23 nov, 14:32',
+      );
+    });
+
+    test('writes the month in the person\'s language', () {
+      expect(
+        defaultRecordingTitle(locale: 'en', now: started),
+        '23 Nov, 14:32',
+      );
+    });
+
+    test('adds the seconds when the project already holds that title', () {
+      expect(
+        defaultRecordingTitle(
+          locale: 'pt',
+          now: started,
+          existing: ['23 nov, 14:32'],
+        ),
+        '23 nov, 14:32:07',
+      );
+    });
+
+    test('keeps the minute title when only other titles exist', () {
+      expect(
+        defaultRecordingTitle(
+          locale: 'pt',
+          now: started,
+          existing: ['23 nov, 14:31', null],
+        ),
+        '23 nov, 14:32',
+      );
+    });
   });
 
   group('resolveRecordingTitle', () {

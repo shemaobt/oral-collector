@@ -104,6 +104,8 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   Storyteller? _selectedStoryteller;
   List<String?> _existingTitles = const [];
   bool _titleConflict = false;
+  final _openedAt = DateTime.now();
+  String? _generatedTitle;
   String? _descriptionError;
 
   static const _draftStore = ConfirmationDraftStore();
@@ -157,7 +159,11 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     super.didChangeDependencies();
     if (_titleController.text.isEmpty) {
       final localeTag = Localizations.localeOf(context).toString();
-      _titleController.text = defaultRecordingTitle(locale: localeTag);
+      _generatedTitle = defaultRecordingTitle(
+        locale: localeTag,
+        now: _openedAt,
+      );
+      _titleController.text = _generatedTitle!;
     }
   }
 
@@ -183,8 +189,17 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
         .read(localRecordingRepositoryProvider)
         .getAllRecordings(projectId);
     if (!mounted) return;
+    final localeTag = Localizations.localeOf(context).toString();
     setState(() {
       _existingTitles = recordings.map((r) => r.title).toList();
+      if (_titleController.text == _generatedTitle) {
+        _generatedTitle = defaultRecordingTitle(
+          locale: localeTag,
+          now: _openedAt,
+          existing: _existingTitles,
+        );
+        _titleController.text = _generatedTitle!;
+      }
       _titleConflict = _titleTakenLocally(_titleController.text);
     });
   }
@@ -192,8 +207,10 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   /// Judges the title the save would actually persist, not the raw text: `_save`
   /// stores `resolveRecordingTitle(...)`, so comparing the raw value lets
   /// `"Taken "` slip past the inline warning and collide once trimmed.
-  bool _titleTakenLocally(String value) =>
-      isTitleTaken(_existingTitles, resolveRecordingTitle(value));
+  bool _titleTakenLocally(String value) => isTitleTaken(
+    _existingTitles,
+    resolveRecordingTitle(value, existing: _existingTitles),
+  );
 
   void _clearDescriptionError() {
     if (_descriptionError != null) {
@@ -485,6 +502,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     final resolvedTitle = resolveRecordingTitle(
       _titleController.text,
       locale: localeTag,
+      existing: _existingTitles,
     );
 
     if (await _titleTakenOnServer(projectId, resolvedTitle)) {
@@ -569,6 +587,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     final resolvedTitle = resolveRecordingTitle(
       _titleController.text,
       locale: localeTag,
+      existing: _existingTitles,
     );
     try {
       final bytes = await file_ops.readFileBytes(widget.result.filePath);
