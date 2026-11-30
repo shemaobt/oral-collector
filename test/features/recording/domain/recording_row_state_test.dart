@@ -59,6 +59,7 @@ void main() {
         expect(
           _stateOf(
             _recording(status: status, complete: false),
+            recordingActive: true,
             sendingPercent: 42,
           ),
           RecordingRowState.needsYou,
@@ -68,7 +69,10 @@ void main() {
 
     test('a secondary classification equal to the primary', () {
       expect(
-        _stateOf(_recording(status: 'local', secondaryGenreId: 'g')),
+        _stateOf(
+          _recording(status: 'local', serverId: 's-1', secondaryGenreId: 'g'),
+          recordingActive: true,
+        ),
         RecordingRowState.needsYou,
       );
     });
@@ -88,6 +92,13 @@ void main() {
     test('a percent for a row whose status has not caught up is sending', () {
       expect(
         _stateOf(_recording(status: 'local'), sendingPercent: 42),
+        RecordingRowState.sending,
+      );
+    });
+
+    test('a web send goes on while a recording is made: sending', () {
+      expect(
+        _stateOf(_recording(status: 'web_uploading'), recordingActive: true),
         RecordingRowState.sending,
       );
     });
