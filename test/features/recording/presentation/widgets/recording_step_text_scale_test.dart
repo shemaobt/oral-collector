@@ -62,26 +62,6 @@ void main() {
     });
   }
 
-  testWidgets('all three sensitivity chips reachable at 2.0x', (tester) async {
-    await _pumpReady(tester, 2.0);
-    expect(find.text('Low'), findsOneWidget);
-    expect(find.text('Med'), findsOneWidget);
-    expect(find.text('High'), findsOneWidget);
-    // Trailing chip must be scroll-reachable: ensureVisible needs a Scrollable.
-    await tester.ensureVisible(find.text('High'));
-    expectNoOverflow(tester);
-    await _unmount(tester);
-  });
-
-  testWidgets('input source label and device name both shown at 2.0x', (
-    tester,
-  ) async {
-    await _pumpReady(tester, 2.0);
-    expect(find.text('Input'), findsOneWidget);
-    expect(find.text('System default'), findsOneWidget);
-    await _unmount(tester);
-  });
-
   testWidgets('timer stays present at 2.0x', (tester) async {
     await _pumpReady(tester, 2.0);
     expect(find.bySemanticsLabel('0:00'), findsOneWidget);

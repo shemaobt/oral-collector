@@ -9,11 +9,8 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
-import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_question.dart';
-import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/brush_sign.dart';
-import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/recording_clock.dart';
@@ -26,7 +23,6 @@ import 'control_button.dart';
 import 'finalizing_overlay.dart';
 import 'finalizing_status_card.dart';
 import 'finalizing_waveform.dart';
-import 'input_device_picker_sheet.dart';
 import 'saving_recording_label.dart';
 import 'scrolling_waveform.dart';
 import 'unsaved_recordings_banner.dart';
@@ -53,8 +49,6 @@ class RecordingStep extends ConsumerStatefulWidget {
 class _RecordingStepState extends ConsumerState<RecordingStep>
     with WidgetsBindingObserver {
   bool _wasBackgrounded = false;
-  bool _showBackgroundResumeBanner = false;
-  Timer? _backgroundBannerTimer;
   bool _starting = false;
 
   @override
@@ -77,7 +71,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
 
   @override
   void dispose() {
-    _backgroundBannerTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -105,12 +98,10 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           .reactivateAudioSession(),
     );
     if (!mounted) return;
-    setState(() => _showBackgroundResumeBanner = true);
-    _backgroundBannerTimer?.cancel();
-    _backgroundBannerTimer = Timer(const Duration(seconds: 3), () {
-      if (!mounted) return;
-      setState(() => _showBackgroundResumeBanner = false);
-    });
+    showQuickNotice(
+      context,
+      AppLocalizations.of(context).recording_continuedInBackground,
+    );
   }
 
   Future<void> _handleStop(RecordingSessionNotifier notifier) async {
@@ -284,10 +275,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                                 .floor(),
                           ),
                         ),
-                      if (isActive && _showBackgroundResumeBanner)
-                        _InfoBanner(
-                          message: l10n.recording_continuedInBackground,
-                        ),
                       if (hasInterruptedAndReady)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
@@ -393,13 +380,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     RecordingSessionNotifier notifier,
     RecordingState recState,
   ) {
-    final sensitivity = ref.watch(noiseSensitivityProvider);
     return Column(
       children: [
-        const SizedBox(height: SpacingScale.s24),
-        _buildInputSourceRow(colors),
-        const SizedBox(height: SpacingScale.s12),
-        _buildSensitivitySelector(colors, sensitivity),
         Expanded(
           child: Center(
             child: FittedBox(
@@ -426,74 +408,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildInputSourceRow(AppColorSet colors) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final deviceState = ref.watch(inputDeviceNotifierProvider);
-    final selected = deviceState.selectedDevice;
-    final label = selected?.label.isNotEmpty == true
-        ? selected!.label
-        : l10n.recording_builtInMicrophone;
-
-    return Pressable(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        showAppSheet<void>(
-          context: context,
-          builder: (_) => const InputDevicePickerSheet(),
-        );
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: SpacingScale.s16,
-          vertical: SpacingScale.s8,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(LucideIcons.mic2, size: 14, color: colors.secondary),
-            ),
-            const SizedBox(width: SpacingScale.s8),
-            Flexible(
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: SpacingScale.s8,
-                runSpacing: 2,
-                children: [
-                  Text(
-                    l10n.recording_inputSource,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.secondary,
-                    ),
-                  ),
-                  Text(
-                    label,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.foreground,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: SpacingScale.s4),
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(
-                LucideIcons.chevronDown,
-                size: 14,
-                color: colors.secondary,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -528,123 +442,17 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     );
   }
 
-  Widget _buildSensitivitySelector(
-    AppColorSet colors,
-    NoiseSensitivity current,
-  ) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s16),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(LucideIcons.mic, size: 14, color: colors.secondary),
-          const SizedBox(width: SpacingScale.s8),
-          Text(
-            l10n.recording_sensitivity,
-            maxLines: 1,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: colors.secondary,
-            ),
-          ),
-          const SizedBox(width: SpacingScale.s8),
-          Flexible(
-            child: Wrap(
-              spacing: SpacingScale.s4,
-              runSpacing: SpacingScale.s4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                _sensitivityChip(
-                  colors,
-                  NoiseSensitivity.low,
-                  current,
-                  l10n.recording_sensitivityLow,
-                ),
-                _sensitivityChip(
-                  colors,
-                  NoiseSensitivity.medium,
-                  current,
-                  l10n.recording_sensitivityMed,
-                ),
-                _sensitivityChip(
-                  colors,
-                  NoiseSensitivity.high,
-                  current,
-                  l10n.recording_sensitivityHigh,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sensitivityChip(
-    AppColorSet colors,
-    NoiseSensitivity value,
-    NoiseSensitivity current,
-    String label,
-  ) {
-    final isSelected = value == current;
-    return Pressable(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        ref.read(noiseSensitivityProvider.notifier).state = value;
-      },
-      child: AnimatedContainer(
-        duration: context.motion.fast,
-        padding: const EdgeInsets.symmetric(
-          horizontal: SpacingScale.s12,
-          vertical: SpacingScale.s8,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? colors.foreground : colors.surfaceAlt,
-          borderRadius: BorderRadius.circular(RadiusScale.r12),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          softWrap: false,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: isSelected ? colors.background : colors.secondary,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildRecordingContent(
     AppColorSet colors,
     RecordingState recState,
     AppLocalizations l10n,
   ) {
-    final checkpoint = recState.lastCheckpointAt;
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Center(
-          child: ScrollingWaveform(
-            amplitudeStream: recState.amplitudeStream,
-            isPaused: recState.isPaused,
-            height: 200,
-          ),
-        ),
-        if (checkpoint != null)
-          Positioned(
-            bottom: 16,
-            child: AnimatedOpacity(
-              opacity: recState.showCheckpointToast ? 1.0 : 0.0,
-              duration: context.motion.fast,
-              curve: context.motion.enter,
-              child: _CheckpointChip(
-                label: l10n.recording_savedAt(formatElapsed(checkpoint)),
-              ),
-            ),
-          ),
-      ],
+    return Center(
+      child: ScrollingWaveform(
+        amplitudeStream: recState.amplitudeStream,
+        isPaused: recState.isPaused,
+        height: 200,
+      ),
     );
   }
 
@@ -708,76 +516,6 @@ class _StorageBanner extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoBanner extends StatelessWidget {
-  const _InfoBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: SpacingScale.s16,
-        vertical: SpacingScale.s8,
-      ),
-      color: colors.surfaceAlt,
-      child: Row(
-        children: [
-          Icon(LucideIcons.info, size: 16, color: colors.secondary),
-          const SizedBox(width: SpacingScale.s8),
-          Expanded(
-            child: Text(
-              message,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.secondary,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CheckpointChip extends StatelessWidget {
-  const _CheckpointChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: SpacingScale.s8,
-        vertical: SpacingScale.s4,
-      ),
-      decoration: BoxDecoration(
-        color: colors.foreground.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(RadiusScale.r16),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(LucideIcons.checkCircle2, size: 12, color: colors.background),
-          const SizedBox(width: SpacingScale.s8),
-          Text(
-            label,
-            style: TextStyle(
-              color: colors.background,
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
             ),
           ),
         ],
