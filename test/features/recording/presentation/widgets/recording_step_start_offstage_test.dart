@@ -48,49 +48,55 @@ class _NoDevices extends InputDeviceNotifier {
   Future<void> refresh() async {}
 }
 
+Future<GlobalKey<NavigatorState>> _pushRecordingScreen(
+  WidgetTester tester,
+) async {
+  final navigator = GlobalKey<NavigatorState>();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        recordingSessionNotifierProvider.overrideWith(_StartSpy.new),
+        inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+      ],
+      child: MaterialApp(
+        navigatorKey: navigator,
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const Scaffold(body: Text('home')),
+      ),
+    ),
+  );
+  unawaited(
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          body: RecordingStep(
+            genreId: 'g',
+            subcategoryId: 's',
+            startsAtOnce: true,
+            onRecordingComplete: (_) {},
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return navigator;
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets(
     'a start that settles while the screen is leaving is not wanted',
     (tester) async {
-      final spy = _StartSpy();
-      final navigator = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            recordingSessionNotifierProvider.overrideWith(() => spy),
-            inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
-          ],
-          child: MaterialApp(
-            navigatorKey: navigator,
-            locale: const Locale('en'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            home: const Scaffold(body: Text('home')),
-          ),
-        ),
-      );
-      unawaited(
-        navigator.currentState!.push(
-          MaterialPageRoute<void>(
-            builder: (_) => Scaffold(
-              body: RecordingStep(
-                genreId: 'g',
-                subcategoryId: 's',
-                startsAtOnce: true,
-                onRecordingComplete: (_) {},
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+      final navigator = await _pushRecordingScreen(tester);
       expect(_stillWanted!(), isTrue);
 
       navigator.currentState!.pop();
@@ -100,4 +106,21 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
+
+  testWidgets('a start that settles under a dialog is still wanted', (
+    tester,
+  ) async {
+    final navigator = await _pushRecordingScreen(tester);
+
+    unawaited(
+      showDialog<void>(
+        context: navigator.currentContext!,
+        builder: (_) => const AlertDialog(title: Text('leave?')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('leave?'), findsOneWidget);
+    expect(_stillWanted!(), isTrue);
+  });
 }

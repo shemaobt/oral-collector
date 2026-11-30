@@ -155,7 +155,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       stillWanted: () =>
           mounted &&
           TickerMode.getValuesNotifier(context).value.enabled &&
-          ModalRoute.isCurrentOf(context) != false,
+          ModalRoute.of(context)?.isActive != false,
     );
   }
 
