@@ -88,21 +88,6 @@
   "auth_invalidResetLinkMessage": "It expired or was already used.",
   "auth_requestNewLink": "Ask for another link",
   "auth_deadLinkSign": "That didn't work",
-  "home_greetingMorning": "Good morning",
-  "home_greetingAfternoon": "Good afternoon",
-  "home_greetingEvening": "Good evening",
-  "home_greetingWithName": "{greeting}, {name}",
-  "@home_greetingWithName": {
-    "placeholders": {
-      "greeting": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "home_subtitle": "Let's share your stories today",
   "home_switchProject": "Switch project",
   "home_switchProjectNamed": "Project {name}. Switch project",
   "@home_switchProjectNamed": {
@@ -152,8 +137,6 @@
       }
     }
   },
-  "home_loadingProjects": "Loading projects...",
-  "home_loadingGenres": "Loading genres...",
   "home_loadFailed": "Could not load the project.",
   "@home_loadFailed": {
     "description": "Home when nothing is held on the device and the projects could not be loaded"
@@ -173,7 +156,6 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "home_noGenres": "This project has no genres yet.",
-  "home_noProjectTitle": "Select a project to get started",
   "home_browseProjects": "Browse Projects",
   "stats_recordings": "recordings",
   "stats_recorded": "recorded",
@@ -1013,20 +995,8 @@
   "locale_tokPisin": "Tok Pisin",
   "locale_swahili": "Kiswahili",
   "locale_arabic": "العربية",
-  "locale_englishSub": "English",
-  "locale_portugueseSub": "Portuguese",
-  "locale_hindiSub": "Hindi",
-  "locale_koreanSub": "Korean",
-  "locale_spanishSub": "Spanish",
-  "locale_bahasaSub": "Indonesian",
-  "locale_frenchSub": "French",
-  "locale_tokPisinSub": "Tok Pisin",
-  "locale_swahiliSub": "Swahili",
-  "locale_arabicSub": "Arabic",
   "locale_chinese": "中文",
-  "locale_chineseSub": "Chinese",
   "locale_selectLanguage": "Language",
-  "locale_selectLanguageSubtitle": "You can change this later in your profile settings.",
   "filter_all": "All",
   "filter_pending": "Pending",
   "filter_uploaded": "Uploaded",

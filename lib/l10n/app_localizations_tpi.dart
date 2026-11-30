@@ -251,23 +251,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_deadLinkSign => 'I no kamap';
 
   @override
-  String get home_greetingMorning => 'Moning tru';
-
-  @override
-  String get home_greetingAfternoon => 'Apinun tru';
-
-  @override
-  String get home_greetingEvening => 'Gut nait';
-
-  @override
-  String home_greetingWithName(String greeting, String name) {
-    return '$greeting, $name';
-  }
-
-  @override
-  String get home_subtitle => 'Yumi serim ol stori bilong yu tude';
-
-  @override
   String get home_switchProject => 'Senisim projek';
 
   @override
@@ -340,12 +323,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get home_loadingProjects => 'Lodim ol projek...';
-
-  @override
-  String get home_loadingGenres => 'Lodim ol kain...';
-
-  @override
   String get home_loadFailed => 'I no inap lodim projek.';
 
   @override
@@ -393,9 +370,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get home_noGenres => 'Dispela projek i no gat kain yet.';
-
-  @override
-  String get home_noProjectTitle => 'Makim wanpela projek bilong stat';
 
   @override
   String get home_browseProjects => 'Lukim Ol Projek';
@@ -1963,47 +1937,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get locale_arabic => 'العربية';
 
   @override
-  String get locale_englishSub => 'Tokples Inglis';
-
-  @override
-  String get locale_portugueseSub => 'Tokples Potugis';
-
-  @override
-  String get locale_hindiSub => 'Tokples Hindi';
-
-  @override
-  String get locale_koreanSub => 'Tokples Korian';
-
-  @override
-  String get locale_spanishSub => 'Tokples Spaenis';
-
-  @override
-  String get locale_bahasaSub => 'Tokples Indonisia';
-
-  @override
-  String get locale_frenchSub => 'Tokples Frens';
-
-  @override
-  String get locale_tokPisinSub => 'Tok Pisin';
-
-  @override
-  String get locale_swahiliSub => 'Tokples Swahili';
-
-  @override
-  String get locale_arabicSub => 'Tokples Arabik';
-
-  @override
   String get locale_chinese => '中文';
 
   @override
-  String get locale_chineseSub => 'Saina';
-
-  @override
   String get locale_selectLanguage => 'Tokples';
-
-  @override
-  String get locale_selectLanguageSubtitle =>
-      'Yu ken senisim dispela bihain long profail seting.';
 
   @override
   String get filter_all => 'Olgeta';

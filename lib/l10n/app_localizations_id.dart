@@ -251,23 +251,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_deadLinkSign => 'Tidak berhasil';
 
   @override
-  String get home_greetingMorning => 'Selamat pagi';
-
-  @override
-  String get home_greetingAfternoon => 'Selamat siang';
-
-  @override
-  String get home_greetingEvening => 'Selamat malam';
-
-  @override
-  String home_greetingWithName(String greeting, String name) {
-    return '$greeting, $name';
-  }
-
-  @override
-  String get home_subtitle => 'Mari bagikan cerita Anda hari ini';
-
-  @override
   String get home_switchProject => 'Ganti proyek';
 
   @override
@@ -340,12 +323,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get home_loadingProjects => 'Memuat proyek...';
-
-  @override
-  String get home_loadingGenres => 'Memuat genre...';
-
-  @override
   String get home_loadFailed => 'Proyek tidak dapat dimuat.';
 
   @override
@@ -392,9 +369,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get home_noGenres => 'Proyek ini belum punya genre.';
-
-  @override
-  String get home_noProjectTitle => 'Pilih proyek untuk memulai';
 
   @override
   String get home_browseProjects => 'Jelajahi Proyek';
@@ -1975,47 +1949,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get locale_arabic => 'العربية';
 
   @override
-  String get locale_englishSub => 'Inggris';
-
-  @override
-  String get locale_portugueseSub => 'Portugis';
-
-  @override
-  String get locale_hindiSub => 'Hindi';
-
-  @override
-  String get locale_koreanSub => 'Korea';
-
-  @override
-  String get locale_spanishSub => 'Spanyol';
-
-  @override
-  String get locale_bahasaSub => 'Bahasa Indonesia';
-
-  @override
-  String get locale_frenchSub => 'Prancis';
-
-  @override
-  String get locale_tokPisinSub => 'Tok Pisin';
-
-  @override
-  String get locale_swahiliSub => 'Swahili';
-
-  @override
-  String get locale_arabicSub => 'Arab';
-
-  @override
   String get locale_chinese => '中文';
 
   @override
-  String get locale_chineseSub => 'Tionghoa';
-
-  @override
   String get locale_selectLanguage => 'Bahasa';
-
-  @override
-  String get locale_selectLanguageSubtitle =>
-      'Anda dapat mengubah ini nanti di pengaturan profil.';
 
   @override
   String get filter_all => 'Semua';

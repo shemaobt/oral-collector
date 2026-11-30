@@ -4,8 +4,8 @@ Path: @/lib/features/home/presentation/notifiers
 
 ### Overview
 
-- `HomeNotifier` (`home_notifier.dart`) owns the home screen's greeting and
-  the two numbers on its stats card: the recordings total and the
+- `HomeNotifier` (`home_notifier.dart`) owns the
+  two numbers on its stats card: the recordings total and the
   unclassified count. `HomeState` (`home_state.dart`) is its immutable state.
 - The home total is deliberately built as **two non-overlapping addends** —
   what the server already has, plus what only this device has — after an

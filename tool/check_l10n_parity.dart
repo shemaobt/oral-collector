@@ -83,31 +83,11 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
   ),
 
   // Subtítulos do seletor: o nome do idioma na língua de quem lê.
-  'locale_hindiSub': (
-    locales: ['es', 'fr', 'id', 'pt'],
-    reason: '"Hindi" se escreve assim nestas quatro línguas.',
-  ),
-  'locale_swahiliSub': (
-    locales: ['fr', 'id'],
-    reason:
-        '"Swahili" se escreve assim em francês e indonésio '
-        '(es "Suajili" e pt "Suaíli" diferem, como se espera).',
-  ),
-  'locale_tokPisinSub': (
-    locales: ['es', 'fr', 'id', 'pt', 'sw', 'tpi'],
-    reason: 'Nome próprio do idioma; não tem exônimo nestas línguas.',
-  ),
 
   // Sem palavra a traduzir.
   'recording_serviceNotificationBody': (
     locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
     reason: 'Só marcadores e um bullet: "{elapsed} • {genre}".',
-  ),
-  'home_greetingWithName': (
-    locales: ['es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi'],
-    reason:
-        'Só marcadores e a vírgula ASCII; ar e zh usam a própria '
-        'pontuação e por isso diferem.',
   ),
   'recording_uploadSpeed': (
     locales: ['es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi'],

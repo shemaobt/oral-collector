@@ -245,23 +245,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_deadLinkSign => '잘 되지 않았어요';
 
   @override
-  String get home_greetingMorning => '좋은 아침입니다';
-
-  @override
-  String get home_greetingAfternoon => '좋은 오후입니다';
-
-  @override
-  String get home_greetingEvening => '좋은 저녁입니다';
-
-  @override
-  String home_greetingWithName(String greeting, String name) {
-    return '$greeting, $name';
-  }
-
-  @override
-  String get home_subtitle => '오늘 이야기를 나눠 보세요';
-
-  @override
   String get home_switchProject => '프로젝트 전환';
 
   @override
@@ -333,12 +316,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get home_loadingProjects => '프로젝트 로딩 중...';
-
-  @override
-  String get home_loadingGenres => '장르 로딩 중...';
-
-  @override
   String get home_loadFailed => '프로젝트를 불러오지 못했습니다.';
 
   @override
@@ -383,9 +360,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get home_noGenres => '이 프로젝트에는 아직 장르가 없습니다.';
-
-  @override
-  String get home_noProjectTitle => '시작하려면 프로젝트를 선택하세요';
 
   @override
   String get home_browseProjects => '프로젝트 둘러보기';
@@ -1904,46 +1878,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get locale_arabic => 'العربية';
 
   @override
-  String get locale_englishSub => '영어';
-
-  @override
-  String get locale_portugueseSub => '포르투갈어';
-
-  @override
-  String get locale_hindiSub => '힌디어';
-
-  @override
-  String get locale_koreanSub => '한국어';
-
-  @override
-  String get locale_spanishSub => '스페인어';
-
-  @override
-  String get locale_bahasaSub => '인도네시아어';
-
-  @override
-  String get locale_frenchSub => '프랑스어';
-
-  @override
-  String get locale_tokPisinSub => '톡 피신';
-
-  @override
-  String get locale_swahiliSub => '스와힐리어';
-
-  @override
-  String get locale_arabicSub => '아랍어';
-
-  @override
   String get locale_chinese => '中文';
 
   @override
-  String get locale_chineseSub => '중국어';
-
-  @override
   String get locale_selectLanguage => '언어';
-
-  @override
-  String get locale_selectLanguageSubtitle => '프로필 설정에서 나중에 변경할 수 있습니다.';
 
   @override
   String get filter_all => '전체';
