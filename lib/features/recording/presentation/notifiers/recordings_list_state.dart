@@ -52,6 +52,7 @@ class RecordingsListState {
   final Set<String> leaving;
   final RecordingsView view;
   final int? missingOnServer;
+  final List<LocalRecordingEntity> device;
 
   const RecordingsListState({
     this.recordings = const [],
@@ -70,6 +71,7 @@ class RecordingsListState {
     this.leaving = const {},
     this.view = RecordingsView.all,
     this.missingOnServer,
+    this.device = const [],
   });
 
   RecordingsListState copyWith({
@@ -90,6 +92,7 @@ class RecordingsListState {
     RecordingsView? view,
     int? missingOnServer,
     bool clearMissingOnServer = false,
+    List<LocalRecordingEntity>? device,
     bool clearGenreId = false,
     bool clearSubcategoryId = false,
     bool clearStorytellerId = false,
@@ -125,6 +128,7 @@ class RecordingsListState {
       missingOnServer: clearMissingOnServer
           ? null
           : (missingOnServer ?? this.missingOnServer),
+      device: device ?? this.device,
     );
   }
 
@@ -143,7 +147,7 @@ class RecordingsListState {
       leaving.contains(recording.id) || leaving.contains(recording.serverId);
 
   Iterable<LocalRecordingEntity> get _present =>
-      recordings.where((r) => !isLeaving(r));
+      device.where((r) => !isLeaving(r));
 
   int? get missingCount => switch (missingOnServer) {
     null => null,

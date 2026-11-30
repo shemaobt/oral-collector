@@ -2360,9 +2360,9 @@ void main() {
       final sweepRead = Completer<List<LocalRecording>>();
       when(() => local.getAllRecordings('proj-1')).thenAnswer((_) {
         localReads++;
-        // Reads: device-first, merge, then the sweep's own, which the refresh
-        // interrupts.
-        return localReads == 3 ? sweepRead.future : Future.value([row]);
+        // Reads: device-first, the numbers', merge, then the sweep's own,
+        // which the refresh interrupts.
+        return localReads == 4 ? sweepRead.future : Future.value([row]);
       });
       when(() => local.deleteRecording(any())).thenAnswer((_) async => true);
       stubPage(0, () async => fullPage('s'));
@@ -2375,7 +2375,7 @@ void main() {
 
       await notifier.fetchRecordings();
       final paging = notifier.loadMore();
-      await pumpUntil(() => localReads >= 3);
+      await pumpUntil(() => localReads >= 4);
       final refresh = notifier.fetchRecordings();
       sweepRead.complete([row]);
       await paging;
@@ -2901,17 +2901,89 @@ void main() {
       final container = viewsContainer();
       addTearDown(container.dispose);
       final notifier = container.read(recordingsListNotifierProvider.notifier);
+      (int?, int) numbers() {
+        final state = container.read(recordingsListNotifierProvider);
+        return (state.missingCount, state.waitingCount);
+      }
+
       await notifier.fetchRecordings();
+      await pumpUntil(() => numbers() == (6, 2));
+
+      final narrowing = notifier.setReviewFlagFilter(PendencyKind.storyteller);
+      expect(numbers(), (6, 2));
+      await narrowing;
+      expect(numbers(), (6, 2));
 
       notifier
         ..setSearchQuery('nothing matches this')
         ..setGenreFilter('another-genre');
       await notifier.setStorytellerFilter('someone-else');
 
-      final state = container.read(recordingsListNotifierProvider);
-      expect(state.shownRecordings, isEmpty);
-      expect(state.missingCount, 6);
-      expect(state.waitingCount, 2);
+      expect(
+        container.read(recordingsListNotifierProvider).shownRecordings,
+        isEmpty,
+      );
+      expect(numbers(), (6, 2));
+    });
+
+    test('another project never shows the last one\'s number', () async {
+      final projects = _SwitchableProjectNotifier(
+        ProjectState(activeProject: activeProject),
+      );
+      onServer(anyMissing: false, answer: () async => const []);
+      missingOnServer(9);
+      when(
+        () =>
+            api.listRecordings('proj-2', offset: 0, limit: any(named: 'limit')),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => api.countRecordings('proj-2', anyReviewFlag: true),
+      ).thenAnswer((_) => Completer<int>().future);
+      final container = makeContainer(
+        online: true,
+        projects: projects,
+        device: realLocal,
+      );
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.fetchRecordings();
+      await pumpUntil(
+        () => container.read(recordingsListNotifierProvider).missingCount == 9,
+      );
+
+      projects.switchTo(
+        const Project(id: 'proj-2', name: 'Other', languageId: 'en'),
+      );
+      await notifier.fetchRecordings();
+
+      expect(container.read(recordingsListNotifierProvider).missingCount, null);
+    });
+
+    test('a recording deleted from «Falta algo» leaves its number', () async {
+      onServer(
+        anyMissing: true,
+        answer: () async => [_makeServerRecording('srv-1')],
+      );
+      var total = 1;
+      when(
+        () => api.countRecordings('proj-1', anyReviewFlag: true),
+      ).thenAnswer((_) async => total);
+      when(() => api.deleteRecording('srv-1')).thenAnswer((_) async {
+        total = 0;
+      });
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.setView(RecordingsView.missing);
+      final flagged = container
+          .read(recordingsListNotifierProvider)
+          .shownRecordings
+          .single;
+
+      await notifier.deleteRecording(flagged);
+      await pumpUntil(
+        () => container.read(recordingsListNotifierProvider).missingCount == 0,
+      );
     });
   });
 }
