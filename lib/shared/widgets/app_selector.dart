@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shadows.dart';
 import 'hand_cut_rect.dart';
+import 'pressable.dart';
 import 'printed_shadow_scope.dart';
 
 const int _maxParts = 3;
@@ -33,8 +34,71 @@ class AppSelector extends StatelessWidget {
     final colors = AppColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final shadow = PrintedShadows.of(context).paper;
-    final text = Theme.of(context).textTheme.bodyMedium!;
+    final text = Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: 15);
 
+    return LayoutBuilder(
+      builder: (context, constraints) => _track(
+        colors: colors,
+        dark: dark,
+        shadow: shadow,
+        text: text,
+        widths: _partWidths(
+          context,
+          text.copyWith(fontWeight: FontWeight.w600),
+          constraints.maxWidth - 2 * _trackPad,
+        ),
+      ),
+    );
+  }
+
+  List<double?> _partWidths(
+    BuildContext context,
+    TextStyle chosen,
+    double track,
+  ) {
+    final needed = [
+      for (final label in labels) _labelWidth(context, label, chosen),
+    ];
+    final fixed = List<double?>.filled(labels.length, null);
+    if (!track.isFinite || needed.reduce((a, b) => a + b) > track) return fixed;
+    var settled = false;
+    while (!settled) {
+      settled = true;
+      final free = [
+        for (var i = 0; i < labels.length; i++)
+          if (fixed[i] == null) i,
+      ];
+      final taken = fixed.whereType<double>().fold(0.0, (a, b) => a + b);
+      final share = (track - taken) / free.length;
+      for (final i in free) {
+        if (needed[i] > share) {
+          fixed[i] = needed[i];
+          settled = false;
+        }
+      }
+    }
+    return fixed;
+  }
+
+  double _labelWidth(BuildContext context, String label, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width.ceilToDouble() + 2 * _partPadX;
+    painter.dispose();
+    return width;
+  }
+
+  Widget _track({
+    required AppColorSet colors,
+    required bool dark,
+    required Color shadow,
+    required TextStyle text,
+    required List<double?> widths,
+  }) {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.tint,
@@ -51,14 +115,14 @@ class AppSelector extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < labels.length; i++)
-                  Expanded(
-                    child: _Part(
+                  _sized(
+                    widths[i],
+                    _Part(
                       label: labels[i],
                       selected: i == selectedIndex,
                       fill: dark ? colors.pale : colors.card,
                       shadow: shadow,
                       style: text.copyWith(
-                        fontSize: 15,
                         fontWeight: i == selectedIndex
                             ? FontWeight.w600
                             : FontWeight.w500,
@@ -77,6 +141,11 @@ class AppSelector extends StatelessWidget {
     );
   }
 }
+
+void _stay() {}
+
+Widget _sized(double? width, Widget part) =>
+    width == null ? Expanded(child: part) : SizedBox(width: width, child: part);
 
 class _Part extends StatelessWidget {
   const _Part({
@@ -97,16 +166,16 @@ class _Part extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final part = Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
+    final part = Pressable(
+      onTap: selected ? _stay : onTap,
+      still: selected,
+      customBorder: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(_partRadius),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: _partPadX),
-          child: Center(
-            child: Text(label, style: style, textAlign: TextAlign.center),
-          ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: _partPadX),
+        child: Center(
+          child: Text(label, style: style, textAlign: TextAlign.center),
         ),
       ),
     );
@@ -116,19 +185,19 @@ class _Part extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       label: label,
-      child: selected
-          ? PrintedShadowScope(
-              child: CustomPaint(
-                painter: HandCutRectPainter(
+      child: PrintedShadowScope(
+        child: CustomPaint(
+          painter: selected
+              ? HandCutRectPainter(
                   fill: fill,
                   radius: _partRadius,
                   shadow: shadow,
                   shadowOffset: markShadowOffset,
-                ),
-                child: part,
-              ),
-            )
-          : part,
+                )
+              : null,
+          child: part,
+        ),
+      ),
     );
   }
 }
