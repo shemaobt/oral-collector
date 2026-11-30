@@ -2,7 +2,6 @@ import '../../../../shared/utils/recording_description.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/local_recording_entity_classification.dart';
 import '../../domain/entities/review_pendency.dart';
-import '../../domain/server_deletion_policy.dart';
 import '../../domain/upload_refusal.dart';
 
 enum StatusFilter {
@@ -13,16 +12,6 @@ enum StatusFilter {
   unclassified,
   missingDescription,
 }
-
-enum RecordingsView { all, missing, waiting }
-
-bool _isWaiting(LocalRecordingEntity r) =>
-    const {'local', 'uploading', 'failed'}.contains(r.uploadStatus);
-
-bool _neverSentAndMissing(LocalRecordingEntity r) =>
-    r.serverUploadStatus == null &&
-    !serverHasRecording(serverId: r.serverId, uploadStatus: r.uploadStatus) &&
-    recordingPendencies(r).isNotEmpty;
 
 class RecordingsListState {
   final List<LocalRecordingEntity> recordings;
@@ -53,8 +42,6 @@ class RecordingsListState {
   final StatusFilter selectedFilter;
   final String searchQuery;
   final Set<String> leaving;
-  final RecordingsView view;
-  final int? missingOnServer;
 
   const RecordingsListState({
     this.recordings = const [],
@@ -71,8 +58,6 @@ class RecordingsListState {
     this.selectedFilter = StatusFilter.all,
     this.searchQuery = '',
     this.leaving = const {},
-    this.view = RecordingsView.all,
-    this.missingOnServer,
   });
 
   RecordingsListState copyWith({
@@ -90,9 +75,6 @@ class RecordingsListState {
     StatusFilter? selectedFilter,
     String? searchQuery,
     Set<String>? leaving,
-    RecordingsView? view,
-    int? missingOnServer,
-    bool clearMissingOnServer = false,
     bool clearGenreId = false,
     bool clearSubcategoryId = false,
     bool clearStorytellerId = false,
@@ -124,10 +106,6 @@ class RecordingsListState {
       selectedFilter: selectedFilter ?? this.selectedFilter,
       searchQuery: searchQuery ?? this.searchQuery,
       leaving: leaving ?? this.leaving,
-      view: view ?? this.view,
-      missingOnServer: clearMissingOnServer
-          ? null
-          : (missingOnServer ?? this.missingOnServer),
     );
   }
 
@@ -145,29 +123,11 @@ class RecordingsListState {
   bool isLeaving(LocalRecordingEntity recording) =>
       leaving.contains(recording.id) || leaving.contains(recording.serverId);
 
-  Iterable<LocalRecordingEntity> get _present =>
-      recordings.where((r) => !isLeaving(r));
-
-  int? get missingCount => switch (missingOnServer) {
-    null => null,
-    final onServer => onServer + _present.where(_neverSentAndMissing).length,
-  };
-
-  int get waitingCount => _present.where(_isWaiting).length;
-
-  bool _inView(LocalRecordingEntity r) => switch (view) {
-    RecordingsView.all => true,
-    RecordingsView.missing =>
-      missingOnServer != null &&
-          (r.serverUploadStatus != null || _neverSentAndMissing(r)),
-    RecordingsView.waiting => _isWaiting(r),
-  };
-
   List<LocalRecordingEntity> get shownRecordings =>
       filteredRecordings.where((r) => !isLeaving(r)).toList();
 
   List<LocalRecordingEntity> get filteredRecordings {
-    var list = recordings.where(_inView).toList();
+    var list = recordings;
 
     if (searchQuery.isNotEmpty) {
       final q = searchQuery.toLowerCase();

@@ -190,9 +190,6 @@ void main() {
         reviewFlag: any(named: 'reviewFlag'),
       ),
     ).thenAnswer((_) async => [_serverCopy()]);
-    when(
-      () => api.countRecordings(any(), anyReviewFlag: true),
-    ).thenAnswer((_) async => 0);
 
     connectivity = _MockConnectivity();
     // Online, but on mobile data — which is what arms the Wi-Fi gate.

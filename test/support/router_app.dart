@@ -63,7 +63,6 @@ class FakeApi implements RecordingApiRepository {
     int limit = 50,
     String? userId,
     String? storytellerId,
-    String? uploadStatus,
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
