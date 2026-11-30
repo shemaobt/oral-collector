@@ -21,6 +21,7 @@ Future<Storyteller?> showStorytellerPickerSheet(
   return showAppSheet<Storyteller?>(
     context: context,
     isScrollControlled: true,
+    scrollable: false,
     useSafeArea: true,
     builder: (_) =>
         _StorytellerPickerSheet(projectId: projectId, showAddNew: showAddNew),

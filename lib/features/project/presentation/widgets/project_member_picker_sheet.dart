@@ -26,6 +26,7 @@ Future<ProjectMember?> showProjectMemberPickerSheet(
   return showAppSheet<ProjectMember?>(
     context: context,
     isScrollControlled: true,
+    scrollable: false,
     useSafeArea: true,
     useRootNavigator: true,
     builder: (_) => _ProjectMemberPickerSheet(

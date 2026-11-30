@@ -246,9 +246,12 @@ Path: @/lib/shared/widgets
   From `AppShell.wideBreakpoint` the same call opens an **`AppWindow`**
   ([app_window.dart](app_window.dart)) in the middle through `showAppDialog`:
   520 wide, `card`, corner 24, padded 24/22/18, the question's lifted shadow, no
-  grab; `constraints` is ignored. Content asks `AppWindow.contains(context)` and
-  drops its own padding there; a `quietOnCard` button turns `quietInWindow`
-  (`surfaceAlt`, no printed shadow).
+  grab; `constraints` is ignored. It keeps clear of the keyboard, takes the
+  keyboard's insets from its content, and scrolls its content when taller than
+  the room; content that scrolls by itself (a `DraggableScrollableSheet`) passes
+  `scrollable: false`. Content asks `AppWindow.contains(context)` and drops its
+  own padding there; inside it a `quietOnCard` button draws as `quiet` and an
+  `onCard` disc as `resting` (card with the printed paper shadow).
 - **`showQuickNotice`** ([quick_notice.dart](quick_notice.dart)) says a short
   message on a hand-cut bar on the root `Overlay`, margin to margin. A new
   notice replaces the one on screen at once. Tones:

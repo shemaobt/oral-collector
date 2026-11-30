@@ -8,17 +8,21 @@ import '../../core/theme/app_spacing.dart';
 const double _width = 520;
 
 class AppWindow extends StatelessWidget {
-  const AppWindow({super.key, required this.child});
+  const AppWindow({super.key, required this.child, this.scrollable = true});
 
   final Widget child;
+  final bool scrollable;
 
   static bool contains(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_WindowScope>() != null;
 
   @override
   Widget build(BuildContext context) {
+    const EdgeInsets inner = EdgeInsets.fromLTRB(22, 24, 22, 18);
     return Padding(
-      padding: const EdgeInsets.all(SpacingScale.s24),
+      padding: const EdgeInsets.all(SpacingScale.s24).copyWith(
+        bottom: SpacingScale.s24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: _width),
         child: DecoratedBox(
@@ -29,9 +33,14 @@ class AppWindow extends StatelessWidget {
           ),
           child: Material(
             type: MaterialType.transparency,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
-              child: _WindowScope(child: child),
+            child: MediaQuery.removeViewInsets(
+              context: context,
+              removeBottom: true,
+              child: _WindowScope(
+                child: scrollable
+                    ? SingleChildScrollView(padding: inner, child: child)
+                    : Padding(padding: inner, child: child),
+              ),
             ),
           ),
         ),

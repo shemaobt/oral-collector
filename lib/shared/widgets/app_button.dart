@@ -33,7 +33,7 @@ class AppButton extends StatelessWidget {
         AppColors.of(context),
         PrintedShadows.of(context),
         tone == HandCutButtonTone.quietOnCard && AppWindow.contains(context)
-            ? HandCutButtonTone.quietInWindow
+            ? HandCutButtonTone.quiet
             : tone,
         Theme.of(context).textTheme.labelLarge,
         size: size,

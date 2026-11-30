@@ -63,14 +63,7 @@ class HandCutButtonBorder extends OutlinedBorder {
   );
 }
 
-enum HandCutButtonTone {
-  ink,
-  quiet,
-  quietOnCard,
-  quietInWindow,
-  danger,
-  record,
-}
+enum HandCutButtonTone { ink, quiet, quietOnCard, danger, record }
 
 enum HandCutButtonSize {
   regular(52, 14, Offset(3, 4), SpacingScale.s20, 17, 10, 18),
@@ -104,11 +97,10 @@ ButtonStyle handCutButtonStyle(
   HandCutButtonSize size = HandCutButtonSize.regular,
   required bool dark,
 }) {
-  final (Color fill, Color label, Color? shadow) = switch (tone) {
+  final (fill, label, shadow) = switch (tone) {
     HandCutButtonTone.ink => (c.primary, c.onPrimary, shadows.ink),
     HandCutButtonTone.quiet => (c.card, c.foreground, shadows.paper),
     HandCutButtonTone.quietOnCard => (c.pale, c.foreground, shadows.paper),
-    HandCutButtonTone.quietInWindow => (c.surfaceAlt, c.foreground, null),
     HandCutButtonTone.record => (c.mic, c.onColor, shadows.brick),
     HandCutButtonTone.danger => (
       c.error,
@@ -143,8 +135,7 @@ ButtonStyle handCutButtonStyle(
     backgroundBuilder: (context, states, child) => _HighlightModeBuilder(
       builder: (traditional) {
         final disabled = states.contains(WidgetState.disabled);
-        final printed =
-            shadow != null && !disabled && !PrintedShadowScope.paints(context);
+        final printed = !disabled && !PrintedShadowScope.paints(context);
         final base = disabled ? c.tint : fill;
         final tint = switch (states) {
           _ when disabled => 0.0,

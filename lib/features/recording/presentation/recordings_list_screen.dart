@@ -331,6 +331,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         onTap: () => showAppSheet<void>(
                           context: context,
                           isScrollControlled: true,
+                          scrollable: false,
                           useSafeArea: true,
                           useRootNavigator: true,
                           builder: (_) => RecordingsFilterSheet(
