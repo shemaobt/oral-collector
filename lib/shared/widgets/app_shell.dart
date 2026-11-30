@@ -114,9 +114,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (!canGo) return;
     if (!mounted) return;
 
-    // Switching tabs is the other way out of the confirmation form: the web
-    // offers the back button's three doors (ENG-518), the phone keeps the
-    // recording for later without asking (ENG-3127).
     final pendingResult = ref.read(pendingRecordingDecisionProvider);
     if (pendingResult != null) {
       final sessionId = pendingResult.sessionId;

@@ -8,7 +8,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/error_notice.dart';
-import '../../../../shared/widgets/hand_cut_button_style.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
@@ -115,7 +114,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
               recording: _row(name ?? ''),
               onBack: () => Navigator.of(route).pop(),
               onSave: () => _save(route),
-              later: _laterButton(),
+              later: _laterButton(route),
             ),
           ),
         ),
@@ -150,7 +149,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     if (mounted) widget.onLater();
   }
 
-  Widget _laterButton() {
+  Widget _laterButton(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Semantics(
       button: true,
@@ -171,15 +170,21 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_later());
-      },
-      child: WhoToldStep(
-        later: _laterButton(),
-        target: widget.target,
-        recording: _row(_whenKept(l10n)),
-        onChosen: _toStepTwo,
+      child: BackButtonListener(
+        onBackButtonPressed: _backOnStepOne,
+        child: WhoToldStep(
+          later: _laterButton(context),
+          target: widget.target,
+          recording: _row(_whenKept(l10n)),
+          onChosen: _toStepTwo,
+        ),
       ),
     );
+  }
+
+  Future<bool> _backOnStepOne() async {
+    if (ModalRoute.of(context)?.isCurrent != true) return false;
+    unawaited(_later());
+    return true;
   }
 }
