@@ -1602,23 +1602,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get genre_title => '장르';
-
-  @override
-  String get genre_notFound => '장르를 찾을 수 없습니다';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '녹음 $count개',
-      one: '녹음 1개',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get format_justNow => '방금 전';
 
   @override

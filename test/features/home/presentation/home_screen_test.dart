@@ -18,7 +18,6 @@ import 'package:oral_collector/features/genre/data/providers.dart';
 import 'package:oral_collector/features/genre/data/repositories/genre_repository.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/domain/repositories/genre_repository.dart';
-import 'package:oral_collector/features/genre/presentation/genre_detail_screen.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
@@ -860,7 +859,6 @@ void main() {
     }
     await tester.tap(find.text('2 h'));
     await tester.pumpAndSettle();
-    expect(find.byType(GenreDetailScreen), findsNothing);
     expect(
       Navigator.of(tester.element(find.byType(Scaffold).first)).canPop(),
       isFalse,

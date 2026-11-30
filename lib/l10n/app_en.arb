@@ -865,16 +865,6 @@
       }
     }
   },
-  "genre_title": "Genre",
-  "genre_notFound": "Genre not found",
-  "genre_recordingCount": "{count, plural, =1{1 recording} other{{count} recordings}}",
-  "@genre_recordingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "format_justNow": "just now",
   "format_minutesAgo": "{count}m ago",
   "@format_minutesAgo": {
