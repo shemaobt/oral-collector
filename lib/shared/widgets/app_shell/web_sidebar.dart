@@ -8,6 +8,7 @@ import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../features/recording/presentation/widgets/recording_navigation_guard.dart';
 import '../../../l10n/app_localizations.dart';
+import '../app_button.dart';
 import '../brush_sign.dart';
 import '../hand_cut_rect.dart';
 import '../pressable.dart';
@@ -20,6 +21,8 @@ class WebSidebar extends ConsumerWidget {
     required this.tabs,
     required this.selectedIndex,
     required this.onTabTapped,
+    required this.onRecord,
+    required this.recordOff,
     required this.onOpenProfile,
   });
 
@@ -29,12 +32,15 @@ class WebSidebar extends ConsumerWidget {
   final List<TabItem> tabs;
   final int selectedIndex;
   final ValueChanged<int> onTabTapped;
+  final VoidCallback onRecord;
+  final bool recordOff;
   final VoidCallback onOpenProfile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.of(context);
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final user = ref.watch(authNotifierProvider).currentUser;
 
     return Padding(
@@ -51,6 +57,25 @@ class WebSidebar extends ConsumerWidget {
           spacing: SpacingScale.s4,
           children: [
             const _SidebarBrand(),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: SizedBox(
+                width: double.infinity,
+                child: Semantics(
+                  label: recordOff ? l10n.nav_recordOffNoProject : null,
+                  button: recordOff ? true : null,
+                  enabled: recordOff ? false : null,
+                  excludeSemantics: recordOff,
+                  child: AppButton(
+                    label: l10n.nav_record,
+                    sign: Sign.mic,
+                    tone: HandCutButtonTone.record,
+                    size: HandCutButtonSize.menu,
+                    onPressed: recordOff ? null : onRecord,
+                  ),
+                ),
+              ),
+            ),
             for (var i = 0; i < tabs.length; i++)
               _SidebarNavItem(
                 sign: tabs[i].sign,

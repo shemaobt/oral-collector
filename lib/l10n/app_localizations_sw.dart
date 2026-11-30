@@ -27,9 +27,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get nav_profile => 'Wasifu';
 
   @override
-  String get nav_admin => 'Msimamizi';
-
-  @override
   String get common_cancel => 'Ghairi';
 
   @override
