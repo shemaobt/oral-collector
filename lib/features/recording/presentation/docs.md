@@ -391,15 +391,15 @@ Path: @/lib/features/recording/presentation
   build).
 - **«Falta algo» opens on a different empty state when the server could not
   answer (ENG-381, ENG-3146).** `recordings_list_screen.dart` computes
-  `pendencyUnanswered` (the view is «Falta algo», `recordings` is empty, and
-  the device is offline or the fetch failed) ahead of the ordinary "no
-  recordings" branch and renders `_PendencyFilterUnanswered` instead: only the
-  server can say which recordings carry a flag, so an empty list here is the
-  absence of an answer, not an answer of zero. Offline gets "not available
-  offline", a failed fetch gets a retry. The condition reads `recordings`, not
-  `filteredRecordings`, so a search emptying the list is never blamed on the
-  connection. See [./notifiers/docs.md](notifiers/docs.md) for the notifier
-  side (`setView`, `_localFallback`, `fetchFailed`).
+  `pendencyUnanswered` (the view is «Falta algo», it holds no row of its own,
+  and the device is offline or the fetch failed) ahead of the ordinary "no
+  recordings" branch and renders `_PendencyFilterUnanswered` instead. Without
+  an answer the view still lists what the device holds for it (ADR-0004); the
+  state shows only when that is nothing. Offline its button leads to «Tudo», a
+  failed fetch gets a retry. The condition reads the view's rows before the
+  search, so a search emptying the list is never blamed on the connection. See
+  [./notifiers/docs.md](notifiers/docs.md) for the notifier side (`setView`,
+  `fetchFailed`).
 - **Listener-driven re-renders (now in the notifier, ENG-194).** The
   recording shown is `RecordingDetailState.recording`, a `LocalRecordingEntity`
   (ENG-199/ENG-200), and `RecordingDetailNotifier.build` (native only)

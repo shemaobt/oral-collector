@@ -357,17 +357,18 @@ Path: @/lib/features/recording/presentation/notifiers
   rather than Drift's `Value(...)` wrapper.
 - `setView(RecordingsView)` (ENG-3146) picks «Tudo», «Falta algo» or
   «Esperando». «Falta algo» is the one **server-side** view: every
-  `listRecordings` call asks with `any_review_flag`, and offline the fallback
-  returns an empty list instead of the device's set (`_localFallback`), because
-  only the server can say which recordings carry a flag. The two numbers on
+  `listRecordings` call asks with `any_review_flag`; offline it lists the
+  device's never-sent rows with something missing. «Esperando» lists the
+  device's own read and never asks the server. A change of view drops the last
+  view's rows; the device's rows for the new one show at once, or the still
+  shapes wait when there are none. The two numbers on
   the selector are project totals: the server's count plus the device's own
   unfiltered read, so search and filters never move them. `refresh: false`
   lets the screen's `initState` apply the route's view without
   double-fetching.
 - `RecordingsListState.fetchFailed` (ENG-381) records whether the last
-  `fetchRecordings` ended in the `catch`. It exists because the local fallback
-  returns the same empty list for "offline in «Falta algo»" and "the
-  request threw", which left the screen unable to tell *no recordings* from *I
+  `fetchRecordings` ended in the `catch`. It exists because the device's
+  fallback looks the same for "offline" and "the request threw", which left the screen unable to tell *no recordings* from *I
   could not find out* — and it picked the reassuring one, painting "no
   recordings yet / 0 recordings" under a chip saying "No classification" on
   any 5xx, timeout or 401. Set in the `catch`, cleared on a successful fetch
