@@ -49,8 +49,6 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
             ? RecordingStep(
                 genreId: kUnclassifiedGenreId,
                 subcategoryId: kUnclassifiedSubcategoryId,
-                genreName: null,
-                subcategoryName: null,
                 onRecordingComplete: _onRecordingComplete,
                 startsAtOnce: _startsAtOnce,
               )

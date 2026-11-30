@@ -37,18 +37,12 @@ class RecordingStep extends ConsumerStatefulWidget {
     super.key,
     required this.genreId,
     required this.subcategoryId,
-    required this.genreName,
-    required this.subcategoryName,
-    this.registerName,
     required this.onRecordingComplete,
     this.startsAtOnce = false,
   });
 
   final String genreId;
   final String subcategoryId;
-  final String? genreName;
-  final String? subcategoryName;
-  final String? registerName;
   final ValueChanged<RecordingResult> onRecordingComplete;
   final bool startsAtOnce;
 
@@ -159,8 +153,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     await notifier.startRecording(
       widget.genreId,
       widget.subcategoryId,
-      genreName: widget.genreName,
-      subcategoryName: widget.subcategoryName,
+      stillWanted: () =>
+          mounted && TickerMode.getValuesNotifier(context).value.enabled,
     );
   }
 
@@ -265,12 +259,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final interrupted = ref.watch(interruptedSessionsProvider);
     final hasInterruptedAndReady = isReady && interrupted.isNotEmpty;
 
-    final tagParts = <String>[];
-    if (widget.genreName != null) tagParts.add(widget.genreName!);
-    if (widget.subcategoryName != null) tagParts.add(widget.subcategoryName!);
-    if (widget.registerName != null) tagParts.add(widget.registerName!);
-    final tagLabel = tagParts.join(' / ');
-
     return PopScope(
       canPop: !isFinalizingOrError,
       child: SizedBox.expand(
@@ -370,30 +358,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                             child: _BackToListButton(
                               label: l10n.recovery_backToList,
                               onTap: () => _handleCancelPendingResume(notifier),
-                            ),
-                          ),
-                        if (!isActive && !isFinalizing && tagLabel.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              top: SpacingScale.s8,
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: SpacingScale.s12,
-                                vertical: SpacingScale.s4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colors.surfaceAlt,
-                                borderRadius: BorderRadius.circular(
-                                  RadiusScale.r16,
-                                ),
-                              ),
-                              child: Text(
-                                tagLabel,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: colors.secondary,
-                                ),
-                              ),
                             ),
                           ),
                       ],

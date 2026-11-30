@@ -44,6 +44,7 @@ import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/record_button.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:record/record.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/notice_fill.dart';
 import '../../support/router_app.dart';
@@ -126,6 +127,7 @@ class _CountingStarts extends RecordingSessionNotifier {
     String? projectId,
     String? genreName,
     String? subcategoryName,
+    bool Function()? stillWanted,
   }) async {
     _onStart();
     state = const RecordingState(isRecording: true, sessionId: 's1');
@@ -807,6 +809,33 @@ void main() {
 
       expect(await sessions(), hasLength(1));
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
+      await leave(tester, app);
+    });
+
+    testWidgets('disc, then Home before the microphone permission is '
+        'granted, leaves no recording running', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final permission = Completer<bool>();
+      when(() => recorder.hasPermission()).thenAnswer((_) => permission.future);
+      final app = await tapDisc(tester);
+
+      await tester.tap(find.bySemanticsLabel('Home tab'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(HomeScreen), findsOneWidget);
+      permission.complete(true);
+      await tester.pump(const Duration(seconds: 1));
+
+      bool recording() =>
+          app.read(recordingSessionNotifierProvider).isInProgress;
+      // The discard awaits root-zone futures the fake clock never drains.
+      for (var hop = 0; hop < 10 && recording(); hop++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump();
+      }
+
+      expect(recording(), isFalse);
+      expect((await sessions()).map((s) => s.status), ['discarded']);
+      verify(() => recorder.dispose()).called(1);
       await leave(tester, app);
     });
 
