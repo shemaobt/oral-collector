@@ -213,18 +213,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "正在录音",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "停止",
   "recording_notFound": "未找到录音",
   "recording_unknownGenre": "未知体裁",

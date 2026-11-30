@@ -199,18 +199,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Rekodim i wok yet",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Stopim",
   "recording_notFound": "Rekoding i no stap",
   "recording_unknownGenre": "Kain i no save",

@@ -199,18 +199,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "रिकॉर्डिंग चल रही है",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "बंद करें",
   "recording_notFound": "रिकॉर्डिंग नहीं मिली",
   "recording_unknownGenre": "अज्ञात विधा",

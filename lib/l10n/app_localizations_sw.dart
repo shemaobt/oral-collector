@@ -629,14 +629,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'Kurekodi kunaendelea';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'Simama';
 
   @override

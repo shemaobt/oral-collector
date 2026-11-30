@@ -609,14 +609,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => '녹음 진행 중';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => '중지';
 
   @override

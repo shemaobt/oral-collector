@@ -1049,10 +1049,8 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final l10n = await _resolveLocalizations();
     final started = await RecordingLiveActivity.instance.start(
       activityId: sessionId,
-      genre: state.currentGenreName ?? '',
-      subcategory: state.currentSubcategoryName ?? '',
       localizedRecordingStatus: l10n.liveActivity_recordingStatus,
-      localizedRecordingPausedStatus: l10n.liveActivity_recordingPausedStatus,
+      localizedRecordingPausedStatus: l10n.recording_paused,
       localizedStopAction: l10n.recording_serviceNotificationStopAction,
     );
     if (!started) return false;
@@ -1094,8 +1092,8 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final service = ref.read(recordingForegroundServiceProvider);
     await service.start(
       content: RecordingForegroundServiceContent(
-        title: l10n.recording_serviceNotificationTitle,
-        body: _formatNotificationBody(l10n),
+        title: _formatNotificationTitle(l10n),
+        body: '',
         stopActionLabel: l10n.recording_serviceNotificationStopAction,
       ),
       onStopRequested: () => scheduleMicrotask(_handleBackgroundStop),
@@ -1114,10 +1112,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     if (l10n == null) return;
     await ref
         .read(recordingForegroundServiceProvider)
-        .update(
-          title: l10n.recording_serviceNotificationTitle,
-          body: _formatNotificationBody(l10n),
-        );
+        .update(title: _formatNotificationTitle(l10n), body: '');
   }
 
   Future<void> _handleBackgroundStop() async {
@@ -1128,11 +1123,11 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     }
   }
 
-  String _formatNotificationBody(AppLocalizations l10n) {
-    final elapsed = fmt.formatElapsed(state.elapsed);
-    final genre = state.currentGenreName?.trim() ?? '';
-    if (genre.isEmpty) return elapsed;
-    return l10n.recording_serviceNotificationBody(elapsed, genre);
+  String _formatNotificationTitle(AppLocalizations l10n) {
+    final status = state.isPaused
+        ? l10n.recording_paused
+        : l10n.liveActivity_recordingStatus;
+    return '$status · ${fmt.formatElapsed(state.elapsed)}';
   }
 
   /// Capture ended without anyone asking. Whatever the browser had is gone by

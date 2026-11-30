@@ -199,18 +199,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Kurekodi kunaendelea",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Simama",
   "recording_notFound": "Rekodi haikupatikana",
   "recording_unknownGenre": "Aina isiyojulikana",

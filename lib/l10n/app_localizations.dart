@@ -1244,18 +1244,6 @@ abstract class AppLocalizations {
   /// **'Upload failed: {error}'**
   String recording_uploadFailed(String error);
 
-  /// No description provided for @recording_serviceNotificationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording in progress'**
-  String get recording_serviceNotificationTitle;
-
-  /// No description provided for @recording_serviceNotificationBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{elapsed} • {genre}'**
-  String recording_serviceNotificationBody(String elapsed, String genre);
-
   /// No description provided for @recording_serviceNotificationStopAction.
   ///
   /// In en, this message translates to:

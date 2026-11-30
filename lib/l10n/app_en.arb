@@ -263,18 +263,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Recording in progress",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Stop",
   "recording_notFound": "Recording not found",
   "recording_unknownGenre": "Unknown genre",

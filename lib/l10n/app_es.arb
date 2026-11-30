@@ -199,18 +199,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Grabación en curso",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Detener",
   "recording_notFound": "Grabación no encontrada",
   "recording_unknownGenre": "Género desconocido",
