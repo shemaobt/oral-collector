@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../features/recording/presentation/widgets/recording_navigation_guard.dart';
 import '../../../l10n/app_localizations.dart';
 import '../brush_sign.dart';
+import '../hand_cut_rect.dart';
 import '../pressable.dart';
 import '../user_avatar.dart';
 import 'tab_item.dart';
@@ -19,14 +21,15 @@ class WebSidebar extends ConsumerWidget {
     required this.selectedIndex,
     required this.onTabTapped,
     required this.onOpenProfile,
-    required this.pendingInvites,
   });
+
+  static const double width = 232;
+  static const double margin = 16;
 
   final List<TabItem> tabs;
   final int selectedIndex;
   final ValueChanged<int> onTabTapped;
   final VoidCallback onOpenProfile;
-  final int pendingInvites;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,49 +37,31 @@ class WebSidebar extends ConsumerWidget {
     final theme = Theme.of(context);
     final user = ref.watch(authNotifierProvider).currentUser;
 
-    return Container(
-      width: 232,
-      decoration: BoxDecoration(
-        color: colors.background,
-        border: Border(right: BorderSide(color: colors.border)),
-      ),
-      child: Column(
-        children: [
-          SizedBox(height: MediaQuery.of(context).padding.top + 16),
-
-          const _SidebarBrand(),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s12),
-            child: Column(
-              children: List.generate(tabs.length, (i) {
-                final tab = tabs[i];
-                final isSelected = i == selectedIndex;
-                final hasBadge = tab.path == '/profile' && pendingInvites > 0;
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: SpacingScale.s4),
-                  child: _SidebarNavItem(
-                    icon: tab.icon,
-                    label: tab.label,
-                    isSelected: isSelected,
-                    hasBadge: hasBadge,
-                    badgeCount: pendingInvites,
-                    onTap: () => onTabTapped(i),
-                    colors: colors,
-                    theme: theme,
-                  ),
-                );
-              }),
-            ),
-          ),
-
-          const Spacer(),
-
-          if (user != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s12),
-              child: _SidebarUserRow(
+    return Padding(
+      padding: const EdgeInsets.all(margin).copyWith(right: 0),
+      child: Container(
+        width: width,
+        padding: const EdgeInsets.all(_cardPadding),
+        decoration: BoxDecoration(
+          color: colors.card,
+          borderRadius: BorderRadius.circular(_cardRadius),
+          boxShadow: ShadowTints.of(context).edge,
+        ),
+        child: Column(
+          spacing: SpacingScale.s4,
+          children: [
+            const _SidebarBrand(),
+            for (var i = 0; i < tabs.length; i++)
+              _SidebarNavItem(
+                sign: tabs[i].sign,
+                label: tabs[i].label,
+                isSelected: i == selectedIndex,
+                onTap: () => onTabTapped(i),
+              ),
+            const Spacer(),
+            const SizedBox(height: _footAir),
+            if (user != null)
+              _SidebarUserRow(
                 avatarUrl: user.avatarUrl,
                 displayName: user.displayName,
                 email: user.email,
@@ -95,94 +80,80 @@ class WebSidebar extends ConsumerWidget {
                   context.go('/login');
                 },
               ),
-            ),
-          const SizedBox(height: SpacingScale.s12),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
 const double _pillHeight = 46;
+const double _cardRadius = 22;
+const double _cardPadding = 14;
+const double _rowRadius = 9;
+const double _footAir = 60;
 
 class _SidebarNavItem extends StatelessWidget {
   const _SidebarNavItem({
-    required this.icon,
+    required this.sign,
     required this.label,
     required this.isSelected,
-    required this.hasBadge,
-    required this.badgeCount,
     required this.onTap,
-    required this.colors,
-    required this.theme,
   });
 
-  final IconData icon;
+  final Sign sign;
   final String label;
   final bool isSelected;
-  final bool hasBadge;
-  final int badgeCount;
   final VoidCallback onTap;
-  final AppColorSet colors;
-  final ThemeData theme;
 
   @override
   Widget build(BuildContext context) {
-    final iconWidget = Icon(
-      icon,
-      size: 20,
-      color: isSelected ? colors.onPrimary : colors.secondary,
-    );
-
-    final displayIcon = hasBadge
-        ? Badge(
-            label: Text(
-              '$badgeCount',
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontSize: 10,
-                color: theme.colorScheme.onPrimary,
-              ),
-            ),
-            backgroundColor: colors.accent,
-            child: iconWidget,
-          )
-        : iconWidget;
+    final colors = AppColors.of(context);
+    final color = isSelected ? colors.card : colors.secondary;
+    final fill = isSelected ? colors.primary : colors.primary.withAlpha(0);
 
     return Semantics(
       label: AppLocalizations.of(context).a11y_tabLabel(label),
+      button: true,
       selected: isSelected,
-      child: Material(
-        color: AppColors.transparent,
-        child: InkWell(
+      onTap: onTap,
+      excludeSemantics: true,
+      child: SizedBox(
+        height: _pillHeight,
+        child: Pressable(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(_pillHeight),
-          child: AnimatedContainer(
+          customBorder: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_rowRadius),
+          ),
+          child: TweenAnimationBuilder<Color?>(
+            tween: ColorTween(end: fill),
             duration: context.motion.fast,
-            constraints: const BoxConstraints(minHeight: _pillHeight),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: isSelected ? colors.primary : AppColors.transparent,
-              borderRadius: BorderRadius.circular(_pillHeight),
+            builder: (context, color, child) => CustomPaint(
+              painter: HandCutRectPainter(fill: color!, radius: _rowRadius),
+              child: child,
             ),
-            child: Row(
-              children: [
-                displayIcon,
-                const SizedBox(width: SpacingScale.s12),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: isSelected ? colors.onPrimary : colors.secondary,
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _cardPadding),
+              child: Row(
+                spacing: SpacingScale.s12,
+                children: [
+                  BrushSign(sign, size: 18, color: color),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 15,
+                        color: color,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -280,12 +251,7 @@ class _SidebarBrand extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        SpacingScale.s12 + 10,
-        0,
-        SpacingScale.s12,
-        6,
-      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(_cardPadding, 0, 0, 6),
       child: SizedBox(
         height: _pillHeight,
         child: Row(

@@ -31,6 +31,10 @@ Path: @/lib/shared/widgets
   and reads Riverpod state (auth/role, the recording session, invites) to gate
   tab navigation through the recording navigation guard. Every routed screen
   renders inside it.
+- The web menu is a card 232 wide, 16 from the window's top, left and bottom:
+  the mark, then Início, Gravar, Gravações and, for a platform admin, Admin,
+  each a 46 px `Pressable` row; the one in use is filled in ink in the kit's
+  cut shape (none elsewhere). No row for Projects or Profile.
 - The web menu's foot is one 46 px row: the person (initials, name in the muted
   colour; opens Profile through the same recording checks as a tab, whether or
   not the menu lists Profile) and the `logout` sign named «Sair». The shell's
@@ -106,7 +110,7 @@ Path: @/lib/shared/widgets
 - **The phone bar is Início, the record disc and Gravações (ENG-3035)**: equal
   sides that always show sign and word, a 68 disc with no word lifted 17 inside
   the bar's box so all of it takes taps, nothing moves on a choice. Projects and
-  Profile open from Home; the web menu keeps its five rows. With no active
+  Profile open from Home. With no active
   project the disc is switched off and says why (ENG-3095).
 - **Switching tabs away from the confirmation form is a second way out of it,
   and it offers the same three doors (ENG-518, slice 2).**

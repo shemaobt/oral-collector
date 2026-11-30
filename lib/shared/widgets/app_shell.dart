@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../core/platform/file_ops.dart' as file_ops;
 import '../../core/router/tab_visits.dart';
 import '../../core/theme/app_colors.dart';
 import '../../features/auth/data/providers/role_provider.dart';
-import '../../features/invite/presentation/notifiers/invite_notifier.dart';
 import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -41,45 +39,37 @@ class AppShell extends ConsumerStatefulWidget {
   }
 
   static List<TabItem> _allTabs(AppLocalizations l10n) => [
-    TabItem(path: '/home', label: l10n.nav_home, icon: LucideIcons.layoutGrid),
-    TabItem(path: '/record', label: l10n.nav_record, icon: LucideIcons.mic),
-    TabItem(
-      path: '/recordings',
-      label: l10n.nav_recordings,
-      icon: LucideIcons.listMusic,
-    ),
-    TabItem(
-      path: '/projects',
-      label: l10n.nav_projects,
-      icon: LucideIcons.folderOpen,
-    ),
+    TabItem(path: '/home', label: l10n.nav_home, sign: Sign.home),
+    TabItem(path: '/record', label: l10n.nav_record, sign: Sign.mic),
+    TabItem(path: '/recordings', label: l10n.nav_recordings, sign: Sign.layers),
+    TabItem(path: '/projects', label: l10n.nav_projects, sign: Sign.folder),
     _profileTab(l10n),
   ];
 
-  static TabItem _profileTab(AppLocalizations l10n) => TabItem(
-    path: '/profile',
-    label: l10n.nav_profile,
-    icon: LucideIcons.user,
-  );
+  static TabItem _profileTab(AppLocalizations l10n) =>
+      TabItem(path: '/profile', label: l10n.nav_profile, sign: Sign.person);
 
   static const _phonePaths = {'/home', '/record', '/recordings'};
 
   static List<TabItem> _mobileTabs(AppLocalizations l10n) =>
       _allTabs(l10n).where((tab) => _phonePaths.contains(tab.path)).toList();
-  static List<TabItem> _webBaseTabs(AppLocalizations l10n) => _allTabs(l10n);
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-int _currentIndexFrom(BuildContext context, List<TabItem> tabs) {
+int _currentIndexFrom(
+  BuildContext context,
+  List<TabItem> tabs, {
+  int fallback = 0,
+}) {
   final location = GoRouterState.of(context).uri.path;
   for (var i = 0; i < tabs.length; i++) {
     if (location == tabs[i].path || location.startsWith('${tabs[i].path}/')) {
       return i;
     }
   }
-  return 0;
+  return fallback;
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
@@ -160,14 +150,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   List<TabItem> _buildWebTabs(AppLocalizations l10n) {
-    final tabs = List<TabItem>.from(AppShell._webBaseTabs(l10n));
+    final tabs = List<TabItem>.from(AppShell._mobileTabs(l10n));
     if (ref.read(isPlatformAdminProvider)) {
       tabs.add(
-        TabItem(
-          path: '/admin',
-          label: l10n.nav_admin,
-          icon: LucideIcons.layoutDashboard,
-        ),
+        TabItem(path: '/admin', label: l10n.nav_admin, sign: Sign.shield),
       );
     }
     return tabs;
@@ -185,13 +171,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     final l10n = AppLocalizations.of(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final isWide = screenWidth >= AppShell.wideBreakpoint;
-    final pendingInvites = ref.watch(inviteNotifierProvider).pendingCount;
 
     ref.watch(roleNotifierProvider);
 
     final mobileTabs = AppShell._mobileTabs(l10n);
     final tabs = isWide ? _buildWebTabs(l10n) : mobileTabs;
-    final selectedIndex = _currentIndexFrom(context, tabs);
+    final selectedIndex = _currentIndexFrom(
+      context,
+      tabs,
+      fallback: isWide ? -1 : 0,
+    );
 
     if (isWide) {
       return Scaffold(
@@ -202,7 +191,6 @@ class _AppShellState extends ConsumerState<AppShell> {
               selectedIndex: selectedIndex,
               onTabTapped: (index) => _navigateToTab(tabs[index]),
               onOpenProfile: () => _navigateToTab(AppShell._profileTab(l10n)),
-              pendingInvites: pendingInvites,
             ),
             Expanded(
               child: Semantics(container: true, child: _shellWithVisits()),
