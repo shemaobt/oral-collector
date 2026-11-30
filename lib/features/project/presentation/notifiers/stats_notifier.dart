@@ -23,7 +23,11 @@ class StatsNotifier extends Notifier<StatsState> {
 
     try {
       final genreStats = await _repo.fetchGenreStats(projectId);
-      state = state.copyWith(genreStats: genreStats, isLoading: false);
+      state = state.copyWith(
+        genreStats: genreStats,
+        isLoading: false,
+        answeredFor: projectId,
+      );
     } on UnauthorizedException {
       state = state.copyWith(isLoading: false);
       // Fire-and-forget: handleUnauthorized pode propagar uma falha transitória

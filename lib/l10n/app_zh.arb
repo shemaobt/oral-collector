@@ -6,7 +6,6 @@
   "nav_recordings": "录音列表",
   "nav_projects": "项目",
   "nav_profile": "个人资料",
-  "nav_admin": "管理",
   "common_cancel": "取消",
   "common_save": "保存",
   "common_delete": "删除",
@@ -23,13 +22,8 @@
   "common_loading": "加载中",
   "common_updating": "正在更新",
   "auth_oralCollector": "Oral Collector",
-  "auth_byShema": "由 Shema 提供",
-  "auth_heroTagline": "保存声音。\n分享故事。",
+  "auth_heroTagline": "保存声音。分享故事。",
   "auth_welcomeBack": "欢迎回来",
-  "auth_welcome": "欢迎 ",
-  "auth_back": "回来",
-  "auth_createWord": "创建 ",
-  "auth_account": "账户",
   "auth_signInSubtitle": "登录以继续收集故事。",
   "auth_failCredentialsTitle": "邮箱或密码不正确。",
   "auth_failCredentialsBody": "请重试。",
@@ -109,11 +103,15 @@
   "home_genres": "体裁",
   "home_latestRecordings": "最新录音",
   "home_seeAll": "查看全部",
+  "home_tableRecording": "录音",
+  "home_tableWhen": "时间",
+  "home_tableState": "状态",
   "home_inviteAsMember": "邀请以成员身份加入",
   "home_inviteAsManager": "邀请以管理员身份加入",
   "home_needsDoing": "待办",
   "home_toSave": "待保存",
   "home_notSent": "未发送",
+  "home_notFinished": "未发送完成",
   "home_resolve": "处理",
   "home_incomplete": "资料未完整",
   "home_complete": "补全",
@@ -122,6 +120,12 @@
   "home_waitingWifi": "{count} 个等待 Wi-Fi",
   "home_loadingProjects": "加载项目中...",
   "home_loadingGenres": "加载体裁中...",
+  "home_loadFailed": "无法加载项目。",
+  "home_noProject": "你还没有加入任何项目",
+  "home_noProjectAskInvite": "请负责项目的人邀请你。",
+  "home_noProjectAcceptInvite": "接受邀请即可开始。",
+  "home_noProjectCreateOrAsk": "创建项目或请求邀请。",
+  "nav_recordOffNoProject": "录音，已停用：你还没有加入任何项目",
   "format_spokenHours": "{count, plural, other{{count}小时}}",
   "format_spokenMinutes": "{count, plural, other{{count}分钟}}",
   "format_spokenHoursAndMinutes": "{hours}{minutes}",
@@ -649,16 +653,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "genre_title": "体裁",
-  "genre_notFound": "未找到体裁",
-  "genre_recordingCount": "{count, plural, =1{1 条录音} other{{count} 条录音}}",
-  "@genre_recordingCount": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }

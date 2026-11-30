@@ -163,6 +163,7 @@ void main() {
 
       final state = container.read(syncNotifierProvider);
       expect(state.isOnline, true);
+      expect(state.connectivityKnown, true);
     });
 
     test('build sets isOnline to false when offline', () async {
@@ -173,6 +174,7 @@ void main() {
 
       final state = container.read(syncNotifierProvider);
       expect(state.isOnline, false);
+      expect(state.connectivityKnown, true);
     });
   });
 
@@ -293,8 +295,10 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         // The device comes online WHILE the initial snapshot is still pending.
+        expect(container.read(syncNotifierProvider).connectivityKnown, false);
         connChanges.add(true);
         await Future<void>.delayed(Duration.zero);
+        expect(container.read(syncNotifierProvider).connectivityKnown, true);
 
         // The snapshot resolves stale (offline) only afterwards; it must not
         // clobber the fresher event the listener already observed.

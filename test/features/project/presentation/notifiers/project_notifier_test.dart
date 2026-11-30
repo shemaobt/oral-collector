@@ -194,6 +194,30 @@ void main() {
     },
   );
 
+  test(
+    'the project just created stays active when the refresh after it fails',
+    () async {
+      when(
+        () => repo.createProject(name: 'Novo', languageId: 'l1'),
+      ).thenAnswer((_) async => _project('new'));
+      when(() => repo.listProjects()).thenThrow(Exception('offline'));
+      when(() => repo.listLanguages()).thenAnswer((_) async => [_kaingang]);
+      final container = makeContainer(FakeProjectCache());
+      final notifier = container.read(projectNotifierProvider.notifier);
+
+      await notifier.createProject(name: 'Novo', languageId: 'l1');
+      await notifier.fetchProjects();
+
+      expect(
+        container.read(projectNotifierProvider).activeProject?.id,
+        'new',
+        reason: 'Home was blank: a project held and none active',
+      );
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('active_project_id'), 'new');
+    },
+  );
+
   test('empty cache leaves state empty', () async {
     final cache = FakeProjectCache(cached: null);
     final container = makeContainer(cache);

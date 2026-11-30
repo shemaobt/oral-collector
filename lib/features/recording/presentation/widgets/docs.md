@@ -181,8 +181,8 @@ Path: @/lib/features/recording/presentation/widgets
   `PendencyKind.values` and label them with the shared `pendencyLabel`, the
   same helper `PendencyFilterChips` uses.
 - **The subcategory is carried without a control of its own (ENG-383).** It is
-  counted by `activeFilterCount` too, and it is reachable: the genre detail
-  screen navigates to `/recordings?genreId=…&subcategoryId=…`. The sheet mirrors
+  counted by `activeFilterCount` too, and it is reachable: the route
+  accepts `/recordings?genreId=…&subcategoryId=…`. The sheet mirrors
   it into a field like every other filter, Reset clears it, and Apply writes it
   — but it gets no chips, because a subcategory only means something under the
   genre it arrived with. Picking a *different* genre in the sheet drops it, for

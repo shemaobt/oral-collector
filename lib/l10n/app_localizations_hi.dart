@@ -27,9 +27,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get nav_profile => 'प्रोफ़ाइल';
 
   @override
-  String get nav_admin => 'एडमिन';
-
-  @override
   String get common_cancel => 'रद्द करें';
 
   @override
@@ -87,25 +84,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'Shema द्वारा';
-
-  @override
-  String get auth_heroTagline => 'आवाज़ें सहेजें।\nकहानियाँ साझा करें।';
+  String get auth_heroTagline => 'आवाज़ें सहेजें। कहानियाँ साझा करें।';
 
   @override
   String get auth_welcomeBack => 'वापसी पर स्वागत है';
-
-  @override
-  String get auth_welcome => 'स्वागत है ';
-
-  @override
-  String get auth_back => 'वापस';
-
-  @override
-  String get auth_createWord => 'बनाएँ ';
-
-  @override
-  String get auth_account => 'खाता';
 
   @override
   String get auth_signInSubtitle =>
@@ -308,6 +290,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_seeAll => 'सभी देखें';
 
   @override
+  String get home_tableRecording => 'रिकॉर्डिंग';
+
+  @override
+  String get home_tableWhen => 'कब';
+
+  @override
+  String get home_tableState => 'स्थिति';
+
+  @override
   String get home_inviteAsMember => 'सदस्य के रूप में जुड़ने का निमंत्रण';
 
   @override
@@ -321,6 +312,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get home_notSent => 'नहीं भेजा गया';
+
+  @override
+  String get home_notFinished => 'भेजना पूरा नहीं हुआ';
 
   @override
   String get home_resolve => 'हल करें';
@@ -350,6 +344,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get home_loadingGenres => 'विधाएँ लोड हो रही हैं...';
+
+  @override
+  String get home_loadFailed => 'प्रोजेक्ट लोड नहीं हो सका।';
+
+  @override
+  String get home_noProject => 'आप अभी किसी प्रोजेक्ट में नहीं हैं';
+
+  @override
+  String get home_noProjectAskInvite =>
+      'प्रोजेक्ट संभालने वाले व्यक्ति से आपको आमंत्रित करने को कहें।';
+
+  @override
+  String get home_noProjectAcceptInvite =>
+      'शुरू करने के लिए आमंत्रण स्वीकार करें।';
+
+  @override
+  String get home_noProjectCreateOrAsk => 'प्रोजेक्ट बनाएँ या आमंत्रण माँगें।';
+
+  @override
+  String get nav_recordOffNoProject =>
+      'रिकॉर्ड, बंद: आप अभी किसी प्रोजेक्ट में नहीं हैं';
 
   @override
   String format_spokenHours(int count) {
@@ -1641,23 +1656,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return '$total में से $success रिकॉर्डिंग्स के लिए सफ़ाई शुरू की गई';
-  }
-
-  @override
-  String get genre_title => 'विधा';
-
-  @override
-  String get genre_notFound => 'विधा नहीं मिली';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count रिकॉर्डिंग्स',
-      one: '1 रिकॉर्डिंग',
-    );
-    return '$_temp0';
   }
 
   @override

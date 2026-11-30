@@ -171,18 +171,21 @@ void main() {
       await teller('st-teresa', 'Dona Teresa');
     });
 
-    test('holds the three newest, newest first, each once', () async {
+    test('holds the five newest, newest first, each once', () async {
       final container = makeContainer();
       answer('proj-1', [
         _onServer('s-new', 6, teller: 'Seu Joaquim'),
         _onServer('s-sent', 5, teller: 'Dona Iraci'),
-        _onServer('s-old', 1),
+        _onServer('s-old', 2),
+        _onServer('s-oldest', 1),
       ]);
 
       expect(await settled(container), [
         ('s-new', 'Seu Joaquim'),
         ('s-sent', 'Dona Iraci'),
         ('device-a', 'Dona Teresa'),
+        ('device-b', null),
+        ('s-old', null),
       ]);
     });
 
@@ -256,6 +259,7 @@ void main() {
           ('resent', 'uploading'),
           ('s-sent', 'verified'),
           ('device-a', 'local'),
+          ('device-b', 'local'),
         ],
       );
     });
@@ -332,7 +336,7 @@ void main() {
 
           expect(
             [for (final (id, _) in await settled(container)) id],
-            ['just-made', 'sent', 'device-a'],
+            ['just-made', 'sent', 'device-a', 'device-b'],
           );
         },
       );

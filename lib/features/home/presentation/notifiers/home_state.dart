@@ -8,6 +8,7 @@ class HomeState {
   final int unclassifiedCount;
   final int incompleteCount;
   final List<String> notSentIds;
+  final int notFinishedCount;
 
   int get notSentCount => notSentIds.length;
 
@@ -19,6 +20,7 @@ class HomeState {
     this.unclassifiedCount = 0,
     this.incompleteCount = 0,
     this.notSentIds = const [],
+    this.notFinishedCount = 0,
   });
 
   HomeState copyWith({
@@ -29,6 +31,7 @@ class HomeState {
     int? unclassifiedCount,
     int? incompleteCount,
     List<String>? notSentIds,
+    int? notFinishedCount,
   }) {
     return HomeState(
       greeting: greeting ?? this.greeting,
@@ -38,6 +41,7 @@ class HomeState {
       unclassifiedCount: unclassifiedCount ?? this.unclassifiedCount,
       incompleteCount: incompleteCount ?? this.incompleteCount,
       notSentIds: notSentIds ?? this.notSentIds,
+      notFinishedCount: notFinishedCount ?? this.notFinishedCount,
     );
   }
 }

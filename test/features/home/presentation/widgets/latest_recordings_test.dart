@@ -116,6 +116,52 @@ void main() {
     });
   }
 
+  final five = [
+    for (var i = 1; i <= 5; i++)
+      (
+        recording: _sent(const []).copyWith(title: 'Story $i'),
+        storytellerName: null,
+      ),
+  ];
+  List<bool> shown() => [
+    for (var i = 1; i <= 5; i++) find.text('Story $i').evaluate().isNotEmpty,
+  ];
+
+  testWidgets('of five held, the phone lists the latest three', (tester) async {
+    await pumpAtTextScale(
+      tester,
+      locale: const Locale('pt'),
+      theme: AppTheme.lightTheme,
+      overrides: [syncNotifierProvider.overrideWith(() => _Uploading(null))],
+      child: LatestRecordings(
+        recordings: five,
+        genres: const [],
+        onOpen: (_) {},
+        onSeeAll: () {},
+      ),
+    );
+
+    expect(shown(), [true, true, true, false, false]);
+  });
+
+  testWidgets('of five held, the wide table lists all five', (tester) async {
+    await pumpAtTextScale(
+      tester,
+      size: const Size(1280, 900),
+      locale: const Locale('pt'),
+      theme: AppTheme.lightTheme,
+      overrides: [syncNotifierProvider.overrideWith(() => _Uploading(null))],
+      child: LatestTable(
+        recordings: five,
+        genres: const [],
+        onOpen: (_) {},
+        onSeeAll: () {},
+      ),
+    );
+
+    expect(shown(), [true, true, true, true, true]);
+  });
+
   testWidgets('the meta reads the length and the when', (tester) async {
     await pump(tester, const [], null);
 

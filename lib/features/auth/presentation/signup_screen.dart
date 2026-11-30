@@ -10,13 +10,13 @@ import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_link.dart';
+import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/entrance_glass.dart';
 import '../../../shared/widgets/round_button.dart';
 import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
-import 'widgets/hero_panel.dart';
-import 'widgets/login_form.dart' show InViewWhileFocused;
+import 'widgets/login_form.dart' show InViewWhileFocused, wideButtonsTop;
 
 @Preview(name: 'Signup Screen', wrapper: previewWrapper)
 Widget signupScreenPreview() => const SignupScreen();
@@ -73,19 +73,24 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     final authState = ref.watch(authNotifierProvider);
     final colors = AppColors.of(context);
     final theme = Theme.of(context);
-    final isWide = MediaQuery.of(context).size.width >= 720;
+    final isWide = MediaQuery.of(context).size.width >= AppShell.wideBreakpoint;
     final l10n = AppLocalizations.of(context);
 
     if (isWide) {
       return Scaffold(
-        body: Row(
-          children: [
-            const Expanded(flex: 4, child: HeroPanel()),
-            Expanded(
-              flex: 5,
-              child: _buildDesktopForm(authState, colors, theme, l10n),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(SpacingScale.s16),
+            child: Row(
+              spacing: SpacingScale.s28,
+              children: [
+                const EntrancePhotoPanel(photo: EntrancePhoto.xingu),
+                Expanded(
+                  child: _buildDesktopForm(authState, colors, theme, l10n),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     }
@@ -99,60 +104,47 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     ThemeData theme,
     AppLocalizations l10n,
   ) {
-    return SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s48),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(RadiusScale.r16),
-                    child: Image.asset(
-                      'assets/app_icon.png',
-                      width: 52,
-                      height: 52,
-                    ),
-                  ),
-                  const SizedBox(height: SpacingScale.s32),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: l10n.auth_createWord,
-                          style: theme.textTheme.displayLarge?.copyWith(
-                            color: colors.foreground,
-                          ),
+    return Center(
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 18,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: SpacingScale.s8,
+                  children: [
+                    Semantics(
+                      header: true,
+                      headingLevel: 1,
+                      child: Text(
+                        l10n.auth_createAccount,
+                        style: theme.textTheme.displayMedium?.copyWith(
+                          color: colors.foreground,
                         ),
-                        TextSpan(
-                          text: l10n.auth_account,
-                          style: theme.textTheme.displayLarge?.copyWith(
-                            color: colors.accent,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: SpacingScale.s8),
-                  Text(
-                    l10n.auth_signUpSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.secondary,
+                    Text(
+                      l10n.auth_signUpSubtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.secondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: SpacingScale.s40),
-                  if (_band(l10n) case final band?) ...[
-                    band,
-                    const SizedBox(height: SpacingScale.s24),
                   ],
-                  _buildFormFields(authState, colors, theme, l10n),
-                ],
-              ),
+                ),
+                ?_band(l10n),
+                _buildFormFields(
+                  authState,
+                  colors,
+                  theme,
+                  l10n,
+                  buttonsTop: wideButtonsTop,
+                ),
+              ],
             ),
           ),
         ),
@@ -219,8 +211,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     AuthState authState,
     AppColorSet colors,
     ThemeData theme,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    double buttonsTop = 18,
+  }) {
     final signup = authState.isLoading ? null : _handleSignup;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -258,7 +251,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 validator: (value) => checkPassword(l10n, value),
                 onFieldSubmitted: (_) => signup?.call(),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: buttonsTop),
               AppButton(
                 label: authState.isLoading
                     ? l10n.auth_creatingAccount

@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../features/recording/presentation/widgets/recording_navigation_guard.dart';
 import '../../../l10n/app_localizations.dart';
+import '../app_button.dart';
+import '../brush_sign.dart';
+import '../hand_cut_rect.dart';
+import '../pressable.dart';
 import '../user_avatar.dart';
 import 'tab_item.dart';
 
@@ -17,68 +21,78 @@ class WebSidebar extends ConsumerWidget {
     required this.tabs,
     required this.selectedIndex,
     required this.onTabTapped,
-    required this.pendingInvites,
+    required this.onRecord,
+    required this.recordOff,
+    required this.onOpenProfile,
   });
+
+  static const double width = 232;
+  static const double margin = 16;
 
   final List<TabItem> tabs;
   final int selectedIndex;
   final ValueChanged<int> onTabTapped;
-  final int pendingInvites;
+  final VoidCallback onRecord;
+  final bool recordOff;
+  final VoidCallback onOpenProfile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.of(context);
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final user = ref.watch(authNotifierProvider).currentUser;
 
-    return Container(
-      width: 232,
-      decoration: BoxDecoration(
-        color: colors.background,
-        border: Border(right: BorderSide(color: colors.border)),
-      ),
-      child: Column(
-        children: [
-          SizedBox(height: MediaQuery.of(context).padding.top + 16),
-
-          const _SidebarBrand(),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s12),
-            child: Column(
-              children: List.generate(tabs.length, (i) {
-                final tab = tabs[i];
-                final isSelected = i == selectedIndex;
-                final hasBadge = tab.path == '/profile' && pendingInvites > 0;
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: SpacingScale.s4),
-                  child: _SidebarNavItem(
-                    icon: tab.icon,
-                    label: tab.label,
-                    isSelected: isSelected,
-                    hasBadge: hasBadge,
-                    badgeCount: pendingInvites,
-                    onTap: () => onTabTapped(i),
-                    colors: colors,
-                    theme: theme,
-                  ),
-                );
-              }),
-            ),
-          ),
-
-          const Spacer(),
-
-          if (user != null)
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(margin, margin, 0, margin),
+      child: Container(
+        width: width,
+        padding: const EdgeInsets.all(_cardPadding),
+        decoration: BoxDecoration(
+          color: colors.card,
+          borderRadius: BorderRadius.circular(_cardRadius),
+          boxShadow: ShadowTints.of(context).edge,
+        ),
+        child: Column(
+          spacing: SpacingScale.s4,
+          children: [
+            const _SidebarBrand(),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s12),
-              child: _SidebarUserRow(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: SizedBox(
+                width: double.infinity,
+                child: Semantics(
+                  label: recordOff ? l10n.nav_recordOffNoProject : null,
+                  button: recordOff ? true : null,
+                  enabled: recordOff ? false : null,
+                  excludeSemantics: recordOff,
+                  child: AppButton(
+                    label: l10n.nav_record,
+                    sign: Sign.mic,
+                    tone: HandCutButtonTone.record,
+                    size: HandCutButtonSize.menu,
+                    onPressed: recordOff ? null : onRecord,
+                  ),
+                ),
+              ),
+            ),
+            for (var i = 0; i < tabs.length; i++)
+              _SidebarNavItem(
+                sign: tabs[i].sign,
+                label: tabs[i].label,
+                isSelected: i == selectedIndex,
+                onTap: () => onTabTapped(i),
+              ),
+            const Spacer(),
+            const SizedBox(height: _footAir),
+            if (user != null)
+              _SidebarUserRow(
                 avatarUrl: user.avatarUrl,
                 displayName: user.displayName,
                 email: user.email,
                 colors: colors,
                 theme: theme,
+                onOpenProfile: onOpenProfile,
                 onLogout: () async {
                   final canGo = await confirmRecordingNavigationFromTab(
                     context,
@@ -91,94 +105,77 @@ class WebSidebar extends ConsumerWidget {
                   context.go('/login');
                 },
               ),
-            ),
-          const SizedBox(height: SpacingScale.s12),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
 const double _pillHeight = 46;
+const double _cardRadius = 22;
+const double _cardPadding = 14;
+const double _rowRadius = 9;
+const double _footAir = 60;
 
 class _SidebarNavItem extends StatelessWidget {
   const _SidebarNavItem({
-    required this.icon,
+    required this.sign,
     required this.label,
     required this.isSelected,
-    required this.hasBadge,
-    required this.badgeCount,
     required this.onTap,
-    required this.colors,
-    required this.theme,
   });
 
-  final IconData icon;
+  final Sign sign;
   final String label;
   final bool isSelected;
-  final bool hasBadge;
-  final int badgeCount;
   final VoidCallback onTap;
-  final AppColorSet colors;
-  final ThemeData theme;
 
   @override
   Widget build(BuildContext context) {
-    final iconWidget = Icon(
-      icon,
-      size: 20,
-      color: isSelected ? colors.onPrimary : colors.secondary,
-    );
-
-    final displayIcon = hasBadge
-        ? Badge(
-            label: Text(
-              '$badgeCount',
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontSize: 10,
-                color: theme.colorScheme.onPrimary,
-              ),
-            ),
-            backgroundColor: colors.accent,
-            child: iconWidget,
-          )
-        : iconWidget;
+    final colors = AppColors.of(context);
+    final color = isSelected ? colors.card : colors.secondary;
+    final fill = isSelected ? colors.primary : colors.primary.withAlpha(0);
 
     return Semantics(
       label: AppLocalizations.of(context).a11y_tabLabel(label),
+      button: true,
       selected: isSelected,
-      child: Material(
-        color: AppColors.transparent,
-        child: InkWell(
+      onTap: onTap,
+      excludeSemantics: true,
+      child: SizedBox(
+        height: _pillHeight,
+        child: Pressable(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(_pillHeight),
-          child: AnimatedContainer(
+          child: TweenAnimationBuilder<Color?>(
+            tween: ColorTween(end: fill),
             duration: context.motion.fast,
-            constraints: const BoxConstraints(minHeight: _pillHeight),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: isSelected ? colors.primary : AppColors.transparent,
-              borderRadius: BorderRadius.circular(_pillHeight),
+            builder: (context, color, child) => CustomPaint(
+              painter: HandCutRectPainter(fill: color!, radius: _rowRadius),
+              child: child,
             ),
-            child: Row(
-              children: [
-                displayIcon,
-                const SizedBox(width: SpacingScale.s12),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: isSelected ? colors.onPrimary : colors.secondary,
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _cardPadding),
+              child: Row(
+                spacing: SpacingScale.s12,
+                children: [
+                  BrushSign(sign, size: 18, color: color),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 15,
+                        color: color,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -194,6 +191,7 @@ class _SidebarUserRow extends StatelessWidget {
     required this.email,
     required this.colors,
     required this.theme,
+    required this.onOpenProfile,
     required this.onLogout,
   });
 
@@ -202,50 +200,61 @@ class _SidebarUserRow extends StatelessWidget {
   final String? email;
   final AppColorSet colors;
   final ThemeData theme;
+  final VoidCallback onOpenProfile;
   final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
-    final avatar = UserAvatar(
-      radius: 16,
-      avatarUrl: avatarUrl,
-      displayName: displayName,
-      email: email,
-    );
+    final l10n = AppLocalizations.of(context);
+    final name = displayName ?? email ?? '';
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: SpacingScale.s8,
-      ),
-      decoration: BoxDecoration(
-        color: colors.surfaceAlt.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(RadiusScale.r8),
-      ),
+    return SizedBox(
+      height: _pillHeight,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          avatar,
-          const SizedBox(width: SpacingScale.s8),
           Expanded(
-            child: Text(
-              displayName ?? email ?? '',
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
+            child: Pressable(
+              onTap: onOpenProfile,
+              label: l10n.profile_openFor(name),
+              child: ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 14),
+                  child: Row(
+                    children: [
+                      UserAvatar(
+                        radius: 16,
+                        avatarUrl: avatarUrl,
+                        displayName: displayName,
+                        email: email,
+                      ),
+                      const SizedBox(width: SpacingScale.s12),
+                      Expanded(
+                        child: Text(
+                          name,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 15,
+                            color: colors.secondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
-          Material(
-            color: AppColors.transparent,
-            child: InkWell(
+          SizedBox(
+            width: 48,
+            child: Pressable(
               onTap: onLogout,
-              borderRadius: BorderRadius.circular(RadiusScale.r8),
-              child: Padding(
-                padding: const EdgeInsets.all(SpacingScale.s4),
-                child: Icon(
-                  LucideIcons.logOut,
-                  size: 16,
+              label: l10n.profile_logOut,
+              child: Center(
+                child: BrushSign(
+                  Sign.logout,
+                  size: 18,
                   color: colors.secondary,
                 ),
               ),
@@ -264,12 +273,7 @@ class _SidebarBrand extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        SpacingScale.s12 + 10,
-        0,
-        SpacingScale.s12,
-        6,
-      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(_cardPadding, 0, 0, 6),
       child: SizedBox(
         height: _pillHeight,
         child: Row(

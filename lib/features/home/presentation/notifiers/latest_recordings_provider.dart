@@ -11,7 +11,7 @@ import '../../../recording/domain/entities/server_recording.dart';
 import '../../../storyteller/data/providers.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 
-const _shown = 3;
+const _shown = 5;
 
 typedef LatestRecording = ({
   LocalRecordingEntity recording,

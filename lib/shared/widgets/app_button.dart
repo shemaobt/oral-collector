@@ -26,7 +26,6 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sign = this.sign;
-    final small = size == HandCutButtonSize.small;
     return FilledButton(
       onPressed: onPressed,
       style: handCutButtonStyle(
@@ -41,8 +40,8 @@ class AppButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (sign != null) ...[
-            BrushSign(sign, size: small ? 14 : 18),
-            SizedBox(width: small ? 7 : 10),
+            BrushSign(sign, size: size.signSize),
+            SizedBox(width: size.signGap),
           ],
           Flexible(child: Text(label)),
         ],

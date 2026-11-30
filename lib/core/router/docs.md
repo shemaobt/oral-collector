@@ -73,7 +73,7 @@ Path: @/lib/core/router
   [/lib/core/theme/docs.md](/lib/core/theme/docs.md)); a route edited to carry
   its own would bypass the per-platform map.
 - **Every route is declared exactly once conceptually, but appears twice in
-  the file.** `/genre/:id`, `/recording/:id`, `/recording/:id/trim`,
+  the file.** `/recording/:id`, `/recording/:id/trim`,
   `/import-file`, `/project/:id/settings`, the storyteller routes, and
   `/admin` are each declared under `if (!isWeb)` **outside** the
   shell, and again under `if (isWeb)` **inside** a branch, where `isWeb` is

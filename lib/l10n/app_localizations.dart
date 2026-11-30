@@ -152,12 +152,6 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get nav_profile;
 
-  /// No description provided for @nav_admin.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin'**
-  String get nav_admin;
-
   /// No description provided for @common_cancel.
   ///
   /// In en, this message translates to:
@@ -272,16 +266,10 @@ abstract class AppLocalizations {
   /// **'Oral Collector'**
   String get auth_oralCollector;
 
-  /// No description provided for @auth_byShema.
-  ///
-  /// In en, this message translates to:
-  /// **'by Shema'**
-  String get auth_byShema;
-
   /// No description provided for @auth_heroTagline.
   ///
   /// In en, this message translates to:
-  /// **'Preserve voices.\nShare stories.'**
+  /// **'Preserve voices. Share stories.'**
   String get auth_heroTagline;
 
   /// No description provided for @auth_welcomeBack.
@@ -289,30 +277,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome back'**
   String get auth_welcomeBack;
-
-  /// No description provided for @auth_welcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome '**
-  String get auth_welcome;
-
-  /// No description provided for @auth_back.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get auth_back;
-
-  /// No description provided for @auth_createWord.
-  ///
-  /// In en, this message translates to:
-  /// **'Create '**
-  String get auth_createWord;
-
-  /// No description provided for @auth_account.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get auth_account;
 
   /// No description provided for @auth_signInSubtitle.
   ///
@@ -686,6 +650,24 @@ abstract class AppLocalizations {
   /// **'See all'**
   String get home_seeAll;
 
+  /// No description provided for @home_tableRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get home_tableRecording;
+
+  /// No description provided for @home_tableWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get home_tableWhen;
+
+  /// No description provided for @home_tableState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get home_tableState;
+
   /// No description provided for @home_inviteAsMember.
   ///
   /// In en, this message translates to:
@@ -715,6 +697,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'not sent'**
   String get home_notSent;
+
+  /// No description provided for @home_notFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'did not finish sending'**
+  String get home_notFinished;
 
   /// No description provided for @home_resolve.
   ///
@@ -763,6 +751,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading genres...'**
   String get home_loadingGenres;
+
+  /// Home when nothing is held on the device and the projects could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the project.'**
+  String get home_loadFailed;
+
+  /// No description provided for @home_noProject.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in a project yet'**
+  String get home_noProject;
+
+  /// No description provided for @home_noProjectAskInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask whoever looks after the project to invite you.'**
+  String get home_noProjectAskInvite;
+
+  /// No description provided for @home_noProjectAcceptInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the invitation to begin.'**
+  String get home_noProjectAcceptInvite;
+
+  /// No description provided for @home_noProjectCreateOrAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a project or ask for an invitation.'**
+  String get home_noProjectCreateOrAsk;
+
+  /// No description provided for @nav_recordOffNoProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Record, off: you are not in a project yet'**
+  String get nav_recordOffNoProject;
 
   /// No description provided for @format_spokenHours.
   ///
@@ -2857,24 +2881,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cleaning triggered for {success} of {total} recordings'**
   String admin_cleaningPartial(int success, int total);
-
-  /// No description provided for @genre_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre'**
-  String get genre_title;
-
-  /// No description provided for @genre_notFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre not found'**
-  String get genre_notFound;
-
-  /// No description provided for @genre_recordingCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
-  String genre_recordingCount(int count);
 
   /// No description provided for @format_justNow.
   ///

@@ -32,7 +32,10 @@ class ProjectNotifier extends Notifier<ProjectState> {
 
   Future<void> _hydrateFromCache() async {
     final cached = await _cache.read();
-    if (cached == null) return;
+    if (cached == null) {
+      state = state.copyWith(cacheRead: true);
+      return;
+    }
     // A completed fetch is authoritative: never let a late hydration clobber it.
     if (state.lastFetched != null) return;
 
@@ -46,6 +49,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
       languages: cached.languages,
       activeProject: active,
       clearActiveProject: active == null,
+      cacheRead: true,
     );
   }
 
@@ -127,6 +131,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
         projects: [...state.projects, project],
         isLoading: false,
       );
+      await setActiveProject(project);
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
       state = state.copyWith(isLoading: false, error: e);
