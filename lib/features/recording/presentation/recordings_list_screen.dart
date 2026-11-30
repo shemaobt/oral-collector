@@ -15,6 +15,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../features/auth/data/providers/role_provider.dart';
 import '../../../shared/preview_helpers.dart';
+import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
@@ -23,11 +24,12 @@ import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/leaving_row.dart';
+import '../../../shared/widgets/pressable.dart';
 import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../../shared/widgets/status_banner.dart';
 import '../../../shared/widgets/still_rows.dart';
-import '../../../shared/widgets/sync_status_indicator.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
@@ -39,7 +41,6 @@ import '../domain/upload_status_actions.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
 import 'widgets/active_filter_chips.dart';
-import 'widgets/filters_icon_button.dart';
 import 'widgets/import_drop_zone.dart';
 import 'widgets/pendency_filter_chips.dart';
 import 'widgets/pending_web_uploads_banner.dart';
@@ -297,17 +298,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       projectNotifierProvider.select((s) => s.activeProject),
     );
 
-    final fabOffset = AppShell.fabBottomOffset(context);
-
     return UpdatingLine(
       checking: listState.isRefreshing,
       child: Scaffold(
-        floatingActionButton: activeProject != null
-            ? Padding(
-                padding: EdgeInsets.only(bottom: fabOffset - 70),
-                child: const _ImportFab(),
-              )
-            : null,
         body: activeProject == null
             ? EmptyState(
                 icon: LucideIcons.folderOpen,
@@ -322,24 +315,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
             : CustomScrollView(
                 controller: _scrollController,
                 slivers: [
-                  ScreenHeaderSliver(
-                    title: l10n.recordings_title,
-                    actions: [
-                      const SyncStatusIndicator(),
-                      FiltersIconButton(
-                        count: listState.activeFilterCount,
-                        onTap: () => showAppSheet<void>(
-                          context: context,
-                          isScrollControlled: true,
-                          scrollable: false,
-                          useSafeArea: true,
-                          useRootNavigator: true,
-                          builder: (_) => RecordingsFilterSheet(
-                            projectId: activeProject.id,
-                          ),
-                        ),
-                      ),
-                    ],
+                  _Header(
+                    projectId: activeProject.id,
+                    filterCount: listState.activeFilterCount,
                   ),
 
                   if (isOffline)
@@ -585,55 +563,43 @@ class _SwipeToDelete extends StatelessWidget {
   }
 }
 
-class _ImportFab extends ConsumerWidget {
-  const _ImportFab();
+class _Header extends ConsumerWidget {
+  const _Header({required this.projectId, required this.filterCount});
+
+  final String projectId;
+  final int filterCount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-    return Semantics(
-      label: l10n.recordings_importAudio,
-      button: true,
-      child: Material(
-        color: AppColors.transparent,
-        shape: const CircleBorder(),
-        child: InkWell(
-          onTap: () => openScreen<void>(context, ref, '/import-file'),
-          customBorder: const CircleBorder(),
-          child: Container(
-            width: 62,
-            height: 62,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [colors.accent, colors.accent.withValues(alpha: 0.85)],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.accent.withValues(alpha: 0.4),
-                  blurRadius: 20,
-                  offset: const Offset(0, 6),
-                ),
-                BoxShadow(
-                  color: colors.accent.withValues(alpha: 0.15),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: const Center(
-              child: Icon(
-                LucideIcons.filePlus,
-                size: 26,
-                color: AppColors.white,
-              ),
-            ),
+    final filtered = filterCount > 0;
+    return ScreenHeaderSliver(
+      title: l10n.recordings_title,
+      actions: [
+        RoundButton.sign(
+          sign: Sign.import,
+          semanticLabel: l10n.recordings_importAudio,
+          size: RoundButtonSize.small,
+          tone: RoundButtonTone.resting,
+          onPressed: () => openScreen<void>(context, ref, '/import-file'),
+        ),
+        RoundButton.sign(
+          sign: Sign.filter,
+          semanticLabel: filtered
+              ? l10n.recordings_filterOn(filterCount)
+              : l10n.recordings_filterIdle,
+          size: RoundButtonSize.small,
+          tone: filtered ? RoundButtonTone.action : RoundButtonTone.resting,
+          onPressed: () => showAppSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            scrollable: false,
+            useSafeArea: true,
+            useRootNavigator: true,
+            builder: (_) => RecordingsFilterSheet(projectId: projectId),
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -658,43 +624,40 @@ class _SearchField extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         SpacingScale.s16,
-        SpacingScale.s12,
         SpacingScale.s16,
-        SpacingScale.s4,
+        SpacingScale.s16,
+        0,
       ),
-      child: TextField(
+      child: AppField(
         controller: controller,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: l10n.recordings_searchHint,
-          prefixIcon: const Icon(LucideIcons.search, size: 18),
-          suffixIcon: hasQuery
-              ? IconButton(
-                  icon: const Icon(LucideIcons.x, size: 16),
-                  onPressed: onClear,
-                )
-              : null,
-          isDense: true,
-          filled: true,
-          fillColor: colors.surfaceAlt,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: SpacingScale.s12,
-            vertical: SpacingScale.s8,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(RadiusScale.r12),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(RadiusScale.r12),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(RadiusScale.r12),
-            borderSide: BorderSide(color: colors.accent, width: 1.5),
-          ),
+        hint: l10n.recordings_searchHint,
+        prefixIcon: Center(
+          widthFactor: 1,
+          child: BrushSign(Sign.search, size: 18, color: colors.secondary),
         ),
+        suffixIcon: hasQuery
+            ? Semantics(
+                button: true,
+                label: l10n.common_clear,
+                excludeSemantics: true,
+                onTap: onClear,
+                child: Pressable(
+                  onTap: onClear,
+                  customBorder: const CircleBorder(),
+                  child: Center(
+                    widthFactor: 1,
+                    child: BrushSign(
+                      Sign.plus,
+                      size: 18,
+                      turns: 0.125,
+                      color: colors.secondary,
+                    ),
+                  ),
+                ),
+              )
+            : null,
       ),
     );
   }

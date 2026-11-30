@@ -735,13 +735,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recordings_title => '녹음 목록';
 
   @override
-  String get recordings_subtitle => '수집한 이야기들';
+  String get recordings_searchHint => '검색';
 
   @override
-  String get recordings_searchHint => '녹음 검색...';
+  String get recordings_importAudio => '오디오 가져오기';
 
   @override
-  String get recordings_importAudio => '오디오 파일 가져오기';
+  String get recordings_filterIdle => '장르, 이야기꾼 또는 녹음한 사람으로 필터';
+
+  @override
+  String recordings_filterOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '필터, 필터 $count개 켜짐',
+      one: '필터, 필터 1개 켜짐',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get recordings_selectProject => '프로젝트 선택';

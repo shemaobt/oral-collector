@@ -755,13 +755,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get recordings_title => 'Rekaman';
 
   @override
-  String get recordings_subtitle => 'Cerita yang Anda kumpulkan';
+  String get recordings_searchHint => 'Cari';
 
   @override
-  String get recordings_searchHint => 'Cari rekaman...';
+  String get recordings_importAudio => 'Impor audio';
 
   @override
-  String get recordings_importAudio => 'Impor file audio';
+  String get recordings_filterIdle =>
+      'Saring menurut genre, pencerita, atau perekam';
+
+  @override
+  String recordings_filterOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saring, $count filter aktif',
+      one: 'Saring, 1 filter aktif',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get recordings_selectProject => 'Pilih proyek';

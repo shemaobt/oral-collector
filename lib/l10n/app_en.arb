@@ -325,9 +325,17 @@
   "recording_replaceFailed": "Failed to replace audio",
   "recording_replaceNotAvailableWeb": "Replacing audio is not available on the web app",
   "recordings_title": "Recordings",
-  "recordings_subtitle": "Your collected stories",
-  "recordings_searchHint": "Search recordings...",
-  "recordings_importAudio": "Import audio file",
+  "recordings_searchHint": "Search",
+  "recordings_importAudio": "Import audio",
+  "recordings_filterIdle": "Filter by genre, storyteller or who recorded",
+  "recordings_filterOn": "{count, plural, =1{Filter, 1 filter on} other{Filter, {count} filters on}}",
+  "@recordings_filterOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "recordings_selectProject": "Select a project",
   "recordings_selectProjectSubtitle": "Choose a project to view its recordings",
   "recordings_noRecordings": "No recordings yet",

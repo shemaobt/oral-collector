@@ -755,13 +755,25 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recordings_title => 'Ol Rekoding';
 
   @override
-  String get recordings_subtitle => 'Ol stori yu bungim';
+  String get recordings_searchHint => 'Painim';
 
   @override
-  String get recordings_searchHint => 'Painim ol rekod...';
+  String get recordings_importAudio => 'Importim audio';
 
   @override
-  String get recordings_importAudio => 'Importim audio fail';
+  String get recordings_filterIdle =>
+      'Skelim long kain, man bilong stori o man i rekodim';
+
+  @override
+  String recordings_filterOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Skelim, $count filta i op',
+      one: 'Skelim, 1 filta i op',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get recordings_selectProject => 'Makim wanpela projek';

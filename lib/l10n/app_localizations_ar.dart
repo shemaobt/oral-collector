@@ -756,13 +756,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recordings_title => 'التسجيلات';
 
   @override
-  String get recordings_subtitle => 'قصصك المجمّعة';
+  String get recordings_searchHint => 'ابحث';
 
   @override
-  String get recordings_searchHint => 'ابحث عن التسجيلات...';
+  String get recordings_importAudio => 'استيراد صوت';
 
   @override
-  String get recordings_importAudio => 'استيراد ملف صوتي';
+  String get recordings_filterIdle => 'تصفية حسب النوع أو الراوي أو من سجّل';
+
+  @override
+  String recordings_filterOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تصفية، $count مرشح مفعّل',
+      many: 'تصفية، $count مرشحًا مفعّلًا',
+      few: 'تصفية، $count مرشحات مفعّلة',
+      two: 'تصفية، مرشحان مفعّلان',
+      one: 'تصفية، مرشح واحد مفعّل',
+      zero: 'تصفية، لا مرشحات مفعّلة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get recordings_selectProject => 'اختر مشروعاً';

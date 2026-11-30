@@ -1478,23 +1478,29 @@ abstract class AppLocalizations {
   /// **'Recordings'**
   String get recordings_title;
 
-  /// No description provided for @recordings_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your collected stories'**
-  String get recordings_subtitle;
-
   /// No description provided for @recordings_searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search recordings...'**
+  /// **'Search'**
   String get recordings_searchHint;
 
   /// No description provided for @recordings_importAudio.
   ///
   /// In en, this message translates to:
-  /// **'Import audio file'**
+  /// **'Import audio'**
   String get recordings_importAudio;
+
+  /// No description provided for @recordings_filterIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by genre, storyteller or who recorded'**
+  String get recordings_filterIdle;
+
+  /// No description provided for @recordings_filterOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Filter, 1 filter on} other{Filter, {count} filters on}}'**
+  String recordings_filterOn(int count);
 
   /// No description provided for @recordings_selectProject.
   ///

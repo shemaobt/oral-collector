@@ -757,13 +757,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recordings_title => 'रिकॉर्डिंग्स';
 
   @override
-  String get recordings_subtitle => 'आपकी संग्रहीत कहानियाँ';
+  String get recordings_searchHint => 'खोजें';
 
   @override
-  String get recordings_searchHint => 'रिकॉर्डिंग खोजें...';
+  String get recordings_importAudio => 'ऑडियो आयात करें';
 
   @override
-  String get recordings_importAudio => 'ऑडियो फ़ाइल आयात करें';
+  String get recordings_filterIdle =>
+      'शैली, कथावाचक या रिकॉर्ड करने वाले से फ़िल्टर करें';
+
+  @override
+  String recordings_filterOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'फ़िल्टर, $count फ़िल्टर चालू',
+      one: 'फ़िल्टर, 1 फ़िल्टर चालू',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get recordings_selectProject => 'एक प्रोजेक्ट चुनें';

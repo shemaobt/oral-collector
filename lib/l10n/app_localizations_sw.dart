@@ -762,13 +762,25 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recordings_title => 'Rekodi';
 
   @override
-  String get recordings_subtitle => 'Hadithi zako zilizokusanywa';
+  String get recordings_searchHint => 'Tafuta';
 
   @override
-  String get recordings_searchHint => 'Tafuta rekodi...';
+  String get recordings_importAudio => 'Ingiza sauti';
 
   @override
-  String get recordings_importAudio => 'Ingiza faili ya sauti';
+  String get recordings_filterIdle =>
+      'Chuja kwa aina, msimulizi au aliyerekodi';
+
+  @override
+  String recordings_filterOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Chuja, vichujio $count vimewashwa',
+      one: 'Chuja, kichujio 1 kimewashwa',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get recordings_selectProject => 'Chagua mradi';
