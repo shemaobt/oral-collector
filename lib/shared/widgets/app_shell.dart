@@ -42,7 +42,6 @@ class AppShell extends ConsumerStatefulWidget {
     TabItem(path: '/home', label: l10n.nav_home, sign: Sign.home),
     _recordTab(l10n),
     TabItem(path: '/recordings', label: l10n.nav_recordings, sign: Sign.layers),
-    TabItem(path: '/projects', label: l10n.nav_projects, sign: Sign.folder),
     _profileTab(l10n),
   ];
 

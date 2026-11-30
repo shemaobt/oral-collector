@@ -104,7 +104,7 @@ class _StorytellersListScreenState
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(LucideIcons.arrowLeft),
-          onPressed: () => popOrGo(context, '/projects'),
+          onPressed: () => popOrGo(context, '/home'),
         ),
         title: Text(l10n.storyteller_title),
         actions: [

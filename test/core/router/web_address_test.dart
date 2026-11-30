@@ -13,7 +13,6 @@ import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
-import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -223,23 +222,6 @@ void main() {
     expect(addressOf(app), '/home');
   });
 
-  testWidgets(
-    'a project opens from Projects at its own address, back returns',
-    (tester) async {
-      final app = await _pumpWeb(tester, at: '/projects');
-
-      await tester.tap(find.text(project.name));
-      await tester.pump();
-      await tester.pump();
-      expect(addressOf(app), '/project/p1/settings');
-      expect(find.byType(ProjectSettingsScreen), findsOneWidget);
-
-      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
-      await tester.pump();
-      expect(addressOf(app), '/projects');
-    },
-  );
-
   testWidgets('the storytellers and their form each keep an address', (
     tester,
   ) async {
@@ -268,7 +250,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.byIcon(LucideIcons.arrowLeft));
     await settle(tester);
-    expect(addressOf(app), '/projects');
+    expect(addressOf(app), '/home');
   });
 
   testWidgets('a saved storyteller is in the list, with no refresh', (

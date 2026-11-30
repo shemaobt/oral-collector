@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-enum ShellTab { home, record, recordings, projects, profile, admin }
+enum ShellTab { home, record, recordings, profile, admin }
 
 class TabVisits extends InheritedWidget {
   const TabVisits({

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/router/app_router.dart';
-import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
@@ -10,8 +9,6 @@ import 'package:oral_collector/features/home/presentation/home_screen.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
-import 'package:oral_collector/features/project/domain/entities/project.dart';
-import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
@@ -55,21 +52,6 @@ class _GrowingServer extends FakeApi {
     calls++;
     return [...recordings];
   }
-}
-
-class _GrowingProjects extends FakeProjectNotifier {
-  _GrowingProjects(this._gained);
-
-  final List<Project> _gained;
-
-  @override
-  Future<void> fetchProjects() async =>
-      state = state.copyWith(projects: [project, ..._gained]);
-}
-
-class _QuietRoles extends FakeRoleNotifier {
-  @override
-  Future<void> fetchRolesForProjects(List<String> projectIds) async {}
 }
 
 class _GrowingStorage extends OnlineSync {
@@ -273,28 +255,6 @@ void main() {
 
     expect(find.text('Folk Tale'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-  });
-
-  testWidgets('coming back to Projects shows the projects it gained', (
-    tester,
-  ) async {
-    final gained = <Project>[];
-    final app = await _pump(
-      tester,
-      at: '/projects',
-      overrides: [
-        projectNotifierProvider.overrideWith(() => _GrowingProjects(gained)),
-        roleNotifierProvider.overrideWith(_QuietRoles.new),
-      ],
-    );
-    await _tapTab(tester, 'Home');
-    gained.add(
-      const Project(id: 'p2', name: 'Lingala songs', languageId: 'l1'),
-    );
-    app.read(routerProvider).go('/projects');
-    await settle(tester);
-
-    expect(find.text('Lingala songs'), findsOneWidget);
   });
 
   testWidgets('coming back to Profile reads the storage used again', (

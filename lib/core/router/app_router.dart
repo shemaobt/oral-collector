@@ -12,7 +12,6 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/project/presentation/project_settings_screen.dart';
-import '../../features/project/presentation/projects_screen.dart';
 import '../../features/recording/domain/entities/review_pendency.dart';
 import '../../features/recording/presentation/file_import_screen.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -166,10 +165,9 @@ List<RouteBase> _routesFor(Ref ref, {required bool isWeb}) => [
         if (isWeb || tab != ShellTab.admin)
           StatefulShellBranch(
             routes: switch (tab) {
-              ShellTab.home => _homeRoutes(),
+              ShellTab.home => _homeRoutes(isWeb: isWeb),
               ShellTab.record => _recordRoutes(ref),
               ShellTab.recordings => _recordingsRoutes(ref, isWeb: isWeb),
-              ShellTab.projects => _projectsRoutes(isWeb: isWeb),
               ShellTab.profile => _profileRoutes(),
               ShellTab.admin => _adminRoutes(),
             },
@@ -185,8 +183,34 @@ Widget _freshOnEveryEntry(GoRouterState state, Widget page) => Builder(
   ),
 );
 
-List<RouteBase> _homeRoutes() => [
+List<RouteBase> _homeRoutes({required bool isWeb}) => [
   GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+  if (isWeb) ...[
+    GoRoute(
+      path: '/project/:id/settings',
+      builder: (context, state) =>
+          ProjectSettingsScreen(projectId: state.pathParameters['id'] ?? ''),
+    ),
+    GoRoute(
+      path: '/project/:projectId/storytellers',
+      builder: (context, state) => StorytellersListScreen(
+        projectId: state.pathParameters['projectId'] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: '/project/:projectId/storytellers/new',
+      builder: (context, state) => StorytellerFormScreen(
+        projectId: state.pathParameters['projectId'] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: '/project/:projectId/storytellers/:storytellerId/edit',
+      builder: (context, state) => StorytellerFormScreen(
+        projectId: state.pathParameters['projectId'] ?? '',
+        storytellerId: state.pathParameters['storytellerId'],
+      ),
+    ),
+  ],
 ];
 
 List<RouteBase> _recordRoutes(Ref ref) => [
@@ -249,39 +273,6 @@ List<RouteBase> _recordingsRoutes(Ref ref, {required bool isWeb}) => [
       path: '/recording/:id/trim',
       builder: (context, state) =>
           TrimEditorScreen(recordingId: state.pathParameters['id'] ?? ''),
-    ),
-  ],
-];
-
-List<RouteBase> _projectsRoutes({required bool isWeb}) => [
-  GoRoute(
-    path: '/projects',
-    builder: (context, state) => const ProjectsScreen(),
-  ),
-  if (isWeb) ...[
-    GoRoute(
-      path: '/project/:id/settings',
-      builder: (context, state) =>
-          ProjectSettingsScreen(projectId: state.pathParameters['id'] ?? ''),
-    ),
-    GoRoute(
-      path: '/project/:projectId/storytellers',
-      builder: (context, state) => StorytellersListScreen(
-        projectId: state.pathParameters['projectId'] ?? '',
-      ),
-    ),
-    GoRoute(
-      path: '/project/:projectId/storytellers/new',
-      builder: (context, state) => StorytellerFormScreen(
-        projectId: state.pathParameters['projectId'] ?? '',
-      ),
-    ),
-    GoRoute(
-      path: '/project/:projectId/storytellers/:storytellerId/edit',
-      builder: (context, state) => StorytellerFormScreen(
-        projectId: state.pathParameters['projectId'] ?? '',
-        storytellerId: state.pathParameters['storytellerId'],
-      ),
     ),
   ],
 ];
