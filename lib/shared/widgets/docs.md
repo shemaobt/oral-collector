@@ -343,6 +343,7 @@ Path: @/lib/shared/widgets
   A bead lights at once, with no animation. Decoration beside a word the
   caller writes («Enviando 42%»): left out of semantics.
 - **`AppShareBar`** ([app_share_bar.dart](app_share_bar.dart)) splits its width by each part's value: 12 high, parts 3 apart with corners of 3, none under 6 (a part at zero keeps 6), in the colours the caller passes; out of semantics.
+- **`ScreenFoot`** ([screen_foot.dart](screen_foot.dart)) is the band a screen's main buttons sit in at the bottom: the page's ground with a 1 px `border` line along its top and no shadow, 12 above, 16 at the sides, the device's bottom inset below (12 at least), `children` side by side 12 apart, one across the whole width. `shares` gives each its part of the width (`[5, 7]` is 1 : 1.4); equal when left out. The screen puts it under its scrolling page in a `Column` (the page `Expanded`), so the page's last part scrolls clear of it and, with the keyboard open, it rises above the keyboard. As a `Scaffold` bottom bar it would stay behind the keyboard: do not.
 - **`TodoMark`** ([todo_mark.dart](todo_mark.dart)) is what is still to do: a
   dashed circle of 13 (stroke 1.5, no fill), 6 apart, then the caller's `label`
   at 13, weight 500, all in `foreground`; no fill and no outline around the
