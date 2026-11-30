@@ -163,7 +163,10 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final sessionId = _result.sessionId;
     if (sessionId != null) await interrupted.keepForLater(sessionId);
     if (_decision.mounted) _decision.state = null;
-    if (mounted) widget.onLater();
+    if (!mounted) return;
+    final stepOne = ModalRoute.of(context);
+    Navigator.of(context).popUntil((route) => route == stepOne);
+    widget.onLater();
   }
 
   Future<void> _discard() async {
