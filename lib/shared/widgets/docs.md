@@ -11,8 +11,8 @@ Path: @/lib/shared/widgets
   [screen_header.dart](screen_header.dart)'s flat `AppBar`/`SliverAppBar`),
   list/section affordances ([empty_state.dart](empty_state.dart),
   `section_header.dart`, `status_banner.dart`), send-state signs and words
-  ([upload_status_badge.dart](upload_status_badge.dart),
-  `sync_status_indicator.dart`), and dialogs/sheets/inputs.
+  ([upload_status_badge.dart](upload_status_badge.dart)), and
+  dialogs/sheets/inputs.
 - A screen is built only from these pieces and the tokens, and a new piece
   enters here before any screen uses it:
   [ADR-0012](/docs/adr/ADR-0012-screens-use-only-kit-pieces.md).
