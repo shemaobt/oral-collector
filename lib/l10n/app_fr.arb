@@ -1012,7 +1012,6 @@
   "upload_inProgressNotificationTitle": "Téléversement de l'enregistrement",
   "upload_pausedWhileRecording": "Téléversement en pause pendant l'enregistrement",
   "liveActivity_recordingStatus": "Enregistrement",
-  "liveActivity_recordingPausedStatus": "Enregistrement en pause",
   "liveActivity_uploadingStatus": "Téléversement",
   "recording_completeFicha": "Compléter la fiche",
   "recording_completeFichaTitle": "Complétez la fiche",

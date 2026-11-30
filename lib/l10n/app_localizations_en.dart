@@ -2890,9 +2890,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveActivity_recordingStatus => 'Recording';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'Recording paused';
-
-  @override
   String get liveActivity_uploadingStatus => 'Uploading';
 
   @override

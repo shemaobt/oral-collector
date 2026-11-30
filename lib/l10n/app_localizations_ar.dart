@@ -2897,9 +2897,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get liveActivity_recordingStatus => 'تسجيل';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'إيقاف التسجيل مؤقتًا';
-
-  @override
   String get liveActivity_uploadingStatus => 'جاري الرفع';
 
   @override

@@ -2901,9 +2901,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get liveActivity_recordingStatus => 'Inarekodi';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'Rekodi imesimama';
-
-  @override
   String get liveActivity_uploadingStatus => 'Inapakia';
 
   @override

@@ -2890,9 +2890,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get liveActivity_recordingStatus => 'Merekam';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'Rekaman dijeda';
-
-  @override
   String get liveActivity_uploadingStatus => 'Mengunggah';
 
   @override

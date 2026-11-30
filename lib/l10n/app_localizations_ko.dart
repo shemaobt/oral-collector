@@ -2784,9 +2784,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get liveActivity_recordingStatus => '녹음 중';
 
   @override
-  String get liveActivity_recordingPausedStatus => '녹음 일시 중지';
-
-  @override
   String get liveActivity_uploadingStatus => '업로드 중';
 
   @override

@@ -1012,7 +1012,6 @@
   "upload_inProgressNotificationTitle": "Mengunggah rekaman",
   "upload_pausedWhileRecording": "Unggahan dijeda saat merekam",
   "liveActivity_recordingStatus": "Merekam",
-  "liveActivity_recordingPausedStatus": "Rekaman dijeda",
   "liveActivity_uploadingStatus": "Mengunggah",
   "recording_completeFicha": "Lengkapi detail",
   "recording_completeFichaTitle": "Lengkapi detail",

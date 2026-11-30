@@ -502,6 +502,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     }
     _elapsedTimer?.cancel();
     state = state.copyWith(isPaused: true);
+    _pushPlatformUpdate();
   }
 
   Future<void> resumeRecording() async {
@@ -511,6 +512,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       final ok = await _startRecorderForResume();
       if (!ok) return;
       state = state.copyWith(isPaused: false);
+      _pushPlatformUpdate();
       return;
     }
 
@@ -521,6 +523,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     }
     _startElapsedTimer();
     state = state.copyWith(isPaused: false);
+    _pushPlatformUpdate();
   }
 
   Future<bool> _startRecorderForResume() async {
@@ -1037,9 +1040,13 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
           elapsed: state.elapsed + const Duration(seconds: 1),
         );
       }
-      _fgUpdateRunner.run();
-      _liveActivityRunner.run();
+      _pushPlatformUpdate();
     });
+  }
+
+  void _pushPlatformUpdate() {
+    _fgUpdateRunner.run();
+    _liveActivityRunner.run();
   }
 
   Future<bool> _startLiveActivityIfIOS(String sessionId) async {
@@ -1080,7 +1087,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   Future<void> _updateLiveActivity() async {
     if (kIsWeb || !Platform.isIOS || !_liveActivityActive) return;
     await RecordingLiveActivity.instance.update(
-      elapsedLabel: fmt.formatElapsed(state.elapsed),
+      elapsedLabel: fmt.formatClock(state.elapsed),
       isPaused: state.isPaused,
     );
   }
@@ -1092,6 +1099,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final service = ref.read(recordingForegroundServiceProvider);
     await service.start(
       content: RecordingForegroundServiceContent(
+        channelName: l10n.liveActivity_recordingStatus,
         title: _formatNotificationTitle(l10n),
         body: '',
         stopActionLabel: l10n.recording_serviceNotificationStopAction,
@@ -1127,7 +1135,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final status = state.isPaused
         ? l10n.recording_paused
         : l10n.liveActivity_recordingStatus;
-    return '$status · ${fmt.formatElapsed(state.elapsed)}';
+    return '$status · ${fmt.formatClock(state.elapsed)}';
   }
 
   /// Capture ended without anyone asking. Whatever the browser had is gone by

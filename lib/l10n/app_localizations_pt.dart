@@ -2905,9 +2905,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get liveActivity_recordingStatus => 'Gravando';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'Gravação pausada';
-
-  @override
   String get liveActivity_uploadingStatus => 'Enviando';
 
   @override

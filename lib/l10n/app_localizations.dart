@@ -5018,12 +5018,6 @@ abstract class AppLocalizations {
   /// **'Recording'**
   String get liveActivity_recordingStatus;
 
-  /// Live Activity (iOS) lock-screen status while a recording session is paused.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording paused'**
-  String get liveActivity_recordingPausedStatus;
-
   /// Live Activity (iOS) lock-screen and Dynamic Island short status while an upload is running.
   ///
   /// In en, this message translates to:

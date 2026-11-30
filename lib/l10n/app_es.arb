@@ -1012,7 +1012,6 @@
   "upload_inProgressNotificationTitle": "Subiendo grabación",
   "upload_pausedWhileRecording": "Subida pausada durante la grabación",
   "liveActivity_recordingStatus": "Grabando",
-  "liveActivity_recordingPausedStatus": "Grabación pausada",
   "liveActivity_uploadingStatus": "Subiendo",
   "recording_completeFicha": "Completar ficha",
   "recording_completeFichaTitle": "Completa la ficha",

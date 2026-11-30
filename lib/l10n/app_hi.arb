@@ -1012,7 +1012,6 @@
   "upload_inProgressNotificationTitle": "रिकॉर्डिंग अपलोड हो रही है",
   "upload_pausedWhileRecording": "रिकॉर्डिंग के दौरान अपलोड रोका गया",
   "liveActivity_recordingStatus": "रिकॉर्डिंग",
-  "liveActivity_recordingPausedStatus": "रिकॉर्डिंग रोकी गई",
   "liveActivity_uploadingStatus": "अपलोड हो रहा है",
   "recording_completeFicha": "विवरण पूरा करें",
   "recording_completeFichaTitle": "विवरण पूरा करें",

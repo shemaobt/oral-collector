@@ -963,7 +963,6 @@
   "upload_completeNotificationTitle": "Envio concluído",
   "upload_failedNotificationTitle": "Falha no envio",
   "liveActivity_recordingStatus": "Gravando",
-  "liveActivity_recordingPausedStatus": "Gravação pausada",
   "liveActivity_uploadingStatus": "Enviando",
   "recording_completeFicha": "Completar ficha",
   "recording_completeFichaTitle": "Complete a ficha",

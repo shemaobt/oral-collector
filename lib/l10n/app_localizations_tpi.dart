@@ -2875,9 +2875,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get liveActivity_recordingStatus => 'Rekodim';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'Rekodim i wet';
-
-  @override
   String get liveActivity_uploadingStatus => 'Aplotim';
 
   @override
