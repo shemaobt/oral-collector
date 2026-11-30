@@ -593,9 +593,7 @@ Path: @/lib/features/recording/presentation/widgets
   rejected because it hurts low-vision users; only the app-wide *high* ceiling
   in [/lib/main.dart](/lib/main.dart) applies — see
   [/lib/core/theme/docs.md](/lib/core/theme/docs.md)). The mechanism is a few
-  reflowing primitives instead of fixed sizes: the sensitivity chips scroll
-  horizontally (label/icon stay pinned), the input-source row wraps its
-  label + device name to a second line instead of truncating it, and both the
+  reflowing primitives instead of fixed sizes: both the
   fixed-size record-ring stack and the elapsed timer sit in a `FittedBox` that
   scales them down only when space is tight (base size unchanged at 1×). The
   "tap to record" hint is the last child *inside* the centered ready-content
