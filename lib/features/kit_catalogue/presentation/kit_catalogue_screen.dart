@@ -14,7 +14,7 @@ class KitSection {
 }
 
 const kitSections = <KitSection>[
-  KitSection('Sinais', KitSigns()),
+  KitSection('Sinais e números, a pincel', KitSigns()),
 ];
 
 class KitCatalogueScreen extends StatefulWidget {
