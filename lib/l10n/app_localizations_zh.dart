@@ -2254,12 +2254,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get fab_quickRecord => '快速';
-
-  @override
-  String get fab_normalRecord => '录音';
-
-  @override
   String get error_network => '无法连接到服务器。请检查您的网络连接并重试。';
 
   @override

@@ -2368,12 +2368,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get fab_quickRecord => 'Rápido';
-
-  @override
-  String get fab_normalRecord => 'Gravar';
-
-  @override
   String get error_network =>
       'Não foi possível acessar o servidor. Verifique sua conexão com a internet e tente novamente.';
 

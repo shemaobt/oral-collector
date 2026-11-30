@@ -947,8 +947,6 @@
       }
     }
   },
-  "fab_quickRecord": "快速",
-  "fab_normalRecord": "录音",
   "error_network": "无法连接到服务器。请检查您的网络连接并重试。",
   "error_secureConnection": "无法建立安全连接。请稍后重试。",
   "error_timeout": "请求超时。请检查您的网络连接并重试。",

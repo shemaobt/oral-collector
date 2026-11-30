@@ -2363,12 +2363,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get fab_quickRecord => 'त्वरित';
-
-  @override
-  String get fab_normalRecord => 'रिकॉर्ड';
-
-  @override
   String get error_network =>
       'सर्वर तक नहीं पहुँचा जा सका। कृपया अपना इंटरनेट कनेक्शन जाँचें और पुनः प्रयास करें।';
 

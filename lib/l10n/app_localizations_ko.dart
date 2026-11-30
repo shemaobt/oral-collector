@@ -2273,12 +2273,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get fab_quickRecord => '빠른';
-
-  @override
-  String get fab_normalRecord => '녹음';
-
-  @override
   String get error_network => '서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
 
   @override

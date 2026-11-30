@@ -763,8 +763,6 @@
       }
     }
   },
-  "fab_quickRecord": "Rapide",
-  "fab_normalRecord": "Enregistrer",
   "error_network": "Impossible de joindre le serveur. Vérifiez votre connexion internet et réessayez.",
   "error_secureConnection": "Impossible d'établir une connexion sécurisée. Veuillez réessayer plus tard.",
   "error_timeout": "La requête a expiré. Vérifiez votre connexion et réessayez.",

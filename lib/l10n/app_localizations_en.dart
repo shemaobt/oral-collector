@@ -2354,12 +2354,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fab_quickRecord => 'Quick';
-
-  @override
-  String get fab_normalRecord => 'Record';
-
-  @override
   String get error_network =>
       'Unable to reach the server. Please check your internet connection and try again.';
 

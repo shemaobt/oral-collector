@@ -2358,12 +2358,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get fab_quickRecord => 'Cepat';
-
-  @override
-  String get fab_normalRecord => 'Rekam';
-
-  @override
   String get error_network =>
       'Tidak dapat menghubungi server. Periksa koneksi internet Anda dan coba lagi.';
 

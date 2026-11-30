@@ -2363,12 +2363,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get fab_quickRecord => 'Haraka';
-
-  @override
-  String get fab_normalRecord => 'Rekodi';
-
-  @override
   String get error_network =>
       'Haiwezi kufikia seva. Tafadhali angalia muunganisho wako wa intaneti na ujaribu tena.';
 

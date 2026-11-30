@@ -2347,12 +2347,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get fab_quickRecord => 'سريع';
-
-  @override
-  String get fab_normalRecord => 'تسجيل';
-
-  @override
   String get error_network =>
       'تعذر الوصول إلى الخادم. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.';
 
