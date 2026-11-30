@@ -19,7 +19,7 @@ import 'package:oral_collector/features/recording/presentation/widgets/recording
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _bannerText = 'Recording continued in background';
+const _bannerText = 'The recording continued in the background.';
 
 class _SpyRecordingSessionNotifier extends RecordingSessionNotifier {
   _SpyRecordingSessionNotifier(this._initial);
