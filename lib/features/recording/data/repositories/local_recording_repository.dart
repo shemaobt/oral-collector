@@ -238,12 +238,7 @@ class LocalRecordingRepository {
 
   Future<List<LocalRecording>> getPendingUploads() async {
     return (_db.select(_db.localRecordings)
-          ..where(
-            (t) =>
-                t.uploadStatus.equals('local') |
-                t.uploadStatus.equals('failed') |
-                t.uploadStatus.equals('uploading'),
-          )
+          ..where((t) => t.uploadStatus.isIn(willSendStatuses))
           ..orderBy([
             (t) => OrderingTerm.asc(t.createdAt),
             (t) => OrderingTerm.asc(t.id),
