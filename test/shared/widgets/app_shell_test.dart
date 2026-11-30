@@ -233,6 +233,11 @@ GoRouter _buildRouter({Map<String, WidgetBuilder> screens = const {}}) {
         ],
       ),
       GoRoute(
+        path: '/record-flow',
+        builder: (_, _) =>
+            const Scaffold(body: Center(child: Text('record page'))),
+      ),
+      GoRoute(
         path: '/profile',
         builder: (_, _) => const Scaffold(
           key: ValueKey('profile-screen'),
@@ -886,7 +891,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(starts, 1);
 
-      tester.semantics.tap(find.semantics.byLabel('Stop recording'));
+      tester.semantics.tap(find.semantics.byLabel('Stop and save'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       tester.semantics.tap(find.semantics.byLabel('Record Again'));
