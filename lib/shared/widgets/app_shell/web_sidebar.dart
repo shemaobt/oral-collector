@@ -38,7 +38,7 @@ class WebSidebar extends ConsumerWidget {
     final user = ref.watch(authNotifierProvider).currentUser;
 
     return Padding(
-      padding: const EdgeInsets.all(margin).copyWith(right: 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(margin, margin, 0, margin),
       child: Container(
         width: width,
         padding: const EdgeInsets.all(_cardPadding),
@@ -122,9 +122,6 @@ class _SidebarNavItem extends StatelessWidget {
         height: _pillHeight,
         child: Pressable(
           onTap: onTap,
-          customBorder: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_rowRadius),
-          ),
           child: TweenAnimationBuilder<Color?>(
             tween: ColorTween(end: fill),
             duration: context.motion.fast,
