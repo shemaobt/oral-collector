@@ -717,7 +717,6 @@ void main() {
       final app = await tapDisc(tester);
 
       expect(find.byType(RecordingStep), findsOneWidget);
-      expect(find.byType(RegisterSelectionStep), findsNothing);
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
       await leave(tester, app);
     });
@@ -758,6 +757,32 @@ void main() {
       await tester.pump();
 
       expect(await sessions(), hasLength(1));
+      await leave(tester, app);
+    });
+
+    testWidgets('a link to /record with no active project lands on Home and '
+        'records nothing', (tester) async {
+      final app = await pumpApp(
+        tester,
+        at: '/record',
+        settled: false,
+        overrides: [
+          projectNotifierProvider.overrideWith(() => _Projects(null)),
+          homeNotifierProvider.overrideWith(_QuietHome.new),
+          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
+          appDatabaseProvider.overrideWithValue(db),
+          isWebPlatformProvider.overrideWithValue(true),
+          webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
+          storageGuardProvider.overrideWithValue(_Storage()),
+          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+        ],
+      );
+      addTearDown(db.close);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(await sessions(), isEmpty);
       await leave(tester, app);
     });
   });

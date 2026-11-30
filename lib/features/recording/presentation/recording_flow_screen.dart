@@ -213,8 +213,6 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
               : null,
           onReRecord: _reRecord,
           onDiscard: () => context.go('/home'),
-          // Home, not back to the flow: the person is leaving to do something
-          // else, and home is where the unsaved-recordings banner is.
           onKeepForLater: () => context.go('/home'),
         );
     }
