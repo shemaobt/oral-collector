@@ -16,7 +16,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/recording_card.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_row.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 
 import '../../support/router_app.dart';
@@ -167,7 +167,7 @@ void main() {
     await _tapTab(tester, 'Recordings');
 
     expect(server.calls, 2);
-    expect(find.byType(RecordingCard), findsOneWidget);
+    expect(find.byType(RecordingRow), findsOneWidget);
   });
 
   testWidgets('coming back to Home reads its numbers again', (tester) async {
@@ -192,7 +192,7 @@ void main() {
 
     await _visitHomeAndComeBack(tester);
 
-    expect(find.byType(RecordingCard), findsNWidgets(3));
+    expect(find.byType(RecordingRow), findsNWidgets(3));
   });
 
   testWidgets('a genre picked in the sheet stays after a visit to Home', (
@@ -206,7 +206,7 @@ void main() {
 
     await _visitHomeAndComeBack(tester);
 
-    expect(find.byType(RecordingCard), findsOneWidget);
+    expect(find.byType(RecordingRow), findsOneWidget);
     expect(find.text('Story r3'), findsOneWidget);
   });
 
@@ -220,7 +220,7 @@ void main() {
       at: '/recordings',
       overrides: [recordingApiRepositoryProvider.overrideWithValue(server)],
     );
-    expect(find.byType(RecordingCard), findsNWidgets(2));
+    expect(find.byType(RecordingRow), findsNWidgets(2));
     await _tapTab(tester, 'Home');
 
     Future<void> openSubcategory() async {
@@ -229,18 +229,18 @@ void main() {
     }
 
     await openSubcategory();
-    expect(find.byType(RecordingCard), findsOneWidget);
+    expect(find.byType(RecordingRow), findsOneWidget);
     expect(find.text('Story r2'), findsOneWidget);
 
     app.read(recordingsListNotifierProvider.notifier)
       ..setGenreFilter(null)
       ..setSubcategoryFilter(null);
     await settle(tester);
-    expect(find.byType(RecordingCard), findsNWidgets(2));
+    expect(find.byType(RecordingRow), findsNWidgets(2));
     await _tapTab(tester, 'Home');
     await openSubcategory();
 
-    expect(find.byType(RecordingCard), findsOneWidget);
+    expect(find.byType(RecordingRow), findsOneWidget);
   });
 
   testWidgets('coming back to Home keeps its genres on screen', (tester) async {

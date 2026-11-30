@@ -824,6 +824,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sendState_missingDetails => 'Falta ficha';
 
   @override
+  String get sendState_paused => 'Parado';
+
+  @override
+  String get recordings_noStoryteller => 'Sem narrador';
+
+  @override
   String get when_now => 'agora';
 
   @override

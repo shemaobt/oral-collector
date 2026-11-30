@@ -279,6 +279,8 @@
   "sendState_sending": "发送中",
   "sendState_sent": "已发送",
   "sendState_missingDetails": "信息未填完",
+  "sendState_paused": "已暂停",
+  "recordings_noStoryteller": "无讲述人",
   "when_now": "刚刚",
   "when_minutesAgo": "{count} 分钟前",
   "when_hoursAgo": "{count} 小时前",

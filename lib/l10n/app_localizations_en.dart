@@ -819,6 +819,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendState_missingDetails => 'Details missing';
 
   @override
+  String get sendState_paused => 'Paused';
+
+  @override
+  String get recordings_noStoryteller => 'No storyteller';
+
+  @override
   String get when_now => 'now';
 
   @override

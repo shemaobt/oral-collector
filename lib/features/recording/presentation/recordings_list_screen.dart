@@ -6,18 +6,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/observability/error_reporter.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/router/tab_visits.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../features/auth/data/providers/role_provider.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/app_rule.dart';
 import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
@@ -37,7 +38,6 @@ import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
-import '../domain/entities/register.dart';
 import '../domain/entities/review_pendency.dart';
 import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
@@ -45,7 +45,7 @@ import 'notifiers/recordings_list_state.dart';
 import 'widgets/active_filter_chips.dart';
 import 'widgets/import_drop_zone.dart';
 import 'widgets/pending_web_uploads_banner.dart';
-import 'widgets/recording_card.dart';
+import 'widgets/recording_row.dart';
 import 'widgets/recordings_filter_sheet.dart';
 
 @Preview(name: 'Recordings List', wrapper: previewWrapper)
@@ -448,78 +448,65 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                             SpacingScale.s16,
                             AppShell.scrollPaddingFor(context),
                           ),
-                          sliver: SliverList.builder(
-                            itemCount: filtered.length,
-                            itemBuilder: (context, index) {
-                              final recording = filtered[index];
-                              final rawGenre = ref
-                                  .read(genreNotifierProvider.notifier)
-                                  .getGenreName(recording.genreId);
-                              final rawSubcat = recording.subcategoryId != null
-                                  ? ref
-                                        .read(genreNotifierProvider.notifier)
-                                        .getSubcategoryName(
-                                          recording.subcategoryId!,
-                                        )
-                                  : null;
-                              final rawReg = getRegisterName(
-                                recording.registerId,
-                              );
-                              final row = Arrive(
-                                turn: _arriving ? index : null,
-                                child: Dismissible(
-                                  key: ValueKey(recording.id),
-                                  direction: DismissDirection.endToStart,
-                                  confirmDismiss: (_) async {
-                                    await _deleteRecording(recording);
-                                    return false;
-                                  },
-                                  background: const _SwipeToDelete(),
-                                  child: RecordingCard(
-                                    recording: recording,
-                                    genreName: rawGenre != null
-                                        ? localizedGenreName(
-                                            l10n,
-                                            rawGenre,
-                                            id: recording.genreId,
-                                          )
-                                        : null,
-                                    subcategoryName: rawSubcat != null
-                                        ? localizedSubcategoryName(
-                                            l10n,
-                                            rawSubcat,
-                                            id: recording.subcategoryId!,
-                                          )
-                                        : null,
-                                    registerName: rawReg != null
-                                        ? localizedRegisterName(l10n, rawReg)
-                                        : null,
-                                    onDelete: () => _deleteRecording(recording),
-                                    onTap: () async {
-                                      await openScreen<void>(
-                                        context,
-                                        ref,
-                                        '/recording/${recording.id}',
-                                      );
-                                      unawaited(
-                                        ref
-                                            .read(
-                                              recordingsListNotifierProvider
-                                                  .notifier,
-                                            )
-                                            .fetchRecordings(),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              );
-                              return LeavingRow(
-                                key: ValueKey(recording.id),
-                                gone: listState.isLeaving(recording),
-                                gap: SpacingScale.s8,
-                                child: row,
-                              );
-                            },
+                          sliver: DecoratedSliver(
+                            decoration: BoxDecoration(
+                              color: colors.card,
+                              borderRadius: BorderRadius.circular(22),
+                              boxShadow: ShadowTints.of(context).edge,
+                            ),
+                            sliver: SliverPadding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 2,
+                              ),
+                              sliver: SliverList.builder(
+                                itemCount: filtered.length,
+                                itemBuilder: (context, index) {
+                                  final recording = filtered[index];
+                                  final row = Arrive(
+                                    turn: _arriving ? index : null,
+                                    child: Dismissible(
+                                      key: ValueKey(recording.id),
+                                      direction: DismissDirection.endToStart,
+                                      confirmDismiss: (_) async {
+                                        await _deleteRecording(recording);
+                                        return false;
+                                      },
+                                      background: const _SwipeToDelete(),
+                                      child: RecordingRow(
+                                        recording: recording,
+                                        onTap: () async {
+                                          await openScreen<void>(
+                                            context,
+                                            ref,
+                                            '/recording/${recording.id}',
+                                          );
+                                          unawaited(
+                                            ref
+                                                .read(
+                                                  recordingsListNotifierProvider
+                                                      .notifier,
+                                                )
+                                                .fetchRecordings(),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                  return LeavingRow(
+                                    key: ValueKey(recording.id),
+                                    gone: listState.isLeaving(recording),
+                                    child: Column(
+                                      children: [
+                                        row,
+                                        if (index < filtered.length - 1)
+                                          const AppRule(),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
                           ),
                         ),
 

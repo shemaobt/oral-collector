@@ -1568,6 +1568,18 @@ abstract class AppLocalizations {
   /// **'Details missing'**
   String get sendState_missingDetails;
 
+  /// No description provided for @sendState_paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get sendState_paused;
+
+  /// No description provided for @recordings_noStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'No storyteller'**
+  String get recordings_noStoryteller;
+
   /// No description provided for @when_now.
   ///
   /// In en, this message translates to:

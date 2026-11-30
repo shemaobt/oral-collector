@@ -797,6 +797,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sendState_missingDetails => '정보 부족';
 
   @override
+  String get sendState_paused => '멈춤';
+
+  @override
+  String get recordings_noStoryteller => '이야기꾼 없음';
+
+  @override
   String get when_now => '지금';
 
   @override

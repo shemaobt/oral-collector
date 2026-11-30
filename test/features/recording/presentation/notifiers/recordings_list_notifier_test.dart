@@ -163,6 +163,7 @@ ServerRecording _makeServerRecording(String id) => ServerRecording(
   uploadStatus: 'uploaded',
   cleaningStatus: 'none',
   recordedAt: DateTime(2026, 2, 1),
+  storytellerName: 'Dona Iraci',
 );
 
 /// Pumps the event loop until [done], failing fast instead of hanging until the
@@ -428,6 +429,7 @@ void main() {
         expect(state.isLoading, isFalse);
         // server recording is from 2026-02-01, local from 2026-01-01 → server first
         expect(state.recordings.map((r) => r.id), ['srv-1', 'local-1']);
+        expect(state.recordings.first.storytellerName, 'Dona Iraci');
         verify(
           () => api.listRecordings(
             'proj-1',

@@ -735,9 +735,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   ) {
     return _withDevice([
       for (final s in recordings)
-        localRecordingToEntity(
-          serverRecordingToLocal(s),
-        ).copyWith(serverUploadStatus: s.uploadStatus),
+        localRecordingToEntity(serverRecordingToLocal(s)).copyWith(
+          serverUploadStatus: s.uploadStatus,
+          storytellerName: s.storytellerName,
+        ),
     ]);
   }
 

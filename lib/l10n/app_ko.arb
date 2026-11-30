@@ -258,6 +258,8 @@
   "sendState_sending": "보내는 중",
   "sendState_sent": "보냄",
   "sendState_missingDetails": "정보 부족",
+  "sendState_paused": "멈춤",
+  "recordings_noStoryteller": "이야기꾼 없음",
   "when_now": "지금",
   "when_minutesAgo": "{count}분 전",
   "when_hoursAgo": "{count}시간 전",

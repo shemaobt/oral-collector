@@ -819,6 +819,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get sendState_missingDetails => 'Sampela save i no stap';
 
   @override
+  String get sendState_paused => 'I stap';
+
+  @override
+  String get recordings_noStoryteller => 'I no gat stori man';
+
+  @override
   String get when_now => 'nau';
 
   @override

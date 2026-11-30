@@ -258,6 +258,8 @@
   "sendState_sending": "Mengirim",
   "sendState_sent": "Terkirim",
   "sendState_missingDetails": "Data belum lengkap",
+  "sendState_paused": "Berhenti",
+  "recordings_noStoryteller": "Tanpa pencerita",
   "when_now": "sekarang",
   "when_minutesAgo": "{count} mnt lalu",
   "when_hoursAgo": "{count} jam lalu",

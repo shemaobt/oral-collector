@@ -830,6 +830,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sendState_missingDetails => 'Fiche incomplète';
 
   @override
+  String get sendState_paused => 'En pause';
+
+  @override
+  String get recordings_noStoryteller => 'Sans conteur';
+
+  @override
   String get when_now => 'maintenant';
 
   @override

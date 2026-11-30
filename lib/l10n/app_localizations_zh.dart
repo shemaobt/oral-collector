@@ -791,6 +791,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sendState_missingDetails => '信息未填完';
 
   @override
+  String get sendState_paused => '已暂停';
+
+  @override
+  String get recordings_noStoryteller => '无讲述人';
+
+  @override
   String get when_now => '刚刚';
 
   @override

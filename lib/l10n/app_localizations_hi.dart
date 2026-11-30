@@ -823,6 +823,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sendState_missingDetails => 'विवरण बाकी';
 
   @override
+  String get sendState_paused => 'रुका हुआ';
+
+  @override
+  String get recordings_noStoryteller => 'कथावाचक नहीं';
+
+  @override
   String get when_now => 'अभी';
 
   @override
