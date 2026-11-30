@@ -188,10 +188,11 @@ void main() {
   ProviderContainer makeContainer({
     required bool online,
     ProjectNotifier? projects,
+    LocalRecordingRepository? device,
   }) => ProviderContainer(
     overrides: [
       recordingApiRepositoryProvider.overrideWithValue(api),
-      localRecordingRepositoryProvider.overrideWithValue(local),
+      localRecordingRepositoryProvider.overrideWithValue(device ?? local),
       projectNotifierProvider.overrideWith(
         () =>
             projects ??
@@ -246,7 +247,6 @@ void main() {
             limit: any(named: 'limit'),
             userId: any(named: 'userId'),
             storytellerId: any(named: 'storytellerId'),
-            uploadStatus: any(named: 'uploadStatus'),
           ),
         );
       },
@@ -2733,20 +2733,8 @@ void main() {
 
     tearDown(() => db.close());
 
-    ProviderContainer viewsContainer() => ProviderContainer(
-      overrides: [
-        recordingApiRepositoryProvider.overrideWithValue(api),
-        localRecordingRepositoryProvider.overrideWithValue(realLocal),
-        projectNotifierProvider.overrideWith(
-          () =>
-              _FakeProjectNotifier(ProjectState(activeProject: activeProject)),
-        ),
-        syncNotifierProvider.overrideWith(
-          () => _FakeSyncNotifier(initialOnline: true),
-        ),
-        errorReporterProvider.overrideWithValue(reporter),
-      ],
-    );
+    ProviderContainer viewsContainer() =>
+        makeContainer(online: true, device: realLocal);
 
     Future<void> onDevice(
       String id, {
@@ -2839,32 +2827,27 @@ void main() {
       expect(shownIds(container), {'local'});
     });
 
-    test(
-      'an answer for the view left behind never lands in the new one',
-      () async {
-        final missingAnswer = Completer<List<ServerRecording>>();
-        onServer(anyMissing: true, answer: () => missingAnswer.future);
-        onServer(
-          anyMissing: false,
-          answer: () async => [_makeServerRecording('srv-all')],
-        );
-        missingOnServer(1);
-        final container = viewsContainer();
-        addTearDown(container.dispose);
-        final notifier = container.read(
-          recordingsListNotifierProvider.notifier,
-        );
+    test('the answer for a view left behind never lands', () async {
+      final missingAnswer = Completer<List<ServerRecording>>();
+      onServer(anyMissing: true, answer: () => missingAnswer.future);
+      onServer(
+        anyMissing: false,
+        answer: () async => [_makeServerRecording('srv-all')],
+      );
+      missingOnServer(1);
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
 
-        final leaving = notifier.setView(RecordingsView.missing);
-        await notifier.setView(RecordingsView.all);
-        missingAnswer.complete([_makeServerRecording('srv-flagged')]);
-        await leaving;
+      final leaving = notifier.setView(RecordingsView.missing);
+      await notifier.setView(RecordingsView.all);
+      missingAnswer.complete([_makeServerRecording('srv-flagged')]);
+      await leaving;
 
-        final state = container.read(recordingsListNotifierProvider);
-        expect(state.view, RecordingsView.all);
-        expect(shownIds(container), {'srv-all'});
-      },
-    );
+      final state = container.read(recordingsListNotifierProvider);
+      expect(state.view, RecordingsView.all);
+      expect(shownIds(container), {'srv-all'});
+    });
 
     test('a search or a filter never changes the two numbers', () async {
       onServer(anyMissing: false, answer: () async => const []);

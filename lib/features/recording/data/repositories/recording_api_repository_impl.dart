@@ -40,7 +40,6 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
     int limit = 50,
     String? userId,
     String? storytellerId,
-    String? uploadStatus,
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
@@ -52,8 +51,6 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
       if (userId != null && userId.isNotEmpty) 'user_id': userId,
       if (storytellerId != null && storytellerId.isNotEmpty)
         'storyteller_id': storytellerId,
-      if (uploadStatus != null && uploadStatus.isNotEmpty)
-        'upload_status': uploadStatus,
       if (title != null && title.isNotEmpty) 'title': title,
       if (reviewFlag != null && reviewFlag.isNotEmpty)
         'review_flag': reviewFlag,

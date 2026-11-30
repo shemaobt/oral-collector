@@ -16,10 +16,8 @@ enum StatusFilter {
 
 enum RecordingsView { all, missing, waiting }
 
-const _waitingStatuses = {'local', 'uploading', 'failed'};
-
 bool _isWaiting(LocalRecordingEntity r) =>
-    _waitingStatuses.contains(r.uploadStatus);
+    const {'local', 'uploading', 'failed'}.contains(r.uploadStatus);
 
 bool _neverSentAndMissing(LocalRecordingEntity r) =>
     r.serverUploadStatus == null &&
@@ -150,11 +148,10 @@ class RecordingsListState {
   Iterable<LocalRecordingEntity> get _present =>
       recordings.where((r) => !isLeaving(r));
 
-  int? get missingCount {
-    final onServer = missingOnServer;
-    if (onServer == null) return null;
-    return onServer + _present.where(_neverSentAndMissing).length;
-  }
+  int? get missingCount => switch (missingOnServer) {
+    null => null,
+    final onServer => onServer + _present.where(_neverSentAndMissing).length,
+  };
 
   int get waitingCount => _present.where(_isWaiting).length;
 
