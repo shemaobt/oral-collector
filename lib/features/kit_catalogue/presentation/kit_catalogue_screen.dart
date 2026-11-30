@@ -7,6 +7,7 @@ import '../../../shared/widgets/section_header.dart';
 import 'sections/kit_colors.dart';
 import 'sections/kit_discs.dart';
 import 'sections/kit_fields.dart';
+import 'sections/kit_lists.dart';
 import 'sections/kit_signs.dart';
 
 class KitSection {
@@ -21,6 +22,7 @@ const kitSections = <KitSection>[
   KitSection('Sinais', KitSigns()),
   KitSection('Discos', KitDiscs()),
   KitSection('Campos', KitFields()),
+  KitSection('Listas', KitLists()),
 ];
 
 class KitCatalogueScreen extends StatefulWidget {
