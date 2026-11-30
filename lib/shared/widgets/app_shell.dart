@@ -62,6 +62,11 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
+bool _onRecordingScreen(BuildContext context) => const {
+  '/record',
+  '/quick-record',
+}.contains(GoRouterState.of(context).uri.path);
+
 int _currentIndexFrom(
   BuildContext context,
   List<TabItem> tabs, {
@@ -225,13 +230,15 @@ class _AppShellState extends ConsumerState<AppShell> {
         gap: FloatingNavBar.bottomGap(MediaQuery.of(context)),
         child: QuickNoticeFloor(child: _shellWithVisits()),
       ),
-      bottomNavigationBar: FloatingNavBar(
-        tabs: mobileTabs,
-        selectedIndex: _currentIndexFrom(context, mobileTabs),
-        onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
-        colors: colors,
-        recordOff: recordOff,
-      ),
+      bottomNavigationBar: _onRecordingScreen(context)
+          ? null
+          : FloatingNavBar(
+              tabs: mobileTabs,
+              selectedIndex: _currentIndexFrom(context, mobileTabs),
+              onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
+              colors: colors,
+              recordOff: recordOff,
+            ),
     );
   }
 }

@@ -41,7 +41,9 @@ Path: @/lib/core/router
   use is out of reach, as in go_router's own container, and the arriving tab
   takes taps only once it starts to show. A tab tap is `goBranch`: it
   returns to the branch's last screen, or to its first when the tab is already
-  in use. Record always opens at its first screen.
+  in use. On a device the Record tab is the exception: it pushes `/record-flow`
+  outside the shell; on the web it is `goBranch`, and the shell hides the bar
+  on `/record` and `/quick-record`.
 - **A tab's screen outlives its visit, so it refreshes on return.** The shell
   counts the entries into each tab (`TabVisits`), whether by a tap or by a `go`
   that lands in another tab (a save goes to `/home`). Home, Recordings
@@ -78,9 +80,10 @@ Path: @/lib/core/router
   `/admin` are each declared under `if (!isWeb)` **outside** the
   shell, and again under `if (isWeb)` **inside** a branch, where `isWeb` is
   `isWebPlatformProvider` (so a test can run the web table). (`/record-flow`
-  is *not* one of these: it is the device-only top-level twin of `/record`,
-  which lives in the shell on every platform — same screen, different path
-  and different Navigator, so grepping for the screen finds both.)
+  and the device's `/quick-record` are not one of these: `/record-flow` is the
+  device-only top-level twin of `/record`, and `/quick-record` is top-level on
+  a device and in the shell on the web — same screen, different path and
+  different Navigator, so grepping for the screen finds both.)
   Only one branch compiles into the running app for a given platform — this
   is not dead code, it is two different Navigator placements for the same
   path, chosen by `kIsWeb` at route-table construction time:

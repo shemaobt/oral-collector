@@ -324,7 +324,8 @@ void main() {
     app.read(routerProvider).go('/record');
     await settle(tester);
 
-    await _tapTab(tester, 'Home');
+    await tester.tap(find.text('Minimize'));
+    await settle(tester);
 
     expect(find.text('Cancel'), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);
