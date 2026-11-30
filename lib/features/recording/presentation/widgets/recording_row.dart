@@ -71,8 +71,8 @@ class RecordingRow extends ConsumerWidget {
         ].join(' · '),
         state: _State(state, percent),
         below: switch (state) {
-          RecordingRowState.sending ||
-          RecordingRowState.paused => ProgressBeads(percent: percent ?? 0),
+          RecordingRowState.sending || RecordingRowState.paused =>
+            ProgressBeads(percent: percent ?? sentPercent(r)),
           _ => null,
         },
       ),
