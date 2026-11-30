@@ -104,11 +104,13 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (route) => WhatAboutStep(
-            target: widget.target,
-            recording: _row(name ?? ''),
-            onBack: () => Navigator.of(route).pop(),
-            onSave: () => _save(route),
+          builder: (route) => Scaffold(
+            body: WhatAboutStep(
+              target: widget.target,
+              recording: _row(name ?? ''),
+              onBack: () => Navigator.of(route).pop(),
+              onSave: () => _save(route),
+            ),
           ),
         ),
       ),
