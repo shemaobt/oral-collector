@@ -216,24 +216,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     );
   }
 
-  Widget _scaffold(BuildContext context, _Load load) {
-    final projectState = ref.watch(projectNotifierProvider);
+  bool _genresWaiting(bool waiting) {
+    final activeId = ref.watch(projectNotifierProvider).activeProject?.id;
     final genreState = ref.watch(genreNotifierProvider);
     final statsState = ref.watch(statsNotifierProvider);
-    final authState = ref.watch(authNotifierProvider);
-    final homeState = ref.watch(homeNotifierProvider);
-    final activeProject = projectState.activeProject;
-    final (:waiting, :failed, :noProject) = load;
-    final genresWaiting =
-        waiting ||
-        (activeProject != null &&
+    return waiting ||
+        (activeId != null &&
             ((genreState.genres.isEmpty && genreState.isLoading) ||
-                (statsState.answeredFor != activeProject.id &&
-                    statsState.isLoading)));
-    _genresWaited |= genresWaiting;
-    final colors = AppColors.of(context);
+                (statsState.answeredFor != activeId && statsState.isLoading)));
+  }
 
-    // Re-fetch remote data when connectivity is restored
+  void _listen() {
     ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
       if (next && prev == false) {
         _fetchAndAskLocale();
@@ -255,6 +248,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     ref.listen(statsNotifierProvider.select((s) => s.genreStats), (_, _) {
       ref.read(homeNotifierProvider.notifier).computeTotals();
     });
+  }
+
+  Widget _scaffold(BuildContext context, _Load load) {
+    final projectState = ref.watch(projectNotifierProvider);
+    final genreState = ref.watch(genreNotifierProvider);
+    final statsState = ref.watch(statsNotifierProvider);
+    final authState = ref.watch(authNotifierProvider);
+    final homeState = ref.watch(homeNotifierProvider);
+    final activeProject = projectState.activeProject;
+    final (:waiting, :failed, :noProject) = load;
+    final genresWaiting = _genresWaiting(waiting);
+    _genresWaited |= genresWaiting;
+    final colors = AppColors.of(context);
+    _listen();
 
     final user = authState.currentUser;
 
