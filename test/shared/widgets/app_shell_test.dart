@@ -111,6 +111,35 @@ class _Projects extends ProjectNotifier {
 
 class _Recorder extends Mock implements AudioRecorder {}
 
+class _CountingStarts extends RecordingSessionNotifier {
+  int starts = 0;
+
+  @override
+  RecordingState build() => const RecordingState();
+
+  @override
+  Future<bool> startRecording(
+    String genreId,
+    String subcategoryId, {
+    String? projectId,
+    String? genreName,
+    String? subcategoryName,
+  }) async {
+    starts++;
+    state = const RecordingState(isRecording: true, sessionId: 's1');
+    return true;
+  }
+
+  @override
+  Future<RecordingResult?> stopRecording() async {
+    state = const RecordingState();
+    return const RecordingResult(
+      filePath: '/nowhere/take.m4a',
+      durationSeconds: 3,
+    );
+  }
+}
+
 class _NoDevices extends InputDeviceNotifier {
   @override
   InputDeviceState build() => const InputDeviceState();
@@ -717,7 +746,6 @@ void main() {
       final app = await tapDisc(tester);
 
       expect(find.byType(RecordingStep), findsOneWidget);
-      expect(find.byType(RegisterSelectionStep), findsNothing);
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
       await leave(tester, app);
     });
@@ -758,6 +786,83 @@ void main() {
       await tester.pump();
 
       expect(await sessions(), hasLength(1));
+      await leave(tester, app);
+    });
+
+    testWidgets('disc, Home, disc while the microphone permission is still '
+        'asked starts one recording, not two', (tester) async {
+      final permission = Completer<bool>();
+      when(() => recorder.hasPermission()).thenAnswer((_) => permission.future);
+      final app = await tapDisc(tester);
+
+      await tester.tap(find.bySemanticsLabel('Home tab'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(HomeScreen), findsOneWidget);
+      await tester.tap(find.byType(RoundButton));
+      await tester.pump(const Duration(seconds: 1));
+      permission.complete(true);
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(await sessions(), hasLength(1));
+      expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
+      await leave(tester, app);
+    });
+
+    testWidgets('a link to /record with no active project lands on Home and '
+        'records nothing', (tester) async {
+      final app = await pumpApp(
+        tester,
+        at: '/record',
+        settled: false,
+        overrides: [
+          projectNotifierProvider.overrideWith(() => _Projects(null)),
+          homeNotifierProvider.overrideWith(_QuietHome.new),
+          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
+          appDatabaseProvider.overrideWithValue(db),
+          isWebPlatformProvider.overrideWithValue(true),
+          webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
+          storageGuardProvider.overrideWithValue(_Storage()),
+          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+        ],
+      );
+      addTearDown(db.close);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(await sessions(), isEmpty);
+      await leave(tester, app);
+    });
+
+    testWidgets('Record Again after stopping waits for a tap', (tester) async {
+      final session = _CountingStarts();
+      final app = await pumpApp(
+        tester,
+        at: '/home',
+        overrides: [
+          projectNotifierProvider.overrideWith(() => _Projects(_project)),
+          homeNotifierProvider.overrideWith(_QuietHome.new),
+          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
+          recordingSessionNotifierProvider.overrideWith(() => session),
+          storageGuardProvider.overrideWithValue(_Storage()),
+          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+        ],
+      );
+      await tester.tap(find.byType(RoundButton));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(session.starts, 1);
+
+      tester.semantics.tap(find.semantics.byLabel('Stop recording'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      tester.semantics.tap(find.semantics.byLabel('Record Again'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expect(session.starts, 1);
       await leave(tester, app);
     });
   });

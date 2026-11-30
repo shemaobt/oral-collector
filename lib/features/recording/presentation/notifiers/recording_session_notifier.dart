@@ -107,6 +107,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   List<String>? _pendingResumeSegmentPaths;
   Duration? _pendingResumeDuration;
   bool _isStopping = false;
+  Future<bool>? _startInFlight;
 
   // Coalesce the 1 Hz platform updates so a slow channel call can't stack, and
   // surface their errors instead of dropping the fire-and-forget futures.
@@ -295,9 +296,24 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     String? projectId,
     String? genreName,
     String? subcategoryName,
-  }) async {
-    if (state.isRecording) return true;
+  }) {
+    if (state.isRecording) return Future.value(true);
+    return _startInFlight ??= _start(
+      genreId,
+      subcategoryId,
+      projectId: projectId,
+      genreName: genreName,
+      subcategoryName: subcategoryName,
+    ).whenComplete(() => _startInFlight = null);
+  }
 
+  Future<bool> _start(
+    String genreId,
+    String subcategoryId, {
+    String? projectId,
+    String? genreName,
+    String? subcategoryName,
+  }) async {
     final mapper = _amplitudeMapperFor(ref.read(noiseSensitivityProvider));
 
     if (ref.read(isWebPlatformProvider)) {
