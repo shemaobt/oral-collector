@@ -18,6 +18,11 @@ class ScreenFoot extends StatelessWidget {
   Widget build(BuildContext context) {
     final inset = MediaQuery.paddingOf(context).bottom;
     final shares = this.shares;
+    assert(
+      shares == null || shares.length == children.length,
+      'ScreenFoot needs one share per child: '
+      '${shares.length} shares for ${children.length} children.',
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.of(context).background,
