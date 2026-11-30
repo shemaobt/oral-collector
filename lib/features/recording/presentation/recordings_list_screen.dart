@@ -39,6 +39,7 @@ import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/register.dart';
 import '../domain/entities/review_pendency.dart';
+import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
 import 'widgets/active_filter_chips.dart';
@@ -369,24 +370,25 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                           padding: EdgeInsets.symmetric(
                             horizontal: waiting ? SpacingScale.s4 : 0,
                           ),
-                          child: Row(
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            runAlignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Expanded(
-                                child: Text(
-                                  waiting
-                                      ? l10n.recordings_waitingLine(
-                                          listState.waitingCount,
-                                        )
-                                      : listState.loading || listState.checking
-                                      ? ''
-                                      : listState.hasMore
-                                      ? '${shown.length}+'
-                                      : l10n.recordings_count(shown.length),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colors.secondary,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0.3,
-                                  ),
+                              Text(
+                                waiting
+                                    ? l10n.recordings_waitingLine(
+                                        listState.waitingCount,
+                                      )
+                                    : listState.loading || listState.checking
+                                    ? ''
+                                    : listState.hasMore
+                                    ? '${shown.length}+'
+                                    : l10n.recordings_count(shown.length),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.secondary,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.3,
                                 ),
                               ),
                               if (waiting &&
@@ -614,6 +616,9 @@ class _ViewSelector extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final missing = state.missingCount ?? 0;
     final waiting = state.waitingCount;
+    final views = ref.watch(isWebPlatformProvider)
+        ? const [RecordingsView.all, RecordingsView.missing]
+        : RecordingsView.values;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         SpacingScale.s16,
@@ -627,14 +632,15 @@ class _ViewSelector extends ConsumerWidget {
           missing == 0
               ? l10n.recordings_viewMissing
               : l10n.recordings_viewMissingCount(missing),
-          waiting == 0
-              ? l10n.recordings_viewWaiting
-              : l10n.recordings_viewWaitingCount(waiting),
+          if (views.contains(RecordingsView.waiting))
+            waiting == 0
+                ? l10n.recordings_viewWaiting
+                : l10n.recordings_viewWaitingCount(waiting),
         ],
-        selectedIndex: state.view.index,
+        selectedIndex: views.indexOf(state.view),
         onChanged: (index) => ref
             .read(recordingsListNotifierProvider.notifier)
-            .setView(RecordingsView.values[index]),
+            .setView(views[index]),
       ),
     );
   }

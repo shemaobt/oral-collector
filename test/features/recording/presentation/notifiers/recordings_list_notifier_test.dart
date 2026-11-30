@@ -22,6 +22,7 @@ import 'package:oral_collector/features/recording/domain/entities/local_recordin
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
@@ -189,8 +190,10 @@ void main() {
     required bool online,
     ProjectNotifier? projects,
     LocalRecordingRepository? device,
+    bool web = false,
   }) => ProviderContainer(
     overrides: [
+      isWebPlatformProvider.overrideWithValue(web),
       recordingApiRepositoryProvider.overrideWithValue(api),
       localRecordingRepositoryProvider.overrideWithValue(device ?? local),
       projectNotifierProvider.overrideWith(
@@ -2982,6 +2985,58 @@ void main() {
         ),
       );
     });
+
+    test('a refresh on «Esperando» asks the numbers, never the list', () async {
+      missingOnServer(4);
+      await onDevice('waiting', storytellerId: null);
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.setView(RecordingsView.waiting);
+
+      await notifier.fetchRecordings();
+      await pumpUntil(
+        () => container.read(recordingsListNotifierProvider).missingCount == 5,
+      );
+
+      expect(shownIds(container), {'waiting'});
+      verifyNever(
+        () => api.listRecordings(
+          any(),
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          userId: any(named: 'userId'),
+          storytellerId: any(named: 'storytellerId'),
+          reviewFlag: any(named: 'reviewFlag'),
+          anyReviewFlag: any(named: 'anyReviewFlag'),
+        ),
+      );
+    });
+
+    test(
+      'the web counts nothing waiting and never lands on «Esperando»',
+      () async {
+        onServer(anyMissing: false, answer: () async => const []);
+        missingOnServer(0);
+        await onDevice('waiting', storytellerId: null);
+        final container = makeContainer(
+          online: true,
+          device: realLocal,
+          web: true,
+        );
+        addTearDown(container.dispose);
+        final notifier = container.read(
+          recordingsListNotifierProvider.notifier,
+        );
+
+        await notifier.setView(RecordingsView.waiting);
+        await pumpEventQueue();
+
+        final state = container.read(recordingsListNotifierProvider);
+        expect(state.view, RecordingsView.all);
+        expect(state.waitingCount, 0);
+      },
+    );
 
     test('a search or a filter never changes the two numbers', () async {
       onServer(anyMissing: false, answer: () async => const []);

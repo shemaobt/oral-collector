@@ -50,7 +50,7 @@ class AppLink extends StatelessWidget {
           spacing: 4,
           children: [
             BrushSign(sign, size: 14, color: c.foreground),
-            Text(label),
+            Flexible(child: Text(label)),
           ],
         ),
       },

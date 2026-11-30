@@ -19,6 +19,7 @@ import '../../domain/entities/server_recording.dart';
 import '../../domain/repositories/recording_api_repository.dart';
 import '../../domain/server_deletion_policy.dart';
 import '../trim_load_error.dart';
+import 'recording_session_notifier.dart';
 import 'recordings_list_state.dart';
 
 /// Outcome of [RecordingsListNotifier.deleteRecording], so the screen can pick
@@ -239,6 +240,14 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final answered = _answered;
     final sameProject = _numbersProject == projectId;
     _numbersProject = projectId;
+    if (state.view == RecordingsView.waiting) {
+      state = state.copyWith(
+        device: sameProject ? null : const [],
+        clearMissingOnServer: !sameProject || !online,
+      );
+      _askNumbers(projectId, gen, online: online);
+      return;
+    }
     final held = answered == question && state.recordings.isNotEmpty;
 
     // Reset isLoadingMore here so a superseded in-flight loadMore that bails on
@@ -317,8 +326,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
+  bool get _onWeb => ref.read(isWebPlatformProvider);
+
   void _askNumbers(String projectId, int gen, {required bool online}) {
-    unawaited(_readDevice(projectId, gen));
+    if (!_onWeb) unawaited(_readDevice(projectId, gen));
     if (online) unawaited(_askMissingOnServer(projectId, gen));
   }
 
@@ -794,7 +805,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     state = state.copyWith(selectedFilter: filter);
   }
 
-  Future<void> setView(RecordingsView view, {bool refresh = true}) async {
+  Future<void> setView(RecordingsView chosen, {bool refresh = true}) async {
+    final view = chosen == RecordingsView.waiting && _onWeb
+        ? RecordingsView.all
+        : chosen;
     state = state.copyWith(view: view);
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
     if (view != RecordingsView.waiting) {
