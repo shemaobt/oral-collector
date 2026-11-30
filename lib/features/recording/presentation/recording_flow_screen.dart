@@ -43,7 +43,7 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
     if (result != null && !ref.watch(isWebPlatformProvider)) {
       return Scaffold(
         body: SaveRecordingForm(
-          target: (result: result, kept: false),
+          target: result,
           onSaved: () => context.go('/home'),
         ),
       );

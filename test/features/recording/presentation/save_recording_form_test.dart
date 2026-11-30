@@ -99,19 +99,18 @@ void main() {
 
   final open = <ProviderSubscription<SaveRecordingState>>[];
 
-  SaveRecordingNotifier form(RecordingResult result, {bool kept = false}) {
-    final provider = saveRecordingProvider((result: result, kept: kept));
+  SaveRecordingNotifier form(RecordingResult result) {
+    final provider = saveRecordingProvider(result);
     open.add(container.listen(provider, (_, _) {}));
     return container.read(provider.notifier);
   }
 
-  SaveRecordingNotifier filled(RecordingResult result, {bool kept = false}) =>
-      form(result, kept: kept)
-        ..choose('st-iraci')
-        ..describe(' $_thirtyTwoLetters\n');
+  SaveRecordingNotifier filled(RecordingResult result) => form(result)
+    ..choose('st-iraci')
+    ..describe(' $_thirtyTwoLetters\n');
 
   SaveRecordingState stateOf(RecordingResult result) =>
-      container.read(saveRecordingProvider((result: result, kept: false)));
+      container.read(saveRecordingProvider(result));
 
   bool canSave(RecordingResult result) => stateOf(result).canSave;
 
@@ -159,6 +158,7 @@ void main() {
     await notifier.save(locale: 'pt');
 
     await expectSavedAs(result, '23 nov, 14:32');
+    expect((await sessions.getById('sess-1'))!.status, 'completed');
   });
 
   test('1c — a failed save writes nothing, then saves', () async {
@@ -239,7 +239,7 @@ void main() {
         .read(interruptedSessionsNotifierProvider.notifier)
         .save('sess-1');
 
-    await filled(kept!, kept: true).save(locale: 'pt');
+    await filled(kept!).save(locale: 'pt');
 
     await expectSavedAs(result, '22 nov, 09:05');
     expect(unsaved(), isNot(contains('sess-1')));

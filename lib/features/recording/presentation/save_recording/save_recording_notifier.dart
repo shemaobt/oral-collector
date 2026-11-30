@@ -15,7 +15,7 @@ import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_state.dart';
 
-typedef SaveRecordingTarget = ({RecordingResult result, bool kept});
+typedef SaveRecordingTarget = RecordingResult;
 
 class SaveRecordingState {
   const SaveRecordingState({this.storytellerId, this.description = ''});
@@ -46,7 +46,7 @@ class SaveRecordingNotifier
   }
 
   Future<void> _restore() async {
-    final draft = await _drafts.read(arg.result.filePath);
+    final draft = await _drafts.read(arg.filePath);
     if (draft == null || _touched) return;
     state = SaveRecordingState(
       storytellerId: draft.storytellerId,
@@ -70,7 +70,7 @@ class SaveRecordingNotifier
     state = next;
     unawaited(
       _drafts.write(
-        arg.result.filePath,
+        arg.filePath,
         ConfirmationDraft(
           title: '',
           description: next.description,
@@ -92,14 +92,14 @@ class SaveRecordingNotifier
   }
 
   Future<void> _write(String locale) async {
-    final result = arg.result;
+    final result = arg;
     final interrupted = ref.read(interruptedSessionsNotifierProvider.notifier);
     final projectId = ref.read(projectNotifierProvider).activeProject?.id ?? '';
     final repo = ref.read(localRecordingRepositoryProvider);
     final sync = ref.read(syncNotifierProvider.notifier);
     final userId = ref.read(authNotifierProvider).currentUser?.id;
     final sessionId = result.sessionId;
-    final (:title, startedAt: _) = await recording(locale);
+    final (:title, startedAt: _, :kept) = await recording(locale);
     final savedAt = DateTime.now();
 
     await repo.saveRecording(
@@ -124,7 +124,7 @@ class SaveRecordingNotifier
         uploadedBytes: 0,
       ),
     );
-    if (arg.kept && sessionId != null) {
+    if (kept && sessionId != null) {
       await interrupted.confirmRecovery(
         sessionId,
         keepPath: result.filePath,
@@ -135,11 +135,13 @@ class SaveRecordingNotifier
     unawaited(sync.processQueue());
   }
 
-  Future<({String title, DateTime? startedAt})> recording(String locale) async {
+  Future<({String title, DateTime? startedAt, bool kept})> recording(
+    String locale,
+  ) async {
     final projectId = ref.read(projectNotifierProvider).activeProject?.id ?? '';
     final recordings = ref.read(localRecordingRepositoryProvider);
     final sessions = ref.read(recordingSessionRepositoryProvider);
-    final sessionId = arg.result.sessionId;
+    final sessionId = arg.sessionId;
     final session = sessionId == null
         ? null
         : await sessions.getById(sessionId);
@@ -151,6 +153,7 @@ class SaveRecordingNotifier
         existing: existing.map((r) => r.title),
       ),
       startedAt: session?.startedAt,
+      kept: session?.status == 'crashed',
     );
   }
 }

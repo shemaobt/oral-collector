@@ -34,9 +34,9 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   late final StateController<RecordingResult?> _decision = ref.read(
     pendingRecordingDecisionProvider.notifier,
   );
-  ({String title, DateTime? startedAt})? _recording;
+  ({String title, DateTime? startedAt, bool kept})? _recording;
 
-  RecordingResult get _result => widget.target.result;
+  RecordingResult get _result => widget.target;
 
   @override
   void initState() {
@@ -79,7 +79,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
 
   String _whenKept(AppLocalizations l10n) {
     final startedAt = _recording?.startedAt;
-    if (!widget.target.kept) return l10n.saveForm_recordedNow;
+    if (_recording?.kept != true) return l10n.saveForm_recordedNow;
     if (startedAt == null) return '';
     return l10n.saveForm_keptWhen(
       formatWhen(
