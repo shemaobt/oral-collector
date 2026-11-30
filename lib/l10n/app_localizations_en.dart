@@ -1645,23 +1645,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get genre_title => 'Genre';
-
-  @override
-  String get genre_notFound => 'Genre not found';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count recordings',
-      one: '1 recording',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get format_justNow => 'just now';
 
   @override

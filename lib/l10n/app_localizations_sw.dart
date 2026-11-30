@@ -1660,23 +1660,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get genre_title => 'Aina';
-
-  @override
-  String get genre_notFound => 'Aina haikupatikana';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'rekodi $count',
-      one: 'rekodi 1',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get format_justNow => 'sasa hivi';
 
   @override

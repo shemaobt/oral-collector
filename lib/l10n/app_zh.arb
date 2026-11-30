@@ -657,16 +657,6 @@
       }
     }
   },
-  "genre_title": "体裁",
-  "genre_notFound": "未找到体裁",
-  "genre_recordingCount": "{count, plural, =1{1 条录音} other{{count} 条录音}}",
-  "@genre_recordingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "format_justNow": "刚刚",
   "format_minutesAgo": "{count}分钟前",
   "@format_minutesAgo": {
