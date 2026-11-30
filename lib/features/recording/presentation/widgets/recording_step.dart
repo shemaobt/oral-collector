@@ -161,6 +161,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       widget.subcategoryId,
       genreName: widget.genreName,
       subcategoryName: widget.subcategoryName,
+      stillWanted: () =>
+          mounted && TickerMode.getValuesNotifier(context).value.enabled,
     );
   }
 
