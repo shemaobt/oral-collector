@@ -13,6 +13,7 @@ import '../../../../shared/widgets/app_selector.dart';
 import '../../../../shared/widgets/app_switch.dart';
 import '../../../../shared/widgets/app_tick.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/step_dots.dart';
 
 void _nothing() {}
 
@@ -26,7 +27,7 @@ class KitFields extends StatelessWidget {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: SpacingScale.s24,
-      children: [_Fields(), _Marks(), _Options(), _Filters()],
+      children: [_Fields(), _Marks(), _Options(), _Filters(), _Dots()],
     );
   }
 }
@@ -249,3 +250,12 @@ class _Filters extends StatelessWidget {
 }
 
 void _ignoreIndex(int _) {}
+
+class _Dots extends StatelessWidget {
+  const _Dots();
+
+  @override
+  Widget build(BuildContext context) {
+    return const StepDots(step: 3, count: 5, semanticLabel: 'Passo 3 de 5');
+  }
+}
