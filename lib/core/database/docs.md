@@ -134,13 +134,16 @@ Path: @/lib/core/database
     storyteller at v6, and (ENG-420) a `RecordingSessions` row in each of its
     five statuses at v13, asserting the rows and fields survive the upgrade —
     the sessions case is also what proves the new v14 anchor columns come out
-    `null` rather than guessed at.
+    `null` rather than guessed at. (ENG-3298) a v14 database holding pending
+    recordings, a pending edit, an unsent storyteller and a session in each
+    status keeps every value at v15, with both owner columns `null`.
   - [/test/core/database/migration_interruption_test.dart](../../../test/core/database/migration_interruption_test.dart) —
     the durability half (ENG-425). It seeds a real file at an old version, kills
     the migration mid-flight with a `QueryInterceptor` that throws on a chosen
     `ALTER TABLE`, then reopens the same file and asserts it opens, reaches the
     current version, still holds the seeded recording, and still takes writes.
-    It asserts nothing about statements or transactions, so it survives a change
+    (ENG-3298) a v14 seed with an unsent storyteller, killed inside
+    `from14To15`, reaches v15 with its rows intact. It asserts nothing about statements or transactions, so it survives a change
     of approach.
 
 ### Things to Know

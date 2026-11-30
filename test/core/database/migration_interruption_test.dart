@@ -71,7 +71,10 @@ void main() {
     () async {
       await _seedAtV14(dbFile);
 
-      await _killMigration(dbFile, at: _nthAddColumn(2));
+      await _killMigration(
+        dbFile,
+        at: _nthAddColumnOn('local_storytellers', 1),
+      );
 
       final db = AppDatabase.forTesting(NativeDatabase(dbFile));
       try {
@@ -170,8 +173,6 @@ Future<void> _seedAtV12(File file) async {
   }
 }
 
-/// Writes a v14-shaped database holding one un-uploaded recording and one
-/// storyteller not sent.
 Future<void> _seedAtV14(File file) async {
   final db = v14.DatabaseAtV14(NativeDatabase(file));
   try {
@@ -258,12 +259,6 @@ bool Function(String) _nthAddColumnOn(String table, int n) {
     }
     return ++seen == n;
   };
-}
-
-/// Matches the [n]th `ADD COLUMN` issued during one migration, on any table.
-bool Function(String) _nthAddColumn(int n) {
-  var seen = 0;
-  return (statement) => statement.contains('ADD COLUMN') && ++seen == n;
 }
 
 /// Aborts the migration at a chosen DDL statement the way a dying process
