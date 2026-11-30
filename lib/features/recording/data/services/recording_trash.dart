@@ -97,12 +97,12 @@ class RecordingTrash {
   }) async {
     if (isWeb) return false;
     final meta = await _sessionMeta(sessionId);
-    final data = meta == null ? null : await _readMeta(meta);
-    if (data == null) return false;
-    final moves = _movesBack(data);
+    final note = meta == null ? null : await _readNote(meta);
+    if (note == null) return false;
+    final moves = note.back;
     if (!await _canMove(moves)) return false;
 
-    await sessions.restoreStatus(sessionId, data['status'] as String);
+    await sessions.restoreStatus(sessionId, note.status);
     if (!await _moveAll(moves)) {
       await sessions.markDiscarded(sessionId);
       return false;
@@ -117,8 +117,8 @@ class RecordingTrash {
     required ErrorReporter reporter,
   }) async {
     try {
-      await _reconcileRecordings(sessions);
-      await pruneOldTrash();
+      final corrupt = await _reconcileRecordings(sessions, reporter);
+      await pruneOldTrash(keeping: corrupt);
     } on FileSystemException catch (error, stack) {
       reporter.reportError(error, stack);
       return;
@@ -126,42 +126,67 @@ class RecordingTrash {
     await thenScan();
   }
 
-  static Future<void> _reconcileRecordings(
+  static Future<Set<String>> _reconcileRecordings(
     RecordingSessionRepository sessions,
+    ErrorReporter reporter,
   ) async {
+    final corrupt = <String>{};
     final metas = [
       await for (final entity in (await _trashDir()).list())
         if (entity is File && entity.path.endsWith(_sessionSuffix)) entity,
     ];
     for (final meta in metas) {
-      final data = await _readMeta(meta);
-      if (data == null) continue;
-      final row = await sessions.getById(data['sessionId'] as String);
+      final note = await _readNote(meta);
+      if (note == null) {
+        final name = p.basename(meta.path);
+        reporter.reportError(
+          FormatException('corrupt trash note', name),
+          StackTrace.current,
+        );
+        corrupt.add(_stampOf(name));
+        continue;
+      }
+      final row = await sessions.getById(note.sessionId);
       if (row == null || row.status == 'discarded') continue;
       final pending = [
-        for (final m in _movesBack(data))
+        for (final m in note.back)
           if (await File(m.from).exists()) m,
       ];
       if (await _canMove(pending) && await _moveAll(pending)) {
         await meta.delete();
       }
     }
+    return corrupt;
   }
 
-  static Future<Map<String, dynamic>?> _readMeta(File meta) async {
+  static String _stampOf(String name) => name.split('_').first;
+
+  static Future<
+    ({String sessionId, String status, List<({String from, String to})> back})?
+  >
+  _readNote(File meta) async {
+    final Object? data;
     try {
-      return jsonDecode(await meta.readAsString()) as Map<String, dynamic>;
+      data = jsonDecode(utf8.decode(await meta.readAsBytes()));
     } on FormatException {
       return null;
     }
+    if (data case {
+      'sessionId': final String sessionId,
+      'status': final String status,
+      'files': final List files,
+    }) {
+      final back = [
+        for (final f in files)
+          if (f case {'from': final String from, 'to': final String to})
+            (from: to, to: from),
+      ];
+      if (back.length == files.length) {
+        return (sessionId: sessionId, status: status, back: back);
+      }
+    }
+    return null;
   }
-
-  static List<({String from, String to})> _movesBack(
-    Map<String, dynamic> data,
-  ) => [
-    for (final f in (data['files'] as List).cast<Map<String, dynamic>>())
-      (from: f['to'] as String, to: f['from'] as String),
-  ];
 
   static Future<bool> _canMove(List<({String from, String to})> moves) async {
     for (final m in moves) {
@@ -214,7 +239,10 @@ class RecordingTrash {
     return true;
   }
 
-  static Future<void> pruneOldTrash({int maxAgeHours = 24}) async {
+  static Future<void> pruneOldTrash({
+    int maxAgeHours = 24,
+    Set<String> keeping = const {},
+  }) async {
     if (kIsWeb) return;
 
     final dir = await _trashDir();
@@ -223,6 +251,7 @@ class RecordingTrash {
     final cutoff = DateTime.now().subtract(Duration(hours: maxAgeHours));
 
     await for (final entity in dir.list(followLinks: false)) {
+      if (keeping.contains(_stampOf(p.basename(entity.path)))) continue;
       try {
         final stat = await entity.stat();
         if (stat.modified.isBefore(cutoff)) {
