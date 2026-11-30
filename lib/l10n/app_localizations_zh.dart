@@ -287,6 +287,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_seeAll => '查看全部';
 
   @override
+  String get home_tableRecording => '录音';
+
+  @override
+  String get home_tableWhen => '时间';
+
+  @override
+  String get home_tableState => '状态';
+
+  @override
   String get home_inviteAsMember => '邀请以成员身份加入';
 
   @override

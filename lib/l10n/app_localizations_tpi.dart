@@ -293,6 +293,15 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_seeAll => 'Lukim olgeta';
 
   @override
+  String get home_tableRecording => 'Rekoding';
+
+  @override
+  String get home_tableWhen => 'Wanem taim';
+
+  @override
+  String get home_tableState => 'Stetas';
+
+  @override
   String get home_inviteAsMember => 'Invitesen long kam memba';
 
   @override

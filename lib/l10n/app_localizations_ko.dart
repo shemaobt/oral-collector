@@ -287,6 +287,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_seeAll => '모두 보기';
 
   @override
+  String get home_tableRecording => '녹음';
+
+  @override
+  String get home_tableWhen => '언제';
+
+  @override
+  String get home_tableState => '상태';
+
+  @override
   String get home_inviteAsMember => '구성원으로 참여 초대';
 
   @override

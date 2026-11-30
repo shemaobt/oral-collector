@@ -291,6 +291,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get home_seeAll => 'Ver todas';
 
   @override
+  String get home_tableRecording => 'Gravação';
+
+  @override
+  String get home_tableWhen => 'Quando';
+
+  @override
+  String get home_tableState => 'Estado';
+
+  @override
   String get home_inviteAsMember => 'Convite para entrar como membro';
 
   @override
