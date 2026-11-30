@@ -3047,4 +3047,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String recordings_viewWaitingCount(int count) {
     return 'En attente · $count';
   }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en attente d\'envoi',
+      one: '$count en attente d\'envoi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'Tout réessayer';
 }

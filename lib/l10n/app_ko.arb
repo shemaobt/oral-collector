@@ -1049,5 +1049,7 @@
   "recordings_viewMissing": "빠진 정보",
   "recordings_viewMissingCount": "빠진 정보 · {count}",
   "recordings_viewWaiting": "대기 중",
-  "recordings_viewWaitingCount": "대기 중 · {count}"
+  "recordings_viewWaitingCount": "대기 중 · {count}",
+  "recordings_waitingLine": "{count, plural, other{{count}개 전송 대기 중}}",
+  "recordings_retryAll": "모두 다시 시도"
 }

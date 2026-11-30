@@ -1049,5 +1049,7 @@
   "recordings_viewMissing": "Falta algo",
   "recordings_viewMissingCount": "Falta algo · {count}",
   "recordings_viewWaiting": "Esperando",
-  "recordings_viewWaitingCount": "Esperando · {count}"
+  "recordings_viewWaitingCount": "Esperando · {count}",
+  "recordings_waitingLine": "{count, plural, one{{count} esperando envío} other{{count} esperando envío}}",
+  "recordings_retryAll": "Reintentar todos"
 }

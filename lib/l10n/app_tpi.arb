@@ -1049,5 +1049,7 @@
   "recordings_viewMissing": "I no pinis",
   "recordings_viewMissingCount": "I no pinis · {count}",
   "recordings_viewWaiting": "Wet",
-  "recordings_viewWaitingCount": "Wet · {count}"
+  "recordings_viewWaitingCount": "Wet · {count}",
+  "recordings_waitingLine": "{count, plural, other{{count} i wet long salim}}",
+  "recordings_retryAll": "Traim olgeta gen"
 }

@@ -1049,5 +1049,7 @@
   "recordings_viewMissing": "À compléter",
   "recordings_viewMissingCount": "À compléter · {count}",
   "recordings_viewWaiting": "En attente",
-  "recordings_viewWaitingCount": "En attente · {count}"
+  "recordings_viewWaitingCount": "En attente · {count}",
+  "recordings_waitingLine": "{count, plural, one{{count} en attente d'envoi} other{{count} en attente d'envoi}}",
+  "recordings_retryAll": "Tout réessayer"
 }

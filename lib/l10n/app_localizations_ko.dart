@@ -2893,4 +2893,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String recordings_viewWaitingCount(int count) {
     return '대기 중 · $count';
   }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 전송 대기 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => '모두 다시 시도';
 }

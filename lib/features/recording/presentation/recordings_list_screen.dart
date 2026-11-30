@@ -16,6 +16,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../features/auth/data/providers/role_provider.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_field.dart';
+import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_sheet.dart';
@@ -38,7 +39,6 @@ import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/register.dart';
 import '../domain/entities/review_pendency.dart';
-import '../domain/upload_status_actions.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
 import 'widgets/active_filter_chips.dart';
@@ -298,6 +298,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
             : listState.selectedReviewFlag != null &&
                   listState.recordings.isEmpty) &&
         (isOffline || listState.fetchFailed);
+    final waiting = listState.view == RecordingsView.waiting;
     final activeProject = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject),
     );
@@ -360,51 +361,47 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         SpacingScale.s16,
                         SpacingScale.s4,
                       ),
-                      child: Row(
-                        children: [
-                          Text(
-                            listState.loading || listState.checking
-                                ? ''
-                                : listState.hasMore
-                                ? '${shown.length}+'
-                                : l10n.recordings_count(shown.length),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.secondary,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.3,
-                            ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: waiting ? 44 : 0,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: waiting ? SpacingScale.s4 : 0,
                           ),
-                          const Spacer(),
-                          if ((listState.selectedFilter ==
-                                      StatusFilter.pending ||
-                                  listState.selectedFilter ==
-                                      StatusFilter.all) &&
-                              hasRetryableFailedUploads(shown) &&
-                              ref
-                                  .watch(roleNotifierProvider.notifier)
-                                  .canManageProject(activeProject.id))
-                            TextButton.icon(
-                              onPressed: _retryFailedUploads,
-                              icon: Icon(
-                                LucideIcons.refreshCw,
-                                size: 14,
-                                color: colors.primary,
-                              ),
-                              label: Text(
-                                l10n.recordings_retryFailedUploads,
-                                style: TextStyle(
-                                  color: colors.primary,
-                                  fontSize: 12,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            runAlignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                waiting
+                                    ? l10n.recordings_waitingLine(
+                                        listState.waitingCount,
+                                      )
+                                    : listState.loading || listState.checking
+                                    ? ''
+                                    : listState.hasMore
+                                    ? '${shown.length}+'
+                                    : l10n.recordings_count(shown.length),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.secondary,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.3,
                                 ),
                               ),
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: SpacingScale.s8,
+                              if (waiting &&
+                                  ref
+                                      .watch(roleNotifierProvider.notifier)
+                                      .canManageProject(activeProject.id))
+                                AppLink(
+                                  label: l10n.recordings_retryAll,
+                                  sign: Sign.again,
+                                  onPressed: _retryFailedUploads,
                                 ),
-                                visualDensity: VisualDensity.compact,
-                              ),
-                            ),
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),

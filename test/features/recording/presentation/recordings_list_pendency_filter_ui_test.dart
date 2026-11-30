@@ -5,10 +5,12 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
@@ -140,11 +142,17 @@ Future<void> pumpList(
   required RecordingsListState listState,
   bool online = false,
   PendencyKind? flag = PendencyKind.classification,
+  bool manager = false,
+  Locale locale = const Locale('en'),
+  double scale = 1.0,
 }) async {
   await pumpAtTextScale(
     tester,
+    locale: locale,
+    scale: scale,
     overrides: [
       ..._overrides(online: online),
+      roleNotifierProvider.overrideWith(() => _RoleAt(manager: manager)),
       recordingsListNotifierProvider.overrideWith(
         () => _SettledListNotifier(listState),
       ),
@@ -153,6 +161,18 @@ Future<void> pumpList(
   );
   await tester.pump();
   await tester.pump();
+}
+
+class _RoleAt extends RoleNotifier {
+  _RoleAt({required bool manager}) : _manager = manager;
+
+  final bool _manager;
+
+  @override
+  RoleState build() => const RoleState();
+
+  @override
+  bool canManageProject(String projectId) => _manager;
 }
 
 void main() {
@@ -269,5 +289,58 @@ void main() {
     );
 
     expect(find.text(_l10n.recordings_count(1)), findsNothing);
+  });
+
+  testWidgets('with nothing waiting the line says 0', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      locale: const Locale('pt'),
+      listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+    );
+
+    expect(find.text('0 esperando envio'), findsOneWidget);
+  });
+
+  for (final manager in [false, true]) {
+    testWidgets('«Tentar todos de novo» shows for a manager only '
+        '(manager: $manager)', (tester) async {
+      await pumpList(
+        tester,
+        flag: null,
+        manager: manager,
+        listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+      );
+
+      expect(
+        find.text(_l10n.recordings_retryAll),
+        manager ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
+  testWidgets('at large text the waiting line breaks no word', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      manager: true,
+      locale: const Locale('pt'),
+      scale: 2.0,
+      listState: _settledEmpty.copyWith(
+        view: RecordingsView.waiting,
+        device: [
+          for (final id in ['a', 'b', 'c'])
+            _entity(id).copyWith(uploadStatus: 'local'),
+        ],
+      ),
+    );
+
+    final line = tester.renderObject<RenderParagraph>(
+      find.text('3 esperando envio'),
+    );
+    final lineHeight = line.getFullHeightForCaret(
+      const TextPosition(offset: 0),
+    );
+    expect((line.size.height / lineHeight).round(), lessThanOrEqualTo(2));
   });
 }

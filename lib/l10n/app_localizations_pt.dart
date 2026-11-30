@@ -3018,4 +3018,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String recordings_viewWaitingCount(int count) {
     return 'Esperando · $count';
   }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esperando envio',
+      one: '$count esperando envio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'Tentar todos de novo';
 }
