@@ -14,7 +14,6 @@ import '../../data/repositories/local_recording_repository.dart';
 import '../../data/server_to_local_recording.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/pending_metadata_field.dart';
-import '../../domain/entities/review_pendency.dart';
 import '../../domain/entities/server_recording.dart';
 import '../../domain/repositories/recording_api_repository.dart';
 import '../../domain/server_deletion_policy.dart';
@@ -41,7 +40,6 @@ typedef _Question = ({
   String projectId,
   String? userId,
   String? storytellerId,
-  PendencyKind? reviewFlag,
   bool anyMissing,
 });
 
@@ -216,11 +214,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
           );
   }
 
-  String? get _reviewFlagCode {
-    final kind = state.selectedReviewFlag;
-    return kind == null ? null : reviewFlagCodeFor(kind);
-  }
-
   Future<void> fetchRecordings() async {
     final gen = ++_fetchGeneration;
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
@@ -234,7 +227,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       projectId: projectId,
       userId: state.selectedUserId,
       storytellerId: state.selectedStorytellerId,
-      reviewFlag: state.selectedReviewFlag,
       anyMissing: state.view == RecordingsView.missing,
     );
     final answered = _answered;
@@ -270,9 +262,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       final sameFilters =
           answered == null ||
           (answered.userId == question.userId &&
-              answered.storytellerId == question.storytellerId &&
-              answered.reviewFlag == question.reviewFlag);
-      if (online && question.reviewFlag == null && sameFilters) {
+              answered.storytellerId == question.storytellerId);
+      if (online && sameFilters) {
         unawaited(_showDevice(question, gen));
       }
     }
@@ -280,7 +271,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     _askNumbers(projectId, gen, online: online);
 
     if (!online) {
-      final local = await _localFallback(projectId);
+      final local = await _loadLocal(projectId);
       if (gen != _fetchGeneration) return;
       _serverOffset = 0;
       _answered = question;
@@ -309,7 +300,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       );
     } catch (e, st) {
       _reportUnexpected(e, st);
-      final local = await _localFallback(projectId);
+      final local = await _loadLocal(projectId);
       if (gen != _fetchGeneration) return;
       _serverOffset = 0;
       _answered = question;
@@ -397,7 +388,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         limit: _pageSize,
         userId: state.selectedUserId,
         storytellerId: state.selectedStorytellerId,
-        reviewFlag: _reviewFlagCode,
         anyReviewFlag: state.view == RecordingsView.missing,
       );
       // A fetchRecordings started after us reset the list and offset; applying
@@ -535,7 +525,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     // discards the stale list, not the deletes done on the way to building it.
     final userId = state.selectedUserId;
     final storytellerId = state.selectedStorytellerId;
-    final reviewFlag = _reviewFlagCode;
     final anyMissing = state.view == RecordingsView.missing;
 
     final serverRecordings = await _apiRepo.listRecordings(
@@ -544,28 +533,17 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       limit: _pageSize,
       userId: userId,
       storytellerId: storytellerId,
-      reviewFlag: reviewFlag,
       anyReviewFlag: anyMissing,
     );
-    // A pendency filter takes the server's answer alone. The counts that send
-    // the user here only cover uploaded and verified recordings, so a row that
-    // has never left this phone was never part of the number tapped; merging
-    // the device in would pad the list with recordings the filter never
-    // considered.
-    final localRecordings = reviewFlag != null
-        ? const <LocalRecordingEntity>[]
-        : (await _loadLocal(projectId)) ?? const <LocalRecordingEntity>[];
+    final localRecordings =
+        (await _loadLocal(projectId)) ?? const <LocalRecordingEntity>[];
 
     final serverIds = {for (final s in serverRecordings) s.id};
     var localOnly = localRecordings
         .where((r) => r.serverId == null || !serverIds.contains(r.serverId))
         .toList();
 
-    final unfiltered =
-        userId == null &&
-        storytellerId == null &&
-        reviewFlag == null &&
-        !anyMissing;
+    final unfiltered = userId == null && storytellerId == null && !anyMissing;
 
     // This page is where a sweep begins, so a project past one page can heal
     // once pagination reaches the end instead of never (ENG-400). It is stamped
@@ -773,19 +751,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
-  /// What to show when the server is out of reach.
-  ///
-  /// Nothing, while a pendency filter is on: only the server can say which
-  /// recordings carry a flag, so falling back to the device would put the whole
-  /// project on screen underneath a filter chip that says otherwise. An empty
-  /// list under a visible filter is legible; a full one silently lies.
-  Future<List<LocalRecordingEntity>?> _localFallback(String projectId) async {
-    if (state.selectedReviewFlag != null) {
-      return const <LocalRecordingEntity>[];
-    }
-    return _loadLocal(projectId);
-  }
-
   void setGenreFilter(String? genreId) {
     if (genreId == null) {
       state = state.copyWith(clearGenreId: true);
@@ -841,26 +806,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     await fetchRecordings();
   }
 
-  /// Narrows the list to one pendency, or widens it back when [kind] is null.
-  ///
-  /// A server-side filter, unlike genre or status: those sieve the page already
-  /// in memory, which would hide every flagged recording past the first page and
-  /// put a smaller number on screen than the counter that sent the user here.
-  ///
-  /// [refresh] is for the screen's initState, which applies the filter and then
-  /// refreshes everything itself; fetching here too would ask twice.
-  Future<void> setReviewFlagFilter(
-    PendencyKind? kind, {
-    bool refresh = true,
-  }) async {
-    if (kind == null) {
-      state = state.copyWith(clearReviewFlag: true);
-    } else {
-      state = state.copyWith(selectedReviewFlag: kind);
-    }
-    if (refresh) await fetchRecordings();
-  }
-
   Future<void> clearAllFilters({bool clearSearch = false}) async {
     state = state.copyWith(
       selectedFilter: StatusFilter.all,
@@ -868,7 +813,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       clearSubcategoryId: true,
       clearStorytellerId: true,
       clearUserId: true,
-      clearReviewFlag: true,
       searchQuery: clearSearch ? '' : state.searchQuery,
     );
     await fetchRecordings();
