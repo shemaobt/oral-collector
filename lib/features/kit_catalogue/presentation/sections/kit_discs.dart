@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_link.dart';
@@ -7,6 +9,7 @@ import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/round_button.dart';
+import '../../../../shared/widgets/user_avatar.dart';
 import '../kit_item.dart';
 
 void _nothing() {}
@@ -20,14 +23,18 @@ class KitDiscs extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _Tones(),
-        SizedBox(height: 24),
+        SizedBox(height: SpacingScale.s24),
         _Sizes(),
-        SizedBox(height: 24),
+        SizedBox(height: SpacingScale.s24),
+        _People(),
+        SizedBox(height: SpacingScale.s24),
         _WordButtons(),
-        SizedBox(height: 24),
+        SizedBox(height: SpacingScale.s24),
         _SmallButtons(),
-        SizedBox(height: 24),
+        SizedBox(height: SpacingScale.s24),
         _FullWidth(),
+        SizedBox(height: SpacingScale.s24),
+        _OnCard(),
       ],
     );
   }
@@ -128,8 +135,8 @@ class _WordButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Wrap(
-      spacing: 16,
-      runSpacing: 16,
+      spacing: SpacingScale.s16,
+      runSpacing: SpacingScale.s16,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         AppButton(label: 'Salvar', onPressed: _nothing),
@@ -157,8 +164,8 @@ class _SmallButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Wrap(
-      spacing: 16,
-      runSpacing: 16,
+      spacing: SpacingScale.s16,
+      runSpacing: SpacingScale.s16,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         AppButton(
@@ -191,7 +198,7 @@ class _FullWidth extends StatelessWidget {
           width: double.infinity,
           child: AppButton(label: 'Entrar', onPressed: _nothing),
         ),
-        SizedBox(height: 12),
+        SizedBox(height: SpacingScale.s12),
         SizedBox(
           width: double.infinity,
           child: AppButton(
@@ -201,6 +208,66 @@ class _FullWidth extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _People extends StatelessWidget {
+  const _People();
+
+  @override
+  Widget build(BuildContext context) {
+    return const KitWrap(
+      children: [
+        KitItem(
+          label: 'Pessoa: iniciais',
+          child: UserAvatar(radius: 22, displayName: 'Maria Silva'),
+        ),
+      ],
+    );
+  }
+}
+
+class _OnCard extends StatelessWidget {
+  const _OnCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.of(context).card,
+        borderRadius: BorderRadius.circular(RadiusScale.r24),
+      ),
+      child: const Padding(
+        padding: EdgeInsets.all(SpacingScale.s16),
+        child: Wrap(
+          spacing: SpacingScale.s12,
+          runSpacing: SpacingScale.s12,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            RoundButton.sign(
+              sign: Sign.plus,
+              semanticLabel: 'Fechar',
+              onPressed: _nothing,
+              size: RoundButtonSize.small,
+              tone: RoundButtonTone.onCard,
+              turns: 0.125,
+            ),
+            AppButton(
+              label: 'Novo projeto',
+              onPressed: _nothing,
+              sign: Sign.plus,
+              tone: HandCutButtonTone.quiet,
+              size: HandCutButtonSize.small,
+            ),
+            AppButton(
+              label: 'Salvar',
+              onPressed: _nothing,
+              size: HandCutButtonSize.small,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
