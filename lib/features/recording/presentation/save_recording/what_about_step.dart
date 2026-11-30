@@ -49,6 +49,9 @@ class _WhatAboutStepState extends ConsumerState<WhatAboutStep> {
     });
     final state = ref.watch(provider);
     final missing = missingDescriptionGraphemes(state.description);
+    final meta = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: AppColors.of(context).secondary);
     return SaveStepFrame(
       step: 2,
       onBack: widget.onBack,
@@ -61,23 +64,27 @@ class _WhatAboutStepState extends ConsumerState<WhatAboutStep> {
         children: [
           AppField(
             controller: _text,
-            helper: l10n.saveForm_atLeastLetters(minDescriptionGraphemes),
             minLines: 5,
             maxLines: 10,
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
             onChanged: ref.read(provider.notifier).describe,
           ),
-          if (missing > 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                l10n.saveForm_lettersMissing(missing),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.of(context).secondary,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  l10n.saveForm_atLeastLetters(minDescriptionGraphemes),
+                  style: meta,
                 ),
-              ),
+                if (missing > 0)
+                  Text(l10n.saveForm_lettersMissing(missing), style: meta),
+              ],
             ),
+          ),
         ],
       ),
       foot: AppButton(
