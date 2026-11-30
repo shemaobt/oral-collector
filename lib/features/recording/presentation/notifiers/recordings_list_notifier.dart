@@ -239,6 +239,14 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final answered = _answered;
     final sameProject = _numbersProject == projectId;
     _numbersProject = projectId;
+    if (state.view == RecordingsView.waiting) {
+      state = state.copyWith(
+        device: sameProject ? null : const [],
+        clearMissingOnServer: !sameProject || !online,
+      );
+      _askNumbers(projectId, gen, online: online);
+      return;
+    }
     final held = answered == question && state.recordings.isNotEmpty;
 
     // Reset isLoadingMore here so a superseded in-flight loadMore that bails on
