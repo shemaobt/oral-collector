@@ -22,6 +22,7 @@ import 'package:oral_collector/features/recording/domain/entities/local_recordin
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
@@ -58,6 +59,9 @@ class _FakeLocal implements LocalRecordingRepository {
   @override
   Future<List<LocalRecording>> getAllRecordings(String projectId) async =>
       const [];
+
+  @override
+  Future<List<LocalRecording>> getPendingWebUploads() async => const [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -145,6 +149,7 @@ Future<void> pumpList(
   bool manager = false,
   Locale locale = const Locale('en'),
   double scale = 1.0,
+  bool web = false,
 }) async {
   await pumpAtTextScale(
     tester,
@@ -153,6 +158,7 @@ Future<void> pumpList(
     overrides: [
       ..._overrides(online: online),
       roleNotifierProvider.overrideWith(() => _RoleAt(manager: manager)),
+      isWebPlatformProvider.overrideWithValue(web),
       recordingsListNotifierProvider.overrideWith(
         () => _SettledListNotifier(listState),
       ),
@@ -343,4 +349,17 @@ void main() {
     );
     expect((line.size.height / lineHeight).round(), lessThanOrEqualTo(2));
   });
+
+  for (final web in [true, false]) {
+    testWidgets('the selector has ${web ? 'two' : 'three'} views '
+        '(web: $web)', (tester) async {
+      await pumpList(tester, flag: null, web: web, listState: _settledEmpty);
+
+      expect(tester.widget<AppSelector>(find.byType(AppSelector)).labels, [
+        _l10n.recordings_viewAll,
+        _l10n.recordings_viewMissing,
+        if (!web) _l10n.recordings_viewWaiting,
+      ]);
+    });
+  }
 }
