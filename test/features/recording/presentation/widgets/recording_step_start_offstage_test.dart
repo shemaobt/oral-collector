@@ -12,9 +12,9 @@ import 'package:oral_collector/features/recording/presentation/widgets/recording
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _StartSpy extends RecordingSessionNotifier {
-  bool Function()? stillWanted;
+bool Function()? _stillWanted;
 
+class _StartSpy extends RecordingSessionNotifier {
   @override
   RecordingState build() => const RecordingState();
 
@@ -35,7 +35,7 @@ class _StartSpy extends RecordingSessionNotifier {
     String? subcategoryName,
     bool Function()? stillWanted,
   }) async {
-    this.stillWanted = stillWanted;
+    _stillWanted = stillWanted;
     return true;
   }
 }
@@ -91,12 +91,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(spy.stillWanted!(), isTrue);
+      expect(_stillWanted!(), isTrue);
 
       navigator.currentState!.pop();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(spy.stillWanted!(), isFalse);
+      expect(_stillWanted!(), isFalse);
       await tester.pumpAndSettle();
     },
   );
