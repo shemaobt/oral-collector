@@ -153,7 +153,7 @@ SpacingScale/RadiusScale/MotionScale/OpacityScale ─► AppSpacing/AppRadii/App
   because its `Color(int.parse(...))` construction is raw color construction —
   allowed only under this folder. Its input is runtime data (e.g. a genre's
   server-supplied color), not a hardcoded literal. Callers are the
-  genre/subcategory selection steps and the genre detail screen; the icon mapper
+  genre/subcategory selection steps; the icon mapper
   it used to share a file with stays in
   [/lib/shared/utils/genre_helpers.dart](/lib/shared/utils/genre_helpers.dart).
 
