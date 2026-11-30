@@ -16,9 +16,8 @@ Path: @/lib/core/theme
 - This directory is the **single source of all `Color` construction** in the
   app. Alongside the themed palette it also holds the non-themed color machinery:
   the genre colours
-  ([genre_colors.dart](genre_colors.dart)) and the runtime hex-string parser
-  ([color_hex.dart](color_hex.dart)). Both live here because the `obt_lints`
-  rules forbid raw `Color(...)` everywhere outside this folder.
+  ([genre_colors.dart](genre_colors.dart)). They live here because the
+  `obt_lints` rules forbid raw `Color(...)` everywhere outside this folder.
 - All token families follow one **hybrid** pattern: a source-of-truth scale
   (semantic color constants assembled into `AppColorSet`; `const` scales
   `SpacingScale` / `RadiusScale` / `MotionScale` /
@@ -98,7 +97,7 @@ Path: @/lib/core/theme
   `info`→`warning` (ADR-0007). To absorb that migration `AppColors` gained the
   neutral anchors `white`/`black`/`transparent` (pure primitives, distinct from
   the off-white `brandBranco` / near-black `brandPreto` brand tokens); the genre
-  accents live in `GenreColors` ([genre_colors.dart](genre_colors.dart)) and the runtime hex parser to [color_hex.dart](color_hex.dart).
+  accents live in `GenreColors` ([genre_colors.dart](genre_colors.dart)).
 - Token values and contracts are pinned by tests under
   [/test/core/theme/](/test/core/theme) (colors in `app_colors_test.dart`;
   spacing/radii/opacity and motion, the `context.*` accessor, the resolved
@@ -147,15 +146,6 @@ SpacingScale/RadiusScale/MotionScale/OpacityScale ─► AppSpacing/AppRadii/App
   `GenreTone` with a disc colour and the colour on it. `forGenre(index, id)` picks by list position, cycling
   every four, and returns `null` for the unclassified genre, which has no colour.
   Read it through `GenreColors.of(context)`.
-- **`parseHexColor`** ([color_hex.dart](color_hex.dart)) turns a `#RRGGBB` /
-  `RRGGBB` string into an opaque `Color`, returning a fallback (`AppColors.primary`
-  by default) on null/malformed input. It lives here, not with the genre helpers,
-  because its `Color(int.parse(...))` construction is raw color construction —
-  allowed only under this folder. Its input is runtime data (e.g. a genre's
-  server-supplied color), not a hardcoded literal. Callers are the
-  genre/subcategory selection steps; the icon mapper
-  it used to share a file with stays in
-  [/lib/shared/utils/genre_helpers.dart](/lib/shared/utils/genre_helpers.dart).
 
 ### Things to Know
 
