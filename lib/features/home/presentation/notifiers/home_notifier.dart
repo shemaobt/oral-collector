@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../project/presentation/notifiers/project_notifier.dart';
@@ -8,6 +7,7 @@ import '../../../project/presentation/notifiers/project_stats_provider.dart';
 import '../../../project/presentation/notifiers/stats_notifier.dart';
 import '../../../recording/data/providers.dart';
 import '../../../recording/domain/entities/classification.dart';
+import '../../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import 'home_state.dart';
 
@@ -21,6 +21,7 @@ class HomeNotifier extends Notifier<HomeState> {
   int _localUnclassifiedCount = 0;
   int _localIncompleteCount = 0;
   List<String> _notSentIds = const [];
+  int _notFinishedCount = 0;
   ProviderSubscription<Object?>? _projectStats;
 
   @override
@@ -76,9 +77,13 @@ class HomeNotifier extends Notifier<HomeState> {
     _localUnclassifiedCount = 0;
     _localIncompleteCount = 0;
     _notSentIds = const [];
+    _notFinishedCount = 0;
 
-    if (!kIsWeb) {
-      final repo = ref.read(localRecordingRepositoryProvider);
+    final repo = ref.read(localRecordingRepositoryProvider);
+    if (ref.read(isWebPlatformProvider)) {
+      final begun = await repo.getPendingWebUploads();
+      _notFinishedCount = begun.where((r) => r.projectId == projectId).length;
+    } else {
       final localOnly = await repo.getLocalOnlyStats(projectId);
       _localOnlyCount = localOnly.count;
       _localOnlyDuration = localOnly.durationSeconds;
@@ -115,6 +120,7 @@ class HomeNotifier extends Notifier<HomeState> {
     state = state.copyWith(
       incompleteCount: _localIncompleteCount + serverIncomplete,
       notSentIds: _notSentIds,
+      notFinishedCount: _notFinishedCount,
       totalRecordings: recordings,
       totalDuration: duration,
       unclassifiedCount: _localUnclassifiedCount + serverUnclassified,

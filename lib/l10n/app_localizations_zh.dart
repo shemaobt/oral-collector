@@ -311,6 +311,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_notSent => '未发送';
 
   @override
+  String get home_notFinished => '未发送完成';
+
+  @override
   String get home_resolve => '处理';
 
   @override

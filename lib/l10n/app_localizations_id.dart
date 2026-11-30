@@ -317,6 +317,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_notSent => 'tidak terkirim';
 
   @override
+  String get home_notFinished => 'belum selesai terkirim';
+
+  @override
   String get home_resolve => 'Selesaikan';
 
   @override

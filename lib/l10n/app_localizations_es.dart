@@ -320,6 +320,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get home_notSent => 'no se envió';
 
   @override
+  String get home_notFinished => 'no terminó de enviarse';
+
+  @override
   String get home_resolve => 'Resolver';
 
   @override

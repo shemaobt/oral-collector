@@ -311,6 +311,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_notSent => '전송 안 됨';
 
   @override
+  String get home_notFinished => '전송이 끝나지 않음';
+
+  @override
   String get home_resolve => '해결';
 
   @override

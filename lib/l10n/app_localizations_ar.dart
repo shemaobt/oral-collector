@@ -317,6 +317,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_notSent => 'لم يُرسل';
 
   @override
+  String get home_notFinished => 'لم يكتمل الإرسال';
+
+  @override
   String get home_resolve => 'حل';
 
   @override

@@ -102,6 +102,7 @@
   "home_needsDoing": "할 일",
   "home_toSave": "저장 대기",
   "home_notSent": "전송 안 됨",
+  "home_notFinished": "전송이 끝나지 않음",
   "home_resolve": "해결",
   "home_incomplete": "정보 미완성",
   "home_complete": "완성",
