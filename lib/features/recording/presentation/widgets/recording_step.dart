@@ -153,7 +153,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       widget.genreId,
       widget.subcategoryId,
       stillWanted: () =>
-          mounted && TickerMode.getValuesNotifier(context).value.enabled,
+          mounted &&
+          TickerMode.getValuesNotifier(context).value.enabled &&
+          ModalRoute.isCurrentOf(context) != false,
     );
   }
 
