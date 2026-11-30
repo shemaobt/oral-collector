@@ -292,6 +292,12 @@ Path: @/lib/shared/widgets
   flush with its start edge, in the secondary style; an error takes its place,
   one sentence at a time, same slot.
 
+- **`AppPickField`** ([app_pick_field.dart](app_pick_field.dart)) is the field
+  one taps to pick: `AppField`'s look (`onCard` too), at least 48 high, the
+  `value` at 17/500 or the `placeholder` in `secondary`, the `next` sign turned
+  down at its end. A button in semantics read as what it shows; it takes the
+  press of `Pressable`. The caller opens the picker.
+
 - **`AppPasswordField`** ([app_password_field.dart](app_password_field.dart))
   is an `AppField` for a password: the lock (18) at the start, the text hidden,
   and an eye (18) plus the word Mostrar/Ocultar at the end that gives way to the
@@ -395,13 +401,13 @@ Path: @/lib/shared/widgets
   the screen reader, which can press it.
 - **`BigChoice` and `BigChoiceRow`** ([big_choice.dart](big_choice.dart)) are the
   big choice of a person (`.person`: hand-cut disc of 56 with initials at 17,
-  weight 600, or `plus` at 18 when there are none) or a genre (`.genre`: hand-cut
+  weight 600, or a `sign` at 18 when there are none, `plus` unless given) or a genre (`.genre`: hand-cut
   disc of 64 with its `sign` at 30). At rest the card colour on the paper
   shadow; on a sheet (`AppWindow`) the `pale` tone with no shadow; chosen, `primary`
   with the mark in the card colour and the ink shadow, no ring. The name sits 8
   below at 13, weight 500 (600 chosen), centred, up to two lines. A button in
   semantics, `selected` when chosen, and it takes the press of `Pressable`.
-  `BigChoiceRow` is four equal columns 10 apart.
+  `BigChoiceRow` is four equal columns 10 apart, the empty ones left blank.
 - **`StepDots`** ([step_dots.dart](step_dots.dart)): one dot per step, 8 × 8, 6
   apart; before `step` in `primary`, the `step` one 22 wide in `accent`, the rest
   in `border`. `semanticLabel` («Passo 3 de 5») is the caller's, localised.

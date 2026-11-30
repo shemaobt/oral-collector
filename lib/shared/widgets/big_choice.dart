@@ -11,7 +11,7 @@ import 'pressable.dart';
 const double _disc = 56;
 const double _square = 64;
 const double _initialsSize = 17;
-const double _plusSize = 18;
+const double _personSignSize = 18;
 const double _genreSignSize = 30;
 const double _nameSize = 13;
 
@@ -24,8 +24,8 @@ class BigChoice extends StatelessWidget {
     required this.chosen,
     required this.onTap,
     this.initials,
-  }) : _mark = _Mark.person,
-       sign = null;
+    this.sign,
+  }) : _mark = _Mark.person;
 
   const BigChoice.genre({
     super.key,
@@ -63,7 +63,7 @@ class BigChoice extends StatelessWidget {
       _Mark.person => (
         _disc,
         initials == null
-            ? BrushSign(Sign.plus, size: _plusSize, color: ink)
+            ? BrushSign(sign ?? Sign.plus, size: _personSignSize, color: ink)
             : Text(
                 initials!,
                 style: TextStyle(
@@ -128,7 +128,10 @@ class BigChoiceRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 10,
-      children: [for (final choice in choices) Expanded(child: choice)],
+      children: [
+        for (final choice in choices) Expanded(child: choice),
+        for (var i = choices.length; i < 4; i++) const Spacer(),
+      ],
     );
   }
 }
