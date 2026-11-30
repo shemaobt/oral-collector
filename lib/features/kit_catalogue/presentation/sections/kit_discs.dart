@@ -257,7 +257,7 @@ class _OnCard extends StatelessWidget {
               label: 'Novo projeto',
               onPressed: _nothing,
               sign: Sign.plus,
-              tone: HandCutButtonTone.quiet,
+              tone: HandCutButtonTone.quietOnCard,
               size: HandCutButtonSize.small,
             ),
             AppButton(
