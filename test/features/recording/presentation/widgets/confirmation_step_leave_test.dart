@@ -149,7 +149,10 @@ late RecordingSessionRepository _sessions;
 /// draft suite documents: `ConfirmationStep.dispose` clears its pending-decision
 /// marker from a deferred microtask, and tearing the container down while that
 /// microtask is queued throws "used after dispose".
-ProviderContainer _makeContainer({PendingRecovery? pendingRecovery}) {
+ProviderContainer _makeContainer({
+  PendingRecovery? pendingRecovery,
+  bool web = false,
+}) {
   final container = ProviderContainer(
     overrides: [
       appDatabaseProvider.overrideWithValue(_db),
@@ -171,6 +174,7 @@ ProviderContainer _makeContainer({PendingRecovery? pendingRecovery}) {
       ),
       inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
       roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
+      isWebPlatformProvider.overrideWithValue(web),
     ],
   );
   if (pendingRecovery != null) {
@@ -455,8 +459,10 @@ void main() {
     await _settle(tester);
   });
 
-  testWidgets('4 — trocar de aba oferece a mesma escolha', (tester) async {
-    final container = _makeContainer();
+  testWidgets('4 — na web, trocar de aba oferece a mesma escolha', (
+    tester,
+  ) async {
+    final container = _makeContainer(web: true);
     final result = await _seedFinishedRecording();
     await tester.pumpWidget(_shellApp(container, result));
     await _settle(tester);
@@ -465,6 +471,32 @@ void main() {
     expect(find.text(_keepForLaterLabel), findsOneWidget);
     await _tapDialogAction(tester, _keepForLaterLabel);
 
+    expect(File(result.filePath).existsSync(), isTrue);
+    expect(
+      _unsavedList(container).map((s) => s.sessionId),
+      contains(_sessionId),
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    await _settle(tester);
+  });
+
+  testWidgets('4b — no celular a barra some com o formulário, e trocar de aba '
+      'guarda para depois sem perguntar', (tester) async {
+    final container = _makeContainer();
+    final result = await _seedFinishedRecording();
+    await tester.pumpWidget(_shellApp(container, result));
+    await _settle(tester);
+    expect(find.bySemanticsLabel('Home tab'), findsNothing);
+
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _settle(tester);
+    await _tapHomeTab(tester);
+
+    expect(find.text(_keepForLaterLabel), findsNothing);
+    expect(find.text('home page'), findsOneWidget);
     expect(File(result.filePath).existsSync(), isTrue);
     expect(
       _unsavedList(container).map((s) => s.sessionId),

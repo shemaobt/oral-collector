@@ -616,6 +616,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveForm_whoTold => 'Who told it?';
 
   @override
+  String get saveForm_later => 'Later';
+
+  @override
+  String get saveForm_laterSpoken => 'Later. The recording waits in «to save»';
+
+  @override
   String get saveForm_other => 'Other';
 
   @override

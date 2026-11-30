@@ -191,6 +191,8 @@
   "recording_keepForLater": "Weka kwa baadaye",
   "recording_saved": "Rekodi imehifadhiwa",
   "saveForm_whoTold": "Nani alisimulia?",
+  "saveForm_later": "Baadaye",
+  "saveForm_laterSpoken": "Baadaye. Rekodi itabaki kwenye «za kuhifadhi»",
   "saveForm_other": "Mwingine",
   "saveForm_otherPerson": "Chagua mtu mwingine",
   "saveForm_stepOf": "Hatua {step} kati ya {total}",

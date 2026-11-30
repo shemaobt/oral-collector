@@ -191,6 +191,8 @@
   "recording_keepForLater": "Simpan untuk nanti",
   "recording_saved": "Rekaman disimpan",
   "saveForm_whoTold": "Siapa yang bercerita?",
+  "saveForm_later": "Nanti",
+  "saveForm_laterSpoken": "Nanti. Rekaman tetap di «untuk disimpan»",
   "saveForm_other": "Lainnya",
   "saveForm_otherPerson": "Pilih orang lain",
   "saveForm_stepOf": "Langkah {step} dari {total}",

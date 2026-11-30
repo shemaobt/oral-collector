@@ -16,11 +16,13 @@ class WhoToldStep extends ConsumerWidget {
     required this.target,
     required this.recording,
     required this.onChosen,
+    required this.later,
   });
 
   final SaveRecordingTarget target;
   final Widget recording;
   final VoidCallback onChosen;
+  final Widget later;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,6 +52,7 @@ class WhoToldStep extends ConsumerWidget {
       step: 1,
       recording: recording,
       title: l10n.saveForm_whoTold,
+      later: later,
       body: BigChoiceRow(
         choices: [
           for (final storyteller in recent)

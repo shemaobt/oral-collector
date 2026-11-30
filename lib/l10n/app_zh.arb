@@ -205,6 +205,8 @@
   "recording_keepForLater": "留待稍后",
   "recording_saved": "录音已保存",
   "saveForm_whoTold": "谁讲述的？",
+  "saveForm_later": "稍后",
+  "saveForm_laterSpoken": "稍后。录音会留在「待保存」中",
   "saveForm_other": "其他",
   "saveForm_otherPerson": "选择其他人",
   "saveForm_stepOf": "第 {step} 步，共 {total} 步",

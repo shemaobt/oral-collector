@@ -6,9 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/error_notice.dart';
+import '../../../../shared/widgets/hand_cut_button_style.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
 import 'save_recording_notifier.dart';
@@ -21,10 +24,12 @@ class SaveRecordingForm extends ConsumerStatefulWidget {
     super.key,
     required this.target,
     required this.onSaved,
+    required this.onLater,
   });
 
   final SaveRecordingTarget target;
   final VoidCallback onSaved;
+  final VoidCallback onLater;
 
   @override
   ConsumerState<SaveRecordingForm> createState() => _SaveRecordingFormState();
@@ -110,6 +115,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
               recording: _row(name ?? ''),
               onBack: () => Navigator.of(route).pop(),
               onSave: () => _save(route),
+              later: _laterButton(),
             ),
           ),
         ),
@@ -136,12 +142,40 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     widget.onSaved();
   }
 
+  Future<void> _later() async {
+    final interrupted = ref.read(interruptedSessionsNotifierProvider.notifier);
+    final sessionId = _result.sessionId;
+    if (sessionId != null) await interrupted.keepForLater(sessionId);
+    if (_decision.mounted) _decision.state = null;
+    if (mounted) widget.onLater();
+  }
+
+  Widget _laterButton() {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: l10n.saveForm_laterSpoken,
+      excludeSemantics: true,
+      onTap: _later,
+      child: AppButton(
+        label: l10n.saveForm_later,
+        tone: HandCutButtonTone.quiet,
+        size: HandCutButtonSize.small,
+        onPressed: _later,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_later());
+      },
       child: WhoToldStep(
+        later: _laterButton(),
         target: widget.target,
         recording: _row(_whenKept(l10n)),
         onChosen: _toStepTwo,

@@ -114,19 +114,21 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (!canGo) return;
     if (!mounted) return;
 
-    // Switching tabs is the other way out of the confirmation form, and the
-    // field team used it as much as the back button — so it offers the same
-    // three doors (ENG-518).
+    // Switching tabs is the other way out of the confirmation form: the web
+    // offers the back button's three doors (ENG-518), the phone keeps the
+    // recording for later without asking (ENG-3127).
     final pendingResult = ref.read(pendingRecordingDecisionProvider);
     if (pendingResult != null) {
       final sessionId = pendingResult.sessionId;
       final interrupted = ref.read(
         interruptedSessionsNotifierProvider.notifier,
       );
-      final choice = await showLeaveRecordingDialog(
-        context,
-        canKeepForLater: sessionId != null,
-      );
+      final choice = _parksSilently(sessionId)
+          ? LeaveRecordingChoice.keepForLater
+          : await showLeaveRecordingDialog(
+              context,
+              canKeepForLater: sessionId != null,
+            );
       if (choice == null) return;
       if (choice == LeaveRecordingChoice.keepForLater) {
         await interrupted.keepForLater(sessionId!);
@@ -150,6 +152,9 @@ class _AppShellState extends ConsumerState<AppShell> {
           branch == shell.currentIndex || tab.tab == ShellTab.record,
     );
   }
+
+  bool _parksSilently(String? sessionId) =>
+      sessionId != null && !ref.read(isWebPlatformProvider);
 
   List<TabItem> _buildWebTabs(AppLocalizations l10n) {
     final tabs = AppShell._mobileTabs(
@@ -185,6 +190,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final recordOff = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject == null),
     );
+    final formUp =
+        ref.watch(pendingRecordingDecisionProvider) != null &&
+        !ref.watch(isWebPlatformProvider);
     final mobileTabs = AppShell._mobileTabs(l10n);
     final tabs = isWide ? _buildWebTabs(l10n) : mobileTabs;
     final selectedIndex = _currentIndexFrom(
@@ -219,13 +227,15 @@ class _AppShellState extends ConsumerState<AppShell> {
         gap: FloatingNavBar.bottomGap(MediaQuery.of(context)),
         child: QuickNoticeFloor(child: _shellWithVisits()),
       ),
-      bottomNavigationBar: FloatingNavBar(
-        tabs: mobileTabs,
-        selectedIndex: _currentIndexFrom(context, mobileTabs),
-        onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
-        colors: colors,
-        recordOff: recordOff,
-      ),
+      bottomNavigationBar: formUp
+          ? null
+          : FloatingNavBar(
+              tabs: mobileTabs,
+              selectedIndex: _currentIndexFrom(context, mobileTabs),
+              onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
+              colors: colors,
+              recordOff: recordOff,
+            ),
     );
   }
 }

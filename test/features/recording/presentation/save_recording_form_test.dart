@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -16,10 +18,15 @@ import 'package:oral_collector/features/recording/data/repositories/recording_se
 import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _projectId = 'proj-1';
@@ -38,6 +45,15 @@ class _IdleSync extends SyncNotifier {
   @override
   Future<void> processQueue() async {}
 }
+
+final _iraci = Storyteller(
+  id: 'st-iraci',
+  projectId: _projectId,
+  name: 'Dona Iraci',
+  sex: StorytellerSex.female,
+  externalAcceptanceConfirmed: true,
+  createdAt: DateTime(2026),
+);
 
 const _thirtyTwoLetters = 'A festa do milho na beira do rio';
 
@@ -67,6 +83,8 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         projectNotifierProvider.overrideWith(_ActiveProject.new),
         syncNotifierProvider.overrideWith(_IdleSync.new),
+        recentStorytellersProvider.overrideWith((_) async => [_iraci]),
+        audioPathResolverProvider.overrideWithValue((_) async => null),
       ],
     );
   });
@@ -243,5 +261,117 @@ void main() {
 
     await expectSavedAs(result, '22 nov, 09:05');
     expect(unsaved(), isNot(contains('sess-1')));
+  });
+
+  group('leaving the form', () {
+    var left = 0;
+
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(Durations.short4));
+      await tester.pump(Durations.long2);
+    }
+
+    Future<RecordingResult> openForm(
+      WidgetTester tester, [
+      RecordingResult? again,
+    ]) async {
+      left = 0;
+      final result = again ?? (await tester.runAsync(stopped))!;
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            locale: const Locale('pt'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: SaveRecordingForm(
+                target: result,
+                onSaved: () {},
+                onLater: () => left++,
+              ),
+            ),
+          ),
+        ),
+      );
+      await settle(tester);
+      return result;
+    }
+
+    Future<void> tap(WidgetTester tester, String text) async {
+      await tester.runAsync(() async {
+        await tester.tap(find.text(text));
+        await Future<void>.delayed(Durations.short4);
+      });
+      await settle(tester);
+    }
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.runAsync(() => tester.binding.handlePopRoute());
+      await settle(tester);
+    }
+
+    Future<void> expectKept(WidgetTester tester, RecordingResult result) async {
+      expect(await tester.runAsync(savedRows), isEmpty);
+      expect(unsaved(), contains('sess-1'));
+      expect(File(result.filePath).existsSync(), isTrue);
+      expect(left, 1);
+    }
+
+    testWidgets('3 — Depois on step 1 keeps the recording in para salvar', (
+      tester,
+    ) async {
+      final result = await openForm(tester);
+
+      await tap(tester, 'Depois');
+
+      await expectKept(tester, result);
+    });
+
+    testWidgets('3 — Depois on step 2 keeps it, and reopening shows the '
+        'choice and the text', (tester) async {
+      final result = await openForm(tester);
+      await tap(tester, 'Dona Iraci');
+      await tester.enterText(find.byType(EditableText), _thirtyTwoLetters);
+      await tap(tester, 'Depois');
+      await expectKept(tester, result);
+
+      await tester.pumpWidget(const SizedBox());
+      await openForm(tester, result);
+
+      final reopened = stateOf(result);
+      expect(
+        [reopened.storytellerId, reopened.description],
+        ['st-iraci', _thirtyTwoLetters],
+      );
+    });
+
+    testWidgets('6 — going back on step 1 does what Depois does', (
+      tester,
+    ) async {
+      final result = await openForm(tester);
+
+      await back(tester);
+
+      await expectKept(tester, result);
+    });
+
+    testWidgets('6 — going back on step 2 returns to step 1 with the choice '
+        'kept', (tester) async {
+      final result = await openForm(tester);
+      await tap(tester, 'Dona Iraci');
+
+      await back(tester);
+
+      expect(find.text('Quem contou?'), findsOneWidget);
+      expect(stateOf(result).storytellerId, 'st-iraci');
+      expect([left, unsaved()], [0, isEmpty]);
+    });
   });
 }

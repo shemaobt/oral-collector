@@ -45,6 +45,7 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
         body: SaveRecordingForm(
           target: result,
           onSaved: () => context.go('/home'),
+          onLater: () => context.go('/home'),
         ),
       );
     }
