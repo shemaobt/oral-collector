@@ -19,19 +19,54 @@ class _NoSession extends AuthNotifier {
   Future<void> restoreSession() async {}
 }
 
+typedef _Answer = FutureOr<http.Response> Function();
+
+class _Server {
+  _Server({required this.check, this.reset});
+
+  final _Answer check;
+  final _Answer? reset;
+  final checks = <Object?>[];
+  final resets = <Object?>[];
+
+  Future<http.Response> handle(http.Request request) async {
+    final body = jsonDecode(request.body);
+    if (request.url.path.endsWith('/validate')) {
+      checks.add(body);
+      return check();
+    }
+    resets.add(body);
+    return (reset ?? () => http.Response('{}', 200))();
+  }
+}
+
+http.Response _valid(bool valid) =>
+    http.Response(jsonEncode({'valid': valid}), 200);
+
 void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
   final changed = find.text(l10n.auth_resetSuccess);
+  final dead = find.text(l10n.auth_invalidResetLink);
+  final form = find.byType(EditableText);
+  const resetAsked = {'token': 'abc', 'password': '12345678'};
 
-  Future<void> save(WidgetTester tester, MockClientHandler server) async {
-    final repository = AuthRepositoryImpl(client: MockClient(server));
-    await pumpApp(
-      tester,
-      at: '/reset-password?token=abc',
-      auth: _NoSession.new,
-      overrides: [authRepositoryProvider.overrideWithValue(repository)],
-    );
-    await tester.enterText(find.byType(EditableText), '12345678');
+  Future<void> open(
+    WidgetTester tester,
+    _Server server, {
+    String at = '/reset-password?token=abc',
+  }) => pumpApp(
+    tester,
+    at: at,
+    auth: _NoSession.new,
+    overrides: [
+      authRepositoryProvider.overrideWithValue(
+        AuthRepositoryImpl(client: MockClient(server.handle)),
+      ),
+    ],
+  );
+
+  Future<void> save(WidgetTester tester) async {
+    await tester.enterText(form, '12345678');
     await tester.tap(find.text(l10n.auth_resetPasswordButton));
     await tester.pump();
   }
@@ -40,19 +75,18 @@ void main() {
       'password, reads «Saving…» switched off while waiting, ignores a second tap and '
       '«Done», and then '
       'shows the password changed', (tester) async {
-    final asked = <Object?>[];
     final answer = Completer<http.Response>();
-    await save(tester, (request) {
-      asked.add(jsonDecode(request.body));
-      return answer.future;
-    });
+    final server = _Server(
+      check: () => _valid(true),
+      reset: () => answer.future,
+    );
+    await open(tester, server);
+    await save(tester);
     await tester.tap(find.byType(AppButton), warnIfMissed: false);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
 
-    expect(asked, [
-      {'token': 'abc', 'password': '12345678'},
-    ]);
+    expect(server.resets, [resetAsked]);
     expect(
       tester.widget<AppButton>(find.byType(AppButton)),
       isA<AppButton>()
@@ -66,28 +100,110 @@ void main() {
     expect(changed, findsOne);
   });
 
-  testWidgets('a link without a token names its sign for a screen reader', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    await pumpApp(tester, at: '/reset-password', auth: _NoSession.new);
+  testWidgets('a 7-character password asks no reset', (tester) async {
+    final server = _Server(check: () => _valid(true));
+    await open(tester, server);
+    await tester.enterText(form, '1234567');
+    await tester.tap(find.text(l10n.auth_resetPasswordButton));
+    await tester.pumpAndSettle();
 
+    expect(server.resets, isEmpty);
+  });
+
+  testWidgets('opened with a token, the link is checked once, and while the '
+      'answer is awaited the form shows and saves', (tester) async {
+    final answer = Completer<http.Response>();
+    final server = _Server(check: () => answer.future);
+    await open(tester, server);
+
+    expect(server.checks, [
+      {'token': 'abc'},
+    ]);
+    expect(form, findsOne);
+    await save(tester);
+    await tester.pumpAndSettle();
+
+    expect(server.resets, [resetAsked]);
+    expect(changed, findsOne);
+    answer.complete(_valid(false));
+    await tester.pumpAndSettle();
+    expect(changed, findsOne);
+    expect(server.checks, hasLength(1));
+  });
+
+  testWidgets('opened without a token, nothing is asked and the dead link '
+      'names its sign for a screen reader', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final server = _Server(check: () => _valid(true));
+    await open(tester, server, at: '/reset-password');
+
+    expect(server.checks, isEmpty);
+    expect(dead, findsOne);
     expect(find.bySemanticsLabel(l10n.auth_deadLinkSign), findsOne);
     semantics.dispose();
   });
 
+  final checks = <String, (_Answer, bool)>{
+    'a dead link': (() => _valid(false), true),
+    'a good link': (() => _valid(true), false),
+    'a 500': (() => http.Response('', 500), false),
+    'no connection': (() => throw http.ClientException(''), false),
+    'a TLS failure': (() => throw const HandshakeException(), false),
+    'a timeout': (() => Completer<http.Response>().future, false),
+  };
+  for (final MapEntry(key: name, value: (answer, isDead)) in checks.entries) {
+    testWidgets(
+      isDead
+          ? 'a check that finds $name puts the dead link in place of the form'
+          : 'a check that finds $name keeps the form, and it still saves',
+      (tester) async {
+        final server = _Server(check: answer);
+        await open(tester, server);
+        await tester.pump(const Duration(seconds: 31));
+        await tester.pumpAndSettle();
+
+        if (isDead) {
+          expect(dead, findsOne);
+          expect(form, findsNothing);
+          return;
+        }
+        expect(dead, findsNothing);
+        await save(tester);
+        await tester.pumpAndSettle();
+        expect(server.resets, [resetAsked]);
+        expect(changed, findsOne);
+      },
+    );
+  }
+
+  testWidgets('a link found dead by «Save password» puts the dead link in '
+      'place of the form', (tester) async {
+    final server = _Server(
+      check: () => _valid(true),
+      reset: () => http.Response('', 401),
+    );
+    await open(tester, server);
+    await save(tester);
+    await tester.pumpAndSettle();
+
+    expect(dead, findsOne);
+    expect(form, findsNothing);
+    expect(changed, findsNothing);
+  });
+
   final failures = <String, (Object, String)>{
-    'a dead link': (http.Response('', 401), l10n.auth_invalidResetLink),
     'a 500': (http.Response('', 500), l10n.auth_failOtherTitle),
     'a network failure': (http.ClientException(''), l10n.auth_failNetworkTitle),
     'a TLS failure': (const HandshakeException(), l10n.auth_failNetworkTitle),
   };
   for (final MapEntry(key: name, value: (answer, title)) in failures.entries) {
     testWidgets('$name shows the band, never the password changed', (t) async {
-      await save(
-        t,
-        (_) async => answer is http.Response ? answer : throw answer,
+      final server = _Server(
+        check: () => _valid(true),
+        reset: () => answer is http.Response ? answer : throw answer,
       );
+      await open(t, server);
+      await save(t);
       await t.pumpAndSettle();
 
       expect(find.textContaining(title, findRichText: true), findsOne);
