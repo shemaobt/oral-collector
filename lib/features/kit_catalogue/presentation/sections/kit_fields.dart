@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_active_filter.dart';
 import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -23,7 +25,7 @@ class KitFields extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 24,
+      spacing: SpacingScale.s24,
       children: [_Fields(), _Marks(), _Options(), _Filters()],
     );
   }
@@ -54,7 +56,7 @@ class _FieldsState extends State<_Fields> {
   @override
   Widget build(BuildContext context) {
     return Column(
-      spacing: 12,
+      spacing: SpacingScale.s12,
       children: [
         const AppField(
           label: 'Vazio',
@@ -70,7 +72,7 @@ class _FieldsState extends State<_Fields> {
         const AppField(
           label: 'Busca',
           hint: 'Buscar',
-          prefixIcon: BrushSign(Sign.search),
+          prefixIcon: BrushSign(Sign.search, size: 20),
         ),
         AppPasswordField(
           hint: 'Senha',
@@ -93,29 +95,86 @@ class _Marks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Wrap(
-      spacing: 24,
-      runSpacing: 16,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    final text = Theme.of(context).textTheme;
+    return Wrap(
+      spacing: SpacingScale.s24,
+      runSpacing: SpacingScale.s16,
+      crossAxisAlignment: WrapCrossAlignment.start,
       children: [
-        AppTick(
-          marked: true,
-          onChanged: _ignore,
-          label: 'Li e aceito os termos',
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: SpacingScale.s16,
+          children: [
+            AppTick(
+              marked: true,
+              onChanged: _ignore,
+              label: 'Li e aceito os termos',
+            ),
+            AppTick(
+              marked: false,
+              onChanged: _ignore,
+              label: 'Lembrar de mim neste aparelho',
+            ),
+          ],
         ),
-        AppTick(
-          marked: false,
-          onChanged: _ignore,
-          label: 'Lembrar de mim neste aparelho',
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.of(context).card,
+            borderRadius: BorderRadius.circular(RadiusScale.r24),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(SpacingScale.s16),
+            child: SizedBox(
+              width: 260,
+              child: Column(
+                spacing: SpacingScale.s12,
+                children: [
+                  const AppChoice(
+                    chosen: true,
+                    onChosen: _nothing,
+                    label: 'Padrão do aparelho',
+                  ),
+                  const AppChoice(
+                    chosen: false,
+                    onChosen: _nothing,
+                    label: 'Fone com fio',
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Enviar só no Wi-Fi',
+                          style: text.bodyLarge,
+                        ),
+                      ),
+                      const AppSwitch(on: true, onChanged: _ignore),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        AppChoice(
-          chosen: true,
-          onChosen: _nothing,
-          label: 'Padrão do aparelho',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: SpacingScale.s12,
+          children: [
+            Row(
+              spacing: SpacingScale.s8,
+              children: [
+                const AppSwitch(on: true, onChanged: _ignore),
+                Text('Ligado', style: text.bodyLarge),
+              ],
+            ),
+            Row(
+              spacing: SpacingScale.s8,
+              children: [
+                const AppSwitch(on: false, onChanged: _ignore),
+                Text('Desligado', style: text.bodyLarge),
+              ],
+            ),
+          ],
         ),
-        AppChoice(chosen: false, onChosen: _nothing, label: 'Fone com fio'),
-        AppSwitch(on: true, onChanged: _ignore),
-        AppSwitch(on: false, onChanged: _ignore),
       ],
     );
   }
@@ -127,7 +186,7 @@ class _Options extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Column(
-      spacing: 12,
+      spacing: SpacingScale.s12,
       children: [
         AppOption(
           title: 'Informal',
@@ -154,7 +213,7 @@ class _Filters extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
+      spacing: SpacingScale.s16,
       children: [
         AppSelector(
           labels: ['Tudo', 'Falta algo · 9', 'Esperando · 3'],
@@ -162,8 +221,8 @@ class _Filters extends StatelessWidget {
           onChanged: _ignoreIndex,
         ),
         const Wrap(
-          spacing: 12,
-          runSpacing: 12,
+          spacing: SpacingScale.s12,
+          runSpacing: SpacingScale.s12,
           children: [
             AppFilterChoice(label: 'Falta algo', chosen: true, onTap: _nothing),
             AppFilterChoice(
@@ -175,8 +234,8 @@ class _Filters extends StatelessWidget {
           ],
         ),
         const Wrap(
-          spacing: 12,
-          runSpacing: 12,
+          spacing: SpacingScale.s12,
+          runSpacing: SpacingScale.s12,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             AppActiveFilter(name: 'Narrativa', onRemove: _nothing),
