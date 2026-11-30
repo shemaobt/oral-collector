@@ -163,11 +163,20 @@ class RecordingsListState {
     RecordingsView.waiting => _isWaiting(r),
   };
 
+  List<LocalRecordingEntity> get _source =>
+      view == RecordingsView.waiting ? device : recordings;
+
+  bool get viewIsEmpty => !_source.any(_inView);
+
+  bool get loading => isLoading && view != RecordingsView.waiting;
+
+  bool get checking => isRefreshing && view != RecordingsView.waiting;
+
   List<LocalRecordingEntity> get shownRecordings =>
       filteredRecordings.where((r) => !isLeaving(r)).toList();
 
   List<LocalRecordingEntity> get filteredRecordings {
-    var list = recordings.where(_inView).toList();
+    var list = _source.where(_inView).toList();
 
     if (searchQuery.isNotEmpty) {
       final q = searchQuery.toLowerCase();

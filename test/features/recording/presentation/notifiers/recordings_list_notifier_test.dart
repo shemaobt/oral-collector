@@ -2846,6 +2846,19 @@ void main() {
       );
     });
 
+    test('offline, «Falta algo» lists what the device holds for it', () async {
+      await onDevice('no-teller', storytellerId: null);
+      await onDevice('complete');
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .setView(RecordingsView.missing);
+
+      expect(shownIds(container), {'no-teller'});
+    });
+
     test('«Esperando» lists what this phone will still send by itself, and a '
         'never-sent recording missing a detail is in both views', () async {
       onServer(anyMissing: false, answer: () async => const []);
@@ -2890,6 +2903,84 @@ void main() {
       final state = container.read(recordingsListNotifierProvider);
       expect(state.view, RecordingsView.all);
       expect(shownIds(container), {'srv-all'});
+    });
+
+    test('a change of view drops the last view\'s rows and shows the device\'s '
+        'rows for the new one at once', () async {
+      final flagged = Completer<List<ServerRecording>>();
+      onServer(
+        anyMissing: false,
+        answer: () async => [_makeServerRecording('srv-all')],
+      );
+      onServer(anyMissing: true, answer: () => flagged.future);
+      missingOnServer(1);
+      await onDevice('no-teller', storytellerId: null);
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.fetchRecordings();
+
+      final switching = notifier.setView(RecordingsView.missing);
+      await pumpUntil(() => shownIds(container).isNotEmpty);
+
+      final state = container.read(recordingsListNotifierProvider);
+      expect(shownIds(container), {'no-teller'});
+      expect((state.isLoading, state.isRefreshing), (false, true));
+      flagged.complete(const []);
+      await switching;
+    });
+
+    test('a view with nothing on the device waits on still shapes', () async {
+      final flagged = Completer<List<ServerRecording>>();
+      onServer(anyMissing: false, answer: () async => const []);
+      onServer(anyMissing: true, answer: () => flagged.future);
+      missingOnServer(1);
+      await onDevice('complete');
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.fetchRecordings();
+
+      final switching = notifier.setView(RecordingsView.missing);
+      await pumpEventQueue();
+
+      final state = container.read(recordingsListNotifierProvider);
+      expect((state.isLoading, state.isRefreshing), (true, false));
+      flagged.complete(const []);
+      await switching;
+    });
+
+    test('«Esperando» lists the device and never asks the server', () async {
+      onServer(
+        anyMissing: true,
+        answer: () async => [_makeServerRecording('srv-flagged')],
+      );
+      missingOnServer(1);
+      await onDevice('waiting', storytellerId: null);
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.setView(RecordingsView.missing);
+      await pumpUntil(
+        () => container.read(recordingsListNotifierProvider).device.isNotEmpty,
+      );
+      clearInteractions(api);
+
+      await notifier.setView(RecordingsView.waiting);
+
+      expect(shownIds(container), {'waiting'});
+      expect(container.read(recordingsListNotifierProvider).isLoading, false);
+      verifyNever(
+        () => api.listRecordings(
+          any(),
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          userId: any(named: 'userId'),
+          storytellerId: any(named: 'storytellerId'),
+          reviewFlag: any(named: 'reviewFlag'),
+          anyReviewFlag: any(named: 'anyReviewFlag'),
+        ),
+      );
     });
 
     test('a search or a filter never changes the two numbers', () async {
