@@ -20,6 +20,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/widgets/register_selection_step.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
@@ -165,6 +166,7 @@ Future<void> _pumpShell(
   WidgetTester tester, {
   required _FakeRecordingSessionNotifier rec,
   required _FakeAuthNotifier auth,
+  Project? activeProject = _project,
 }) async {
   tester.view.physicalSize = const Size(1280, 810);
   tester.view.devicePixelRatio = 1.0;
@@ -180,6 +182,7 @@ Future<void> _pumpShell(
         authNotifierProvider.overrideWith(() => auth),
         inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
         roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
+        projectNotifierProvider.overrideWith(() => _Projects(activeProject)),
       ],
       child: MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -379,23 +382,28 @@ void main() {
       expect(pill.center.dy - disc.center.dy, closeTo(17, 0.5));
     });
 
-    testWidgets('the web menu has Home, Record and Recordings, no Projects', (
-      tester,
-    ) async {
-      await _pumpAtTextScale(tester, size: const Size(1024, 800), scale: 1.0);
-      final menu = find.byType(WebSidebar);
-      for (final row in ['Home', 'Record', 'Recordings']) {
-        final found = find.descendant(of: menu, matching: find.text(row));
-        expect(found, findsOneWidget, reason: row);
-      }
-      for (final gone in ['Projects', 'Profile']) {
+    testWidgets(
+      'the web menu has Home and Recordings as rows, Record as a button',
+      (tester) async {
+        await _pumpAtTextScale(tester, size: const Size(1024, 800), scale: 1.0);
+        final menu = find.byType(WebSidebar);
         expect(
-          find.descendant(of: menu, matching: find.text(gone)),
-          findsNothing,
-          reason: gone,
+          find.descendant(of: menu, matching: find.byType(AppButton)),
+          findsOneWidget,
         );
-      }
-    });
+        for (final row in ['Home', 'Recordings']) {
+          final found = find.descendant(of: menu, matching: find.text(row));
+          expect(found, findsOneWidget, reason: row);
+        }
+        for (final gone in ['Projects', 'Profile']) {
+          expect(
+            find.descendant(of: menu, matching: find.text(gone)),
+            findsNothing,
+            reason: gone,
+          );
+        }
+      },
+    );
   });
 
   testWidgets(
@@ -644,6 +652,64 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('profile page'), findsOneWidget);
+    });
+  });
+
+  group('the «Gravar» button of the web menu (ENG-3038)', () {
+    Finder gravar() => find.descendant(
+      of: find.byType(WebSidebar),
+      matching: find.byType(AppButton),
+    );
+    _FakeAuthNotifier auth() =>
+        _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+    testWidgets(
+      'while a recording is being saved it shows the notice and stays',
+      (tester) async {
+        final rec = _FakeRecordingSessionNotifier(
+          const RecordingState(
+            finalizationStage: FinalizationStage.compressingAudio,
+          ),
+        );
+
+        await _pumpShell(tester, rec: rec, auth: auth());
+        await tester.tap(gravar());
+        await tester.pump();
+
+        expect(
+          find.text('Saving your recording — please wait a moment.'),
+          findsOneWidget,
+        );
+        expect(find.text('record page'), findsNothing);
+        expect(find.text('home page'), findsOneWidget);
+      },
+    );
+
+    testWidgets('with an active project it opens the record page', (
+      tester,
+    ) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+
+      await _pumpShell(tester, rec: rec, auth: auth());
+      await tester.tap(gravar());
+      await tester.pumpAndSettle();
+
+      expect(find.text('record page'), findsOneWidget);
+    });
+
+    testWidgets('with no active project it says why and stays', (tester) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+
+      await _pumpShell(tester, rec: rec, auth: auth(), activeProject: null);
+      expect(
+        find.bySemanticsLabel('Record, off: you are not in a project yet'),
+        findsOneWidget,
+      );
+      await tester.tap(gravar());
+      await tester.pumpAndSettle();
+
+      expect(find.text('record page'), findsNothing);
+      expect(find.text('home page'), findsOneWidget);
     });
   });
 

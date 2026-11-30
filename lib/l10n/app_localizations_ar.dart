@@ -27,9 +27,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_profile => 'الملف الشخصي';
 
   @override
-  String get nav_admin => 'المشرف';
-
-  @override
   String get common_cancel => 'إلغاء';
 
   @override

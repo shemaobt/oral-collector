@@ -27,9 +27,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get nav_profile => 'Profail';
 
   @override
-  String get nav_admin => 'Admin';
-
-  @override
   String get common_cancel => 'Lusim';
 
   @override

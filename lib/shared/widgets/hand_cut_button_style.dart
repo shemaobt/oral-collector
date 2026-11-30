@@ -63,11 +63,12 @@ class HandCutButtonBorder extends OutlinedBorder {
   );
 }
 
-enum HandCutButtonTone { ink, quiet, quietOnCard, danger }
+enum HandCutButtonTone { ink, quiet, quietOnCard, danger, record }
 
 enum HandCutButtonSize {
-  regular(52, 14, Offset(3, 4), SpacingScale.s20, 17),
-  small(44, RadiusScale.r12, Offset(2, 3), 14, 15);
+  regular(52, 14, Offset(3, 4), SpacingScale.s20, 17, 10, 18),
+  small(44, RadiusScale.r12, Offset(2, 3), 14, 15, 7, 14),
+  menu(52, 14, Offset(3, 4), 14, 15, 12, 18);
 
   const HandCutButtonSize(
     this.height,
@@ -75,6 +76,8 @@ enum HandCutButtonSize {
     this.shadowOffset,
     this.padding,
     this.fontSize,
+    this.signGap,
+    this.signSize,
   );
 
   final double height;
@@ -82,6 +85,8 @@ enum HandCutButtonSize {
   final Offset shadowOffset;
   final double padding;
   final double fontSize;
+  final double signGap;
+  final double signSize;
 }
 
 ButtonStyle handCutButtonStyle(
@@ -96,6 +101,7 @@ ButtonStyle handCutButtonStyle(
     HandCutButtonTone.ink => (c.primary, c.onPrimary, shadows.ink),
     HandCutButtonTone.quiet => (c.card, c.foreground, shadows.paper),
     HandCutButtonTone.quietOnCard => (c.pale, c.foreground, shadows.paper),
+    HandCutButtonTone.record => (c.mic, c.onColor, shadows.brick),
     HandCutButtonTone.danger => (
       c.error,
       dark ? c.background : AppColors.white,

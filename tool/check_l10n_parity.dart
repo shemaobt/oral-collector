@@ -169,10 +169,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['es'],
     reason: '"Ceremonial" é a grafia espanhola.',
   ),
-  'nav_admin': (
-    locales: ['es', 'fr', 'id', 'pt', 'tpi'],
-    reason: '"Admin" é a abreviação corrente nestas cinco línguas.',
-  ),
   'profile_adminBadge': (
     locales: ['es', 'fr', 'id', 'pt', 'tpi'],
     reason: '"Admin" é a abreviação corrente nestas cinco línguas.',

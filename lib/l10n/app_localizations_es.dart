@@ -27,9 +27,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nav_profile => 'Perfil';
 
   @override
-  String get nav_admin => 'Admin';
-
-  @override
   String get common_cancel => 'Cancelar';
 
   @override

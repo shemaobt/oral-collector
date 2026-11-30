@@ -27,9 +27,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nav_profile => '프로필';
 
   @override
-  String get nav_admin => '관리';
-
-  @override
   String get common_cancel => '취소';
 
   @override

@@ -40,11 +40,14 @@ class AppShell extends ConsumerStatefulWidget {
 
   static List<TabItem> _allTabs(AppLocalizations l10n) => [
     TabItem(path: '/home', label: l10n.nav_home, sign: Sign.home),
-    TabItem(path: '/record', label: l10n.nav_record, sign: Sign.mic),
+    _recordTab(l10n),
     TabItem(path: '/recordings', label: l10n.nav_recordings, sign: Sign.layers),
     TabItem(path: '/projects', label: l10n.nav_projects, sign: Sign.folder),
     _profileTab(l10n),
   ];
+
+  static TabItem _recordTab(AppLocalizations l10n) =>
+      TabItem(path: '/record', label: l10n.nav_record, sign: Sign.mic);
 
   static TabItem _profileTab(AppLocalizations l10n) =>
       TabItem(path: '/profile', label: l10n.nav_profile, sign: Sign.person);
@@ -150,10 +153,16 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   List<TabItem> _buildWebTabs(AppLocalizations l10n) {
-    final tabs = List<TabItem>.from(AppShell._mobileTabs(l10n));
+    final tabs = AppShell._mobileTabs(
+      l10n,
+    ).where((tab) => tab.path != '/record').toList();
     if (ref.read(isPlatformAdminProvider)) {
       tabs.add(
-        TabItem(path: '/admin', label: l10n.nav_admin, sign: Sign.shield),
+        TabItem(
+          path: '/admin',
+          label: l10n.profile_administration,
+          sign: Sign.shield,
+        ),
       );
     }
     return tabs;
@@ -174,6 +183,9 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     ref.watch(roleNotifierProvider);
 
+    final recordOff = ref.watch(
+      projectNotifierProvider.select((s) => s.activeProject == null),
+    );
     final mobileTabs = AppShell._mobileTabs(l10n);
     final tabs = isWide ? _buildWebTabs(l10n) : mobileTabs;
     final selectedIndex = _currentIndexFrom(
@@ -190,6 +202,8 @@ class _AppShellState extends ConsumerState<AppShell> {
               tabs: tabs,
               selectedIndex: selectedIndex,
               onTabTapped: (index) => _navigateToTab(tabs[index]),
+              onRecord: () => _navigateToTab(AppShell._recordTab(l10n)),
+              recordOff: recordOff,
               onOpenProfile: () => _navigateToTab(AppShell._profileTab(l10n)),
             ),
             Expanded(
@@ -211,9 +225,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         selectedIndex: _currentIndexFrom(context, mobileTabs),
         onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
         colors: colors,
-        recordOff: ref.watch(
-          projectNotifierProvider.select((s) => s.activeProject == null),
-        ),
+        recordOff: recordOff,
       ),
     );
   }

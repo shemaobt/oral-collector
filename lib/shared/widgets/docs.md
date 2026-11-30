@@ -32,9 +32,11 @@ Path: @/lib/shared/widgets
   tab navigation through the recording navigation guard. Every routed screen
   renders inside it.
 - The web menu is a card 232 wide, 16 from the window's top, left and bottom:
-  the mark, then Início, Gravar, Gravações and, for a platform admin, Admin,
-  each a 46 px `Pressable` row; the one in use is filled in ink in the kit's
-  cut shape (none elsewhere). No row for Projects or Profile.
+  the mark, the brick «Gravar» button (`AppButton`, tone `record`, size
+  `menu`; same checks as a tab, off with no active project), then Início,
+  Gravações and, for a platform admin, «Administração», each a 46 px
+  `Pressable` row; the one in use is filled in ink in the kit's cut shape (none
+  elsewhere). No row for Record, Projects or Profile.
 - The web menu's foot is one 46 px row: the person (initials, name in the muted
   colour; opens Profile through the same recording checks as a tab, whether or
   not the menu lists Profile) and the `logout` sign named «Sair». The shell's
@@ -346,7 +348,8 @@ Path: @/lib/shared/widgets
 
 - **`AppButton`** ([app_button.dart](app_button.dart)) is the kit's pressable
   word, built on [hand_cut_button_style.dart](hand_cut_button_style.dart):
-  `ink` (the main one) or `quiet`; `quietOnCard` when it stands on a card. An
+  `ink` (the main one) or `quiet`; `quietOnCard` when it stands on a card;
+  `record` is the brick one and `menu` its size, both for the web menu. An
   optional `sign` leads the word. Off (`onPressed: null`) it takes the `tint`
   fill and no printed shadow; inside a `PrintedShadowScope` it paints none
   either. The focus tint shows only under keyboard navigation. `small` makes

@@ -27,9 +27,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get nav_profile => 'प्रोफ़ाइल';
 
   @override
-  String get nav_admin => 'एडमिन';
-
-  @override
   String get common_cancel => 'रद्द करें';
 
   @override

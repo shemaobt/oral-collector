@@ -152,12 +152,6 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get nav_profile;
 
-  /// No description provided for @nav_admin.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin'**
-  String get nav_admin;
-
   /// No description provided for @common_cancel.
   ///
   /// In en, this message translates to:

@@ -27,9 +27,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_profile => '个人资料';
 
   @override
-  String get nav_admin => '管理';
-
-  @override
   String get common_cancel => '取消';
 
   @override
