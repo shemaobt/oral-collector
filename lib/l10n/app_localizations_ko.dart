@@ -615,6 +615,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get saveForm_recordedNow => '방금 녹음함';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return '$when 보관함';
+  }
+
+  @override
   String get saveForm_whatAbout => '무엇에 관한 이야기인가요?';
 
   @override

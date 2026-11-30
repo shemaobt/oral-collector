@@ -268,6 +268,15 @@
       }
     }
   },
+  "saveForm_recordedNow": "recorded just now",
+  "saveForm_keptWhen": "kept {when}",
+  "@saveForm_keptWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "saveForm_whatAbout": "What is it about?",
   "saveForm_atLeastLetters": "At least {count} letters.",
   "@saveForm_atLeastLetters": {

@@ -627,6 +627,14 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get saveForm_recordedNow => 'baru direkam';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'disimpan $when';
+  }
+
+  @override
   String get saveForm_whatAbout => 'Tentang apa?';
 
   @override

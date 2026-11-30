@@ -208,6 +208,8 @@
   "saveForm_other": "其他",
   "saveForm_otherPerson": "选择其他人",
   "saveForm_stepOf": "第 {step} 步，共 {total} 步",
+  "saveForm_recordedNow": "刚刚录制",
+  "saveForm_keptWhen": "{when}保留",
   "saveForm_whatAbout": "讲的是什么？",
   "saveForm_atLeastLetters": "至少 {count} 个字。",
   "saveForm_lettersMissing": "{count, plural, other{还差 {count} 个字}}",

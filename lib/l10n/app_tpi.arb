@@ -194,6 +194,8 @@
   "saveForm_other": "Narapela",
   "saveForm_otherPerson": "Makim narapela man",
   "saveForm_stepOf": "Step {step} long {total}",
+  "saveForm_recordedNow": "yu rekodim nau tasol",
+  "saveForm_keptWhen": "yu holim {when}",
   "saveForm_whatAbout": "Em i toktok long wanem?",
   "saveForm_atLeastLetters": "Liklik {count} leta.",
   "saveForm_lettersMissing": "{count, plural, =1{1 leta i stap yet} other{{count} leta i stap yet}}",

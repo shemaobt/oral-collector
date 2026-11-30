@@ -7,6 +7,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import 'notifiers/interrupted_sessions_notifier.dart';
+import 'notifiers/recording_session_notifier.dart';
+import 'save_recording/save_recording_form.dart';
 import 'widgets/confirmation_step.dart';
 
 /// Hosts the [ConfirmationStep] for a crash-recovered recording. The audio is
@@ -31,6 +33,21 @@ class RecoveryConfirmScreen extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
+    void clearPending() =>
+        ref.read(pendingRecoveryProvider.notifier).state = null;
+
+    if (!ref.watch(isWebPlatformProvider)) {
+      return Scaffold(
+        body: SaveRecordingForm(
+          target: (result: pending.result, kept: true),
+          onSaved: () {
+            clearPending();
+            context.go('/home');
+          },
+        ),
+      );
+    }
+
     final notifier = ref.read(interruptedSessionsNotifierProvider.notifier);
     final genreState = ref.watch(genreNotifierProvider);
     final genre = genreState.genres
@@ -39,9 +56,6 @@ class RecoveryConfirmScreen extends ConsumerWidget {
     final subcategory = genre?.subcategories
         .where((s) => s.id == pending.subcategoryId)
         .firstOrNull;
-
-    void clearPending() =>
-        ref.read(pendingRecoveryProvider.notifier).state = null;
 
     return Scaffold(
       appBar: ScreenHeader(title: l10n.recording_saveRecording),

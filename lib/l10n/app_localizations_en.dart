@@ -627,6 +627,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get saveForm_recordedNow => 'recorded just now';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'kept $when';
+  }
+
+  @override
   String get saveForm_whatAbout => 'What is it about?';
 
   @override

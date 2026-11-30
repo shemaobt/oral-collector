@@ -1256,6 +1256,18 @@ abstract class AppLocalizations {
   /// **'Step {step} of {total}'**
   String saveForm_stepOf(int step, int total);
 
+  /// No description provided for @saveForm_recordedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'recorded just now'**
+  String get saveForm_recordedNow;
+
+  /// No description provided for @saveForm_keptWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'kept {when}'**
+  String saveForm_keptWhen(String when);
+
   /// No description provided for @saveForm_whatAbout.
   ///
   /// In en, this message translates to:

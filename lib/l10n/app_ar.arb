@@ -194,6 +194,8 @@
   "saveForm_other": "آخر",
   "saveForm_otherPerson": "اختر شخصًا آخر",
   "saveForm_stepOf": "الخطوة {step} من {total}",
+  "saveForm_recordedNow": "سُجّلت الآن",
+  "saveForm_keptWhen": "حُفظت {when}",
   "saveForm_whatAbout": "عمّ تتحدث؟",
   "saveForm_atLeastLetters": "{count} حرفًا على الأقل.",
   "saveForm_lettersMissing": "{count, plural, =1{بقي حرف واحد} other{بقي {count} حرفًا}}",

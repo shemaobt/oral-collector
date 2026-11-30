@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../domain/entities/classification.dart';
+import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recording_session_state.dart';
+import 'save_recording/save_recording_form.dart';
 import 'widgets/confirmation_step.dart';
 import 'widgets/recording_navigation_guard.dart';
 import 'widgets/recording_step.dart';
@@ -37,6 +39,15 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final result = _recordingResult;
+
+    if (result != null && !ref.watch(isWebPlatformProvider)) {
+      return Scaffold(
+        body: SaveRecordingForm(
+          target: (result: result, kept: false),
+          onSaved: () => context.go('/home'),
+        ),
+      );
+    }
 
     return RecordingNavigationGuard(
       child: Scaffold(

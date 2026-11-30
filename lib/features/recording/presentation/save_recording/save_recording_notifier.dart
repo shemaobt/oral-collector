@@ -99,14 +99,7 @@ class SaveRecordingNotifier
     final sync = ref.read(syncNotifierProvider.notifier);
     final userId = ref.read(authNotifierProvider).currentUser?.id;
     final sessionId = result.sessionId;
-    final session = sessionId == null
-        ? null
-        : await ref.read(recordingSessionRepositoryProvider).getById(sessionId);
-    final title = defaultRecordingTitle(
-      locale: locale,
-      now: session?.startedAt,
-      existing: (await repo.getAllRecordings(projectId)).map((r) => r.title),
-    );
+    final (:title, startedAt: _) = await recording(locale);
     final savedAt = DateTime.now();
 
     await repo.saveRecording(
@@ -140,5 +133,24 @@ class SaveRecordingNotifier
     }
     await _drafts.clear(result.filePath);
     unawaited(sync.processQueue());
+  }
+
+  Future<({String title, DateTime? startedAt})> recording(String locale) async {
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id ?? '';
+    final recordings = ref.read(localRecordingRepositoryProvider);
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    final sessionId = arg.result.sessionId;
+    final session = sessionId == null
+        ? null
+        : await sessions.getById(sessionId);
+    final existing = await recordings.getAllRecordings(projectId);
+    return (
+      title: defaultRecordingTitle(
+        locale: locale,
+        now: session?.startedAt,
+        existing: existing.map((r) => r.title),
+      ),
+      startedAt: session?.startedAt,
+    );
   }
 }

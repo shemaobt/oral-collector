@@ -613,6 +613,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get saveForm_recordedNow => '刚刚录制';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return '$when保留';
+  }
+
+  @override
   String get saveForm_whatAbout => '讲的是什么？';
 
   @override

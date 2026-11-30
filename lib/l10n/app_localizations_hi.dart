@@ -630,6 +630,14 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get saveForm_recordedNow => 'अभी रिकॉर्ड की गई';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return '$when रखी गई';
+  }
+
+  @override
   String get saveForm_whatAbout => 'यह किस बारे में है?';
 
   @override
