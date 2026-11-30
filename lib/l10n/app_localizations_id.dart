@@ -621,15 +621,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle =>
-      'Perekaman sedang berlangsung';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'Berhenti';
 
   @override
@@ -2897,9 +2888,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get liveActivity_recordingStatus => 'Merekam';
-
-  @override
-  String get liveActivity_recordingPausedStatus => 'Rekaman dijeda';
 
   @override
   String get liveActivity_uploadingStatus => 'Mengunggah';

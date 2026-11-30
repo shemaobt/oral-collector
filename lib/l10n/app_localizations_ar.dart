@@ -626,14 +626,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'جارٍ التسجيل';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'إيقاف';
 
   @override
@@ -2903,9 +2895,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get liveActivity_recordingStatus => 'تسجيل';
-
-  @override
-  String get liveActivity_recordingPausedStatus => 'إيقاف التسجيل مؤقتًا';
 
   @override
   String get liveActivity_uploadingStatus => 'جاري الرفع';

@@ -199,18 +199,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Enregistrement en cours",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Arrêter",
   "recording_notFound": "Enregistrement introuvable",
   "recording_unknownGenre": "Genre inconnu",
@@ -1024,7 +1012,6 @@
   "upload_inProgressNotificationTitle": "Téléversement de l'enregistrement",
   "upload_pausedWhileRecording": "Téléversement en pause pendant l'enregistrement",
   "liveActivity_recordingStatus": "Enregistrement",
-  "liveActivity_recordingPausedStatus": "Enregistrement en pause",
   "liveActivity_uploadingStatus": "Téléversement",
   "recording_completeFicha": "Compléter la fiche",
   "recording_completeFichaTitle": "Complétez la fiche",

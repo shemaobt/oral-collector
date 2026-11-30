@@ -624,14 +624,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'रिकॉर्डिंग चल रही है';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'बंद करें';
 
   @override
@@ -2906,9 +2898,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get liveActivity_recordingStatus => 'रिकॉर्डिंग';
-
-  @override
-  String get liveActivity_recordingPausedStatus => 'रिकॉर्डिंग रोकी गई';
 
   @override
   String get liveActivity_uploadingStatus => 'अपलोड हो रहा है';

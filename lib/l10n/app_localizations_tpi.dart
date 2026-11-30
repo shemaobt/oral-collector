@@ -621,14 +621,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'Rekodim i wok yet';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'Stopim';
 
   @override
@@ -2881,9 +2873,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get liveActivity_recordingStatus => 'Rekodim';
-
-  @override
-  String get liveActivity_recordingPausedStatus => 'Rekodim i wet';
 
   @override
   String get liveActivity_uploadingStatus => 'Aplotim';

@@ -607,14 +607,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => '正在录音';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => '停止';
 
   @override
@@ -2766,9 +2758,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get liveActivity_recordingStatus => '录音中';
-
-  @override
-  String get liveActivity_recordingPausedStatus => '录音已暂停';
 
   @override
   String get liveActivity_uploadingStatus => '上传中';

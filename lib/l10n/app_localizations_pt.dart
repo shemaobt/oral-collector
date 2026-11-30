@@ -624,14 +624,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'Gravação em andamento';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'Parar';
 
   @override
@@ -2911,9 +2903,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get liveActivity_recordingStatus => 'Gravando';
-
-  @override
-  String get liveActivity_recordingPausedStatus => 'Gravação pausada';
 
   @override
   String get liveActivity_uploadingStatus => 'Enviando';

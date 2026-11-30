@@ -199,18 +199,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "रिकॉर्डिंग चल रही है",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "बंद करें",
   "recording_notFound": "रिकॉर्डिंग नहीं मिली",
   "recording_unknownGenre": "अज्ञात विधा",
@@ -1024,7 +1012,6 @@
   "upload_inProgressNotificationTitle": "रिकॉर्डिंग अपलोड हो रही है",
   "upload_pausedWhileRecording": "रिकॉर्डिंग के दौरान अपलोड रोका गया",
   "liveActivity_recordingStatus": "रिकॉर्डिंग",
-  "liveActivity_recordingPausedStatus": "रिकॉर्डिंग रोकी गई",
   "liveActivity_uploadingStatus": "अपलोड हो रहा है",
   "recording_completeFicha": "विवरण पूरा करें",
   "recording_completeFichaTitle": "विवरण पूरा करें",

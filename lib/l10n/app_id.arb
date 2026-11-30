@@ -199,18 +199,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Perekaman sedang berlangsung",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Berhenti",
   "recording_notFound": "Rekaman tidak ditemukan",
   "recording_unknownGenre": "Genre tidak dikenal",
@@ -1024,7 +1012,6 @@
   "upload_inProgressNotificationTitle": "Mengunggah rekaman",
   "upload_pausedWhileRecording": "Unggahan dijeda saat merekam",
   "liveActivity_recordingStatus": "Merekam",
-  "liveActivity_recordingPausedStatus": "Rekaman dijeda",
   "liveActivity_uploadingStatus": "Mengunggah",
   "recording_completeFicha": "Lengkapi detail",
   "recording_completeFichaTitle": "Lengkapi detail",

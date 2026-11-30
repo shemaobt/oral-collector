@@ -213,18 +213,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "正在录音",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "停止",
   "recording_notFound": "未找到录音",
   "recording_unknownGenre": "未知体裁",
@@ -1208,7 +1196,6 @@
   "upload_inProgressNotificationTitle": "正在上传录音",
   "upload_pausedWhileRecording": "录音时暂停上传",
   "liveActivity_recordingStatus": "录音中",
-  "liveActivity_recordingPausedStatus": "录音已暂停",
   "liveActivity_uploadingStatus": "上传中",
   "recording_completeFicha": "完善信息",
   "recording_completeFichaTitle": "完善信息",

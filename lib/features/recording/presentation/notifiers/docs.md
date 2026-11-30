@@ -744,13 +744,14 @@ Path: @/lib/features/recording/presentation/notifiers
   every second — a platform channel call slower than the 1 s interval would
   stack, and any throw became an unhandled async error. Each now runs through a
   `SingleFlightRunner` (`single_flight_runner.dart`), which holds an `_inFlight`
-  bool and **drops** further `run()` calls while a run is outstanding
-  (at-most-one in flight; coalescing), and routes failures to an `onError` sink
+  bool and, while a run is outstanding, marks further `run()` calls as
+  pending: they collapse into **one** re-run right after the flight ends
+  (at-most-one in flight; the action reads state at its start, so a
+  pause/resume during the flight is never lost), and routes failures to an `onError` sink
   wired to `errorReporterProvider`
   ([/lib/core/observability/docs.md](../../../../core/observability/docs.md))
-  instead of dropping them. The runner is deliberately drop-on-busy, not queue:
-  a missed tick is harmless because the next tick re-pushes the current elapsed
-  value.
+  instead of dropping them. The runner coalesces, it does not queue: both
+  consumers are idempotent state pushes, so one trailing re-run is enough.
 - **`stopRecording` is guarded by a synchronous `_isStopping` reentrancy
   flag (ENG-139 F6).** A user-initiated stop and a background stop (the Android
   FGS notification action, or an iOS Live Activity deep-link) can fire
