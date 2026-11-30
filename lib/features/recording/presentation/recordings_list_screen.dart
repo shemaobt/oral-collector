@@ -314,7 +314,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                 title: l10n.recordings_selectProject,
                 description: l10n.recordings_selectProjectSubtitle,
                 action: FilledButton.icon(
-                  onPressed: () => context.go('/projects'),
+                  onPressed: () => context.go('/home'),
                   icon: const Icon(LucideIcons.folderOpen, size: 18),
                   label: Text(l10n.home_browseProjects),
                 ),

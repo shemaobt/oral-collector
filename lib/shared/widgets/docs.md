@@ -43,9 +43,9 @@ Path: @/lib/shared/widgets
   content is its own semantics container, so its route barrier does not hide
   the menu from a screen reader.
 - `ScreenHeader` / `ScreenHeaderSliver` are the standard per-screen `AppBar`,
-  used by the home, recordings, projects, profile, and recording-flow screens.
-- `EmptyState` is the shared "no content yet" placeholder for the recordings,
-  projects, and storytellers lists; `EmptyState.sign` puts a brush `Sign` on
+  used by the home, recordings, profile, and recording-flow screens.
+- `EmptyState` is the shared "no content yet" placeholder for the recordings
+  and storytellers lists; `EmptyState.sign` puts a brush `Sign` on
   the disc in place of an icon (Home with no project).
 - These widgets are downstream of [/lib/core/theme](/lib/core/theme) (their
   only design dependency) and of [/lib/l10n](/lib/l10n); they do not own domain

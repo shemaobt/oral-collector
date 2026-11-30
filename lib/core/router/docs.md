@@ -44,8 +44,8 @@ Path: @/lib/core/router
   in use. Record always opens at its first screen.
 - **A tab's screen outlives its visit, so it refreshes on return.** The shell
   counts the entries into each tab (`TabVisits`), whether by a tap or by a `go`
-  that lands in another tab (a save goes to `/home`). Home, Recordings,
-  Projects and Profile refresh when that count rises past the one they were
+  that lands in another tab (a save goes to `/home`). Home, Recordings
+  and Profile refresh when that count rises past the one they were
   built at, so a first visit fetches once. The shell also counts the entries
   that were not a tab tap (arrivals): a screen whose address carries a filter
   (Recordings' genre) applies it only on an arrival. Record is the exception: its pages
@@ -96,9 +96,11 @@ Path: @/lib/core/router
   behaviour (below). A reader who edits one branch without checking `kIsWeb`
   will silently change behaviour on only one platform.
 - **The shell's routes are one list per tab** (home, record, recordings,
-  projects, profile, and on the web admin), one branch each, in the order of
+  profile, and on the web admin), one branch each, in the order of
   `ShellTab` and of the tabs. A web-only route sits in the list of the tab it
-  belongs to, under `isWeb`.
+  belongs to, under `isWeb`. There is no list of projects (ENG-3103): the
+  project's page and its storytellers open from Home's «Trocar projeto», so
+  on the web they sit in Home's list and their back falls to `/home`.
 - Routes that need an active project (`/record`, `/record-flow`,
   `/quick-record`, `/recovery-confirm`, and the device-side `/import-file`)
   share `_requireActiveProject`: no active project, back to `/home`. The web

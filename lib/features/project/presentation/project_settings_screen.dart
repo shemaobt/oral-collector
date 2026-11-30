@@ -325,7 +325,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(LucideIcons.arrowLeft),
-            onPressed: () => popOrGo(context, '/projects'),
+            onPressed: () => popOrGo(context, '/home'),
           ),
           title: Text(l10n.projectSettings_title),
         ),
@@ -466,7 +466,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
             ProjectSettingsHeader(
               project: _project!,
               memberCount: memberCount,
-              onBack: () => popOrGo(context, '/projects'),
+              onBack: () => popOrGo(context, '/home'),
             ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(

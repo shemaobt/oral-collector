@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +12,10 @@ import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/theme/app_motion.dart';
 import 'package:oral_collector/features/admin/presentation/admin_dashboard_screen.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
+import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/domain/entities/project_stats.dart';
+import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
@@ -49,6 +54,25 @@ class _WebLocal extends FakeLocal {
   Future<({int count, double durationSeconds})> getLocalUnclassifiedStats(
     String _,
   ) async => (count: 0, durationSeconds: 0.0);
+}
+
+class _LoadedProject implements ProjectRepository {
+  @override
+  Future<Project> getProject(String id) async => const Project(
+    id: 'p1',
+    name: 'Project',
+    languageId: 'l1',
+    languageName: 'English',
+    languageCode: 'en',
+  );
+
+  @override
+  Future<ProjectStats> getProjectStats(String projectId) async =>
+      const ProjectStats();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected');
 }
 
 class _NoProject extends FakeProjectNotifier {
@@ -223,22 +247,62 @@ void main() {
     expect(addressOf(app), '/home');
   });
 
-  testWidgets(
-    'a project opens from Projects at its own address, back returns',
-    (tester) async {
-      final app = await _pumpWeb(tester, at: '/projects');
+  testWidgets('the project page by its address goes back to Home', (
+    tester,
+  ) async {
+    final app = await _pumpWeb(
+      tester,
+      at: '/project/p1/settings',
+      settled: false,
+    );
+    await tester.pump();
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
 
-      await tester.tap(find.text(project.name));
-      await tester.pump();
-      await tester.pump();
-      expect(addressOf(app), '/project/p1/settings');
-      expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pump();
+    await tester.pump();
 
-      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
-      await tester.pump();
-      expect(addressOf(app), '/projects');
-    },
-  );
+    expect(addressOf(app), '/home');
+  });
+
+  testWidgets('the loaded project page by its address goes back to Home', (
+    tester,
+  ) async {
+    final app = await _pumpWeb(
+      tester,
+      at: '/project/p1/settings',
+      settled: false,
+      overrides: [
+        projectRepositoryProvider.overrideWithValue(_LoadedProject()),
+      ],
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pump();
+    await tester.pump();
+
+    expect(addressOf(app), '/home');
+  });
+
+  testWidgets('the project page opened over Recordings goes back to it', (
+    tester,
+  ) async {
+    final app = await _pumpWeb(tester, at: '/recordings');
+    unawaited(app.read(routerProvider).push('/project/p1/settings'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pump();
+    await tester.pump();
+
+    expect(addressOf(app), '/recordings');
+  });
 
   testWidgets('the storytellers and their form each keep an address', (
     tester,
@@ -268,7 +332,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.byIcon(LucideIcons.arrowLeft));
     await settle(tester);
-    expect(addressOf(app), '/projects');
+    expect(addressOf(app), '/home');
   });
 
   testWidgets('a saved storyteller is in the list, with no refresh', (

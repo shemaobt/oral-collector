@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
+import 'package:oral_collector/features/home/presentation/home_screen.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
@@ -13,7 +14,6 @@ import 'package:oral_collector/features/home/presentation/widgets/latest_recordi
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
 import 'package:oral_collector/features/project/presentation/create_project_dialog.dart';
-import 'package:oral_collector/features/project/presentation/projects_screen.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
@@ -143,10 +143,20 @@ void main() {
       tester.view.padding = const FakeViewPadding(bottom: 144);
       tester.view.systemGestureInsets = FakeViewPadding.zero;
       addTearDown(tester.view.reset);
-      await pumpApp(tester, at: '/projects');
+      await pumpApp(
+        tester,
+        at: '/home',
+        overrides: [
+          homeNotifierProvider.overrideWith(_Home.new),
+          syncNotifierProvider.overrideWith(_Sync.new),
+          inviteNotifierProvider.overrideWith(_NoInvites.new),
+          genreNotifierProvider.overrideWith(_Genres.new),
+          latestRecordingsProvider.overrideWithValue(AsyncData(_latest)),
+        ],
+      );
 
       unawaited(
-        showCreateProjectSheet(tester.element(find.byType(ProjectsScreen))),
+        showCreateProjectSheet(tester.element(find.byType(HomeScreen))),
       );
       await tester.pumpAndSettle();
 
