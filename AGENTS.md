@@ -112,6 +112,10 @@ Use only these stack choices unless the project already uses something else. Do 
 
 **Build and run:** Flutter commands run on the host. Use `flutter pub get`, `flutter run`, `flutter test`, `flutter build apk`, `flutter build ios` / `flutter build ipa`. Do not run Flutter inside Docker unless the project explicitly uses containers for builds. Do not suggest backend or web frontend commands (e.g. `npm run build`, `uvicorn`) as if they were part of the mobile app.
 
+**Toolchain:** run Flutter through `fvm`; in a worktree, symlink `.env` and `.fvm`. Mass `ink_sparkle.frag` failures or an `ffmpegkit` linker error on the iOS simulator mean a stale build: `fvm flutter clean && fvm flutter pub get`.
+
+**Branches:** feature PRs target `dev`; only the release merge targets `main`. `dev` is deleted after each release: check `git ls-remote --heads origin`, recreate it from `main`, and branch worktrees from `origin/dev`.
+
 ---
 
 ## 4. Project Structure
@@ -314,6 +318,8 @@ and `obt/.claude/quality-gates-plan.md`.
 
 The existing `flutter analyze --no-fatal-infos` / ADR-0007 lint baseline is unchanged; these gates
 are additive.
+
+After a signature or return-type change the gate is the full suite, not `flutter analyze` (`expect` takes `dynamic`). In `testWidgets`, wrap real async work in `tester.runAsync` and use the `Sync` `dart:io` calls. `kIsWeb` is always false in VM tests: branch on `isWebPlatformProvider`.
 
 ---
 
