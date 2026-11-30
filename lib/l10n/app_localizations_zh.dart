@@ -730,13 +730,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordings_title => '录音列表';
 
   @override
-  String get recordings_subtitle => '您收集的故事';
+  String get recordings_searchHint => '搜索';
 
   @override
-  String get recordings_searchHint => '搜索录音...';
+  String get recordings_importAudio => '导入音频';
 
   @override
-  String get recordings_importAudio => '导入音频文件';
+  String get recordings_filterIdle => '按体裁、讲述者或录音者筛选';
+
+  @override
+  String recordings_filterOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '筛选，已开启 $count 个筛选',
+      one: '筛选，已开启 1 个筛选',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get recordings_selectProject => '选择项目';

@@ -763,13 +763,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recordings_title => 'Grabaciones';
 
   @override
-  String get recordings_subtitle => 'Tus historias recopiladas';
+  String get recordings_searchHint => 'Buscar';
 
   @override
-  String get recordings_searchHint => 'Buscar grabaciones...';
+  String get recordings_importAudio => 'Importar audio';
 
   @override
-  String get recordings_importAudio => 'Importar archivo de audio';
+  String get recordings_filterIdle =>
+      'Filtrar por género, narrador o quien grabó';
+
+  @override
+  String recordings_filterOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Filtrar, $count filtros activados',
+      one: 'Filtrar, 1 filtro activado',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get recordings_selectProject => 'Selecciona un proyecto';
