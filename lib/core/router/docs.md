@@ -56,6 +56,8 @@ Path: @/lib/core/router
   reading Riverpod state directly inside a `GoRoute.redirect`, rather than
   threading a guard widget, is how this router expresses "you need an active
   project to be here."
+  `/recovery-confirm` also sends Home when nothing is pending, in the redirect
+  and not from its screen: a page left in the Record branch must never navigate.
 - The `/admin` route always redirects to `/profile`; `AdminDashboardScreen`
   is reached from a widget inside the profile screen, not by landing on
   `/admin` directly — the route exists so a stale deep link doesn't 404.

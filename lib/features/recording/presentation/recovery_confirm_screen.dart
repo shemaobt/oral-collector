@@ -24,14 +24,7 @@ class RecoveryConfirmScreen extends ConsumerWidget {
     final pending = ref.watch(pendingRecoveryProvider);
     final l10n = AppLocalizations.of(context);
 
-    // Nothing pending (e.g. a refresh/deep-link straight to this route): there
-    // is nothing to confirm, so bounce home.
-    if (pending == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) context.go('/home');
-      });
-      return const SizedBox.shrink();
-    }
+    if (pending == null) return const SizedBox.shrink();
 
     void clearPending() =>
         ref.read(pendingRecoveryProvider.notifier).state = null;

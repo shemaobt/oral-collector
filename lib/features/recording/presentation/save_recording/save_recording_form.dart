@@ -11,6 +11,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/error_notice.dart';
 import '../../../../shared/widgets/quick_notice.dart';
+import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/services/recording_trash.dart';
@@ -56,7 +57,13 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      if (mounted) _decision.state = _result;
+      if (!mounted) return;
+      _decision.state = _result;
+      final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+      if (projectId == null) return;
+      unawaited(
+        ref.read(projectStorytellersNotifierProvider.notifier).fetch(projectId),
+      );
     });
   }
 
@@ -182,7 +189,12 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
       if (!await RecordingTrash.giveBackRecording(sessions, sessionId)) return;
       await coordinator.refresh();
       pending.state = PendingRecovery(
-        result: result,
+        result: RecordingResult(
+          filePath: result.filePath,
+          durationSeconds: result.durationSeconds,
+          format: result.format,
+          sessionId: sessionId,
+        ),
         sessionId: sessionId,
         genreId: kUnclassifiedGenreId,
         subcategoryId: kUnclassifiedSubcategoryId,
