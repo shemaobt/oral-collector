@@ -7,44 +7,78 @@ import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/utils/recording_title.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
-import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
+import '../../data/services/confirmation_draft_store.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_state.dart';
 
-class SaveRecordingState {
-  const SaveRecordingState({this.storyteller, this.description = ''});
+typedef SaveRecordingTarget = ({RecordingResult result, bool kept});
 
-  final Storyteller? storyteller;
+class SaveRecordingState {
+  const SaveRecordingState({this.storytellerId, this.description = ''});
+
+  final String? storytellerId;
   final String description;
 
   bool get canSave =>
-      storyteller != null && isDescriptionSufficient(description);
+      storytellerId != null && isDescriptionSufficient(description);
 }
 
 final saveRecordingProvider = NotifierProvider.autoDispose
-    .family<SaveRecordingNotifier, SaveRecordingState, RecordingResult>(
+    .family<SaveRecordingNotifier, SaveRecordingState, SaveRecordingTarget>(
       SaveRecordingNotifier.new,
     );
 
 class SaveRecordingNotifier
-    extends AutoDisposeFamilyNotifier<SaveRecordingState, RecordingResult> {
-  @override
-  SaveRecordingState build(RecordingResult arg) => const SaveRecordingState();
+    extends AutoDisposeFamilyNotifier<SaveRecordingState, SaveRecordingTarget> {
+  static const _drafts = ConfirmationDraftStore();
 
   bool _busy = false;
+  bool _touched = false;
 
-  void choose(Storyteller storyteller) => state = SaveRecordingState(
-    storyteller: storyteller,
-    description: state.description,
+  @override
+  SaveRecordingState build(SaveRecordingTarget arg) {
+    unawaited(_restore());
+    return const SaveRecordingState();
+  }
+
+  Future<void> _restore() async {
+    final draft = await _drafts.read(arg.result.filePath);
+    if (draft == null || _touched) return;
+    state = SaveRecordingState(
+      storytellerId: draft.storytellerId,
+      description: draft.description,
+    );
+  }
+
+  void choose(String storytellerId) => _change(
+    SaveRecordingState(
+      storytellerId: storytellerId,
+      description: state.description,
+    ),
   );
 
-  void describe(String text) => state = SaveRecordingState(
-    storyteller: state.storyteller,
-    description: text,
+  void describe(String text) => _change(
+    SaveRecordingState(storytellerId: state.storytellerId, description: text),
   );
+
+  void _change(SaveRecordingState next) {
+    _touched = true;
+    state = next;
+    unawaited(
+      _drafts.write(
+        arg.result.filePath,
+        ConfirmationDraft(
+          title: '',
+          description: next.description,
+          storytellerId: next.storytellerId,
+        ),
+      ),
+    );
+  }
 
   Future<void> save({required String locale}) async {
     if (_busy || !state.canSave) return;
@@ -58,7 +92,8 @@ class SaveRecordingNotifier
   }
 
   Future<void> _write(String locale) async {
-    final result = arg;
+    final result = arg.result;
+    final interrupted = ref.read(interruptedSessionsNotifierProvider.notifier);
     final projectId = ref.read(projectNotifierProvider).activeProject?.id ?? '';
     final repo = ref.read(localRecordingRepositoryProvider);
     final sync = ref.read(syncNotifierProvider.notifier);
@@ -80,7 +115,7 @@ class SaveRecordingNotifier
         projectId: projectId,
         genreId: kUnclassifiedGenreId,
         subcategoryId: kUnclassifiedSubcategoryId,
-        storytellerId: state.storyteller!.id,
+        storytellerId: state.storytellerId,
         userId: userId,
         title: title,
         description: state.description.trim(),
@@ -96,6 +131,14 @@ class SaveRecordingNotifier
         uploadedBytes: 0,
       ),
     );
+    if (arg.kept && sessionId != null) {
+      await interrupted.confirmRecovery(
+        sessionId,
+        keepPath: result.filePath,
+        durationSeconds: result.durationSeconds,
+      );
+    }
+    await _drafts.clear(result.filePath);
     unawaited(sync.processQueue());
   }
 }
