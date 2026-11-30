@@ -72,7 +72,7 @@ class KitFrame extends StatelessWidget {
             ),
           ],
         ),
-        HomeTop(
+        const HomeTop(
           projectName: 'Kaingang · Rute',
           displayName: 'Rute Silva',
           email: null,
