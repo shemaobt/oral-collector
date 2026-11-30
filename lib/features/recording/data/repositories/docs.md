@@ -122,7 +122,7 @@ Path: @/lib/features/recording/data/repositories
   The generic `failed` therefore means one thing only: a retry is still coming.
   Before ENG-377 it also covered rows whose budget was spent, which this query
   called pending and the engine's eligibility filter refused — a recording no
-  pass would ever move, counted by every badge that reads this query.
+  pass would ever move, counted by every pending count that reads this query.
 - `getLocalOnlyStats(projectId)` (ENG-355) is a single count/duration query
   for `uploadStatus NOT IN ('uploaded', 'verified')` — every recording of a
   project the server does not have yet, counted exactly once. It exists so the
@@ -132,7 +132,7 @@ Path: @/lib/features/recording/data/repositories
   `getLocalUnclassifiedStats` (genre/register-scoped) and from
   `getPendingUploads` (a `List<LocalRecording>` scoped to the retryable subset
   `local`/`failed`/`uploading`, used to drive the actual upload queue, not to
-  total a badge).
+  total a pending count).
 - `getStoppedUploadIds(projectId)` (ENG-3090) returns the ids of a project's
   rows whose `uploadStatus` is in `stoppedUploadStatuses`
   (`@/lib/features/recording/domain/upload_refusal.dart`): sending stopped for
@@ -355,8 +355,8 @@ Path: @/lib/features/recording/data/repositories
   metadata rides along on the eventual create call instead. Since ENG-418 it
   has a second caller, `SyncNotifier._refreshPendingCount`
   ([../../../sync/docs.md](../../../sync/docs.md)), which unions it with
-  `getPendingUploads` for the header badge — sharing this query rather than
-  writing a second condition is what makes the badge count exactly the edits
+  `getPendingUploads` for Profile's pending count — sharing this query rather than
+  writing a second condition is what makes that count exactly the edits
   the drain will pick up.
   `markMetadataSyncFailed` spends one retry and owns the ceiling
   (`kMaxUploadRetries`, the same constant `markAsFailed` reads), mirroring
@@ -864,7 +864,7 @@ Path: @/lib/features/recording/data/repositories
   launch, not a schema migration (ENG-377).** Before ENG-377 the writers
   wrote a spent retry budget as `(uploadStatus: 'failed', retryCount:
   kMaxUploadRetries)` — a shape `getPendingUploads` still calls pending and the
-  sync engine's own eligibility filter refuses, so the row sat in the badge
+  sync engine's own eligibility filter refuses, so the row sat in the pending count
   count forever with nothing able to move it. Fixing the writers (see
   [/lib/features/sync/docs.md](../../../sync/docs.md)) stops new rows from
   taking that shape but does nothing for rows already in it, so this method

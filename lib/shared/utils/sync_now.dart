@@ -10,7 +10,7 @@ import '../widgets/quick_notice.dart';
 /// Drains the upload queue and reports back at the control the user pressed.
 ///
 /// The queue can decline to run (Wi-Fi-only policy over cellular). Without this
-/// the request looks like a dead button: the chip blinks and comes back with
+/// the request looks like a dead button: the row blinks and comes back with
 /// the same number (ENG-355).
 Future<void> syncNowWithFeedback(BuildContext context, WidgetRef ref) async {
   await ref.read(syncNotifierProvider.notifier).syncAll();
