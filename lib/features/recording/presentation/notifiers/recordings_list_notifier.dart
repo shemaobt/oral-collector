@@ -765,10 +765,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
-  void setStatusFilter(StatusFilter filter) {
-    state = state.copyWith(selectedFilter: filter);
-  }
-
   Future<void> setView(RecordingsView view, {bool refresh = true}) async {
     state = state.copyWith(view: view);
     if (refresh) await fetchRecordings();
@@ -798,7 +794,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
 
   Future<void> clearAllFilters({bool clearSearch = false}) async {
     state = state.copyWith(
-      selectedFilter: StatusFilter.all,
       clearGenreId: true,
       clearSubcategoryId: true,
       clearStorytellerId: true,
