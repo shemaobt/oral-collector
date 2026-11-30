@@ -40,6 +40,10 @@ Path: @/lib/core/database
   [RecoveryCoordinator](../../features/recording/data/services/recovery_coordinator.dart)
   stats the anchored file to decide whether a finished session still owes the
   user a recovery offer — see the same repositories doc.
+- ENG-3298 added `LocalStorytellers.createdByUserId` and
+  `LocalRecordings.metadataEditedByUserId` at v15 (additive `from14To15`,
+  nullable, no back-fill): who created a storyteller not yet sent and who made
+  a pending edit. Rows from before v15 come out `null`.
 
 ### How it fits into the larger codebase
 
@@ -74,7 +78,7 @@ Path: @/lib/core/database
 ### Core Implementation
 
 - `AppDatabase` is annotated with `@DriftDatabase(tables: [...])` and exposes
-  the current `schemaVersion` (14). `AppDatabase.forTesting(e)` takes an
+  the current `schemaVersion` (15). `AppDatabase.forTesting(e)` takes an
   explicit executor and is the entry point the migration tests and an in-memory
   `NativeDatabase.memory()` use.
 - `MigrationStrategy` has two callbacks:
@@ -123,7 +127,7 @@ Path: @/lib/core/database
     [/analysis_options.yaml](../../../analysis_options.yaml).
   - [/test/core/database/migration_test.dart](../../../test/core/database/migration_test.dart) —
     drives drift's `SchemaVerifier`. For every historical version it `startAt(k)`
-    and both `migrateAndValidate(db, 14)` (the skip-many-releases path) and
+    and both `migrateAndValidate(db, 15)` (the skip-many-releases path) and
     `migrateAndValidate(db, k + 1)` (a single step lands exactly on the next
     version, exercising that the upgrade honors `to`). Plus data-integrity
     cases that seed an un-uploaded recording at the oldest version, a
