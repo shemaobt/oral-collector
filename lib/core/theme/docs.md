@@ -143,8 +143,8 @@ SpacingScale/RadiusScale/MotionScale/OpacityScale ─► AppSpacing/AppRadii/App
   from `this` to `other` at `t = 0.5`. [app_theme.dart](app_theme.dart) also builds the typography
   and the component themes.
 - **`GenreColors`** ([genre_colors.dart](genre_colors.dart)) is a
-  `ThemeExtension` with the four genre brand colours (g1–g4) per mode, each with
-  a tinted card background. `forGenre(index, id)` picks by list position, cycling
+  `ThemeExtension` with the four genre brand colours (g1–g4) per mode, each a
+  `GenreTone` with a disc colour and the colour on it. `forGenre(index, id)` picks by list position, cycling
   every four, and returns `null` for the unclassified genre, which has no colour.
   Read it through `GenreColors.of(context)`.
 - **`parseHexColor`** ([color_hex.dart](color_hex.dart)) turns a `#RRGGBB` /
