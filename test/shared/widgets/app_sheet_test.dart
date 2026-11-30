@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/app_sheet.dart';
+import 'package:oral_collector/shared/widgets/app_window.dart';
+import 'package:oral_collector/shared/widgets/hand_cut_disc.dart';
+import 'package:oral_collector/shared/widgets/hand_cut_rect.dart';
 
 void main() {
   final nested = GlobalKey<NavigatorState>();
@@ -12,6 +18,8 @@ void main() {
     bool root = false,
     BoxConstraints? constraints,
     bool settle = true,
+    bool scrollable = true,
+    WidgetBuilder? builder,
   }) async {
     t.platformDispatcher.accessibilityFeaturesTestValue =
         FakeAccessibilityFeatures(disableAnimations: still);
@@ -27,11 +35,14 @@ void main() {
                 isDismissible: isDismissible,
                 useRootNavigator: root,
                 constraints: constraints,
-                builder: (_) => const SizedBox(
-                  width: double.infinity,
-                  height: 300,
-                  child: Text('body'),
-                ),
+                scrollable: scrollable,
+                builder:
+                    builder ??
+                    (_) => const SizedBox(
+                      width: double.infinity,
+                      height: 300,
+                      child: Text('body'),
+                    ),
               ),
               child: const Text('open'),
             ),
@@ -106,5 +117,110 @@ void main() {
     await open(t);
     expect(find.bySemanticsLabel('Dialog'), findsOneWidget);
     handle.dispose();
+  });
+
+  group('from the wide breakpoint', () {
+    void wide(WidgetTester t, Size size, {double keyboard = 0}) {
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      t.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      addTearDown(t.view.reset);
+    }
+
+    Widget form(BuildContext c) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [SizedBox(height: 360), Text('last')],
+      ),
+    );
+
+    for (final (Size size, double keyboard) in [
+      (const Size(1280, 420), 0.0),
+      (const Size(1194, 834), 400.0),
+    ]) {
+      testWidgets('a tall form at $size, keyboard $keyboard, scrolls', (
+        t,
+      ) async {
+        wide(t, size, keyboard: keyboard);
+        await open(t, builder: form);
+        expect(t.takeException(), isNull);
+        final window = find.descendant(
+          of: find.byType(AppWindow),
+          matching: find.byType(SingleChildScrollView),
+        );
+        expect(t.getBottomLeft(window).dy, lessThan(size.height - keyboard));
+        await t.dragUntilVisible(
+          find.text('last'),
+          window,
+          const Offset(0, -50),
+        );
+        expect(
+          t.getBottomLeft(find.text('last')).dy,
+          lessThanOrEqualTo(t.getBottomLeft(window).dy),
+        );
+      });
+    }
+
+    testWidgets('content that scrolls by itself lays out unscrolled', (
+      t,
+    ) async {
+      wide(t, const Size(1280, 810));
+      await open(
+        t,
+        scrollable: false,
+        builder: (_) => DraggableScrollableSheet(
+          expand: false,
+          builder: (_, controller) =>
+              ListView(controller: controller, children: const [Text('body')]),
+        ),
+      );
+      expect(t.takeException(), isNull);
+      expect(find.text('body'), findsOneWidget);
+    });
+
+    for (final (double width, bool inWindow) in [
+      (1023.0, false),
+      (1024.0, true),
+    ]) {
+      testWidgets(
+        'at $width quiet pieces fill with ${inWindow ? 'card' : 'pale'}',
+        (t) async {
+          wide(t, Size(width, 810));
+          await open(
+            t,
+            builder: (_) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppButton(
+                  label: 'quiet',
+                  tone: HandCutButtonTone.quietOnCard,
+                  onPressed: () {},
+                ),
+                const AppDisc(
+                  tone: DiscTone.onCard,
+                  pressable: true,
+                  child: SizedBox(),
+                ),
+              ],
+            ),
+          );
+          final colors = AppColors.of(t.element(find.text('quiet')));
+          Iterable<Color> fills<P>(Color Function(P) fill) => t
+              .widgetList<CustomPaint>(find.byType(CustomPaint))
+              .map((p) => p.painter)
+              .whereType<P>()
+              .map(fill);
+          final expected = inWindow ? colors.card : colors.pale;
+          expect(
+            [
+              ...fills<HandCutRectPainter>((p) => p.fill),
+              ...fills<HandCutDiscPainter>((p) => p.fill),
+            ],
+            [expected, expected],
+          );
+        },
+      );
+    }
   });
 }

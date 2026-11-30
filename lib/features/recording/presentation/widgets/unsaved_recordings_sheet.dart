@@ -30,6 +30,7 @@ class UnsavedRecordingsSheet extends ConsumerWidget {
     return showAppSheet<void>(
       context: context,
       isScrollControlled: true,
+      scrollable: false,
       builder: (_) =>
           UnsavedRecordingsSheet(onSessionResumed: onSessionResumed),
     );

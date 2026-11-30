@@ -184,6 +184,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
   void _showProjectSwitcher(BuildContext context) {
     showAppSheet(
       context: context,
+      scrollable: false,
       constraints: const BoxConstraints(maxWidth: 600),
       builder: (_) =>
           ProjectSwitcherSheet(onNewProject: () => _createProject(context)),

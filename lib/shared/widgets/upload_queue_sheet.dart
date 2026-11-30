@@ -14,6 +14,7 @@ void showUploadQueueSheet(BuildContext context) {
   showAppSheet<void>(
     context: context,
     isScrollControlled: true,
+    scrollable: false,
     useSafeArea: true,
     builder: (_) => DraggableScrollableSheet(
       initialChildSize: 0.6,

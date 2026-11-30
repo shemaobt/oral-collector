@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/context_tokens.dart';
+import 'app_question.dart';
+import 'app_shell.dart';
+import 'app_window.dart';
 
 const double _corner = 26;
 const double _grabTop = 10;
@@ -15,7 +18,16 @@ Future<T?> showAppSheet<T>({
   bool useSafeArea = false,
   bool useRootNavigator = false,
   BoxConstraints? constraints,
+  bool scrollable = true,
 }) {
+  if (MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint) {
+    return showAppDialog<T>(
+      context: context,
+      isDismissible: isDismissible,
+      builder: (context) =>
+          AppWindow(scrollable: scrollable, child: builder(context)),
+    );
+  }
   final NavigatorState navigator = Navigator.of(
     context,
     rootNavigator: useRootNavigator,

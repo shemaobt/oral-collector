@@ -11,6 +11,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_rule.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/round_button.dart';
@@ -47,16 +48,19 @@ class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
     final state = ref.watch(projectNotifierProvider);
     final canCreate = ref.watch(canCreateProjectProvider);
     final active = state.activeProject;
+    final window = AppWindow.contains(context);
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.only(bottom: 54),
+      minimum: EdgeInsets.only(bottom: window ? 0 : 54),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          SpacingScale.s20,
-          SpacingScale.s24,
-          SpacingScale.s20,
-          0,
-        ),
+        padding: window
+            ? EdgeInsets.zero
+            : const EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                SpacingScale.s24,
+                SpacingScale.s20,
+                0,
+              ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
