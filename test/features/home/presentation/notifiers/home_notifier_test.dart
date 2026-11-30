@@ -367,9 +367,10 @@ void main() {
 
   group('web', () {
     test('reads the sending begun in this project and the server\'s '
-        'missing details, and nothing stopped for good', () async {
+        'missing details, and nothing stopped for good or sent', () async {
       await seed(id: 'begun', uploadStatus: 'web_uploading');
       await seed(id: 'stopped', uploadStatus: 'failed_conflict');
+      await seed(id: 'sent', uploadStatus: 'verified');
       for (final id in ['elsewhere', 'elsewhere-too']) {
         await seed(id: id, projectId: 'proj-2', uploadStatus: 'web_uploading');
       }

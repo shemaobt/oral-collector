@@ -134,6 +134,7 @@ void main() {
 
   final doors = <(String, String, List<Override>)>[
     ('Complete', 'Complete', []),
+    ('Continue', 'Continue', []),
     (
       'See all',
       'See all',
@@ -167,7 +168,11 @@ void main() {
 
   for (final (door, label, overrides) in doors) {
     testWidgets('$door opens the recordings with no filter on', (tester) async {
-      final app = await _pumpHome(tester, incomplete: 3, extra: overrides);
+      final app = await _pumpHome(
+        tester,
+        read: () => const HomeState(incompleteCount: 3, notFinishedCount: 4),
+        extra: overrides,
+      );
       app.read(recordingsListNotifierProvider.notifier)
         ..setGenreFilter('g1')
         ..setSubcategoryFilter('s1')
@@ -188,6 +193,19 @@ void main() {
       );
     });
   }
+
+  testWidgets('the sendings that did not finish read their count', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pumpHome(tester, read: () => const HomeState(notFinishedCount: 4));
+
+    expect(
+      find.bySemanticsLabel(RegExp(r'^4\s+did not finish sending\s+Continue$')),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
 
   testWidgets('not sent sits between unsaved and incomplete', (tester) async {
     await _pumpHome(tester, unsaved: 1, incomplete: 1, notSent: ['a', 'b']);

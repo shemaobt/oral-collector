@@ -13,7 +13,7 @@ class FaltaFazer extends StatelessWidget {
     required this.onSave,
     required this.onResolve,
     required this.onComplete,
-    this.onContinue,
+    required this.onContinue,
     this.padding = EdgeInsets.zero,
   });
 
@@ -24,7 +24,7 @@ class FaltaFazer extends StatelessWidget {
   final VoidCallback onSave;
   final VoidCallback onResolve;
   final VoidCallback onComplete;
-  final VoidCallback? onContinue;
+  final VoidCallback onContinue;
   final EdgeInsetsGeometry padding;
 
   bool get isEmpty =>
