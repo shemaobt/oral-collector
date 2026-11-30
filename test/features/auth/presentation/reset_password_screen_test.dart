@@ -14,6 +14,10 @@ import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
+import 'package:oral_collector/shared/widgets/app_tile.dart';
+import 'package:oral_collector/shared/widgets/arrive.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
 import '../../../support/router_app.dart';
 
@@ -294,4 +298,57 @@ void main() {
       expect(changed, findsNothing);
     });
   }
+
+  group('on a wide window', () {
+    Future<void> widen(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the new-password card holds the lock disc', (tester) async {
+      await open(tester, _Server(check: () => _valid(true)));
+      await widen(tester);
+
+      expect(
+        find.descendant(
+          of: find.descendant(
+            of: find.byType(AppTile),
+            matching: find.byType(AppDisc),
+          ),
+          matching: find.byWidgetPredicate(
+            (w) => w is BrushSign && w.sign == Sign.lock,
+          ),
+        ),
+        findsOne,
+      );
+    });
+
+    testWidgets('the dead link arrives in the card', (tester) async {
+      final server = _Server(
+        check: () => _valid(true),
+        reset: () => http.Response('', 401),
+      );
+      await open(tester, server);
+      await widen(tester);
+      expect(
+        find.descendant(
+          of: find.byType(AppTile),
+          matching: find.byType(Arrive),
+        ),
+        findsNothing,
+      );
+      await save(tester);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(AppTile),
+          matching: find.byType(Arrive),
+        ),
+        findsOne,
+      );
+      expect(dead, findsOne);
+    });
+  });
 }

@@ -36,7 +36,7 @@ class PasswordFrame extends StatelessWidget {
                       child: AppTile(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 22,
-                          vertical: 24,
+                          vertical: SpacingScale.s24,
                         ),
                         child: card,
                       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 
@@ -93,7 +94,7 @@ class EntranceOutcome extends StatelessWidget {
     final band = this.band;
     return Column(
       mainAxisSize: MainAxisSize.min,
-      spacing: 16,
+      spacing: SpacingScale.s16,
       children: [
         if (band != null) SizedBox(width: double.infinity, child: band),
         AppDisc(
