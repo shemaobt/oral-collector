@@ -618,6 +618,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_saved => 'تم حفظ التسجيل';
 
   @override
+  String get saveForm_whoTold => 'من روى؟';
+
+  @override
+  String get saveForm_other => 'آخر';
+
+  @override
+  String get saveForm_otherPerson => 'اختر شخصًا آخر';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
   String get recording_uploading => 'جاري رفع التسجيل…';
 
   @override

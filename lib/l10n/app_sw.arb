@@ -190,6 +190,10 @@
   "recording_leaveMessage": "Sauti inabaki — unaweza kuikamilisha baadaye kutoka kwa rekodi ambazo hazijahifadhiwa. Ukiifuta sasa hairudi.",
   "recording_keepForLater": "Weka kwa baadaye",
   "recording_saved": "Rekodi imehifadhiwa",
+  "saveForm_whoTold": "Nani alisimulia?",
+  "saveForm_other": "Mwingine",
+  "saveForm_otherPerson": "Chagua mtu mwingine",
+  "saveForm_stepOf": "Hatua {step} kati ya {total}",
   "recording_uploading": "Inapakia rekodi…",
   "recording_uploadFailed": "Kupakia kumeshindikana: {error}",
   "@recording_uploadFailed": {

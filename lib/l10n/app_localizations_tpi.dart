@@ -613,6 +613,20 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_saved => 'Rekoding i sev pinis';
 
   @override
+  String get saveForm_whoTold => 'Husat i stori?';
+
+  @override
+  String get saveForm_other => 'Narapela';
+
+  @override
+  String get saveForm_otherPerson => 'Makim narapela man';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'Step $step long $total';
+  }
+
+  @override
   String get recording_uploading => 'Wok long aplotim rekoding…';
 
   @override

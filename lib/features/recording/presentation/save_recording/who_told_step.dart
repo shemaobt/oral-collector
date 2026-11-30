@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/big_choice.dart';
+import '../../../project/presentation/notifiers/project_notifier.dart';
+import '../../../storyteller/domain/entities/storyteller.dart';
+import '../../../storyteller/presentation/notifiers/recent_storytellers.dart';
+import '../../../storyteller/presentation/widgets/storyteller_picker.dart';
+import 'save_recording_notifier.dart';
+import 'save_step_frame.dart';
+
+class WhoToldStep extends ConsumerWidget {
+  const WhoToldStep({
+    super.key,
+    required this.target,
+    required this.recording,
+    required this.onChosen,
+  });
+
+  final SaveRecordingTarget target;
+  final Widget recording;
+  final VoidCallback onChosen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final chosen = ref.watch(
+      saveRecordingProvider(target).select((s) => s.storytellerId),
+    );
+    final recent =
+        ref.watch(recentStorytellersProvider).valueOrNull ?? const [];
+
+    void choose(Storyteller storyteller) {
+      ref.read(saveRecordingProvider(target).notifier).choose(storyteller.id);
+      onChosen();
+    }
+
+    Future<void> chooseAnother() async {
+      final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+      if (projectId == null) return;
+      final picked = await showStorytellerPickerSheet(
+        context,
+        projectId: projectId,
+      );
+      if (picked != null) choose(picked);
+    }
+
+    return SaveStepFrame(
+      step: 1,
+      recording: recording,
+      title: l10n.saveForm_whoTold,
+      body: BigChoiceRow(
+        choices: [
+          for (final storyteller in recent)
+            BigChoice.person(
+              label: storyteller.name,
+              initials: _initials(storyteller.name),
+              chosen: storyteller.id == chosen,
+              onTap: () => choose(storyteller),
+            ),
+          BigChoice.person(
+            label: l10n.saveForm_other,
+            semanticLabel: l10n.saveForm_otherPerson,
+            chosen: false,
+            onTap: chooseAnother,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _initials(String name) {
+  final parts = name.trim().split(RegExp(r'\s+'));
+  return [
+    parts.first,
+    if (parts.length > 1) parts.last,
+  ].map((part) => part.characters.take(1)).join().toUpperCase();
+}

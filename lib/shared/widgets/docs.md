@@ -388,8 +388,9 @@ Path: @/lib/shared/widgets
   shadow; on a sheet (`AppWindow`) the `pale` tone with no shadow; chosen, `primary`
   with the mark in the card colour and the ink shadow, no ring. The name sits 8
   below at 13, weight 500 (600 chosen), centred, up to two lines. A button in
-  semantics, `selected` when chosen, and it takes the press of `Pressable`.
-  `BigChoiceRow` is four equal columns 10 apart.
+  semantics, `selected` when chosen, and it takes the press of `Pressable`;
+  `semanticLabel` replaces the name for the screen reader («Outro» is heard
+  as «Escolher outra pessoa»). `BigChoiceRow` is four equal columns 10 apart.
 - **`StepDots`** ([step_dots.dart](step_dots.dart)): one dot per step, 8 × 8, 6
   apart; before `step` in `primary`, the `step` one 22 wide in `accent`, the rest
   in `border`. `semanticLabel` («Passo 3 de 5») is the caller's, localised.

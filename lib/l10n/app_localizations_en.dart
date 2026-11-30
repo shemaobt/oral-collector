@@ -613,6 +613,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_saved => 'Recording saved';
 
   @override
+  String get saveForm_whoTold => 'Who told it?';
+
+  @override
+  String get saveForm_other => 'Other';
+
+  @override
+  String get saveForm_otherPerson => 'Choose another person';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
   String get recording_uploading => 'Uploading recording…';
 
   @override

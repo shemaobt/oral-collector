@@ -601,6 +601,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_saved => '녹음이 저장되었습니다';
 
   @override
+  String get saveForm_whoTold => '누가 이야기했나요?';
+
+  @override
+  String get saveForm_other => '기타';
+
+  @override
+  String get saveForm_otherPerson => '다른 사람 선택';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return '$total단계 중 $step단계';
+  }
+
+  @override
   String get recording_uploading => '녹음 업로드 중…';
 
   @override

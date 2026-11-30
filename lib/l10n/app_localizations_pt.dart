@@ -616,6 +616,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_saved => 'Gravação salva';
 
   @override
+  String get saveForm_whoTold => 'Quem contou?';
+
+  @override
+  String get saveForm_other => 'Outro';
+
+  @override
+  String get saveForm_otherPerson => 'Escolher outra pessoa';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'Passo $step de $total';
+  }
+
+  @override
   String get recording_uploading => 'Enviando gravação…';
 
   @override

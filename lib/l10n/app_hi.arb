@@ -190,6 +190,10 @@
   "recording_leaveMessage": "ऑडियो सुरक्षित रहता है — आप इसे बाद में बिना सहेजी गई रिकॉर्डिंग से पूरा कर सकते हैं। अभी हटाने पर वापस नहीं आएगा।",
   "recording_keepForLater": "बाद के लिए रखें",
   "recording_saved": "रिकॉर्डिंग सहेजी गई",
+  "saveForm_whoTold": "किसने सुनाया?",
+  "saveForm_other": "अन्य",
+  "saveForm_otherPerson": "कोई और व्यक्ति चुनें",
+  "saveForm_stepOf": "चरण {step} / {total}",
   "recording_uploading": "रिकॉर्डिंग अपलोड की जा रही है…",
   "recording_uploadFailed": "अपलोड विफल: {error}",
   "@recording_uploadFailed": {
