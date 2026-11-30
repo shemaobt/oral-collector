@@ -18,6 +18,7 @@ class HomeTop extends StatelessWidget {
     required this.onSwitchProject,
     required this.onOpenProfile,
     this.standIn,
+    this.showPerson = true,
   });
 
   final String? projectName;
@@ -27,6 +28,7 @@ class HomeTop extends StatelessWidget {
   final VoidCallback onSwitchProject;
   final VoidCallback onOpenProfile;
   final Widget? standIn;
+  final bool showPerson;
 
   static const double _touch = 48;
   static const double _disc = 44;
@@ -89,28 +91,29 @@ class HomeTop extends StatelessWidget {
                   ),
                 ),
         ),
-        const SizedBox(width: SpacingScale.s16),
-        Semantics(
-          button: true,
-          label: l10n.profile_openFor(person),
-          onTap: onOpenProfile,
-          excludeSemantics: true,
-          child: SizedBox.square(
-            dimension: _touch,
-            child: Pressable(
-              onTap: onOpenProfile,
-              customBorder: const CircleBorder(),
-              child: Center(
-                child: UserAvatar(
-                  radius: _disc / 2,
-                  avatarUrl: avatarUrl,
-                  displayName: displayName,
-                  email: email,
+        if (showPerson) const SizedBox(width: SpacingScale.s16),
+        if (showPerson)
+          Semantics(
+            button: true,
+            label: l10n.profile_openFor(person),
+            onTap: onOpenProfile,
+            excludeSemantics: true,
+            child: SizedBox.square(
+              dimension: _touch,
+              child: Pressable(
+                onTap: onOpenProfile,
+                customBorder: const CircleBorder(),
+                child: Center(
+                  child: UserAvatar(
+                    radius: _disc / 2,
+                    avatarUrl: avatarUrl,
+                    displayName: displayName,
+                    email: email,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
