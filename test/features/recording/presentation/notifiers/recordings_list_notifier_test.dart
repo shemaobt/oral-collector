@@ -21,6 +21,7 @@ import 'package:oral_collector/features/recording/data/repositories/recording_ap
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
@@ -188,8 +189,10 @@ void main() {
     required bool online,
     ProjectNotifier? projects,
     LocalRecordingRepository? device,
+    bool web = false,
   }) => ProviderContainer(
     overrides: [
+      isWebPlatformProvider.overrideWithValue(web),
       recordingApiRepositoryProvider.overrideWithValue(api),
       localRecordingRepositoryProvider.overrideWithValue(device ?? local),
       projectNotifierProvider.overrideWith(
@@ -2898,38 +2901,6 @@ void main() {
       expect(shownIds(container), {'srv-all'});
     });
 
-    test('a failed «Falta algo» is not an empty one, and a fetch that works '
-        'takes the failure back', () async {
-      var failing = true;
-      onServer(
-        anyMissing: true,
-        answer: () async {
-          if (failing) throw Exception('500 from the server');
-          return [_makeServerRecording('srv-1')];
-        },
-      );
-      final container = viewsContainer();
-      addTearDown(container.dispose);
-      final notifier = container.read(recordingsListNotifierProvider.notifier);
-
-      await notifier.setView(RecordingsView.missing);
-      expect(
-        container.read(recordingsListNotifierProvider).recordings,
-        isEmpty,
-      );
-      expect(
-        container.read(recordingsListNotifierProvider).fetchFailed,
-        isTrue,
-      );
-
-      failing = false;
-      await notifier.fetchRecordings();
-      expect(
-        container.read(recordingsListNotifierProvider).fetchFailed,
-        isFalse,
-      );
-    });
-
     test('a change of view drops the last view\'s rows and shows the device\'s '
         'rows for the new one at once', () async {
       final flagged = Completer<List<ServerRecording>>();
@@ -3005,6 +2976,90 @@ void main() {
           reviewFlag: any(named: 'reviewFlag'),
           anyReviewFlag: any(named: 'anyReviewFlag'),
         ),
+      );
+    });
+
+    test('a refresh on «Esperando» asks the numbers, never the list', () async {
+      missingOnServer(4);
+      await onDevice('waiting', storytellerId: null);
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.setView(RecordingsView.waiting);
+
+      await notifier.fetchRecordings();
+      await pumpUntil(
+        () => container.read(recordingsListNotifierProvider).missingCount == 5,
+      );
+
+      expect(shownIds(container), {'waiting'});
+      verifyNever(
+        () => api.listRecordings(
+          any(),
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          userId: any(named: 'userId'),
+          storytellerId: any(named: 'storytellerId'),
+          reviewFlag: any(named: 'reviewFlag'),
+          anyReviewFlag: any(named: 'anyReviewFlag'),
+        ),
+      );
+    });
+
+    test(
+      'the web counts nothing waiting and never lands on «Esperando»',
+      () async {
+        onServer(anyMissing: false, answer: () async => const []);
+        missingOnServer(0);
+        await onDevice('waiting', storytellerId: null);
+        final container = makeContainer(
+          online: true,
+          device: realLocal,
+          web: true,
+        );
+        addTearDown(container.dispose);
+        final notifier = container.read(
+          recordingsListNotifierProvider.notifier,
+        );
+
+        await notifier.setView(RecordingsView.waiting);
+        await pumpEventQueue();
+
+        final state = container.read(recordingsListNotifierProvider);
+        expect(state.view, RecordingsView.all);
+        expect(state.waitingCount, 0);
+      },
+    );
+
+    test('a failed «Falta algo» is not an empty one, and a fetch that works '
+        'takes the failure back', () async {
+      var failing = true;
+      onServer(
+        anyMissing: true,
+        answer: () async {
+          if (failing) throw Exception('500 from the server');
+          return [_makeServerRecording('srv-1')];
+        },
+      );
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+
+      await notifier.setView(RecordingsView.missing);
+      expect(
+        container.read(recordingsListNotifierProvider).recordings,
+        isEmpty,
+      );
+      expect(
+        container.read(recordingsListNotifierProvider).fetchFailed,
+        isTrue,
+      );
+
+      failing = false;
+      await notifier.fetchRecordings();
+      expect(
+        container.read(recordingsListNotifierProvider).fetchFailed,
+        isFalse,
       );
     });
 
