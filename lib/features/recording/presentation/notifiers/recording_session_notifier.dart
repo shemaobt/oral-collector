@@ -107,6 +107,8 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   List<String>? _pendingResumeSegmentPaths;
   Duration? _pendingResumeDuration;
   bool _isStopping = false;
+  Future<bool>? _startInFlight;
+  final List<bool Function()> _startStillWanted = [];
 
   // Coalesce the 1 Hz platform updates so a slow channel call can't stack, and
   // surface their errors instead of dropping the fire-and-forget futures.
@@ -295,9 +297,39 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     String? projectId,
     String? genreName,
     String? subcategoryName,
-  }) async {
-    if (state.isRecording) return true;
+    bool Function()? stillWanted,
+  }) {
+    if (state.isRecording) return Future.value(true);
+    _startStillWanted.add(stillWanted ?? () => true);
+    return _startInFlight ??=
+        _keepIfStillWanted(
+          _start(
+            genreId,
+            subcategoryId,
+            projectId: projectId,
+            genreName: genreName,
+            subcategoryName: subcategoryName,
+          ),
+        ).whenComplete(() {
+          _startInFlight = null;
+          _startStillWanted.clear();
+        });
+  }
 
+  Future<bool> _keepIfStillWanted(Future<bool> start) async {
+    if (!await start) return false;
+    if (_startStillWanted.any((wanted) => wanted())) return true;
+    await discardRecording();
+    return false;
+  }
+
+  Future<bool> _start(
+    String genreId,
+    String subcategoryId, {
+    String? projectId,
+    String? genreName,
+    String? subcategoryName,
+  }) async {
     final mapper = _amplitudeMapperFor(ref.read(noiseSensitivityProvider));
 
     if (ref.read(isWebPlatformProvider)) {
@@ -938,7 +970,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     _elapsedTimer?.cancel();
     _toastTimer?.cancel();
 
-    if (kIsWeb) {
+    if (ref.read(isWebPlatformProvider)) {
       // Nada foi escrito no armazenamento ainda — os bytes só chegam lá no
       // stop —, então não há áudio alcançável a preservar (ENG-521).
       await _abandonWebSession(_webSessionId);

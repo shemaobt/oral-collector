@@ -39,6 +39,7 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
   String? _selectedSubcategoryId = kUnclassifiedSubcategoryId;
   String? _selectedRegisterId;
   RecordingResult? _recordingResult;
+  bool _startsAtOnce = true;
 
   @override
   void initState() {
@@ -98,6 +99,7 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
   void _reRecord() {
     setState(() {
       _recordingResult = null;
+      _startsAtOnce = false;
       _currentStep = _FlowStep.recording;
     });
   }
@@ -183,7 +185,7 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
               ? localizedRegisterName(l10n, rawRegName)
               : null,
           onRecordingComplete: _onRecordingComplete,
-          startsAtOnce: true,
+          startsAtOnce: _startsAtOnce,
         );
       case _FlowStep.confirmation:
         final genre = genreState.genres
