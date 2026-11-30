@@ -112,7 +112,9 @@ class _Projects extends ProjectNotifier {
 class _Recorder extends Mock implements AudioRecorder {}
 
 class _CountingStarts extends RecordingSessionNotifier {
-  int starts = 0;
+  _CountingStarts(this._onStart);
+
+  final void Function() _onStart;
 
   @override
   RecordingState build() => const RecordingState();
@@ -125,7 +127,7 @@ class _CountingStarts extends RecordingSessionNotifier {
     String? genreName,
     String? subcategoryName,
   }) async {
-    starts++;
+    _onStart();
     state = const RecordingState(isRecording: true, sessionId: 's1');
     return true;
   }
@@ -835,7 +837,8 @@ void main() {
     });
 
     testWidgets('Record Again after stopping waits for a tap', (tester) async {
-      final session = _CountingStarts();
+      var starts = 0;
+      final session = _CountingStarts(() => starts++);
       final app = await pumpApp(
         tester,
         at: '/home',
@@ -852,7 +855,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(session.starts, 1);
+      expect(starts, 1);
 
       tester.semantics.tap(find.semantics.byLabel('Stop recording'));
       await tester.pump();
@@ -862,7 +865,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.byType(RecordingStep), findsOneWidget);
-      expect(session.starts, 1);
+      expect(starts, 1);
       await leave(tester, app);
     });
   });
