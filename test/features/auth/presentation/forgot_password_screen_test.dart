@@ -15,7 +15,6 @@ import 'package:oral_collector/features/auth/presentation/entrance_failure.dart'
 import 'package:oral_collector/features/auth/presentation/forgot_password_screen.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
-import 'package:oral_collector/shared/widgets/hand_cut_button_style.dart';
 
 class _HeldReset implements AuthRepository {
   final asked = <String>[];
