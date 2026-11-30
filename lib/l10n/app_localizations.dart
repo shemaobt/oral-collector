@@ -5231,7 +5231,7 @@ abstract class AppLocalizations {
   /// No description provided for @recordings_waitingLine.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 waiting to be sent} other{{count} waiting to be sent}}'**
+  /// **'{count, plural, one{{count} waiting to be sent} other{{count} waiting to be sent}}'**
   String recordings_waitingLine(int count);
 
   /// No description provided for @recordings_retryAll.

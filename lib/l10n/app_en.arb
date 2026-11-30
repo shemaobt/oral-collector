@@ -1614,7 +1614,7 @@
   "@recordings_viewWaitingCount": {
     "placeholders": {"count": {"type": "int"}}
   },
-  "recordings_waitingLine": "{count, plural, =1{1 waiting to be sent} other{{count} waiting to be sent}}",
+  "recordings_waitingLine": "{count, plural, one{{count} waiting to be sent} other{{count} waiting to be sent}}",
   "@recordings_waitingLine": {
     "placeholders": {"count": {"type": "int"}}
   },
