@@ -766,8 +766,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   /// project on screen underneath a filter chip that says otherwise. An empty
   /// list under a visible filter is legible; a full one silently lies.
   Future<List<LocalRecordingEntity>?> _localFallback(String projectId) async {
-    if (state.selectedReviewFlag != null ||
-        state.view == RecordingsView.missing) {
+    if (state.selectedReviewFlag != null) {
       return const <LocalRecordingEntity>[];
     }
     return _loadLocal(projectId);

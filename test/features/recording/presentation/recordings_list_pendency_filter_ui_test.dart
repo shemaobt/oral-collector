@@ -26,6 +26,7 @@ import 'package:oral_collector/features/recording/presentation/recordings_list_s
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_selector.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -138,6 +139,7 @@ Future<void> pumpList(
   WidgetTester tester, {
   required RecordingsListState listState,
   bool online = false,
+  PendencyKind? flag = PendencyKind.classification,
 }) async {
   await pumpAtTextScale(
     tester,
@@ -147,9 +149,7 @@ Future<void> pumpList(
         () => _SettledListNotifier(listState),
       ),
     ],
-    child: const RecordingsListScreen(
-      initialReviewFlag: PendencyKind.classification,
-    ),
+    child: RecordingsListScreen(initialReviewFlag: flag),
   );
   await tester.pump();
   await tester.pump();
@@ -162,6 +162,18 @@ void main() {
 
     expect(find.text(_l10n.recordings_offlineFilterTitle), findsOneWidget);
     expect(find.text(_l10n.recordings_noRecordings), findsNothing);
+  });
+
+  testWidgets('offline, the way out of «Falta algo» is «Tudo»', (tester) async {
+    await pumpList(tester, listState: _settledEmpty);
+
+    await tester.tap(find.widgetWithText(FilledButton, _l10n.filter_clearAll));
+    await tester.pump();
+
+    final list = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    ).read(recordingsListNotifierProvider);
+    expect(list.view, RecordingsView.all);
   });
 
   testWidgets('a fetch that failed under a filter is not reported as an '
@@ -219,5 +231,30 @@ void main() {
 
     expect(find.text(_l10n.recordings_offlineFilterTitle), findsNothing);
     expect(find.text(_l10n.recordings_noRecordings), findsOneWidget);
+  });
+
+  testWidgets('the selector names each view, counts only what it knows, and '
+      'a tap picks the view', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+    );
+    final selector = tester.widget<AppSelector>(find.byType(AppSelector));
+
+    expect(selector.labels, [
+      _l10n.recordings_viewAll,
+      _l10n.recordings_viewMissing,
+      _l10n.recordings_viewWaiting,
+    ]);
+    expect(selector.selectedIndex, RecordingsView.waiting.index);
+
+    await tester.tap(find.text(_l10n.recordings_viewMissing));
+    await tester.pump();
+
+    final list = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    ).read(recordingsListNotifierProvider);
+    expect(list.view, RecordingsView.missing);
   });
 }
