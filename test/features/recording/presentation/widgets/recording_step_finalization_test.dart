@@ -57,8 +57,6 @@ Widget _wrap({
         body: RecordingStep(
           genreId: 'g1',
           subcategoryId: 's1',
-          genreName: 'Genre',
-          subcategoryName: 'Sub',
           onRecordingComplete: onComplete ?? (_) {},
         ),
       ),

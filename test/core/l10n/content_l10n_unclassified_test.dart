@@ -163,44 +163,4 @@ void main() {
       );
     });
   });
-
-  group('subcategory description', () {
-    test(
-      'the unclassified subcategory description reads in the user language',
-      () {
-        final description = localizedSubcategoryDescription(
-          l10n,
-          'Unclassified',
-          id: kUnclassifiedSubcategoryId,
-        );
-
-        expect(description, l10n.recording_unclassifiedSubcategoryDesc);
-      },
-    );
-
-    test('the unclassified subcategory description is recognised by id, not by '
-        'text', () {
-      final description = localizedSubcategoryDescription(
-        l10n,
-        'Uncategorized',
-        id: kUnclassifiedSubcategoryId,
-      );
-
-      expect(description, l10n.recording_unclassifiedSubcategoryDesc);
-    });
-
-    test('a taxonomy subcategory description is still translated by text', () {
-      expect(
-        localizedSubcategoryDescription(l10n, 'Genealogy', id: 'sub_genealogy'),
-        l10n.sub_genealogyDesc,
-      );
-    });
-
-    test('an unknown subcategory still has no description at all', () {
-      expect(
-        localizedSubcategoryDescription(l10n, 'Fishing Chant', id: 'sub_new'),
-        isNull,
-      );
-    });
-  });
 }
