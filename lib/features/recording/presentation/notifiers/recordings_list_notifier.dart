@@ -345,7 +345,9 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   Future<void> _showDevice(_Question question, int gen) async {
     final device = await _loadLocal(question.projectId);
     if (gen != _fetchGeneration || !state.isLoading) return;
-    if (device == null || device.isEmpty) return;
+    if (device == null || state.copyWith(recordings: device).viewIsEmpty) {
+      return;
+    }
     _answered = question;
     state = state.copyWith(
       recordings: _withoutDeleted(device, gen),
@@ -794,7 +796,12 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
 
   Future<void> setView(RecordingsView view, {bool refresh = true}) async {
     state = state.copyWith(view: view);
-    if (refresh) await fetchRecordings();
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    if (view != RecordingsView.waiting) {
+      if (refresh) await fetchRecordings();
+    } else if (projectId != null) {
+      await _readDevice(projectId, _fetchGeneration);
+    }
   }
 
   void setSearchQuery(String query) {

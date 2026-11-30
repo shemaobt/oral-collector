@@ -303,7 +303,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     );
 
     return UpdatingLine(
-      checking: listState.isRefreshing,
+      checking: listState.checking,
       child: Scaffold(
         body: activeProject == null
             ? EmptyState(
@@ -363,7 +363,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       child: Row(
                         children: [
                           Text(
-                            listState.hasMore
+                            listState.loading || listState.checking
+                                ? ''
+                                : listState.hasMore
                                 ? '${shown.length}+'
                                 : l10n.recordings_count(shown.length),
                             style: theme.textTheme.bodySmall?.copyWith(
@@ -413,12 +415,12 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     ),
                     sliver: SliverToBoxAdapter(
                       child: ArriveSwap(
-                        waiting: listState.isLoading,
+                        waiting: listState.loading,
                         shapes: const StillRows(),
                       ),
                     ),
                   ),
-                  listState.isLoading
+                  listState.loading
                       ? const SliverToBoxAdapter(child: SizedBox.shrink())
                       : filtered.isEmpty
                       ? SliverFillRemaining(
@@ -525,7 +527,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                           ),
                         ),
 
-                  if (!listState.isLoading && listState.isLoadingMore)
+                  if (!listState.loading && listState.isLoadingMore)
                     const SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.symmetric(

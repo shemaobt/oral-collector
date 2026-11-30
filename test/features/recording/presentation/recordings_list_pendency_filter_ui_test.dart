@@ -257,4 +257,17 @@ void main() {
     ).read(recordingsListNotifierProvider);
     expect(list.view, RecordingsView.missing);
   });
+
+  testWidgets('the count line waits for the answer', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      listState: _settledEmpty.copyWith(
+        recordings: [_entity('r1')],
+        isRefreshing: true,
+      ),
+    );
+
+    expect(find.text(_l10n.recordings_count(1)), findsNothing);
+  });
 }
