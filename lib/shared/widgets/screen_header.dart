@@ -120,7 +120,7 @@ class _ScreenTop extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
                   start: back == null ? _edge : _edge - _discInset,
-                  end: _edge - _discInset,
+                  end: trailing.isEmpty ? _edge : _edge - _discInset,
                 ),
                 child: Row(
                   children: [
