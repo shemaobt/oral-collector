@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/router/navigation.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -274,6 +275,26 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                 ? _buildLive(colors, notifier, recState, l10n)
                 : Column(
                     children: [
+                      if (isReady)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              SpacingScale.s16,
+                              6,
+                              SpacingScale.s16,
+                              0,
+                            ),
+                            child: AppButton(
+                              label: l10n.recording_minimize,
+                              sign: Sign.next,
+                              signTurns: 0.25,
+                              tone: HandCutButtonTone.quiet,
+                              size: HandCutButtonSize.small,
+                              onPressed: () => popOrGo(context, '/home'),
+                            ),
+                          ),
+                        ),
                       if (hasInterruptedAndReady)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(

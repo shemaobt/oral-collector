@@ -292,7 +292,7 @@ Widget _recoveryApp(ProviderContainer container) {
 /// a tab goes through the very code path the field team used.
 Widget _shellApp(ProviderContainer container, RecordingResult result) {
   final router = GoRouter(
-    initialLocation: '/record',
+    initialLocation: '/form',
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -301,7 +301,7 @@ Widget _shellApp(ProviderContainer container, RecordingResult result) {
           for (final (path, page) in [
             ('/home', (_) => const Center(child: Text('home page'))),
             (
-              '/record',
+              '/form',
               (BuildContext context) => _stepLeavingHome(context, result),
             ),
           ])
