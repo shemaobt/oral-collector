@@ -19,7 +19,8 @@ RecordingRowState recordingRowState(
   }
   final inFlight = sendingPercent != null || _sendingStatuses.contains(status);
   final begun = status == 'local' && recording.serverId != null;
-  if (recordingActive && (inFlight || begun)) return RecordingRowState.paused;
+  final pausable = status != 'web_uploading' && (inFlight || begun);
+  if (recordingActive && pausable) return RecordingRowState.paused;
   if (inFlight) return RecordingRowState.sending;
   if (recordingPendencies(recording).isNotEmpty) {
     return RecordingRowState.incomplete;
