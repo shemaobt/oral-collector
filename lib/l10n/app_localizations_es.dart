@@ -2362,12 +2362,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get fab_quickRecord => 'Rápido';
-
-  @override
-  String get fab_normalRecord => 'Grabar';
-
-  @override
   String get error_network =>
       'No se pudo conectar al servidor. Verifica tu conexión a internet e inténtalo de nuevo.';
 

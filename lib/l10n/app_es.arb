@@ -762,8 +762,6 @@
       }
     }
   },
-  "fab_quickRecord": "Rápido",
-  "fab_normalRecord": "Grabar",
   "error_network": "No se pudo conectar al servidor. Verifica tu conexión a internet e inténtalo de nuevo.",
   "error_secureConnection": "No se pudo establecer una conexión segura. Inténtalo más tarde.",
   "error_timeout": "La solicitud ha expirado. Verifica tu conexión e inténtalo de nuevo.",

@@ -4136,18 +4136,6 @@ abstract class AppLocalizations {
   /// **'Used {used} · Free {free}'**
   String settings_deviceStorageSubtitle(String used, String free);
 
-  /// No description provided for @fab_quickRecord.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick'**
-  String get fab_quickRecord;
-
-  /// No description provided for @fab_normalRecord.
-  ///
-  /// In en, this message translates to:
-  /// **'Record'**
-  String get fab_normalRecord;
-
   /// No description provided for @error_network.
   ///
   /// In en, this message translates to:

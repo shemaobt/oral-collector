@@ -1201,8 +1201,6 @@
       }
     }
   },
-  "fab_quickRecord": "Quick",
-  "fab_normalRecord": "Record",
   "error_network": "Unable to reach the server. Please check your internet connection and try again.",
   "error_secureConnection": "A secure connection could not be established. Please try again later.",
   "error_timeout": "The request timed out. Please check your connection and try again.",

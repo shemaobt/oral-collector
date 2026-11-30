@@ -2333,12 +2333,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get fab_quickRecord => 'Hariap';
-
-  @override
-  String get fab_normalRecord => 'Rekodim';
-
-  @override
   String get error_network =>
       'No inap painim seva. Plis sekim intanet koneksen bilong yu na traim gen.';
 

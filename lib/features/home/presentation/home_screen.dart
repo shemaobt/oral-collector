@@ -9,7 +9,6 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/router/tab_visits.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_sheet.dart';
@@ -32,7 +31,6 @@ import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/home_notifier.dart';
 import 'notifiers/home_state.dart';
 import 'notifiers/latest_recordings_provider.dart';
-import 'widgets/expandable_record_fab.dart';
 import 'widgets/falta_fazer.dart';
 import 'widgets/genres_hours_card.dart';
 import 'widgets/home_not_loaded.dart';
@@ -322,27 +320,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     final (:waiting, :failed, :noProject) = load;
     final genresWaiting = _genresWaiting(waiting);
     _genresWaited |= genresWaiting;
-    final colors = AppColors.of(context);
     _listen();
 
     final user = authState.currentUser;
 
-    final fabOffset = AppShell.fabBottomOffset(context);
     final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
     final section = wide ? _wideSection : _sectionPadding;
     final wideHeld = wide && activeProject != null;
 
     return Scaffold(
-      floatingActionButton: activeProject != null
-          ? Padding(
-              padding: EdgeInsets.only(bottom: fabOffset - 70),
-              child: ExpandableRecordFab(
-                onQuickRecord: () => context.go('/quick-record'),
-                onNormalRecord: () => context.go('/record'),
-                colors: colors,
-              ),
-            )
-          : null,
       body: RefreshIndicator.noSpinner(
         onRefresh: _pull,
         child: CustomScrollView(

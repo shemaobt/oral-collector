@@ -762,8 +762,6 @@
       }
     }
   },
-  "fab_quickRecord": "빠른",
-  "fab_normalRecord": "녹음",
   "error_network": "서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.",
   "error_secureConnection": "보안 연결을 설정할 수 없습니다. 나중에 다시 시도해 주세요.",
   "error_timeout": "요청 시간이 초과되었습니다. 연결을 확인하고 다시 시도해 주세요.",
