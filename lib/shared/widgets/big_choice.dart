@@ -131,7 +131,10 @@ class BigChoiceRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 10,
-      children: [for (final choice in choices) Expanded(child: choice)],
+      children: [
+        for (final choice in choices) Expanded(child: choice),
+        for (var empty = choices.length; empty < 4; empty++) const Spacer(),
+      ],
     );
   }
 }
