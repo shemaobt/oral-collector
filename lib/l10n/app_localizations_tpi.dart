@@ -3010,4 +3010,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   String recordings_viewWaitingCount(int count) {
     return 'Wet · $count';
   }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count i wet long salim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'Traim olgeta gen';
 }

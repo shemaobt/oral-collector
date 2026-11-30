@@ -3034,4 +3034,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String recordings_viewWaitingCount(int count) {
     return 'प्रतीक्षा में · $count';
   }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भेजे जाने की प्रतीक्षा में',
+      one: '1 भेजे जाने की प्रतीक्षा में',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'सब फिर से आज़माएँ';
 }

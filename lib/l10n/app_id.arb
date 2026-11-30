@@ -1056,5 +1056,7 @@
   "recordings_viewMissing": "Belum lengkap",
   "recordings_viewMissingCount": "Belum lengkap · {count}",
   "recordings_viewWaiting": "Menunggu",
-  "recordings_viewWaitingCount": "Menunggu · {count}"
+  "recordings_viewWaitingCount": "Menunggu · {count}",
+  "recordings_waitingLine": "{count, plural, other{{count} menunggu dikirim}}",
+  "recordings_retryAll": "Coba semua lagi"
 }

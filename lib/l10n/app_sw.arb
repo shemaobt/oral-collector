@@ -1056,5 +1056,7 @@
   "recordings_viewMissing": "Kinakosekana",
   "recordings_viewMissingCount": "Kinakosekana · {count}",
   "recordings_viewWaiting": "Inasubiri",
-  "recordings_viewWaitingCount": "Inasubiri · {count}"
+  "recordings_viewWaitingCount": "Inasubiri · {count}",
+  "recordings_waitingLine": "{count, plural, =1{1 inasubiri kutumwa} other{{count} zinasubiri kutumwa}}",
+  "recordings_retryAll": "Jaribu zote tena"
 }

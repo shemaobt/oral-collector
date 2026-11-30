@@ -3035,4 +3035,18 @@ class AppLocalizationsSw extends AppLocalizations {
   String recordings_viewWaitingCount(int count) {
     return 'Inasubiri · $count';
   }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zinasubiri kutumwa',
+      one: '1 inasubiri kutumwa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'Jaribu zote tena';
 }

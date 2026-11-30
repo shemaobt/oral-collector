@@ -16,6 +16,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../features/auth/data/providers/role_provider.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_field.dart';
+import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_sheet.dart';
@@ -38,7 +39,6 @@ import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/register.dart';
 import '../domain/entities/review_pendency.dart';
-import '../domain/upload_status_actions.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
 import 'widgets/active_filter_chips.dart';
@@ -362,7 +362,11 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       child: Row(
                         children: [
                           Text(
-                            listState.hasMore
+                            listState.view == RecordingsView.waiting
+                                ? l10n.recordings_waitingLine(
+                                    listState.waitingCount,
+                                  )
+                                : listState.hasMore
                                 ? '${shown.length}+'
                                 : l10n.recordings_count(shown.length),
                             style: theme.textTheme.bodySmall?.copyWith(
@@ -372,35 +376,21 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                             ),
                           ),
                           const Spacer(),
-                          if ((listState.selectedFilter ==
-                                      StatusFilter.pending ||
-                                  listState.selectedFilter ==
-                                      StatusFilter.all) &&
-                              hasRetryableFailedUploads(shown) &&
+                          if (listState.view == RecordingsView.waiting &&
                               ref
                                   .watch(roleNotifierProvider.notifier)
-                                  .canManageProject(activeProject.id))
-                            TextButton.icon(
-                              onPressed: _retryFailedUploads,
-                              icon: Icon(
-                                LucideIcons.refreshCw,
-                                size: 14,
-                                color: colors.primary,
-                              ),
-                              label: Text(
-                                l10n.recordings_retryFailedUploads,
-                                style: TextStyle(
-                                  color: colors.primary,
-                                  fontSize: 12,
-                                ),
-                              ),
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: SpacingScale.s8,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                              ),
+                                  .canManageProject(activeProject.id)) ...[
+                            BrushSign(
+                              Sign.again,
+                              size: 14,
+                              color: colors.foreground,
                             ),
+                            const SizedBox(width: SpacingScale.s4),
+                            AppLink(
+                              label: l10n.recordings_retryAll,
+                              onPressed: _retryFailedUploads,
+                            ),
+                          ],
                         ],
                       ),
                     ),

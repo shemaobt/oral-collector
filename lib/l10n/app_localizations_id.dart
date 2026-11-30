@@ -3025,4 +3025,17 @@ class AppLocalizationsId extends AppLocalizations {
   String recordings_viewWaitingCount(int count) {
     return 'Menunggu · $count';
   }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count menunggu dikirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'Coba semua lagi';
 }

@@ -2887,4 +2887,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String recordings_viewWaitingCount(int count) {
     return '等待中 · $count';
   }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个等待发送',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => '全部重试';
 }

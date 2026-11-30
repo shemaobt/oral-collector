@@ -5227,6 +5227,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting · {count}'**
   String recordings_viewWaitingCount(int count);
+
+  /// No description provided for @recordings_waitingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 waiting to be sent} other{{count} waiting to be sent}}'**
+  String recordings_waitingLine(int count);
+
+  /// No description provided for @recordings_retryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry all'**
+  String get recordings_retryAll;
 }
 
 class _AppLocalizationsDelegate
