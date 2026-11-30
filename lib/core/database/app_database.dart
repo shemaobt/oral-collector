@@ -72,6 +72,7 @@ class LocalRecordings extends Table {
   IntColumn get metadataRetryCount =>
       integer().withDefault(const Constant(0))();
   DateTimeColumn get metadataLastRetryAt => dateTime().nullable()();
+  TextColumn get metadataEditedByUserId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -117,6 +118,7 @@ class LocalStorytellers extends Table {
   TextColumn get syncStatus => text().withDefault(const Constant('synced'))();
   IntColumn get retryCount => integer().withDefault(const Constant(0))();
   DateTimeColumn get lastRetryAt => dateTime().nullable()();
+  TextColumn get createdByUserId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -172,7 +174,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration =>
@@ -326,6 +328,16 @@ Future<void> _upgrade(Migrator m, int from, int to) => m.database.transaction(
         await m.addColumn(
           schema.recordingSessions,
           schema.recordingSessions.finalizedDurationSeconds,
+        );
+      },
+      from14To15: (m, schema) async {
+        await m.addColumn(
+          schema.localRecordings,
+          schema.localRecordings.metadataEditedByUserId,
+        );
+        await m.addColumn(
+          schema.localStorytellers,
+          schema.localStorytellers.createdByUserId,
         );
       },
     ),
