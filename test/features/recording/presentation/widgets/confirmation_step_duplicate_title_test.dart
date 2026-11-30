@@ -479,6 +479,32 @@ void main() {
       await tester.pump();
     });
 
+    testWidgets('an emptied title is saved under the free generated name', (
+      tester,
+    ) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await seed('23 Nov, 14:32');
+      await pumpReady(tester, result: started);
+
+      await tester.enterText(_titleField, '');
+      await tester.pump();
+
+      expect(find.text('Name already used'), findsNothing);
+      expect(_saveButton(tester).onPressed, isNotNull);
+
+      await tester.runAsync(() async {
+        await tester.tap(find.byType(ElevatedButton));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pump();
+
+      final stored = await repo.getAllRecordings(_projectId);
+      expect(stored.map((r) => r.title), contains('23 Nov, 14:32:07'));
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    });
+
     testWidgets('a form left for later takes the seconds once its minute is '
         'taken', (tester) async {
       await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
