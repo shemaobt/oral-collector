@@ -99,10 +99,7 @@ List<RouteBase> _routesFor(Ref ref, {required bool isWeb}) => [
     GoRoute(
       path: '/record-flow',
       redirect: _requireActiveProject(ref),
-      builder: (context, state) => RecordingFlowScreen(
-        genreId: state.uri.queryParameters['genreId'],
-        subcategoryId: state.uri.queryParameters['subcategoryId'],
-      ),
+      builder: (context, state) => const RecordingFlowScreen(),
     ),
     GoRoute(
       path: '/recording/:id',
@@ -217,13 +214,8 @@ List<RouteBase> _recordRoutes(Ref ref) => [
   GoRoute(
     path: '/record',
     redirect: _requireActiveProject(ref),
-    builder: (context, state) => _freshOnEveryEntry(
-      state,
-      RecordingFlowScreen(
-        genreId: state.uri.queryParameters['genreId'],
-        subcategoryId: state.uri.queryParameters['subcategoryId'],
-      ),
-    ),
+    builder: (context, state) =>
+        _freshOnEveryEntry(state, const RecordingFlowScreen()),
   ),
   GoRoute(
     path: '/quick-record',

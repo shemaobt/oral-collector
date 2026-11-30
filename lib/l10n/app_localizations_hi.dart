@@ -530,15 +530,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_selectGenre => 'विधा चुनें';
 
   @override
-  String get recording_selectGenreSubtitle => 'अपनी कहानी के लिए एक विधा चुनें';
-
-  @override
-  String get recording_selectSubcategory => 'उपश्रेणी चुनें';
-
-  @override
-  String get recording_selectSubcategorySubtitle => 'एक उपश्रेणी चुनें';
-
-  @override
   String get recording_selectRegister => 'भाषा शैली चुनें';
 
   @override
@@ -555,12 +546,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_reviewStepSubtitle => 'सुनें और सहेजें';
-
-  @override
-  String get recording_genreNotFound => 'विधा नहीं मिली';
-
-  @override
-  String get recording_noGenres => 'कोई विधा उपलब्ध नहीं';
 
   @override
   String get recording_noSubcategories => 'कोई उपश्रेणी उपलब्ध नहीं';

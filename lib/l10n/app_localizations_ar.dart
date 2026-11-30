@@ -533,15 +533,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_selectGenre => 'اختيار النوع';
 
   @override
-  String get recording_selectGenreSubtitle => 'اختر نوعاً لقصتك';
-
-  @override
-  String get recording_selectSubcategory => 'اختيار الفئة الفرعية';
-
-  @override
-  String get recording_selectSubcategorySubtitle => 'اختر فئة فرعية';
-
-  @override
   String get recording_selectRegister => 'اختيار السجل';
 
   @override
@@ -558,12 +549,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_reviewStepSubtitle => 'استمع واحفظ';
-
-  @override
-  String get recording_genreNotFound => 'النوع غير موجود';
-
-  @override
-  String get recording_noGenres => 'لا توجد أنواع متاحة';
 
   @override
   String get recording_noSubcategories => 'لا توجد فئات فرعية متاحة';

@@ -516,15 +516,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_selectGenre => '选择体裁';
 
   @override
-  String get recording_selectGenreSubtitle => '为您的故事选择一个体裁';
-
-  @override
-  String get recording_selectSubcategory => '选择子类别';
-
-  @override
-  String get recording_selectSubcategorySubtitle => '选择一个子类别';
-
-  @override
   String get recording_selectRegister => '选择语域';
 
   @override
@@ -541,12 +532,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_reviewStepSubtitle => '试听并保存';
-
-  @override
-  String get recording_genreNotFound => '未找到体裁';
-
-  @override
-  String get recording_noGenres => '暂无可用体裁';
 
   @override
   String get recording_noSubcategories => '暂无可用子类别';

@@ -527,15 +527,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_selectGenre => 'Pilih Genre';
 
   @override
-  String get recording_selectGenreSubtitle => 'Pilih genre untuk cerita Anda';
-
-  @override
-  String get recording_selectSubcategory => 'Pilih Subkategori';
-
-  @override
-  String get recording_selectSubcategorySubtitle => 'Pilih subkategori';
-
-  @override
   String get recording_selectRegister => 'Pilih Register';
 
   @override
@@ -552,12 +543,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_reviewStepSubtitle => 'Dengarkan dan simpan';
-
-  @override
-  String get recording_genreNotFound => 'Genre tidak ditemukan';
-
-  @override
-  String get recording_noGenres => 'Tidak ada genre tersedia';
 
   @override
   String get recording_noSubcategories => 'Tidak ada subkategori tersedia';

@@ -516,15 +516,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_selectGenre => '장르 선택';
 
   @override
-  String get recording_selectGenreSubtitle => '이야기의 장르를 선택하세요';
-
-  @override
-  String get recording_selectSubcategory => '하위 분류 선택';
-
-  @override
-  String get recording_selectSubcategorySubtitle => '하위 분류를 선택하세요';
-
-  @override
   String get recording_selectRegister => '언어 사용역 선택';
 
   @override
@@ -541,12 +532,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_reviewStepSubtitle => '듣고 저장하세요';
-
-  @override
-  String get recording_genreNotFound => '장르를 찾을 수 없습니다';
-
-  @override
-  String get recording_noGenres => '사용 가능한 장르가 없습니다';
 
   @override
   String get recording_noSubcategories => '사용 가능한 하위 분류가 없습니다';

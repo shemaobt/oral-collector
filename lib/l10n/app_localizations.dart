@@ -1070,24 +1070,6 @@ abstract class AppLocalizations {
   /// **'Select Genre'**
   String get recording_selectGenre;
 
-  /// No description provided for @recording_selectGenreSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a genre for your story'**
-  String get recording_selectGenreSubtitle;
-
-  /// No description provided for @recording_selectSubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Subcategory'**
-  String get recording_selectSubcategory;
-
-  /// No description provided for @recording_selectSubcategorySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a subcategory'**
-  String get recording_selectSubcategorySubtitle;
-
   /// No description provided for @recording_selectRegister.
   ///
   /// In en, this message translates to:
@@ -1123,18 +1105,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listen and save'**
   String get recording_reviewStepSubtitle;
-
-  /// No description provided for @recording_genreNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre not found'**
-  String get recording_genreNotFound;
-
-  /// No description provided for @recording_noGenres.
-  ///
-  /// In en, this message translates to:
-  /// **'No genres available'**
-  String get recording_noGenres;
 
   /// No description provided for @recording_noSubcategories.
   ///
