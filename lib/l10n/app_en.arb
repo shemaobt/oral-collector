@@ -6,7 +6,6 @@
   "nav_recordings": "Recordings",
   "nav_projects": "Projects",
   "nav_profile": "Profile",
-  "nav_admin": "Admin",
   "common_cancel": "Cancel",
   "common_resume": "Resume",
   "common_undo": "Undo",
@@ -29,13 +28,8 @@
     "description": "Spoken by screen readers when a thin line starts running over a screen that is checking the server again."
   },
   "auth_oralCollector": "Oral Collector",
-  "auth_byShema": "by Shema",
-  "auth_heroTagline": "Preserve voices.\nShare stories.",
+  "auth_heroTagline": "Preserve voices. Share stories.",
   "auth_welcomeBack": "Welcome back",
-  "auth_welcome": "Welcome ",
-  "auth_back": "Back",
-  "auth_createWord": "Create ",
-  "auth_account": "Account",
   "auth_signInSubtitle": "Sign in to continue collecting stories.",
   "auth_failCredentialsTitle": "Invalid email or password.",
   "auth_failCredentialsBody": "Please try again.",
@@ -129,11 +123,15 @@
   "home_genres": "Genres",
   "home_latestRecordings": "Latest recordings",
   "home_seeAll": "See all",
+  "home_tableRecording": "Recording",
+  "home_tableWhen": "When",
+  "home_tableState": "State",
   "home_inviteAsMember": "Invitation to join as a member",
   "home_inviteAsManager": "Invitation to join as a manager",
   "home_needsDoing": "To do",
   "home_toSave": "to save",
   "home_notSent": "not sent",
+  "home_notFinished": "did not finish sending",
   "home_resolve": "Resolve",
   "home_incomplete": "without a complete record",
   "home_complete": "Complete",
@@ -156,6 +154,15 @@
   },
   "home_loadingProjects": "Loading projects...",
   "home_loadingGenres": "Loading genres...",
+  "home_loadFailed": "Could not load the project.",
+  "@home_loadFailed": {
+    "description": "Home when nothing is held on the device and the projects could not be loaded"
+  },
+  "home_noProject": "You are not in a project yet",
+  "home_noProjectAskInvite": "Ask whoever looks after the project to invite you.",
+  "home_noProjectAcceptInvite": "Accept the invitation to begin.",
+  "home_noProjectCreateOrAsk": "Create a project or ask for an invitation.",
+  "nav_recordOffNoProject": "Record, off: you are not in a project yet",
   "format_spokenHours": "{count, plural, =1{1 hour} other{{count} hours}}",
   "format_spokenMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "format_spokenHoursAndMinutes": "{hours} and {minutes}",
@@ -854,16 +861,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "genre_title": "Genre",
-  "genre_notFound": "Genre not found",
-  "genre_recordingCount": "{count, plural, =1{1 recording} other{{count} recordings}}",
-  "@genre_recordingCount": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }

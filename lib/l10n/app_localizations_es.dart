@@ -27,9 +27,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nav_profile => 'Perfil';
 
   @override
-  String get nav_admin => 'Admin';
-
-  @override
   String get common_cancel => 'Cancelar';
 
   @override
@@ -87,25 +84,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'por Shema';
-
-  @override
-  String get auth_heroTagline => 'Preserva voces.\nComparte historias.';
+  String get auth_heroTagline => 'Preserva voces. Comparte historias.';
 
   @override
   String get auth_welcomeBack => 'Bienvenido de nuevo';
-
-  @override
-  String get auth_welcome => 'Bienvenido ';
-
-  @override
-  String get auth_back => 'Volver';
-
-  @override
-  String get auth_createWord => 'Crear ';
-
-  @override
-  String get auth_account => 'Cuenta';
 
   @override
   String get auth_signInSubtitle =>
@@ -311,6 +293,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get home_seeAll => 'Ver todas';
 
   @override
+  String get home_tableRecording => 'Grabación';
+
+  @override
+  String get home_tableWhen => 'Cuándo';
+
+  @override
+  String get home_tableState => 'Estado';
+
+  @override
   String get home_inviteAsMember => 'Invitación para entrar como miembro';
 
   @override
@@ -324,6 +315,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get home_notSent => 'no se envió';
+
+  @override
+  String get home_notFinished => 'no terminó de enviarse';
 
   @override
   String get home_resolve => 'Resolver';
@@ -352,6 +346,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get home_loadingGenres => 'Cargando géneros...';
+
+  @override
+  String get home_loadFailed => 'No se pudo cargar el proyecto.';
+
+  @override
+  String get home_noProject => 'Todavía no estás en un proyecto';
+
+  @override
+  String get home_noProjectAskInvite =>
+      'Pide a quien cuida el proyecto que te invite.';
+
+  @override
+  String get home_noProjectAcceptInvite => 'Acepta la invitación para empezar.';
+
+  @override
+  String get home_noProjectCreateOrAsk =>
+      'Crea un proyecto o pide una invitación.';
+
+  @override
+  String get nav_recordOffNoProject =>
+      'Grabar, desactivado: todavía no estás en un proyecto';
 
   @override
   String format_spokenHours(int count) {
@@ -1641,23 +1656,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return 'Limpieza iniciada para $success de $total grabaciones';
-  }
-
-  @override
-  String get genre_title => 'Género';
-
-  @override
-  String get genre_notFound => 'Género no encontrado';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count grabaciones',
-      one: '1 grabación',
-    );
-    return '$_temp0';
   }
 
   @override

@@ -27,9 +27,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get nav_profile => 'Profil';
 
   @override
-  String get nav_admin => 'Admin';
-
-  @override
   String get common_cancel => 'Batal';
 
   @override
@@ -87,25 +84,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'oleh Shema';
-
-  @override
-  String get auth_heroTagline => 'Lestarikan suara.\nBagikan cerita.';
+  String get auth_heroTagline => 'Lestarikan suara. Bagikan cerita.';
 
   @override
   String get auth_welcomeBack => 'Selamat datang kembali';
-
-  @override
-  String get auth_welcome => 'Selamat Datang ';
-
-  @override
-  String get auth_back => 'Kembali';
-
-  @override
-  String get auth_createWord => 'Buat ';
-
-  @override
-  String get auth_account => 'Akun';
 
   @override
   String get auth_signInSubtitle =>
@@ -308,6 +290,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_seeAll => 'Lihat semua';
 
   @override
+  String get home_tableRecording => 'Rekaman';
+
+  @override
+  String get home_tableWhen => 'Kapan';
+
+  @override
+  String get home_tableState => 'Keadaan';
+
+  @override
   String get home_inviteAsMember => 'Undangan bergabung sebagai anggota';
 
   @override
@@ -321,6 +312,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get home_notSent => 'tidak terkirim';
+
+  @override
+  String get home_notFinished => 'belum selesai terkirim';
 
   @override
   String get home_resolve => 'Selesaikan';
@@ -350,6 +344,26 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get home_loadingGenres => 'Memuat genre...';
+
+  @override
+  String get home_loadFailed => 'Proyek tidak dapat dimuat.';
+
+  @override
+  String get home_noProject => 'Anda belum berada di proyek mana pun';
+
+  @override
+  String get home_noProjectAskInvite =>
+      'Minta orang yang mengelola proyek untuk mengundang Anda.';
+
+  @override
+  String get home_noProjectAcceptInvite => 'Terima undangan untuk memulai.';
+
+  @override
+  String get home_noProjectCreateOrAsk => 'Buat proyek atau minta undangan.';
+
+  @override
+  String get nav_recordOffNoProject =>
+      'Rekam, nonaktif: Anda belum berada di proyek mana pun';
 
   @override
   String format_spokenHours(int count) {
@@ -1628,23 +1642,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return 'Pembersihan dimulai untuk $success dari $total rekaman';
-  }
-
-  @override
-  String get genre_title => 'Genre';
-
-  @override
-  String get genre_notFound => 'Genre tidak ditemukan';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count rekaman',
-      one: '1 rekaman',
-    );
-    return '$_temp0';
   }
 
   @override

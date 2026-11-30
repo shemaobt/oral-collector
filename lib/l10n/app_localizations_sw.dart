@@ -27,9 +27,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get nav_profile => 'Wasifu';
 
   @override
-  String get nav_admin => 'Msimamizi';
-
-  @override
   String get common_cancel => 'Ghairi';
 
   @override
@@ -87,25 +84,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'na Shema';
-
-  @override
-  String get auth_heroTagline => 'Hifadhi sauti.\nShiriki hadithi.';
+  String get auth_heroTagline => 'Hifadhi sauti. Shiriki hadithi.';
 
   @override
   String get auth_welcomeBack => 'Karibu tena';
-
-  @override
-  String get auth_welcome => 'Karibu ';
-
-  @override
-  String get auth_back => 'Rudi';
-
-  @override
-  String get auth_createWord => 'Unda ';
-
-  @override
-  String get auth_account => 'Akaunti';
 
   @override
   String get auth_signInSubtitle => 'Ingia ili kuendelea kukusanya hadithi.';
@@ -307,6 +289,15 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_seeAll => 'Ona zote';
 
   @override
+  String get home_tableRecording => 'Rekodi';
+
+  @override
+  String get home_tableWhen => 'Lini';
+
+  @override
+  String get home_tableState => 'Hali';
+
+  @override
   String get home_inviteAsMember => 'Mwaliko wa kujiunga kama mwanachama';
 
   @override
@@ -320,6 +311,9 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get home_notSent => 'haikutumwa';
+
+  @override
+  String get home_notFinished => 'haikumaliza kutumwa';
 
   @override
   String get home_resolve => 'Tatua';
@@ -360,6 +354,25 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get home_loadingGenres => 'Inapakia aina...';
+
+  @override
+  String get home_loadFailed => 'Imeshindwa kupakia mradi.';
+
+  @override
+  String get home_noProject => 'Bado hauko kwenye mradi';
+
+  @override
+  String get home_noProjectAskInvite => 'Mwombe anayesimamia mradi akualike.';
+
+  @override
+  String get home_noProjectAcceptInvite => 'Kubali mwaliko ili uanze.';
+
+  @override
+  String get home_noProjectCreateOrAsk => 'Unda mradi au omba mwaliko.';
+
+  @override
+  String get nav_recordOffNoProject =>
+      'Rekodi, imezimwa: bado hauko kwenye mradi';
 
   @override
   String format_spokenHours(int count) {
@@ -1644,23 +1657,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return 'Usafishaji umeanzishwa kwa $success kati ya $total rekodi';
-  }
-
-  @override
-  String get genre_title => 'Aina';
-
-  @override
-  String get genre_notFound => 'Aina haikupatikana';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'rekodi $count',
-      one: 'rekodi 1',
-    );
-    return '$_temp0';
   }
 
   @override

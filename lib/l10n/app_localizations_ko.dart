@@ -27,9 +27,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nav_profile => '프로필';
 
   @override
-  String get nav_admin => '관리';
-
-  @override
   String get common_cancel => '취소';
 
   @override
@@ -87,25 +84,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_oralCollector => 'Oral Collector';
 
   @override
-  String get auth_byShema => 'Shema 제공';
-
-  @override
-  String get auth_heroTagline => '목소리를 보존하고\n이야기를 나누세요.';
+  String get auth_heroTagline => '목소리를 보존하고 이야기를 나누세요.';
 
   @override
   String get auth_welcomeBack => '다시 오신 것을 환영합니다';
-
-  @override
-  String get auth_welcome => '환영합니다 ';
-
-  @override
-  String get auth_back => '뒤로';
-
-  @override
-  String get auth_createWord => '만들기 ';
-
-  @override
-  String get auth_account => '계정';
 
   @override
   String get auth_signInSubtitle => '이야기를 계속 수집하려면 로그인하세요.';
@@ -302,6 +284,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_seeAll => '모두 보기';
 
   @override
+  String get home_tableRecording => '녹음';
+
+  @override
+  String get home_tableWhen => '언제';
+
+  @override
+  String get home_tableState => '상태';
+
+  @override
   String get home_inviteAsMember => '구성원으로 참여 초대';
 
   @override
@@ -315,6 +306,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get home_notSent => '전송 안 됨';
+
+  @override
+  String get home_notFinished => '전송이 끝나지 않음';
 
   @override
   String get home_resolve => '해결';
@@ -343,6 +337,24 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get home_loadingGenres => '장르 로딩 중...';
+
+  @override
+  String get home_loadFailed => '프로젝트를 불러오지 못했습니다.';
+
+  @override
+  String get home_noProject => '아직 프로젝트에 참여하지 않았습니다';
+
+  @override
+  String get home_noProjectAskInvite => '프로젝트 관리자에게 초대를 요청하세요.';
+
+  @override
+  String get home_noProjectAcceptInvite => '초대를 수락하여 시작하세요.';
+
+  @override
+  String get home_noProjectCreateOrAsk => '프로젝트를 만들거나 초대를 요청하세요.';
+
+  @override
+  String get nav_recordOffNoProject => '녹음, 꺼짐: 아직 프로젝트에 참여하지 않았습니다';
 
   @override
   String format_spokenHours(int count) {
@@ -1587,23 +1599,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return '$total개 녹음 중 $success개 클리닝이 시작되었습니다';
-  }
-
-  @override
-  String get genre_title => '장르';
-
-  @override
-  String get genre_notFound => '장르를 찾을 수 없습니다';
-
-  @override
-  String genre_recordingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '녹음 $count개',
-      one: '녹음 1개',
-    );
-    return '$_temp0';
   }
 
   @override

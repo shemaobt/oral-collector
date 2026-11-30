@@ -143,8 +143,8 @@ SpacingScale/RadiusScale/MotionScale/OpacityScale ─► AppSpacing/AppRadii/App
   from `this` to `other` at `t = 0.5`. [app_theme.dart](app_theme.dart) also builds the typography
   and the component themes.
 - **`GenreColors`** ([genre_colors.dart](genre_colors.dart)) is a
-  `ThemeExtension` with the four genre brand colours (g1–g4) per mode, each with
-  a tinted card background. `forGenre(index, id)` picks by list position, cycling
+  `ThemeExtension` with the four genre brand colours (g1–g4) per mode, each a
+  `GenreTone` with a disc colour and the colour on it. `forGenre(index, id)` picks by list position, cycling
   every four, and returns `null` for the unclassified genre, which has no colour.
   Read it through `GenreColors.of(context)`.
 - **`parseHexColor`** ([color_hex.dart](color_hex.dart)) turns a `#RRGGBB` /
@@ -153,7 +153,7 @@ SpacingScale/RadiusScale/MotionScale/OpacityScale ─► AppSpacing/AppRadii/App
   because its `Color(int.parse(...))` construction is raw color construction —
   allowed only under this folder. Its input is runtime data (e.g. a genre's
   server-supplied color), not a hardcoded literal. Callers are the
-  genre/subcategory selection steps and the genre detail screen; the icon mapper
+  genre/subcategory selection steps; the icon mapper
   it used to share a file with stays in
   [/lib/shared/utils/genre_helpers.dart](/lib/shared/utils/genre_helpers.dart).
 

@@ -19,6 +19,7 @@ class FloatingNavBar extends StatelessWidget {
     required this.selectedIndex,
     required this.onTabTapped,
     required this.colors,
+    this.recordOff = false,
   }) : assert(tabs.length == 3);
 
   static const double height = 72;
@@ -48,6 +49,7 @@ class FloatingNavBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTabTapped;
   final AppColorSet colors;
+  final bool recordOff;
 
   @override
   Widget build(BuildContext context) {
@@ -87,12 +89,12 @@ class FloatingNavBar extends StatelessWidget {
             child: RoundButton.sign(
               sign: _signs[1],
               signSize: 32,
-              semanticLabel: AppLocalizations.of(
-                context,
-              ).a11y_tabLabel(tabs[1].label),
+              semanticLabel: recordOff
+                  ? AppLocalizations.of(context).nav_recordOffNoProject
+                  : AppLocalizations.of(context).a11y_tabLabel(tabs[1].label),
               size: RoundButtonSize.big,
               tone: RoundButtonTone.record,
-              onPressed: () => onTabTapped(1),
+              onPressed: recordOff ? null : () => onTabTapped(1),
             ),
           ),
         ),

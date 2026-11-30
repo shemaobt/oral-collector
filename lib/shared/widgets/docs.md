@@ -31,10 +31,22 @@ Path: @/lib/shared/widgets
   and reads Riverpod state (auth/role, the recording session, invites) to gate
   tab navigation through the recording navigation guard. Every routed screen
   renders inside it.
+- The web menu is a card 232 wide, 16 from the window's top, left and bottom:
+  the mark, the brick «Gravar» button (`AppButton`, tone `record`, size
+  `menu`; same checks as a tab, off with no active project), then Início,
+  Gravações and, for a platform admin, «Administração», each a 46 px
+  `Pressable` row; the one in use is filled in ink in the kit's cut shape (none
+  elsewhere). No row for Record, Projects or Profile.
+- The web menu's foot is one 46 px row: the person (initials, name in the muted
+  colour; opens Profile through the same recording checks as a tab, whether or
+  not the menu lists Profile) and the `logout` sign named «Sair». The shell's
+  content is its own semantics container, so its route barrier does not hide
+  the menu from a screen reader.
 - `ScreenHeader` / `ScreenHeaderSliver` are the standard per-screen `AppBar`,
   used by the home, recordings, projects, profile, and recording-flow screens.
 - `EmptyState` is the shared "no content yet" placeholder for the recordings,
-  projects, and storytellers lists.
+  projects, and storytellers lists; `EmptyState.sign` puts a brush `Sign` on
+  the disc in place of an icon (Home with no project).
 - These widgets are downstream of [/lib/core/theme](/lib/core/theme) (their
   only design dependency) and of [/lib/l10n](/lib/l10n); they do not own domain
   state, so they fit the app as a thin, reusable presentation layer over the
@@ -77,6 +89,10 @@ Path: @/lib/shared/widgets
   the sheet, the photo stays. For the entrance only: no other screen has glass.
   `precache` decodes the sign-in photo; the startup gate awaits it. `children`
   lay out with unbounded height, so a child that needs a bounded one fails.
+- `EntrancePhotoPanel`, beside it, is the wide entrance's photo: 540 wide with
+  rounded corners, and a glass card at its foot with the mark, the app's name
+  and the tagline. It fills the height it is given. `photo` picks the picture
+  (sign-in's by default).
 - [app_mark.dart](app_mark.dart) is the app's mark without a frame: two colours
   in light, one (`foreground`) in dark, or `color` when given. `label` makes it
   an image for screen readers; with none it is skipped.
@@ -96,7 +112,8 @@ Path: @/lib/shared/widgets
 - **The phone bar is Início, the record disc and Gravações (ENG-3035)**: equal
   sides that always show sign and word, a 68 disc with no word lifted 17 inside
   the bar's box so all of it takes taps, nothing moves on a choice. Projects and
-  Profile open from Home; the web menu keeps its five rows.
+  Profile open from Home. With no active
+  project the disc is switched off and says why (ENG-3095).
 - **Switching tabs away from the confirmation form is a second way out of it,
   and it offers the same three doors (ENG-518, slice 2).**
   `_AppShellState._navigateToTab` sees the form through
@@ -180,6 +197,10 @@ Path: @/lib/shared/widgets
   digits in brush, the rest as small text, and one semantic label with the value
   and the word. The theme's `dataTableTheme` gives every `DataTable` the kit's
   quiet heading, 46-high rows and 1 px `border` lines.
+  **`AppTable`** ([app_table.dart](app_table.dart)) is the wide window's table
+  on a tile: a screen passes columns (fixed width or a share) and rows of
+  cells; the heading takes that quiet style, rows are 58 high, columns 16
+  apart, each row presses, and a 1 px line parts them.
 - **`StatusBanner`** ([status_banner.dart](status_banner.dart)) is a notice on a
   hand-cut sheet in one of three tones: calm (`pale`), attention (`wood`) or
   failed (`soft`, text in `onSoft`); `margin` (16 at the sides, 12 on top)
@@ -331,10 +352,12 @@ Path: @/lib/shared/widgets
 
 - **`AppButton`** ([app_button.dart](app_button.dart)) is the kit's pressable
   word, built on [hand_cut_button_style.dart](hand_cut_button_style.dart):
-  `ink` (the main one) or `quiet`; `quietOnCard` when it stands on a card. An
+  `ink` (the main one) or `quiet`; `quietOnCard` when it stands on a card;
+  `record` is the brick one and `menu` its size, both for the web menu. An
   optional `sign` leads the word. Off (`onPressed: null`) it takes the `tint`
   fill and no printed shadow; inside a `PrintedShadowScope` it paints none
-  either. The focus tint shows only under keyboard navigation. `small` makes
+  either. The focus tint shows only under keyboard navigation. Its height is
+  its size's, on a desktop browser too (no compact density). `small` makes
   it 44 high; `danger` is the terracotta button, for inside the question that
   confirms and nowhere else.
 - **`AppWordButton`** ([app_word_button.dart](app_word_button.dart)) is a

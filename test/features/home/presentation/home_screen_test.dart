@@ -1,17 +1,29 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show HandshakeException;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/l10n/locale_provider.dart';
+import 'package:oral_collector/core/network/authenticated_client.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
+import 'package:oral_collector/core/router/app_router.dart';
+import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
+import 'package:oral_collector/features/genre/data/genre_cache.dart';
+import 'package:oral_collector/features/genre/data/providers.dart';
+import 'package:oral_collector/features/genre/data/repositories/genre_repository.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
-import 'package:oral_collector/features/genre/presentation/genre_detail_screen.dart';
+import 'package:oral_collector/features/genre/domain/repositories/genre_repository.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/home/presentation/widgets/falta_fazer.dart';
+import 'package:oral_collector/features/home/presentation/widgets/home_still_shapes.dart';
 import 'package:oral_collector/features/home/presentation/widgets/internet_line.dart';
 import 'package:oral_collector/features/invite/data/providers.dart';
 import 'package:oral_collector/features/invite/domain/entities/invite.dart';
@@ -20,11 +32,17 @@ import 'package:oral_collector/features/project/data/project_cache.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/language.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/domain/entities/project_stats.dart';
 import 'package:oral_collector/features/project/domain/entities/stats.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
+import 'package:oral_collector/features/project/domain/repositories/stats_repository.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_stats_provider.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/server_to_local_recording.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -55,6 +73,14 @@ class _Genres extends GenreNotifier {
   GenreState build() => GenreState(
     genres: [for (final (id, name) in _genreNames) Genre(id: id, name: name)],
   );
+
+  @override
+  Future<void> fetchGenres() async {}
+}
+
+class _GenresLoading extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState(isLoading: true);
 
   @override
   Future<void> fetchGenres() async {}
@@ -136,9 +162,15 @@ class _Server implements InviteRepository, ProjectRepository {
     required this.joined,
     this.refusesAccept = false,
     this.refusesDecline = false,
-  });
+    bool invited = true,
+  }) {
+    if (!invited) pending.clear();
+  }
 
   final List<Project> joined;
+  bool down = false;
+  int asked = 0;
+  Completer<void>? slow;
   final bool refusesAccept;
   final bool refusesDecline;
   Completer<void>? hold;
@@ -173,7 +205,12 @@ class _Server implements InviteRepository, ProjectRepository {
   }
 
   @override
-  Future<List<Project>> listProjects() async => List.of(joined);
+  Future<List<Project>> listProjects() async {
+    asked++;
+    if (down) throw const ServerException(statusCode: 503);
+    if (slow case final held?) await held.future;
+    return List.of(joined);
+  }
 
   @override
   Future<List<Language>> listLanguages() async => const [];
@@ -191,6 +228,73 @@ class _NoCache implements ProjectCache {
   Future<void> write(List<Project> projects, List<Language> languages) async {}
 }
 
+class _Held implements ProjectCache {
+  @override
+  Future<ProjectCacheSnapshot?> read() async =>
+      const ProjectCacheSnapshot(projects: [project], languages: []);
+
+  @override
+  Future<void> write(List<Project> projects, List<Language> languages) async {}
+}
+
+class _LateCache implements ProjectCache {
+  final answers = Completer<void>();
+
+  @override
+  Future<ProjectCacheSnapshot?> read() async {
+    await answers.future;
+    return null;
+  }
+
+  @override
+  Future<void> write(List<Project> projects, List<Language> languages) async {}
+}
+
+class _Checks implements GenreRepository, GenreCache, StatsRepository {
+  Completer<void>? slowGenres;
+  Completer<void>? slowStats;
+  bool down = false;
+
+  Future<void> _answer(Completer<void>? slow) async {
+    if (slow case final held?) await held.future;
+    if (down) throw const ServerException(statusCode: 503);
+  }
+
+  @override
+  Future<List<Genre>> listGenres() async {
+    await _answer(slowGenres);
+    return [for (final (id, name) in _genreNames) Genre(id: id, name: name)];
+  }
+
+  @override
+  Future<Map<String, GenreStat>> fetchGenreStats(String projectId) async {
+    await _answer(slowStats);
+    return const {};
+  }
+
+  @override
+  Future<List<Genre>?> read() async => null;
+
+  @override
+  Future<void> write(List<Genre> genres) async {}
+}
+
+class _Wire extends Fake implements AuthenticatedClient {
+  Object? failure;
+
+  @override
+  Future<http.Response> get(String path) async {
+    final failing = failure;
+    if (failing != null) throw failing;
+    return http.Response(
+      jsonEncode([
+        for (final (id, name) in _genreNames) {'id': id, 'name': name},
+      ]),
+      200,
+    );
+  }
+}
+
 class _NoStats extends StatsNotifier {
   @override
   StatsState build() => const StatsState();
@@ -205,16 +309,20 @@ class _English extends LocaleNotifier {
 }
 
 class _Connection extends SyncNotifier {
-  _Connection({required bool online}) : _online = online;
+  _Connection({required bool online, required bool known})
+    : _online = online,
+      _known = known;
 
   final bool _online;
+  final bool _known;
 
   @override
-  SyncState build() => SyncState(isOnline: _online);
+  SyncState build() => SyncState(isOnline: _online, connectivityKnown: _known);
 
-  void comeBack() => state = const SyncState(isOnline: true);
+  void comeBack() =>
+      state = const SyncState(isOnline: true, connectivityKnown: true);
 
-  void goOffline() => state = const SyncState();
+  void goOffline() => state = const SyncState(connectivityKnown: true);
 
   @override
   Future<void> processQueue() async {}
@@ -224,24 +332,68 @@ Future<ProviderContainer> _homeWith(
   WidgetTester tester,
   _Server server, {
   bool online = true,
+  bool canCreate = false,
+  bool genresLoading = false,
+  ProjectCache? cache,
+  HomeState home = const HomeState(),
+  bool settled = true,
+  _Checks? checks,
+  _Wire? wire,
+  bool connectivityKnown = true,
+  bool web = false,
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
     tester,
     at: '/home',
+    settled: settled,
     overrides: [
-      homeNotifierProvider.overrideWith(_Home.new),
+      if (genresLoading) genreNotifierProvider.overrideWith(_GenresLoading.new),
+      canCreateProjectProvider.overrideWithValue(canCreate),
+      homeNotifierProvider.overrideWith(() => _Home(home)),
+      if (checks != null) ...[
+        genreNotifierProvider.overrideWith(GenreNotifier.new),
+        genreRepositoryProvider.overrideWithValue(
+          wire == null
+              ? checks
+              : GenreRepositoryImpl(
+                  client: wire,
+                  reporter: const NoopErrorReporter(),
+                ),
+        ),
+        genreCacheProvider.overrideWithValue(checks),
+        statsNotifierProvider.overrideWith(StatsNotifier.new),
+        statsRepositoryProvider.overrideWithValue(checks),
+      ] else ...[
+        if (cache != null) genreNotifierProvider.overrideWith(_Genres.new),
+        statsNotifierProvider.overrideWith(_NoStats.new),
+      ],
       localeProvider.overrideWith(_English.new),
-      statsNotifierProvider.overrideWith(_NoStats.new),
       projectNotifierProvider.overrideWith(ProjectNotifier.new),
       projectRepositoryProvider.overrideWithValue(server),
-      projectCacheProvider.overrideWithValue(_NoCache()),
+      projectCacheProvider.overrideWithValue(cache ?? _NoCache()),
       inviteRepositoryProvider.overrideWithValue(server),
-      syncNotifierProvider.overrideWith(() => _Connection(online: online)),
+      syncNotifierProvider.overrideWith(
+        () => _Connection(online: online, known: connectivityKnown),
+      ),
       connectivityServiceProvider.overrideWithValue(_Network(wifi: true)),
+      isWebPlatformProvider.overrideWithValue(web),
     ],
   );
 }
+
+class _Browser extends FakeLocal {
+  final begun = [
+    serverRecordingToLocal(
+      serverRecording,
+    ).copyWith(uploadStatus: 'web_uploading'),
+  ];
+
+  @override
+  Future<List<LocalRecording>> getPendingWebUploads() async => List.of(begun);
+}
+
+const _notFinished = 'did not finish sending';
 
 void main() {
   group('convite', () {
@@ -333,6 +485,286 @@ void main() {
     });
   });
 
+  group('sem projeto', () {
+    const notInProject = 'You are not in a project yet';
+
+    const create = 'Create a project or ask for an invitation.';
+    const ask = 'Ask whoever looks after the project to invite you.';
+    const accept = 'Accept the invitation to begin.';
+
+    for (final (who, canCreate, invited, offered, line) in [
+      ('a creator', true, false, true, create),
+      ('anyone else', false, false, false, ask),
+      ('a creator with an invitation pending', true, true, false, accept),
+      ('anyone else with an invitation pending', false, true, false, accept),
+    ]) {
+      testWidgets('«New Project» ${offered ? 'is' : 'is not'} offered to '
+          '$who, who reads «$line»', (tester) async {
+        await _homeWith(
+          tester,
+          _Server(joined: [], invited: invited),
+          canCreate: canCreate,
+        );
+
+        expect(
+          find.text('New Project'),
+          offered ? findsOneWidget : findsNothing,
+        );
+        expect(find.text(line), findsOneWidget);
+      });
+    }
+
+    testWidgets('the sentence stands alone while the genres still load', (
+      tester,
+    ) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [], invited: false),
+        genresLoading: true,
+      );
+
+      expect(find.text(notInProject), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('the sentence waits for the server\'s empty answer', (
+      tester,
+    ) async {
+      final home = await _homeWith(
+        tester,
+        _Server(joined: [], invited: false),
+        online: false,
+      );
+      expect(find.text(notInProject), findsNothing);
+
+      (home.read(syncNotifierProvider.notifier) as _Connection).comeBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text(notInProject), findsOneWidget);
+    });
+  });
+
+  group('carregando', () {
+    const notLoaded = 'Could not load the project.';
+
+    testWidgets('nothing held and the server fails: Home says it could not '
+        'load, no spinner', (tester) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false)..down = true,
+      );
+
+      expect(find.text(notLoaded), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('nothing held and no internet: Home says it could not load '
+        'without asking the server', (tester) async {
+      final server = _Server(joined: [project], invited: false);
+      await _homeWith(tester, server, online: false);
+
+      expect(find.text(notLoaded), findsOneWidget);
+      expect(server.asked, 0);
+    });
+
+    testWidgets('a cold start online, before connectivity is known: never '
+        'the failed card while the server is slow, then the project', (
+      tester,
+    ) async {
+      final server = _Server(joined: [project], invited: false)
+        ..slow = Completer();
+      final home = await _homeWith(
+        tester,
+        server,
+        online: false,
+        connectivityKnown: false,
+        settled: false,
+      );
+      final frames = <bool>[];
+      Future<void> watch() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+          frames.add(find.text(notLoaded).evaluate().isNotEmpty);
+        }
+      }
+
+      await watch();
+      (home.read(syncNotifierProvider.notifier) as _Connection).comeBack();
+      await watch();
+      server.slow!.complete();
+      await tester.pumpAndSettle();
+
+      expect(frames, everyElement(isFalse));
+      expect(find.text(project.name), findsOneWidget);
+    });
+
+    testWidgets('no internet and a cache still being read: neither the failed '
+        'card nor the no-project sentence until the cache answers', (
+      tester,
+    ) async {
+      final cache = _LateCache();
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false)..down = true,
+        online: false,
+        cache: cache,
+        settled: false,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(notLoaded), findsNothing);
+      expect(find.text('You are not in a project yet'), findsNothing);
+
+      cache.answers.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(notLoaded), findsOneWidget);
+    });
+
+    testWidgets('«Retry» asks the server again and brings the project', (
+      tester,
+    ) async {
+      final server = _Server(joined: [project], invited: false)..down = true;
+      await _homeWith(tester, server);
+
+      server.down = false;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(project.name), findsOneWidget);
+      expect(find.text(notLoaded), findsNothing);
+    });
+
+    testWidgets('a held project keeps its name and numbers when a check '
+        'fails', (tester) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false)..down = true,
+        cache: _Held(),
+        home: const HomeState(totalDuration: 41400),
+      );
+      await tester.scrollUntilVisible(find.text('11 h 30 min'), 200);
+
+      expect(find.text(project.name), findsOneWidget);
+      expect(find.text('11 h 30 min'), findsOneWidget);
+      expect(find.text(notLoaded), findsNothing);
+    });
+  });
+
+  testWidgets('a check of held content keeps it, never still shapes', (
+    tester,
+  ) async {
+    final server = _Server(joined: [project], invited: false)
+      ..slow = Completer();
+    await _homeWith(
+      tester,
+      server,
+      cache: _Held(),
+      home: const HomeState(totalDuration: 41400),
+      settled: false,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('11 h 30 min'), findsOneWidget);
+    expect(find.byType(HomeStillCard), findsNothing);
+    server.slow!.complete();
+  });
+
+  testWidgets('a held project waits in shapes for its stats, then shows '
+      'even an empty answer', (tester) async {
+    final checks = _Checks()..slowStats = Completer();
+    await _homeWith(
+      tester,
+      _Server(joined: [project], invited: false),
+      cache: _Held(),
+      checks: checks,
+      settled: false,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(HomeStillCard), findsOneWidget);
+    expect(find.text('Narrative'), findsNothing);
+
+    checks.slowStats!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeStillCard), findsNothing);
+    expect(find.text('Narrative'), findsOneWidget);
+    expect(find.text('0 min'), findsWidgets);
+  });
+
+  group('puxar', () {
+    Future<_Checks> pulledHome(WidgetTester tester, {_Wire? wire}) async {
+      final checks = _Checks();
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: checks,
+        wire: wire,
+      );
+      expect(find.text('Narrative'), findsOneWidget);
+      return checks;
+    }
+
+    Future<void> pull(WidgetTester tester) async {
+      await tester.fling(find.text(project.name), const Offset(0, 400), 1000);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    testWidgets('a pull keeps the genres card, even with no hours yet, while '
+        'it checks', (tester) async {
+      final checks = await pulledHome(tester)
+        ..slowGenres = Completer()
+        ..slowStats = Completer();
+      final shown = <bool>[];
+      void look() => shown.add(
+        find.text('Narrative').evaluate().isNotEmpty &&
+            find.byType(HomeStillCard).evaluate().isEmpty,
+      );
+
+      await pull(tester);
+      look();
+      checks.slowGenres!.complete();
+      await tester.pump(const Duration(milliseconds: 300));
+      look();
+      checks.slowStats!.complete();
+      await tester.pumpAndSettle();
+
+      expect(shown, [true, true]);
+    });
+
+    testWidgets('a failed pull keeps the genres card and the line stops', (
+      tester,
+    ) async {
+      (await pulledHome(tester)).down = true;
+
+      await pull(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Narrative'), findsOneWidget);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    for (final (name, failure) in [
+      ('is refused', http.ClientException('Connection refused')),
+      ('fails the TLS handshake', const HandshakeException('wrong clock')),
+    ]) {
+      testWidgets('a pull that $name stops the line', (tester) async {
+        final wire = _Wire();
+        await pulledHome(tester, wire: wire);
+        wire.failure = failure;
+
+        await pull(tester);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Narrative'), findsOneWidget);
+        expect(tester.binding.hasScheduledFrame, isFalse);
+      });
+    }
+  });
+
   group('internet line', () {
     for (final (name, sync, wifi, saying) in [
       ('offline, nothing waiting', const SyncState(), false, _offline),
@@ -364,6 +796,7 @@ void main() {
           at: '/home',
           overrides: [
             homeNotifierProvider.overrideWith(_Home.new),
+            statsNotifierProvider.overrideWith(_NoStats.new),
             syncNotifierProvider.overrideWith(() => _SyncAt(sync)),
             connectivityServiceProvider.overrideWithValue(_Network(wifi: wifi)),
           ],
@@ -414,6 +847,7 @@ void main() {
         ),
         genreNotifierProvider.overrideWith(_Genres.new),
         statsNotifierProvider.overrideWith(_ServerHours.new),
+        localeProvider.overrideWith(_English.new),
         connectivityServiceProvider.overrideWithValue(_Network(wifi: true)),
       ],
     );
@@ -425,10 +859,59 @@ void main() {
     }
     await tester.tap(find.text('2 h'));
     await tester.pumpAndSettle();
-    expect(find.byType(GenreDetailScreen), findsNothing);
     expect(
       Navigator.of(tester.element(find.byType(Scaffold).first)).canPop(),
       isFalse,
     );
+  });
+
+  group('web', () {
+    testWidgets('on a wide window «Falta fazer» shows the browser\'s rows '
+        'before the numbers answer, and after they fail', (tester) async {
+      final checks = _Checks()..slowStats = Completer();
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: checks,
+        home: const HomeState(notFinishedCount: 1),
+        settled: false,
+        web: true,
+      );
+      tester.view.physicalSize = const Size(1280, 900) * 3;
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(_notFinished), findsOneWidget);
+
+      checks.down = true;
+      checks.slowStats!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_notFinished), findsOneWidget);
+    });
+
+    testWidgets('Home shown again reads the count again', (tester) async {
+      final browser = _Browser();
+      final app = await pumpApp(
+        tester,
+        at: '/home',
+        overrides: [
+          isWebPlatformProvider.overrideWithValue(true),
+          localRecordingRepositoryProvider.overrideWithValue(browser),
+          projectStatsProvider.overrideWith(
+            (ref, _) async => const ProjectStats(),
+          ),
+        ],
+      );
+      expect(find.text(_notFinished), findsOneWidget);
+
+      browser.begun.clear();
+      app.read(routerProvider).go('/recordings');
+      await settle(tester);
+      app.read(routerProvider).go('/home');
+      await settle(tester);
+
+      expect(find.text(_notFinished), findsNothing);
+    });
   });
 }

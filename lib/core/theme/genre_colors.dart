@@ -4,23 +4,14 @@ import '../../features/recording/domain/entities/classification.dart';
 import 'app_colors.dart';
 
 class GenreTone {
-  const GenreTone({
-    required this.disc,
-    required this.soft,
-    required this.onDisc,
-    required this.ringAlpha,
-  });
+  const GenreTone({required this.disc, required this.onDisc});
 
   final Color disc;
-  final Color soft;
   final Color onDisc;
-  final double ringAlpha;
 
   static GenreTone lerp(GenreTone a, GenreTone b, double t) => GenreTone(
     disc: Color.lerp(a.disc, b.disc, t)!,
-    soft: Color.lerp(a.soft, b.soft, t)!,
     onDisc: Color.lerp(a.onDisc, b.onDisc, t)!,
-    ringAlpha: a.ringAlpha + (b.ringAlpha - a.ringAlpha) * t,
   );
 }
 
@@ -55,59 +46,19 @@ class GenreColors extends ThemeExtension<GenreColors> {
 
   static const light = GenreColors(
     tones: [
-      GenreTone(
-        disc: Color(0xFFC9A26B),
-        soft: Color(0xFFF6EAD3),
-        onDisc: AppColors.foreground,
-        ringAlpha: 0.45,
-      ),
-      GenreTone(
-        disc: Color(0xFF89AAA3),
-        soft: Color(0xFFE1ECE8),
-        onDisc: AppColors.foreground,
-        ringAlpha: 0.55,
-      ),
-      GenreTone(
-        disc: Color(0xFF777D45),
-        soft: Color(0xFFECEDD8),
-        onDisc: AppColors.background,
-        ringAlpha: 0.40,
-      ),
-      GenreTone(
-        disc: Color(0xFF9C5D45),
-        soft: Color(0xFFF2E2DA),
-        onDisc: AppColors.background,
-        ringAlpha: 0.30,
-      ),
+      GenreTone(disc: Color(0xFFC9A26B), onDisc: AppColors.foreground),
+      GenreTone(disc: Color(0xFF89AAA3), onDisc: AppColors.foreground),
+      GenreTone(disc: Color(0xFF777D45), onDisc: AppColors.background),
+      GenreTone(disc: Color(0xFF9C5D45), onDisc: AppColors.background),
     ],
   );
 
   static const dark = GenreColors(
     tones: [
-      GenreTone(
-        disc: Color(0xFFC9A26B),
-        soft: Color(0xFF2A2318),
-        onDisc: AppColors.darkBackground,
-        ringAlpha: 0.45,
-      ),
-      GenreTone(
-        disc: Color(0xFF89AAA3),
-        soft: Color(0xFF1B2624),
-        onDisc: AppColors.darkBackground,
-        ringAlpha: 0.55,
-      ),
-      GenreTone(
-        disc: Color(0xFF98A05C),
-        soft: Color(0xFF232518),
-        onDisc: AppColors.darkBackground,
-        ringAlpha: 0.40,
-      ),
-      GenreTone(
-        disc: Color(0xFFBD7559),
-        soft: Color(0xFF2E1E17),
-        onDisc: AppColors.darkBackground,
-        ringAlpha: 0.30,
-      ),
+      GenreTone(disc: Color(0xFFC9A26B), onDisc: AppColors.darkBackground),
+      GenreTone(disc: Color(0xFF89AAA3), onDisc: AppColors.darkBackground),
+      GenreTone(disc: Color(0xFF98A05C), onDisc: AppColors.darkBackground),
+      GenreTone(disc: Color(0xFFBD7559), onDisc: AppColors.darkBackground),
     ],
   );
 }

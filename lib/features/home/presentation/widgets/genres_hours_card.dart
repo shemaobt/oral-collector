@@ -27,12 +27,14 @@ class GenresHoursCard extends StatelessWidget {
     required this.stats,
     required this.totalSeconds,
     this.padding = EdgeInsets.zero,
+    this.fill = false,
   });
 
   final List<Genre> genres;
   final Map<String, GenreStat> stats;
   final double totalSeconds;
   final EdgeInsetsGeometry padding;
+  final bool fill;
 
   @override
   Widget build(BuildContext context) {
@@ -63,50 +65,53 @@ class GenresHoursCard extends StatelessWidget {
                 ? null
                 : Text(formatHoursMinutes(totalSeconds), style: hoursStyle),
           ),
-          if (shown.isEmpty)
-            AppTile(
-              padding: const EdgeInsets.all(_cardSide),
-              child: Text(
-                l10n.home_noGenres,
-                style: text.bodyLarge?.copyWith(color: colors.secondary),
-              ),
-            )
-          else
-            AppTile(
-              padding: const EdgeInsets.fromLTRB(
-                _cardSide,
-                SpacingScale.s16,
-                _cardSide,
-                SpacingScale.s8,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppShareBar(
-                    parts: [
-                      for (var i = 0; i < shown.length; i++)
-                        AppSharePart(
-                          seconds[i],
-                          tones[i % _discTones.length].disc,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: SpacingScale.s8),
-                  for (var i = 0; i < shown.length; i++)
-                    _GenreHoursRow(
-                      name: localizedGenreName(
-                        l10n,
-                        shown[i].name,
-                        id: shown[i].id,
-                      ),
-                      sign: genreSign(shown[i].icon),
-                      tone: _discTones[i % _discTones.length],
-                      seconds: seconds[i],
-                      hoursStyle: hoursStyle,
+          Flexible(
+            flex: fill ? 1 : 0,
+            fit: FlexFit.tight,
+            child: shown.isEmpty
+                ? AppTile(
+                    padding: const EdgeInsets.all(_cardSide),
+                    child: Text(
+                      l10n.home_noGenres,
+                      style: text.bodyLarge?.copyWith(color: colors.secondary),
                     ),
-                ],
-              ),
-            ),
+                  )
+                : AppTile(
+                    padding: const EdgeInsets.fromLTRB(
+                      _cardSide,
+                      SpacingScale.s16,
+                      _cardSide,
+                      SpacingScale.s8,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppShareBar(
+                          parts: [
+                            for (var i = 0; i < shown.length; i++)
+                              AppSharePart(
+                                seconds[i],
+                                tones[i % _discTones.length].disc,
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: SpacingScale.s8),
+                        for (var i = 0; i < shown.length; i++)
+                          _GenreHoursRow(
+                            name: localizedGenreName(
+                              l10n,
+                              shown[i].name,
+                              id: shown[i].id,
+                            ),
+                            sign: genreSign(shown[i].icon),
+                            tone: _discTones[i % _discTones.length],
+                            seconds: seconds[i],
+                            hoursStyle: hoursStyle,
+                          ),
+                      ],
+                    ),
+                  ),
+          ),
         ],
       ),
     );

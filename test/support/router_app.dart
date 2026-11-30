@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/l10n/locale_provider.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/core/theme/screen_transition.dart';
@@ -17,6 +18,8 @@ import 'package:oral_collector/features/project/presentation/notifiers/member_no
 import 'package:oral_collector/features/project/presentation/notifiers/member_state.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/stats_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
@@ -115,6 +118,22 @@ class FakeProjectNotifier extends ProjectNotifier {
   @override
   ProjectState build() =>
       const ProjectState(projects: [project], activeProject: project);
+
+  @override
+  Future<void> fetchProjects() async {}
+}
+
+class FakeStatsNotifier extends StatsNotifier {
+  @override
+  StatsState build() => const StatsState();
+
+  @override
+  Future<void> fetchGenreStats(String projectId) async {}
+}
+
+class EnglishChosen extends LocaleNotifier {
+  @override
+  Locale? build() => const Locale('en');
 }
 
 class FakeGenreNotifier extends GenreNotifier {
@@ -175,6 +194,8 @@ Future<ProviderContainer> pumpApp(
       syncNotifierProvider.overrideWith(OnlineSync.new),
       genreNotifierProvider.overrideWith(FakeGenreNotifier.new),
       projectNotifierProvider.overrideWith(FakeProjectNotifier.new),
+      statsNotifierProvider.overrideWith(FakeStatsNotifier.new),
+      localeProvider.overrideWith(EnglishChosen.new),
       roleNotifierProvider.overrideWith(FakeRoleNotifier.new),
       memberNotifierProvider.overrideWith(FakeMemberNotifier.new),
       recordingApiRepositoryProvider.overrideWithValue(FakeApi()),

@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
@@ -13,15 +13,21 @@ import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/register_selection_step.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/pressable.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 
 import '../../support/notice_fill.dart';
 
@@ -75,10 +81,21 @@ const _testUser = User(
   isPlatformAdmin: false,
 );
 
+class _Projects extends ProjectNotifier {
+  _Projects(this._active);
+  final Project? _active;
+
+  @override
+  ProjectState build() => ProjectState(activeProject: _active);
+}
+
+const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
+
 Widget _harness({
   required RecordingState recordingState,
   RecordingResult? pendingDecision,
   required GoRouter router,
+  Project? activeProject = _project,
 }) {
   return ProviderScope(
     overrides: [
@@ -88,6 +105,7 @@ Widget _harness({
       pendingRecordingDecisionProvider.overrideWith((_) => pendingDecision),
       inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
       roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
+      projectNotifierProvider.overrideWith(() => _Projects(activeProject)),
     ],
     child: MaterialApp.router(
       routerConfig: router,
@@ -128,6 +146,13 @@ GoRouter _buildRouter({Map<String, WidgetBuilder> screens = const {}}) {
         ],
       ),
       GoRoute(
+        path: '/profile',
+        builder: (_, _) => const Scaffold(
+          key: ValueKey('profile-screen'),
+          body: Center(child: Text('profile page')),
+        ),
+      ),
+      GoRoute(
         path: '/login',
         builder: (_, _) => const Scaffold(
           key: ValueKey('login-screen'),
@@ -142,8 +167,9 @@ Future<void> _pumpShell(
   WidgetTester tester, {
   required _FakeRecordingSessionNotifier rec,
   required _FakeAuthNotifier auth,
+  Project? activeProject = _project,
 }) async {
-  tester.view.physicalSize = const Size(1024, 800);
+  tester.view.physicalSize = const Size(1280, 810);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {
     tester.view.resetPhysicalSize();
@@ -157,6 +183,7 @@ Future<void> _pumpShell(
         authNotifierProvider.overrideWith(() => auth),
         inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
         roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
+        projectNotifierProvider.overrideWith(() => _Projects(activeProject)),
       ],
       child: MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -174,6 +201,7 @@ Future<void> _pumpAtTextScale(
   required Size size,
   required double scale,
   GoRouter? router,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -191,10 +219,11 @@ Future<void> _pumpAtTextScale(
         pendingRecordingDecisionProvider.overrideWith((_) => null),
         inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
         roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
+        projectNotifierProvider.overrideWith(() => _Projects(_project)),
       ],
       child: MaterialApp.router(
         routerConfig: router ?? _buildRouter(),
-        locale: const Locale('en'),
+        locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         builder: (context, child) => MediaQuery(
@@ -355,50 +384,66 @@ void main() {
       expect(pill.center.dy - disc.center.dy, closeTo(17, 0.5));
     });
 
-    testWidgets('the web menu keeps its five places', (tester) async {
-      await _pumpAtTextScale(tester, size: const Size(1024, 800), scale: 1.0);
-      final menu = find.byType(WebSidebar);
-      for (final row in [
-        'Home',
-        'Record',
-        'Recordings',
-        'Projects',
-        'Profile',
-      ]) {
-        final found = find.descendant(of: menu, matching: find.text(row));
-        expect(found, findsOneWidget, reason: row);
-      }
+    testWidgets('in Arabic the card keeps 16 px from the right edge', (
+      tester,
+    ) async {
+      await _pumpAtTextScale(
+        tester,
+        size: const Size(1280, 810),
+        scale: 1.0,
+        locale: const Locale('ar'),
+      );
+      final card = find.descendant(
+        of: find.byType(WebSidebar),
+        matching: find.byType(Container),
+      );
+
+      expect(tester.getRect(card.first).right, 1280 - 16);
     });
-  });
 
-  group('web side menu look (ENG-2866)', () {
-    final colors = AppColors.light;
+    testWidgets('a web menu row under the mouse paints no grey', (
+      tester,
+    ) async {
+      await _pumpAtTextScale(tester, size: const Size(1280, 810), scale: 1.0);
+      final row = tester.getCenter(find.text('Recordings'));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: row);
+      await tester.pumpAndSettle();
 
-    Future<void> pumpWide(WidgetTester tester) =>
-        _pumpAtTextScale(tester, size: const Size(1024, 800), scale: 1.0);
+      final ink = tester.renderObject(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Recordings'),
+            matching: find.byType(Pressable),
+          ),
+          matching: find.byType(Material),
+        ),
+      );
+      final grey = Theme.of(tester.element(find.text('Recordings'))).hoverColor;
+      expect(ink, isNot(paints..rect(color: grey)));
+      await mouse.removePointer();
+    });
 
     testWidgets(
-      'open item is a 46 high pill in primary with an onPrimary label',
+      'the web menu has Home and Recordings as rows, Record as a button',
       (tester) async {
-        await pumpWide(tester);
-        final pill = tester
-            .widgetList<AnimatedContainer>(
-              find.descendant(
-                of: find.byType(WebSidebar),
-                matching: find.byType(AnimatedContainer),
-              ),
-            )
-            .firstWhere(
-              (c) => (c.decoration as BoxDecoration?)?.color == colors.primary,
-            );
-        expect(pill.constraints!.minHeight, 46);
-        final label = tester.widget<Text>(
-          find.descendant(
-            of: find.byType(WebSidebar),
-            matching: find.text('Home'),
-          ),
+        await _pumpAtTextScale(tester, size: const Size(1024, 800), scale: 1.0);
+        final menu = find.byType(WebSidebar);
+        expect(
+          find.descendant(of: menu, matching: find.byType(AppButton)),
+          findsOneWidget,
         );
-        expect(label.style!.color, colors.onPrimary);
+        for (final row in ['Home', 'Recordings']) {
+          final found = find.descendant(of: menu, matching: find.text(row));
+          expect(found, findsOneWidget, reason: row);
+        }
+        for (final gone in ['Projects', 'Profile']) {
+          expect(
+            find.descendant(of: menu, matching: find.text(gone)),
+            findsNothing,
+            reason: gone,
+          );
+        }
       },
     );
   });
@@ -519,6 +564,41 @@ void main() {
     },
   );
 
+  for (final (name, active, opens, label) in [
+    (
+      'with no active project leaves the person where they are',
+      null,
+      false,
+      'Record, off: you are not in a project yet',
+    ),
+    (
+      'with an active project opens the record page',
+      _project,
+      true,
+      'Record tab',
+    ),
+  ]) {
+    testWidgets('a tap on the record disc «$label» $name', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _harness(
+          recordingState: const RecordingState(),
+          router: _buildRouter(),
+          activeProject: active,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(label), findsOneWidget);
+
+      await tester.tap(find.byType(RoundButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text(opens ? 'record page' : 'home page'), findsOneWidget);
+    });
+  }
+
   testWidgets('idle state allows tab navigation without snackbar or dialog', (
     tester,
   ) async {
@@ -542,6 +622,153 @@ void main() {
     );
   });
 
+  group('the person at the foot of the web menu (ENG-3039)', () {
+    Finder profileTap() => find.bySemanticsLabel('Profile of Test User');
+
+    testWidgets('a screen reader hears the person and the exit by name', (
+      tester,
+    ) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+      await _pumpShell(tester, rec: rec, auth: auth);
+
+      for (final name in ['Profile of Test User', 'Log Out']) {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(name)),
+          isSemantics(label: name, isButton: true, hasTapAction: true),
+          reason: name,
+        );
+      }
+    });
+
+    testWidgets(
+      'while a recording is being saved it shows the notice and stays',
+      (tester) async {
+        final rec = _FakeRecordingSessionNotifier(
+          const RecordingState(
+            finalizationStage: FinalizationStage.compressingAudio,
+          ),
+        );
+        final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+        await _pumpShell(tester, rec: rec, auth: auth);
+        await tester.tap(profileTap());
+        await tester.pump();
+
+        expect(
+          find.text('Saving your recording — please wait a moment.'),
+          findsOneWidget,
+        );
+        expect(find.text('profile page'), findsNothing);
+        expect(find.text('home page'), findsOneWidget);
+      },
+    );
+
+    testWidgets('the person is a target as tall as the row, edge to edge', (
+      tester,
+    ) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+      await _pumpShell(tester, rec: rec, auth: auth);
+      final box = tester.getRect(
+        find.descendant(
+          of: find.ancestor(of: profileTap(), matching: find.byType(Pressable)),
+          matching: find.byType(InkWell),
+        ),
+      );
+      expect(box.height, 46);
+
+      await tester.tapAt(box.topCenter + const Offset(0, 1));
+      await tester.pumpAndSettle();
+      expect(find.text('profile page'), findsOneWidget);
+    });
+
+    testWidgets('when idle it opens the profile page', (tester) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+      await _pumpShell(tester, rec: rec, auth: auth);
+      await tester.tap(profileTap());
+      await tester.pumpAndSettle();
+
+      expect(find.text('profile page'), findsOneWidget);
+    });
+  });
+
+  group('the «Gravar» button of the web menu (ENG-3038)', () {
+    Finder gravar() => find.descendant(
+      of: find.byType(WebSidebar),
+      matching: find.byType(AppButton),
+    );
+    _FakeAuthNotifier auth() =>
+        _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+    testWidgets(
+      'while a recording is being saved it shows the notice and stays',
+      (tester) async {
+        final rec = _FakeRecordingSessionNotifier(
+          const RecordingState(
+            finalizationStage: FinalizationStage.compressingAudio,
+          ),
+        );
+
+        await _pumpShell(tester, rec: rec, auth: auth());
+        await tester.tap(gravar());
+        await tester.pump();
+
+        expect(
+          find.text('Saving your recording — please wait a moment.'),
+          findsOneWidget,
+        );
+        expect(find.text('record page'), findsNothing);
+        expect(find.text('home page'), findsOneWidget);
+      },
+    );
+
+    testWidgets('with an active project it opens the record page', (
+      tester,
+    ) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+
+      await _pumpShell(tester, rec: rec, auth: auth());
+      await tester.tap(gravar());
+      await tester.pumpAndSettle();
+
+      expect(find.text('record page'), findsOneWidget);
+    });
+
+    testWidgets('with no active project it says why and stays', (tester) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+
+      await _pumpShell(tester, rec: rec, auth: auth(), activeProject: null);
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel('Record, off: you are not in a project yet'),
+        ),
+        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+      );
+      await tester.tap(gravar());
+      await tester.pumpAndSettle();
+
+      expect(find.text('record page'), findsNothing);
+      expect(find.text('home page'), findsOneWidget);
+    });
+
+    testWidgets(
+      'it is 204 × 52 on a desktop browser too',
+      (tester) async {
+        final rec = _FakeRecordingSessionNotifier(const RecordingState());
+
+        await _pumpShell(tester, rec: rec, auth: auth());
+
+        expect(tester.getSize(gravar()), const Size(204, 52));
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
+  });
+
   group('AppShell logout guard (G1)', () {
     testWidgets(
       'logout while recording shows the block-nav dialog and does not log out yet',
@@ -553,7 +780,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -574,7 +801,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -597,7 +824,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
@@ -618,7 +845,7 @@ void main() {
 
         await _pumpShell(tester, rec: rec, auth: auth);
 
-        await tester.tap(find.byIcon(LucideIcons.logOut));
+        await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
         final l10n = AppLocalizationsEn();
