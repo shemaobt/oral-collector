@@ -12,7 +12,9 @@ import '../../../../shared/widgets/app_password_field.dart';
 import '../../../../shared/widgets/app_selector.dart';
 import '../../../../shared/widgets/app_switch.dart';
 import '../../../../shared/widgets/app_tick.dart';
+import '../../../../shared/widgets/big_choice.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/step_dots.dart';
 
 void _nothing() {}
 
@@ -26,7 +28,7 @@ class KitFields extends StatelessWidget {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: SpacingScale.s24,
-      children: [_Fields(), _Marks(), _Options(), _Filters()],
+      children: [_Fields(), _Marks(), _Options(), _Filters(), _BigChoices()],
     );
   }
 }
@@ -249,3 +251,68 @@ class _Filters extends StatelessWidget {
 }
 
 void _ignoreIndex(int _) {}
+
+class _BigChoices extends StatelessWidget {
+  const _BigChoices();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      spacing: SpacingScale.s16,
+      children: [
+        BigChoiceRow(
+          choices: [
+            BigChoice.person(
+              label: 'Maria Silva',
+              initials: 'MS',
+              chosen: true,
+              onTap: _nothing,
+            ),
+            BigChoice.person(
+              label: 'João',
+              initials: 'JO',
+              chosen: false,
+              onTap: _nothing,
+            ),
+            BigChoice.person(
+              label: 'Ana Paula Souza',
+              initials: 'AS',
+              chosen: false,
+              onTap: _nothing,
+            ),
+            BigChoice.person(label: 'Outro', chosen: false, onTap: _nothing),
+          ],
+        ),
+        BigChoiceRow(
+          choices: [
+            BigChoice.genre(
+              label: 'Narrativa',
+              sign: Sign.mic,
+              chosen: true,
+              onTap: _nothing,
+            ),
+            BigChoice.genre(
+              label: 'Canto',
+              sign: Sign.play,
+              chosen: false,
+              onTap: _nothing,
+            ),
+            BigChoice.genre(
+              label: 'Conversa',
+              sign: Sign.person,
+              chosen: false,
+              onTap: _nothing,
+            ),
+            BigChoice.genre(
+              label: 'Outro',
+              sign: Sign.plus,
+              chosen: false,
+              onTap: _nothing,
+            ),
+          ],
+        ),
+        StepDots(step: 3, count: 5, semanticLabel: 'Passo 3 de 5'),
+      ],
+    );
+  }
+}
