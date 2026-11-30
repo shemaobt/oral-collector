@@ -167,7 +167,7 @@ class RecordingTrash {
   _readNote(File meta) async {
     final Object? data;
     try {
-      data = jsonDecode(await meta.readAsString());
+      data = jsonDecode(utf8.decode(await meta.readAsBytes()));
     } on FormatException {
       return null;
     }

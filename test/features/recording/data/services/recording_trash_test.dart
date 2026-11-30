@@ -322,14 +322,15 @@ void main() {
   });
 
   for (final note in [
-    '{"sess',
-    '[]',
-    '"x"',
-    '{"trashedAt": 5}',
-    '{"status": "active", "files": []}',
+    utf8.encode('{"sess'),
+    utf8.encode('[]'),
+    utf8.encode('"x"'),
+    utf8.encode('{"trashedAt": 5}'),
+    utf8.encode('{"status": "active", "files": []}'),
+    [0x7b, 0xff, 0xfe],
   ]) {
     test(
-      'a launch over the trash note $note reports it, keeps its audio and tidies the rest',
+      'a launch over the trash note ${utf8.decode(note, allowMalformed: true)} reports it, keeps its audio and tidies the rest',
       () async {
         final kept = await seedSession();
         final other = await seedSession(id: 's2');
@@ -339,7 +340,7 @@ void main() {
         }
         final bad = trashed().firstWhere(
           (f) => f.path.endsWith('_s1.session.json'),
-        )..writeAsStringSync(note);
+        )..writeAsBytesSync(note);
         for (final f in trashed()) {
           f.setLastModifiedSync(
             DateTime.now().subtract(const Duration(days: 2)),
