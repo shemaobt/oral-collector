@@ -12,10 +12,7 @@ import '../../../project/presentation/notifiers/member_notifier.dart';
 import '../../../project/presentation/widgets/project_member_picker_sheet.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../../storyteller/presentation/widgets/storyteller_picker.dart';
-import '../../domain/entities/review_pendency.dart';
 import '../notifiers/recordings_list_notifier.dart';
-import '../notifiers/recordings_list_state.dart';
-import '../pendency_label.dart';
 
 /// One labelled group of controls in the filter sheet.
 ///
@@ -85,7 +82,6 @@ class RecordingsFilterSheet extends ConsumerStatefulWidget {
 }
 
 class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
-  late StatusFilter _status;
   String? _genreId;
 
   /// Carried, not shown. A subcategory only ever arrives with the genre it
@@ -96,18 +92,15 @@ class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
   String? _subcategoryId;
   String? _storytellerId;
   String? _userId;
-  PendencyKind? _reviewFlag;
 
   @override
   void initState() {
     super.initState();
     final state = ref.read(recordingsListNotifierProvider);
-    _status = state.selectedFilter;
     _genreId = state.selectedGenreId;
     _subcategoryId = state.selectedSubcategoryId;
     _storytellerId = state.selectedStorytellerId;
     _userId = state.selectedUserId;
-    _reviewFlag = state.selectedReviewFlag;
 
     Future.microtask(() {
       ref
@@ -164,18 +157,6 @@ class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
                 ),
                 children: [
                   FilterSection(
-                    title: l10n.filters_sectionStatus,
-                    hint: l10n.filters_sectionStatusHint,
-                    child: _buildStatusChips(),
-                  ),
-                  const SizedBox(height: SpacingScale.s24),
-                  FilterSection(
-                    title: l10n.filters_sectionPendency,
-                    hint: l10n.filters_sectionPendencyHint,
-                    child: _buildPendencyChips(l10n),
-                  ),
-                  const SizedBox(height: SpacingScale.s24),
-                  FilterSection(
                     title: l10n.filters_sectionGenre,
                     child: _buildGenreChips(l10n),
                   ),
@@ -220,52 +201,6 @@ class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
             icon: const Icon(LucideIcons.x, size: 14),
             label: Text(l10n.filter_storytellerAll),
           ),
-      ],
-    );
-  }
-
-  Widget _buildStatusChips() {
-    final l10n = AppLocalizations.of(context);
-    final options = [
-      (StatusFilter.all, l10n.filter_all),
-      (StatusFilter.pending, l10n.filter_pending),
-      (StatusFilter.uploaded, l10n.filter_uploaded),
-      (StatusFilter.needsCleaning, l10n.filter_needsCleaning),
-      (StatusFilter.unclassified, l10n.filter_unclassified),
-      (StatusFilter.missingDescription, l10n.filter_missingDescription),
-    ];
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: options
-          .map(
-            (opt) => ChoiceChip(
-              label: Text(opt.$2),
-              selected: _status == opt.$1,
-              onSelected: (_) => setState(() => _status = opt.$1),
-            ),
-          )
-          .toList(),
-    );
-  }
-
-  Widget _buildPendencyChips(AppLocalizations l10n) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        ChoiceChip(
-          label: Text(l10n.filter_pendencyAll),
-          selected: _reviewFlag == null,
-          onSelected: (_) => setState(() => _reviewFlag = null),
-        ),
-        ...PendencyKind.values.map(
-          (kind) => ChoiceChip(
-            label: Text(pendencyLabel(l10n, kind)),
-            selected: _reviewFlag == kind,
-            onSelected: (_) => setState(() => _reviewFlag = kind),
-          ),
-        ),
       ],
     );
   }
@@ -396,14 +331,12 @@ class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
               child: OutlinedButton(
                 onPressed: () {
                   setState(() {
-                    _status = StatusFilter.all;
                     _genreId = null;
                     // Reset has to reach every filter the badge counts, and it
                     // counts the subcategory too.
                     _subcategoryId = null;
                     _storytellerId = null;
                     _userId = null;
-                    _reviewFlag = null;
                   });
                 },
                 style: OutlinedButton.styleFrom(
@@ -432,17 +365,8 @@ class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
                   final notifier = ref.read(
                     recordingsListNotifierProvider.notifier,
                   );
-                  notifier.setStatusFilter(_status);
                   notifier.setGenreFilter(_genreId);
                   notifier.setSubcategoryFilter(_subcategoryId);
-                  // refresh: false — the pendency is a server-side filter, but
-                  // it is in state before the two setters below, and each of
-                  // those refetches. Letting it fetch too would ask three
-                  // times for one Apply.
-                  await notifier.setReviewFlagFilter(
-                    _reviewFlag,
-                    refresh: false,
-                  );
                   await notifier.setStorytellerFilter(_storytellerId);
                   await notifier.setUserFilter(_userId);
                   if (context.mounted) Navigator.of(context).pop();

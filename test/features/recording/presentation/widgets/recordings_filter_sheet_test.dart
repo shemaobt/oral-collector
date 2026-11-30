@@ -22,7 +22,6 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
-import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
@@ -32,7 +31,6 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/proje
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
-import 'package:oral_collector/l10n/app_localizations_es.dart';
 
 import '../../../../support/text_scale.dart';
 
@@ -197,111 +195,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the sheet opens showing the pendency the list is narrowed to', (
-    tester,
-  ) async {
-    final container = await pumpHost(tester);
-    await container
-        .read(recordingsListNotifierProvider.notifier)
-        .setReviewFlagFilter(PendencyKind.storyteller);
-    await tester.pump();
-
-    await openSheet(tester);
-
-    final chip = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, _l10n.recording_pendencyStoryteller),
-    );
-    expect(chip.selected, isTrue);
-  });
-
-  testWidgets('Reset then Apply really drops the pendency', (tester) async {
-    final container = await pumpHost(tester);
-    await container
-        .read(recordingsListNotifierProvider.notifier)
-        .setReviewFlagFilter(PendencyKind.storyteller);
-    await tester.pump();
-    await openSheet(tester);
-
-    await tester.tap(find.widgetWithText(OutlinedButton, _l10n.filter_reset));
-    await tester.pump();
-    await apply(tester);
-
-    expect(
-      container.read(recordingsListNotifierProvider).selectedReviewFlag,
-      isNull,
-    );
-  });
-
-  testWidgets(
-    'a pendency chosen in the sheet is what the server is asked for',
-    (tester) async {
-      final container = await pumpHost(tester, online: true);
-      await openSheet(tester);
-
-      await tapChip(tester, _l10n.recording_pendencyClassification);
-      await apply(tester);
-
-      expect(
-        container.read(recordingsListNotifierProvider).selectedReviewFlag,
-        PendencyKind.classification,
-      );
-      // The narrowing only exists on the server, so applying it without asking
-      // again would leave the previous, wider page on screen.
-      expect(api.askedFlags.last, 'missing_classification');
-    },
-  );
-
-  testWidgets('the neutral chip widens the list back', (tester) async {
-    final container = await pumpHost(tester);
-    await container
-        .read(recordingsListNotifierProvider.notifier)
-        .setReviewFlagFilter(PendencyKind.description);
-    await tester.pump();
-    await openSheet(tester);
-
-    await tapChip(tester, _l10n.filter_pendencyAll);
-    await apply(tester);
-
-    expect(
-      container.read(recordingsListNotifierProvider).selectedReviewFlag,
-      isNull,
-    );
-  });
-
-  testWidgets('the two chips that share a name are told apart by section', (
-    tester,
-  ) async {
-    // Spanish reads "Sin clasificar" for both the status chip and the pendency
-    // chip. Seven of the eleven languages do; English is one of the four that
-    // hide it. Both stay: the status one is the offline answer, and this app is
-    // used in the field. So the section they sit in is what has to distinguish
-    // them.
-    final es = AppLocalizationsEs();
-    expect(es.filter_unclassified, es.recording_pendencyClassification);
-
-    await pumpHost(tester, locale: const Locale('es'));
-    await openSheet(tester);
-
-    final homonym = find.widgetWithText(
-      ChoiceChip,
-      es.recording_pendencyClassification,
-    );
-    expect(homonym, findsNWidgets(2));
-
-    Finder inSection(String title) => find.descendant(
-      of: find.widgetWithText(FilterSection, title),
-      matching: homonym,
-    );
-    expect(inSection(es.filters_sectionStatus), findsOneWidget);
-    expect(inSection(es.filters_sectionPendency), findsOneWidget);
-
-    // The headers are what the reader has to go on, so they cannot collide the
-    // way the chips do, and each carries the line that says what it costs.
-    expect(es.filters_sectionStatus, isNot(es.filters_sectionPendency));
-    expect(find.text(es.filters_sectionStatusHint), findsOneWidget);
-    expect(find.text(es.filters_sectionPendencyHint), findsOneWidget);
-  });
-
   testWidgets('Reset then Apply drops the subcategory the badge counts', (
     tester,
   ) async {
@@ -332,9 +225,7 @@ void main() {
     await tester.pump();
     await openSheet(tester);
 
-    // Changing something else entirely must not silently widen the list back
-    // to the whole genre.
-    await tapChip(tester, _l10n.filter_uploaded);
+    // Applying must not silently widen the list back to the whole genre.
     await apply(tester);
 
     final state = container.read(recordingsListNotifierProvider);
