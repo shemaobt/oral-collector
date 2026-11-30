@@ -10,6 +10,7 @@ import 'sections/kit_fields.dart';
 import 'sections/kit_lists.dart';
 import 'sections/kit_notices.dart';
 import 'sections/kit_signs.dart';
+import 'sections/kit_sound.dart';
 
 class KitSection {
   const KitSection(this.title, this.body);
@@ -25,6 +26,7 @@ const kitSections = <KitSection>[
   KitSection('Campos e escolhas', KitFields()),
   KitSection('Listas, cartões e números', KitLists()),
   KitSection('Avisos e estados', KitNotices()),
+  KitSection('Som: ouvir, gravar e cortar', KitSound()),
 ];
 
 class KitCatalogueScreen extends StatefulWidget {
