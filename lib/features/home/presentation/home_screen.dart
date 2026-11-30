@@ -135,7 +135,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
           context: context,
           isDismissible: false,
           constraints: const BoxConstraints(maxWidth: 600),
-          builder: (_) => const LocalePickerSheet(),
+          builder: (_) => const LocalePickerSheet(closable: false),
         );
       });
     }

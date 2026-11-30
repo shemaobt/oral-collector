@@ -304,6 +304,8 @@ Path: @/lib/shared/widgets
   optional `label` that is tappable and read once; `onChosen` null switches it
   off (40%). The state changes at once, with no slide. No screen uses it yet.
 
+- **`LocalePickerSheet`** ([locale_picker_sheet.dart](locale_picker_sheet.dart)) is «Idioma»: the eleven languages in `supportedLocales` order, each row an `AppChoice` and the language's own name (read in that language), 600 for the one in use; a tap sets the language and closes. `closable: false` (first sign-in) drops the close disc.
+
 - **`AppFilterChoice` and `AppActiveFilter`**
   ([app_filter_choice.dart](app_filter_choice.dart),
   [app_active_filter.dart](app_active_filter.dart)) are the two filter pieces.
