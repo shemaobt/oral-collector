@@ -55,35 +55,38 @@ class ControlButton extends StatelessWidget {
       onPressed: press,
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        stop
-            ? SoundStrokes(
-                diameter: size.diameter,
-                color: colors.mic,
-                sounding: sounding,
-                child: button,
-              )
-            : button,
-        const SizedBox(height: 14),
-        ExcludeSemantics(
-          child: ExcludeFocus(
-            child: Pressable(
-              onTap: press,
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontSize: 13,
-                  color: colors.secondary,
-                  fontWeight: FontWeight.w500,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 76),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          stop
+              ? SoundStrokes(
+                  diameter: size.diameter,
+                  color: colors.mic,
+                  sounding: sounding,
+                  child: button,
+                )
+              : button,
+          SizedBox(height: stop ? 14 : 34),
+          ExcludeSemantics(
+            child: ExcludeFocus(
+              child: Pressable(
+                onTap: press,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontSize: 13,
+                    color: colors.secondary,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
