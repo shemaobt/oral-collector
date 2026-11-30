@@ -3008,6 +3008,31 @@ void main() {
       );
     });
 
+    test('choosing a view without a refresh leaves the asking to the '
+        'caller', () async {
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .setView(RecordingsView.missing, refresh: false);
+
+      expect(
+        container.read(recordingsListNotifierProvider).view,
+        RecordingsView.missing,
+      );
+      verifyNever(
+        () => api.listRecordings(
+          any(),
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          userId: any(named: 'userId'),
+          storytellerId: any(named: 'storytellerId'),
+          anyReviewFlag: any(named: 'anyReviewFlag'),
+        ),
+      );
+    });
+
     test('a search or a filter never changes the two numbers', () async {
       onServer(anyMissing: false, answer: () async => const []);
       onServer(anyMissing: true, answer: () async => const []);
