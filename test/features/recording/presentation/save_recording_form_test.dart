@@ -104,7 +104,7 @@ void main() {
 
   SaveRecordingNotifier filled(RecordingResult result) => form(result)
     ..choose(_iraci)
-    ..describe(_thirtyTwoLetters);
+    ..describe(' $_thirtyTwoLetters\n');
 
   bool canSave(RecordingResult result) =>
       container.read(saveRecordingProvider(result)).canSave;
@@ -136,6 +136,7 @@ void main() {
       notifier.save(locale: 'pt'),
       notifier.save(locale: 'pt'),
     ]);
+    await notifier.save(locale: 'pt');
 
     await expectSavedAs(result, '23 nov, 14:32');
   });
@@ -145,7 +146,10 @@ void main() {
     File(result.filePath).renameSync('${result.filePath}.away');
     final notifier = filled(result);
 
-    await expectLater(notifier.save(locale: 'pt'), throwsA(anything));
+    await expectLater(
+      notifier.save(locale: 'pt'),
+      throwsA(isA<FileSystemException>()),
+    );
     expect(await savedRows(), isEmpty);
 
     File('${result.filePath}.away').renameSync(result.filePath);
