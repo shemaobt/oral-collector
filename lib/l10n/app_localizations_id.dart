@@ -2011,7 +2011,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get locale_chineseSub => 'Tionghoa';
 
   @override
-  String get locale_selectLanguage => 'Pilih Bahasa Anda';
+  String get locale_selectLanguage => 'Bahasa';
 
   @override
   String get locale_selectLanguageSubtitle =>

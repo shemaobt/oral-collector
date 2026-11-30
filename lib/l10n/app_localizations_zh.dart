@@ -1927,7 +1927,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get locale_chineseSub => '中文';
 
   @override
-  String get locale_selectLanguage => '选择您的语言';
+  String get locale_selectLanguage => '语言';
 
   @override
   String get locale_selectLanguageSubtitle => '您可以稍后在个人资料设置中更改。';

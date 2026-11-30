@@ -2009,7 +2009,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locale_chineseSub => 'Chinese';
 
   @override
-  String get locale_selectLanguage => 'Choose Your Language';
+  String get locale_selectLanguage => 'Language';
 
   @override
   String get locale_selectLanguageSubtitle =>

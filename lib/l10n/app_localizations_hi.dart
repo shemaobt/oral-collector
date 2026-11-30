@@ -2016,7 +2016,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get locale_chineseSub => 'चीनी';
 
   @override
-  String get locale_selectLanguage => 'अपनी भाषा चुनें';
+  String get locale_selectLanguage => 'भाषा';
 
   @override
   String get locale_selectLanguageSubtitle =>

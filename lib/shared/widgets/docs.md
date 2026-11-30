@@ -302,7 +302,10 @@ Path: @/lib/shared/widgets
   hand-drawn ring with a disc inside when chosen, no printed shadow, 26 square.
   It keeps that size under any parent and takes the keyboard. It takes an
   optional `label` that is tappable and read once; `onChosen` null switches it
-  off (40%). The state changes at once, with no slide. No screen uses it yet.
+  off (40%). The state changes at once, with no slide. `ProjectSwitcherSheet`
+  and `LocalePickerSheet` use it.
+
+- **`LocalePickerSheet`** ([locale_picker_sheet.dart](locale_picker_sheet.dart)) is «Idioma»: the eleven languages in `supportedLocales` order, each row an `AppChoice` and the language's own name (read in that language), 600 for the one in use; a tap sets the language and closes. `closable: false` (first sign-in) drops the close disc.
 
 - **`AppFilterChoice` and `AppActiveFilter`**
   ([app_filter_choice.dart](app_filter_choice.dart),

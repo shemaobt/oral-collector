@@ -2021,7 +2021,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get locale_chineseSub => 'Chinês';
 
   @override
-  String get locale_selectLanguage => 'Escolha Seu Idioma';
+  String get locale_selectLanguage => 'Idioma';
 
   @override
   String get locale_selectLanguageSubtitle =>

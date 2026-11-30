@@ -3533,7 +3533,7 @@ abstract class AppLocalizations {
   /// No description provided for @locale_selectLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Choose Your Language'**
+  /// **'Language'**
   String get locale_selectLanguage;
 
   /// No description provided for @locale_selectLanguageSubtitle.

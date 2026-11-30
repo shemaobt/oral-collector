@@ -2039,7 +2039,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get locale_chineseSub => 'Chinois';
 
   @override
-  String get locale_selectLanguage => 'Choisissez Votre Langue';
+  String get locale_selectLanguage => 'Langue';
 
   @override
   String get locale_selectLanguageSubtitle =>

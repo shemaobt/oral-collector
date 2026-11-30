@@ -2019,7 +2019,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get locale_chineseSub => 'Kichina';
 
   @override
-  String get locale_selectLanguage => 'Chagua Lugha Yako';
+  String get locale_selectLanguage => 'Lugha';
 
   @override
   String get locale_selectLanguageSubtitle =>
