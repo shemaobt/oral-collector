@@ -290,6 +290,10 @@ class _FakeApiRepo implements RecordingApiRepository {
       throw UnimplementedError();
 
   @override
+  Future<int> countRecordings(String projectId, {bool anyReviewFlag = false}) =>
+      throw UnimplementedError();
+
+  @override
   Future<List<ServerRecording>> listRecordings(
     String projectId, {
     int offset = 0,
@@ -299,6 +303,7 @@ class _FakeApiRepo implements RecordingApiRepository {
     String? uploadStatus,
     String? title,
     String? reviewFlag,
+    bool anyReviewFlag = false,
   }) => throw UnimplementedError();
 
   @override

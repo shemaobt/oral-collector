@@ -66,6 +66,7 @@ class FakeApi implements RecordingApiRepository {
     String? uploadStatus,
     String? title,
     String? reviewFlag,
+    bool anyReviewFlag = false,
   }) async => [serverRecording];
 
   @override

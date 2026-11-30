@@ -41,6 +41,7 @@ typedef _Question = ({
   String? userId,
   String? storytellerId,
   PendencyKind? reviewFlag,
+  bool anyMissing,
 });
 
 typedef _FetchResult = ({
@@ -232,6 +233,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       userId: state.selectedUserId,
       storytellerId: state.selectedStorytellerId,
       reviewFlag: state.selectedReviewFlag,
+      anyMissing: state.view == RecordingsView.missing,
     );
     final answered = _answered;
     final held = answered == question && state.recordings.isNotEmpty;
@@ -272,16 +274,21 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         hasMore: false,
         // Offline is its own story, and the screen tells it differently.
         fetchFailed: false,
+        clearMissingOnServer: true,
       );
       return;
     }
 
+    final missingOnServer = _countMissingOnServer(projectId);
     try {
       final result = await _fetchAndMerge(projectId, gen);
+      final missing = await missingOnServer;
       if (gen != _fetchGeneration) return;
       _serverOffset = result.serverOffset;
       _answered = question;
       state = state.copyWith(
+        missingOnServer: missing,
+        clearMissingOnServer: missing == null,
         recordings: _withoutDeleted(result.merged, gen),
         isLoading: false,
         isRefreshing: false,
@@ -299,11 +306,21 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         isLoading: false,
         isRefreshing: false,
         hasMore: false,
+        clearMissingOnServer: true,
         // The list that comes out of here is not an answer about the project.
         // Without this the screen cannot tell "nothing to do" from "I could
         // not find out", and it picks the reassuring one.
         fetchFailed: true,
       );
+    }
+  }
+
+  Future<int?> _countMissingOnServer(String projectId) async {
+    try {
+      return await _apiRepo.countRecordings(projectId, anyReviewFlag: true);
+    } catch (e, st) {
+      _reportUnexpected(e, st);
+      return null;
     }
   }
 
@@ -349,6 +366,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         userId: state.selectedUserId,
         storytellerId: state.selectedStorytellerId,
         reviewFlag: _reviewFlagCode,
+        anyReviewFlag: state.view == RecordingsView.missing,
       );
       // A fetchRecordings started after us reset the list and offset; applying
       // this page now would append a stale page, so discard it.
@@ -478,6 +496,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final userId = state.selectedUserId;
     final storytellerId = state.selectedStorytellerId;
     final reviewFlag = _reviewFlagCode;
+    final anyMissing = state.view == RecordingsView.missing;
 
     final serverRecordings = await _apiRepo.listRecordings(
       projectId,
@@ -486,6 +505,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       userId: userId,
       storytellerId: storytellerId,
       reviewFlag: reviewFlag,
+      anyReviewFlag: anyMissing,
     );
     // A pendency filter takes the server's answer alone. The counts that send
     // the user here only cover uploaded and verified recordings, so a row that
@@ -502,7 +522,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         .toList();
 
     final unfiltered =
-        userId == null && storytellerId == null && reviewFlag == null;
+        userId == null &&
+        storytellerId == null &&
+        reviewFlag == null &&
+        !anyMissing;
 
     // This page is where a sweep begins, so a project past one page can heal
     // once pagination reaches the end instead of never (ENG-400). It is stamped
@@ -741,6 +764,11 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
 
   void setStatusFilter(StatusFilter filter) {
     state = state.copyWith(selectedFilter: filter);
+  }
+
+  Future<void> setView(RecordingsView view) async {
+    state = state.copyWith(view: view);
+    await fetchRecordings();
   }
 
   void setSearchQuery(String query) {

@@ -40,6 +40,7 @@ class _GatedApi implements RecordingApiRepository {
     String? uploadStatus,
     String? title,
     String? reviewFlag,
+    bool anyReviewFlag = false,
   }) async {
     await gate.future;
     if (offset > 0) return const [];

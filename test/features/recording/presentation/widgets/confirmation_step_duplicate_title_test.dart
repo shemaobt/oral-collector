@@ -84,6 +84,7 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
     String? uploadStatus,
     String? title,
     String? reviewFlag,
+    bool anyReviewFlag = false,
   }) async {
     if (hang) return Completer<List<ServerRecording>>().future;
     final error = failure;

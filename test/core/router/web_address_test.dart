@@ -93,6 +93,7 @@ class _Api extends FakeApi {
     String? uploadStatus,
     String? title,
     String? reviewFlag,
+    bool anyReviewFlag = false,
   }) async => deleted ? [] : [serverRecording];
 }
 

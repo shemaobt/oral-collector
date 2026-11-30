@@ -28,7 +28,9 @@ abstract class RecordingApiRepository {
     String? uploadStatus,
     String? title,
     String? reviewFlag,
+    bool anyReviewFlag = false,
   });
+  Future<int> countRecordings(String projectId, {bool anyReviewFlag = false});
   Future<void> deleteRecording(String serverId);
   Future<UpdateRecordingOutcome> updateRecording(
     String serverId,

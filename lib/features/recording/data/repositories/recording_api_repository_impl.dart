@@ -10,6 +10,7 @@ import '../../../../core/network/error_boundary.dart' show throwForResponse;
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/serialization/parse_list.dart';
+import '../../../../core/serialization/safe_read.dart';
 import '../../domain/entities/review_flag.dart';
 import '../../domain/entities/server_recording.dart';
 import '../../domain/entities/split_segment_request.dart';
@@ -42,6 +43,7 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
     String? uploadStatus,
     String? title,
     String? reviewFlag,
+    bool anyReviewFlag = false,
   }) async {
     final params = <String, String>{
       'project_id': projectId,
@@ -55,6 +57,7 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
       if (title != null && title.isNotEmpty) 'title': title,
       if (reviewFlag != null && reviewFlag.isNotEmpty)
         'review_flag': reviewFlag,
+      if (anyReviewFlag) 'any_review_flag': 'true',
     };
     // encodeComponent, not encodeQueryComponent: the latter writes a space as
     // `+`, which only means space in form-encoded bodies. `%20` is unambiguous
@@ -69,6 +72,21 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
       context: 'listRecordings',
       onSkip: _reporter.parseSkipSink(context: 'listRecordings'),
     );
+  }
+
+  @override
+  Future<int> countRecordings(
+    String projectId, {
+    bool anyReviewFlag = false,
+  }) async {
+    final query = Uri(
+      queryParameters: {
+        'project_id': projectId,
+        if (anyReviewFlag) 'any_review_flag': 'true',
+      },
+    ).query;
+    final response = await _client.get('/api/oc/recordings/count?$query');
+    return readInt(decodeObject(response), 'count');
   }
 
   @override
