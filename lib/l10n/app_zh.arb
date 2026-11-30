@@ -82,21 +82,6 @@
   "auth_invalidResetLinkMessage": "它已过期或已被使用过。",
   "auth_requestNewLink": "再申请一个链接",
   "auth_deadLinkSign": "没有成功",
-  "home_greetingMorning": "早上好",
-  "home_greetingAfternoon": "下午好",
-  "home_greetingEvening": "晚上好",
-  "home_greetingWithName": "{greeting}，{name}",
-  "@home_greetingWithName": {
-    "placeholders": {
-      "greeting": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "home_subtitle": "今天来分享您的故事吧",
   "home_switchProject": "切换项目",
   "home_switchProjectNamed": "项目 {name}。切换项目",
   "profile_openFor": "{name}的个人资料",
@@ -118,8 +103,6 @@
   "home_offline": "没有网络。你录制的内容会保存在这里。",
   "home_waitingInternet": "{count} 个等待网络",
   "home_waitingWifi": "{count} 个等待 Wi-Fi",
-  "home_loadingProjects": "加载项目中...",
-  "home_loadingGenres": "加载体裁中...",
   "home_loadFailed": "无法加载项目。",
   "home_noProject": "你还没有加入任何项目",
   "home_noProjectAskInvite": "请负责项目的人邀请你。",
@@ -130,7 +113,6 @@
   "format_spokenMinutes": "{count, plural, other{{count}分钟}}",
   "format_spokenHoursAndMinutes": "{hours}{minutes}",
   "home_noGenres": "这个项目还没有体裁。",
-  "home_noProjectTitle": "选择一个项目以开始",
   "home_browseProjects": "浏览项目",
   "stats_recordings": "录音",
   "stats_recorded": "已录制",
@@ -805,20 +787,8 @@
   "locale_tokPisin": "Tok Pisin",
   "locale_swahili": "Kiswahili",
   "locale_arabic": "العربية",
-  "locale_englishSub": "英语",
-  "locale_portugueseSub": "葡萄牙语",
-  "locale_hindiSub": "印地语",
-  "locale_koreanSub": "韩语",
-  "locale_spanishSub": "西班牙语",
-  "locale_bahasaSub": "印度尼西亚语",
-  "locale_frenchSub": "法语",
-  "locale_tokPisinSub": "巴布亚皮钦语",
-  "locale_swahiliSub": "斯瓦希里语",
-  "locale_arabicSub": "阿拉伯语",
   "locale_chinese": "中文",
-  "locale_chineseSub": "中文",
   "locale_selectLanguage": "语言",
-  "locale_selectLanguageSubtitle": "您可以稍后在个人资料设置中更改。",
   "filter_all": "全部",
   "filter_pending": "待处理",
   "filter_uploaded": "已上传",

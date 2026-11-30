@@ -245,23 +245,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_deadLinkSign => '没有成功';
 
   @override
-  String get home_greetingMorning => '早上好';
-
-  @override
-  String get home_greetingAfternoon => '下午好';
-
-  @override
-  String get home_greetingEvening => '晚上好';
-
-  @override
-  String home_greetingWithName(String greeting, String name) {
-    return '$greeting，$name';
-  }
-
-  @override
-  String get home_subtitle => '今天来分享您的故事吧';
-
-  @override
   String get home_switchProject => '切换项目';
 
   @override
@@ -333,12 +316,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get home_loadingProjects => '加载项目中...';
-
-  @override
-  String get home_loadingGenres => '加载体裁中...';
-
-  @override
   String get home_loadFailed => '无法加载项目。';
 
   @override
@@ -383,9 +360,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get home_noGenres => '这个项目还没有体裁。';
-
-  @override
-  String get home_noProjectTitle => '选择一个项目以开始';
 
   @override
   String get home_browseProjects => '浏览项目';
@@ -1891,46 +1865,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get locale_arabic => 'العربية';
 
   @override
-  String get locale_englishSub => '英语';
-
-  @override
-  String get locale_portugueseSub => '葡萄牙语';
-
-  @override
-  String get locale_hindiSub => '印地语';
-
-  @override
-  String get locale_koreanSub => '韩语';
-
-  @override
-  String get locale_spanishSub => '西班牙语';
-
-  @override
-  String get locale_bahasaSub => '印度尼西亚语';
-
-  @override
-  String get locale_frenchSub => '法语';
-
-  @override
-  String get locale_tokPisinSub => '巴布亚皮钦语';
-
-  @override
-  String get locale_swahiliSub => '斯瓦希里语';
-
-  @override
-  String get locale_arabicSub => '阿拉伯语';
-
-  @override
   String get locale_chinese => '中文';
 
   @override
-  String get locale_chineseSub => '中文';
-
-  @override
   String get locale_selectLanguage => '语言';
-
-  @override
-  String get locale_selectLanguageSubtitle => '您可以稍后在个人资料设置中更改。';
 
   @override
   String get filter_all => '全部';

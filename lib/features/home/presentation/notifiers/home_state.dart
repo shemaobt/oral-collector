@@ -1,7 +1,4 @@
-enum GreetingPeriod { morning, afternoon, evening }
-
 class HomeState {
-  final GreetingPeriod greeting;
   final bool isRefreshing;
   final int totalRecordings;
   final double totalDuration;
@@ -13,7 +10,6 @@ class HomeState {
   int get notSentCount => notSentIds.length;
 
   const HomeState({
-    this.greeting = GreetingPeriod.morning,
     this.isRefreshing = false,
     this.totalRecordings = 0,
     this.totalDuration = 0.0,
@@ -24,7 +20,6 @@ class HomeState {
   });
 
   HomeState copyWith({
-    GreetingPeriod? greeting,
     bool? isRefreshing,
     int? totalRecordings,
     double? totalDuration,
@@ -34,7 +29,6 @@ class HomeState {
     int? notFinishedCount,
   }) {
     return HomeState(
-      greeting: greeting ?? this.greeting,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       totalRecordings: totalRecordings ?? this.totalRecordings,
       totalDuration: totalDuration ?? this.totalDuration,

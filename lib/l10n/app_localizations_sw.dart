@@ -250,23 +250,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_deadLinkSign => 'Haikufanikiwa';
 
   @override
-  String get home_greetingMorning => 'Habari za asubuhi';
-
-  @override
-  String get home_greetingAfternoon => 'Habari za mchana';
-
-  @override
-  String get home_greetingEvening => 'Habari za jioni';
-
-  @override
-  String home_greetingWithName(String greeting, String name) {
-    return '$greeting, $name';
-  }
-
-  @override
-  String get home_subtitle => 'Tushiriki hadithi zako leo';
-
-  @override
   String get home_switchProject => 'Badilisha mradi';
 
   @override
@@ -350,12 +333,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get home_loadingProjects => 'Inapakia miradi...';
-
-  @override
-  String get home_loadingGenres => 'Inapakia aina...';
-
-  @override
   String get home_loadFailed => 'Imeshindwa kupakia mradi.';
 
   @override
@@ -401,9 +378,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get home_noGenres => 'Mradi huu bado hauna aina.';
-
-  @override
-  String get home_noProjectTitle => 'Chagua mradi ili kuanza';
 
   @override
   String get home_browseProjects => 'Tazama Miradi';
@@ -1983,47 +1957,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get locale_arabic => 'العربية';
 
   @override
-  String get locale_englishSub => 'Kiingereza';
-
-  @override
-  String get locale_portugueseSub => 'Kireno';
-
-  @override
-  String get locale_hindiSub => 'Kihindi';
-
-  @override
-  String get locale_koreanSub => 'Kikorea';
-
-  @override
-  String get locale_spanishSub => 'Kihispania';
-
-  @override
-  String get locale_bahasaSub => 'Kiindonesia';
-
-  @override
-  String get locale_frenchSub => 'Kifaransa';
-
-  @override
-  String get locale_tokPisinSub => 'Tok Pisin';
-
-  @override
-  String get locale_swahiliSub => 'Kiswahili';
-
-  @override
-  String get locale_arabicSub => 'Kiarabu';
-
-  @override
   String get locale_chinese => '中文';
 
   @override
-  String get locale_chineseSub => 'Kichina';
-
-  @override
   String get locale_selectLanguage => 'Lugha';
-
-  @override
-  String get locale_selectLanguageSubtitle =>
-      'Unaweza kubadilisha hii baadaye katika mipangilio ya wasifu.';
 
   @override
   String get filter_all => 'Zote';

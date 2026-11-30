@@ -44,7 +44,7 @@ class HomeNotifier extends Notifier<HomeState> {
       fireImmediately: true,
     );
     ref.onDispose(() => _projectStats?.close());
-    return HomeState(greeting: _computeGreeting());
+    return const HomeState();
   }
 
   Future<void> _refreshAfterSync(String projectId) async {
@@ -53,19 +53,12 @@ class HomeNotifier extends Notifier<HomeState> {
     computeTotals();
   }
 
-  GreetingPeriod _computeGreeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return GreetingPeriod.morning;
-    if (hour < 17) return GreetingPeriod.afternoon;
-    return GreetingPeriod.evening;
-  }
-
   Future<void> refreshAll() async {
     state = state.copyWith(isRefreshing: true);
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
     if (projectId != null) ref.invalidate(projectStatsProvider(projectId));
     await _loadLocalStats();
-    state = state.copyWith(isRefreshing: false, greeting: _computeGreeting());
+    state = state.copyWith(isRefreshing: false);
   }
 
   Future<void> _loadLocalStats() async {

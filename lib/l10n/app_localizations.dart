@@ -584,36 +584,6 @@ abstract class AppLocalizations {
   /// **'That didn\'t work'**
   String get auth_deadLinkSign;
 
-  /// No description provided for @home_greetingMorning.
-  ///
-  /// In en, this message translates to:
-  /// **'Good morning'**
-  String get home_greetingMorning;
-
-  /// No description provided for @home_greetingAfternoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Good afternoon'**
-  String get home_greetingAfternoon;
-
-  /// No description provided for @home_greetingEvening.
-  ///
-  /// In en, this message translates to:
-  /// **'Good evening'**
-  String get home_greetingEvening;
-
-  /// No description provided for @home_greetingWithName.
-  ///
-  /// In en, this message translates to:
-  /// **'{greeting}, {name}'**
-  String home_greetingWithName(String greeting, String name);
-
-  /// No description provided for @home_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Let\'s share your stories today'**
-  String get home_subtitle;
-
   /// No description provided for @home_switchProject.
   ///
   /// In en, this message translates to:
@@ -740,18 +710,6 @@ abstract class AppLocalizations {
   /// **'{count} waiting for Wi-Fi'**
   String home_waitingWifi(int count);
 
-  /// No description provided for @home_loadingProjects.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading projects...'**
-  String get home_loadingProjects;
-
-  /// No description provided for @home_loadingGenres.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading genres...'**
-  String get home_loadingGenres;
-
   /// Home when nothing is held on the device and the projects could not be loaded
   ///
   /// In en, this message translates to:
@@ -811,12 +769,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This project has no genres yet.'**
   String get home_noGenres;
-
-  /// No description provided for @home_noProjectTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Select a project to get started'**
-  String get home_noProjectTitle;
 
   /// No description provided for @home_browseProjects.
   ///
@@ -3458,89 +3410,17 @@ abstract class AppLocalizations {
   /// **'العربية'**
   String get locale_arabic;
 
-  /// No description provided for @locale_englishSub.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get locale_englishSub;
-
-  /// No description provided for @locale_portugueseSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Portuguese'**
-  String get locale_portugueseSub;
-
-  /// No description provided for @locale_hindiSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Hindi'**
-  String get locale_hindiSub;
-
-  /// No description provided for @locale_koreanSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Korean'**
-  String get locale_koreanSub;
-
-  /// No description provided for @locale_spanishSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Spanish'**
-  String get locale_spanishSub;
-
-  /// No description provided for @locale_bahasaSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Indonesian'**
-  String get locale_bahasaSub;
-
-  /// No description provided for @locale_frenchSub.
-  ///
-  /// In en, this message translates to:
-  /// **'French'**
-  String get locale_frenchSub;
-
-  /// No description provided for @locale_tokPisinSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Tok Pisin'**
-  String get locale_tokPisinSub;
-
-  /// No description provided for @locale_swahiliSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Swahili'**
-  String get locale_swahiliSub;
-
-  /// No description provided for @locale_arabicSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Arabic'**
-  String get locale_arabicSub;
-
   /// No description provided for @locale_chinese.
   ///
   /// In en, this message translates to:
   /// **'中文'**
   String get locale_chinese;
 
-  /// No description provided for @locale_chineseSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Chinese'**
-  String get locale_chineseSub;
-
   /// No description provided for @locale_selectLanguage.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get locale_selectLanguage;
-
-  /// No description provided for @locale_selectLanguageSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You can change this later in your profile settings.'**
-  String get locale_selectLanguageSubtitle;
 
   /// No description provided for @filter_all.
   ///
