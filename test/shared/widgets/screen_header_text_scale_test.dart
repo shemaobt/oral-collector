@@ -125,6 +125,18 @@ void main() {
     }
   });
 
+  testWidgets('a title-only header ends 20 from the edge, as it always did', (
+    tester,
+  ) async {
+    await pumpAtTextScale(
+      tester,
+      child: const Scaffold(appBar: ScreenHeader(title: '$_title $_title')),
+    );
+    await tester.pump();
+    final screen = tester.getSize(find.byType(AppBar)).width;
+    expect(screen - tester.getRect(find.byType(Text)).right, 20);
+  });
+
   group('ScreenHeaderSliver', () {
     Future<void> pump(WidgetTester tester, double scale) async {
       await pumpAtTextScale(

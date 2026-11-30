@@ -643,16 +643,18 @@ class _SearchField extends StatelessWidget {
                 label: l10n.common_clear,
                 excludeSemantics: true,
                 onTap: onClear,
-                child: Pressable(
-                  onTap: onClear,
-                  customBorder: const CircleBorder(),
-                  child: Center(
-                    widthFactor: 1,
-                    child: BrushSign(
-                      Sign.plus,
-                      size: 18,
-                      turns: 0.125,
-                      color: colors.secondary,
+                child: SizedBox.square(
+                  dimension: 44,
+                  child: Pressable(
+                    onTap: onClear,
+                    customBorder: const CircleBorder(),
+                    child: Center(
+                      child: BrushSign(
+                        Sign.plus,
+                        size: 18,
+                        turns: 0.125,
+                        color: colors.secondary,
+                      ),
                     ),
                   ),
                 ),
