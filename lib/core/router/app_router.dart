@@ -1,4 +1,5 @@
 import 'package:cross_file/cross_file.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/kit_catalogue/presentation/kit_catalogue_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/project/presentation/project_settings_screen.dart';
@@ -46,6 +48,8 @@ final _routerNotifierProvider = Provider<_RouterNotifier>((ref) {
   return _RouterNotifier(ref);
 });
 
+final isReleaseBuildProvider = Provider<bool>((_) => kReleaseMode);
+
 final routerProvider = Provider<GoRouter>((ref) {
   final notifier = ref.read(_routerNotifierProvider);
   late final GoRouter router;
@@ -71,7 +75,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (isLoggedIn && isAuthRoute) return '/home';
       return null;
     },
-    routes: _routesFor(ref, isWeb: ref.read(isWebPlatformProvider)),
+    routes: _routesFor(
+      ref,
+      isWeb: ref.read(isWebPlatformProvider),
+      isRelease: ref.read(isReleaseBuildProvider),
+    ),
   );
 
   return router;
@@ -82,7 +90,11 @@ GoRouterRedirect _requireActiveProject(Ref ref) =>
     ? null
     : '/home';
 
-List<RouteBase> _routesFor(Ref ref, {required bool isWeb}) => [
+List<RouteBase> _routesFor(
+  Ref ref, {
+  required bool isWeb,
+  required bool isRelease,
+}) => [
   GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
   GoRoute(path: '/signup', builder: (context, state) => const SignupScreen()),
   GoRoute(
@@ -94,6 +106,12 @@ List<RouteBase> _routesFor(Ref ref, {required bool isWeb}) => [
     builder: (context, state) =>
         ResetPasswordScreen(token: state.uri.queryParameters['token']),
   ),
+
+  if (!isRelease)
+    GoRoute(
+      path: '/kit',
+      builder: (context, state) => const KitCatalogueScreen(),
+    ),
 
   if (!isWeb) ...[
     GoRoute(

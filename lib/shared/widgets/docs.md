@@ -42,6 +42,7 @@ Path: @/lib/shared/widgets
   not the menu lists Profile) and the `logout` sign named «Sair». The shell's
   content is its own semantics container, so its route barrier does not hide
   the menu from a screen reader.
+- The kit catalogue ([/lib/features/kit_catalogue](/lib/features/kit_catalogue)) lays out every piece beside its kit board, light and dark, in development builds only. Open it by typing `/kit` in the web address bar, or on a phone with `flutter run --route=/kit`; a release build has no such route. A new piece adds its section there.
 - `ScreenHeader` / `ScreenHeaderSliver` are the standard per-screen `AppBar`,
   used by the home, recordings, profile, and recording-flow screens.
 - `EmptyState` is the shared "no content yet" placeholder for the recordings
