@@ -188,10 +188,11 @@ void main() {
   ProviderContainer makeContainer({
     required bool online,
     ProjectNotifier? projects,
+    LocalRecordingRepository? device,
   }) => ProviderContainer(
     overrides: [
       recordingApiRepositoryProvider.overrideWithValue(api),
-      localRecordingRepositoryProvider.overrideWithValue(local),
+      localRecordingRepositoryProvider.overrideWithValue(device ?? local),
       projectNotifierProvider.overrideWith(
         () =>
             projects ??
@@ -215,6 +216,9 @@ void main() {
     when(
       () => local.watchMetadataOutbox(),
     ).thenAnswer((_) => Stream.value(const {}));
+    when(
+      () => api.countRecordings(any(), anyReviewFlag: true),
+    ).thenAnswer((_) async => 0);
   });
 
   group('RecordingsListNotifier.fetchRecordings — offline', () {
@@ -673,10 +677,9 @@ void main() {
           _makeRecording('local-b').copyWith(projectId: 'proj-2'),
         ]);
 
-        expect(seen.expand((s) => s.recordings).map((r) => r.id), [
+        expect(seen.expand((s) => s.recordings).map((r) => r.id).toSet(), {
           'local-b',
-          'local-b',
-        ]);
+        });
         expect(seen.any((s) => s.isRefreshing && !s.isLoading), isTrue);
       });
 
@@ -2715,6 +2718,200 @@ void main() {
 
       expect(reporter.reported, contains(boom));
       expect(container.read(recordingsListNotifierProvider).isLoading, isFalse);
+    });
+  });
+
+  group('views', () {
+    late AppDatabase db;
+    late LocalRecordingRepository realLocal;
+
+    setUp(() {
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      realLocal = LocalRecordingRepository(db);
+    });
+
+    tearDown(() => db.close());
+
+    ProviderContainer viewsContainer() =>
+        makeContainer(online: true, device: realLocal);
+
+    Future<void> onDevice(
+      String id, {
+      String uploadStatus = 'local',
+      String? storytellerId = 'teller-1',
+      String? serverId,
+      String reviewFlagsJson = '[]',
+    }) => realLocal.insertRecording(
+      LocalRecordingsCompanion.insert(
+        id: id,
+        projectId: 'proj-1',
+        genreId: 'genre-1',
+        registerId: const Value('register-1'),
+        description: const Value('A story about the river and the fish'),
+        storytellerId: Value(storytellerId),
+        localFilePath: '/nowhere/$id.m4a',
+        recordedAt: DateTime(2026, 1, 1),
+        serverId: Value(serverId),
+        uploadStatus: Value(uploadStatus),
+        reviewFlagsJson: Value(reviewFlagsJson),
+      ),
+    );
+
+    const noTeller = '[{"code": "missing_storyteller", "origin": "system"}]';
+
+    void onServer({
+      required bool anyMissing,
+      required Future<List<ServerRecording>> Function() answer,
+    }) => when(
+      () => api.listRecordings(
+        'proj-1',
+        offset: 0,
+        limit: any(named: 'limit'),
+        userId: any(named: 'userId'),
+        storytellerId: any(named: 'storytellerId'),
+        reviewFlag: any(named: 'reviewFlag'),
+        anyReviewFlag: anyMissing,
+      ),
+    ).thenAnswer((_) => answer());
+
+    void missingOnServer(int total) => when(
+      () => api.countRecordings('proj-1', anyReviewFlag: true),
+    ).thenAnswer((_) async => total);
+
+    Set<String> shownIds(ProviderContainer c) => {
+      for (final r in c.read(recordingsListNotifierProvider).shownRecordings)
+        r.id,
+    };
+
+    test('«Falta algo» lists the server\'s flagged recordings and the '
+        'never-sent ones missing a detail, and counts each once', () async {
+      onServer(
+        anyMissing: true,
+        answer: () async => [
+          _makeServerRecording('srv-1'),
+          _makeServerRecording('srv-2'),
+        ],
+      );
+      missingOnServer(4);
+      await onDevice('no-teller', storytellerId: null);
+      await onDevice('complete');
+      await onDevice(
+        'sent',
+        uploadStatus: 'uploaded',
+        serverId: 'srv-sent',
+        reviewFlagsJson: noTeller,
+      );
+      await onDevice(
+        'resending',
+        uploadStatus: 'failed',
+        serverId: 'srv-resending',
+        reviewFlagsJson: noTeller,
+      );
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .setView(RecordingsView.missing);
+
+      expect(shownIds(container), {'srv-1', 'srv-2', 'no-teller'});
+      expect(container.read(recordingsListNotifierProvider).missingCount, 5);
+    });
+
+    test('«Falta algo» shows its list before its number, and without '
+        'one', () async {
+      final total = Completer<int>();
+      onServer(
+        anyMissing: true,
+        answer: () async => [_makeServerRecording('srv-1')],
+      );
+      when(
+        () => api.countRecordings('proj-1', anyReviewFlag: true),
+      ).thenAnswer((_) => total.future);
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .setView(RecordingsView.missing);
+      expect(shownIds(container), {'srv-1'});
+
+      total.completeError(Exception('count failed'));
+      await pumpUntil(() => reporter.reported.isNotEmpty);
+
+      expect(shownIds(container), {'srv-1'});
+      expect(
+        container.read(recordingsListNotifierProvider).missingCount,
+        isNull,
+      );
+    });
+
+    test('«Esperando» lists what this phone will still send by itself, and a '
+        'never-sent recording missing a detail is in both views', () async {
+      onServer(anyMissing: false, answer: () async => const []);
+      onServer(anyMissing: true, answer: () async => const []);
+      missingOnServer(0);
+      await onDevice('local', storytellerId: null);
+      await onDevice('uploading', uploadStatus: 'uploading');
+      await onDevice('failed', uploadStatus: 'failed');
+      await onDevice('conflict', uploadStatus: 'failed_conflict');
+      await onDevice('sent', uploadStatus: 'uploaded', serverId: 'srv-sent');
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+
+      await notifier.setView(RecordingsView.waiting);
+
+      expect(shownIds(container), {'local', 'uploading', 'failed'});
+      expect(container.read(recordingsListNotifierProvider).waitingCount, 3);
+
+      await notifier.setView(RecordingsView.missing);
+
+      expect(shownIds(container), {'local'});
+    });
+
+    test('the answer for a view left behind never lands', () async {
+      final missingAnswer = Completer<List<ServerRecording>>();
+      onServer(anyMissing: true, answer: () => missingAnswer.future);
+      onServer(
+        anyMissing: false,
+        answer: () async => [_makeServerRecording('srv-all')],
+      );
+      missingOnServer(1);
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+
+      final leaving = notifier.setView(RecordingsView.missing);
+      await notifier.setView(RecordingsView.all);
+      missingAnswer.complete([_makeServerRecording('srv-flagged')]);
+      await leaving;
+
+      final state = container.read(recordingsListNotifierProvider);
+      expect(state.view, RecordingsView.all);
+      expect(shownIds(container), {'srv-all'});
+    });
+
+    test('a search or a filter never changes the two numbers', () async {
+      onServer(anyMissing: false, answer: () async => const []);
+      onServer(anyMissing: true, answer: () async => const []);
+      missingOnServer(5);
+      await onDevice('waiting-a', storytellerId: null);
+      await onDevice('waiting-b', uploadStatus: 'failed');
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.fetchRecordings();
+
+      notifier
+        ..setSearchQuery('nothing matches this')
+        ..setGenreFilter('another-genre');
+      await notifier.setStorytellerFilter('someone-else');
+
+      final state = container.read(recordingsListNotifierProvider);
+      expect(state.shownRecordings, isEmpty);
+      expect(state.missingCount, 6);
+      expect(state.waitingCount, 2);
     });
   });
 }

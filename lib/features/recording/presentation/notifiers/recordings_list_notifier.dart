@@ -41,6 +41,7 @@ typedef _Question = ({
   String? userId,
   String? storytellerId,
   PendencyKind? reviewFlag,
+  bool anyMissing,
 });
 
 typedef _FetchResult = ({
@@ -232,6 +233,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       userId: state.selectedUserId,
       storytellerId: state.selectedStorytellerId,
       reviewFlag: state.selectedReviewFlag,
+      anyMissing: state.view == RecordingsView.missing,
     );
     final answered = _answered;
     final held = answered == question && state.recordings.isNotEmpty;
@@ -272,10 +274,12 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         hasMore: false,
         // Offline is its own story, and the screen tells it differently.
         fetchFailed: false,
+        clearMissingOnServer: true,
       );
       return;
     }
 
+    unawaited(_askMissingOnServer(projectId, gen));
     try {
       final result = await _fetchAndMerge(projectId, gen);
       if (gen != _fetchGeneration) return;
@@ -305,6 +309,20 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         fetchFailed: true,
       );
     }
+  }
+
+  Future<void> _askMissingOnServer(String projectId, int gen) async {
+    int? total;
+    try {
+      total = await _apiRepo.countRecordings(projectId, anyReviewFlag: true);
+    } catch (e, st) {
+      _reportUnexpected(e, st);
+    }
+    if (gen != _fetchGeneration) return;
+    state = state.copyWith(
+      missingOnServer: total,
+      clearMissingOnServer: total == null,
+    );
   }
 
   Future<void> _showDevice(_Question question, int gen) async {
@@ -349,6 +367,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         userId: state.selectedUserId,
         storytellerId: state.selectedStorytellerId,
         reviewFlag: _reviewFlagCode,
+        anyReviewFlag: state.view == RecordingsView.missing,
       );
       // A fetchRecordings started after us reset the list and offset; applying
       // this page now would append a stale page, so discard it.
@@ -478,6 +497,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final userId = state.selectedUserId;
     final storytellerId = state.selectedStorytellerId;
     final reviewFlag = _reviewFlagCode;
+    final anyMissing = state.view == RecordingsView.missing;
 
     final serverRecordings = await _apiRepo.listRecordings(
       projectId,
@@ -486,6 +506,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       userId: userId,
       storytellerId: storytellerId,
       reviewFlag: reviewFlag,
+      anyReviewFlag: anyMissing,
     );
     // A pendency filter takes the server's answer alone. The counts that send
     // the user here only cover uploaded and verified recordings, so a row that
@@ -502,7 +523,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         .toList();
 
     final unfiltered =
-        userId == null && storytellerId == null && reviewFlag == null;
+        userId == null &&
+        storytellerId == null &&
+        reviewFlag == null &&
+        !anyMissing;
 
     // This page is where a sweep begins, so a project past one page can heal
     // once pagination reaches the end instead of never (ENG-400). It is stamped
@@ -717,7 +741,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   /// project on screen underneath a filter chip that says otherwise. An empty
   /// list under a visible filter is legible; a full one silently lies.
   Future<List<LocalRecordingEntity>?> _localFallback(String projectId) async {
-    if (state.selectedReviewFlag != null) {
+    if (state.selectedReviewFlag != null ||
+        state.view == RecordingsView.missing) {
       return const <LocalRecordingEntity>[];
     }
     return _loadLocal(projectId);
@@ -741,6 +766,11 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
 
   void setStatusFilter(StatusFilter filter) {
     state = state.copyWith(selectedFilter: filter);
+  }
+
+  Future<void> setView(RecordingsView view) async {
+    state = state.copyWith(view: view);
+    await fetchRecordings();
   }
 
   void setSearchQuery(String query) {
