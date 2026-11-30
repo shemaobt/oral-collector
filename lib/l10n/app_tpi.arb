@@ -258,6 +258,8 @@
   "sendState_sending": "I salim nau",
   "sendState_sent": "Salim pinis",
   "sendState_missingDetails": "Sampela save i no stap",
+  "sendState_paused": "I stap",
+  "recordings_noStoryteller": "I no gat stori man",
   "when_now": "nau",
   "when_minutesAgo": "{count} minit i go pinis",
   "when_hoursAgo": "{count} aua i go pinis",

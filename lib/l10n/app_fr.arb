@@ -258,6 +258,8 @@
   "sendState_sending": "Envoi en cours",
   "sendState_sent": "Envoyée",
   "sendState_missingDetails": "Fiche incomplète",
+  "sendState_paused": "En pause",
+  "recordings_noStoryteller": "Sans conteur",
   "when_now": "maintenant",
   "when_minutesAgo": "il y a {count} min",
   "when_hoursAgo": "il y a {count} h",

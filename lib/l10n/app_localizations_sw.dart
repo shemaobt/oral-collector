@@ -827,6 +827,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get sendState_missingDetails => 'Taarifa hazijakamilika';
 
   @override
+  String get sendState_paused => 'Imesimama';
+
+  @override
+  String get recordings_noStoryteller => 'Hakuna msimulizi';
+
+  @override
   String get when_now => 'sasa';
 
   @override

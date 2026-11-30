@@ -258,6 +258,8 @@
   "sendState_sending": "भेजा जा रहा है",
   "sendState_sent": "भेजी गई",
   "sendState_missingDetails": "विवरण बाकी",
+  "sendState_paused": "रुका हुआ",
+  "recordings_noStoryteller": "कथावाचक नहीं",
   "when_now": "अभी",
   "when_minutesAgo": "{count} मिनट पहले",
   "when_hoursAgo": "{count} घंटे पहले",

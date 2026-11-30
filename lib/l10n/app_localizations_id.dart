@@ -819,6 +819,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get sendState_missingDetails => 'Data belum lengkap';
 
   @override
+  String get sendState_paused => 'Berhenti';
+
+  @override
+  String get recordings_noStoryteller => 'Tanpa pencerita';
+
+  @override
   String get when_now => 'sekarang';
 
   @override

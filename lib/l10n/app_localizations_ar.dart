@@ -823,6 +823,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sendState_missingDetails => 'تنقصها البيانات';
 
   @override
+  String get sendState_paused => 'متوقف';
+
+  @override
+  String get recordings_noStoryteller => 'بلا راوٍ';
+
+  @override
   String get when_now => 'الآن';
 
   @override

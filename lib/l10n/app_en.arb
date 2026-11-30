@@ -350,6 +350,8 @@
   "sendState_sending": "Sending",
   "sendState_sent": "Sent",
   "sendState_missingDetails": "Details missing",
+  "sendState_paused": "Paused",
+  "recordings_noStoryteller": "No storyteller",
   "when_now": "now",
   "when_minutesAgo": "{count} min ago",
   "@when_minutesAgo": {

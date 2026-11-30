@@ -258,6 +258,8 @@
   "sendState_sending": "Inatumwa",
   "sendState_sent": "Imetumwa",
   "sendState_missingDetails": "Taarifa hazijakamilika",
+  "sendState_paused": "Imesimama",
+  "recordings_noStoryteller": "Hakuna msimulizi",
   "when_now": "sasa",
   "when_minutesAgo": "{count, plural, =1{dakika 1 iliyopita} other{dakika {count} zilizopita}}",
   "when_hoursAgo": "{count, plural, =1{saa 1 iliyopita} other{saa {count} zilizopita}}",

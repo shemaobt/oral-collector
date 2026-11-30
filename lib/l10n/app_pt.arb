@@ -263,6 +263,8 @@
   "sendState_sending": "Enviando",
   "sendState_sent": "Enviada",
   "sendState_missingDetails": "Falta ficha",
+  "sendState_paused": "Parado",
+  "recordings_noStoryteller": "Sem narrador",
   "when_now": "agora",
   "when_minutesAgo": "há {count} min",
   "when_hoursAgo": "há {count} h",
