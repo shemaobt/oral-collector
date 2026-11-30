@@ -310,7 +310,7 @@ Path: @/lib/shared/widgets
   They paint the printed shadow unless switched off (`onChanged` null, then 40%)
   or inside a piece that paints one. The tick takes an optional `label` that is
   tappable and read once; the knob and the label follow the reading direction.
-  The state changes at once, with no slide. No screen uses them yet; the
+  The state changes at once, with no slide. The filter sheet uses the switch; the
   theme's Material switch and tick take the kit's colours until each screen
   moves.
 
@@ -330,7 +330,8 @@ Path: @/lib/shared/widgets
   `card` at rest with the paper shadow, `primary` with the ink shadow when
   chosen. The active filter sits in the list: 36 high in 44, `primary`, no
   shadow, the name then a «close» sign; one tap on it calls `onRemove`, and a
-  screen reader hears «Tirar o filtro {name}». No screen uses them yet. The
+  screen reader hears «Tirar o filtro {name}». The genre's subcategories use the
+  choice. The
   theme's Material chips (`card`, no line, corners 12) and tabs (`primary` line
   of 2 under the chosen tab, a `border` line under the row) wear the same look
   until each screen moves.
