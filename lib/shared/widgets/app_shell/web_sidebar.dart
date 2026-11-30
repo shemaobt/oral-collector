@@ -218,6 +218,7 @@ class _SidebarUserRow extends StatelessWidget {
     return SizedBox(
       height: _pillHeight,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             child: Pressable(

@@ -19,6 +19,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/register_selection_step.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
@@ -642,6 +643,26 @@ void main() {
         expect(find.text('home page'), findsOneWidget);
       },
     );
+
+    testWidgets('the person is a target as tall as the row, edge to edge', (
+      tester,
+    ) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+
+      await _pumpShell(tester, rec: rec, auth: auth);
+      final box = tester.getRect(
+        find.descendant(
+          of: find.ancestor(of: profileTap(), matching: find.byType(Pressable)),
+          matching: find.byType(InkWell),
+        ),
+      );
+      expect(box.height, 46);
+
+      await tester.tapAt(box.topCenter + const Offset(0, 1));
+      await tester.pumpAndSettle();
+      expect(find.text('profile page'), findsOneWidget);
+    });
 
     testWidgets('when idle it opens the profile page', (tester) async {
       final rec = _FakeRecordingSessionNotifier(const RecordingState());
