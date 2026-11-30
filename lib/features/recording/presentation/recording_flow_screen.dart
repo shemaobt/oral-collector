@@ -20,13 +20,17 @@ class RecordingFlowScreen extends ConsumerStatefulWidget {
 
 class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
   RecordingResult? _recordingResult;
+  bool _startsAtOnce = true;
 
   void _onRecordingComplete(RecordingResult result) {
     setState(() => _recordingResult = result);
   }
 
   void _reRecord() {
-    setState(() => _recordingResult = null);
+    setState(() {
+      _recordingResult = null;
+      _startsAtOnce = false;
+    });
   }
 
   @override
@@ -48,7 +52,7 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
                 genreName: null,
                 subcategoryName: null,
                 onRecordingComplete: _onRecordingComplete,
-                startsAtOnce: true,
+                startsAtOnce: _startsAtOnce,
               )
             : ConfirmationStep(
                 result: result,
@@ -58,9 +62,6 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
                 subcategoryName: null,
                 onReRecord: _reRecord,
                 onDiscard: () => context.go('/home'),
-                // Home, not back to the flow: the person is leaving to do
-                // something else, and home is where the unsaved-recordings
-                // banner is.
                 onKeepForLater: () => context.go('/home'),
               ),
       ),
