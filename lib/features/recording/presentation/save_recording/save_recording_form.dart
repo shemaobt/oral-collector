@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,10 +8,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/error_notice.dart';
 import '../../../../shared/widgets/hand_cut_button_style.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import '../../data/providers.dart';
+import '../../data/services/recording_trash.dart';
+import '../../data/services/recovery_coordinator.dart';
+import '../../domain/entities/classification.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
@@ -25,11 +31,15 @@ class SaveRecordingForm extends ConsumerStatefulWidget {
     required this.target,
     required this.onSaved,
     required this.onLater,
+    required this.onDiscarded,
+    required this.onGivenBack,
   });
 
   final SaveRecordingTarget target;
   final VoidCallback onSaved;
   final VoidCallback onLater;
+  final VoidCallback onDiscarded;
+  final VoidCallback onGivenBack;
 
   @override
   ConsumerState<SaveRecordingForm> createState() => _SaveRecordingFormState();
@@ -150,6 +160,44 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     if (mounted) widget.onLater();
   }
 
+  Future<void> _discard() async {
+    final sessionId = _result.sessionId;
+    if (sessionId == null) return;
+    final l10n = AppLocalizations.of(context);
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    final coordinator = ref.read(recoveryCoordinatorProvider);
+    final pending = ref.read(pendingRecoveryProvider.notifier);
+    final notice = quickNoticeOf(context);
+    final result = _result;
+    final onGivenBack = widget.onGivenBack;
+    try {
+      await RecordingTrash.putRecordingInTrash(sessions, sessionId);
+    } on FileSystemException catch (e) {
+      if (mounted) showErrorNotice(context, e);
+      return;
+    }
+    await coordinator.refresh();
+    if (_decision.mounted) _decision.state = null;
+
+    Future<void> giveBack() async {
+      if (!await RecordingTrash.giveBackRecording(sessions, sessionId)) return;
+      await coordinator.refresh();
+      pending.state = PendingRecovery(
+        result: result,
+        sessionId: sessionId,
+        genreId: kUnclassifiedGenreId,
+        subcategoryId: kUnclassifiedSubcategoryId,
+      );
+      onGivenBack();
+    }
+
+    notice.show(
+      l10n.saveForm_discarded,
+      action: QuickNoticeAction.undo(() => unawaited(giveBack())),
+    );
+    if (mounted) widget.onDiscarded();
+  }
+
   Widget _laterButton() {
     final l10n = AppLocalizations.of(context);
     return Semantics(
@@ -179,6 +227,13 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
         target: widget.target,
         recording: _row(_whenKept(l10n)),
         onChosen: _toStepTwo,
+        foot: SizedBox(
+          height: 48,
+          child: AppWordButton(
+            label: l10n.saveForm_discard,
+            onPressed: _discard,
+          ),
+        ),
       ),
     );
   }

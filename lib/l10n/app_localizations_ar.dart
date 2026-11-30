@@ -621,6 +621,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveForm_whoTold => 'من روى؟';
 
   @override
+  String get saveForm_discard => 'تجاهل التسجيل';
+
+  @override
+  String get saveForm_discarded => 'تم تجاهل التسجيل';
+
+  @override
   String get saveForm_later => 'لاحقًا';
 
   @override

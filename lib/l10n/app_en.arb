@@ -255,6 +255,8 @@
   "recording_keepForLater": "Keep for later",
   "recording_saved": "Recording saved",
   "saveForm_whoTold": "Who told it?",
+  "saveForm_discard": "Discard recording",
+  "saveForm_discarded": "Recording discarded",
   "saveForm_later": "Later",
   "saveForm_laterSpoken": "Later. The recording waits in «to save»",
   "saveForm_other": "Other",

@@ -36,6 +36,7 @@ class RecoveryConfirmScreen extends ConsumerWidget {
     void clearPending() =>
         ref.read(pendingRecoveryProvider.notifier).state = null;
 
+    final router = GoRouter.of(context);
     void leave() {
       clearPending();
       context.go('/home');
@@ -47,6 +48,8 @@ class RecoveryConfirmScreen extends ConsumerWidget {
           target: pending.result,
           onSaved: leave,
           onLater: leave,
+          onDiscarded: leave,
+          onGivenBack: () => router.go('/recovery-confirm'),
         ),
       );
     }

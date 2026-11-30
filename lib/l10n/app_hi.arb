@@ -191,6 +191,8 @@
   "recording_keepForLater": "बाद के लिए रखें",
   "recording_saved": "रिकॉर्डिंग सहेजी गई",
   "saveForm_whoTold": "किसने सुनाया?",
+  "saveForm_discard": "रिकॉर्डिंग हटाएँ",
+  "saveForm_discarded": "रिकॉर्डिंग हटाई गई",
   "saveForm_later": "बाद में",
   "saveForm_laterSpoken": "बाद में। रिकॉर्डिंग «सहेजने के लिए» में रहेगी",
   "saveForm_other": "अन्य",

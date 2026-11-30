@@ -191,6 +191,8 @@
   "recording_keepForLater": "احتفظ به لاحقاً",
   "recording_saved": "تم حفظ التسجيل",
   "saveForm_whoTold": "من روى؟",
+  "saveForm_discard": "تجاهل التسجيل",
+  "saveForm_discarded": "تم تجاهل التسجيل",
   "saveForm_later": "لاحقًا",
   "saveForm_laterSpoken": "لاحقًا. يبقى التسجيل في «للحفظ»",
   "saveForm_other": "آخر",

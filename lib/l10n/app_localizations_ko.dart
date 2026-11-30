@@ -604,6 +604,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_whoTold => '누가 이야기했나요?';
 
   @override
+  String get saveForm_discard => '녹음 버리기';
+
+  @override
+  String get saveForm_discarded => '녹음을 버렸어요';
+
+  @override
   String get saveForm_later => '나중에';
 
   @override

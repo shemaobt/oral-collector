@@ -616,6 +616,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveForm_whoTold => 'Siapa yang bercerita?';
 
   @override
+  String get saveForm_discard => 'Buang rekaman';
+
+  @override
+  String get saveForm_discarded => 'Rekaman dibuang';
+
+  @override
   String get saveForm_later => 'Nanti';
 
   @override

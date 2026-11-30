@@ -265,6 +265,8 @@ void main() {
 
   group('leaving the form', () {
     var left = 0;
+    var discarded = 0;
+    var givenBack = 0;
 
     Future<void> settle(WidgetTester tester) async {
       await tester.pump();
@@ -276,7 +278,7 @@ void main() {
       WidgetTester tester, [
       RecordingResult? again,
     ]) async {
-      left = 0;
+      left = discarded = givenBack = 0;
       final result = again ?? (await tester.runAsync(stopped))!;
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -295,6 +297,8 @@ void main() {
                 target: result,
                 onSaved: () {},
                 onLater: () => left++,
+                onDiscarded: () => discarded++,
+                onGivenBack: () => givenBack++,
               ),
             ),
           ),
@@ -372,6 +376,43 @@ void main() {
       expect(find.text('Quem contou?'), findsOneWidget);
       expect(stateOf(result).storytellerId, 'st-iraci');
       expect([left, unsaved()], [0, isEmpty]);
+    });
+
+    testWidgets('4 — Descartar gravação puts the audio in the trash, and '
+        'Desfazer gives the same recording back to step 1', (tester) async {
+      final result = await openForm(tester);
+
+      await tap(tester, 'Descartar gravação');
+
+      expect(File(result.filePath).existsSync(), isFalse);
+      final trash = Directory('${docs.path}/.trash').listSync();
+      expect(trash.where((f) => f.path.endsWith('recording_sess-1.m4a')), [
+        isA<File>(),
+      ]);
+      expect([discarded, unsaved()], [1, isEmpty]);
+
+      await tap(tester, 'Desfazer');
+
+      expect(File(result.filePath).existsSync(), isTrue);
+      expect(container.read(pendingRecoveryProvider)?.result, same(result));
+      expect(givenBack, 1);
+    });
+
+    testWidgets('4b — a kept recording discarded leaves para salvar', (
+      tester,
+    ) async {
+      final result = (await tester.runAsync(() async {
+        final stoppedOne = await stopped();
+        await sessions.markCrashed('sess-1');
+        await container.read(recoveryCoordinatorProvider).refresh();
+        return stoppedOne;
+      }))!;
+      expect(unsaved(), contains('sess-1'));
+      await openForm(tester, result);
+
+      await tap(tester, 'Descartar gravação');
+
+      expect(unsaved(), isEmpty);
     });
   });
 }
