@@ -35,14 +35,14 @@ void main() {
     if (docs.existsSync()) docs.deleteSync(recursive: true);
   });
 
-  Future<List<String>> seedSession({String? anchor, String? dir}) async {
+  Future<List<String>> seedSession({
+    String? anchor,
+    String? dir,
+    String id = 's1',
+  }) async {
     final paths = [
       for (var i = 0; i < 3; i++)
-        SegmentPaths.forSegment(
-          i == 2 && dir != null ? dir : docs.path,
-          's1',
-          i,
-        ),
+        SegmentPaths.forSegment(i == 2 && dir != null ? dir : docs.path, id, i),
     ];
     for (var i = 0; i < paths.length; i++) {
       File(paths[i])
@@ -51,7 +51,7 @@ void main() {
     }
     await sessions.insertSession(
       RecordingSessionsCompanion.insert(
-        id: 's1',
+        id: id,
         projectId: 'proj-1',
         genreId: 'genre-1',
         startedAt: DateTime(2026, 11, 30),
@@ -62,7 +62,7 @@ void main() {
     if (anchor == null) return paths;
     File(anchor).writeAsBytesSync([9, 9, 9]);
     await sessions.completeWithFinalizedAudio(
-      's1',
+      id,
       filePath: anchor,
       durationSeconds: 3,
     );
@@ -321,21 +321,52 @@ void main() {
     expect(await status(), 'discarded');
   });
 
-  test('a corrupt trash note answers not found and moves nothing', () async {
-    final paths = await seedSession();
-    await RecordingTrash.putRecordingInTrash(sessions, 's1');
-    trashed()
-        .firstWhere((f) => f.path.endsWith('.session.json'))
-        .writeAsStringSync('{"sess');
+  for (final note in [
+    '{"sess',
+    '[]',
+    '"x"',
+    '{"trashedAt": 5}',
+    '{"status": "active", "files": []}',
+  ]) {
+    test(
+      'a launch over the trash note $note reports it, keeps its audio and tidies the rest',
+      () async {
+        final kept = await seedSession();
+        final other = await seedSession(id: 's2');
+        for (final id in ['s1', 's2']) {
+          await RecordingTrash.putRecordingInTrash(sessions, id);
+          await sessions.restoreStatus(id, 'active');
+        }
+        final bad = trashed().firstWhere(
+          (f) => f.path.endsWith('_s1.session.json'),
+        )..writeAsStringSync(note);
+        for (final f in trashed()) {
+          f.setLastModifiedSync(
+            DateTime.now().subtract(const Duration(days: 2)),
+          );
+        }
+        final reporter = _Reported();
+        var scanned = false;
 
-    await restart();
-    final found = await RecordingTrash.giveBackRecording(sessions, 's1');
+        await RecordingTrash.tidyAtLaunch(
+          sessions,
+          thenScan: () async => scanned = true,
+          reporter: reporter,
+        );
+        final found = await RecordingTrash.giveBackRecording(sessions, 's1');
 
-    expect(found, isFalse);
-    expect(present(paths), isEmpty);
-    expect(trashedAudio(), hasLength(3));
-    expect(await status(), 'discarded');
-  });
+        expect(
+          reporter.errors.single.toString(),
+          contains(p.basename(bad.path)),
+        );
+        expect(scanned, isTrue);
+        expect(found, isFalse);
+        expect(present(kept), isEmpty);
+        expect(trashed(), hasLength(4));
+        expect(present(other), other);
+      },
+    );
+  }
 
   test(
     'on the web a recording trashed on the device is not given back',
