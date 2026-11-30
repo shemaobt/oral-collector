@@ -116,7 +116,11 @@ class _SaveRecordingRowState extends ConsumerState<SaveRecordingRow> {
       child: Row(
         spacing: 14,
         children: [
-          PlayPauseDisc(player: player.audioPlayer(), onTap: player.togglePlay),
+          PlayPauseDisc(
+            player: player.audioPlayer(),
+            onTap: player.togglePlay,
+            tone: RoundButtonTone.resting,
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

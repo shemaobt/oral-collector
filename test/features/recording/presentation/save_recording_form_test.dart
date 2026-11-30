@@ -4,9 +4,9 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
@@ -283,23 +283,34 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: MaterialApp(
+          child: MaterialApp.router(
             locale: const Locale('pt'),
             supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            home: Scaffold(
-              body: SaveRecordingForm(
-                target: result,
-                onSaved: () {},
-                onLater: () => left++,
-                onDiscarded: () => discarded++,
-                onGivenBack: () => givenBack++,
-              ),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            routerConfig: GoRouter(
+              routes: [
+                StatefulShellRoute.indexedStack(
+                  builder: (_, _, shell) => shell,
+                  branches: [
+                    StatefulShellBranch(
+                      routes: [
+                        GoRoute(
+                          path: '/',
+                          builder: (_, _) => Scaffold(
+                            body: SaveRecordingForm(
+                              target: result,
+                              onSaved: () {},
+                              onLater: () => left++,
+                              onDiscarded: () => discarded++,
+                              onGivenBack: () => givenBack++,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

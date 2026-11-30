@@ -57,10 +57,16 @@ class RecordingPlayerControls extends ConsumerWidget {
 }
 
 class PlayPauseDisc extends StatelessWidget {
-  const PlayPauseDisc({super.key, required this.player, required this.onTap});
+  const PlayPauseDisc({
+    super.key,
+    required this.player,
+    required this.onTap,
+    this.tone = RoundButtonTone.action,
+  });
 
   final AudioPlayer player;
   final VoidCallback onTap;
+  final RoundButtonTone tone;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +82,7 @@ class PlayPauseDisc extends StatelessWidget {
           sign: showPlay ? Sign.play : Sign.pause,
           semanticLabel: showPlay ? l10n.a11y_playAudio : l10n.a11y_pauseAudio,
           size: RoundButtonSize.small,
+          tone: tone,
           onPressed: onTap,
         );
       },
