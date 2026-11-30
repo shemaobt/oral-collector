@@ -112,6 +112,7 @@ ButtonStyle handCutButtonStyle(
       s.contains(WidgetState.disabled) ? c.secondary : label;
 
   return ButtonStyle(
+    visualDensity: VisualDensity.standard,
     minimumSize: WidgetStatePropertyAll(Size(0, size.height)),
     padding: WidgetStatePropertyAll(
       EdgeInsets.symmetric(horizontal: size.padding),

@@ -63,6 +63,8 @@ class WebSidebar extends ConsumerWidget {
                 width: double.infinity,
                 child: Semantics(
                   label: recordOff ? l10n.nav_recordOffNoProject : null,
+                  button: recordOff ? true : null,
+                  enabled: recordOff ? false : null,
                   excludeSemantics: recordOff,
                   child: AppButton(
                     label: l10n.nav_record,

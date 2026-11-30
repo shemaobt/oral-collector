@@ -352,7 +352,8 @@ Path: @/lib/shared/widgets
   `record` is the brick one and `menu` its size, both for the web menu. An
   optional `sign` leads the word. Off (`onPressed: null`) it takes the `tint`
   fill and no printed shadow; inside a `PrintedShadowScope` it paints none
-  either. The focus tint shows only under keyboard navigation. `small` makes
+  either. The focus tint shows only under keyboard navigation. Its height is
+  its size's, on a desktop browser too (no compact density). `small` makes
   it 44 high; `danger` is the terracotta button, for inside the question that
   confirms and nowhere else.
 - **`AppWordButton`** ([app_word_button.dart](app_word_button.dart)) is a

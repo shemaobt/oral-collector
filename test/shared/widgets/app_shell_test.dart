@@ -744,8 +744,10 @@ void main() {
 
       await _pumpShell(tester, rec: rec, auth: auth(), activeProject: null);
       expect(
-        find.bySemanticsLabel('Record, off: you are not in a project yet'),
-        findsOneWidget,
+        tester.getSemantics(
+          find.bySemanticsLabel('Record, off: you are not in a project yet'),
+        ),
+        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
       );
       await tester.tap(gravar());
       await tester.pumpAndSettle();
@@ -753,6 +755,18 @@ void main() {
       expect(find.text('record page'), findsNothing);
       expect(find.text('home page'), findsOneWidget);
     });
+
+    testWidgets(
+      'it is 204 × 52 on a desktop browser too',
+      (tester) async {
+        final rec = _FakeRecordingSessionNotifier(const RecordingState());
+
+        await _pumpShell(tester, rec: rec, auth: auth());
+
+        expect(tester.getSize(gravar()), const Size(204, 52));
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
   });
 
   group('AppShell logout guard (G1)', () {
