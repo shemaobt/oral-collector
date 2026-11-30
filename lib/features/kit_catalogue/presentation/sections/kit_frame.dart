@@ -14,6 +14,7 @@ import '../../../../shared/widgets/row_group.dart';
 import '../../../../shared/widgets/screen_header.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../../shared/widgets/slab_card.dart';
+import '../../../home/presentation/widgets/home_top.dart';
 
 void _nothing() {}
 
@@ -46,12 +47,14 @@ class KitFrame extends StatelessWidget {
               sign: Sign.import,
               semanticLabel: 'Importar',
               onPressed: _nothing,
+              size: RoundButtonSize.small,
               tone: RoundButtonTone.resting,
             ),
             RoundButton.sign(
               sign: Sign.filter,
               semanticLabel: 'Filtrar',
               onPressed: _nothing,
+              size: RoundButtonSize.small,
               tone: RoundButtonTone.resting,
             ),
           ],
@@ -64,9 +67,18 @@ class KitFrame extends StatelessWidget {
               sign: Sign.dots,
               semanticLabel: 'Mais ações',
               onPressed: _nothing,
+              size: RoundButtonSize.small,
               tone: RoundButtonTone.resting,
             ),
           ],
+        ),
+        HomeTop(
+          projectName: 'Kaingang · Rute',
+          displayName: 'Rute Silva',
+          email: null,
+          avatarUrl: null,
+          onSwitchProject: _nothing,
+          onOpenProfile: _nothing,
         ),
         FloatingNavBar(
           tabs: _tabs,
@@ -92,7 +104,7 @@ class KitFrame extends StatelessWidget {
                       semanticLabel: 'Fechar',
                       onPressed: () => Navigator.pop(c),
                       size: RoundButtonSize.small,
-                      tone: RoundButtonTone.resting,
+                      tone: RoundButtonTone.onCard,
                       turns: 0.125,
                     ),
                   ),
@@ -113,7 +125,7 @@ class KitFrame extends StatelessWidget {
                       label: 'Novo projeto',
                       onPressed: _nothing,
                       sign: Sign.plus,
-                      tone: HandCutButtonTone.quiet,
+                      tone: HandCutButtonTone.quietOnCard,
                     ),
                   ),
                 ],
