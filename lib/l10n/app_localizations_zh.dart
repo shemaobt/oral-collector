@@ -2001,10 +2001,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_stopRecording => '停止录音';
 
   @override
-  String get recording_stop => '停止';
+  String get recording_stop => '停止并保存';
 
   @override
   String get recording_resume => '继续';
+
+  @override
+  String get recording_resumeSpoken => '继续录音';
+
+  @override
+  String get recording_minimize => '最小化';
+
+  @override
+  String get recording_minimizeSpoken => '最小化。您使用应用时录音会继续';
 
   @override
   String get recording_pause => '暂停';
@@ -2140,7 +2149,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_continuedInBackground => '录音在后台继续';
+  String get recording_continuedInBackground => '录音已在后台继续。';
 
   @override
   String get recording_continue => '继续';

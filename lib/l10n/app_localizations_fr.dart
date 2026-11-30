@@ -2112,10 +2112,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_stopRecording => 'Arrêter l\'enregistrement';
 
   @override
-  String get recording_stop => 'Arrêter';
+  String get recording_stop => 'Arrêter et enregistrer';
 
   @override
-  String get recording_resume => 'Reprendre';
+  String get recording_resume => 'Continuer';
+
+  @override
+  String get recording_resumeSpoken => 'Continuer l\'enregistrement';
+
+  @override
+  String get recording_minimize => 'Réduire';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'Réduire. L\'enregistrement continue pendant que vous utilisez l\'app';
 
   @override
   String get recording_pause => 'Pause';
@@ -2265,7 +2275,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground =>
-      'L\'enregistrement a continué en arrière-plan';
+      'L\'enregistrement a continué en arrière-plan.';
 
   @override
   String get recording_continue => 'Continuer';

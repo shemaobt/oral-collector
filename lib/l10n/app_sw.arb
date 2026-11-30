@@ -643,8 +643,11 @@
   "recording_sensitivityMed": "Wastani",
   "recording_sensitivityHigh": "Juu",
   "recording_stopRecording": "Simamisha kurekodi",
-  "recording_stop": "Simama",
+  "recording_stop": "Simamisha na uhifadhi",
   "recording_resume": "Endelea",
+  "recording_resumeSpoken": "Endelea kurekodi",
+  "recording_minimize": "Punguza",
+  "recording_minimizeSpoken": "Punguza. Rekodi inaendelea ukitumia programu",
   "recording_pause": "Simamisha",
   "filter_unclassified": "Haijainishwa",
   "filter_missingDescription": "Hakuna maelezo",
@@ -710,7 +713,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "Kurekodi kuliendelea nyuma",
+  "recording_continuedInBackground": "Rekodi iliendelea nyuma ya pazia.",
   "recording_continue": "Endelea",
   "recording_cancel": "Ghairi",
   "recording_recoverTitle": "Rejesha kurekodi kulikoingiliwa?",

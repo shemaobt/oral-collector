@@ -643,8 +643,11 @@
   "recording_sensitivityMed": "중간",
   "recording_sensitivityHigh": "높음",
   "recording_stopRecording": "녹음 중지",
-  "recording_stop": "중지",
-  "recording_resume": "재개",
+  "recording_stop": "중지하고 저장",
+  "recording_resume": "계속",
+  "recording_resumeSpoken": "녹음 계속",
+  "recording_minimize": "최소화",
+  "recording_minimizeSpoken": "최소화. 앱을 사용하는 동안 녹음이 계속됩니다",
   "recording_pause": "일시정지",
   "filter_unclassified": "미분류",
   "filter_missingDescription": "설명 없음",
@@ -710,7 +713,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "녹음이 백그라운드에서 계속되었습니다",
+  "recording_continuedInBackground": "녹음이 백그라운드에서 계속되었습니다.",
   "recording_continue": "계속",
   "recording_cancel": "취소",
   "recording_recoverTitle": "중단된 녹음을 복구하시겠습니까?",

@@ -643,8 +643,11 @@
   "recording_sensitivityMed": "Moy",
   "recording_sensitivityHigh": "Haute",
   "recording_stopRecording": "Arrêter l'enregistrement",
-  "recording_stop": "Arrêter",
-  "recording_resume": "Reprendre",
+  "recording_stop": "Arrêter et enregistrer",
+  "recording_resume": "Continuer",
+  "recording_resumeSpoken": "Continuer l'enregistrement",
+  "recording_minimize": "Réduire",
+  "recording_minimizeSpoken": "Réduire. L'enregistrement continue pendant que vous utilisez l'app",
   "recording_pause": "Pause",
   "filter_unclassified": "Non classifié",
   "filter_missingDescription": "Sans description",
@@ -710,7 +713,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "L'enregistrement a continué en arrière-plan",
+  "recording_continuedInBackground": "L'enregistrement a continué en arrière-plan.",
   "recording_continue": "Continuer",
   "recording_cancel": "Annuler",
   "recording_recoverTitle": "Récupérer l'enregistrement interrompu ?",

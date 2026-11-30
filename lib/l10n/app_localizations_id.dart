@@ -2086,10 +2086,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_stopRecording => 'Hentikan perekaman';
 
   @override
-  String get recording_stop => 'Berhenti';
+  String get recording_stop => 'Berhenti dan simpan';
 
   @override
   String get recording_resume => 'Lanjutkan';
+
+  @override
+  String get recording_resumeSpoken => 'Lanjutkan merekam';
+
+  @override
+  String get recording_minimize => 'Kecilkan';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'Kecilkan. Rekaman terus berjalan saat Anda memakai aplikasi';
 
   @override
   String get recording_pause => 'Jeda';
@@ -2234,7 +2244,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground =>
-      'Perekaman berlanjut di latar belakang';
+      'Rekaman berlanjut di latar belakang.';
 
   @override
   String get recording_continue => 'Lanjutkan';

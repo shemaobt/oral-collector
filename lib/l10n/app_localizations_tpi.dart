@@ -2073,10 +2073,20 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_stopRecording => 'Stopim rekodim';
 
   @override
-  String get recording_stop => 'Stopim';
+  String get recording_stop => 'Stopim na sevim';
 
   @override
-  String get recording_resume => 'Stat gen';
+  String get recording_resume => 'Go het';
+
+  @override
+  String get recording_resumeSpoken => 'Go het long rekodim';
+
+  @override
+  String get recording_minimize => 'Smolim';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'Smolim. Rekod i go het taim yu yusim app';
 
   @override
   String get recording_pause => 'Stopim liklik';
@@ -2221,7 +2231,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_continuedInBackground => 'Rekodim i go yet long bek';
+  String get recording_continuedInBackground => 'Rekod i go het long baksait.';
 
   @override
   String get recording_continue => 'Kontiniu';

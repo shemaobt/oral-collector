@@ -3665,14 +3665,32 @@ abstract class AppLocalizations {
   /// No description provided for @recording_stop.
   ///
   /// In en, this message translates to:
-  /// **'Stop'**
+  /// **'Stop and save'**
   String get recording_stop;
 
   /// No description provided for @recording_resume.
   ///
   /// In en, this message translates to:
-  /// **'Resume'**
+  /// **'Continue'**
   String get recording_resume;
+
+  /// No description provided for @recording_resumeSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue recording'**
+  String get recording_resumeSpoken;
+
+  /// No description provided for @recording_minimize.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get recording_minimize;
+
+  /// No description provided for @recording_minimizeSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize. The recording keeps going while you use the app'**
+  String get recording_minimizeSpoken;
 
   /// No description provided for @recording_pause.
   ///
@@ -3929,7 +3947,7 @@ abstract class AppLocalizations {
   /// No description provided for @recording_continuedInBackground.
   ///
   /// In en, this message translates to:
-  /// **'Recording continued in background'**
+  /// **'The recording continued in the background.'**
   String get recording_continuedInBackground;
 
   /// No description provided for @recording_continue.

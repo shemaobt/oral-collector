@@ -2081,10 +2081,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_stopRecording => 'إيقاف التسجيل';
 
   @override
-  String get recording_stop => 'إيقاف';
+  String get recording_stop => 'إيقاف وحفظ';
 
   @override
-  String get recording_resume => 'استئناف';
+  String get recording_resume => 'متابعة';
+
+  @override
+  String get recording_resumeSpoken => 'متابعة التسجيل';
+
+  @override
+  String get recording_minimize => 'تصغير';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'تصغير. يستمر التسجيل بينما تستخدم التطبيق';
 
   @override
   String get recording_pause => 'إيقاف مؤقت';
@@ -2226,7 +2236,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_continuedInBackground => 'استمر التسجيل في الخلفية';
+  String get recording_continuedInBackground => 'استمر التسجيل في الخلفية.';
 
   @override
   String get recording_continue => 'متابعة';
