@@ -173,6 +173,10 @@ class RecordingSessionRepository {
     await _setStatus(sessionId, 'discarded');
   }
 
+  Future<void> restoreStatus(String sessionId, String status) async {
+    await _setStatus(sessionId, status);
+  }
+
   Future<void> _setStatus(String sessionId, String status) async {
     await (_db.update(_db.recordingSessions)
           ..where((t) => t.id.equals(sessionId)))

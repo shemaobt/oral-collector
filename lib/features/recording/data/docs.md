@@ -351,6 +351,9 @@ Path: @/lib/features/recording/data
     `RecordingTrash` (`services/recording_trash.dart`) and invalidates its
     waveform cache via `WaveformExtractor.invalidate`
     (`services/waveform_extractor.dart`). It backs the notifier's `replaceAudio`.
+- `RecordingTrash.putRecordingInTrash` moves a discarded session's segments and
+  finalized file to `.trash` for 24 h, with the row's prior status beside
+  them; `giveBackRecording` restores files and status, all or nothing (ENG-3120).
 - `services/web_audio_sweeper.dart` exposes `sweepOrphanWebAudio`, the
   browser's counterpart to `RecordingTrash.pruneOldTrash` — same 24-hour
   window, same unawaited call from the startup microtask in
