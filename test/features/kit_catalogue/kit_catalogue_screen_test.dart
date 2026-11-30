@@ -26,21 +26,20 @@ void main() {
     expect(find.text('Carregando'), findsOneWidget);
     expect(find.byType(StillRows), findsOneWidget);
 
-    for (final label in ['Enviando 42%', 'Enviada']) {
-      final item = find.ancestor(
-        of: find.text(label),
-        matching: find.byType(KitItem),
-      );
-      final beads = find.descendant(
-        of: item,
-        matching: find.descendant(
-          of: find.byType(ProgressBeads),
-          matching: find.byType(CustomPaint),
-        ),
+    final beadItems = find.descendant(
+      of: find.byType(KitItem),
+      matching: find.byType(ProgressBeads),
+    );
+    expect(beadItems, findsNWidgets(2));
+    for (var i = 0; i < 2; i++) {
+      final beads = beadItems.at(i);
+      final item = find.ancestor(of: beads, matching: find.byType(KitItem));
+      final painted = tester.widget<CustomPaint>(
+        find.descendant(of: beads, matching: find.byType(CustomPaint)),
       );
       expect(
         tester.getSize(item).width,
-        greaterThanOrEqualTo(tester.widget<CustomPaint>(beads).size.width),
+        greaterThanOrEqualTo(painted.size.width),
       );
     }
   });
