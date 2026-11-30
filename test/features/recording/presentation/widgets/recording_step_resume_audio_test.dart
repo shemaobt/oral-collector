@@ -64,8 +64,6 @@ Widget _harness(_SpyRecordingSessionNotifier spy) {
         body: RecordingStep(
           genreId: 'g1',
           subcategoryId: 's1',
-          genreName: 'Genre',
-          subcategoryName: 'Sub',
           onRecordingComplete: (_) {},
         ),
       ),

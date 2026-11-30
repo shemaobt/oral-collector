@@ -40,8 +40,6 @@ Future<void> _pumpReady(WidgetTester tester, double scale) async {
     child: RecordingStep(
       genreId: 'g1',
       subcategoryId: 's1',
-      genreName: 'Genre',
-      subcategoryName: 'Sub',
       onRecordingComplete: (_) {},
     ),
   );

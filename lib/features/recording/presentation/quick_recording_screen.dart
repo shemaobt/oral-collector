@@ -49,9 +49,6 @@ class _QuickRecordingScreenState extends ConsumerState<QuickRecordingScreen> {
             ? RecordingStep(
                 genreId: kUnclassifiedGenreId,
                 subcategoryId: '',
-                genreName: null,
-                subcategoryName: null,
-                registerName: null,
                 onRecordingComplete: _onRecordingComplete,
               )
             : ConfirmationStep(
