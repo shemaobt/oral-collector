@@ -527,15 +527,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_selectGenre => 'Select Genre';
 
   @override
-  String get recording_selectGenreSubtitle => 'Choose a genre for your story';
-
-  @override
-  String get recording_selectSubcategory => 'Select Subcategory';
-
-  @override
-  String get recording_selectSubcategorySubtitle => 'Pick a subcategory';
-
-  @override
   String get recording_selectRegister => 'Select Register';
 
   @override
@@ -552,12 +543,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_reviewStepSubtitle => 'Listen and save';
-
-  @override
-  String get recording_genreNotFound => 'Genre not found';
-
-  @override
-  String get recording_noGenres => 'No genres available';
 
   @override
   String get recording_noSubcategories => 'No subcategories available';
