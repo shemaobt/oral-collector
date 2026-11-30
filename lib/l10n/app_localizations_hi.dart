@@ -3041,7 +3041,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count भेजे जाने की प्रतीक्षा में',
-      one: '1 भेजे जाने की प्रतीक्षा में',
+      one: '$count भेजे जाने की प्रतीक्षा में',
     );
     return '$_temp0';
   }
