@@ -68,7 +68,7 @@ class ControlButton extends StatelessWidget {
                   child: button,
                 )
               : button,
-          SizedBox(height: stop ? 14 : 34),
+          const SizedBox(height: 14),
           ExcludeSemantics(
             child: ExcludeFocus(
               child: Pressable(

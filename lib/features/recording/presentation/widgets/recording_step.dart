@@ -252,7 +252,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final isFinalizingOrError = isFinalizing || hasError;
     final isReady =
         !recState.isRecording && !recState.isPaused && !isFinalizingOrError;
-    final isActive = recState.isRecording;
+    final isActive = recState.isRecording && !isFinalizing;
     final interrupted = ref.watch(interruptedSessionsProvider);
     final hasInterruptedAndReady = isReady && interrupted.isNotEmpty;
 
@@ -422,12 +422,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                 ((recState.lastCheckpointAt?.inSeconds ?? 0) / 60).floor(),
               ),
             ),
-          if (_showBackgroundResumeBanner)
-            StatusBanner(
-              sign: Sign.info,
-              text: l10n.recording_continuedInBackground,
-              margin: EdgeInsets.zero,
-            ),
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Row(
@@ -457,39 +451,48 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
             ),
           ),
           Expanded(
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 22,
-                children: [
-                  _StateWord(paused: paused),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: RecordingClock(
-                      elapsed: recState.elapsed,
-                      paused: paused,
-                      height: 104,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 22,
+                  children: [
+                    if (_showBackgroundResumeBanner)
+                      StatusBanner(
+                        sign: Sign.info,
+                        text: l10n.recording_continuedInBackground,
+                        margin: EdgeInsets.zero,
+                      ),
+                    _StateWord(paused: paused),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: RecordingClock(
+                        elapsed: recState.elapsed,
+                        paused: paused,
+                        height: 104,
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 18),
-                    child: ScrollingWaveform(
-                      amplitudeStream: recState.amplitudeStream,
-                      isPaused: paused,
-                      height: 72,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 18),
+                      child: ScrollingWaveform(
+                        amplitudeStream: recState.amplitudeStream,
+                        isPaused: paused,
+                        height: 72,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.only(bottom: 28),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 26,
                 children: [
                   ControlButton(
