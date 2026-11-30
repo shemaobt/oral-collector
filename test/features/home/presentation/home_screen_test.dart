@@ -6,10 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/l10n/locale_provider.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
+import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/genre/data/genre_cache.dart';
 import 'package:oral_collector/features/genre/data/providers.dart';
@@ -31,12 +33,17 @@ import 'package:oral_collector/features/project/data/project_cache.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/language.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/domain/entities/project_stats.dart';
 import 'package:oral_collector/features/project/domain/entities/stats.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
 import 'package:oral_collector/features/project/domain/repositories/stats_repository.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_stats_provider.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/server_to_local_recording.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -334,6 +341,7 @@ Future<ProviderContainer> _homeWith(
   _Checks? checks,
   _Wire? wire,
   bool connectivityKnown = true,
+  bool web = false,
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
@@ -370,9 +378,23 @@ Future<ProviderContainer> _homeWith(
         () => _Connection(online: online, known: connectivityKnown),
       ),
       connectivityServiceProvider.overrideWithValue(_Network(wifi: true)),
+      isWebPlatformProvider.overrideWithValue(web),
     ],
   );
 }
+
+class _Browser extends FakeLocal {
+  final begun = [
+    serverRecordingToLocal(
+      serverRecording,
+    ).copyWith(uploadStatus: 'web_uploading'),
+  ];
+
+  @override
+  Future<List<LocalRecording>> getPendingWebUploads() async => List.of(begun);
+}
+
+const _notFinished = 'did not finish sending';
 
 void main() {
   group('convite', () {
@@ -843,5 +865,55 @@ void main() {
       Navigator.of(tester.element(find.byType(Scaffold).first)).canPop(),
       isFalse,
     );
+  });
+
+  group('web', () {
+    testWidgets('on a wide window «Falta fazer» shows the browser\'s rows '
+        'before the numbers answer, and after they fail', (tester) async {
+      final checks = _Checks()..slowStats = Completer();
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: checks,
+        home: const HomeState(notFinishedCount: 1),
+        settled: false,
+        web: true,
+      );
+      tester.view.physicalSize = const Size(1280, 900) * 3;
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(_notFinished), findsOneWidget);
+
+      checks.down = true;
+      checks.slowStats!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_notFinished), findsOneWidget);
+    });
+
+    testWidgets('Home shown again reads the count again', (tester) async {
+      final browser = _Browser();
+      final app = await pumpApp(
+        tester,
+        at: '/home',
+        overrides: [
+          isWebPlatformProvider.overrideWithValue(true),
+          localRecordingRepositoryProvider.overrideWithValue(browser),
+          projectStatsProvider.overrideWith(
+            (ref, _) async => const ProjectStats(),
+          ),
+        ],
+      );
+      expect(find.text(_notFinished), findsOneWidget);
+
+      browser.begun.clear();
+      app.read(routerProvider).go('/recordings');
+      await settle(tester);
+      app.read(routerProvider).go('/home');
+      await settle(tester);
+
+      expect(find.text(_notFinished), findsNothing);
+    });
   });
 }

@@ -307,6 +307,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     final fabOffset = AppShell.fabBottomOffset(context);
     final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
     final section = wide ? _wideSection : _sectionPadding;
+    final wideHeld = wide && activeProject != null;
 
     return Scaffold(
       floatingActionButton: activeProject != null
@@ -415,7 +416,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
             SliverToBoxAdapter(
               key: const ValueKey('genres-shapes'),
               child: ArriveSwap(
-                waiting: genresWaiting,
+                waiting: genresWaiting && !wideHeld,
                 shapes: wide
                     ? _wideRow(
                         const HomeStillCard(padding: EdgeInsets.zero),
@@ -424,7 +425,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                     : const HomeStillCard(padding: _sectionPadding),
               ),
             ),
-            if (activeProject != null && !genresWaiting)
+            if (activeProject != null && (wide || !genresWaiting))
               SliverToBoxAdapter(
                 child: Consumer(
                   builder: (context, ref, _) {
@@ -435,31 +436,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                       padding: wide ? EdgeInsets.zero : _sectionPadding,
                       fill: wide,
                     );
-                    if (!wide) {
-                      return Arrive(
-                        turn: _genresWaited ? 0 : null,
-                        child: genres,
-                      );
-                    }
+                    final arrived = Arrive(
+                      turn: _genresWaited ? 0 : null,
+                      child: genres,
+                    );
+                    if (!wide) return arrived;
                     final falta = _falta(
                       context,
                       ref,
                       homeState,
                       EdgeInsets.zero,
                     );
-                    return Arrive(
-                      turn: _genresWaited ? 0 : null,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _wideRow(falta.isEmpty ? null : falta, genres),
-                          if (!ref.watch(isWebPlatformProvider))
-                            InternetLine(
-                              padding: _wideSection,
-                              onOpen: _openRecordings,
-                            ),
-                        ],
-                      ),
+                    const still = HomeStillCard(padding: EdgeInsets.zero);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _wideRow(
+                          falta.isEmpty
+                              ? (genresWaiting ? still : null)
+                              : falta,
+                          genresWaiting ? still : arrived,
+                        ),
+                        if (!ref.watch(isWebPlatformProvider))
+                          InternetLine(
+                            padding: _wideSection,
+                            onOpen: _openRecordings,
+                          ),
+                      ],
                     );
                   },
                 ),
