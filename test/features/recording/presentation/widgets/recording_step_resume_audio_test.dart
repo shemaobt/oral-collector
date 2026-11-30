@@ -128,6 +128,10 @@ void main() {
       expect(spy._reactivateCount, 1);
       expect(find.text(_bannerText), findsOneWidget);
 
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+      expect(find.text(_bannerText), findsNothing);
+
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
     },
