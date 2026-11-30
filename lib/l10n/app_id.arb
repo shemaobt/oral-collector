@@ -810,7 +810,7 @@
     }
   },
   "filters_buttonLabel": "Filter",
-  "filters_sheetTitle": "Saring rekaman",
+  "filters_sheetTitle": "Saring",
   "filters_removeFilter": "Hapus filter {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -842,6 +842,13 @@
   "filter_storytellerAll": "Semua pencerita",
   "filter_genreAll": "Semua genre",
   "filter_pendencyAll": "Semua bidang",
+  "filters_subcategoryOf": "Subkategori {genre}",
+  "filters_anySubcategory": "Apa saja",
+  "filters_otherStoryteller": "Lainnya",
+  "filters_anyone": "Siapa saja",
+  "filters_onlyNeedsCleaning": "Hanya yang ditandai untuk dibersihkan",
+  "filters_show": "{count, plural, =1{Lihat 1 rekaman} other{Lihat {count} rekaman}}",
+  "filters_showAny": "Lihat rekaman",
   "detail_recordedBy": "Direkam oleh",
   "detail_storyteller": "Pencerita",
   "recording_unknownUser": "Pengguna tidak dikenal",

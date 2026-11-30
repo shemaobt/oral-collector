@@ -2537,7 +2537,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get filters_buttonLabel => 'Vichujio';
 
   @override
-  String get filters_sheetTitle => 'Chuja rekodi';
+  String get filters_sheetTitle => 'Chuja';
 
   @override
   String filters_removeFilter(String name) {
@@ -2602,6 +2602,37 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'Sehemu yoyote';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'Kategoria ndogo ya $genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'Yoyote';
+
+  @override
+  String get filters_otherStoryteller => 'Mwingine';
+
+  @override
+  String get filters_anyone => 'Mtu yeyote';
+
+  @override
+  String get filters_onlyNeedsCleaning => 'Zilizowekwa alama ya kusafishwa tu';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ona rekodi $count',
+      one: 'Ona rekodi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'Ona rekodi';
 
   @override
   String get detail_recordedBy => 'Imerekodiwa na';

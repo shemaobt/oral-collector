@@ -23,6 +23,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
@@ -61,6 +62,7 @@ class _FakeApi implements RecordingApiRepository {
   Future<int> countRecordings(
     String projectId, {
     bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
   }) async => 0;
 
   @override

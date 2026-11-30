@@ -2517,7 +2517,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filters_buttonLabel => 'عوامل التصفية';
 
   @override
-  String get filters_sheetTitle => 'تصفية التسجيلات';
+  String get filters_sheetTitle => 'تصفية';
 
   @override
   String filters_removeFilter(String name) {
@@ -2582,6 +2582,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'أي حقل';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'الفئة الفرعية لـ$genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'أي فئة';
+
+  @override
+  String get filters_otherStoryteller => 'آخر';
+
+  @override
+  String get filters_anyone => 'أي شخص';
+
+  @override
+  String get filters_onlyNeedsCleaning => 'المعلَّمة للتنظيف فقط';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض $count تسجيل',
+      many: 'عرض $count تسجيلًا',
+      few: 'عرض $count تسجيلات',
+      two: 'عرض تسجيلين',
+      one: 'عرض تسجيل واحد',
+      zero: 'عرض $count تسجيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'عرض التسجيلات';
 
   @override
   String get detail_recordedBy => 'سُجل بواسطة';

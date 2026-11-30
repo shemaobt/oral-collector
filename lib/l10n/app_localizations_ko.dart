@@ -2429,7 +2429,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filters_buttonLabel => '필터';
 
   @override
-  String get filters_sheetTitle => '녹음 필터';
+  String get filters_sheetTitle => '필터';
 
   @override
   String filters_removeFilter(String name) {
@@ -2493,6 +2493,37 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => '모든 항목';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return '$genre 하위 분류';
+  }
+
+  @override
+  String get filters_anySubcategory => '전체';
+
+  @override
+  String get filters_otherStoryteller => '다른 화자';
+
+  @override
+  String get filters_anyone => '누구나';
+
+  @override
+  String get filters_onlyNeedsCleaning => '정리 표시된 것만';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개 보기',
+      one: '녹음 1개 보기',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => '녹음 보기';
 
   @override
   String get detail_recordedBy => '녹음자';

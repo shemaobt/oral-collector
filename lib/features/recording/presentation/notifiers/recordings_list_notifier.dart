@@ -14,6 +14,7 @@ import '../../data/repositories/local_recording_repository.dart';
 import '../../data/server_to_local_recording.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/pending_metadata_field.dart';
+import '../../domain/entities/recording_filter.dart';
 import '../../domain/entities/server_recording.dart';
 import '../../domain/repositories/recording_api_repository.dart';
 import '../../domain/server_deletion_policy.dart';
@@ -804,14 +805,32 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   }
 
   Future<void> clearAllFilters({bool clearSearch = false}) async {
-    state = state.copyWith(
-      clearGenreId: true,
-      clearSubcategoryId: true,
-      clearStorytellerId: true,
-      clearUserId: true,
-      searchQuery: clearSearch ? '' : state.searchQuery,
-    );
+    state = state.copyWith(searchQuery: clearSearch ? '' : state.searchQuery);
+    await applyFilter(noRecordingFilter);
+  }
+
+  Future<void> applyFilter(RecordingFilter filter) async {
+    state = state.withFilter(filter);
     await fetchRecordings();
+  }
+
+  Future<int?> countMatching(RecordingFilter filter) async {
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    if (projectId == null) return null;
+    final online = ref.read(syncNotifierProvider).isOnline;
+    if (!online || state.view == RecordingsView.waiting) {
+      return state.withFilter(filter).shownRecordings.length;
+    }
+    try {
+      return await _apiRepo.countRecordings(
+        projectId,
+        anyReviewFlag: state.view == RecordingsView.missing,
+        filter: filter,
+      );
+    } catch (e, st) {
+      _reportUnexpected(e, st);
+      return null;
+    }
   }
 
   /// Puts every retryable failure back in the upload queue. Returns how many

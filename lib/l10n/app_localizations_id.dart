@@ -2529,7 +2529,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get filters_buttonLabel => 'Filter';
 
   @override
-  String get filters_sheetTitle => 'Saring rekaman';
+  String get filters_sheetTitle => 'Saring';
 
   @override
   String filters_removeFilter(String name) {
@@ -2594,6 +2594,38 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'Semua bidang';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'Subkategori $genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'Apa saja';
+
+  @override
+  String get filters_otherStoryteller => 'Lainnya';
+
+  @override
+  String get filters_anyone => 'Siapa saja';
+
+  @override
+  String get filters_onlyNeedsCleaning =>
+      'Hanya yang ditandai untuk dibersihkan';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lihat $count rekaman',
+      one: 'Lihat 1 rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'Lihat rekaman';
 
   @override
   String get detail_recordedBy => 'Direkam oleh';

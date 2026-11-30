@@ -11,6 +11,7 @@ import '../../../../core/network/response_decoder.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/serialization/parse_list.dart';
 import '../../../../core/serialization/safe_read.dart';
+import '../../domain/entities/recording_filter.dart';
 import '../../domain/entities/review_flag.dart';
 import '../../domain/entities/server_recording.dart';
 import '../../domain/entities/split_segment_request.dart';
@@ -75,11 +76,17 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
   Future<int> countRecordings(
     String projectId, {
     bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
   }) async {
     final query = Uri(
       queryParameters: {
         'project_id': projectId,
         if (anyReviewFlag) 'any_review_flag': 'true',
+        'genre_id': ?filter.genreId,
+        'subcategory_id': ?filter.subcategoryId,
+        'storyteller_id': ?filter.storytellerId,
+        'user_id': ?filter.userId,
+        if (filter.onlyNeedsCleaning) 'cleaning_status': 'needs_cleaning',
       },
     ).query;
     final response = await _client.get('/api/oc/recordings/count?$query');

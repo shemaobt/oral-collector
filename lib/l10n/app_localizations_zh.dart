@@ -2408,7 +2408,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filters_buttonLabel => '筛选条件';
 
   @override
-  String get filters_sheetTitle => '筛选录音';
+  String get filters_sheetTitle => '筛选';
 
   @override
   String filters_removeFilter(String name) {
@@ -2471,6 +2471,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => '任意字段';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return '$genre子类别';
+  }
+
+  @override
+  String get filters_anySubcategory => '任意';
+
+  @override
+  String get filters_otherStoryteller => '其他';
+
+  @override
+  String get filters_anyone => '任何人';
+
+  @override
+  String get filters_onlyNeedsCleaning => '仅标记为待清理的';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '查看 $count 条录音',
+      one: '查看 1 条录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => '查看录音';
 
   @override
   String get detail_recordedBy => '录制者';

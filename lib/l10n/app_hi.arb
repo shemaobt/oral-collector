@@ -810,7 +810,7 @@
     }
   },
   "filters_buttonLabel": "फ़िल्टर",
-  "filters_sheetTitle": "रिकॉर्डिंग फ़िल्टर करें",
+  "filters_sheetTitle": "फ़िल्टर",
   "filters_removeFilter": "फ़िल्टर {name} हटाएं",
   "@filters_removeFilter": {
     "placeholders": {
@@ -842,6 +842,13 @@
   "filter_storytellerAll": "कोई भी कथाकार",
   "filter_genreAll": "कोई भी शैली",
   "filter_pendencyAll": "कोई भी विवरण",
+  "filters_subcategoryOf": "{genre} की उपश्रेणी",
+  "filters_anySubcategory": "कोई भी",
+  "filters_otherStoryteller": "अन्य",
+  "filters_anyone": "कोई भी व्यक्ति",
+  "filters_onlyNeedsCleaning": "केवल सफ़ाई के लिए चिह्नित",
+  "filters_show": "{count, plural, =1{1 रिकॉर्डिंग देखें} other{{count} रिकॉर्डिंग देखें}}",
+  "filters_showAny": "रिकॉर्डिंग देखें",
   "detail_recordedBy": "द्वारा रिकॉर्ड",
   "detail_storyteller": "कथाकार",
   "recording_unknownUser": "अज्ञात उपयोगकर्ता",

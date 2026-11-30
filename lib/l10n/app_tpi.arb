@@ -810,7 +810,7 @@
     }
   },
   "filters_buttonLabel": "Ol filta",
-  "filters_sheetTitle": "Filta ol rekoding",
+  "filters_sheetTitle": "Skelim",
   "filters_removeFilter": "Rausim filta {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -842,6 +842,13 @@
   "filter_storytellerAll": "Wanem stori man",
   "filter_genreAll": "Wanem kain stori",
   "filter_pendencyAll": "Wanem samting",
+  "filters_subcategoryOf": "Liklik kain bilong {genre}",
+  "filters_anySubcategory": "Olgeta",
+  "filters_otherStoryteller": "Narapela",
+  "filters_anyone": "Olgeta man",
+  "filters_onlyNeedsCleaning": "Ol i gat mak bilong klinim tasol",
+  "filters_show": "{count, plural, =1{Lukim 1 rekoding} other{Lukim {count} rekoding}}",
+  "filters_showAny": "Lukim ol rekoding",
   "detail_recordedBy": "Husat i rekodim",
   "detail_storyteller": "Stori man",
   "recording_unknownUser": "Yusa yumi no save",

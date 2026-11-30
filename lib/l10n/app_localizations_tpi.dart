@@ -2515,7 +2515,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get filters_buttonLabel => 'Ol filta';
 
   @override
-  String get filters_sheetTitle => 'Filta ol rekoding';
+  String get filters_sheetTitle => 'Skelim';
 
   @override
   String filters_removeFilter(String name) {
@@ -2580,6 +2580,37 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'Wanem samting';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'Liklik kain bilong $genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'Olgeta';
+
+  @override
+  String get filters_otherStoryteller => 'Narapela';
+
+  @override
+  String get filters_anyone => 'Olgeta man';
+
+  @override
+  String get filters_onlyNeedsCleaning => 'Ol i gat mak bilong klinim tasol';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lukim $count rekoding',
+      one: 'Lukim 1 rekoding',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'Lukim ol rekoding';
 
   @override
   String get detail_recordedBy => 'Husat i rekodim';
