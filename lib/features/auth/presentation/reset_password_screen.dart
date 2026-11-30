@@ -16,6 +16,7 @@ import '../../../shared/widgets/round_button.dart';
 import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
 import 'widgets/entrance_outcome.dart';
+import 'widgets/password_frame.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key, required this.token});
@@ -98,6 +99,16 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
+    if (PasswordFrame.isWide(context)) {
+      return PasswordFrame(
+        card: switch (_stage) {
+          _Stage.dead => _buildDeadLink(l10n, inCard: true),
+          _Stage.saved => _buildChanged(l10n, colors, inCard: true),
+          _Stage.checking || _Stage.form => _buildCardForm(colors, theme, l10n),
+        },
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -144,8 +155,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     child: Arrive(turn: 0, afterShapes: false, child: child),
   );
 
-  Widget _buildDeadLink(AppLocalizations l10n) {
+  Widget _buildDeadLink(AppLocalizations l10n, {bool inCard = false}) {
     return EntranceOutcome(
+      inCard: inCard,
+      foot: inCard ? const BackToSignIn() : null,
       sign: Sign.info,
       tone: DiscTone.failed,
       signLabel: l10n.auth_deadLinkSign,
@@ -161,8 +174,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
   }
 
-  Widget _buildChanged(AppLocalizations l10n, AppColorSet colors) {
+  Widget _buildChanged(
+    AppLocalizations l10n,
+    AppColorSet colors, {
+    bool inCard = false,
+  }) {
     return EntranceOutcome(
+      inCard: inCard,
       sign: Sign.check,
       signColor: colors.info,
       title: l10n.auth_passwordChanged,
@@ -170,6 +188,61 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       button: AppButton(
         label: l10n.auth_signIn,
         onPressed: () => context.go('/login'),
+      ),
+    );
+  }
+
+  Widget _buildCardForm(
+    AppColorSet colors,
+    ThemeData theme,
+    AppLocalizations l10n,
+  ) {
+    final failure = _failure;
+    final save = _isLoading ? null : _handleReset;
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          Semantics(
+            header: true,
+            headingLevel: 1,
+            child: Text(
+              l10n.auth_newPassword,
+              style: theme.textTheme.displayMedium?.copyWith(
+                color: colors.foreground,
+              ),
+            ),
+          ),
+          Text(
+            l10n.auth_resetPasswordSubtitle,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.secondary,
+            ),
+          ),
+          if (failure != null)
+            EntranceBand(
+              key: ObjectKey(failure),
+              words: entranceFailure(failure, l10n),
+            ),
+          EntrancePasswordField(
+            label: l10n.auth_passwordLabel,
+            hint: '••••••••',
+            helper: l10n.auth_passwordHint,
+            controller: _passwordController,
+            textInputAction: TextInputAction.done,
+            validator: (value) => checkPassword(l10n, value),
+            onFieldSubmitted: (_) => save?.call(),
+          ),
+          AppButton(
+            label: _isLoading
+                ? l10n.auth_saving
+                : l10n.auth_resetPasswordButton,
+            onPressed: save,
+          ),
+          const BackToSignIn(),
+        ],
       ),
     );
   }

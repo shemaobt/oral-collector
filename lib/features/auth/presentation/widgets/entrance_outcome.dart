@@ -15,6 +15,8 @@ class EntranceOutcome extends StatelessWidget {
     this.tone = DiscTone.onCard,
     this.signColor,
     this.signLabel,
+    this.foot,
+    this.inCard = false,
   });
 
   final Sign sign;
@@ -25,10 +27,13 @@ class EntranceOutcome extends StatelessWidget {
   final DiscTone tone;
   final Color? signColor;
   final String? signLabel;
+  final Widget? foot;
+  final bool inCard;
 
   @override
   Widget build(BuildContext context) {
     final band = this.band;
+    if (inCard) return _card(context);
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
@@ -81,6 +86,36 @@ class EntranceOutcome extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _card(BuildContext context) {
+    final band = this.band;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 16,
+      children: [
+        if (band != null) SizedBox(width: double.infinity, child: band),
+        AppDisc(
+          size: DiscSize.sign,
+          tone: tone,
+          child: BrushSign(sign, color: signColor, label: signLabel),
+        ),
+        Semantics(
+          header: true,
+          headingLevel: 1,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.displayMedium?.copyWith(
+              color: AppColors.of(context).foreground,
+            ),
+          ),
+        ),
+        sentence,
+        SizedBox(width: double.infinity, child: button),
+        ?foot,
+      ],
     );
   }
 }

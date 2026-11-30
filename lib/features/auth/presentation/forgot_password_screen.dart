@@ -15,6 +15,7 @@ import '../../../shared/widgets/round_button.dart';
 import 'entrance_failure.dart';
 import 'widgets/entrance_fields.dart';
 import 'widgets/entrance_outcome.dart';
+import 'widgets/password_frame.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -66,6 +67,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final sentTo = _sentTo;
+
+    if (PasswordFrame.isWide(context)) {
+      return PasswordFrame(
+        card: sentTo == null
+            ? _buildCardForm(colors, theme, l10n)
+            : _buildConfirmation(sentTo, l10n, inCard: true),
+      );
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -176,12 +185,73 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
   }
 
-  Widget _buildConfirmation(String email, AppLocalizations l10n) {
+  Widget _buildCardForm(
+    AppColorSet colors,
+    ThemeData theme,
+    AppLocalizations l10n,
+  ) {
+    final failure = _failure;
+    final send = _isLoading ? null : _handleSubmit;
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          Semantics(
+            header: true,
+            headingLevel: 1,
+            child: Text(
+              l10n.auth_forgotPassword,
+              style: theme.textTheme.displayMedium?.copyWith(
+                color: colors.foreground,
+              ),
+            ),
+          ),
+          Text(
+            l10n.auth_forgotPasswordSubtitle,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.secondary,
+            ),
+          ),
+          if (failure != null)
+            EntranceBand(
+              key: ObjectKey(failure),
+              words: entranceFailure(failure, l10n),
+            ),
+          EntranceField(
+            label: l10n.auth_emailLabel,
+            hint: l10n.auth_emailHint,
+            sign: Sign.mail,
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            textInputAction: TextInputAction.done,
+            validator: (value) => checkEmail(l10n, value),
+            onFieldSubmitted: (_) => send?.call(),
+          ),
+          AppButton(
+            label: _isLoading ? l10n.auth_sending : l10n.auth_sendResetLink,
+            onPressed: send,
+          ),
+          const BackToSignIn(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConfirmation(
+    String email,
+    AppLocalizations l10n, {
+    bool inCard = false,
+  }) {
     final failure = _failure;
     return Arrive(
       turn: 0,
       afterShapes: false,
       child: EntranceOutcome(
+        inCard: inCard,
+        foot: inCard ? const BackToSignIn() : null,
         sign: Sign.mail,
         title: l10n.auth_checkYourEmail,
         band: failure == null
