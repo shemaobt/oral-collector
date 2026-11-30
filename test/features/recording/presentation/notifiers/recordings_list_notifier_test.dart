@@ -2983,6 +2983,33 @@ void main() {
       );
     });
 
+    test('a refresh on «Esperando» asks the numbers, never the list', () async {
+      missingOnServer(4);
+      await onDevice('waiting', storytellerId: null);
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.setView(RecordingsView.waiting);
+
+      await notifier.fetchRecordings();
+      await pumpUntil(
+        () => container.read(recordingsListNotifierProvider).missingCount == 5,
+      );
+
+      expect(shownIds(container), {'waiting'});
+      verifyNever(
+        () => api.listRecordings(
+          any(),
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          userId: any(named: 'userId'),
+          storytellerId: any(named: 'storytellerId'),
+          reviewFlag: any(named: 'reviewFlag'),
+          anyReviewFlag: any(named: 'anyReviewFlag'),
+        ),
+      );
+    });
+
     test('a search or a filter never changes the two numbers', () async {
       onServer(anyMissing: false, answer: () async => const []);
       onServer(anyMissing: true, answer: () async => const []);
