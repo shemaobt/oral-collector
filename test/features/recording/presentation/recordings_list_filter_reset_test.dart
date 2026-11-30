@@ -30,6 +30,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/shared/widgets/pressable.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -236,6 +237,29 @@ void main() {
       '',
     );
   });
+
+  testWidgets(
+    'the clear cross shows only with text, named and 44 wide',
+    (tester) async {
+      await openList(tester, null);
+      final clear = find.bySemanticsLabel('Clear');
+      expect(clear, findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'hunter');
+      await tester.pump();
+
+      expect(clear, findsOneWidget);
+      final size = tester.getSize(
+        find.descendant(
+          of: find.byType(TextField),
+          matching: find.byType(Pressable),
+        ),
+      );
+      expect(size.width, greaterThanOrEqualTo(44));
+      expect(size.height, greaterThanOrEqualTo(44));
+    },
+    variant: TargetPlatformVariant.all(),
+  );
 
   testWidgets('following the route back to no pendency re-asks the server', (
     tester,
