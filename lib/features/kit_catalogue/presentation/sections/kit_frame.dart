@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_choice.dart';
+import '../../../../shared/widgets/app_row.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/app_shell/floating_nav_bar.dart';
 import '../../../../shared/widgets/app_shell/tab_item.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
+import '../../../../shared/widgets/row_group.dart';
 import '../../../../shared/widgets/screen_header.dart';
+import '../../../../shared/widgets/section_header.dart';
 import '../../../../shared/widgets/slab_card.dart';
 
 void _nothing() {}
@@ -16,6 +21,11 @@ void _tapped(int _) {}
 
 class KitFrame extends StatelessWidget {
   const KitFrame({super.key});
+
+  static const _projects = [
+    ('Kaingang · Rute', 'Kaingang', true),
+    ('Guarani · Jonas', 'Guarani', false),
+  ];
 
   static const _tabs = [
     TabItem(path: '/home', label: 'Início', sign: Sign.home),
@@ -27,7 +37,7 @@ class KitFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 24,
+      spacing: SpacingScale.s24,
       children: [
         const ScreenHeader(
           title: 'Gravações',
@@ -46,7 +56,18 @@ class KitFrame extends StatelessWidget {
             ),
           ],
         ),
-        const ScreenHeader(title: 'Detalhe', onBack: _nothing),
+        const ScreenHeader(
+          title: 'Detalhe',
+          onBack: _nothing,
+          actions: [
+            RoundButton.sign(
+              sign: Sign.dots,
+              semanticLabel: 'Mais ações',
+              onPressed: _nothing,
+              tone: RoundButtonTone.resting,
+            ),
+          ],
+        ),
         FloatingNavBar(
           tabs: _tabs,
           selectedIndex: 0,
@@ -58,9 +79,45 @@ class KitFrame extends StatelessWidget {
           tone: HandCutButtonTone.quiet,
           onPressed: () => showAppSheet<void>(
             context: context,
-            builder: (c) => const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('Trocar projeto'),
+            builder: (c) => Padding(
+              padding: const EdgeInsets.all(SpacingScale.s24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: SpacingScale.s16,
+                children: [
+                  SectionHeader(
+                    title: 'Trocar projeto',
+                    trailing: RoundButton.sign(
+                      sign: Sign.plus,
+                      semanticLabel: 'Fechar',
+                      onPressed: () => Navigator.pop(c),
+                      size: RoundButtonSize.small,
+                      tone: RoundButtonTone.resting,
+                      turns: 0.125,
+                    ),
+                  ),
+                  RowGroup(
+                    children: [
+                      for (final (title, detail, chosen) in _projects)
+                        AppRow(
+                          kind: AppRowKind.setting,
+                          title: title,
+                          lead: AppChoice(chosen: chosen, onChosen: _nothing),
+                          detail: detail,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(
+                    width: double.infinity,
+                    child: AppButton(
+                      label: 'Novo projeto',
+                      onPressed: _nothing,
+                      sign: Sign.plus,
+                      tone: HandCutButtonTone.quiet,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

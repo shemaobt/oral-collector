@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/record_button.dart';
@@ -19,7 +20,7 @@ class KitSound extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 24,
+      spacing: SpacingScale.s24,
       children: [_Recording(), _Microphone()],
     );
   }
@@ -66,7 +67,7 @@ class _Recording extends StatelessWidget {
     final colors = AppColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
+      spacing: SpacingScale.s16,
       children: [
         const RecordingClock(elapsed: Duration(minutes: 3, seconds: 12)),
         WaveformVisualizer(
@@ -75,9 +76,10 @@ class _Recording extends StatelessWidget {
           fillWidth: true,
           height: 60,
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          crossAxisAlignment: CrossAxisAlignment.end,
+        Wrap(
+          alignment: WrapAlignment.spaceEvenly,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          runSpacing: SpacingScale.s16,
           children: [
             const KitItem(
               label: 'Pausar',
