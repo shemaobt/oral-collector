@@ -8,7 +8,6 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/observability/error_reporter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/web/url_history.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
 import '../../../shared/widgets/arrive.dart';
@@ -42,7 +41,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   void initState() {
     super.initState();
     if (_token.isEmpty) return;
-    stripUrlQueryParam('token');
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Router.neglect(context, () => context.go('/reset-password'));
+    });
     _checkLink();
   }
 
