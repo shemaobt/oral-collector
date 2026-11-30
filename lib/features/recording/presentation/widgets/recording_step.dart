@@ -14,6 +14,7 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/recording_clock.dart';
+import '../../../../shared/widgets/status_banner.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../../data/services/storage_guard.dart';
 import '../notifiers/input_device_notifier.dart';
@@ -49,6 +50,8 @@ class RecordingStep extends ConsumerStatefulWidget {
 class _RecordingStepState extends ConsumerState<RecordingStep>
     with WidgetsBindingObserver {
   bool _wasBackgrounded = false;
+  bool _showBackgroundResumeBanner = false;
+  Timer? _backgroundBannerTimer;
   bool _starting = false;
 
   @override
@@ -71,6 +74,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
 
   @override
   void dispose() {
+    _backgroundBannerTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -98,10 +102,12 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           .reactivateAudioSession(),
     );
     if (!mounted) return;
-    showQuickNotice(
-      context,
-      AppLocalizations.of(context).recording_continuedInBackground,
-    );
+    setState(() => _showBackgroundResumeBanner = true);
+    _backgroundBannerTimer?.cancel();
+    _backgroundBannerTimer = Timer(const Duration(seconds: 3), () {
+      if (!mounted) return;
+      setState(() => _showBackgroundResumeBanner = false);
+    });
   }
 
   Future<void> _handleStop(RecordingSessionNotifier notifier) async {
@@ -274,6 +280,11 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                             ((recState.lastCheckpointAt?.inSeconds ?? 0) / 60)
                                 .floor(),
                           ),
+                        ),
+                      if (isActive && _showBackgroundResumeBanner)
+                        StatusBanner(
+                          sign: Sign.info,
+                          text: l10n.recording_continuedInBackground,
                         ),
                       if (hasInterruptedAndReady)
                         Padding(
