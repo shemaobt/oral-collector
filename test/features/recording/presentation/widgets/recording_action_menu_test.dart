@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_action_menu.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 
@@ -67,7 +67,7 @@ void main() {
 
     expect(find.text(l10n.recording_splitRecording), findsNothing);
 
-    await tester.tap(find.byIcon(LucideIcons.moreVertical));
+    await tester.tap(find.byType(RoundButton));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.recording_splitRecording), findsOneWidget);
@@ -77,7 +77,7 @@ void main() {
     await tester.pumpWidget(
       _wrap(_menu(isUnclassified: false, onPick: (_) {})),
     );
-    await tester.tap(find.byIcon(LucideIcons.moreVertical));
+    await tester.tap(find.byType(RoundButton));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.recording_moveCategory), findsOneWidget);
@@ -86,7 +86,7 @@ void main() {
 
   testWidgets('shows the classify item when unclassified', (tester) async {
     await tester.pumpWidget(_wrap(_menu(isUnclassified: true, onPick: (_) {})));
-    await tester.tap(find.byIcon(LucideIcons.moreVertical));
+    await tester.tap(find.byType(RoundButton));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.classify_action), findsOneWidget);
@@ -98,7 +98,7 @@ void main() {
     await tester.pumpWidget(
       _wrap(_menu(isUnclassified: false, onPick: (v) => picked = v)),
     );
-    await tester.tap(find.byIcon(LucideIcons.moreVertical));
+    await tester.tap(find.byType(RoundButton));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(l10n.recording_splitRecording));
