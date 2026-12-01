@@ -15,7 +15,6 @@ import 'package:path_provider/path_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/database/app_database.dart';
-import '../../../core/platform/ffmpeg_ops.dart' as ffmpeg_ops;
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/platform/file_source.dart';
 import '../../../core/platform/web_file_picker.dart' as web_picker;
@@ -455,6 +454,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final currentUserId = ref.read(authNotifierProvider).currentUser?.id;
     final repo = ref.read(localRecordingRepositoryProvider);
     final uploader = ref.read(directRecordingUploaderProvider);
+    final compress = ref.read(compressToM4aProvider);
 
     try {
       await runImportSave(
@@ -466,6 +466,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           currentUserId: currentUserId,
           repo: repo,
           uploader: uploader,
+          compress: compress,
         ),
         onProgress: (count) {
           if (mounted) setState(() => _saveProgress = count);
@@ -497,6 +498,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     required String? currentUserId,
     required LocalRecordingRepository repo,
     required DirectRecordingUploader uploader,
+    required Future<bool> Function(String input, String output) compress,
   }) async {
     String savedFilePath = entry.path;
     int fileSizeBytes = entry.sizeBytes;
@@ -571,7 +573,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         RegExp(r'\.wav$', caseSensitive: false),
         '.m4a',
       );
-      final success = await ffmpeg_ops.compressToM4a(destPath, m4aPath);
+      final success = await compress(destPath, m4aPath);
       if (success) {
         await file_ops.deleteFile(destPath);
         savedFilePath = m4aPath;

@@ -605,6 +605,14 @@
     }
   },
   "import_emptyFile": "empty file",
+  "import_importedCount": "{count, plural, =1{1 audio imported} other{{count} audios imported}}",
+  "@import_importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "import_dropHint": "Drop audio files to import",
   "import_dropActive": "Release to import",
   "import_rejectedTooLarge": "{count, plural, =1{Skipped 1 file over 10 GB: {names}} other{Skipped {count} files over 10 GB: {names}}}",

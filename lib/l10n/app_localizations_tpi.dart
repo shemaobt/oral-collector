@@ -1196,6 +1196,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_emptyFile => 'fail i emti';
 
   @override
+  String import_importedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count odio i kam insait',
+      one: '1 odio i kam insait',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get import_dropHint => 'Drop ol audio fail bilong imotim';
 
   @override

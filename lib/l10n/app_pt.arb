@@ -402,6 +402,14 @@
     }
   },
   "import_emptyFile": "arquivo vazio",
+  "import_importedCount": "{count, plural, =1{1 áudio importado} other{{count} áudios importados}}",
+  "@import_importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "import_dropHint": "Solte arquivos de áudio para importar",
   "import_dropActive": "Solte para importar",
   "import_rejectedTooLarge": "{count, plural, =1{Ignorado 1 arquivo maior que 10 GB: {names}} other{Ignorados {count} arquivos maiores que 10 GB: {names}}}",

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/network/authenticated_client.dart';
 import '../../../core/observability/error_reporter.dart';
+import '../../../core/platform/ffmpeg_ops.dart' as ffmpeg_ops;
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/platform/file_source.dart';
 import '../../../core/platform/web_file_picker.dart' as web_picker;
@@ -107,3 +108,8 @@ typedef AudioFilePicker =
 final audioFilePickerProvider = Provider<AudioFilePicker>(
   (_) => web_picker.pickSingleAudioFile,
 );
+
+final compressToM4aProvider =
+    Provider<Future<bool> Function(String input, String output)>(
+      (_) => ffmpeg_ops.compressToM4a,
+    );

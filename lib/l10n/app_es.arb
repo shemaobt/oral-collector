@@ -390,6 +390,14 @@
     }
   },
   "import_emptyFile": "archivo vacío",
+  "import_importedCount": "{count, plural, =1{1 audio importado} other{{count} audios importados}}",
+  "@import_importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "Mover Categoría",
   "moveCategory_genre": "Género",
   "moveCategory_subcategory": "Subcategoría",

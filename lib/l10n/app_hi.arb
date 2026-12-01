@@ -390,6 +390,14 @@
     }
   },
   "import_emptyFile": "खाली फ़ाइल",
+  "import_importedCount": "{count, plural, =1{1 ऑडियो इम्पोर्ट हुआ} other{{count} ऑडियो इम्पोर्ट हुए}}",
+  "@import_importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "श्रेणी बदलें",
   "moveCategory_genre": "विधा",
   "moveCategory_subcategory": "उपश्रेणी",

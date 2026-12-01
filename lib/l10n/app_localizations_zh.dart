@@ -1155,6 +1155,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_emptyFile => '空文件';
 
   @override
+  String import_importedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已导入 $count 个音频',
+      one: '已导入 1 个音频',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get import_dropHint => '拖放音频文件以导入';
 
   @override

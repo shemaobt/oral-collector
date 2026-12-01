@@ -390,6 +390,14 @@
     }
   },
   "import_emptyFile": "ملف فارغ",
+  "import_importedCount": "{count, plural, =1{تم استيراد مقطع صوتي واحد} other{تم استيراد {count} مقاطع صوتية}}",
+  "@import_importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "نقل الفئة",
   "moveCategory_genre": "النوع",
   "moveCategory_subcategory": "الفئة الفرعية",

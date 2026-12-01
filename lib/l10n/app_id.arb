@@ -390,6 +390,14 @@
     }
   },
   "import_emptyFile": "file kosong",
+  "import_importedCount": "{count, plural, =1{1 audio diimpor} other{{count} audio diimpor}}",
+  "@import_importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "Pindah Kategori",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subkategori",
