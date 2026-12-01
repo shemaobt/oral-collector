@@ -53,11 +53,18 @@ class ConfirmationDraftStore {
 
   static const _keyPrefix = 'com.shema.oralCollector.confirmation_draft.';
 
-  static String _keyFor(String audioPath) => '$_keyPrefix$audioPath';
+  static String _keyFor(String userId, String audioPath) =>
+      '$_keyPrefix$userId|$audioPath';
 
-  Future<void> write(String audioPath, ConfirmationDraft draft) async {
+  static String _legacyKeyFor(String audioPath) => '$_keyPrefix$audioPath';
+
+  Future<void> write(
+    String userId,
+    String audioPath,
+    ConfirmationDraft draft,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
-    final key = _keyFor(audioPath);
+    final key = _keyFor(userId, audioPath);
     if (draft.isBlank) {
       await prefs.remove(key);
       return;
@@ -65,10 +72,18 @@ class ConfirmationDraftStore {
     await prefs.setString(key, jsonEncode(draft._toJson()));
   }
 
-  Future<ConfirmationDraft?> read(String audioPath) async {
+  /// A draft stored before drafts had an owner is adopted by whoever reads it
+  /// first.
+  Future<ConfirmationDraft?> read(String userId, String audioPath) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_keyFor(audioPath));
+    final key = _keyFor(userId, audioPath);
+    final legacyKey = _legacyKeyFor(audioPath);
+    final raw = prefs.getString(key) ?? prefs.getString(legacyKey);
     if (raw == null) return null;
+    if (!prefs.containsKey(key)) {
+      await prefs.setString(key, raw);
+    }
+    await prefs.remove(legacyKey);
     // A draft is disposable: unreadable stored text opens an empty form rather
     // than taking the screen down with it.
     try {
@@ -80,8 +95,8 @@ class ConfirmationDraftStore {
     }
   }
 
-  Future<void> clear(String audioPath) async {
+  Future<void> clear(String userId, String audioPath) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_keyFor(audioPath));
+    await prefs.remove(_keyFor(userId, audioPath));
   }
 }

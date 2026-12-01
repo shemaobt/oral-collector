@@ -116,6 +116,10 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   bool _descriptionTouched = false;
   bool _draftDirty = false;
   bool _draftClosed = false;
+  late final String? _draftOwnerId = ref
+      .read(authNotifierProvider)
+      .currentUser
+      ?.id;
 
   // Captured in initState so dispose() can clear the marker without touching
   // `ref` — flutter_riverpod 2.x invalidates `ref` before State.dispose runs
@@ -276,7 +280,9 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     _draftWriteTimer?.cancel();
     _draftWriteTimer = null;
     if (_draftClosed || !_draftDirty) return;
-    unawaited(_draftStore.write(widget.result.filePath, _currentDraft));
+    final owner = _draftOwnerId;
+    if (owner == null) return;
+    unawaited(_draftStore.write(owner, widget.result.filePath, _currentDraft));
   }
 
   void _releaseDecision() => _pendingDecisionController.update(
@@ -290,11 +296,15 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     _draftWriteTimer = null;
     _draftClosed = true;
     _draftDirty = false;
-    await _draftStore.clear(widget.result.filePath);
+    final owner = _draftOwnerId;
+    if (owner == null) return;
+    await _draftStore.clear(owner, widget.result.filePath);
   }
 
   Future<void> _restoreDraft() async {
-    final draft = await _draftStore.read(widget.result.filePath);
+    final owner = _draftOwnerId;
+    if (owner == null) return;
+    final draft = await _draftStore.read(owner, widget.result.filePath);
     if (!mounted || draft == null) return;
     // A late read must never fight the person typing: whatever they already
     // touched wins, and what is restored puts the caret after the text rather

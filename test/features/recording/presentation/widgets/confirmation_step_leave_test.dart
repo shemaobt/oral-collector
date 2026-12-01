@@ -20,9 +20,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
@@ -71,6 +74,13 @@ final _storyteller = Storyteller(
   externalAcceptanceConfirmed: true,
   createdAt: DateTime(2024, 1, 1),
 );
+
+class _SignedIn extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(id: 'u1', email: 'u1@x.org', isPlatformAdmin: false),
+  );
+}
 
 class _EmptyApiRepo implements RecordingApiRepository {
   @override
@@ -153,6 +163,7 @@ late RecordingSessionRepository _sessions;
 ProviderContainer _makeContainer({PendingRecovery? pendingRecovery}) {
   final container = ProviderContainer(
     overrides: [
+      authNotifierProvider.overrideWith(_SignedIn.new),
       appDatabaseProvider.overrideWithValue(_db),
       recoveryCoordinatorProvider.overrideWith(
         (ref) => RecoveryCoordinator(
