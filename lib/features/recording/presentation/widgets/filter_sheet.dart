@@ -30,14 +30,11 @@ class RecordingsFilterSheet extends ConsumerStatefulWidget {
 }
 
 class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
-  late final _now = ref.read(recordingsListNotifierProvider).filter;
-  late String? _genreId = _now.genreId;
-  late String? _subcategoryId = _now.subcategoryId;
-  late String? _storytellerId = _now.storytellerId;
-  late String? _userId = _now.userId;
-  late bool _onlyNeedsCleaning = _now.onlyNeedsCleaning;
-  int? _count;
-  int _asked = 0;
+  String? _genreId;
+  String? _subcategoryId;
+  String? _storytellerId;
+  String? _userId;
+  bool _onlyNeedsCleaning = false;
 
   RecordingFilter get _draft => (
     genreId: _genreId,
@@ -47,39 +44,34 @@ class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
     onlyNeedsCleaning: _onlyNeedsCleaning,
   );
 
+  void _load(RecordingFilter filter) {
+    _genreId = filter.genreId;
+    _subcategoryId = filter.subcategoryId;
+    _storytellerId = filter.storytellerId;
+    _userId = filter.userId;
+    _onlyNeedsCleaning = filter.onlyNeedsCleaning;
+  }
+
   @override
   void initState() {
     super.initState();
+    _load(ref.read(recordingsListNotifierProvider).filter);
     Future.microtask(() {
       ref
           .read(projectStorytellersNotifierProvider.notifier)
           .fetch(widget.projectId);
       ref.read(memberNotifierProvider.notifier).fetchMembers(widget.projectId);
+      _preview();
     });
-    _askCount();
   }
 
-  Future<void> _askCount() async {
-    final asked = ++_asked;
-    final count = await ref
-        .read(recordingsListNotifierProvider.notifier)
-        .countMatching(_draft);
-    if (!mounted || asked != _asked) return;
-    setState(() => _count = count);
-  }
+  void _preview() =>
+      ref.read(recordingsListNotifierProvider.notifier).previewFilter(_draft);
 
   void _choose(VoidCallback change) {
-    setState(() {
-      change();
-      _count = null;
-    });
-    _askCount();
+    setState(change);
+    _preview();
   }
-
-  void _clear() => _choose(() {
-    _genreId = _subcategoryId = _storytellerId = _userId = null;
-    _onlyNeedsCleaning = false;
-  });
 
   Future<void> _apply() async {
     Navigator.of(context).pop();
@@ -90,7 +82,9 @@ class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final window = AppWindow.contains(context);
-    final count = _count;
+    final count = ref.watch(
+      recordingsListNotifierProvider.select((s) => s.previewCount),
+    );
     return SafeArea(
       top: false,
       minimum: EdgeInsets.only(bottom: window ? 0 : SpacingScale.s20),
@@ -146,7 +140,7 @@ class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
                   AppButton(
                     label: l10n.common_clear,
                     tone: HandCutButtonTone.quietOnCard,
-                    onPressed: _clear,
+                    onPressed: () => _choose(() => _load(noRecordingFilter)),
                   ),
                   Expanded(
                     child: AppButton(

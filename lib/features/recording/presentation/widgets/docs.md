@@ -135,8 +135,8 @@ Path: @/lib/features/recording/presentation/widgets
   filter on `RecordingsListState`, each removable back through the matching
   notifier setter.
 - `RecordingsFilterSheet` (`filter_sheet.dart`) edits a draft and applies it
-  in one `applyFilter`; its number is `countMatching` for the draft, and an
-  older answer never replaces a newer one.
+  in one `applyFilter`; its number is the notifier's `previewCount`, asked
+  through `previewFilter` on each change.
 - **The card is three rows, and the design package is what makes it three.**
   Title line (title, upload glyph, date), an optional description line, and a
   footer (tag, full classification, pendency chip, chevron). The title line is
