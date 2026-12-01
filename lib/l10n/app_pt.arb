@@ -1050,5 +1050,8 @@
   "profile_leavePendingUnsent": "{count, plural, =1{1 gravação ainda não foi enviada. Ela fica guardada aqui e só segue quando você entrar de novo neste aparelho.} other{{count} gravações ainda não foram enviadas. Elas ficam guardadas aqui e só seguem quando você entrar de novo neste aparelho.}}",
   "profile_leavePendingUnsaved": "{count, plural, =1{1 gravação ainda não foi salva. Ela fica guardada aqui e só segue quando você entrar de novo neste aparelho.} other{{count} gravações ainda não foram salvas. Elas ficam guardadas aqui e só seguem quando você entrar de novo neste aparelho.}}",
   "profile_leavePendingBoth": "{unsent, plural, =1{1 gravação ainda não foi enviada} other{{unsent} gravações ainda não foram enviadas}} e {unsaved, plural, =1{1 não foi salva} other{{unsaved} não foram salvas}}. Elas ficam guardadas aqui e só seguem quando você entrar de novo neste aparelho.",
-  "profile_leaveAnyway": "Sair mesmo assim"
+  "profile_leaveAnyway": "Sair mesmo assim",
+  "paraSalvar_mostRecent": "a mais recente",
+  "paraSalvar_continue": "Continuar gravando",
+  "paraSalvar_when": "{day}, {time}"
 }

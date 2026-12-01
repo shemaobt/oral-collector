@@ -3281,4 +3281,15 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'Ondoka hata hivyo';
+
+  @override
+  String get paraSalvar_mostRecent => 'ya hivi punde';
+
+  @override
+  String get paraSalvar_continue => 'Endelea kurekodi';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
 }

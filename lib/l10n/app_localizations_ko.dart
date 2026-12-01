@@ -3144,4 +3144,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => '그래도 로그아웃';
+
+  @override
+  String get paraSalvar_mostRecent => '가장 최근';
+
+  @override
+  String get paraSalvar_continue => '녹음 계속';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day $time';
+  }
 }

@@ -3260,4 +3260,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'Tetap keluar';
+
+  @override
+  String get paraSalvar_mostRecent => 'terbaru';
+
+  @override
+  String get paraSalvar_continue => 'Lanjutkan merekam';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
 }

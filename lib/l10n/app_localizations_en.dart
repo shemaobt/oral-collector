@@ -3282,4 +3282,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'Log out anyway';
+
+  @override
+  String get paraSalvar_mostRecent => 'most recent';
+
+  @override
+  String get paraSalvar_continue => 'Continue recording';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
 }

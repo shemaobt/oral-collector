@@ -3117,4 +3117,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => '仍然退出登录';
+
+  @override
+  String get paraSalvar_mostRecent => '最新';
+
+  @override
+  String get paraSalvar_continue => '继续录音';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day $time';
+  }
 }

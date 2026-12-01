@@ -3274,4 +3274,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'تسجيل الخروج على أي حال';
+
+  @override
+  String get paraSalvar_mostRecent => 'الأحدث';
+
+  @override
+  String get paraSalvar_continue => 'متابعة التسجيل';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day، $time';
+  }
 }

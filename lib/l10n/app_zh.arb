@@ -1283,5 +1283,8 @@
   "profile_leavePendingUnsent": "{count, plural, other{{count} 条录音尚未发送。它们保存在这里，只有你在此设备上重新登录后才会继续。}}",
   "profile_leavePendingUnsaved": "{count, plural, other{{count} 条录音尚未保存。它们保存在这里，只有你在此设备上重新登录后才会继续。}}",
   "profile_leavePendingBoth": "{unsent, plural, other{{unsent} 条录音尚未发送}}，{unsaved, plural, other{{unsaved} 条尚未保存}}。它们保存在这里，只有你在此设备上重新登录后才会继续。",
-  "profile_leaveAnyway": "仍然退出登录"
+  "profile_leaveAnyway": "仍然退出登录",
+  "paraSalvar_mostRecent": "最新",
+  "paraSalvar_continue": "继续录音",
+  "paraSalvar_when": "{day} {time}"
 }
