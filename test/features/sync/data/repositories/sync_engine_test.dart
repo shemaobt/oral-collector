@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,6 +87,7 @@ LocalRecording makeRecording({
 }) {
   return LocalRecording(
     id: id,
+    userId: 'user-a',
     reviewFlagsJson: '[]',
     // The metadata outbox defaults (ENG-403): this row owes the server no edit.
     metadataSyncStatus: 'synced',
@@ -163,6 +166,10 @@ void main() {
   tearDown(() {
     tempDir.deleteSync(recursive: true);
   });
+
+  void stubQueue(List<LocalRecording> recordings) => when(
+    () => mockRepo.getPendingUploadsOf('user-a'),
+  ).thenAnswer((_) async => recordings);
 
   SyncEngineImpl buildEngine(
     MockClient httpClient, {
@@ -304,7 +311,7 @@ void main() {
       testFile.writeAsBytesSync(Uint8List(1024));
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async {
+      when(() => mockRepo.getPendingUploadsOf('user-a')).thenAnswer((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 200));
         return [];
       });
@@ -319,7 +326,7 @@ void main() {
       await first;
       await second;
 
-      verify(() => mockRepo.getPendingUploads()).called(1);
+      verify(() => mockRepo.getPendingUploadsOf('user-a')).called(1);
       httpClient.close();
     });
 
@@ -331,7 +338,7 @@ void main() {
 
       await engine.processQueue();
 
-      verifyNever(() => mockRepo.getPendingUploads());
+      verifyNever(() => mockRepo.getPendingUploadsOf('user-a'));
       httpClient.close();
     });
 
@@ -344,20 +351,20 @@ void main() {
 
       await engine.processQueue(wifiOnly: true);
 
-      verifyNever(() => mockRepo.getPendingUploads());
+      verifyNever(() => mockRepo.getPendingUploadsOf('user-a'));
       httpClient.close();
     });
 
     test('processes empty queue', () async {
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => []);
+      stubQueue([]);
 
       final httpClient = buildSuccessClient();
       final engine = buildEngine(httpClient);
 
       await engine.processQueue();
 
-      verify(() => mockRepo.getPendingUploads()).called(1);
+      verify(() => mockRepo.getPendingUploadsOf('user-a')).called(1);
       expect(engine.isProcessing, isFalse);
       httpClient.close();
     });
@@ -369,7 +376,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = buildSuccessClient();
@@ -396,7 +403,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = buildSuccessClient();
@@ -426,7 +433,7 @@ void main() {
           makeRecording(id: 'rec-2', localFilePath: testFile.path),
           makeRecording(id: 'rec-3', localFilePath: testFile.path),
         ];
-        when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => recs);
+        stubQueue(recs);
         for (final id in ['rec-1', 'rec-2', 'rec-3']) {
           stubRepoForUpload(testFile.path, id: id);
         }
@@ -466,7 +473,7 @@ void main() {
         makeRecording(id: 'rec-2', localFilePath: testFile.path),
         makeRecording(id: 'rec-3', localFilePath: testFile.path),
       ];
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => recs);
+      stubQueue(recs);
       for (final id in ['rec-1', 'rec-2', 'rec-3']) {
         stubRepoForUpload(testFile.path, id: id);
       }
@@ -507,7 +514,7 @@ void main() {
           makeRecording(id: 'rec-2', localFilePath: testFile.path),
           makeRecording(id: 'rec-3', localFilePath: testFile.path),
         ];
-        when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => recs);
+        stubQueue(recs);
         for (final id in ['rec-1', 'rec-2', 'rec-3']) {
           stubRepoForUpload(testFile.path, id: id);
         }
@@ -545,7 +552,7 @@ void main() {
         return wifiCalls <= 4;
       });
 
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => recs);
+      stubQueue(recs);
       for (var i = 0; i < 5; i++) {
         stubRepoForUpload(files[i].path, id: 'rec-$i');
       }
@@ -588,7 +595,7 @@ void main() {
       );
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
 
       final httpClient = buildSuccessClient();
       final engine = buildEngine(httpClient);
@@ -610,7 +617,7 @@ void main() {
       );
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
 
       final httpClient = buildSuccessClient();
       final engine = buildEngine(httpClient);
@@ -632,7 +639,7 @@ void main() {
       );
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = buildSuccessClient();
@@ -654,7 +661,7 @@ void main() {
       );
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
 
       final httpClient = buildSuccessClient();
       final engine = buildEngine(httpClient);
@@ -663,7 +670,7 @@ void main() {
 
       // The queue ran and saw the row, but left it untouched — proving the row
       // was skipped specifically, not that the whole pass no-op'd.
-      verify(() => mockRepo.getPendingUploads()).called(1);
+      verify(() => mockRepo.getPendingUploadsOf('user-a')).called(1);
       verifyNever(() => mockRepo.markAsUploading(any()));
       verifyNever(() => mockRepo.updateRecording(any(), any()));
       httpClient.close();
@@ -686,9 +693,7 @@ void main() {
         }
 
         when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-        when(
-          () => mockRepo.getPendingUploads(),
-        ).thenAnswer((_) async => recordings);
+        stubQueue(recordings);
 
         for (var i = 0; i < 5; i++) {
           stubRepoForUpload(files[i].path, id: 'rec-$i');
@@ -762,7 +767,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -794,7 +799,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -821,7 +826,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -848,7 +853,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(429);
@@ -868,7 +873,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(403);
@@ -889,7 +894,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(409);
@@ -933,7 +938,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -999,7 +1004,7 @@ void main() {
         );
 
         when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-        when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+        stubQueue([rec]);
         stubRepoForUpload(testFile.path, description: 'too short');
 
         var createCalls = 0;
@@ -1041,7 +1046,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       var createCalls = 0;
@@ -1091,7 +1096,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(422);
@@ -1113,7 +1118,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(400);
@@ -1134,7 +1139,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -1165,7 +1170,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(400);
@@ -1198,7 +1203,7 @@ void main() {
       );
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
       when(
         () => mockRepo.getRecordingById('rec-1'),
@@ -1232,7 +1237,7 @@ void main() {
         final rec = makeRecording(localFilePath: missingPath);
 
         when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-        when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+        stubQueue([rec]);
         stubRepoForUpload(missingPath);
 
         final httpClient = buildSuccessClient();
@@ -1258,7 +1263,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -1316,7 +1321,7 @@ void main() {
         final rec = makeRecording(localFilePath: testFile.path);
 
         when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-        when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+        stubQueue([rec]);
         stubRepoForUpload(testFile.path);
 
         final httpClient = MockClient((request) async {
@@ -1382,7 +1387,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -1442,7 +1447,7 @@ void main() {
       ).called(greaterThanOrEqualTo(1));
       verify(() => mockRepo.markAsUploading('rec-1')).called(1);
       verify(() => mockRepo.markAsUploaded('rec-1', 'srv-1', any())).called(1);
-      verifyNever(() => mockRepo.getPendingUploads());
+      verifyNever(() => mockRepo.getPendingUploadsOf('user-a'));
       httpClient.close();
     });
 
@@ -1481,6 +1486,97 @@ void main() {
       verify(() => mockConnectivity.isOnline).called(1);
       verifyNever(() => mockRepo.markAsUploading(any()));
       httpClient.close();
+    });
+  });
+
+  group('whose recordings are sent', () {
+    late AppDatabase db;
+    late LocalRecordingRepository repo;
+    late List<String> postedTitles;
+    late MockClient client;
+
+    setUp(() async {
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      repo = LocalRecordingRepository(db);
+      postedTitles = [];
+      client = MockClient((request) async {
+        if (request.method == 'POST' &&
+            request.url.path == '/api/oc/recordings') {
+          postedTitles.add(jsonDecode(request.body)['title'] as String);
+        }
+        return http.Response('bad request', 400);
+      });
+      when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
+      when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => true);
+      for (final (id, owner) in [('a', 'A'), ('b', 'B'), ('none', null)]) {
+        final file = File('${tempDir.path}/$id.m4a')..writeAsBytesSync([0]);
+        await repo.insertRecording(
+          LocalRecordingsCompanion(
+            id: Value(id),
+            projectId: const Value('proj-1'),
+            genreId: const Value('genre-1'),
+            title: Value(id),
+            description: const Value(
+              'A description with enough substance to be accepted',
+            ),
+            localFilePath: Value(file.path),
+            recordedAt: Value(DateTime(2024)),
+            userId: Value(owner),
+          ),
+        );
+      }
+    });
+
+    tearDown(() => db.close());
+
+    SyncEngineImpl engineFor(String? signedIn) {
+      final authClient = AuthenticatedClient(
+        client: client,
+        storage: mockStorage,
+      );
+      return SyncEngineImpl(
+        recordingRepo: repo,
+        storytellerRepo: LocalStorytellerRepository(db),
+        connectivity: mockConnectivity,
+        client: authClient,
+        recordingApi: apiRepoFor(authClient),
+        signedInUserId: () => signedIn,
+      );
+    }
+
+    test('a pass sends only the signed-in person\'s recording', () async {
+      final b = await repo.getRecordingById('b');
+      final none = await repo.getRecordingById('none');
+
+      await engineFor('A').processQueue();
+
+      expect(postedTitles, ['a']);
+      expect(await repo.getRecordingById('b'), b);
+      expect(await repo.getRecordingById('none'), none);
+    });
+
+    test('with nobody signed in, no trigger sends or changes a row', () async {
+      final before = await db.select(db.localRecordings).get();
+      final engine = engineFor(null);
+
+      await engine.processQueue();
+      await engine.uploadSingle('a');
+      await engine.uploadSingle('none');
+
+      expect(postedTitles, isEmpty);
+      expect(await db.select(db.localRecordings).get(), before);
+    });
+
+    test('one recording by id is sent only for its owner', () async {
+      final b = await repo.getRecordingById('b');
+      final engine = engineFor('A');
+
+      await engine.uploadSingle('b');
+      await engine.uploadSingle('none');
+      await engine.uploadSingle('a');
+
+      expect(postedTitles, ['a']);
+      expect(await repo.getRecordingById('b'), b);
     });
   });
 }

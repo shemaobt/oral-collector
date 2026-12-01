@@ -142,7 +142,9 @@ class SyncEngineImpl implements SyncEngine {
 
       await _processPendingStorytellers();
 
-      final pending = await _recordingRepo.getPendingUploads();
+      final pending = await _recordingRepo.getPendingUploadsOf(
+        _signedInUserId(),
+      );
 
       final eligible = <LocalRecording>[];
       for (final recording in pending) {
@@ -200,8 +202,7 @@ class SyncEngineImpl implements SyncEngine {
       if (wifiOnly && !await _connectivity.isOnWifi) break;
 
       final outcome = await _uploadRecording(
-        recording.id,
-        recording.localFilePath,
+        recording,
         deleteAfterUpload: deleteAfterUpload,
         onProgress: onProgress,
       );
@@ -240,8 +241,7 @@ class SyncEngineImpl implements SyncEngine {
         late final Future<void> entry;
         entry =
             _uploadRecording(
-                  recording.id,
-                  recording.localFilePath,
+                  recording,
                   deleteAfterUpload: deleteAfterUpload,
                   onProgress: onProgress,
                 )
@@ -277,8 +277,7 @@ class SyncEngineImpl implements SyncEngine {
     if (!online) return;
 
     await _uploadRecording(
-      recording.id,
-      recording.localFilePath,
+      recording,
       deleteAfterUpload: deleteAfterUpload,
       onProgress: onProgress,
     );
@@ -302,12 +301,17 @@ class SyncEngineImpl implements SyncEngine {
   }
 
   Future<_UploadOutcome> _uploadRecording(
-    String id,
-    String localFilePath, {
+    LocalRecording queued, {
     bool deleteAfterUpload = false,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
   }) async {
+    final id = queued.id;
+    final localFilePath = queued.localFilePath;
+    final owner = queued.userId;
+    if (owner == null || owner != _signedInUserId()) {
+      return _UploadOutcome.skipped;
+    }
     try {
       final resolvedPath = await _resolveFilePath(localFilePath);
       if (resolvedPath == null) {

@@ -85,6 +85,7 @@ void main() {
       LocalRecordingsCompanion(
         id: const Value('parent'),
         projectId: const Value('proj-1'),
+        userId: const Value('user-a'),
         genreId: const Value('g-1'),
         title: const Value('Ruth: the sons marry'),
         description: const Value('Ruth 1:4, told aloud in Hawaiian.'),

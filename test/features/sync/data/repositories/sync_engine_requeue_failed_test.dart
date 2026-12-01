@@ -76,6 +76,7 @@ void main() {
           LocalRecordingsCompanion.insert(
             id: id,
             projectId: 'proj-1',
+            userId: const Value('user-a'),
             genreId: 'genre-1',
             localFilePath: localFilePath,
             title: const Value('A recording'),

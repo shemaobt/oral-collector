@@ -152,6 +152,7 @@ void main() {
         LocalRecordingsCompanion(
           id: const Value('rec_after'),
           projectId: const Value('proj-1'),
+          userId: const Value('user-a'),
           genreId: const Value('g-1'),
           title: const Value('Rec After Storyteller'),
           // Long enough for the create-time description rule (ENG-354), which
