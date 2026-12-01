@@ -7,6 +7,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import 'notifiers/interrupted_sessions_notifier.dart';
+import 'notifiers/recording_session_notifier.dart';
+import 'save_recording/save_recording_form.dart';
 import 'widgets/confirmation_step.dart';
 
 /// Hosts the [ConfirmationStep] for a crash-recovered recording. The audio is
@@ -22,13 +24,27 @@ class RecoveryConfirmScreen extends ConsumerWidget {
     final pending = ref.watch(pendingRecoveryProvider);
     final l10n = AppLocalizations.of(context);
 
-    // Nothing pending (e.g. a refresh/deep-link straight to this route): there
-    // is nothing to confirm, so bounce home.
-    if (pending == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) context.go('/home');
-      });
-      return const SizedBox.shrink();
+    if (pending == null) return const SizedBox.shrink();
+
+    void clearPending() =>
+        ref.read(pendingRecoveryProvider.notifier).state = null;
+
+    final router = GoRouter.of(context);
+    void leave() {
+      clearPending();
+      context.go('/home');
+    }
+
+    if (!ref.watch(isWebPlatformProvider)) {
+      return Scaffold(
+        body: SaveRecordingForm(
+          target: pending.result,
+          onSaved: leave,
+          onLater: leave,
+          onDiscarded: leave,
+          onGivenBack: () => router.go('/recovery-confirm'),
+        ),
+      );
     }
 
     final notifier = ref.read(interruptedSessionsNotifierProvider.notifier);
@@ -39,9 +55,6 @@ class RecoveryConfirmScreen extends ConsumerWidget {
     final subcategory = genre?.subcategories
         .where((s) => s.id == pending.subcategoryId)
         .firstOrNull;
-
-    void clearPending() =>
-        ref.read(pendingRecoveryProvider.notifier).state = null;
 
     return Scaffold(
       appBar: ScreenHeader(title: l10n.recording_saveRecording),

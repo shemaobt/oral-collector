@@ -9,7 +9,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
@@ -23,7 +26,6 @@ import 'package:oral_collector/features/recording/domain/entities/server_recordi
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
-import 'package:oral_collector/features/recording/presentation/recovery_confirm_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/confirmation_step.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
@@ -95,6 +97,16 @@ class _EmptyApiRepo implements RecordingApiRepository {
       throw UnimplementedError('${invocation.memberName} not expected in test');
 }
 
+class _SignedIn extends AuthNotifier {
+  _SignedIn(this._id);
+  final String _id;
+
+  @override
+  AuthState build() => AuthState(
+    currentUser: User(id: _id, email: '$_id@x.org', isPlatformAdmin: false),
+  );
+}
+
 class _FakeProjectNotifier extends ProjectNotifier {
   @override
   ProjectState build() => const ProjectState(
@@ -134,9 +146,13 @@ class _FakeGenreNotifier extends GenreNotifier {
 /// container down while that microtask is still queued throws "used after
 /// dispose" — and a dead process disposes nothing anyway. Every provider in
 /// these overrides is an in-memory fake, so leaving them is free.
-ProviderContainer _makeContainer({PendingRecovery? pendingRecovery}) {
+ProviderContainer _makeContainer({
+  PendingRecovery? pendingRecovery,
+  String userId = 'a',
+}) {
   final container = ProviderContainer(
     overrides: [
+      authNotifierProvider.overrideWith(() => _SignedIn(userId)),
       projectNotifierProvider.overrideWith(_FakeProjectNotifier.new),
       projectStorytellersNotifierProvider.overrideWith(
         _FakeProjectStorytellersNotifier.new,
@@ -308,32 +324,6 @@ void main() {
     await _settle(tester);
   });
 
-  testWidgets('2 — a gravação recuperada de crash também volta preenchida', (
-    tester,
-  ) async {
-    final first = _makeContainer();
-    await tester.pumpWidget(_confirmationApp(first, _recordingA));
-    await _settle(tester);
-    await _fillTheForm(tester);
-    await _killTheTree(tester);
-
-    final second = _makeContainer(
-      pendingRecovery: const PendingRecovery(
-        result: _recordingA,
-        sessionId: 'sess-1',
-        genreId: 'g1',
-        subcategoryId: null,
-      ),
-    );
-    await tester.pumpWidget(_app(second, const RecoveryConfirmScreen()));
-    await _settle(tester);
-
-    _expectFilledIn(tester);
-
-    await tester.pumpWidget(const SizedBox());
-    await _settle(tester);
-  });
-
   testWidgets('3 — o rascunho de uma gravação não vaza para outra', (
     tester,
   ) async {
@@ -431,4 +421,79 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await _settle(tester);
   });
+
+  testWidgets(
+    '6 — outra pessoa abrindo a mesma gravação vê o formulário vazio',
+    (tester) async {
+      await tester.pumpWidget(_confirmationApp(_makeContainer(), _recordingA));
+      await _settle(tester);
+      await _fillTheForm(tester);
+      await _killTheTree(tester);
+
+      await tester.pumpWidget(
+        _confirmationApp(_makeContainer(userId: 'b'), _recordingA),
+      );
+      await _settle(tester);
+
+      _expectBlank(tester);
+
+      await tester.pumpWidget(const SizedBox());
+      await _settle(tester);
+    },
+  );
+
+  testWidgets('7 — quem escreveu o rascunho o encontra de volta depois de B', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_confirmationApp(_makeContainer(), _recordingA));
+    await _settle(tester);
+    await _fillTheForm(tester);
+    await _killTheTree(tester);
+
+    await tester.pumpWidget(
+      _confirmationApp(_makeContainer(userId: 'b'), _recordingA),
+    );
+    await _settle(tester);
+    await _killTheTree(tester);
+
+    await tester.pumpWidget(_confirmationApp(_makeContainer(), _recordingA));
+    await _settle(tester);
+
+    _expectFilledIn(tester);
+
+    await tester.pumpWidget(const SizedBox());
+    await _settle(tester);
+  });
+
+  testWidgets(
+    '8 — rascunho antigo, sem dono, é de quem abrir primeiro e continua dele',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'com.shema.oralCollector.confirmation_draft.${_recordingA.filePath}':
+            '{"title":"$_typedTitle","description":"$_typedDescription",'
+            '"storytellerId":"st1"}',
+      });
+
+      await tester.pumpWidget(_confirmationApp(_makeContainer(), _recordingA));
+      await _settle(tester);
+      _expectFilledIn(tester);
+      await _killTheTree(tester);
+
+      await tester.pumpWidget(
+        _confirmationApp(_makeContainer(userId: 'b'), _recordingA),
+      );
+      await _settle(tester);
+
+      _expectBlank(tester);
+      await _killTheTree(tester);
+
+      await tester.pumpWidget(_confirmationApp(_makeContainer(), _recordingA));
+      await _settle(tester);
+
+      _expectFilledIn(tester);
+
+      await tester.pumpWidget(const SizedBox());
+      await _settle(tester);
+    },
+  );
 }

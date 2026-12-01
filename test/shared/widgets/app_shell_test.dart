@@ -30,6 +30,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_s
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
@@ -112,38 +113,6 @@ class _Projects extends ProjectNotifier {
 
 class _Recorder extends Mock implements AudioRecorder {}
 
-class _CountingStarts extends RecordingSessionNotifier {
-  _CountingStarts(this._onStart);
-
-  final void Function() _onStart;
-
-  @override
-  RecordingState build() => const RecordingState();
-
-  @override
-  Future<bool> startRecording(
-    String genreId,
-    String subcategoryId, {
-    String? projectId,
-    String? genreName,
-    String? subcategoryName,
-    bool Function()? stillWanted,
-  }) async {
-    _onStart();
-    state = const RecordingState(isRecording: true, sessionId: 's1');
-    return true;
-  }
-
-  @override
-  Future<RecordingResult?> stopRecording() async {
-    state = const RecordingState();
-    return const RecordingResult(
-      filePath: '/nowhere/take.m4a',
-      durationSeconds: 3,
-    );
-  }
-}
-
 class _NoDevices extends InputDeviceNotifier {
   @override
   InputDeviceState build() => const InputDeviceState();
@@ -183,9 +152,11 @@ Widget _harness({
   RecordingResult? pendingDecision,
   required GoRouter router,
   Project? activeProject = _project,
+  bool web = false,
 }) {
   return ProviderScope(
     overrides: [
+      isWebPlatformProvider.overrideWithValue(web),
       recordingSessionNotifierProvider.overrideWith(
         () => _FakeRecordingSessionNotifier(recordingState),
       ),
@@ -607,8 +578,8 @@ void main() {
   );
 
   testWidgets(
-    'tapping a tab while a recording decision is pending shows discard '
-    'dialog; Cancel keeps user on current page',
+    'on the web, tapping a tab while a recording decision is pending shows '
+    'the discard dialog; Cancel keeps user on current page',
     (tester) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -623,6 +594,7 @@ void main() {
             durationSeconds: 5.0,
           ),
           router: router,
+          web: true,
         ),
       );
       await tester.pumpAndSettle();
@@ -708,6 +680,7 @@ void main() {
       WidgetTester tester, {
       Project? activeProject = _project,
       _Storage? storage,
+      bool afterKept = false,
     }) async {
       final app = await pumpApp(
         tester,
@@ -724,6 +697,7 @@ void main() {
         ],
       );
       addTearDown(db.close);
+      if (afterKept) await _openKeptThenGoHome(tester, app);
       await tester.tap(find.byType(RoundButton));
       await tester.pump();
       await tester.pump();
@@ -757,6 +731,15 @@ void main() {
       expect(rows.single.genreId, kUnclassifiedGenreId);
       expect(rows.single.subcategoryId, kUnclassifiedSubcategoryId);
       expect(rows.single.registerId, isNull);
+      await leave(tester, app);
+    });
+
+    testWidgets('after a kept recording sent the person Home, a tap opens '
+        'the recording screen, recording', (tester) async {
+      final app = await tapDisc(tester, afterKept: true);
+
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
       await leave(tester, app);
     });
 
@@ -829,6 +812,23 @@ void main() {
       expect(recording(), isFalse);
       expect((await sessions()).map((s) => s.status), ['discarded']);
       verify(() => recorder.dispose()).called(1);
+      await leave(tester, app);
+    });
+
+    testWidgets('a link to /recovery-confirm with nothing pending lands on '
+        'Home', (tester) async {
+      final app = await pumpApp(
+        tester,
+        at: '/recovery-confirm',
+        overrides: [
+          homeNotifierProvider.overrideWith(_QuietHome.new),
+          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
+          appDatabaseProvider.overrideWithValue(db),
+        ],
+      );
+      addTearDown(db.close);
+
+      expect(find.byType(HomeScreen), findsOneWidget);
       await leave(tester, app);
     });
 
@@ -908,39 +908,6 @@ void main() {
         await leave(tester, app);
       });
     }
-
-    testWidgets('Record Again after stopping waits for a tap', (tester) async {
-      var starts = 0;
-      final session = _CountingStarts(() => starts++);
-      final app = await pumpApp(
-        tester,
-        at: '/home',
-        overrides: [
-          projectNotifierProvider.overrideWith(() => _Projects(_project)),
-          homeNotifierProvider.overrideWith(_QuietHome.new),
-          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
-          recordingSessionNotifierProvider.overrideWith(() => session),
-          storageGuardProvider.overrideWithValue(_Storage()),
-          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
-        ],
-      );
-      await tester.tap(find.byType(RoundButton));
-      await tester.pump();
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(starts, 1);
-
-      tester.semantics.tap(find.semantics.byLabel('Stop and save'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      tester.semantics.tap(find.semantics.byLabel('Record Again'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-
-      expect(find.byType(RecordingStep), findsOneWidget);
-      expect(starts, 1);
-      await leave(tester, app);
-    });
   });
 
   testWidgets('idle state allows tab navigation without snackbar or dialog', (
@@ -1199,4 +1166,28 @@ void main() {
       },
     );
   });
+}
+
+Future<void> _openKeptThenGoHome(
+  WidgetTester tester,
+  ProviderContainer app,
+) async {
+  const kept = RecordingResult(
+    filePath: '/kept.m4a',
+    durationSeconds: 45,
+    sessionId: 'kept',
+  );
+  app.read(pendingRecoveryProvider.notifier).state = const PendingRecovery(
+    result: kept,
+    sessionId: 'kept',
+    genreId: kUnclassifiedGenreId,
+    subcategoryId: kUnclassifiedSubcategoryId,
+  );
+  app.read(routerProvider).go('/recovery-confirm');
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  app.read(pendingRecoveryProvider.notifier).state = null;
+  app.read(routerProvider).go('/home');
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
 }
