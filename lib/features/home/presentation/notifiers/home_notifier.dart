@@ -23,6 +23,7 @@ class HomeNotifier extends Notifier<HomeState> {
   int _localIncompleteCount = 0;
   List<String> _notSentIds = const [];
   int _notFinishedCount = 0;
+  int _load = 0;
   ProviderSubscription<Object?>? _projectStats;
 
   @override
@@ -69,6 +70,7 @@ class HomeNotifier extends Notifier<HomeState> {
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
     if (projectId == null) return;
 
+    final load = ++_load;
     _localOnlyCount = 0;
     _localOnlyDuration = 0;
     _localUnclassifiedCount = 0;
@@ -85,11 +87,13 @@ class HomeNotifier extends Notifier<HomeState> {
     final repo = ref.read(localRecordingRepositoryProvider);
     if (ref.read(isWebPlatformProvider)) {
       final begun = await repo.getPendingWebUploads();
+      if (load != _load) return;
       _notFinishedCount = begun
           .where((r) => r.projectId == projectId && r.userId == userId)
           .length;
     } else {
       final localOnly = await repo.getLocalOnlyStats(projectId, userId);
+      if (load != _load) return;
       _localOnlyCount = localOnly.count;
       _localOnlyDuration = localOnly.durationSeconds;
 
@@ -97,12 +101,12 @@ class HomeNotifier extends Notifier<HomeState> {
         projectId,
         userId,
       );
+      final incomplete = await repo.countLocalNeedingDetails(projectId, userId);
+      final notSent = await repo.getStoppedUploadIds(projectId, userId);
+      if (load != _load) return;
       _localUnclassifiedCount = unclassified.count;
-      _localIncompleteCount = await repo.countLocalNeedingDetails(
-        projectId,
-        userId,
-      );
-      _notSentIds = await repo.getStoppedUploadIds(projectId, userId);
+      _localIncompleteCount = incomplete;
+      _notSentIds = notSent;
     }
 
     computeTotals();

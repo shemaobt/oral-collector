@@ -73,10 +73,10 @@ Path: @/lib/features/home/presentation/notifiers
   a server-side stats refresh updates the card without a local re-query, and
   a local-only change (a new local recording, an upload finishing) requires
   `refreshAll()` to pick up the new device-only count.
-- The formula: `totalRecordings = getLocalOnlyStats(projectId).count + Σ
+- The formula: `totalRecordings = getLocalOnlyStats(projectId, userId).count + Σ
   genreStats[*].recordingCount`, `totalDuration` mirrors it on
   `durationSeconds`. `unclassifiedCount` is computed separately —
-  `getLocalUnclassifiedStats(projectId).count + genreStats[kUnclassifiedGenreId].recordingCount`
+  `getLocalUnclassifiedStats(projectId, userId).count + genreStats[kUnclassifiedGenreId].recordingCount`
   — and is not part of the total formula; it powers a distinct badge that can
   overlap with the device-only addend (an unclassified local recording is
   counted in both numbers, which is correct — they answer different
