@@ -21,6 +21,7 @@ import 'package:oral_collector/features/recording/data/services/recovery_coordin
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 
 import '../../../support/router_app.dart';
 
@@ -146,6 +147,10 @@ void main() {
         ),
         findsOneWidget,
       );
+      AppButton button(String label) =>
+          tester.widget(find.widgetWithText(AppButton, label));
+      expect(button('Cancelar').tone, HandCutButtonTone.quietOnCard);
+      expect(button('Sair mesmo assim').tone, HandCutButtonTone.danger);
     });
 
     testWidgets('a double tap opens one window', (tester) async {
