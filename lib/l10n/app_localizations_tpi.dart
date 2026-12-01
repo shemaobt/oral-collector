@@ -675,14 +675,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'Rekodim i wok yet';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'Stopim';
 
   @override
@@ -879,6 +871,12 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get sendState_missingDetails => 'Sampela save i no stap';
+
+  @override
+  String get sendState_paused => 'I stap';
+
+  @override
+  String get recordings_noStoryteller => 'I no gat stori man';
 
   @override
   String get when_now => 'nau';
@@ -2127,10 +2125,20 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_stopRecording => 'Stopim rekodim';
 
   @override
-  String get recording_stop => 'Stopim';
+  String get recording_stop => 'Stopim na sevim';
 
   @override
-  String get recording_resume => 'Stat gen';
+  String get recording_resume => 'Go het';
+
+  @override
+  String get recording_resumeSpoken => 'Go het long rekodim';
+
+  @override
+  String get recording_minimize => 'Smolim';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'Smolim. Rekod i go het taim yu yusim app';
 
   @override
   String get recording_pause => 'Stopim liklik';
@@ -2275,7 +2283,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_continuedInBackground => 'Rekodim i go yet long bek';
+  String get recording_continuedInBackground => 'Rekod i go het long baksait.';
 
   @override
   String get recording_continue => 'Kontiniu';
@@ -2561,7 +2569,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get filters_buttonLabel => 'Ol filta';
 
   @override
-  String get filters_sheetTitle => 'Filta ol rekoding';
+  String get filters_sheetTitle => 'Skelim';
 
   @override
   String filters_removeFilter(String name) {
@@ -2626,6 +2634,38 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'Wanem samting';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'Liklik kain bilong $genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'Olgeta';
+
+  @override
+  String get filters_otherStoryteller => 'Narapela';
+
+  @override
+  String get filters_anyone => 'Olgeta man';
+
+  @override
+  String get filters_onlyNeedsCleaning => 'Ol i gat mak bilong klinim tasol';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lukim $count rekoding',
+      one: 'Lukim 1 rekoding',
+      zero: 'Lukim $count rekoding',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'Lukim ol rekoding';
 
   @override
   String get detail_recordedBy => 'Husat i rekodim';
@@ -2937,9 +2977,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get liveActivity_recordingStatus => 'Rekodim';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'Rekodim i wet';
-
-  @override
   String get liveActivity_uploadingStatus => 'Aplotim';
 
   @override
@@ -3023,4 +3060,36 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'samting insait long audio i kamap narapela kain long wanem i go';
+
+  @override
+  String get recordings_viewAll => 'Olgeta';
+
+  @override
+  String get recordings_viewMissing => 'I no pinis';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'I no pinis · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'Wet';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'Wet · $count';
+  }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count i wet long salim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'Traim olgeta gen';
 }

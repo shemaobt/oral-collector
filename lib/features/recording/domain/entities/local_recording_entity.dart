@@ -69,6 +69,8 @@ class LocalRecordingEntity {
   /// that id, not by the copy's.
   final String? deviceId;
 
+  final String? storytellerName;
+
   bool get hasPendingMetadata => pendingMetadataFields.isNotEmpty;
 
   const LocalRecordingEntity({
@@ -105,6 +107,7 @@ class LocalRecordingEntity {
     this.pendingMetadataFields = const {},
     this.serverUploadStatus,
     this.deviceId,
+    this.storytellerName,
   });
 
   static const Object _sentinel = Object();
@@ -152,6 +155,7 @@ class LocalRecordingEntity {
     Set<PendingMetadataField>? pendingMetadataFields,
     Object? serverUploadStatus = _sentinel,
     Object? deviceId = _sentinel,
+    Object? storytellerName = _sentinel,
   }) {
     return LocalRecordingEntity(
       id: id ?? this.id,
@@ -197,6 +201,7 @@ class LocalRecordingEntity {
           pendingMetadataFields ?? this.pendingMetadataFields,
       serverUploadStatus: _orKeep(serverUploadStatus, this.serverUploadStatus),
       deviceId: _orKeep(deviceId, this.deviceId),
+      storytellerName: _orKeep(storytellerName, this.storytellerName),
     );
   }
 
@@ -243,6 +248,7 @@ class LocalRecordingEntity {
       other.uploadStatus == uploadStatus &&
       other.serverUploadStatus == serverUploadStatus &&
       other.deviceId == deviceId &&
+      other.storytellerName == storytellerName &&
       other.serverId == serverId &&
       other.gcsUrl == gcsUrl &&
       other.cleaningStatus == cleaningStatus &&
@@ -295,6 +301,7 @@ class LocalRecordingEntity {
     uploadStatus,
     serverUploadStatus,
     deviceId,
+    storytellerName,
     serverId,
     gcsUrl,
     registerId,

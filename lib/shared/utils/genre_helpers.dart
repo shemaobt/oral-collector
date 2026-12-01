@@ -37,5 +37,6 @@ Sign genreSign(String? iconName) => switch (iconName) {
   'music' => Sign.music,
   'clipboard-list' => Sign.clipboard,
   'message-circle' => Sign.speak,
+  'tag' => Sign.tag,
   _ => Sign.layers,
 };

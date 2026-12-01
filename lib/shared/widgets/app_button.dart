@@ -14,6 +14,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.sign,
+    this.signTurns = 0,
     this.tone = HandCutButtonTone.ink,
     this.size = HandCutButtonSize.regular,
   });
@@ -21,6 +22,7 @@ class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final Sign? sign;
+  final double signTurns;
   final HandCutButtonTone tone;
   final HandCutButtonSize size;
 
@@ -43,7 +45,7 @@ class AppButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (sign != null) ...[
-            BrushSign(sign, size: size.signSize),
+            BrushSign(sign, size: size.signSize, turns: signTurns),
             SizedBox(width: size.signGap),
           ],
           Flexible(child: Text(label)),

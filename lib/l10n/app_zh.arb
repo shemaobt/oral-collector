@@ -226,18 +226,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "正在录音",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "停止",
   "recording_notFound": "未找到录音",
   "recording_unknownGenre": "未知体裁",
@@ -304,6 +292,8 @@
   "sendState_sending": "发送中",
   "sendState_sent": "已发送",
   "sendState_missingDetails": "信息未填完",
+  "sendState_paused": "已暂停",
+  "recordings_noStoryteller": "无讲述人",
   "when_now": "刚刚",
   "when_minutesAgo": "{count} 分钟前",
   "when_hoursAgo": "{count} 小时前",
@@ -842,8 +832,11 @@
   "recording_sensitivityMed": "中",
   "recording_sensitivityHigh": "高",
   "recording_stopRecording": "停止录音",
-  "recording_stop": "停止",
+  "recording_stop": "停止并保存",
   "recording_resume": "继续",
+  "recording_resumeSpoken": "继续录音",
+  "recording_minimize": "最小化",
+  "recording_minimizeSpoken": "最小化。您使用应用时录音会继续",
   "recording_pause": "暂停",
   "quickRecord_title": "快速录音",
   "quickRecord_subtitle": "稍后分类",
@@ -907,7 +900,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "录音在后台继续",
+  "recording_continuedInBackground": "录音已在后台继续。",
   "recording_continue": "继续",
   "recording_cancel": "取消",
   "recording_recoverTitle": "恢复中断的录音？",
@@ -1014,7 +1007,7 @@
     }
   },
   "filters_buttonLabel": "筛选条件",
-  "filters_sheetTitle": "筛选录音",
+  "filters_sheetTitle": "筛选",
   "filters_removeFilter": "移除筛选 {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -1046,6 +1039,13 @@
   "filter_storytellerAll": "任意讲述者",
   "filter_genreAll": "任意类型",
   "filter_pendencyAll": "任意字段",
+  "filters_subcategoryOf": "{genre}子类别",
+  "filters_anySubcategory": "任意",
+  "filters_otherStoryteller": "其他",
+  "filters_anyone": "任何人",
+  "filters_onlyNeedsCleaning": "仅标记为待清理的",
+  "filters_show": "{count, plural, =0{查看 {count} 条录音} =1{查看 1 条录音} other{查看 {count} 条录音}}",
+  "filters_showAny": "查看录音",
   "detail_recordedBy": "录制者",
   "detail_storyteller": "讲述者",
   "recording_unknownUser": "未知用户",
@@ -1221,7 +1221,6 @@
   "upload_inProgressNotificationTitle": "正在上传录音",
   "upload_pausedWhileRecording": "录音时暂停上传",
   "liveActivity_recordingStatus": "录音中",
-  "liveActivity_recordingPausedStatus": "录音已暂停",
   "liveActivity_uploadingStatus": "上传中",
   "recording_completeFicha": "完善信息",
   "recording_completeFichaTitle": "完善信息",
@@ -1241,5 +1240,12 @@
   "recording_uploadRefusedMessage": "上传被拒绝。您可以重试。",
   "recording_uploadRefusalObjectMissing": "音频未到达服务器",
   "recording_uploadRefusalSizeMismatch": "音频大小与记录的大小不一致",
-  "recording_uploadRefusalChecksumMismatch": "音频内容与发送的不一致"
+  "recording_uploadRefusalChecksumMismatch": "音频内容与发送的不一致",
+  "recordings_viewAll": "全部",
+  "recordings_viewMissing": "缺少信息",
+  "recordings_viewMissingCount": "缺少信息 · {count}",
+  "recordings_viewWaiting": "等待中",
+  "recordings_viewWaitingCount": "等待中 · {count}",
+  "recordings_waitingLine": "{count, plural, other{{count} 个等待发送}}",
+  "recordings_retryAll": "全部重试"
 }

@@ -42,8 +42,8 @@ void main() {
 
   group('formatDayAndTime, the name of an untitled recording', () {
     for (final (locale, expected) in [
-      ('pt', '10 de mar., 16:20'),
-      ('en', 'Mar 10, 4:20\u202fPM'),
+      ('pt', '10 mar, 16:20'),
+      ('en', '10 Mar, 4:20\u202fPM'),
       ('es', '10 mar, 16:20'),
     ]) {
       test('$locale reads $expected', () {

@@ -83,12 +83,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
   ),
 
   // Subtítulos do seletor: o nome do idioma na língua de quem lê.
-
-  // Sem palavra a traduzir.
-  'recording_serviceNotificationBody': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Só marcadores e um bullet: "{elapsed} • {genre}".',
-  ),
   'recording_uploadSpeed': (
     locales: ['es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi'],
     reason: '"s" é o símbolo SI de segundo; ar e zh optaram por localizar.',

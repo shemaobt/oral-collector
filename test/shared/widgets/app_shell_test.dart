@@ -34,7 +34,6 @@ import 'package:oral_collector/features/recording/presentation/notifiers/interru
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/register_selection_step.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
@@ -205,6 +204,11 @@ GoRouter _buildRouter({Map<String, WidgetBuilder> screens = const {}}) {
         ],
       ),
       GoRoute(
+        path: '/record-flow',
+        builder: (_, _) =>
+            const Scaffold(body: Center(child: Text('record page'))),
+      ),
+      GoRoute(
         path: '/profile',
         builder: (_, _) => const Scaffold(
           key: ValueKey('profile-screen'),
@@ -366,21 +370,9 @@ void main() {
         ],
       ),
     );
-    final screens = <String, WidgetBuilder>{
-      '/home': list,
-      '/record': (_) => Scaffold(
-        body: RegisterSelectionStep(
-          selectedRegisterId: 'r',
-          onSelect: (_) {},
-          onNext: () {},
-        ),
-      ),
-    };
+    final screens = <String, WidgetBuilder>{'/home': list};
 
-    for (final (path, last) in [
-      ('/home', find.text('row 29')),
-      ('/record', find.byType(ElevatedButton)),
-    ]) {
+    for (final (path, last) in [('/home', find.text('row 29'))]) {
       testWidgets(
         'three buttons: the last control of $path ends above the pill',
         variant: TargetPlatformVariant.only(TargetPlatform.android),
@@ -783,7 +775,7 @@ void main() {
       when(() => recorder.hasPermission()).thenAnswer((_) => permission.future);
       final app = await tapDisc(tester);
 
-      await tester.tap(find.bySemanticsLabel('Home tab'));
+      app.read(routerProvider).go('/home');
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(HomeScreen), findsOneWidget);
       await tester.tap(find.byType(RoundButton));
@@ -803,7 +795,7 @@ void main() {
       when(() => recorder.hasPermission()).thenAnswer((_) => permission.future);
       final app = await tapDisc(tester);
 
-      await tester.tap(find.bySemanticsLabel('Home tab'));
+      app.read(routerProvider).go('/home');
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(HomeScreen), findsOneWidget);
       permission.complete(true);
@@ -865,6 +857,57 @@ void main() {
       expect(await sessions(), isEmpty);
       await leave(tester, app);
     });
+
+    Future<ProviderContainer> idleAt(
+      WidgetTester tester,
+      String path, {
+      required bool web,
+    }) async {
+      final app = await pumpApp(
+        tester,
+        at: path,
+        overrides: [
+          homeNotifierProvider.overrideWith(_QuietHome.new),
+          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
+          appDatabaseProvider.overrideWithValue(db),
+          isWebPlatformProvider.overrideWithValue(web),
+          storageGuardProvider.overrideWithValue(_Storage()),
+          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+        ],
+      );
+      addTearDown(db.close);
+      return app;
+    }
+
+    for (final (web, path) in [
+      (true, '/record'),
+      (true, '/quick-record'),
+      (false, '/quick-record'),
+    ]) {
+      testWidgets('the recording screen at $path (web: $web) has no bar', (
+        tester,
+      ) async {
+        final app = await idleAt(tester, path, web: web);
+
+        expect(find.byType(RecordingStep), findsOneWidget);
+        expect(find.byType(FloatingNavBar), findsNothing);
+        await leave(tester, app);
+      });
+    }
+
+    for (final (web, path) in [(true, '/record'), (false, '/quick-record')]) {
+      testWidgets('Minimize before the start goes Home from $path '
+          '(web: $web)', (tester) async {
+        final app = await idleAt(tester, path, web: web);
+
+        await tester.tap(find.text('Minimize'));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(HomeScreen), findsOneWidget);
+        await leave(tester, app);
+      });
+    }
   });
 
   testWidgets('idle state allows tab navigation without snackbar or dialog', (

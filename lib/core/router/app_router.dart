@@ -116,6 +116,11 @@ List<RouteBase> _routesFor(
 
   if (!isWeb) ...[
     GoRoute(
+      path: '/quick-record',
+      redirect: _requireActiveProject(ref),
+      builder: (context, state) => const QuickRecordingScreen(),
+    ),
+    GoRoute(
       path: '/record-flow',
       redirect: _requireActiveProject(ref),
       builder: (context, state) => const RecordingFlowScreen(),
@@ -182,7 +187,7 @@ List<RouteBase> _routesFor(
           StatefulShellBranch(
             routes: switch (tab) {
               ShellTab.home => _homeRoutes(isWeb: isWeb),
-              ShellTab.record => _recordRoutes(ref),
+              ShellTab.record => _recordRoutes(ref, isWeb: isWeb),
               ShellTab.recordings => _recordingsRoutes(ref, isWeb: isWeb),
               ShellTab.profile => _profileRoutes(),
               ShellTab.admin => _adminRoutes(),
@@ -229,19 +234,20 @@ List<RouteBase> _homeRoutes({required bool isWeb}) => [
   ],
 ];
 
-List<RouteBase> _recordRoutes(Ref ref) => [
+List<RouteBase> _recordRoutes(Ref ref, {required bool isWeb}) => [
   GoRoute(
     path: '/record',
     redirect: _requireActiveProject(ref),
     builder: (context, state) =>
         _freshOnEveryEntry(state, const RecordingFlowScreen()),
   ),
-  GoRoute(
-    path: '/quick-record',
-    redirect: _requireActiveProject(ref),
-    builder: (context, state) =>
-        _freshOnEveryEntry(state, const QuickRecordingScreen()),
-  ),
+  if (isWeb)
+    GoRoute(
+      path: '/quick-record',
+      redirect: _requireActiveProject(ref),
+      builder: (context, state) =>
+          _freshOnEveryEntry(state, const QuickRecordingScreen()),
+    ),
   GoRoute(
     path: '/recovery-confirm',
     redirect: (context, state) =>
