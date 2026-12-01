@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:path/path.dart' as p;
@@ -32,6 +33,7 @@ import '../data/repositories/local_recording_repository.dart';
 import '../data/services/audio_probe.dart';
 import '../data/services/direct_recording_uploader.dart';
 import '../data/supported_audio_formats.dart';
+import '../domain/entities/classification.dart';
 import 'file_import_entry.dart';
 import 'file_import_rejection.dart';
 import 'file_import_validation.dart';
@@ -75,6 +77,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   final Set<String> _errorEntryIds = {};
   final Set<String> _completedEntryIds = {};
+  final Map<String, String> _recordingIds = {};
   final Map<String, GlobalKey> _errorKeys = {};
   final ScrollController _scrollController = ScrollController();
 
@@ -281,6 +284,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _isAnalyzing = false;
     });
     if (rejected.isNotEmpty) _showRejectedSnack(rejected);
+    if (!kIsWeb) await _save();
   }
 
   void _showRejectedSnack(List<RejectedFile> rejected) {
@@ -479,15 +483,37 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       );
 
       if (mounted) {
+        if (!kIsWeb) _announceImported();
         popOrGo(context, '/recordings');
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isSaving = false);
         final l10n = AppLocalizations.of(context);
-        showErrorNotice(context, e, template: l10n.import_saveError);
+        showErrorNotice(
+          context,
+          e,
+          template: l10n.import_saveError,
+          action: kIsWeb
+              ? null
+              : QuickNoticeAction(l10n.common_retry, () => unawaited(_save())),
+        );
       }
     }
+  }
+
+  void _announceImported() {
+    final l10n = AppLocalizations.of(context);
+    final router = GoRouter.of(context);
+    final firstId = _recordingIds[_entries.first.id];
+    showQuickNotice(
+      context,
+      l10n.import_importedCount(_entries.length),
+      action: QuickNoticeAction(
+        l10n.recording_completeFicha,
+        () => router.push('/recording/$firstId'),
+      ),
+    );
   }
 
   Future<void> _saveEntry(
@@ -582,30 +608,17 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
     final id = '${DateTime.now().microsecondsSinceEpoch}_${entry.id}';
     final title = entry.fileName.replaceAll(RegExp(r'\.[^.]+$'), '');
-    final description = entry.descriptionController.text.trim();
 
     await repo.insertRecording(
       LocalRecordingsCompanion(
         id: Value(id),
         projectId: Value(projectId),
-        genreId: Value(entry.genreId!),
-        subcategoryId:
-            entry.subcategoryId != null && entry.subcategoryId!.isNotEmpty
-            ? Value(entry.subcategoryId!)
-            : const Value.absent(),
-        registerId: entry.registerId != null && entry.registerId!.isNotEmpty
-            ? Value(entry.registerId!)
-            : const Value.absent(),
-        storytellerId: entry.storytellerId != null
-            ? Value(entry.storytellerId!)
-            : const Value.absent(),
+        genreId: const Value(kUnclassifiedGenreId),
+        subcategoryId: const Value(kUnclassifiedSubcategoryId),
         userId: currentUserId != null
             ? Value(currentUserId)
             : const Value.absent(),
         title: Value(title),
-        description: description.isNotEmpty
-            ? Value(description)
-            : const Value.absent(),
         durationSeconds: Value(entry.durationSeconds),
         fileSizeBytes: Value(fileSizeBytes),
         format: Value(format),
@@ -613,6 +626,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         recordedAt: Value(DateTime.now()),
       ),
     );
+    _recordingIds[entry.id] = id;
   }
 
   @override
@@ -629,7 +643,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         onFilesDropped: _handleDrop,
         enabled: !_isSaving && !_isAnalyzing,
         hoverLabel: l10n.import_dropHint,
-        child: _entries.isEmpty || _isAnalyzing
+        child: !kIsWeb || _entries.isEmpty || _isAnalyzing
             ? _buildPickingState()
             : FileMetadataEditor(
                 entries: _entries,
@@ -683,7 +697,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (_isAnalyzing) ...[
+            if (_isAnalyzing || _isSaving) ...[
               const CircularProgressIndicator(),
               const SizedBox(height: SpacingScale.s16),
               Text(
