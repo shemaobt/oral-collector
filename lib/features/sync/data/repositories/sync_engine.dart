@@ -24,6 +24,7 @@ import '../../../../shared/utils/recording_description.dart';
 import '../../../recording/data/repositories/local_recording_repository.dart';
 import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/entities/review_flag.dart';
+import '../../../recording/domain/own_server_recording.dart';
 import '../../../recording/domain/repositories/recording_api_repository.dart';
 import '../../../recording/domain/upload_refusal.dart';
 import '../../../storyteller/data/repositories/local_storyteller_repository.dart';
@@ -404,14 +405,30 @@ class SyncEngineImpl implements SyncEngine {
         // 409 raised anywhere else below (confirm-upload) has no rename that
         // could clear it, and parking those rows in failed_conflict would offer
         // the user an exit that leads straight back here.
+        final List<ReviewFlag>? createdFlags;
         if (createResponse.statusCode == 409) {
-          _log.warning('title conflict for $id');
-          await _markPermanentlyFailed(id, status: 'failed_conflict');
-          return _UploadOutcome.failed;
+          final own = await findOwnServerRecording(
+            _recordingApi,
+            OwnRecordingClaim(
+              projectId: recording.projectId,
+              title: recording.title,
+              userId: sender,
+              recordedAt: recording.recordedAt,
+              fileSizeBytes: recording.fileSizeBytes,
+            ),
+          );
+          if (own == null) {
+            _log.warning('title conflict for $id');
+            await _markPermanentlyFailed(id, status: 'failed_conflict');
+            return _UploadOutcome.failed;
+          }
+          serverId = own.id;
+          createdFlags = own.reviewFlags;
+        } else {
+          final createData = decodeObject(createResponse);
+          serverId = readString(createData, 'id');
+          createdFlags = readReviewFlagsOrNull(createData);
         }
-
-        final createData = decodeObject(createResponse);
-        serverId = readString(createData, 'id');
 
         // The create response is the first and only time the server states what
         // this recording still owes, and it recomputes before answering
@@ -425,7 +442,6 @@ class SyncEngineImpl implements SyncEngine {
         //
         // `readReviewFlagsOrNull` cannot throw, so joining it to the `serverId`
         // write adds no way for this to cost the upload.
-        final createdFlags = readReviewFlagsOrNull(createData);
         await _recordingRepo.updateRecording(
           id,
           LocalRecordingsCompanion(

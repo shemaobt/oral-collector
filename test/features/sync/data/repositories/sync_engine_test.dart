@@ -190,51 +190,50 @@ void main() {
     );
   }
 
-  MockClient buildSuccessClient() {
-    return MockClient((request) async {
-      final path = request.url.path;
+  Future<http.Response> answerSuccess(http.Request request) async {
+    final path = request.url.path;
 
-      if (request.method == 'POST' && path == '/api/oc/recordings') {
-        return http.Response(jsonEncode({'id': 'srv-1'}), 201);
-      }
+    if (request.method == 'POST' && path == '/api/oc/recordings') {
+      return http.Response(jsonEncode({'id': 'srv-1'}), 201);
+    }
 
-      if (request.method == 'POST' && path == '/api/oc/recordings/upload-url') {
-        return http.Response(
-          jsonEncode({
-            'upload_url': 'https://storage.googleapis.com/test',
-            'content_type': 'audio/mp4',
-          }),
-          200,
-        );
-      }
+    if (request.method == 'POST' && path == '/api/oc/recordings/upload-url') {
+      return http.Response(
+        jsonEncode({
+          'upload_url': 'https://storage.googleapis.com/test',
+          'content_type': 'audio/mp4',
+        }),
+        200,
+      );
+    }
 
-      if (request.url.host == 'storage.googleapis.com') {
-        return http.Response('', 200);
-      }
+    if (request.url.host == 'storage.googleapis.com') {
+      return http.Response('', 200);
+    }
 
-      if (request.method == 'POST' && path.contains('/confirm-upload')) {
-        return http.Response(
-          jsonEncode({
-            'gcs_url': 'https://storage.googleapis.com/bucket/file.m4a',
-          }),
-          200,
-        );
-      }
+    if (request.method == 'POST' && path.contains('/confirm-upload')) {
+      return http.Response(
+        jsonEncode({
+          'gcs_url': 'https://storage.googleapis.com/bucket/file.m4a',
+        }),
+        200,
+      );
+    }
 
-      if (request.method == 'GET' &&
-          path.startsWith('/api/oc/recordings/srv-')) {
-        return http.Response(
-          jsonEncode({
-            'upload_status': 'verified',
-            'gcs_url': 'https://storage.googleapis.com/bucket/file.m4a',
-          }),
-          200,
-        );
-      }
+    if (request.method == 'GET' && path.startsWith('/api/oc/recordings/srv-')) {
+      return http.Response(
+        jsonEncode({
+          'upload_status': 'verified',
+          'gcs_url': 'https://storage.googleapis.com/bucket/file.m4a',
+        }),
+        200,
+      );
+    }
 
-      return http.Response('Not Found', 404);
-    });
+    return http.Response('Not Found', 404);
   }
+
+  MockClient buildSuccessClient() => MockClient(answerSuccess);
 
   void stubRepoForUpload(
     String filePath, {
@@ -893,6 +892,116 @@ void main() {
       );
       expect(conflict.retryCount.value, kMaxUploadRetries);
       httpClient.close();
+    });
+
+    group('409 de um pedido cuja resposta se perdeu', () {
+      Map<String, dynamic> holder({
+        String projectId = 'proj-1',
+        String title = 'Test Recording',
+        String userId = 'user-a',
+        DateTime? recordedAt,
+        int fileSizeBytes = 1024,
+        String? gcsUrl,
+      }) => {
+        'id': 'srv-own',
+        'project_id': projectId,
+        'genre_id': 'genre-1',
+        'user_id': userId,
+        'title': title,
+        'duration_seconds': 60.0,
+        'file_size_bytes': fileSizeBytes,
+        'format': 'm4a',
+        'gcs_url': gcsUrl,
+        'upload_status': 'local',
+        'cleaning_status': 'none',
+        'recorded_at': (recordedAt ?? DateTime(2024, 1, 1))
+            .toUtc()
+            .toIso8601String(),
+        'review_flags': [
+          {'code': 'missing_storyteller', 'origin': 'server'},
+        ],
+      };
+
+      Future<List<String>> drainAgainst(
+        Map<String, dynamic> held, {
+        int listStatus = 200,
+      }) async {
+        final testFile = File('${tempDir.path}/lost_answer.m4a');
+        testFile.writeAsBytesSync(Uint8List(1024));
+        when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
+        stubQueue([makeRecording(localFilePath: testFile.path)]);
+        stubRepoForUpload(testFile.path);
+        final calls = <String>[];
+        final httpClient = MockClient((request) async {
+          calls.add('${request.method} ${request.url.path}');
+          if (request.url.path != '/api/oc/recordings') {
+            return answerSuccess(request);
+          }
+          if (request.method == 'POST') {
+            return http.Response(jsonEncode({'code': 'CONFLICT'}), 409);
+          }
+          if (listStatus != 200) return http.Response('error', listStatus);
+          return http.Response(jsonEncode([held]), 200);
+        });
+        await buildEngine(httpClient).processQueue();
+        httpClient.close();
+        return calls;
+      }
+
+      test(
+        'a gravação do servidor que é esta continua a ser enviada',
+        () async {
+          final calls = await drainAgainst(holder());
+
+          final written = recordedUpdates['rec-1']!;
+          final adopted = written.firstWhere((c) => c.serverId.present);
+          expect(adopted.serverId.value, 'srv-own');
+          expect(
+            adopted.reviewFlagsJson.value,
+            jsonEncode([
+              {'code': 'missing_storyteller', 'origin': 'server'},
+            ]),
+          );
+          expect(
+            calls,
+            contains('POST /api/oc/recordings/srv-own/confirm-upload'),
+          );
+          expect(
+            calls.where((c) => c == 'POST /api/oc/recordings'),
+            hasLength(1),
+          );
+          verify(
+            () => mockRepo.markAsUploaded('rec-1', any(), any()),
+          ).called(1);
+          expect(capturedStatusesForRec1(), isNot(contains('failed_conflict')));
+        },
+      );
+
+      final others = <String, Map<String, dynamic>>{
+        'outro projeto': holder(projectId: 'proj-2'),
+        'outro nome': holder(title: 'test recording'),
+        'outra pessoa': holder(userId: 'user-b'),
+        'outro instante': holder(recordedAt: DateTime(2024, 1, 1, 0, 0, 1)),
+        'outro tamanho': holder(fileSizeBytes: 2048),
+        'áudio já enviado': holder(
+          gcsUrl: 'https://storage.googleapis.com/b/x',
+        ),
+      };
+      for (final MapEntry(key: difference, value: held) in others.entries) {
+        test('com $difference é outra gravação: conflito de título', () async {
+          final calls = await drainAgainst(held);
+
+          expect(capturedStatusesForRec1(), contains('failed_conflict'));
+          expect(calls.where((c) => c.contains('confirm-upload')), isEmpty);
+        });
+      }
+
+      test('a consulta que falha conta como outra gravação', () async {
+        final calls = await drainAgainst(holder(), listStatus: 500);
+
+        expect(capturedStatusesForRec1(), contains('failed_conflict'));
+        expect(calls.where((c) => c.contains('confirm-upload')), isEmpty);
+      });
     });
 
     test('409 no confirm-upload não vira conflito de título', () async {

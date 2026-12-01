@@ -1,0 +1,51 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
+import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/domain/own_server_recording.dart';
+import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+
+class _SilentApi implements RecordingApiRepository {
+  @override
+  Future<List<ServerRecording>> listRecordings(
+    String projectId, {
+    int offset = 0,
+    int limit = 50,
+    String? title,
+    String? reviewFlag,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+  }) => Completer<List<ServerRecording>>().future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected in test');
+}
+
+void main() {
+  testWidgets('a lookup that never answers counts as not mine', (tester) async {
+    var answered = false;
+    ServerRecording? found;
+    unawaited(
+      findOwnServerRecording(
+        _SilentApi(),
+        OwnRecordingClaim(
+          projectId: 'proj-1',
+          title: 'Title',
+          userId: 'user-1',
+          recordedAt: DateTime.utc(2026, 4, 15),
+          fileSizeBytes: 10,
+        ),
+      ).then((r) {
+        answered = true;
+        found = r;
+      }),
+    );
+
+    await tester.pump(const Duration(seconds: 31));
+
+    expect(answered, isTrue);
+    expect(found, isNull);
+  });
+}
