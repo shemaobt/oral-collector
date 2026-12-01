@@ -1493,18 +1493,24 @@ void main() {
     late AppDatabase db;
     late LocalRecordingRepository repo;
     late List<String> postedTitles;
+    late List<String> postedPaths;
+    late http.Response Function(http.Request) answer;
     late MockClient client;
+    String? signedIn;
 
     setUp(() async {
       db = AppDatabase.forTesting(NativeDatabase.memory());
       repo = LocalRecordingRepository(db);
       postedTitles = [];
+      postedPaths = [];
+      answer = (_) => http.Response('bad request', 400);
       client = MockClient((request) async {
+        if (request.method == 'POST') postedPaths.add(request.url.path);
         if (request.method == 'POST' &&
             request.url.path == '/api/oc/recordings') {
           postedTitles.add(jsonDecode(request.body)['title'] as String);
         }
-        return http.Response('bad request', 400);
+        return answer(request);
       });
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
       when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => true);
@@ -1529,7 +1535,8 @@ void main() {
 
     tearDown(() => db.close());
 
-    SyncEngineImpl engineFor(String? signedIn) {
+    SyncEngineImpl engineFor(String? person) {
+      signedIn = person;
       final authClient = AuthenticatedClient(
         client: client,
         storage: mockStorage,
@@ -1541,6 +1548,7 @@ void main() {
         client: authClient,
         recordingApi: apiRepoFor(authClient),
         signedInUserId: () => signedIn,
+        uploadDownloader: const _AlwaysOkDownloader(),
       );
     }
 
@@ -1566,6 +1574,50 @@ void main() {
       expect(postedTitles, isEmpty);
       expect(await db.select(db.localRecordings).get(), before);
     });
+
+    test(
+      'a person change between recordings sends no more of theirs',
+      () async {
+        await repo.updateRecording(
+          'b',
+          const LocalRecordingsCompanion(userId: Value('A')),
+        );
+        final b = await repo.getRecordingById('b');
+        answer = (_) {
+          signedIn = 'B';
+          return http.Response('bad request', 400);
+        };
+
+        await engineFor('A').processQueue();
+
+        expect(postedTitles, ['a']);
+        expect(await repo.getRecordingById('b'), b);
+      },
+    );
+
+    for (final (step, next) in [
+      ('/api/oc/recordings', '/api/oc/recordings/upload-url'),
+      (
+        '/api/oc/recordings/upload-url',
+        '/api/oc/recordings/srv-a/confirm-upload',
+      ),
+    ]) {
+      test('a person change at $step leaves the recording pending', () async {
+        answer = (request) {
+          if (request.url.path == step) signedIn = 'B';
+          return http.Response(
+            jsonEncode({'id': 'srv-a', 'upload_url': 'https://gcs.test/a'}),
+            request.url.path == next ? 403 : 200,
+          );
+        };
+
+        await engineFor('A').processQueue();
+
+        final a = await repo.getRecordingById('a');
+        expect(postedPaths, isNot(contains(next)));
+        expect((a!.uploadStatus, a.retryCount), ('local', 0));
+      });
+    }
 
     test('one recording by id is sent only for its owner', () async {
       final b = await repo.getRecordingById('b');
