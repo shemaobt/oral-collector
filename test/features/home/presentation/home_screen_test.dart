@@ -22,6 +22,7 @@ import 'package:oral_collector/features/genre/presentation/notifiers/genre_notif
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
 import 'package:oral_collector/features/home/presentation/widgets/falta_fazer.dart';
 import 'package:oral_collector/features/home/presentation/widgets/home_still_shapes.dart';
 import 'package:oral_collector/features/home/presentation/widgets/internet_line.dart';
@@ -40,9 +41,12 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_stats_provider.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
+import 'package:oral_collector/features/recording/data/local_recording_to_entity.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/server_to_local_recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -862,6 +866,43 @@ void main() {
     expect(
       Navigator.of(tester.element(find.byType(Scaffold).first)).canPop(),
       isFalse,
+    );
+  });
+
+  testWidgets('«See all» opens Recordings on «All», with no filter and no '
+      'search', (tester) async {
+    final app = await pumpApp(
+      tester,
+      at: '/home',
+      overrides: [
+        homeNotifierProvider.overrideWith(_Home.new),
+        latestRecordingsProvider.overrideWith(
+          (ref) => AsyncData([
+            (
+              recording: localRecordingToEntity(
+                serverRecordingToLocal(serverRecording),
+              ),
+              storytellerName: null,
+            ),
+          ]),
+        ),
+      ],
+    );
+    final list = app.read(recordingsListNotifierProvider.notifier);
+    await list.setView(RecordingsView.missing, refresh: false);
+    list.setGenreFilter('n');
+    list.setSearchQuery('hunter');
+
+    await tester.tap(find.text('See all'));
+    await settle(tester);
+
+    final state = app.read(recordingsListNotifierProvider);
+    expect(state.view, RecordingsView.all);
+    expect(state.selectedGenreId, isNull);
+    expect(state.searchQuery, isEmpty);
+    expect(
+      app.read(routerProvider).routerDelegate.currentConfiguration.uri.path,
+      '/recordings',
     );
   });
 
