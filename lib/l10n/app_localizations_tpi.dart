@@ -619,6 +619,47 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_saved => 'Rekoding i sev pinis';
 
   @override
+  String get saveForm_whoTold => 'Husat i stori?';
+
+  @override
+  String get saveForm_other => 'Narapela';
+
+  @override
+  String get saveForm_otherPerson => 'Makim narapela man';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'Step $step long $total';
+  }
+
+  @override
+  String get saveForm_recordedNow => 'yu rekodim nau tasol';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'yu holim $when';
+  }
+
+  @override
+  String get saveForm_whatAbout => 'Em i toktok long wanem?';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return 'Liklik $count leta.';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count leta i stap yet',
+      one: '1 leta i stap yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'Wok long aplotim rekoding…';
 
   @override

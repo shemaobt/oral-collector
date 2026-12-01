@@ -625,6 +625,47 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_saved => 'Grabación guardada';
 
   @override
+  String get saveForm_whoTold => '¿Quién lo contó?';
+
+  @override
+  String get saveForm_other => 'Otro';
+
+  @override
+  String get saveForm_otherPerson => 'Elegir otra persona';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'Paso $step de $total';
+  }
+
+  @override
+  String get saveForm_recordedNow => 'grabada ahora';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'guardada $when';
+  }
+
+  @override
+  String get saveForm_whatAbout => '¿De qué trata?';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return 'Al menos $count letras.';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltan $count letras',
+      one: 'falta 1 letra',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'Subiendo grabación…';
 
   @override

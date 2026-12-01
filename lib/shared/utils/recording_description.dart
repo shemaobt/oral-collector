@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:characters/characters.dart';
 
 /// How much description a recording must carry before it can be saved.
@@ -20,4 +22,9 @@ const minDescriptionGraphemes = 20;
 /// Python side regardless. Add a normalizer only if the rule ever grows a
 /// comparison that is not a count.
 bool isDescriptionSufficient(String? value) =>
-    (value ?? '').trim().characters.length >= minDescriptionGraphemes;
+    missingDescriptionGraphemes(value) == 0;
+
+int missingDescriptionGraphemes(String? value) => math.max(
+  0,
+  minDescriptionGraphemes - (value ?? '').trim().characters.length,
+);

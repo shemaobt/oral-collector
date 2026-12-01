@@ -607,6 +607,46 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_saved => '녹음이 저장되었습니다';
 
   @override
+  String get saveForm_whoTold => '누가 이야기했나요?';
+
+  @override
+  String get saveForm_other => '기타';
+
+  @override
+  String get saveForm_otherPerson => '다른 사람 선택';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return '$total단계 중 $step단계';
+  }
+
+  @override
+  String get saveForm_recordedNow => '방금 녹음함';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return '$when 보관함';
+  }
+
+  @override
+  String get saveForm_whatAbout => '무엇에 관한 이야기인가요?';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return '최소 $count자.';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count자 남음',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => '녹음 업로드 중…';
 
   @override
