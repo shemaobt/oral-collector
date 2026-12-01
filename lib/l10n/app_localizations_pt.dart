@@ -694,6 +694,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saveForm_whatAbout => 'Do que fala?';
 
   @override
+  String get saveForm_whatGenre => 'Que gênero é?';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return 'Que tipo de $genre é?';
+  }
+
+  @override
+  String get saveForm_saved => 'Salva';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'Depois. A gravação já está salva e espera em «Falta algo»';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return 'Pelo menos $count letras.';
   }

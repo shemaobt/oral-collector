@@ -687,6 +687,21 @@ class AppLocalizationsSw extends AppLocalizations {
   String get saveForm_whatAbout => 'Inahusu nini?';
 
   @override
+  String get saveForm_whatGenre => 'Ni aina gani ya utanzu?';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return 'Ni aina gani ya $genre?';
+  }
+
+  @override
+  String get saveForm_saved => 'Imehifadhiwa';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'Baadaye. Rekodi imeshahifadhiwa na inasubiri kwenye «Kinakosekana»';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return 'Angalau herufi $count.';
   }

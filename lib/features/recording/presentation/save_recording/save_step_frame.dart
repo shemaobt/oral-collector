@@ -89,11 +89,13 @@ class SaveRecordingRow extends ConsumerStatefulWidget {
     required this.filePath,
     required this.name,
     required this.meta,
+    this.saved = false,
   });
 
   final String filePath;
   final String name;
   final String meta;
+  final bool saved;
 
   @override
   ConsumerState<SaveRecordingRow> createState() => _SaveRecordingRowState();
@@ -111,6 +113,7 @@ class _SaveRecordingRowState extends ConsumerState<SaveRecordingRow> {
   Widget build(BuildContext context) {
     final player = ref.watch(recordingPlayerProvider(widget.filePath).notifier);
     final text = Theme.of(context).textTheme;
+    final sent = AppColors.of(context).info;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Row(
@@ -141,6 +144,17 @@ class _SaveRecordingRowState extends ConsumerState<SaveRecordingRow> {
               ],
             ),
           ),
+          if (widget.saved)
+            Row(
+              spacing: 4,
+              children: [
+                BrushSign(Sign.check, size: 14, color: sent),
+                Text(
+                  AppLocalizations.of(context).saveForm_saved,
+                  style: text.bodySmall?.copyWith(fontSize: 13, color: sent),
+                ),
+              ],
+            ),
         ],
       ),
     );

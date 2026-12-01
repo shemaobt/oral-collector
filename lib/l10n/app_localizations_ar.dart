@@ -683,6 +683,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveForm_whatAbout => 'عمّ تتحدث؟';
 
   @override
+  String get saveForm_whatGenre => 'ما النوع؟';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return 'ما نوع $genre؟';
+  }
+
+  @override
+  String get saveForm_saved => 'محفوظ';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'لاحقًا. التسجيل محفوظ بالفعل وينتظر في «ينقصه شيء»';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return '$count حرفًا على الأقل.';
   }

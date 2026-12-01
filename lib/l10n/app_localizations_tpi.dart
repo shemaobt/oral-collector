@@ -679,6 +679,21 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get saveForm_whatAbout => 'Em i toktok long wanem?';
 
   @override
+  String get saveForm_whatGenre => 'Em i wanem kain stori?';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return 'Em i wanem kain $genre?';
+  }
+
+  @override
+  String get saveForm_saved => 'Sevim pinis';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'Bihain. Rekoding i sevim pinis na i wet long «I no pinis»';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return 'Liklik $count leta.';
   }
