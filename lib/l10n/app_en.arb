@@ -1679,5 +1679,10 @@
   "recordings_shownOfTotal": "{total, plural, =1{{shown} of 1 recording} other{{shown} of {total} recordings}}",
   "@recordings_shownOfTotal": {
     "placeholders": {"shown": {"type": "String"}, "total": {"type": "int"}}
-  }
+  },
+  "recordings_activeFilter": "Filter on: {list}. Change",
+  "@recordings_activeFilter": {
+    "placeholders": {"list": {"type": "String"}}
+  },
+  "recordings_filterCleaning": "marked for cleaning"
 }

@@ -1022,5 +1022,7 @@
   "recordings_viewWaitingCount": "Esperando · {count}",
   "recordings_waitingLine": "{count, plural, one{{count} esperando envio} other{{count} esperando envio}}",
   "recordings_retryAll": "Tentar todos de novo",
-  "recordings_shownOfTotal": "{total, plural, =1{{shown} de 1 gravação} other{{shown} de {total} gravações}}"
+  "recordings_shownOfTotal": "{total, plural, =1{{shown} de 1 gravação} other{{shown} de {total} gravações}}",
+  "recordings_activeFilter": "Filtro ligado: {list}. Mudar",
+  "recordings_filterCleaning": "marcadas para limpeza"
 }

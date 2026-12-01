@@ -1071,5 +1071,7 @@
   "recordings_viewWaitingCount": "Menunggu · {count}",
   "recordings_waitingLine": "{count, plural, other{{count} menunggu dikirim}}",
   "recordings_retryAll": "Coba semua lagi",
-  "recordings_shownOfTotal": "{total, plural, other{{shown} dari {total} rekaman}}"
+  "recordings_shownOfTotal": "{total, plural, other{{shown} dari {total} rekaman}}",
+  "recordings_activeFilter": "Filter aktif: {list}. Ubah",
+  "recordings_filterCleaning": "ditandai untuk dibersihkan"
 }

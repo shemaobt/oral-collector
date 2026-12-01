@@ -1071,5 +1071,7 @@
   "recordings_viewWaitingCount": "प्रतीक्षा में · {count}",
   "recordings_waitingLine": "{count, plural, one{{count} भेजे जाने की प्रतीक्षा में} other{{count} भेजे जाने की प्रतीक्षा में}}",
   "recordings_retryAll": "सब फिर से आज़माएँ",
-  "recordings_shownOfTotal": "{total, plural, =1{1 में से {shown} रिकॉर्डिंग} other{{total} में से {shown} रिकॉर्डिंग्स}}"
+  "recordings_shownOfTotal": "{total, plural, =1{1 में से {shown} रिकॉर्डिंग} other{{total} में से {shown} रिकॉर्डिंग्स}}",
+  "recordings_activeFilter": "फ़िल्टर चालू: {list}. बदलें",
+  "recordings_filterCleaning": "सफ़ाई के लिए चिह्नित"
 }

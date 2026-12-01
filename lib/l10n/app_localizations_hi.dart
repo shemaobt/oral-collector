@@ -3158,4 +3158,12 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String recordings_activeFilter(String list) {
+    return 'फ़िल्टर चालू: $list. बदलें';
+  }
+
+  @override
+  String get recordings_filterCleaning => 'सफ़ाई के लिए चिह्नित';
 }

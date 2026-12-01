@@ -3145,4 +3145,12 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String recordings_activeFilter(String list) {
+    return 'Filter aktif: $list. Ubah';
+  }
+
+  @override
+  String get recordings_filterCleaning => 'ditandai untuk dibersihkan';
 }

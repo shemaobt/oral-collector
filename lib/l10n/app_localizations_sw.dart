@@ -3160,4 +3160,12 @@ class AppLocalizationsSw extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String recordings_activeFilter(String list) {
+    return 'Kichujio kimewashwa: $list. Badilisha';
+  }
+
+  @override
+  String get recordings_filterCleaning => 'zilizowekwa alama ya kusafishwa';
 }

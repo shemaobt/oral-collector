@@ -3131,4 +3131,12 @@ class AppLocalizationsTpi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String recordings_activeFilter(String list) {
+    return 'Filta i op: $list. Senisim';
+  }
+
+  @override
+  String get recordings_filterCleaning => 'ol i gat mak bilong klinim';
 }

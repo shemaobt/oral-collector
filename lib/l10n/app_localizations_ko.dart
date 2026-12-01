@@ -3033,4 +3033,12 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String recordings_activeFilter(String list) {
+    return '필터 켜짐: $list. 변경';
+  }
+
+  @override
+  String get recordings_filterCleaning => '정리 표시됨';
 }

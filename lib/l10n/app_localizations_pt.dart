@@ -3162,4 +3162,12 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String recordings_activeFilter(String list) {
+    return 'Filtro ligado: $list. Mudar';
+  }
+
+  @override
+  String get recordings_filterCleaning => 'marcadas para limpeza';
 }
