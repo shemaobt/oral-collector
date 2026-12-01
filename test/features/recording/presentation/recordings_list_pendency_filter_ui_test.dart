@@ -27,6 +27,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/filter_sheet.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
@@ -362,6 +363,76 @@ void main() {
       ]);
     });
   }
+
+  group('the active-filter line', () {
+    final everyFilter = _settledEmpty.copyWith(
+      selectedGenreId: 'g1',
+      selectedStorytellerId: 's1',
+      selectedUserId: 'u1',
+      onlyNeedsCleaning: true,
+    );
+
+    testWidgets('names each filter in order and reads as one control', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpList(tester, flag: null, listState: everyFilter);
+
+      expect(
+        find.text(
+          '${_l10n.filters_sectionGenre} · ${_l10n.filters_sectionStoryteller}'
+          ' · ${_l10n.filters_sectionUser} · ${_l10n.recordings_filterCleaning}',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Filter on: ${_l10n.filters_sectionGenre}, '
+          '${_l10n.filters_sectionStoryteller}, ${_l10n.filters_sectionUser}, '
+          '${_l10n.recordings_filterCleaning}. Change',
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('the cleaning switch alone shows the line', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpList(
+        tester,
+        flag: null,
+        listState: _settledEmpty.copyWith(onlyNeedsCleaning: true),
+      );
+
+      expect(
+        find.bySemanticsLabel(
+          'Filter on: ${_l10n.recordings_filterCleaning}. Change',
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a tap on the line opens «Filtrar»', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpList(tester, flag: null, listState: everyFilter);
+
+      await tester.tap(find.bySemanticsLabel(RegExp('^Filter on: ')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RecordingsFilterSheet), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('with no filter on there is no line', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpList(tester, flag: null, listState: _settledEmpty);
+
+      expect(find.bySemanticsLabel(RegExp('^Filter on: ')), findsNothing);
+      expect(find.text(_l10n.common_clear), findsNothing);
+      semantics.dispose();
+    });
+  });
 
   group('the count under the list', () {
     final rows = _settledEmpty.copyWith(

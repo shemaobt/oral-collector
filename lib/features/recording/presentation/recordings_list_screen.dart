@@ -42,7 +42,7 @@ import '../domain/entities/review_pendency.dart';
 import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
-import 'widgets/active_filter_chips.dart';
+import 'widgets/active_filter_line.dart';
 import 'widgets/filter_sheet.dart';
 import 'widgets/import_drop_zone.dart';
 import 'widgets/pending_web_uploads_banner.dart';
@@ -289,6 +289,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     final colors = AppColors.of(context);
     final listState = ref.watch(recordingsListNotifierProvider);
     final filtered = listState.filteredRecordings;
+    final filterOn = listState.activeFilterCount > 0;
     final syncState = ref.watch(syncNotifierProvider);
     final isOffline = !syncState.isOnline;
 
@@ -353,7 +354,26 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
 
                   SliverToBoxAdapter(child: _ViewSelector(state: listState)),
 
-                  const SliverToBoxAdapter(child: ActiveFilterChips()),
+                  if (filterOn)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          SpacingScale.s16,
+                          SpacingScale.s12,
+                          SpacingScale.s16,
+                          0,
+                        ),
+                        child: ActiveFilterLine(
+                          onOpen: () => _openFilters(context, activeProject.id),
+                          onClear: () {
+                            _searchController.clear();
+                            ref
+                                .read(recordingsListNotifierProvider.notifier)
+                                .clearAllFilters(clearSearch: true);
+                          },
+                        ),
+                      ),
+                    ),
 
                   if (waiting)
                     SliverToBoxAdapter(
@@ -402,7 +422,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
 
                   SliverToBoxAdapter(
                     child: SizedBox(
-                      height: waiting ? SpacingScale.s12 : SpacingScale.s16,
+                      height: filterOn || waiting
+                          ? SpacingScale.s12
+                          : SpacingScale.s16,
                     ),
                   ),
 
@@ -562,6 +584,16 @@ String _tally(AppLocalizations l10n, RecordingsListState state) {
   };
 }
 
+Future<void> _openFilters(BuildContext context, String projectId) =>
+    showAppSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      scrollable: false,
+      useSafeArea: true,
+      useRootNavigator: true,
+      builder: (_) => RecordingsFilterSheet(projectId: projectId),
+    );
+
 class _SwipeToDelete extends StatelessWidget {
   const _SwipeToDelete();
 
@@ -607,14 +639,7 @@ class _Header extends ConsumerWidget {
               : l10n.recordings_filterIdle,
           size: RoundButtonSize.small,
           tone: filtered ? RoundButtonTone.action : RoundButtonTone.resting,
-          onPressed: () => showAppSheet<void>(
-            context: context,
-            isScrollControlled: true,
-            scrollable: false,
-            useSafeArea: true,
-            useRootNavigator: true,
-            builder: (_) => RecordingsFilterSheet(projectId: projectId),
-          ),
+          onPressed: () => _openFilters(context, projectId),
         ),
       ],
     );
