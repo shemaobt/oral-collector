@@ -25,9 +25,9 @@ class RecordingSessionRepository {
     )..where((t) => t.status.equals('active'))).get();
   }
 
-  Future<List<RecordingSession>> findCrashedSessions() {
+  Future<List<RecordingSession>> findCrashedSessions(String userId) {
     return (_db.select(_db.recordingSessions)
-          ..where((t) => t.status.equals('crashed'))
+          ..where((t) => t.status.equals('crashed') & t.userId.equals(userId))
           ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]))
         .get();
   }

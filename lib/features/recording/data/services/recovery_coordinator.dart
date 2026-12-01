@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/config/recording_config.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/observability/error_reporter.dart';
@@ -37,6 +40,10 @@ class RecoveryCoordinator {
   RecoveryCoordinator(this._ref, {RecoveryDisk? disk})
     : _disk = disk ?? RecoveryDisk() {
     _ref.onDispose(() => _disposed = true);
+    _ref.listen(
+      authNotifierProvider.select((s) => s.currentUser?.id),
+      (_, _) => unawaited(refresh()),
+    );
   }
 
   static final _log = Logger('RecoveryCoordinator');
@@ -184,7 +191,12 @@ class RecoveryCoordinator {
     // Capture the notifier before the awaits; the post-await write is skipped
     // via _disposed if the provider is torn down mid-refresh (ENG-140 F22).
     final interrupted = _ref.read(interruptedSessionsProvider.notifier);
-    final crashed = await repo.findCrashedSessions();
+    final userId = _ref.read(authNotifierProvider).currentUser?.id;
+    if (userId == null) {
+      interrupted.state = const [];
+      return;
+    }
+    final crashed = await repo.findCrashedSessions(userId);
 
     final result = <InterruptedSession>[];
     for (final candidate in crashed) {
@@ -234,6 +246,7 @@ class RecoveryCoordinator {
     }
 
     if (_disposed) return;
+    if (_ref.read(authNotifierProvider).currentUser?.id != userId) return;
     interrupted.state = result;
   }
 }

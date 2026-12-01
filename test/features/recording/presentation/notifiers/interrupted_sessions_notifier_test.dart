@@ -12,6 +12,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/interru
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 
+import '../../../../support/signed_in.dart';
+
 class _MockSessionRepo extends Mock implements RecordingSessionRepository {}
 
 class _MockFinalizationService extends Mock
@@ -45,6 +47,7 @@ void main() {
     File(segPath).writeAsBytesSync(const [0, 1, 2, 3]);
 
     when(() => session.id).thenReturn('s1');
+    when(() => session.userId).thenReturn('user-a');
     when(() => session.totalDurationSeconds).thenReturn(10.0);
     when(() => repo.getById('s1')).thenAnswer((_) async => session);
     when(() => repo.decodeSegmentPaths(session)).thenReturn([segPath]);
@@ -64,13 +67,15 @@ void main() {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   });
 
-  ProviderContainer makeContainer() => ProviderContainer(
-    overrides: [
-      recordingSessionRepositoryProvider.overrideWithValue(repo),
-      recordingFinalizationServiceProvider.overrideWithValue(service),
-      recoveryCoordinatorProvider.overrideWithValue(coordinator),
-    ],
-  );
+  ProviderContainer makeContainer({String signedIn = 'user-a'}) =>
+      ProviderContainer(
+        overrides: [
+          signedInAs(signedIn),
+          recordingSessionRepositoryProvider.overrideWithValue(repo),
+          recordingFinalizationServiceProvider.overrideWithValue(service),
+          recoveryCoordinatorProvider.overrideWithValue(coordinator),
+        ],
+      );
 
   void stubFinalizeThrows(Object error) {
     when(
@@ -154,6 +159,29 @@ void main() {
       );
     },
   );
+
+  test('only who recorded a session can recover it to save', () async {
+    final result = RecordingResult(
+      filePath: '${tmp.path}/out.m4a',
+      durationSeconds: 10,
+    );
+    stubFinalizeReturns(FinalizationOutcome(result: result));
+
+    final asB = makeContainer(signedIn: 'user-b');
+    addTearDown(asB.dispose);
+    expect(
+      await asB.read(interruptedSessionsNotifierProvider.notifier).save('s1'),
+      isNull,
+    );
+    expect(File(segPath).existsSync(), isTrue);
+
+    final asA = makeContainer();
+    addTearDown(asA.dispose);
+    final saved = await asA
+        .read(interruptedSessionsNotifierProvider.notifier)
+        .save('s1');
+    expect(saved?.filePath, '${tmp.path}/out.m4a');
+  });
 
   test('confirmRecovery: marks the session recovered and deletes the session '
       'segments except the kept (finalized) file', () async {

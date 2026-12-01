@@ -117,6 +117,7 @@ void main() {
     await sessions.insertSession(
       RecordingSessionsCompanion.insert(
         id: 'sess-1',
+        userId: const Value('u1'),
         projectId: _projectId,
         genreId: 'unclassified',
         startedAt: startedAt ?? DateTime(2026, 11, 23, 14, 32),

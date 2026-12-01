@@ -34,6 +34,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
 class _FakeRecordConfig extends Fake implements RecordConfig {}
@@ -85,6 +87,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        signedInAs('user-a'),
         isWebPlatformProvider.overrideWithValue(true),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
@@ -187,6 +190,7 @@ void main() {
     expect(active, hasLength(1));
     expect(active.single.genreId, 'gen_narrative');
     expect(active.single.subcategoryId, 'sub_genealogy');
+    expect(active.single.userId, 'user-a', reason: 'quem gravou');
 
     // Esta cena é também a da aba fechada no meio da gravação: a linha fica
     // aberta e sem âncora, porque a âncora só é escrita no stop. Sem âncora

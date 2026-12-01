@@ -492,8 +492,10 @@ Path: @/lib/features/recording/presentation/notifiers
     pointing at durable audio never reaches a state no sweep looks at.
   All paths end by calling
   [../../data/services/recovery_coordinator.dart](../../data/services/recovery_coordinator.dart)'s
-  `refresh()`, which re-derives the prompt list from `findCrashedSessions()`;
-  a session left `crashed` therefore re-appears in the banner.
+  `refresh()`, which re-derives the prompt list from `findCrashedSessions(userId)`;
+  a session left `crashed` therefore re-appears in the banner. `save` opens
+  only a session recorded by the signed-in person (ENG-3302), so a recovered
+  recording is saved under who recorded it.
 - `PendingRecovery` + `pendingRecoveryProvider` (a `StateProvider`)
   carry the finalized `RecordingResult` and the session's classification
   from `save` to the confirmation screen. They exist because go_router's

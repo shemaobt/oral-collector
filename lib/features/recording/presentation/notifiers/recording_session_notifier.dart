@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/observability/error_reporter.dart';
@@ -363,6 +364,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     await sessionRepo.insertSession(
       RecordingSessionsCompanion.insert(
         id: sessionId,
+        userId: Value(ref.read(authNotifierProvider).currentUser?.id),
         projectId: projectId,
         genreId: genreId,
         subcategoryId: subcategoryId.isEmpty
@@ -440,6 +442,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         .insertSession(
           RecordingSessionsCompanion.insert(
             id: sessionId,
+            userId: Value(ref.read(authNotifierProvider).currentUser?.id),
             projectId:
                 projectId ??
                 ref.read(projectNotifierProvider).activeProject?.id ??

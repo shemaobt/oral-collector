@@ -476,6 +476,10 @@ Path: @/lib/features/recording/data/repositories
 
 ### Things to Know
 
+- **`findCrashedSessions(userId)` (ENG-3302) answers for one person.** Only
+  what feeds that person's screens filters by owner; the sweep queries
+  (`findActiveSessions`, `findFinishedSessions`, `findDiscardedSessions`,
+  `getLiveAudioAnchors`) still see every person's sessions.
 - **`claimUnowned` (ENG-3299) fills an empty owner with the signed-in
   person.** It never overwrites a set owner, and it skips rows the server
   holds, whose author the heal path fills from the server instead.

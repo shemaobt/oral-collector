@@ -26,6 +26,8 @@ import 'package:oral_collector/features/recording/data/services/segment_paths.da
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -50,6 +52,7 @@ void main() {
     sessions = RecordingSessionRepository(db);
     container = ProviderContainer(
       overrides: [
+        signedInAs('user-a'),
         appDatabaseProvider.overrideWithValue(db),
         recoveryCoordinatorProvider.overrideWith(
           (ref) => RecoveryCoordinator(
@@ -88,6 +91,7 @@ void main() {
     await sessions.insertSession(
       RecordingSessionsCompanion.insert(
         id: sessionId,
+        userId: const Value('user-a'),
         projectId: 'proj-1',
         genreId: 'genre-1',
         startedAt: DateTime(2026, 8, 12),
@@ -200,7 +204,7 @@ void main() {
           isNot('discarded'),
         );
         expect(
-          await sessions.findCrashedSessions(),
+          await sessions.findCrashedSessions('user-a'),
           contains(
             isA<RecordingSession>().having((s) => s.id, 'id', 'sess-nothing'),
           ),

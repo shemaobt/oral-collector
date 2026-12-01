@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../data/providers.dart';
@@ -114,6 +115,8 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
     final session = await sessionRepo.getById(sessionId);
     if (session == null) return null;
+    final userId = ref.read(authNotifierProvider).currentUser?.id;
+    if (userId == null || session.userId != userId) return null;
 
     // Pelo provider, não por `kIsWeb`: um ramo decidido pela constante de
     // compilação é, por construção, um ramo que nenhum teste na VM percorre —

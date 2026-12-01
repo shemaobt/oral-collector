@@ -215,6 +215,7 @@ Future<RecordingResult> _seedFinishedRecording({
   await _sessions.insertSession(
     RecordingSessionsCompanion.insert(
       id: sessionId,
+      userId: const Value('u1'),
       projectId: _projectId,
       genreId: 'g1',
       startedAt: DateTime(2026, 8, 12),

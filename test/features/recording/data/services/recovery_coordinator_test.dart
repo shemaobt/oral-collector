@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/config/recording_config.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
@@ -17,6 +18,8 @@ import 'package:oral_collector/features/recording/data/services/recovery_disk.da
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
 import 'package:oral_collector/features/recording/data/services/wav_header_repair.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/signed_in.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +33,10 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     repo = RecordingSessionRepository(db);
     container = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        signedInAs('user-a'),
+      ],
     );
   });
 
@@ -46,10 +52,12 @@ void main() {
     List<String> segmentPaths = const [],
     double totalDurationSeconds = 0.0,
     int lastSegmentIndex = -1,
+    String userId = 'user-a',
   }) async {
     await repo.insertSession(
       RecordingSessionsCompanion.insert(
         id: id,
+        userId: Value(userId),
         projectId: 'proj-1',
         genreId: 'genre-1',
         startedAt: startedAt,
@@ -83,8 +91,15 @@ void main() {
         startedAt: DateTime(2026, 5, 12, 14, 0),
         segmentPaths: ['/p3.wav'],
       );
+      await seedSession(
+        id: 'someone-elses',
+        status: 'crashed',
+        startedAt: DateTime(2026, 5, 13),
+        segmentPaths: ['/p4.wav'],
+        userId: 'user-b',
+      );
 
-      final result = await repo.findCrashedSessions();
+      final result = await repo.findCrashedSessions('user-a');
       expect(result.map((s) => s.id).toList(), [
         'newer-crashed',
         'older-crashed',
@@ -235,6 +250,78 @@ void main() {
       );
     });
 
+    test('each person sees only their own unsaved recordings, and nobody '
+        'signed in sees none', () async {
+      await seedSession(
+        id: 'of-a',
+        status: 'crashed',
+        startedAt: DateTime(2026, 5, 12),
+        segmentPaths: ['/a.wav'],
+      );
+      await seedSession(
+        id: 'of-b',
+        status: 'crashed',
+        startedAt: DateTime(2026, 5, 11),
+        segmentPaths: ['/b.wav'],
+        userId: 'user-b',
+      );
+      final auth = container.read(authNotifierProvider.notifier) as SignedInAs;
+      List<String> unsaved() => container
+          .read(interruptedSessionsProvider)
+          .map((s) => s.sessionId)
+          .toList();
+
+      await container.read(recoveryCoordinatorProvider).refresh();
+      expect(unsaved(), ['of-a']);
+
+      auth.switchTo('user-b');
+      await pumpEventQueue();
+      expect(unsaved(), ['of-b']);
+
+      auth.signOut();
+      await pumpEventQueue();
+      expect(unsaved(), isEmpty);
+    });
+
+    test('a list still loading for who left never replaces the list of who '
+        'signed in', () async {
+      await seedSession(
+        id: 'of-a',
+        status: 'crashed',
+        startedAt: DateTime(2026, 5, 12),
+        segmentPaths: ['/a.wav'],
+      );
+      await seedSession(
+        id: 'of-b',
+        status: 'crashed',
+        startedAt: DateTime(2026, 5, 11),
+        segmentPaths: ['/b.wav'],
+        userId: 'user-b',
+      );
+      final slowForA = _SlowForA(db);
+      final switching = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          signedInAs('user-a'),
+          recordingSessionRepositoryProvider.overrideWithValue(slowForA),
+        ],
+      );
+      addTearDown(switching.dispose);
+
+      final loadingForA = switching.read(recoveryCoordinatorProvider).refresh();
+      (switching.read(authNotifierProvider.notifier) as SignedInAs).switchTo(
+        'user-b',
+      );
+      await pumpEventQueue();
+      slowForA.gate.complete();
+      await loadingForA;
+
+      expect(
+        switching.read(interruptedSessionsProvider).map((s) => s.sessionId),
+        ['of-b'],
+      );
+    });
+
     test('refresh sorts sessions by startedAt desc', () async {
       await seedSession(
         id: 'old',
@@ -263,6 +350,7 @@ void main() {
         final disposableContainer = ProviderContainer(
           overrides: [
             appDatabaseProvider.overrideWithValue(db),
+            signedInAs('user-a'),
             recordingSessionRepositoryProvider.overrideWithValue(gated),
           ],
         );
@@ -290,6 +378,7 @@ void main() {
       fsContainer = ProviderContainer(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
+          signedInAs('user-a'),
           recoveryCoordinatorProvider.overrideWith(
             (ref) => RecoveryCoordinator(
               ref,
@@ -317,6 +406,35 @@ void main() {
       await file.writeAsBytes(List<int>.filled(64, 0));
       return file;
     }
+
+    test('with someone else signed in, every sweep leaves the recorder\'s '
+        'session and its audio on the device', () async {
+      final segments = [
+        (await writeSegmentFile('of-a', 0)).path,
+        (await writeSegmentFile('of-a', 1)).path,
+      ];
+      await seedSession(
+        id: 'of-a',
+        status: 'active',
+        startedAt: DateTime(2026, 5, 12),
+        segmentPaths: segments,
+        lastSegmentIndex: 1,
+      );
+      (fsContainer.read(authNotifierProvider.notifier) as SignedInAs).switchTo(
+        'user-b',
+      );
+
+      await fsContainer.read(recoveryCoordinatorProvider).scanOnStartup();
+
+      final row = await repo.getById('of-a');
+      expect(row?.status, 'crashed');
+      expect(row?.userId, 'user-a');
+      expect(repo.decodeSegmentPaths(row!), segments);
+      for (final path in segments) {
+        expect(File(path).existsSync(), isTrue, reason: path);
+      }
+      expect(fsContainer.read(interruptedSessionsProvider), isEmpty);
+    });
 
     test(
       'refresh rescues crashed session with empty DB paths but orphan files on disk',
@@ -485,13 +603,25 @@ class _ThrowingWavHeaderRepair extends WavHeaderRepair {
   }
 }
 
+class _SlowForA extends RecordingSessionRepository {
+  _SlowForA(super.db);
+
+  final Completer<void> gate = Completer<void>();
+
+  @override
+  Future<List<RecordingSession>> findCrashedSessions(String userId) async {
+    if (userId == 'user-a') await gate.future;
+    return super.findCrashedSessions(userId);
+  }
+}
+
 class _GatedRepo extends RecordingSessionRepository {
   _GatedRepo(super.db);
 
   final Completer<void> gate = Completer<void>();
 
   @override
-  Future<List<RecordingSession>> findCrashedSessions() async {
+  Future<List<RecordingSession>> findCrashedSessions(String userId) async {
     await gate.future;
     return const [];
   }
