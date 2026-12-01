@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -12,11 +13,14 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
+import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
-import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _projectId = 'proj-1';
 
@@ -35,15 +39,6 @@ class _IdleSync extends SyncNotifier {
   Future<void> processQueue() async {}
 }
 
-final _iraci = Storyteller(
-  id: 'st-iraci',
-  projectId: _projectId,
-  name: 'Dona Iraci',
-  sex: StorytellerSex.female,
-  externalAcceptanceConfirmed: true,
-  createdAt: DateTime(2026),
-);
-
 const _thirtyTwoLetters = 'A festa do milho na beira do rio';
 
 void main() {
@@ -57,7 +52,13 @@ void main() {
   setUpAll(initializeDateFormatting);
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     docs = Directory.systemTemp.createTempSync('eng3127_');
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = RecordingSessionRepository(db);
@@ -76,7 +77,7 @@ void main() {
     if (docs.existsSync()) docs.deleteSync(recursive: true);
   });
 
-  Future<RecordingResult> stopped() async {
+  Future<RecordingResult> stopped({DateTime? startedAt}) async {
     final audio = '${docs.path}/recording_sess-1.m4a';
     File(audio).writeAsStringSync('audio');
     await sessions.insertSession(
@@ -84,7 +85,7 @@ void main() {
         id: 'sess-1',
         projectId: _projectId,
         genreId: 'unclassified',
-        startedAt: DateTime(2026, 11, 23, 14, 32),
+        startedAt: startedAt ?? DateTime(2026, 11, 23, 14, 32),
         status: const Value('completed'),
         finalizedAudioPath: Value(audio),
       ),
@@ -96,18 +97,37 @@ void main() {
     );
   }
 
-  SaveRecordingNotifier form(RecordingResult result) {
-    final provider = saveRecordingProvider(result);
-    container.listen(provider, (_, _) {});
+  final open = <ProviderSubscription<SaveRecordingState>>[];
+
+  SaveRecordingNotifier form(RecordingResult result, {bool kept = false}) {
+    final provider = saveRecordingProvider((result: result, kept: kept));
+    open.add(container.listen(provider, (_, _) {}));
     return container.read(provider.notifier);
   }
 
-  SaveRecordingNotifier filled(RecordingResult result) => form(result)
-    ..choose(_iraci)
-    ..describe(' $_thirtyTwoLetters\n');
+  SaveRecordingNotifier filled(RecordingResult result, {bool kept = false}) =>
+      form(result, kept: kept)
+        ..choose('st-iraci')
+        ..describe(' $_thirtyTwoLetters\n');
 
-  bool canSave(RecordingResult result) =>
-      container.read(saveRecordingProvider(result)).canSave;
+  SaveRecordingState stateOf(RecordingResult result) =>
+      container.read(saveRecordingProvider((result: result, kept: false)));
+
+  bool canSave(RecordingResult result) => stateOf(result).canSave;
+
+  Future<SaveRecordingState> reopened(RecordingResult result) async {
+    for (final s in open) {
+      s.close();
+    }
+    await container.pump();
+    form(result);
+    await pumpEventQueue();
+    return stateOf(result);
+  }
+
+  List<String> unsaved() => [
+    for (final s in container.read(interruptedSessionsProvider)) s.sessionId,
+  ];
 
   Future<List<LocalRecording>> savedRows() => container
       .read(localRecordingRepositoryProvider)
@@ -163,7 +183,7 @@ void main() {
     expect(canSave(result), isFalse);
 
     notifier
-      ..choose(_iraci)
+      ..choose('st-iraci')
       ..describe('a' * 19);
     expect(canSave(result), isFalse);
     await notifier.save(locale: 'pt');
@@ -171,5 +191,57 @@ void main() {
 
     notifier.describe('a' * 20);
     expect(canSave(result), isTrue);
+  });
+
+  test('3 — reopening a recording shows the storyteller and the text typed, '
+      'and none after it is saved', () async {
+    final result = await stopped();
+    filled(result);
+
+    final back = await reopened(result);
+    expect(
+      [back.storytellerId, back.description],
+      ['st-iraci', ' $_thirtyTwoLetters\n'],
+    );
+
+    await form(result).save(locale: 'pt');
+    final afterSave = await reopened(result);
+    expect([afterSave.storytellerId, afterSave.description], [null, '']);
+  });
+
+  test('3b — a draft read late never undoes what is being typed', () async {
+    final result = await stopped();
+    await const ConfirmationDraftStore().write(
+      result.filePath,
+      const ConfirmationDraft(
+        title: '',
+        description: 'old text',
+        storytellerId: 'st-old',
+      ),
+    );
+
+    form(result).describe('new');
+    await pumpEventQueue();
+
+    expect(
+      [stateOf(result).storytellerId, stateOf(result).description],
+      [null, 'new'],
+    );
+  });
+
+  test('5 — a kept recording saved through both steps leaves para salvar, '
+      'named by its own date', () async {
+    final result = await stopped(startedAt: DateTime(2026, 11, 22, 9, 5));
+    await sessions.markCrashed('sess-1');
+    await container.read(recoveryCoordinatorProvider).refresh();
+    expect(unsaved(), contains('sess-1'));
+    final kept = await container
+        .read(interruptedSessionsNotifierProvider.notifier)
+        .save('sess-1');
+
+    await filled(kept!, kept: true).save(locale: 'pt');
+
+    await expectSavedAs(result, '22 nov, 09:05');
+    expect(unsaved(), isNot(contains('sess-1')));
   });
 }
