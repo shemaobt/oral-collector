@@ -351,7 +351,9 @@ Path: @/lib/features/recording/presentation/notifiers
   project never self-healed at all (see Things to Know). Every filter of
   «Filtrar» is sent to the server's list, page by page (ENG-3310);
   `RecordingsListState.filteredRecordings` applies them on the device too,
-  for the unsent rows, «Esperando» and an offline list. Only the search stays
+  for the unsent rows, «Esperando» and an offline list. A filtered pass joins
+  only the device rows the server cannot answer for: a sent row's stale local
+  values would otherwise keep it listed. Only the search stays
   client-side and never refetches. `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`
   rather than Drift's `Value(...)` wrapper.
@@ -843,7 +845,7 @@ Path: @/lib/features/recording/presentation/notifiers
   discards a stale *list* — the `state`/`_serverOffset` assignment after the
   generation check in the caller — but the erase inside `_fetchAndMerge` has
   already run by then, on the way to building that list. This is why
-  `_fetchAndMerge` captures `projectId` and the three filters once, before
+  `_fetchAndMerge` captures `projectId`, the filter and the view once, before
   the `listRecordings` await, instead of re-reading `state` afterwards:
   re-reading let a slow filtered response outlive the user clearing the
   filter and get judged against no filter at all, putting rows the filter had

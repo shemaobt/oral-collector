@@ -533,12 +533,19 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final localRecordings =
         (await _loadLocal(projectId)) ?? const <LocalRecordingEntity>[];
 
+    final unfiltered = filter == noRecordingFilter && !anyMissing;
     final serverIds = {for (final s in serverRecordings) s.id};
     var localOnly = localRecordings
         .where((r) => r.serverId == null || !serverIds.contains(r.serverId))
+        .where(
+          (r) =>
+              unfiltered ||
+              !serverHasRecording(
+                serverId: r.serverId,
+                uploadStatus: r.uploadStatus,
+              ),
+        )
         .toList();
-
-    final unfiltered = filter == noRecordingFilter && !anyMissing;
 
     // This page is where a sweep begins, so a project past one page can heal
     // once pagination reaches the end instead of never (ENG-400). It is stamped
