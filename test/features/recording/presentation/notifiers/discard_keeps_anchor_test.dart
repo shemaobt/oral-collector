@@ -68,6 +68,9 @@ class _FakeRecordPlatform implements RecordPlatform {
   Future<String?> stop(String recorderId) async => null;
 
   @override
+  Future<bool> isRecording(String recorderId) async => false;
+
+  @override
   Future<void> dispose(String recorderId) async {}
 
   @override
