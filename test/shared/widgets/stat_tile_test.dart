@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oral_collector/shared/widgets/brush_number.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/stat_tile.dart';
 
@@ -45,5 +46,27 @@ void main() {
     expect(endsInNext(), isFalse);
     await pump(opens: true);
     expect(endsInNext(), isTrue);
+  });
+
+  testWidgets('a number wider than its tile shrinks to fit, never cut', (
+    tester,
+  ) async {
+    await pumpAtTextScale(
+      tester,
+      child: const Scaffold(
+        body: SizedBox(
+          width: 120,
+          child: StatTile(value: '1240 h 20 min', label: 'horas gravadas'),
+        ),
+      ),
+    );
+
+    final tile = tester.getRect(find.byType(StatTile));
+    for (final number in find.byType(BrushNumber).evaluate()) {
+      final rect = tester.getRect(find.byWidget(number.widget));
+      expect(rect.left, greaterThanOrEqualTo(tile.left));
+      expect(rect.right, lessThanOrEqualTo(tile.right));
+    }
+    expect(tester.takeException(), isNull);
   });
 }

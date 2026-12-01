@@ -49,28 +49,31 @@ class StatTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.end,
-                children: [
-                  for (final run in _runs(value))
-                    run.digits
-                        ? BrushNumber(
-                            run.text,
-                            height: _numberHeight,
-                            color: ink,
-                          )
-                        : Text(run.text, style: small),
-                ],
+              _Fit(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final run in _runs(value))
+                      run.digits
+                          ? BrushNumber(
+                              run.text,
+                              height: _numberHeight,
+                              color: ink,
+                            )
+                          : Text(run.text, style: small),
+                  ],
+                ),
               ),
               const SizedBox(height: SpacingScale.s8),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 3,
-                children: [
-                  Flexible(child: Text(label, style: small)),
-                  if (opens)
-                    BrushSign(Sign.next, size: 14, color: colors.secondary),
-                ],
+              _Fit(
+                child: Row(
+                  spacing: 3,
+                  children: [
+                    Text(label, style: small),
+                    if (opens)
+                      BrushSign(Sign.next, size: 14, color: colors.secondary),
+                  ],
+                ),
               ),
             ],
           ),
@@ -78,6 +81,19 @@ class StatTile extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Fit extends StatelessWidget {
+  const _Fit({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: child,
+  );
 }
 
 typedef _Run = ({String text, bool digits});
