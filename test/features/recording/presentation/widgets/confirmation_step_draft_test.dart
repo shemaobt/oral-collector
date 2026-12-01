@@ -99,12 +99,12 @@ class _EmptyApiRepo implements RecordingApiRepository {
 }
 
 class _SignedIn extends AuthNotifier {
-  _SignedIn(this.id);
-  final String id;
+  _SignedIn(this._id);
+  final String _id;
 
   @override
   AuthState build() => AuthState(
-    currentUser: User(id: id, email: '$id@x.org', isPlatformAdmin: false),
+    currentUser: User(id: _id, email: '$_id@x.org', isPlatformAdmin: false),
   );
 }
 
