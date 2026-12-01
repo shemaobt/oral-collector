@@ -190,6 +190,14 @@ class _CountingSync extends OnlineSync {
   Future<void> syncAll() async => _sent++;
 }
 
+class _Unsent extends FakeLocal {
+  _Unsent(this._count);
+  final int _count;
+
+  @override
+  Future<int> countUnsentOf(String userId) async => _count;
+}
+
 class _NothingKept extends FakeLocal {
   @override
   Future<List<LocalRecording>> getAllLocalRecordings() async => const [];
@@ -279,6 +287,7 @@ Future<void> _pumpShell(
   required _FakeRecordingSessionNotifier rec,
   required _FakeAuthNotifier auth,
   Project? activeProject = _project,
+  int unsent = 0,
 }) async {
   tester.view.physicalSize = const Size(1280, 810);
   tester.view.devicePixelRatio = 1.0;
@@ -295,6 +304,7 @@ Future<void> _pumpShell(
         inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
         roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
         projectNotifierProvider.overrideWith(() => _Projects(activeProject)),
+        localRecordingRepositoryProvider.overrideWithValue(_Unsent(unsent)),
       ],
       child: MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1525,6 +1535,26 @@ void main() {
         expect(find.text('login page'), findsOneWidget);
       },
     );
+
+    testWidgets('with recordings kept, «Log Out» warns before signing out', (
+      tester,
+    ) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+      await _pumpShell(tester, rec: rec, auth: auth, unsent: 2);
+
+      await tester.tap(find.bySemanticsLabel('Log Out'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('There are still recordings on this device'), findsOne);
+      expect(auth._logoutCallCount, 0);
+
+      await tester.tap(find.text('Log out anyway'));
+      await tester.pumpAndSettle();
+
+      expect(auth._logoutCallCount, 1);
+      expect(find.text('login page'), findsOneWidget);
+    });
   });
 }
 
