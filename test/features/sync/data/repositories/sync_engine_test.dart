@@ -760,38 +760,6 @@ void main() {
   });
 
   group('error handling', () {
-    test('401 response marks as non-retryable', () async {
-      final testFile = File('${tempDir.path}/auth_fail.m4a');
-      testFile.writeAsBytesSync(Uint8List(1024));
-
-      final rec = makeRecording(localFilePath: testFile.path);
-
-      when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      stubQueue([rec]);
-      stubRepoForUpload(testFile.path);
-
-      final httpClient = MockClient((request) async {
-        if (request.method == 'POST' &&
-            request.url.path == '/api/oc/recordings') {
-          return http.Response('Unauthorized', 401);
-        }
-        return http.Response('Not Found', 404);
-      });
-
-      final engine = buildEngine(httpClient);
-
-      await engine.processQueue();
-
-      verify(
-        () => mockRepo.updateRecording(
-          'rec-1',
-          any(that: isA<LocalRecordingsCompanion>()),
-        ),
-      ).called(greaterThanOrEqualTo(1));
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
-      httpClient.close();
-    });
-
     test('500 response marks as retryable failure', () async {
       final testFile = File('${tempDir.path}/server_err.m4a');
       testFile.writeAsBytesSync(Uint8List(1024));
@@ -1493,18 +1461,20 @@ void main() {
     late AppDatabase db;
     late LocalRecordingRepository repo;
     late List<String> postedTitles;
+    late int createStatus;
     late MockClient client;
 
     setUp(() async {
       db = AppDatabase.forTesting(NativeDatabase.memory());
       repo = LocalRecordingRepository(db);
       postedTitles = [];
+      createStatus = 400;
       client = MockClient((request) async {
         if (request.method == 'POST' &&
             request.url.path == '/api/oc/recordings') {
           postedTitles.add(jsonDecode(request.body)['title'] as String);
         }
-        return http.Response('bad request', 400);
+        return http.Response('refused', createStatus);
       });
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
       when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => true);
@@ -1565,6 +1535,24 @@ void main() {
 
       expect(postedTitles, isEmpty);
       expect(await db.select(db.localRecordings).get(), before);
+    });
+
+    test('a 401 leaves the recording pending with its retries', () async {
+      await repo.updateRecording(
+        'a',
+        LocalRecordingsCompanion(
+          uploadStatus: const Value('failed'),
+          retryCount: const Value(2),
+          lastRetryAt: Value(DateTime(2024)),
+        ),
+      );
+      final a = await repo.getRecordingById('a');
+      createStatus = 401;
+
+      await engineFor('A').processQueue();
+
+      expect(postedTitles, ['a']);
+      expect(await repo.getRecordingById('a'), a);
     });
 
     test('one recording by id is sent only for its owner', () async {

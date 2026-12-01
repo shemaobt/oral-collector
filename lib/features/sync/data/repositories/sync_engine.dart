@@ -486,6 +486,13 @@ class SyncEngineImpl implements SyncEngine {
         await file_ops.deleteFile(resolvedPath);
       }
       return _UploadOutcome.uploaded;
+    } on UnauthorizedException catch (e) {
+      _log.info('upload of $id waits for a session', e);
+      await _recordingRepo.updateRecording(
+        id,
+        LocalRecordingsCompanion(uploadStatus: Value(queued.uploadStatus)),
+      );
+      return _UploadOutcome.skipped;
     } on AppException catch (e, st) {
       // Retry decision by the typed flag (ENG-103), not by exception subtype.
       if (e.retryable) {
@@ -493,7 +500,7 @@ class SyncEngineImpl implements SyncEngine {
         await _recordingRepo.markAsFailed(id);
       } else {
         // Warning, not severe: non-retryable here is dominated by expected
-        // conditions (expired-session 401/403, server validation/conflict), so
+        // conditions (a 403, server validation/conflict), so
         // keep it off the reporter. Genuinely malformed payloads surface via the
         // FormatException arm below.
         _log.warning('permanent upload failure for $id', e, st);
@@ -668,8 +675,8 @@ class SyncEngineImpl implements SyncEngine {
       // would burn the budget of an edit that was never refused.
       //
       // It ends this queue only. `processQueue` carries on to the Wi-Fi gate,
-      // the storyteller drain and the uploads, which meet the same 401 and do
-      // spend their own retries — that is their existing policy, untouched.
+      // the storyteller drain and the uploads, which meet the same 401 and
+      // leave each recording pending without spending a retry (ENG-3300).
       _log.info('metadata queue paused, session not accepted', e);
       return true;
     } on AppException catch (e, st) {
