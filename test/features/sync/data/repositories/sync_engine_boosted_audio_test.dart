@@ -29,6 +29,7 @@ import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/recording/data/local_recording_to_entity.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_boost_persister.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/data/services/upload_downloader.dart';
@@ -53,6 +54,7 @@ class _ServerRecording {
   int fileSizeBytes;
   final String format;
   String? uploadedAs;
+  String? title;
 }
 
 /// The transfer itself is not what these tests are about; the device's
@@ -183,6 +185,7 @@ void main() {
         if (body['file_size_bytes'] != null) {
           record.fileSizeBytes = body['file_size_bytes'] as int;
         }
+        record.title = body['title'] as String? ?? record.title;
         return http.Response(jsonEncode({'id': id}), 200);
       }
       if (method == 'DELETE' && path.startsWith('/api/oc/recordings/')) {
@@ -193,7 +196,10 @@ void main() {
     });
   }
 
-  SyncEngineImpl buildEngine(MockClient httpClient) {
+  SyncEngineImpl buildEngine(
+    MockClient httpClient, {
+    String signedInAs = 'user-a',
+  }) {
     final authClient = AuthenticatedClient(
       client: httpClient,
       storage: storage,
@@ -204,7 +210,7 @@ void main() {
       connectivity: connectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
-      signedInUserId: () => 'user-a',
+      signedInUserId: () => signedInAs,
       uploadDownloader: const _AlwaysOkDownloader(),
     );
   }
@@ -271,6 +277,53 @@ void main() {
     final row = (await repo.getRecordingById('rec-1'))!;
     expect(row.uploadStatus, 'uploaded');
     expect(row.serverId, 'srv-1');
+    client.close();
+  });
+
+  test('a boost whose pending edit a manager took over goes up only with the '
+      'manager: audio, size and title together', () async {
+    await seedUploaded();
+    await applyBoostOffline();
+    await repo.updateRecording(
+      'rec-1',
+      const LocalRecordingsCompanion(title: Value('New title')),
+    );
+    await repo.markMetadataPending('rec-1', {
+      PendingMetadataField.title,
+    }, editedBy: 'manager-b');
+    setOnline(online: true);
+    final client = serverClient();
+
+    await buildEngine(client, signedInAs: 'user-a').processQueue();
+
+    expect(server['srv-1']!.fileSizeBytes, 100000);
+    expect(server['srv-1']!.uploadedAs, isNull);
+    expect((await repo.getRecordingById('rec-1'))!.uploadStatus, 'local');
+
+    await buildEngine(client, signedInAs: 'manager-b').processQueue();
+
+    expect(server['srv-1']!.fileSizeBytes, boostedSize);
+    expect(server['srv-1']!.durationSeconds, boostedDuration);
+    expect(server['srv-1']!.title, 'New title');
+    final row = (await repo.getRecordingById('rec-1'))!;
+    expect(row.uploadStatus, 'uploaded');
+    expect(row.metadataSyncStatus, MetadataSyncStatus.synced);
+    client.close();
+  });
+
+  test('Wi-Fi-only off Wi-Fi holds the new size back with the audio', () async {
+    await seedUploaded();
+    await applyBoostOffline();
+    when(() => connectivity.isOnline).thenAnswer((_) async => true);
+    when(() => connectivity.isOnWifi).thenAnswer((_) async => false);
+    final client = serverClient();
+
+    await buildEngine(client).processQueue(wifiOnly: true);
+
+    expect(server['srv-1']!.fileSizeBytes, 100000);
+    final row = (await repo.getRecordingById('rec-1'))!;
+    expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
+    expect(row.metadataRetryCount, 0);
     client.close();
   });
 

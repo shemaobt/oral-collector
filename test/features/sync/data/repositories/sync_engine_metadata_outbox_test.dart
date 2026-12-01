@@ -66,8 +66,11 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<void> markPending(String id, Set<PendingMetadataField> fields) =>
-      repo.markMetadataPending(id, fields, editedBy: 'user-a');
+  Future<void> markPending(
+    String id,
+    Set<PendingMetadataField> fields, {
+    String editedBy = 'user-a',
+  }) => repo.markMetadataPending(id, fields, editedBy: editedBy);
 
   Future<void> seedVerified({
     String id = 'rec-1',
@@ -118,7 +121,10 @@ void main() {
     return (client, log);
   }
 
-  SyncEngineImpl buildEngine(MockClient httpClient) {
+  SyncEngineImpl buildEngine(
+    MockClient httpClient, {
+    String? Function()? signedInUserId,
+  }) {
     final authClient = AuthenticatedClient(
       client: httpClient,
       storage: storage,
@@ -129,7 +135,7 @@ void main() {
       connectivity: connectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
-      signedInUserId: () => 'user-a',
+      signedInUserId: signedInUserId ?? () => 'user-a',
     );
   }
 
@@ -264,6 +270,81 @@ void main() {
         (await row()).reviewFlagsJson,
         contains('insufficient_description'),
       );
+      client.close();
+    });
+  });
+
+  group('an edit goes up only while who made it is signed in', () {
+    Future<void> seedEditsOfAAndB() async {
+      await seedVerified(id: 'rec-a', serverId: 'srv-a');
+      await seedVerified(id: 'rec-b', serverId: 'srv-b');
+      await markPending('rec-a', {PendingMetadataField.title});
+      await markPending('rec-b', {
+        PendingMetadataField.title,
+      }, editedBy: 'user-b');
+    }
+
+    test('sends the signed-in person\'s edit and leaves the other', () async {
+      await seedEditsOfAAndB();
+      final rowOfB = await row('rec-b');
+
+      final (client, log) = patchClient();
+      await buildEngine(client).processQueue();
+
+      expect(log.paths, ['/api/oc/recordings/srv-a']);
+      expect(await row('rec-b'), rowOfB);
+      client.close();
+    });
+
+    test('with nobody signed in, sends nothing and spends no retry', () async {
+      await seedEditsOfAAndB();
+      final before = [await row('rec-a'), await row('rec-b')];
+
+      final (client, log) = patchClient();
+      await buildEngine(client, signedInUserId: () => null).processQueue();
+
+      expect(log.count, 0);
+      expect([await row('rec-a'), await row('rec-b')], before);
+      client.close();
+    });
+
+    test('stops once the person changes mid-pass', () async {
+      await seedVerified(id: 'rec-1', serverId: 'srv-1');
+      await seedVerified(id: 'rec-2', serverId: 'srv-2');
+      await markPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-2', {PendingMetadataField.title});
+      final second = await row('rec-2');
+      String? signedIn = 'user-a';
+
+      final (client, log) = patchClient(
+        statusByCall: (_) {
+          signedIn = 'user-b';
+          return 200;
+        },
+      );
+      await buildEngine(client, signedInUserId: () => signedIn).processQueue();
+
+      expect(log.paths, ['/api/oc/recordings/srv-1']);
+      expect(await row('rec-2'), second);
+      client.close();
+    });
+
+    test('a second person\'s edit takes the pending one over and both '
+        'changes go up', () async {
+      await seedVerified(title: 'New title');
+      await markPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {
+        PendingMetadataField.description,
+      }, editedBy: 'user-b');
+
+      expect((await row()).metadataEditedByUserId, 'user-b');
+      final (client, log) = patchClient();
+      await buildEngine(client, signedInUserId: () => 'user-b').processQueue();
+
+      expect(log.only, {
+        'title': 'New title',
+        'description': 'a description with enough substance',
+      });
       client.close();
     });
   });

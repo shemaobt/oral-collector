@@ -24,8 +24,11 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<void> markPending(String id, Set<PendingMetadataField> fields) =>
-      repo.markMetadataPending(id, fields, editedBy: 'user-a');
+  Future<void> markPending(
+    String id,
+    Set<PendingMetadataField> fields, {
+    String editedBy = 'user-a',
+  }) => repo.markMetadataPending(id, fields, editedBy: editedBy);
 
   Future<void> seed({
     String id = 'rec-1',
@@ -135,6 +138,25 @@ void main() {
 
       expect(pending.map((r) => r.id), ['older', 'newer']);
     });
+
+    test(
+      'only the asked person\'s rows, oldest first; nobody\'s, none',
+      () async {
+        await seed(id: 'a-newer', createdAt: DateTime.utc(2026, 5, 3));
+        await seed(id: 'b', createdAt: DateTime.utc(2026, 5, 1));
+        await seed(id: 'a-older', createdAt: DateTime.utc(2026, 5, 2));
+        await markPending('a-newer', {PendingMetadataField.title});
+        await markPending('b', {
+          PendingMetadataField.title,
+        }, editedBy: 'user-b');
+        await markPending('a-older', {PendingMetadataField.title});
+
+        final ofA = await repo.getPendingMetadataSyncsOf('user-a');
+
+        expect(ofA.map((r) => r.id), ['a-older', 'a-newer']);
+        expect(await repo.getPendingMetadataSyncsOf(null), isEmpty);
+      },
+    );
 
     test('never a row the server has never seen', () async {
       // Without a serverId there is nothing to PATCH — the metadata rides along

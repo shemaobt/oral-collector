@@ -133,12 +133,13 @@ class SyncEngineImpl implements SyncEngine {
       // keep megabytes of audio off a metered connection, and a metadata PATCH
       // is a few hundred bytes. The product rule is that an edit goes up when
       // the connection returns, not when Wi-Fi does.
-      await _processPendingMetadata();
+      final audioAllowed = !wifiOnly || await _connectivity.isOnWifi;
+      await _processPendingMetadata(
+        audioAllowed: audioAllowed,
+        deleteAfterUpload: deleteAfterUpload,
+      );
 
-      if (wifiOnly) {
-        final onWifi = await _connectivity.isOnWifi;
-        if (!onWifi) return;
-      }
+      if (!audioAllowed) return;
 
       await _processPendingStorytellers();
 
@@ -203,6 +204,7 @@ class SyncEngineImpl implements SyncEngine {
 
       final outcome = await _uploadRecording(
         recording,
+        sender: _uploadSender(recording),
         deleteAfterUpload: deleteAfterUpload,
         onProgress: onProgress,
       );
@@ -242,6 +244,7 @@ class SyncEngineImpl implements SyncEngine {
         entry =
             _uploadRecording(
                   recording,
+                  sender: _uploadSender(recording),
                   deleteAfterUpload: deleteAfterUpload,
                   onProgress: onProgress,
                 )
@@ -278,6 +281,7 @@ class SyncEngineImpl implements SyncEngine {
 
     await _uploadRecording(
       recording,
+      sender: _uploadSender(recording),
       deleteAfterUpload: deleteAfterUpload,
       onProgress: onProgress,
     );
@@ -302,14 +306,14 @@ class SyncEngineImpl implements SyncEngine {
 
   Future<_UploadOutcome> _uploadRecording(
     LocalRecording queued, {
+    required String? sender,
     bool deleteAfterUpload = false,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
   }) async {
     final id = queued.id;
     final localFilePath = queued.localFilePath;
-    final owner = queued.userId;
-    if (owner == null || owner != _signedInUserId()) {
+    if (sender == null || sender != _signedInUserId()) {
       return _UploadOutcome.skipped;
     }
     try {
@@ -433,7 +437,7 @@ class SyncEngineImpl implements SyncEngine {
         );
       }
 
-      if (await _ownerLeft(queued)) return _UploadOutcome.skipped;
+      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
       final uploadResult = await _uploadService.upload(
         recordingId: id,
         serverId: serverId,
@@ -457,7 +461,7 @@ class SyncEngineImpl implements SyncEngine {
         throw Exception('Upload failed: ${uploadResult.error}');
       }
 
-      if (await _ownerLeft(queued)) return _UploadOutcome.skipped;
+      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
       final confirmBody = <String, dynamic>{};
       if (uploadResult.clientCrc32c != null) {
         confirmBody['crc32c'] = uploadResult.clientCrc32c;
@@ -519,8 +523,8 @@ class SyncEngineImpl implements SyncEngine {
     return _UploadOutcome.failed;
   }
 
-  Future<bool> _ownerLeft(LocalRecording queued) async {
-    if (queued.userId == _signedInUserId()) return false;
+  Future<bool> _senderLeft(LocalRecording queued, String sender) async {
+    if (sender == _signedInUserId()) return false;
     await _putBack(queued);
     return true;
   }
@@ -597,7 +601,10 @@ class SyncEngineImpl implements SyncEngine {
     _isProcessing = true;
     try {
       if (!await _connectivity.isOnline) return;
-      await _processPendingMetadata();
+      await _processPendingMetadata(
+        audioAllowed: false,
+        deleteAfterUpload: false,
+      );
     } finally {
       _isProcessing = false;
     }
@@ -610,8 +617,12 @@ class SyncEngineImpl implements SyncEngine {
   /// predicate, the shared [_isWithinBackoffWindow], and no schedule of its own:
   /// the reconnect hook that already calls `processQueue` is what makes an
   /// offline edit go up by itself.
-  Future<void> _processPendingMetadata() async {
-    final pending = await _recordingRepo.getPendingMetadataSyncs();
+  Future<void> _processPendingMetadata({
+    required bool audioAllowed,
+    required bool deleteAfterUpload,
+  }) async {
+    final userId = _signedInUserId();
+    final pending = await _recordingRepo.getPendingMetadataSyncsOf(userId);
     for (final row in pending) {
       if (_isWithinBackoffWindow(
         row.metadataRetryCount,
@@ -619,17 +630,26 @@ class SyncEngineImpl implements SyncEngine {
       )) {
         continue;
       }
+      if (!audioAllowed && _owesAudio(row)) continue;
 
       final stillOnline = await _connectivity.isOnline;
-      if (!stillOnline) return;
+      if (!stillOnline || _signedInUserId() != userId) return;
 
-      if (await _pushPendingMetadata(row)) return;
+      if (await _pushPendingMetadata(
+        row,
+        deleteAfterUpload: deleteAfterUpload,
+      )) {
+        return;
+      }
     }
   }
 
   /// Sends one row's owed fields. Returns true when the metadata queue must
   /// give up for this pass; the rest of [processQueue] carries on regardless.
-  Future<bool> _pushPendingMetadata(LocalRecording row) async {
+  Future<bool> _pushPendingMetadata(
+    LocalRecording row, {
+    required bool deleteAfterUpload,
+  }) async {
     final fields = decodePendingMetadataFields(row.pendingMetadataJson);
     if (fields.isEmpty) {
       // Queued but owing nothing: a row written by a build whose field names
@@ -656,10 +676,14 @@ class SyncEngineImpl implements SyncEngine {
       // that landed while the PATCH was in flight must stay owed, or the server
       // keeps the older value and the device the newer one with nothing left to
       // reconcile them.
-      await _recordingRepo.clearPushedMetadataFields(row.id, fields, row);
+      final settled = fields.difference({PendingMetadataField.audio});
+      await _recordingRepo.clearPushedMetadataFields(row.id, settled, row);
       final flags = outcome.reviewFlags;
       if (flags != null) {
         await _recordingRepo.updateReviewFlags(row.id, flags);
+      }
+      if (fields.contains(PendingMetadataField.audio)) {
+        await _sendOwedAudio(row, deleteAfterUpload: deleteAfterUpload);
       }
     } on ForbiddenException catch (e) {
       // Insisting cannot grant permission, and offering a retry would advertise
@@ -708,6 +732,33 @@ class SyncEngineImpl implements SyncEngine {
       await _recordingRepo.markMetadataSyncFailed(row.id);
     }
     return false;
+  }
+
+  String? _uploadSender(LocalRecording row) =>
+      _owesAudio(row) ? null : row.userId;
+
+  bool _owesAudio(LocalRecording row) => decodePendingMetadataFields(
+    row.pendingMetadataJson,
+  ).contains(PendingMetadataField.audio);
+
+  Future<void> _sendOwedAudio(
+    LocalRecording sent, {
+    required bool deleteAfterUpload,
+  }) async {
+    final row = await _recordingRepo.getRecordingById(sent.id);
+    if (row == null) return;
+    final outcome = await _uploadRecording(
+      row,
+      sender: sent.metadataEditedByUserId,
+      deleteAfterUpload: deleteAfterUpload,
+    );
+    if (outcome == _UploadOutcome.uploaded) {
+      await _recordingRepo.clearPushedMetadataFields(sent.id, {
+        PendingMetadataField.audio,
+      }, sent);
+    } else if (outcome == _UploadOutcome.failed) {
+      await _recordingRepo.markMetadataSyncFailed(sent.id);
+    }
   }
 
   Future<String?> _withoutLostTemporaryStoryteller(
