@@ -3143,4 +3143,38 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recordings_filterCleaning => 'ol i gat mak bilong klinim';
+
+  @override
+  String recordings_missingLine(String list) {
+    return 'I sot: $list';
+  }
+
+  @override
+  String get recordings_missingGenre => 'kain stori';
+
+  @override
+  String get recordings_missingRegister => 'pasin bilong toktok';
+
+  @override
+  String get recordings_missingStoryteller => 'man i stori';
+
+  @override
+  String get recordings_missingDescription => 'tok save';
+
+  @override
+  String get recordings_missingOffline =>
+      'Yu mas gat intanet long lukim wanem i sot.';
+
+  @override
+  String get recordings_missingFailed => 'Nau i no inap lukim wanem i sot.';
+
+  @override
+  String get recordings_seeAll => 'Lukim olgeta';
+
+  @override
+  String get recordings_missingRest =>
+      'Yu mas gat intanet long lukim ol narapela.';
+
+  @override
+  String get recordings_missingFailedRest => 'Nau i no inap lukim ol narapela.';
 }

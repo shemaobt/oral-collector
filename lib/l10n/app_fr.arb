@@ -1079,5 +1079,15 @@
   "recordings_retryAll": "Tout réessayer",
   "recordings_shownOfTotal": "{total, plural, =1{{shown} sur 1 enregistrement} other{{shown} sur {total} enregistrements}}",
   "recordings_activeFilter": "Filtre actif : {list}. Modifier",
-  "recordings_filterCleaning": "marqués pour le nettoyage"
+  "recordings_filterCleaning": "marqués pour le nettoyage",
+  "recordings_missingLine": "Il manque : {list}",
+  "recordings_missingGenre": "genre",
+  "recordings_missingRegister": "comment ça a été dit",
+  "recordings_missingStoryteller": "conteur",
+  "recordings_missingDescription": "description",
+  "recordings_missingOffline": "Il faut internet pour voir ce qui manque.",
+  "recordings_missingFailed": "Impossible de voir ce qui manque pour l'instant.",
+  "recordings_seeAll": "Tout voir",
+  "recordings_missingRest": "Il faut internet pour voir le reste.",
+  "recordings_missingFailedRest": "Impossible de voir le reste pour l'instant."
 }

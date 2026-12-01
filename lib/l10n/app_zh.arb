@@ -1263,5 +1263,15 @@
   "recordings_retryAll": "全部重试",
   "recordings_shownOfTotal": "{total, plural, other{{total} 条录音中的 {shown} 条}}",
   "recordings_activeFilter": "已开启筛选：{list}。更改",
-  "recordings_filterCleaning": "标记为待清理"
+  "recordings_filterCleaning": "标记为待清理",
+  "recordings_missingLine": "缺少：{list}",
+  "recordings_missingGenre": "体裁",
+  "recordings_missingRegister": "讲述方式",
+  "recordings_missingStoryteller": "讲述人",
+  "recordings_missingDescription": "描述",
+  "recordings_missingOffline": "需要联网才能查看缺少的内容。",
+  "recordings_missingFailed": "暂时无法查看缺少的内容。",
+  "recordings_seeAll": "查看全部",
+  "recordings_missingRest": "需要联网才能查看其余内容。",
+  "recordings_missingFailedRest": "暂时无法查看其余内容。"
 }

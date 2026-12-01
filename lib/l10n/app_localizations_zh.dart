@@ -3019,4 +3019,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recordings_filterCleaning => '标记为待清理';
+
+  @override
+  String recordings_missingLine(String list) {
+    return '缺少：$list';
+  }
+
+  @override
+  String get recordings_missingGenre => '体裁';
+
+  @override
+  String get recordings_missingRegister => '讲述方式';
+
+  @override
+  String get recordings_missingStoryteller => '讲述人';
+
+  @override
+  String get recordings_missingDescription => '描述';
+
+  @override
+  String get recordings_missingOffline => '需要联网才能查看缺少的内容。';
+
+  @override
+  String get recordings_missingFailed => '暂时无法查看缺少的内容。';
+
+  @override
+  String get recordings_seeAll => '查看全部';
+
+  @override
+  String get recordings_missingRest => '需要联网才能查看其余内容。';
+
+  @override
+  String get recordings_missingFailedRest => '暂时无法查看其余内容。';
 }

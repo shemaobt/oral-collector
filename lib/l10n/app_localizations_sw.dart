@@ -3172,4 +3172,39 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recordings_filterCleaning => 'zilizowekwa alama ya kusafishwa';
+
+  @override
+  String recordings_missingLine(String list) {
+    return 'Kinakosekana: $list';
+  }
+
+  @override
+  String get recordings_missingGenre => 'aina';
+
+  @override
+  String get recordings_missingRegister => 'jinsi ilivyosemwa';
+
+  @override
+  String get recordings_missingStoryteller => 'msimulizi';
+
+  @override
+  String get recordings_missingDescription => 'maelezo';
+
+  @override
+  String get recordings_missingOffline =>
+      'Unahitaji intaneti kuona kinachokosekana.';
+
+  @override
+  String get recordings_missingFailed =>
+      'Haikuwezekana kuona kinachokosekana sasa.';
+
+  @override
+  String get recordings_seeAll => 'Ona zote';
+
+  @override
+  String get recordings_missingRest => 'Unahitaji intaneti kuona vilivyobaki.';
+
+  @override
+  String get recordings_missingFailedRest =>
+      'Haikuwezekana kuona vilivyobaki sasa.';
 }
