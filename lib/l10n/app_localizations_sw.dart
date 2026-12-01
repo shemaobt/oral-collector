@@ -36,6 +36,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_undo => 'Tendua';
 
   @override
+  String get common_back => 'Rudi';
+
+  @override
   String get common_discard => 'Tupa';
 
   @override
@@ -350,6 +353,25 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get nav_recordOffNoProject =>
       'Rekodi, imezimwa: bado hauko kwenye mradi';
+
+  @override
+  String nav_recordingBand(String time) {
+    return 'Inarekodi · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int hours, int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'saa $hours, ',
+      zero: '',
+    );
+    return 'Inarekodi, ${_temp0}dakika $minutes na sekunde $seconds. Rudi kwenye rekodi';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => 'Inarekodi. Rudi kwenye rekodi';
 
   @override
   String format_spokenHours(int count) {

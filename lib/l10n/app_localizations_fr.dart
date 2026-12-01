@@ -36,6 +36,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_undo => 'Annuler';
 
   @override
+  String get common_back => 'Retour';
+
+  @override
   String get common_discard => 'Ignorer';
 
   @override
@@ -345,6 +348,39 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get nav_recordOffNoProject =>
       'Enregistrer, désactivé : vous n\'êtes pas encore dans un projet';
+
+  @override
+  String nav_recordingBand(String time) {
+    return 'Enregistrement · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int hours, int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours heures, ',
+      one: '1 heure, ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds secondes',
+      one: '1 seconde',
+    );
+    return 'Enregistrement, $_temp0$_temp1 et $_temp2. Revenir à l\'enregistrement';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken =>
+      'Enregistrement. Revenir à l\'enregistrement';
 
   @override
   String format_spokenHours(int count) {

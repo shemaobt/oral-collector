@@ -36,6 +36,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_undo => 'Deshacer';
 
   @override
+  String get common_back => 'Volver';
+
+  @override
   String get common_discard => 'Descartar';
 
   @override
@@ -344,6 +347,38 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get nav_recordOffNoProject =>
       'Grabar, desactivado: todavía no estás en un proyecto';
+
+  @override
+  String nav_recordingBand(String time) {
+    return 'Grabando · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int hours, int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours horas, ',
+      one: '1 hora, ',
+      zero: '',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutos',
+      one: '1 minuto',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds segundos',
+      one: '1 segundo',
+    );
+    return 'Grabando, $_temp0$_temp1 y $_temp2. Volver a la grabación';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => 'Grabando. Volver a la grabación';
 
   @override
   String format_spokenHours(int count) {

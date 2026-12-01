@@ -9,6 +9,7 @@
   "common_cancel": "Cancel",
   "common_resume": "Resume",
   "common_undo": "Undo",
+  "common_back": "Back",
   "common_discard": "Discard",
   "common_save": "Save",
   "common_delete": "Delete",
@@ -146,6 +147,15 @@
   "home_noProjectAcceptInvite": "Accept the invitation to begin.",
   "home_noProjectCreateOrAsk": "Create a project or ask for an invitation.",
   "nav_recordOffNoProject": "Record, off: you are not in a project yet",
+  "nav_recordingBand": "Recording · {time}",
+  "nav_recordingBandSpoken": "Recording, {hours, plural, =0{} =1{1 hour, } other{{hours} hours, }}{minutes, plural, =1{1 minute} other{{minutes} minutes}} and {seconds, plural, =1{1 second} other{{seconds} seconds}}. Back to the recording",
+  "nav_recordingDiscSpoken": "Recording. Back to the recording",
+  "@nav_recordingBand": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "@nav_recordingBandSpoken": {
+    "placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}, "seconds": {"type": "int"}}
+  },
   "format_spokenHours": "{count, plural, =1{1 hour} other{{count} hours}}",
   "format_spokenMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "format_spokenHoursAndMinutes": "{hours} and {minutes}",
