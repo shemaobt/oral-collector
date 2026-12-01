@@ -2082,6 +2082,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get action_delete => 'حذف';
 
   @override
+  String get projectPage_recordings => 'تسجيلات';
+
+  @override
+  String get projectPage_hoursRecorded => 'ساعات مسجلة';
+
+  @override
+  String get projectPage_incomplete => 'بلا بيانات';
+
+  @override
   String get projectStats_recordings => 'التسجيلات';
 
   @override

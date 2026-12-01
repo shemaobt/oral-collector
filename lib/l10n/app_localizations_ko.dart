@@ -2014,6 +2014,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get action_delete => '삭제';
 
   @override
+  String get projectPage_recordings => '녹음';
+
+  @override
+  String get projectPage_hoursRecorded => '녹음된 시간';
+
+  @override
+  String get projectPage_incomplete => '기록 없음';
+
+  @override
   String get projectStats_recordings => '녹음';
 
   @override
