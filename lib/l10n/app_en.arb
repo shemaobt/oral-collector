@@ -254,6 +254,46 @@
   "recording_leaveMessage": "The audio is kept — you can finish it later from unsaved recordings. Deleting it now cannot be undone.",
   "recording_keepForLater": "Keep for later",
   "recording_saved": "Recording saved",
+  "saveForm_whoTold": "Who told it?",
+  "saveForm_other": "Other",
+  "saveForm_otherPerson": "Choose another person",
+  "saveForm_stepOf": "Step {step} of {total}",
+  "@saveForm_stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "saveForm_recordedNow": "recorded just now",
+  "saveForm_keptWhen": "kept {when}",
+  "@saveForm_keptWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "saveForm_whatAbout": "What is it about?",
+  "saveForm_atLeastLetters": "At least {count} letters.",
+  "@saveForm_atLeastLetters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveForm_lettersMissing": "{count, plural, =1{1 letter to go} other{{count} letters to go}}",
+  "@saveForm_lettersMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "recording_uploading": "Uploading recording…",
   "recording_uploadFailed": "Upload failed: {error}",
   "@recording_uploadFailed": {

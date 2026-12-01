@@ -26,6 +26,7 @@ class BigChoice extends StatelessWidget {
     required this.onTap,
     this.initials,
     this.sign,
+    this.semanticLabel,
   }) : _mark = _Mark.person;
 
   const BigChoice.genre({
@@ -34,10 +35,12 @@ class BigChoice extends StatelessWidget {
     required this.sign,
     required this.chosen,
     required this.onTap,
+    this.semanticLabel,
   }) : _mark = _Mark.genre,
        initials = null;
 
   final String label;
+  final String? semanticLabel;
   final bool chosen;
   final VoidCallback? onTap;
   final String? initials;
@@ -90,7 +93,7 @@ class BigChoice extends StatelessWidget {
       button: true,
       selected: chosen,
       enabled: onTap != null,
-      label: label,
+      label: semanticLabel ?? label,
       excludeSemantics: true,
       onTap: onTap,
       child: Pressable(

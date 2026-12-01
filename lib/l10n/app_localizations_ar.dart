@@ -618,6 +618,47 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_saved => 'تم حفظ التسجيل';
 
   @override
+  String get saveForm_whoTold => 'من روى؟';
+
+  @override
+  String get saveForm_other => 'آخر';
+
+  @override
+  String get saveForm_otherPerson => 'اختر شخصًا آخر';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get saveForm_recordedNow => 'سُجّلت الآن';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'حُفظت $when';
+  }
+
+  @override
+  String get saveForm_whatAbout => 'عمّ تتحدث؟';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return '$count حرفًا على الأقل.';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count حرفًا',
+      one: 'بقي حرف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'جاري رفع التسجيل…';
 
   @override

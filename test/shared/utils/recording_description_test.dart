@@ -15,6 +15,19 @@ const _family = '👨‍👩‍👧‍👦'; // ZWJ sequence: 4 people, 11 code 
 String _repeat(String cluster, int times) => cluster * times;
 
 void main() {
+  group('letters still missing', () {
+    test('counts what a person sees, after trimming', () {
+      expect(missingDescriptionGraphemes(' ${'a' * 14}\n'), 6);
+      expect(missingDescriptionGraphemes(_repeat(_devanagari, 14)), 6);
+      expect(missingDescriptionGraphemes(null), 20);
+    });
+
+    test('is zero once the description is long enough', () {
+      expect(missingDescriptionGraphemes(_repeat('a', 20)), 0);
+      expect(missingDescriptionGraphemes(_repeat(_family, 25)), 0);
+    });
+  });
+
   group('length boundary', () {
     test('a null description is not sufficient', () {
       expect(isDescriptionSufficient(null), isFalse);

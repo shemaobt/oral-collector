@@ -616,6 +616,47 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_saved => 'रिकॉर्डिंग सहेजी गई';
 
   @override
+  String get saveForm_whoTold => 'किसने सुनाया?';
+
+  @override
+  String get saveForm_other => 'अन्य';
+
+  @override
+  String get saveForm_otherPerson => 'कोई और व्यक्ति चुनें';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'चरण $step / $total';
+  }
+
+  @override
+  String get saveForm_recordedNow => 'अभी रिकॉर्ड की गई';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return '$when रखी गई';
+  }
+
+  @override
+  String get saveForm_whatAbout => 'यह किस बारे में है?';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return 'कम से कम $count अक्षर।';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count अक्षर बाकी',
+      one: '1 अक्षर बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'रिकॉर्डिंग अपलोड की जा रही है…';
 
   @override

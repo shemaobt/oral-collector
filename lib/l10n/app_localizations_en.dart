@@ -613,6 +613,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_saved => 'Recording saved';
 
   @override
+  String get saveForm_whoTold => 'Who told it?';
+
+  @override
+  String get saveForm_other => 'Other';
+
+  @override
+  String get saveForm_otherPerson => 'Choose another person';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get saveForm_recordedNow => 'recorded just now';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'kept $when';
+  }
+
+  @override
+  String get saveForm_whatAbout => 'What is it about?';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return 'At least $count letters.';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count letters to go',
+      one: '1 letter to go',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'Uploading recording…';
 
   @override

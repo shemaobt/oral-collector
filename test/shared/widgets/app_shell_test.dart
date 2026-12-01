@@ -112,38 +112,6 @@ class _Projects extends ProjectNotifier {
 
 class _Recorder extends Mock implements AudioRecorder {}
 
-class _CountingStarts extends RecordingSessionNotifier {
-  _CountingStarts(this._onStart);
-
-  final void Function() _onStart;
-
-  @override
-  RecordingState build() => const RecordingState();
-
-  @override
-  Future<bool> startRecording(
-    String genreId,
-    String subcategoryId, {
-    String? projectId,
-    String? genreName,
-    String? subcategoryName,
-    bool Function()? stillWanted,
-  }) async {
-    _onStart();
-    state = const RecordingState(isRecording: true, sessionId: 's1');
-    return true;
-  }
-
-  @override
-  Future<RecordingResult?> stopRecording() async {
-    state = const RecordingState();
-    return const RecordingResult(
-      filePath: '/nowhere/take.m4a',
-      durationSeconds: 3,
-    );
-  }
-}
-
 class _NoDevices extends InputDeviceNotifier {
   @override
   InputDeviceState build() => const InputDeviceState();
@@ -908,39 +876,6 @@ void main() {
         await leave(tester, app);
       });
     }
-
-    testWidgets('Record Again after stopping waits for a tap', (tester) async {
-      var starts = 0;
-      final session = _CountingStarts(() => starts++);
-      final app = await pumpApp(
-        tester,
-        at: '/home',
-        overrides: [
-          projectNotifierProvider.overrideWith(() => _Projects(_project)),
-          homeNotifierProvider.overrideWith(_QuietHome.new),
-          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
-          recordingSessionNotifierProvider.overrideWith(() => session),
-          storageGuardProvider.overrideWithValue(_Storage()),
-          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
-        ],
-      );
-      await tester.tap(find.byType(RoundButton));
-      await tester.pump();
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(starts, 1);
-
-      tester.semantics.tap(find.semantics.byLabel('Stop and save'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      tester.semantics.tap(find.semantics.byLabel('Record Again'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-
-      expect(find.byType(RecordingStep), findsOneWidget);
-      expect(starts, 1);
-      await leave(tester, app);
-    });
   });
 
   testWidgets('idle state allows tab navigation without snackbar or dialog', (

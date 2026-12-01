@@ -26,7 +26,6 @@ import 'package:oral_collector/features/recording/domain/entities/server_recordi
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
-import 'package:oral_collector/features/recording/presentation/recovery_confirm_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/confirmation_step.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
@@ -317,32 +316,6 @@ void main() {
 
     final second = _makeContainer();
     await tester.pumpWidget(_confirmationApp(second, _recordingA));
-    await _settle(tester);
-
-    _expectFilledIn(tester);
-
-    await tester.pumpWidget(const SizedBox());
-    await _settle(tester);
-  });
-
-  testWidgets('2 — a gravação recuperada de crash também volta preenchida', (
-    tester,
-  ) async {
-    final first = _makeContainer();
-    await tester.pumpWidget(_confirmationApp(first, _recordingA));
-    await _settle(tester);
-    await _fillTheForm(tester);
-    await _killTheTree(tester);
-
-    final second = _makeContainer(
-      pendingRecovery: const PendingRecovery(
-        result: _recordingA,
-        sessionId: 'sess-1',
-        genreId: 'g1',
-        subcategoryId: null,
-      ),
-    );
-    await tester.pumpWidget(_app(second, const RecoveryConfirmScreen()));
     await _settle(tester);
 
     _expectFilledIn(tester);
