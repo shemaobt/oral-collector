@@ -336,7 +336,8 @@ Path: @/lib/features/recording/presentation/notifiers
   trial and turn one listing into a request storm. `_advanceSweep` does not
   re-check the filters itself, and that rests on an invariant that lives in
   this class rather than in it: **every server-side filter setter
-  (`setUserFilter`, `setStorytellerFilter`, `setView`, `applyFilter`,
+  (`setUserFilter`, `setStorytellerFilter`, `setGenreFilter`,
+  `setSubcategoryFilter`, `setView`, `applyFilter`,
   `clearAllFilters`) refetches**, and a fetch installs a fresh sweep — a
   filtered one installs none at all. Break that (a filter that mutates `state`
   without refetching) and a filtered pagination could close a sweep opened
@@ -347,12 +348,11 @@ Path: @/lib/features/recording/presentation/notifiers
   them out; the deletions they authorise stay serial. A project of 50 or more
   recordings now heals as the user pages to the end of the list, which is what
   ENG-400 fixed — before it, only a short first page reconciled and a large
-  project never self-healed at all (see Things to Know). Genre /
-  subcategory / search filtering is computed client-side by
-  `RecordingsListState.filteredRecordings` and never refetches, so only
-  `setUserFilter`, `setStorytellerFilter`, `setView`, `applyFilter`,
-  `clearAllFilters`, `retryFailedUploads`, and
-  pull-to-refresh re-hit the server. `patchRecordingTitle` rerenders after an
+  project never self-healed at all (see Things to Know). Every filter of
+  «Filtrar» is sent to the server's list, page by page (ENG-3310);
+  `RecordingsListState.filteredRecordings` applies them on the device too,
+  for the unsent rows, «Esperando» and an offline list. Only the search stays
+  client-side and never refetches. `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`
   rather than Drift's `Value(...)` wrapper.
 - `setView(RecordingsView)` (ENG-3146) picks «Tudo», «Falta algo» or

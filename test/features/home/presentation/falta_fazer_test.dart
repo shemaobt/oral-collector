@@ -176,10 +176,9 @@ void main() {
       );
       final notifier = app.read(recordingsListNotifierProvider.notifier);
       await notifier.setView(RecordingsView.missing, refresh: false);
-      notifier
-        ..setGenreFilter('g1')
-        ..setSubcategoryFilter('s1')
-        ..setSearchQuery('hunter');
+      notifier.setSearchQuery('hunter');
+      await notifier.setGenreFilter('g1');
+      await notifier.setSubcategoryFilter('s1');
 
       await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
@@ -262,9 +261,9 @@ void main() {
     tester,
   ) async {
     final app = await _pumpHome(tester, notSent: ['a', 'b']);
-    app.read(recordingsListNotifierProvider.notifier)
-      ..setGenreFilter('g1')
-      ..setSearchQuery('hunter');
+    await (app.read(
+      recordingsListNotifierProvider.notifier,
+    )..setSearchQuery('hunter')).setGenreFilter('g1');
 
     await tester.tap(find.text('Resolve'));
     await settle(tester);

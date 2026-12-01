@@ -111,7 +111,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     if (widget.initialGenreId != oldWidget.initialGenreId ||
         widget.initialSubcategoryId != oldWidget.initialSubcategoryId) {
       Future.microtask(() {
-        if (mounted) _applyGenreFromAddress();
+        if (mounted) _applyGenreFromAddress(refresh: true);
       });
     }
     if (widget.initialReviewFlag == oldWidget.initialReviewFlag) return;
@@ -128,12 +128,19 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     });
   }
 
-  void _applyGenreFromAddress() {
+  void _applyGenreFromAddress({bool refresh = false}) {
     final notifier = ref.read(recordingsListNotifierProvider.notifier);
     final gid = widget.initialGenreId;
     final sid = widget.initialSubcategoryId;
-    if (gid != null && gid.isNotEmpty) notifier.setGenreFilter(gid);
-    if (sid != null && sid.isNotEmpty) notifier.setSubcategoryFilter(sid);
+    final hasGenre = gid != null && gid.isNotEmpty;
+    final hasSubcategory = sid != null && sid.isNotEmpty;
+    if (hasGenre) unawaited(notifier.setGenreFilter(gid, refresh: false));
+    if (hasSubcategory) {
+      unawaited(notifier.setSubcategoryFilter(sid, refresh: false));
+    }
+    if (refresh && (hasGenre || hasSubcategory)) {
+      unawaited(notifier.fetchRecordings());
+    }
   }
 
   @override

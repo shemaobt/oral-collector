@@ -39,8 +39,7 @@ final recordingsListNotifierProvider =
 
 typedef _Question = ({
   String projectId,
-  String? userId,
-  String? storytellerId,
+  RecordingFilter filter,
   bool anyMissing,
 });
 
@@ -227,8 +226,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final online = ref.read(syncNotifierProvider).isOnline;
     final question = (
       projectId: projectId,
-      userId: state.selectedUserId,
-      storytellerId: state.selectedStorytellerId,
+      filter: state.filter,
       anyMissing: state.view == RecordingsView.missing,
     );
     final answered = _answered;
@@ -262,9 +260,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         clearMissingOnServer: !sameProject,
       );
       final sameFilters =
-          answered == null ||
-          (answered.userId == question.userId &&
-              answered.storytellerId == question.storytellerId);
+          answered == null || answered.filter == question.filter;
       if (online && sameFilters) {
         unawaited(_showDevice(question, gen));
       }
@@ -389,13 +385,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         offset: _serverOffset,
         limit: _pageSize,
         anyReviewFlag: state.view == RecordingsView.missing,
-        filter: (
-          genreId: null,
-          subcategoryId: null,
-          storytellerId: state.selectedStorytellerId,
-          userId: state.selectedUserId,
-          onlyNeedsCleaning: false,
-        ),
+        filter: state.filter,
       );
       // A fetchRecordings started after us reset the list and offset; applying
       // this page now would append a stale page, so discard it.
@@ -530,8 +520,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     // response be mistaken for a whole-project answer once the user clears the
     // filter, and the generation counter in the caller does not help — it
     // discards the stale list, not the deletes done on the way to building it.
-    final userId = state.selectedUserId;
-    final storytellerId = state.selectedStorytellerId;
+    final filter = state.filter;
     final anyMissing = state.view == RecordingsView.missing;
 
     final serverRecordings = await _apiRepo.listRecordings(
@@ -539,13 +528,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       offset: 0,
       limit: _pageSize,
       anyReviewFlag: anyMissing,
-      filter: (
-        genreId: null,
-        subcategoryId: null,
-        storytellerId: storytellerId,
-        userId: userId,
-        onlyNeedsCleaning: false,
-      ),
+      filter: filter,
     );
     final localRecordings =
         (await _loadLocal(projectId)) ?? const <LocalRecordingEntity>[];
@@ -555,7 +538,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         .where((r) => r.serverId == null || !serverIds.contains(r.serverId))
         .toList();
 
-    final unfiltered = userId == null && storytellerId == null && !anyMissing;
+    final unfiltered = filter == noRecordingFilter && !anyMissing;
 
     // This page is where a sweep begins, so a project past one page can heal
     // once pagination reaches the end instead of never (ENG-400). It is stamped
@@ -764,20 +747,25 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
-  void setGenreFilter(String? genreId) {
+  Future<void> setGenreFilter(String? genreId, {bool refresh = true}) async {
     if (genreId == null) {
       state = state.copyWith(clearGenreId: true);
     } else {
       state = state.copyWith(selectedGenreId: genreId);
     }
+    if (refresh) await fetchRecordings();
   }
 
-  void setSubcategoryFilter(String? subcategoryId) {
+  Future<void> setSubcategoryFilter(
+    String? subcategoryId, {
+    bool refresh = true,
+  }) async {
     if (subcategoryId == null || subcategoryId.isEmpty) {
       state = state.copyWith(clearSubcategoryId: true);
     } else {
       state = state.copyWith(selectedSubcategoryId: subcategoryId);
     }
+    if (refresh) await fetchRecordings();
   }
 
   Future<void> setView(RecordingsView chosen, {bool refresh = true}) async {
