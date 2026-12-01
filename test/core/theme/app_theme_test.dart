@@ -392,7 +392,10 @@ void main() {
             fontFamily: _noto,
             fontFamilyFallback: const <String>[],
           );
-          final geist = body().copyWith(fontFamilyFallback: const <String>[]);
+          final geist = body().copyWith(
+            fontFamily: _sans,
+            fontFamilyFallback: const <String>[],
+          );
 
           final themed = await _paint(tester, body(), '$base$mark');
           final direct = await _paint(tester, noto, '$base$mark');
@@ -406,7 +409,10 @@ void main() {
       testWidgets('text Geist already draws paints as Geist at $weight', (
         tester,
       ) async {
-        final geist = body().copyWith(fontFamilyFallback: const <String>[]);
+        final geist = body().copyWith(
+          fontFamily: _sans,
+          fontFamilyFallback: const <String>[],
+        );
 
         final themed = await _paint(tester, body(), _geistText);
         final direct = await _paint(tester, geist, _geistText);
@@ -417,7 +423,10 @@ void main() {
       testWidgets('s with a dot below paints like Geist at $weight', (
         tester,
       ) async {
-        final geist = body().copyWith(fontFamilyFallback: const <String>[]);
+        final geist = body().copyWith(
+          fontFamily: _sans,
+          fontFamilyFallback: const <String>[],
+        );
 
         final themed = await _paint(tester, body(), _dotted);
         final direct = await _paint(tester, geist, _dotted);
