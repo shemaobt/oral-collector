@@ -486,6 +486,11 @@ Path: @/lib/features/recording/data/repositories
 - **`claimUnowned` (ENG-3299) fills an empty owner with the signed-in
   person.** It never overwrites a set owner, and it skips rows the server
   holds, whose author the heal path fills from the server instead.
+- **`requeueExhaustedOf(userId)` (ENG-3301) is the sign-in sibling of
+  `requeueFailedUploads`.** One `UPDATE` over one person's
+  `failed_exhausted` rows, for the same reason the bulk retry is one; it
+  leaves draining to the next pass. See
+  [/lib/features/sync/data/services/docs.md](../../../sync/data/services/docs.md).
 - **A pending edit belongs to who made it (ENG-3303).** `markMetadataPending`
   and `replaceAudioAndQueueResend` take `editedBy`, the signed-in person, and
   write it over any earlier maker: the fields owed keep accumulating, and the

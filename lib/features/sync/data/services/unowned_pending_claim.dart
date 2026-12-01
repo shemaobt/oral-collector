@@ -9,8 +9,11 @@ final unownedPendingClaimProvider = FutureProvider<void>((ref) async {
     authNotifierProvider.select((s) => s.currentUser?.id),
   );
   if (userId == null) return;
+  final recordings = ref.read(localRecordingRepositoryProvider);
   await Future.wait([
-    ref.read(localRecordingRepositoryProvider).claimUnowned(userId),
+    recordings
+        .claimUnowned(userId)
+        .then((_) => recordings.requeueExhaustedOf(userId)),
     ref.read(recordingSessionRepositoryProvider).claimUnowned(userId),
     ref.read(localStorytellerRepositoryProvider).claimUnowned(userId),
   ]);

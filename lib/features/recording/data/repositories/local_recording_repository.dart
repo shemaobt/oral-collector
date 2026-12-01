@@ -454,6 +454,15 @@ class LocalRecordingRepository {
         .write(_requeueCompanion);
   }
 
+  Future<int> requeueExhaustedOf(String userId) {
+    return (_db.update(_db.localRecordings)..where(
+          (t) =>
+              t.userId.equals(userId) &
+              t.uploadStatus.equals('failed_exhausted'),
+        ))
+        .write(_requeueCompanion);
+  }
+
   Future<bool> resetRetryCount(String id) async {
     final rows = await (_db.update(
       _db.localRecordings,
