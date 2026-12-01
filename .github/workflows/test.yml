@@ -5,8 +5,12 @@ on:
     branches: [main, dev]
 
 jobs:
-  test:
+  test-shard:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
 
@@ -24,14 +28,22 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: Run tests with coverage
-        run: flutter test --coverage
+        run: flutter test --coverage --total-shards 4 --shard-index ${{ matrix.shard }}
 
       - name: Upload coverage report (advisory)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage
+          name: coverage-${{ matrix.shard }}
           path: coverage/lcov.info
+
+  test:
+    needs: test-shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all shards green
+        run: test "${{ needs.test-shard.result }}" = "success"
 
   web-build:
     runs-on: ubuntu-latest
