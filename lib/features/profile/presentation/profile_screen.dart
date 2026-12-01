@@ -38,6 +38,7 @@ import 'widgets/invitations_section.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/quick_stats_row.dart';
 import 'widgets/recording_settings_card.dart';
+import 'widgets/sign_out_warning.dart';
 import 'widgets/sync_settings_card.dart';
 
 @Preview(name: 'Profile Screen', wrapper: previewWrapper)
@@ -228,12 +229,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                onTap: () async {
-                  if (refusedWhileRecording(context, ref)) return;
-                  await ref.read(authNotifierProvider.notifier).logout();
-                  if (!context.mounted) return;
-                  context.go('/login');
-                },
+                onTap: () => signOut(context, ref),
               ),
               const Divider(height: 1),
               ListTile(
