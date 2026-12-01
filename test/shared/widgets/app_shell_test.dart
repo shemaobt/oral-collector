@@ -1125,7 +1125,7 @@ void main() {
           find.byType(SaveRecordingForm, skipOffstage: false),
           findsOneWidget,
         );
-        expect(find.textContaining('3:12'), findsOneWidget);
+        expect(find.textContaining(RegExp('^3:12 · ')), findsOneWidget);
         expect(
           find.byType(RecordingsListScreen, skipOffstage: false),
           findsOneWidget,
