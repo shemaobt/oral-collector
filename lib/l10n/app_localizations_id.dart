@@ -1072,10 +1072,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_volume => 'Volume';
 
   @override
-  String get trim_peakClip => 'Klip';
+  String get trim_volumeQuieter => 'Lebih pelan';
 
   @override
-  String get trim_boostOnSave => 'Penguat diterapkan saat menyimpan';
+  String get trim_volumeNormal => 'Sedang';
+
+  @override
+  String get trim_volumeLouder => 'Lebih keras';
 
   @override
   String get import_title => 'Impor Audio';

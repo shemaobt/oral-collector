@@ -16,6 +16,7 @@ import '../../domain/audible_gain.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/split_segment_request.dart';
 import '../../domain/repositories/recording_api_repository.dart';
+import '../../domain/volume_step.dart';
 import '../exclude_range_draft.dart';
 import '../excluded_range.dart';
 import '../trim_edit_decision.dart';
@@ -274,8 +275,8 @@ class TrimEditorNotifier
     );
   }
 
-  void setGain(double gainDb) {
-    state = state.copyWith(gainDb: gainDb);
+  void setGain(VolumeStep step) {
+    state = state.copyWith(gainDb: step.gainDb);
   }
 
   void clearAllSplits() {

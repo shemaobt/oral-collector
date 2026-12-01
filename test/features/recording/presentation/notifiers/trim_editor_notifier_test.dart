@@ -19,6 +19,7 @@ import 'package:oral_collector/features/recording/domain/entities/local_recordin
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/domain/volume_step.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_state.dart';
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
@@ -337,8 +338,8 @@ void main() {
 
     test('setGain updates only the gain', () async {
       final c = makeContainer();
-      notifierOf(c).setGain(4.5);
-      expect(stateOf(c).gainDb, 4.5);
+      notifierOf(c).setGain(VolumeStep.louder);
+      expect(stateOf(c).gainDb, 6.0);
     });
 
     test('setSegmentTaxonomy applies to all segments or just one', () async {
@@ -407,10 +408,13 @@ void main() {
     }
 
     /// A gain change and no cut points — the mode the editor calls boost-only.
-    Future<void> prepareBoostOnlyState(ProviderContainer c) async {
+    Future<void> prepareGainOnlyState(
+      ProviderContainer c, {
+      VolumeStep step = VolumeStep.louder,
+    }) async {
       await notifierOf(c).load(isWeb: false);
       notifierOf(c).completeLoad(totalDuration: const Duration(seconds: 10));
-      notifierOf(c).setGain(3.0);
+      notifierOf(c).setGain(step);
     }
 
     test(
@@ -475,13 +479,16 @@ void main() {
       expect(outcome, isA<TrimSaveSucceeded>());
     });
 
-    test(
-      'native boost-only: exports the whole clip as a single segment',
-      () async {
+    for (final (step, gainDb) in [
+      (VolumeStep.louder, 6.0),
+      (VolumeStep.quieter, -6.0),
+    ]) {
+      test('native, nothing cut, ${step.name}: exports the whole clip at '
+          '$gainDb dB and keeps the recording', () async {
         await seed();
         final exporter = _ExporterSpy.returning(const [boostedSpec]);
         final c = makeContainer(exporter: exporter);
-        await prepareBoostOnlyState(c);
+        await prepareGainOnlyState(c, step: step);
 
         final outcome = await notifierOf(
           c,
@@ -489,10 +496,53 @@ void main() {
 
         expect(exporter.boostOnly, isTrue);
         expect(exporter.segments, hasLength(1));
-        expect(exporter.gainDb, 3.0);
+        expect(exporter.gainDb, gainDb);
         expect((outcome as TrimSaveSucceeded).mode, TrimSaveMode.boostOnly);
+        expect((await repo.getAllLocalRecordings()).single.id, recordingId);
+      });
+    }
+
+    test(
+      'web, nothing divided, quieter: the one segment carries -6 dB',
+      () async {
+        await seed(serverId: 'srv-9');
+        final api = _FakeApiRepo();
+        final c = makeContainer(api: api);
+        await prepareGainOnlyState(c, step: VolumeStep.quieter);
+
+        await notifierOf(c).saveSplit(isWeb: true, localeTag: 'en');
+
+        expect(api.splitSegments?.map((s) => s.gainDb), [-6.0]);
       },
     );
+
+    test('web, normal alone: nothing is saved', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo();
+      final c = makeContainer(api: api);
+      await prepareGainOnlyState(c);
+      notifierOf(c).setGain(VolumeStep.normal);
+
+      final outcome = await notifierOf(
+        c,
+      ).saveSplit(isWeb: true, localeTag: 'en');
+
+      expect(outcome, isA<TrimSaveAborted>());
+      expect(api.splitSegments, isNull);
+    });
+
+    test('web, normal with a division: the segments carry no gain', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo();
+      final c = makeContainer(api: api);
+      await prepareGainOnlyState(c);
+      notifierOf(c).setGain(VolumeStep.normal);
+      notifierOf(c).setSplitPoints([0.5]);
+
+      await notifierOf(c).saveSplit(isWeb: true, localeTag: 'en');
+
+      expect(api.splitSegments?.map((s) => s.gainDb), [null, null]);
+    });
 
     // ENG-402. A save with no cut points is not a split: it updates the story
     // it was opened on. It used to delete that story and insert a new one, and
@@ -505,7 +555,7 @@ void main() {
         final c = makeContainer(
           exporter: _ExporterSpy.returning(const [boostedSpec]),
         );
-        await prepareBoostOnlyState(c);
+        await prepareGainOnlyState(c);
 
         await notifierOf(c).saveSplit(isWeb: false, localeTag: 'en');
 
@@ -520,7 +570,7 @@ void main() {
         final c = makeContainer(
           exporter: _ExporterSpy.returning(const [boostedSpec]),
         );
-        await prepareBoostOnlyState(c);
+        await prepareGainOnlyState(c);
 
         await notifierOf(c).saveSplit(isWeb: false, localeTag: 'en');
 
@@ -536,7 +586,7 @@ void main() {
           api: api,
           exporter: _ExporterSpy.returning(const [boostedSpec]),
         );
-        await prepareBoostOnlyState(c);
+        await prepareGainOnlyState(c);
 
         await notifierOf(c).saveSplit(isWeb: false, localeTag: 'en');
 

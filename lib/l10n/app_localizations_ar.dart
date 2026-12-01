@@ -1079,10 +1079,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_volume => 'مستوى الصوت';
 
   @override
-  String get trim_peakClip => 'تشبع';
+  String get trim_volumeQuieter => 'أخفض';
 
   @override
-  String get trim_boostOnSave => 'يُطبَّق التضخيم عند الحفظ';
+  String get trim_volumeNormal => 'عادي';
+
+  @override
+  String get trim_volumeLouder => 'أعلى';
 
   @override
   String get import_title => 'استيراد الصوت';

@@ -26,6 +26,7 @@ import '../data/providers.dart';
 import '../data/services/waveform_loader.dart';
 import '../domain/entities/classification.dart';
 import '../domain/entities/register.dart';
+import '../domain/volume_step.dart';
 import 'exclude_range_draft.dart';
 import 'excluded_range.dart';
 import 'notifiers/recording_player_notifier.dart';
@@ -33,7 +34,6 @@ import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/edit_transport_bar.dart';
-import 'widgets/edit_volume_control.dart';
 import 'widgets/exclude_range_handles.dart';
 import 'widgets/playback_key_handler.dart';
 import 'widgets/segment_card.dart';
@@ -41,6 +41,7 @@ import 'widgets/segment_taxonomy_sheet.dart';
 import 'widgets/trim_action_bar.dart';
 import 'widgets/trim_save_choice_dialog.dart';
 import 'widgets/trim_waveform_panel.dart';
+import 'widgets/volume_section.dart';
 
 class TrimEditorScreen extends ConsumerStatefulWidget {
   const TrimEditorScreen({super.key, required this.recordingId});
@@ -363,25 +364,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     } on Exception {
       // ignore
     }
-  }
-
-  double _visiblePeak() {
-    if (_waveformBars.isEmpty) return 0.0;
-    final viewportStart = _panFraction;
-    final viewportEnd = _panFraction + 1.0 / _zoom;
-    final first = (viewportStart * _waveformBars.length).floor().clamp(
-      0,
-      _waveformBars.length - 1,
-    );
-    final last = (viewportEnd * _waveformBars.length).ceil().clamp(
-      first,
-      _waveformBars.length,
-    );
-    var peak = 0.0;
-    for (var i = first; i < last; i++) {
-      if (_waveformBars[i] > peak) peak = _waveformBars[i];
-    }
-    return peak;
   }
 
   void _addSplitAtPlayhead() {
@@ -898,16 +880,22 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         const SizedBox(height: SpacingScale.s8),
         Padding(
           padding: const EdgeInsets.only(bottom: SpacingScale.s8),
-          child: EditVolumeControl(
-            gainDb: state.gainDb,
-            peakAmplitude: _visiblePeak(),
-            volumeLabel: l10n.trim_volume,
-            clippingLabel: l10n.trim_peakClip,
-            boostOnSaveLabel: l10n.trim_boostOnSave,
-            onChanged: (v) {
-              _notifier.setGain(v);
-              _applyPreviewVolume();
-            },
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: kIsWeb ? 440 : double.infinity,
+              ),
+              child: VolumeSection(
+                step: VolumeStep.values.firstWhere(
+                  (step) => step.gainDb == state.gainDb,
+                ),
+                onChanged: (step) {
+                  _notifier.setGain(step);
+                  _applyPreviewVolume();
+                },
+              ),
+            ),
           ),
         ),
         TrimWaveformPanel(

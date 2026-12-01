@@ -1964,17 +1964,23 @@ abstract class AppLocalizations {
   /// **'Volume'**
   String get trim_volume;
 
-  /// No description provided for @trim_peakClip.
+  /// No description provided for @trim_volumeQuieter.
   ///
   /// In en, this message translates to:
-  /// **'Clipping'**
-  String get trim_peakClip;
+  /// **'Quieter'**
+  String get trim_volumeQuieter;
 
-  /// No description provided for @trim_boostOnSave.
+  /// No description provided for @trim_volumeNormal.
   ///
   /// In en, this message translates to:
-  /// **'Boost applied on save'**
-  String get trim_boostOnSave;
+  /// **'Normal'**
+  String get trim_volumeNormal;
+
+  /// No description provided for @trim_volumeLouder.
+  ///
+  /// In en, this message translates to:
+  /// **'Louder'**
+  String get trim_volumeLouder;
 
   /// No description provided for @import_title.
   ///
