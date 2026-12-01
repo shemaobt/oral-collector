@@ -3438,6 +3438,7 @@ void main() {
 
         await remove(notifier);
         expect(asked, [chosen, noRecordingFilter]);
+        expect(shown(container), hasLength(50));
       });
     }
 
