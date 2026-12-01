@@ -532,7 +532,11 @@ class SyncEngineImpl implements SyncEngine {
   Future<void> _putBack(LocalRecording queued) =>
       _recordingRepo.updateRecording(
         queued.id,
-        LocalRecordingsCompanion(uploadStatus: Value(queued.uploadStatus)),
+        LocalRecordingsCompanion(
+          uploadStatus: Value(queued.uploadStatus),
+          retryCount: Value(queued.retryCount),
+          lastRetryAt: Value(queued.lastRetryAt),
+        ),
       );
 
   Future<void> _processPendingStorytellers() async {
@@ -756,8 +760,18 @@ class SyncEngineImpl implements SyncEngine {
       await _recordingRepo.clearPushedMetadataFields(sent.id, {
         PendingMetadataField.audio,
       }, sent);
-    } else if (outcome == _UploadOutcome.failed) {
+      return;
+    }
+    final after = await _recordingRepo.getRecordingById(sent.id);
+    if (after == null || after.uploadStatus == row.uploadStatus) return;
+    await _putBack(row);
+    if (after.uploadStatus == 'failed') {
       await _recordingRepo.markMetadataSyncFailed(sent.id);
+    } else {
+      await _recordingRepo.markMetadataSyncTerminal(
+        sent.id,
+        status: MetadataSyncStatus.failedExhausted,
+      );
     }
   }
 
