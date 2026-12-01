@@ -21,6 +21,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/member_st
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
+import 'package:oral_collector/features/project/presentation/widgets/project_doors.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
@@ -111,8 +112,7 @@ Future<void> _pumpScreen(
 Finder _text(String data) =>
     find.byWidgetPredicate((w) => w is Text && w.data == data);
 
-String _withoutRecord(int count) =>
-    '$count ${_l10n.projectPage_recordings} ${_l10n.home_incomplete}';
+String _withoutRecord(int count) => _l10n.projectPage_incompleteSpoken(count);
 
 void main() {
   testWidgets('what the server counted reaches the screen', (tester) async {
@@ -158,6 +158,24 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('with nothing outstanding the number still shows, at 0', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pumpScreen(
+      tester,
+      _FakeProjectRepository(
+        stats: const ProjectStats(
+          totalRecordings: 12,
+          recordingsWithReviewFlags: 0,
+        ),
+      ),
+    );
+
+    expect(find.bySemanticsLabel(_withoutRecord(0)), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('a failed stats call costs the counter, not the screen', (
     tester,
   ) async {
@@ -182,7 +200,11 @@ void main() {
     expect(_text('Original Name'), findsOneWidget);
     expect(_text('English'), findsOneWidget);
     expect(_text('What this project is for'), findsOneWidget);
-    expect(_text(_l10n.storyteller_title), findsOneWidget);
-    expect(_text('4'), findsOneWidget);
+    final door = find.byType(ProjectDoors);
+    expect(
+      find.descendant(of: door, matching: _text(_l10n.storyteller_title)),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: door, matching: _text('4')), findsOneWidget);
   });
 }

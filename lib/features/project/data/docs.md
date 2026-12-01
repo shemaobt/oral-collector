@@ -112,29 +112,10 @@ Path: @/lib/features/project/data
   summing the map to answer "how many recordings need attention" over-reports —
   by a plausible amount, which is the kind nobody catches. Anything showing a
   recording count reads `recordings_with_review_flags` and nothing else; the
-  map is only ever a per-code annotation — as of ENG-381 each line of it on
-  the settings screen is also a tap target that opens the recordings list
-  filtered to that one code (server-side; see
-  [/lib/features/recording/presentation/notifiers/docs.md](../../recording/presentation/notifiers/docs.md)),
-  but the headline `recordings_with_review_flags` count stays untappable,
-  since there is no server filter that answers to it. ENG-377 is an open bug
-  of exactly this shape elsewhere in the repo, so treat the trap as recurring
-  rather than hypothetical. The tap first switches the active project when
-  settings were opened for a non-active one, and a failed switch stops there —
-  snackbar plus `ErrorReporter`, no navigation, since the list only ever reads
-  the active project and pushing anyway would answer with the wrong project's
-  recordings (ENG-383). Nothing else would catch that failure: the callback's
-  type is `void Function(PendencyKind)`, so the `Future` is dropped and
-  `unawaited_futures` stays quiet.
-- **A code's presence in `review_flag_counts` means nothing; only its count
-  does (ENG-385).** The server seeds every known code at zero, so a project
-  with nothing pending arrives as a full map rather than an empty one. It used
-  to omit codes nobody carried, and `_breakdownByKind` was written against
-  that: it kept any code present in the map. The result was three lines reading
-  zero on a clean project, each of them a tap target into an empty list. The
-  breakdown now drops zero counts, which is what restores the property the
-  tap targets rely on — every line that renders leads to at least one
-  recording.
+  project page's «sem ficha» is that count. A code's presence in the map means
+  nothing, only its count does: the server seeds every known code at zero.
+  ENG-377 is an open bug of exactly this shape elsewhere in the repo, so treat
+  the trap as recurring rather than hypothetical.
 - **Server-wins-after-fetch invariant.** Build kicks off cache hydration without
   awaiting it, so a slow `read()` can resolve after a fast `fetchProjects()` has
   already populated fresh server data. Hydration bails when the fetch has

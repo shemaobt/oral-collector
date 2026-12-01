@@ -28,10 +28,9 @@ Path: @/lib/features/recording/presentation
   (ENG-381), resolved through
   [../domain/entities/review_pendency.dart](../domain/entities/review_pendency.dart)'s
   `pendencyKindForCode` so an unrecognized code opens the list unfiltered
-  instead of forwarding a value the server would 422 on; the project settings
-  screen's pendency breakdown is what links here (see
-  [../../project/data/docs.md](../../project/data/docs.md) for the counters it
-  reads). `RecordingsListScreen` re-applies that parameter, and the genre and
+  instead of forwarding a value the server would 422 on (see
+  [../../project/data/docs.md](../../project/data/docs.md) for the counters).
+  `RecordingsListScreen` re-applies that parameter, and the genre and
   subcategory, from `didUpdateWidget`, not only from `initState`: the tab keeps
   its `State` alive across visits, so without it a filter from an earlier visit
   outlives the URL that named it. The genre and subcategory are also applied
