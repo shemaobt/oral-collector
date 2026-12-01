@@ -32,6 +32,10 @@ class _SignedInAsA extends AuthNotifier {
   AuthState build() => const AuthState(
     currentUser: User(id: 'user-a', email: 'a@x.org', isPlatformAdmin: false),
   );
+
+  void signInAsB() => state = const AuthState(
+    currentUser: User(id: 'user-b', email: 'b@x.org', isPlatformAdmin: false),
+  );
 }
 
 void main() {
@@ -118,6 +122,27 @@ void main() {
       expect(state.storytellers.length, 1);
       expect(state.storytellers.single.name, 'Carlos');
     });
+
+    test(
+      'after another person signs in, the list no longer holds the first one\'s unsent storyteller',
+      () async {
+        final notifier = container.read(
+          projectStorytellersNotifierProvider.notifier,
+        );
+        await notifier.create(
+          projectId: 'proj-1',
+          name: 'Of A',
+          sex: StorytellerSex.male,
+          externalAcceptanceConfirmed: true,
+        );
+
+        (container.read(authNotifierProvider.notifier) as _SignedInAsA)
+            .signInAsB();
+
+        final state = container.read(projectStorytellersNotifierProvider);
+        expect(state.storytellers.map((s) => s.name), isEmpty);
+      },
+    );
 
     test('created storyteller is persisted in local DB as pending', () async {
       final notifier = container.read(

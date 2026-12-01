@@ -30,7 +30,10 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   String? _inflightProjectId;
 
   @override
-  ProjectStorytellersState build() => const ProjectStorytellersState();
+  ProjectStorytellersState build() {
+    ref.watch(authNotifierProvider.select((s) => s.currentUser?.id));
+    return const ProjectStorytellersState();
+  }
 
   Future<void> fetch(String projectId) async {
     if (_inflightProjectId == projectId) return;

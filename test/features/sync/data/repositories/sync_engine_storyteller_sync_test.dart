@@ -346,13 +346,29 @@ void main() {
       test(
         'with nobody signed in a pass sends nothing and spends no retry',
         () async {
+          await storytellerRepo.insertLocal(
+            Storyteller(
+              id: 'stl_nobody',
+              projectId: 'proj-1',
+              name: 'Of nobody',
+              sex: StorytellerSex.male,
+              externalAcceptanceConfirmed: true,
+              createdAt: DateTime(2026, 1, 1),
+            ),
+            syncStatus: 'local',
+          );
+
           await buildEngine(httpClient, signedInUserId: null).processQueue();
 
           expect(postedNames, isEmpty);
           final rows = await storytellerRepo.getPendingSyncs();
           expect(
             {for (final r in rows) r.id: (r.syncStatus, r.retryCount)},
-            {'stl_a': ('local', 0), 'stl_b': ('local', 0)},
+            {
+              'stl_a': ('local', 0),
+              'stl_b': ('local', 0),
+              'stl_nobody': ('local', 0),
+            },
           );
         },
       );
