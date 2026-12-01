@@ -602,6 +602,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_whoTold => '谁讲述的？';
 
   @override
+  String get saveForm_discard => '丢弃录音';
+
+  @override
+  String get saveForm_discarded => '录音已丢弃';
+
+  @override
   String get saveForm_later => '稍后';
 
   @override

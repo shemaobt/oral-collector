@@ -624,6 +624,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get saveForm_whoTold => 'Nani alisimulia?';
 
   @override
+  String get saveForm_discard => 'Futa rekodi';
+
+  @override
+  String get saveForm_discarded => 'Rekodi imefutwa';
+
+  @override
   String get saveForm_later => 'Baadaye';
 
   @override

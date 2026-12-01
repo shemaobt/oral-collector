@@ -191,6 +191,8 @@
   "recording_keepForLater": "Guardar para después",
   "recording_saved": "Grabación guardada",
   "saveForm_whoTold": "¿Quién lo contó?",
+  "saveForm_discard": "Descartar grabación",
+  "saveForm_discarded": "Grabación descartada",
   "saveForm_later": "Después",
   "saveForm_laterSpoken": "Después. La grabación queda en «para guardar»",
   "saveForm_other": "Otro",

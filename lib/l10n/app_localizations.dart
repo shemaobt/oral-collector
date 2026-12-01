@@ -1238,6 +1238,18 @@ abstract class AppLocalizations {
   /// **'Who told it?'**
   String get saveForm_whoTold;
 
+  /// No description provided for @saveForm_discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard recording'**
+  String get saveForm_discard;
+
+  /// No description provided for @saveForm_discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording discarded'**
+  String get saveForm_discarded;
+
   /// No description provided for @saveForm_later.
   ///
   /// In en, this message translates to:

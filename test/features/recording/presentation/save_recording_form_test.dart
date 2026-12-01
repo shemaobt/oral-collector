@@ -17,14 +17,17 @@ import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
+import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -277,6 +280,8 @@ void main() {
 
   group('leaving the form', () {
     var left = 0;
+    var discarded = 0;
+    var givenBack = 0;
 
     Future<void> settle(WidgetTester tester) async {
       await tester.pump();
@@ -288,8 +293,40 @@ void main() {
       WidgetTester tester, [
       RecordingResult? again,
     ]) async {
-      left = 0;
+      left = discarded = givenBack = 0;
       final result = again ?? (await tester.runAsync(stopped))!;
+      late final GoRouter router;
+      Widget form(RecordingResult target) => Scaffold(
+        body: SaveRecordingForm(
+          target: target,
+          onSaved: () {},
+          onLater: () => left++,
+          onDiscarded: () => discarded++,
+          onGivenBack: () {
+            givenBack++;
+            router.go('/recovery-confirm');
+          },
+        ),
+      );
+      router = GoRouter(
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => shell,
+            branches: [
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(path: '/', builder: (_, _) => form(result)),
+                  GoRoute(
+                    path: '/recovery-confirm',
+                    builder: (_, _) =>
+                        form(container.read(pendingRecoveryProvider)!.result),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -297,29 +334,7 @@ void main() {
             locale: const Locale('pt'),
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
-            routerConfig: GoRouter(
-              routes: [
-                StatefulShellRoute.indexedStack(
-                  builder: (_, _, shell) => shell,
-                  branches: [
-                    StatefulShellBranch(
-                      routes: [
-                        GoRoute(
-                          path: '/',
-                          builder: (_, _) => Scaffold(
-                            body: SaveRecordingForm(
-                              target: result,
-                              onSaved: () {},
-                              onLater: () => left++,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            routerConfig: router,
           ),
         ),
       );
@@ -395,6 +410,82 @@ void main() {
       expect(find.text('Quem contou?'), findsOneWidget);
       expect(stateOf(result).storytellerId, 'st-iraci');
       expect([left, unsaved()], [0, isEmpty]);
+    });
+
+    testWidgets('4 — Descartar gravação puts the audio in the trash, and '
+        'Desfazer gives the same recording back to step 1', (tester) async {
+      final result = await openForm(tester);
+
+      await tap(tester, 'Descartar gravação');
+
+      expect(File(result.filePath).existsSync(), isFalse);
+      final trash = Directory('${docs.path}/.trash').listSync();
+      expect(trash.where((f) => f.path.endsWith('recording_sess-1.m4a')), [
+        isA<File>(),
+      ]);
+      expect([discarded, unsaved()], [1, isEmpty]);
+
+      await tap(tester, 'Desfazer');
+
+      expect(File(result.filePath).existsSync(), isTrue);
+      expect(
+        container.read(pendingRecoveryProvider)?.result.filePath,
+        result.filePath,
+      );
+      expect(givenBack, 1);
+      expect(find.text('Quem contou?'), findsOneWidget);
+      expect(
+        container.read(pendingRecordingDecisionProvider)?.filePath,
+        result.filePath,
+        reason: 'step 1 is up again, so the phone bar stays hidden',
+      );
+    });
+
+    testWidgets('4b — a kept recording discarded leaves para salvar', (
+      tester,
+    ) async {
+      final result = (await tester.runAsync(() async {
+        final stoppedOne = await stopped();
+        await sessions.markCrashed('sess-1');
+        await container.read(recoveryCoordinatorProvider).refresh();
+        return stoppedOne;
+      }))!;
+      expect(unsaved(), contains('sess-1'));
+      await openForm(tester, result);
+
+      await tap(tester, 'Descartar gravação');
+
+      expect(unsaved(), isEmpty);
+    });
+
+    testWidgets('1 — step 1 offers the storyteller last given on this phone '
+        'as soon as it opens', (tester) async {
+      container.dispose();
+      container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          projectNotifierProvider.overrideWith(_ActiveProject.new),
+          syncNotifierProvider.overrideWith(_IdleSync.new),
+          audioPathResolverProvider.overrideWithValue((_) async => null),
+        ],
+      );
+      await tester.runAsync(() async {
+        await LocalStorytellerRepository(db).upsertAll([_iraci], _projectId);
+        await LocalRecordingRepository(db).insertRecording(
+          LocalRecordingsCompanion(
+            id: const Value('earlier'),
+            projectId: const Value(_projectId),
+            genreId: const Value('unclassified'),
+            localFilePath: const Value('/earlier.m4a'),
+            storytellerId: const Value('st-iraci'),
+            recordedAt: Value(DateTime(2026, 11, 1)),
+          ),
+        );
+      });
+
+      await openForm(tester);
+
+      expect(find.text('Dona Iraci'), findsOneWidget);
     });
   });
 }
