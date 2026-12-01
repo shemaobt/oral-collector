@@ -337,8 +337,8 @@ Path: @/lib/features/recording/presentation/notifiers
   re-check the filters itself, and that rests on an invariant that lives in
   this class rather than in it: **every server-side filter setter
   (`setUserFilter`, `setStorytellerFilter`, `setGenreFilter`,
-  `setSubcategoryFilter`, `setView`, `applyFilter`, `clearAllFilters`)
-  refetches**, and a fetch installs a fresh sweep — a
+  `setSubcategoryFilter`, `setView`, `applyFilter`,
+  `clearAllFilters`) refetches**, and a fetch installs a fresh sweep — a
   filtered one installs none at all. Break that (a filter that mutates `state`
   without refetching) and a filtered pagination could close a sweep opened
   unfiltered; the cost is a storm of confirmations, not lost recordings, since
