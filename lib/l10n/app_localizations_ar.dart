@@ -2341,8 +2341,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_storageRecord => 'تسجيل';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return 'التخزين حرج — يتبقى حوالي $minutes دقيقة. فكر في التوقف قريبًا.';
+  String get recording_storageBandTitle => 'المساحة قليلة.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    return 'تتسع لنحو $minutes دقيقة.';
   }
 
   @override

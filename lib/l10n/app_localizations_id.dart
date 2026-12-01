@@ -2342,8 +2342,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_storageRecord => 'Rekam';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return 'Penyimpanan kritis — sekitar $minutes menit tersisa. Pertimbangkan untuk berhenti.';
+  String get recording_storageBandTitle => 'Ruang sedikit.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    return 'Cukup untuk sekitar $minutes menit.';
   }
 
   @override

@@ -718,8 +718,9 @@
   "recording_storageNotNow": "Nogat nau",
   "recording_storageFree": "Mekim spes",
   "recording_storageRecord": "Rekodim",
-  "recording_storageCriticalBanner": "Spes i klostu pinis — klostu {minutes} minit i stap. Tingim long stop sotpela taim.",
-  "@recording_storageCriticalBanner": {
+  "recording_storageBandTitle": "Spes i liklik.",
+  "recording_storageBandBody": "Inap klostu {minutes} minit.",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"

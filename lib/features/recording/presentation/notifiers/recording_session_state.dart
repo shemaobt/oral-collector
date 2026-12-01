@@ -49,6 +49,7 @@ class RecordingState {
   final Duration? lastCheckpointAt;
   final bool showCheckpointToast;
   final StorageBannerSeverity storageBannerSeverity;
+  final int storageMinutesLeft;
   final RecordingResult? autoStoppedResult;
   final FinalizationStage finalizationStage;
   final FinalizationErrorKind? finalizationErrorKind;
@@ -72,6 +73,7 @@ class RecordingState {
     this.lastCheckpointAt,
     this.showCheckpointToast = false,
     this.storageBannerSeverity = StorageBannerSeverity.none,
+    this.storageMinutesLeft = 0,
     this.autoStoppedResult,
     this.finalizationStage = FinalizationStage.idle,
     this.finalizationErrorKind,
@@ -97,6 +99,7 @@ class RecordingState {
     Duration? lastCheckpointAt,
     bool? showCheckpointToast,
     StorageBannerSeverity? storageBannerSeverity,
+    int? storageMinutesLeft,
     RecordingResult? autoStoppedResult,
     FinalizationStage? finalizationStage,
     FinalizationErrorKind? finalizationErrorKind,
@@ -135,6 +138,7 @@ class RecordingState {
       showCheckpointToast: showCheckpointToast ?? this.showCheckpointToast,
       storageBannerSeverity:
           storageBannerSeverity ?? this.storageBannerSeverity,
+      storageMinutesLeft: storageMinutesLeft ?? this.storageMinutesLeft,
       autoStoppedResult: clearAutoStoppedResult
           ? null
           : (autoStoppedResult ?? this.autoStoppedResult),

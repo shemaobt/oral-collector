@@ -481,39 +481,50 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       child: Column(
         spacing: 18,
         children: [
-          if (recState.storageBannerSeverity == StorageBannerSeverity.critical)
-            _StorageBanner(
-              message: l10n.recording_storageCriticalBanner(
-                ((recState.lastCheckpointAt?.inSeconds ?? 0) / 60).floor(),
-              ),
-            ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Row(
-              children: [
-                Semantics(
-                  button: true,
-                  label: l10n.recording_minimizeSpoken,
-                  excludeSemantics: true,
-                  onTap: () => popOrGo(context, '/home'),
-                  child: AppButton(
-                    label: l10n.recording_minimize,
-                    sign: Sign.next,
-                    signTurns: 0.25,
-                    tone: HandCutButtonTone.quiet,
-                    size: HandCutButtonSize.small,
-                    onPressed: () => popOrGo(context, '/home'),
+          Column(
+            spacing: 4,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (recState.storageBannerSeverity ==
+                  StorageBannerSeverity.critical)
+                StatusBanner(
+                  sign: Sign.device,
+                  tone: StatusBannerTone.attention,
+                  title: l10n.recording_storageBandTitle,
+                  text: l10n.recording_storageBandBody(
+                    recState.storageMinutesLeft,
                   ),
+                  margin: EdgeInsets.zero,
                 ),
-                if (resumed) ...[
-                  const Spacer(),
-                  _BackToListButton(
-                    label: l10n.recovery_backToList,
-                    onTap: () => _handleCancelPendingResume(notifier),
-                  ),
-                ],
-              ],
-            ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Semantics(
+                      button: true,
+                      label: l10n.recording_minimizeSpoken,
+                      excludeSemantics: true,
+                      onTap: () => popOrGo(context, '/home'),
+                      child: AppButton(
+                        label: l10n.recording_minimize,
+                        sign: Sign.next,
+                        signTurns: 0.25,
+                        tone: HandCutButtonTone.quiet,
+                        size: HandCutButtonSize.small,
+                        onPressed: () => popOrGo(context, '/home'),
+                      ),
+                    ),
+                    if (resumed) ...[
+                      const Spacer(),
+                      _BackToListButton(
+                        label: l10n.recovery_backToList,
+                        onTap: () => _handleCancelPendingResume(notifier),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
           Expanded(
             child: Padding(
@@ -583,41 +594,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                     onTap: () => _handleDiscard(notifier),
                   ),
                 ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StorageBanner extends StatelessWidget {
-  const _StorageBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: SpacingScale.s16,
-        vertical: SpacingScale.s8,
-      ),
-      color: colors.wood,
-      child: Row(
-        children: [
-          Icon(LucideIcons.alertTriangle, size: 16, color: colors.foreground),
-          const SizedBox(width: SpacingScale.s8),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(
-                color: colors.foreground,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
               ),
             ),
           ),

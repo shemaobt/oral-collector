@@ -1175,8 +1175,9 @@
   "recording_storageNotNow": "Not now",
   "recording_storageFree": "Free up space",
   "recording_storageRecord": "Record",
-  "recording_storageCriticalBanner": "Storage critical — about {minutes} min remaining. Consider stopping soon.",
-  "@recording_storageCriticalBanner": {
+  "recording_storageBandTitle": "Low space.",
+  "recording_storageBandBody": "About {minutes} minutes fit.",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"

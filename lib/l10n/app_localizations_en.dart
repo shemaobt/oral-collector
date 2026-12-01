@@ -2355,8 +2355,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_storageRecord => 'Record';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return 'Storage critical — about $minutes min remaining. Consider stopping soon.';
+  String get recording_storageBandTitle => 'Low space.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    return 'About $minutes minutes fit.';
   }
 
   @override

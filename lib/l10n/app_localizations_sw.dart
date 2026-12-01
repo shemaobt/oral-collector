@@ -2352,8 +2352,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_storageRecord => 'Rekodi';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return 'Hifadhi muhimu — takriban dakika $minutes zimebaki. Fikiria kusimamisha hivi karibuni.';
+  String get recording_storageBandTitle => 'Nafasi ni ndogo.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    return 'Inatosha takriban dakika $minutes.';
   }
 
   @override

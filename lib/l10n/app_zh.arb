@@ -902,8 +902,9 @@
   "recording_storageNotNow": "暂不",
   "recording_storageFree": "释放空间",
   "recording_storageRecord": "录音",
-  "recording_storageCriticalBanner": "存储空间紧张 — 约剩 {minutes} 分钟。请尽快停止。",
-  "@recording_storageCriticalBanner": {
+  "recording_storageBandTitle": "空间不足。",
+  "recording_storageBandBody": "大约还能录 {minutes} 分钟。",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"

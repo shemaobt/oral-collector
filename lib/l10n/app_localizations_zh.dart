@@ -2251,8 +2251,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_storageRecord => '录音';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return '存储空间紧张 — 约剩 $minutes 分钟。请尽快停止。';
+  String get recording_storageBandTitle => '空间不足。';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    return '大约还能录 $minutes 分钟。';
   }
 
   @override

@@ -606,10 +606,11 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       state = state.copyWith(elapsed: audioWritten);
     };
 
-    recorder.onStorageCritical = (_) {
+    recorder.onStorageCritical = (secondsLeft) {
       if (state.storageBannerSeverity != StorageBannerSeverity.forceStopped) {
         state = state.copyWith(
           storageBannerSeverity: StorageBannerSeverity.critical,
+          storageMinutesLeft: secondsLeft ~/ 60,
         );
       }
     };
