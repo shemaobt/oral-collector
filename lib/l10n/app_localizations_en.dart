@@ -3293,4 +3293,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String paraSalvar_when(String day, String time) {
     return '$day, $time';
   }
+
+  @override
+  String get paraSalvar_title => 'To save';
+
+  @override
+  String get paraSalvar_sentence =>
+      'They stay on this device until you say who told them.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Discard the $count recordings?',
+      one: 'Discard the recording?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'This can\'t be undone.';
 }

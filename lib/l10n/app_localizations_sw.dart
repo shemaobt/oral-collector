@@ -3292,4 +3292,25 @@ class AppLocalizationsSw extends AppLocalizations {
   String paraSalvar_when(String day, String time) {
     return '$day, $time';
   }
+
+  @override
+  String get paraSalvar_title => 'Za kuhifadhi';
+
+  @override
+  String get paraSalvar_sentence =>
+      'Zinabaki kwenye kifaa hiki hadi useme nani alizisimulia.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tupa rekodi $count?',
+      one: 'Tupa rekodi hii?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'Huwezi kutendua hili.';
 }

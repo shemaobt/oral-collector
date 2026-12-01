@@ -3290,4 +3290,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String paraSalvar_when(String day, String time) {
     return '$day, $time';
   }
+
+  @override
+  String get paraSalvar_title => 'सहेजने के लिए';
+
+  @override
+  String get paraSalvar_sentence =>
+      'ये इस डिवाइस पर तब तक रहेंगी जब तक आप नहीं बताते कि इन्हें किसने सुनाया।';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग्स हटाएँ?',
+      one: 'रिकॉर्डिंग हटाएँ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'इसे पूर्ववत नहीं किया जा सकता।';
 }
