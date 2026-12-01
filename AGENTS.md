@@ -313,8 +313,8 @@ and `obt/.claude/quality-gates-plan.md`.
   with a one-line reason — see `@/lib/l10n/docs.md`.
 - **Import cycles** (`layerlens --fail-on-cycles`): **advisory** — reported in CI, does not block.
   The codebase has known cycles documented in ADR-0009.
-- **Coverage** (`flutter test --coverage`): **advisory** — generated and uploaded in CI, not yet
-  enforced (current ~19%).
+- **Coverage** (`flutter test --coverage`): **advisory** — generated and uploaded in CI as four
+  parts (`coverage-0` to `coverage-3`, one per test shard), not yet enforced (current ~19%).
 
 The existing `flutter analyze --no-fatal-infos` / ADR-0007 lint baseline is unchanged; these gates
 are additive.
