@@ -10,6 +10,8 @@ import '../../../recording/data/providers.dart';
 import '../../../recording/data/services/recovery_coordinator.dart';
 import '../../../recording/presentation/widgets/finish_recording_first.dart';
 
+final _signingOutProvider = StateProvider<bool>((_) => false);
+
 String pendingOnDeviceMessage(
   AppLocalizations l10n, {
   required int unsent,
@@ -22,10 +24,17 @@ String pendingOnDeviceMessage(
 
 Future<void> signOut(BuildContext context, WidgetRef ref) async {
   if (refusedWhileRecording(context, ref)) return;
-  if (!await _leavesWhatIsKept(context, ref)) return;
-  await ref.read(authNotifierProvider.notifier).logout();
-  if (!context.mounted) return;
-  context.go('/login');
+  final signingOut = ref.read(_signingOutProvider.notifier);
+  if (signingOut.state) return;
+  signingOut.state = true;
+  try {
+    if (!await _leavesWhatIsKept(context, ref)) return;
+    await ref.read(authNotifierProvider.notifier).logout();
+    if (!context.mounted) return;
+    context.go('/login');
+  } finally {
+    signingOut.state = false;
+  }
 }
 
 Future<bool> _leavesWhatIsKept(BuildContext context, WidgetRef ref) async {

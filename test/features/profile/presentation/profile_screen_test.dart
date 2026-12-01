@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +31,14 @@ class _SignedInAsA extends AuthNotifier {
 
   @override
   Future<void> logout() async => state = const AuthState();
+}
+
+class _CountOnCue extends LocalRecordingRepository {
+  _CountOnCue(super.db);
+  final answer = Completer<int>();
+
+  @override
+  Future<int> countUnsentOf(String userId) => answer.future;
 }
 
 final _unsaved = InterruptedSession(
@@ -78,6 +88,8 @@ void main() {
   Future<ProviderContainer> profileOfA(
     WidgetTester tester, {
     List<InterruptedSession> unsaved = const [],
+    int taps = 1,
+    LocalRecordingRepository? local,
   }) async {
     tester.platformDispatcher.localesTestValue = const [Locale('pt')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -88,7 +100,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(
-          LocalRecordingRepository(db),
+          local ?? LocalRecordingRepository(db),
         ),
         interruptedSessionsProvider.overrideWith((_) => unsaved),
       ],
@@ -96,7 +108,9 @@ void main() {
     );
     await _quiet(tester);
     await tester.ensureVisible(find.text('Sair'));
-    await tester.tap(find.text('Sair'));
+    for (var i = 0; i < taps; i++) {
+      await tester.tap(find.text('Sair'));
+    }
     await _quiet(tester);
     return app;
   }
@@ -129,6 +143,18 @@ void main() {
           tester.widget(find.widgetWithText(AppButton, label));
       expect(button('Cancelar').tone, HandCutButtonTone.quiet);
       expect(button('Sair mesmo assim').tone, HandCutButtonTone.danger);
+    });
+
+    testWidgets('a double tap opens one window', (tester) async {
+      final local = _CountOnCue(db);
+      await profileOfA(tester, unsaved: [_unsaved], taps: 2, local: local);
+      local.answer.complete(2);
+      await _quiet(tester);
+
+      expect(find.text(_title), findsOneWidget);
+      await tester.tap(find.text('Cancelar'));
+      await _quiet(tester);
+      expect(find.text(_title), findsNothing);
     });
 
     testWidgets('«Cancelar» closes it and keeps the person signed in', (
