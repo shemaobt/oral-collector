@@ -339,7 +339,7 @@ Path: @/lib/features/recording/data/repositories
   removed by ENG-404): the rows it touches are never deleted, only requeued.
 - **The metadata-outbox lifecycle helpers (ENG-403)** — `markMetadataPending`,
   `clearPendingMetadataFields`, `getPendingMetadataSyncs`,
-  `markMetadataSyncFailed`, `markMetadataSyncTerminal` — are
+  `getPendingMetadataSyncsOf`, `markMetadataSyncFailed`, `markMetadataSyncTerminal` — are
   `RecordingDetailNotifier`'s and the sync engine's only way to touch the four
   ENG-403 columns on `local_recordings`
   ([/lib/core/database/docs.md](../../../../core/database/docs.md)), and each
@@ -350,16 +350,19 @@ Path: @/lib/features/recording/data/repositories
   the same exit `resetRetryCount` gives a `failed_conflict` upload.
   `clearPendingMetadataFields` removes fields (the server just took them) and
   only flips the row back to `synced` once nothing remains, so a partial push
-  never reads as complete. `getPendingMetadataSyncs` is what the sync engine
-  drains: it matches `metadataSyncStatus = 'pending'` **and** a non-empty
+  never reads as complete. `getPendingMetadataSyncsOf(userId)` is what the
+  sync engine drains: only the edits `userId` made (`metadataEditedByUserId`,
+  none for a null `userId`, ENG-3303). Both it and `getPendingMetadataSyncs`
+  match `metadataSyncStatus = 'pending'` **and** a non-empty
   `serverId` — the `serverId` clause is a correctness condition, not a
   defence, because a recording with no server copy has nothing to PATCH; its
-  metadata rides along on the eventual create call instead. Since ENG-418 it
-  has a second caller, `SyncNotifier._refreshPendingCount`
+  metadata rides along on the eventual create call instead. Since ENG-418
+  `getPendingMetadataSyncs`, every person's edits, has one caller,
+  `SyncNotifier._refreshPendingCount`
   ([../../../sync/docs.md](../../../sync/docs.md)), which unions it with
-  `getPendingUploads` for Profile's pending count — sharing this query rather than
-  writing a second condition is what makes that count exactly the edits
-  the drain will pick up.
+  `getPendingUploads` for Profile's pending count. Both queries share one
+  condition, so that count is every edit some person's drain will pick up;
+  narrowing it to the signed-in person is ENG-3305's.
   `markMetadataSyncFailed` spends one retry and owns the ceiling
   (`kMaxUploadRetries`, the same constant `markAsFailed` reads), mirroring
   that method's shape; `markMetadataSyncTerminal` parks the row outside the
