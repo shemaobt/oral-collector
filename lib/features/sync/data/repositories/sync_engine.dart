@@ -517,7 +517,7 @@ class SyncEngineImpl implements SyncEngine {
       if (_isWithinBackoffWindow(row.retryCount, row.lastRetryAt)) continue;
 
       final stillOnline = await _connectivity.isOnline;
-      if (!stillOnline) return;
+      if (!stillOnline || _signedInUserId() != userId) return;
 
       try {
         await _storytellerRepo.markUploading(row.id);

@@ -339,6 +339,26 @@ void main() {
       });
 
       test(
+        'a sign-out mid-pass sends nothing more and spends no retry',
+        () async {
+          await storytellerRepo.insertLocal(
+            makeStoryteller(id: 'stl_a2', name: 'Also of A'),
+            syncStatus: 'local',
+          );
+
+          await buildEngine(
+            httpClient,
+            signedInUserId: () => postedNames.isEmpty ? 'user-a' : null,
+          ).processQueue();
+
+          expect(postedNames, hasLength(1));
+          final unsent = postedNames.single == 'Of A' ? 'stl_a2' : 'stl_a';
+          final row = await storytellerRepo.getRowById(unsent);
+          expect((row!.syncStatus, row.retryCount), ('local', 0));
+        },
+      );
+
+      test(
         'with nobody signed in a pass sends nothing and spends no retry',
         () async {
           await storytellerRepo.insertLocal(
