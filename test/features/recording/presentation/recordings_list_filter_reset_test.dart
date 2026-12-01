@@ -32,6 +32,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/shared/widgets/app_link.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
 
 import '../../../support/text_scale.dart';
@@ -196,32 +197,32 @@ void main() {
     expect(filterOf(tester), RecordingsView.missing);
   });
 
-  testWidgets('clearing every filter keeps the search text and the field', (
+  testWidgets('«Clear» turns every filter off and empties the search', (
     tester,
   ) async {
     await openList(tester, null);
-    await tester.enterText(find.byType(TextField), 'hunter');
-    await tester.pump();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(RecordingsListScreen)),
     );
-    expect(
-      container.read(recordingsListNotifierProvider).searchQuery,
-      'hunter',
-    );
-
-    await container
-        .read(recordingsListNotifierProvider.notifier)
-        .clearAllFilters();
+    await container.read(recordingsListNotifierProvider.notifier).applyFilter((
+      genreId: 'g1',
+      subcategoryId: null,
+      storytellerId: null,
+      userId: null,
+      onlyNeedsCleaning: false,
+    ));
+    await tester.enterText(find.byType(TextField), 'hunter');
     await tester.pump();
 
-    expect(
-      container.read(recordingsListNotifierProvider).searchQuery,
-      'hunter',
-    );
+    await tester.tap(find.widgetWithText(AppLink, 'Clear'));
+    await tester.pump();
+
+    final list = container.read(recordingsListNotifierProvider);
+    expect(list.filter, noRecordingFilter);
+    expect(list.searchQuery, '');
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      'hunter',
+      '',
     );
   });
 

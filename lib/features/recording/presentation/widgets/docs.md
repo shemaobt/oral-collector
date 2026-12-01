@@ -131,9 +131,11 @@ Path: @/lib/features/recording/presentation/widgets
   entity's `isUnclassified` / `hasSecondary` extension (see
   [../../domain/docs.md](../../domain/docs.md)); it no longer touches Drift
   or the row-level classification extension.
-- `ActiveFilterChips` (`active_filter_chips.dart`) renders one chip per active
-  filter on `RecordingsListState`, each removable back through the matching
-  notifier setter.
+- `ActiveFilterLine` (`active_filter_line.dart`) names the filters that are on,
+  in the sheet's order and with «marcadas para limpeza» last; a tap opens
+  «Filtrar», and «Limpar» turns every filter off and empties «Buscar»
+  (ENG-3151). `ActiveFilterChips` no longer shows on any screen and leaves the
+  code in ENG-3166.
 - `RecordingsFilterSheet` (`filter_sheet.dart`) edits a draft and applies it
   in one `applyFilter`; its number is the notifier's `previewCount`, asked
   through `previewFilter` on each change.
