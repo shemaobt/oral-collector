@@ -633,6 +633,7 @@
   "projectPage_recordings": "enregistrements",
   "projectPage_hoursRecorded": "heures enregistrées",
   "projectPage_incomplete": "sans fiche",
+  "projectPage_incompleteSpoken": "{count, plural, =1{1 enregistrement sans fiche complète} other{{count} enregistrements sans fiche complète}}",
   "projectStats_recordings": "Enregistrements",
   "projectStats_duration": "Durée",
   "projectStats_members": "Membres",

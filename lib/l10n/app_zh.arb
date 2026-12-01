@@ -819,6 +819,7 @@
   "projectPage_recordings": "录音",
   "projectPage_hoursRecorded": "已录时长",
   "projectPage_incomplete": "无记录",
+  "projectPage_incompleteSpoken": "{count, plural, =1{1 条录音记录不完整} other{{count} 条录音记录不完整}}",
   "projectStats_recordings": "录音",
   "projectStats_duration": "时长",
   "projectStats_members": "成员",
