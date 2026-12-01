@@ -46,6 +46,8 @@ void showQuickNotice(
 QuickNotice quickNoticeOf(BuildContext context) =>
     QuickNotice._(Overlay.of(context, rootOverlay: true));
 
+QuickNotice quickNoticeOn(OverlayState overlay) => QuickNotice._(overlay);
+
 class QuickNotice {
   const QuickNotice._(this._overlay);
 

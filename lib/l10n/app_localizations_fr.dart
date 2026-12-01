@@ -2398,6 +2398,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_blockNavDiscardAndLeave => 'Abandonner et quitter';
 
   @override
+  String get recording_finishFirst => 'Vous enregistrez. Terminez d\'abord.';
+
+  @override
   String get recording_inProgressNotificationTitle => 'Enregistrement en cours';
 
   @override

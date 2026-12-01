@@ -747,6 +747,7 @@
   "recording_blockNavTitle": "Enregistrement en cours",
   "recording_blockNavMessage": "Un enregistrement est en cours. L'abandonner le supprimera définitivement.",
   "recording_blockNavDiscardAndLeave": "Abandonner et quitter",
+  "recording_finishFirst": "Vous enregistrez. Terminez d'abord.",
   "recording_inProgressNotificationTitle": "Enregistrement en cours",
   "recording_inProgressNotificationBody": "Touchez pour revenir à l'application",
   "recording_finalizing": "Finalisation de l'enregistrement…",

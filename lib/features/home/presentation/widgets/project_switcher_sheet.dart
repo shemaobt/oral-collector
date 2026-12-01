@@ -19,6 +19,7 @@ import '../../../../shared/widgets/still_rows.dart';
 import '../../../auth/data/providers/role_provider.dart';
 import '../../../project/domain/entities/project.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
+import '../../../recording/presentation/widgets/finish_recording_first.dart';
 
 class ProjectSwitcherSheet extends ConsumerStatefulWidget {
   const ProjectSwitcherSheet({super.key, required this.onNewProject});
@@ -81,6 +82,7 @@ class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
                         active: project.id == active?.id,
                         onTap: () {
                           Navigator.pop(context);
+                          if (refusedWhileRecording(context, ref)) return;
                           ref
                               .read(projectNotifierProvider.notifier)
                               .setActiveProject(project);
@@ -112,6 +114,7 @@ class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
                   tone: HandCutButtonTone.quietOnCard,
                   onPressed: () {
                     Navigator.pop(context);
+                    if (refusedWhileRecording(context, ref)) return;
                     widget.onNewProject();
                   },
                 ),

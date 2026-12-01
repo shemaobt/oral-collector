@@ -6,7 +6,7 @@ import '../../../core/auth/auth_notifier.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../features/recording/presentation/widgets/block_navigation_dialog.dart';
+import '../../../features/recording/presentation/widgets/finish_recording_first.dart';
 import '../../../l10n/app_localizations.dart';
 import '../app_button.dart';
 import '../brush_sign.dart';
@@ -94,12 +94,7 @@ class WebSidebar extends ConsumerWidget {
                 theme: theme,
                 onOpenProfile: onOpenProfile,
                 onLogout: () async {
-                  final canGo = await confirmRecordingNavigationFromTab(
-                    context,
-                    ref,
-                  );
-                  if (!canGo) return;
-                  if (!context.mounted) return;
+                  if (refusedWhileRecording(context, ref)) return;
                   await ref.read(authNotifierProvider.notifier).logout();
                   if (!context.mounted) return;
                   context.go('/login');

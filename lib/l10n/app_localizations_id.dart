@@ -2363,6 +2363,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_blockNavDiscardAndLeave => 'Buang dan keluar';
 
   @override
+  String get recording_finishFirst => 'Anda sedang merekam. Selesaikan dulu.';
+
+  @override
   String get recording_inProgressNotificationTitle => 'Perekaman berlangsung';
 
   @override

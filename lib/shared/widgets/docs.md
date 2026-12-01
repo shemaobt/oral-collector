@@ -29,7 +29,8 @@ Path: @/lib/shared/widgets
   [/lib/core/router/app_router.dart](/lib/core/router/app_router.dart); it
   hosts the bottom nav (mobile) / collapsible sidebar (web), the global FAB,
   and reads Riverpod state (auth/role, the recording session, invites). A tab
-  tap leaves a recording going (ENG-3123); only saving holds it. A stop from
+  tap leaves a recording going (ENG-3123); only saving holds it. Sign-out,
+  from the web menu or Profile, waits for the recording to end (ENG-3124). A stop from
   outside the app while the recording screen is not in view opens the save
   form over the current screen. Every routed screen renders inside it.
 - The web menu is a card 232 wide, 16 from the window's top, left and bottom:

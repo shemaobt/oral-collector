@@ -747,6 +747,7 @@
   "recording_blockNavTitle": "جارٍ التسجيل",
   "recording_blockNavMessage": "لديك تسجيل قيد التنفيذ. التجاهل سيحذفه نهائيًا.",
   "recording_blockNavDiscardAndLeave": "تجاهل واخرج",
+  "recording_finishFirst": "أنت تسجّل الآن. أنهِ التسجيل أولًا.",
   "recording_inProgressNotificationTitle": "جاري التسجيل",
   "recording_inProgressNotificationBody": "اضغط للعودة إلى التطبيق",
   "recording_finalizing": "إنهاء التسجيل…",

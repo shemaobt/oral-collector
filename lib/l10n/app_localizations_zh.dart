@@ -2268,6 +2268,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_blockNavDiscardAndLeave => '丢弃并离开';
 
   @override
+  String get recording_finishFirst => '正在录音。请先结束录音。';
+
+  @override
   String get recording_inProgressNotificationTitle => '正在录音';
 
   @override

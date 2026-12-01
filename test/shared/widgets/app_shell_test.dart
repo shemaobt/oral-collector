@@ -24,9 +24,11 @@ import 'package:oral_collector/features/home/presentation/notifiers/home_state.d
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
+import 'package:oral_collector/features/profile/presentation/profile_screen.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
@@ -151,6 +153,13 @@ class _Storage extends StorageGuard {
 }
 
 const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
+
+const _finishFirst = "You're recording. Finish first.";
+
+class _NothingKept extends FakeLocal {
+  @override
+  Future<List<LocalRecording>> getAllLocalRecordings() async => const [];
+}
 
 Widget _harness({
   required RecordingState recordingState,
@@ -985,12 +994,16 @@ void main() {
 
     Future<ProviderContainer> minimisedAt(
       WidgetTester tester,
-      String path,
-    ) async {
+      String path, {
+      List<Override> overrides = const [],
+      bool settled = true,
+    }) async {
       final app = await pumpApp(
         tester,
         at: path,
+        settled: settled,
         overrides: [
+          ...overrides,
           recordingSessionNotifierProvider.overrideWith(() => rec),
           homeNotifierProvider.overrideWith(_QuietHome.new),
           latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
@@ -1104,6 +1117,55 @@ void main() {
       expectStillRecording(app);
 
       await openRecordingScreen(tester);
+      expectStillRecording(app);
+    });
+
+    for (final door in ['Log Out', 'Delete Account']) {
+      testWidgets('«$door» in Profile says to finish first, asks nothing, and '
+          'the person stays signed in', (tester) async {
+        final app = await minimisedAt(
+          tester,
+          '/profile',
+          overrides: [
+            localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
+          ],
+          settled: false,
+        );
+        await tester.pump(const Duration(seconds: 1));
+
+        await tester.ensureVisible(find.text(door));
+        await tester.tap(find.text(door));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text(_finishFirst), findsOneWidget);
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(ProfileScreen), findsOneWidget);
+        expect(app.read(authNotifierProvider).isAuthenticated, isTrue);
+        expectStillRecording(app);
+      });
+    }
+
+    testWidgets('«Back» on the notice opens the same recording', (
+      tester,
+    ) async {
+      final app = await minimisedAt(
+        tester,
+        '/profile',
+        overrides: [
+          localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
+        ],
+        settled: false,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.ensureVisible(find.text('Log Out'));
+      await tester.tap(find.text('Log Out'));
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.text('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingStep), findsOneWidget);
       expectStillRecording(app);
     });
 
@@ -1275,73 +1337,30 @@ void main() {
     );
   });
 
-  group('AppShell logout guard (G1)', () {
-    testWidgets(
-      'logout while recording shows the block-nav dialog and does not log out yet',
-      (tester) async {
-        final rec = _FakeRecordingSessionNotifier(
-          const RecordingState(isRecording: true),
-        );
-        final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+  group('sign-out from the web menu (G1)', () {
+    for (final (how, recording) in [
+      ('recording', const RecordingState(isRecording: true)),
+      ('paused', const RecordingState(isRecording: true, isPaused: true)),
+    ]) {
+      testWidgets(
+        '$how, «Log Out» says to finish first and signs nothing out',
+        (tester) async {
+          final rec = _FakeRecordingSessionNotifier(recording);
+          final auth = _FakeAuthNotifier(
+            const AuthState(currentUser: _testUser),
+          );
 
-        await _pumpShell(tester, rec: rec, auth: auth);
+          await _pumpShell(tester, rec: rec, auth: auth);
+          await tester.tap(find.bySemanticsLabel('Log Out'));
+          await tester.pumpAndSettle();
 
-        await tester.tap(find.bySemanticsLabel('Log Out'));
-        await tester.pumpAndSettle();
-
-        final l10n = AppLocalizationsEn();
-        expect(find.text(l10n.recording_blockNavTitle), findsOneWidget);
-        expect(auth._logoutCallCount, 0);
-        expect(rec._discardCallCount, 0);
-        expect(find.text('login page'), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'cancel on logout dialog keeps user logged in and does not discard',
-      (tester) async {
-        final rec = _FakeRecordingSessionNotifier(
-          const RecordingState(isRecording: true),
-        );
-        final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
-
-        await _pumpShell(tester, rec: rec, auth: auth);
-
-        await tester.tap(find.bySemanticsLabel('Log Out'));
-        await tester.pumpAndSettle();
-
-        final l10n = AppLocalizationsEn();
-        await tester.tap(find.text(l10n.common_cancel));
-        await tester.pumpAndSettle();
-
-        expect(auth._logoutCallCount, 0);
-        expect(rec._discardCallCount, 0);
-        expect(find.text('login page'), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'confirm on logout dialog discards recording, logs out, and navigates to /login',
-      (tester) async {
-        final rec = _FakeRecordingSessionNotifier(
-          const RecordingState(isRecording: true),
-        );
-        final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
-
-        await _pumpShell(tester, rec: rec, auth: auth);
-
-        await tester.tap(find.bySemanticsLabel('Log Out'));
-        await tester.pumpAndSettle();
-
-        final l10n = AppLocalizationsEn();
-        await tester.tap(find.text(l10n.recording_blockNavDiscardAndLeave));
-        await tester.pumpAndSettle();
-
-        expect(rec._discardCallCount, 1);
-        expect(auth._logoutCallCount, 1);
-        expect(find.text('login page'), findsOneWidget);
-      },
-    );
+          expect(find.text(_finishFirst), findsOneWidget);
+          expect(auth._logoutCallCount, 0);
+          expect(rec._discardCallCount, 0);
+          expect(find.text('login page'), findsNothing);
+        },
+      );
+    }
 
     testWidgets(
       'logout when no recording is in progress skips the dialog and logs out immediately',

@@ -4124,6 +4124,12 @@ abstract class AppLocalizations {
   /// **'Discard and leave'**
   String get recording_blockNavDiscardAndLeave;
 
+  /// Quick notice when a door is refused because a recording is in course or paused
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re recording. Finish first.'**
+  String get recording_finishFirst;
+
   /// No description provided for @recording_inProgressNotificationTitle.
   ///
   /// In en, this message translates to:

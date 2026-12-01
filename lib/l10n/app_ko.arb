@@ -747,6 +747,7 @@
   "recording_blockNavTitle": "녹음 진행 중",
   "recording_blockNavMessage": "녹음이 진행 중입니다. 삭제하면 영구적으로 지워집니다.",
   "recording_blockNavDiscardAndLeave": "삭제하고 나가기",
+  "recording_finishFirst": "녹음 중입니다. 먼저 끝내세요.",
   "recording_inProgressNotificationTitle": "녹음 중",
   "recording_inProgressNotificationBody": "탭하여 앱으로 돌아가기",
   "recording_finalizing": "녹음 마무리 중…",
