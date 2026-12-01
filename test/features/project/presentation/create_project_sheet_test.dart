@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/notice_fill.dart';
@@ -185,5 +188,36 @@ void main() {
       noticeFill(tester, friendlyErrorFor(refusal, _l10n)),
       AppColors.light.error,
     );
+  });
+
+  testWidgets('while it creates the sheet cannot be left', (tester) async {
+    final held = Completer<Project>();
+    when(
+      () => repo.createProject(
+        name: any(named: 'name'),
+        languageId: any(named: 'languageId'),
+        description: any(named: 'description'),
+      ),
+    ).thenAnswer((_) => held.future);
+    await openSheet(tester);
+    await fill(tester);
+
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pump();
+
+    expect(
+      tester.widget<RoundButton>(find.byType(RoundButton)).onPressed,
+      null,
+    );
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    expect(await navigator.maybePop(), isTrue);
+    await tester.pump();
+    expect(find.text(_l10n.project_createProject), findsOneWidget);
+
+    held.complete(_created);
+    await tester.pumpAndSettle();
+
+    expect(closed, [true]);
+    expect(find.text(_l10n.project_created), findsOneWidget);
   });
 }

@@ -6,11 +6,17 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../shared/utils/error_helpers.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_field.dart';
+import '../../../shared/widgets/app_pick_field.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/app_window.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
-import '../../../shared/widgets/pressable.dart';
 import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/round_button.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/language.dart';
@@ -87,10 +93,12 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_selectedLanguage == null) {
+    final l10n = AppLocalizations.of(context);
+    final language = _selectedLanguage;
+    if (language == null) {
       showQuickNotice(
         context,
-        AppLocalizations.of(context).project_languageRequired,
+        l10n.project_languageRequired,
         tone: QuickNoticeTone.failed,
       );
       return;
@@ -98,170 +106,165 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
 
     setState(() => _isSubmitting = true);
 
-    await ref
+    final notice = quickNoticeOf(context);
+    final projects = ProviderScope.containerOf(context);
+    final description = _descriptionController.text.trim();
+    await projects
         .read(projectNotifierProvider.notifier)
         .createProject(
           name: _nameController.text.trim(),
-          languageId: _selectedLanguage!.id,
-          description: _descriptionController.text.trim().isNotEmpty
-              ? _descriptionController.text.trim()
-              : null,
+          languageId: language.id,
+          description: description.isEmpty ? null : description,
         );
 
-    if (!mounted) return;
-
-    final error = ref.read(projectNotifierProvider).error;
+    final error = projects.read(projectNotifierProvider).error;
     if (error != null) {
-      setState(() => _isSubmitting = false);
-      showErrorNotice(context, error);
+      if (mounted) setState(() => _isSubmitting = false);
+      notice.show(friendlyErrorFor(error, l10n), tone: QuickNoticeTone.failed);
     } else {
-      showQuickNotice(context, AppLocalizations.of(context).project_created);
-      Navigator.of(context).pop(true);
+      notice.show(l10n.project_created);
+      if (mounted) Navigator.of(context).pop(true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
     final keyboardInset = MediaQuery.of(context).viewInsets.bottom;
-
+    final window = AppWindow.contains(context);
     final bottomPadding = keyboardInset > 0
-        ? keyboardInset + 16
+        ? keyboardInset + SpacingScale.s16
         : AppShell.scrollPaddingFor(context);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        SpacingScale.s24,
-        0,
-        SpacingScale.s24,
-        bottomPadding,
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: SpacingScale.s24),
-
-            Text(l10n.project_newProject, style: theme.textTheme.titleLarge),
-            const SizedBox(height: SpacingScale.s24),
-
-            TextFormField(
-              controller: _nameController,
-              autofocus: true,
-              decoration: InputDecoration(
-                labelText: l10n.project_projectName,
-                hintText: l10n.project_projectNameHint,
+    return PopScope(
+      canPop: !_isSubmitting,
+      child: SingleChildScrollView(
+        padding: window
+            ? EdgeInsets.zero
+            : EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                SpacingScale.s24,
+                SpacingScale.s20,
+                bottomPadding,
               ),
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n.project_projectNameRequired;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: SpacingScale.s16),
-
-            Pressable(
-              onTap: _pickLanguage,
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l10n.project_language,
-                  suffixIcon: const Icon(LucideIcons.chevronRight, size: 18),
-                  errorText: null,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(RadiusScale.r12),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              _Title(l10n.project_newProject, closing: _isSubmitting),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  _Labelled(
+                    label: l10n.admin_projectName,
+                    child: AppField(
+                      controller: _nameController,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      onCard: true,
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? l10n.project_projectNameRequired
+                          : null,
+                    ),
                   ),
-                ),
-                child: _selectedLanguage != null
-                    ? Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _selectedLanguage!.name,
-                              style: theme.textTheme.bodyLarge,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: SpacingScale.s8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colors.accent.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(
-                                RadiusScale.r8,
-                              ),
-                            ),
-                            child: Text(
-                              _selectedLanguage!.code.toUpperCase(),
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: colors.accent,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    : Text(
-                        l10n.project_selectLanguage,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: colors.secondary.withValues(alpha: 0.5),
-                        ),
-                      ),
+                  _Labelled(
+                    label: l10n.project_language,
+                    child: AppPickField(
+                      placeholder: l10n.project_selectLanguage,
+                      value: _selectedLanguage?.name,
+                      onTap: _isSubmitting ? null : _pickLanguage,
+                      onCard: true,
+                    ),
+                  ),
+                  _Labelled(
+                    label: l10n.admin_descriptionOptional,
+                    child: AppField(
+                      controller: _descriptionController,
+                      hint: l10n.project_descriptionHint,
+                      minLines: 3,
+                      maxLines: 6,
+                      textCapitalization: TextCapitalization.sentences,
+                      onCard: true,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: SpacingScale.s8),
+                    child: AppButton(
+                      label: l10n.project_createProject,
+                      onPressed: _isSubmitting ? null : _submit,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: SpacingScale.s16),
-
-            TextFormField(
-              controller: _descriptionController,
-              decoration: InputDecoration(
-                labelText: l10n.project_description,
-                hintText: l10n.project_descriptionHint,
-              ),
-              maxLines: 2,
-              textCapitalization: TextCapitalization.sentences,
-            ),
-            const SizedBox(height: SpacingScale.s24),
-
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _isSubmitting
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                    child: Text(l10n.common_cancel),
-                  ),
-                ),
-                const SizedBox(width: SpacingScale.s12),
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton(
-                    onPressed: _isSubmitting ? null : _submit,
-                    child: _isSubmitting
-                        ? const SizedBox(
-                            width: SpacingScale.s20,
-                            height: SpacingScale.s20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.white,
-                            ),
-                          )
-                        : Text(l10n.project_createProject),
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _Title extends StatelessWidget {
+  const _Title(this.text, {required this.closing});
+
+  final String text;
+  final bool closing;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(
+                context,
+              ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
+            ),
+          ),
+          RoundButton.sign(
+            sign: Sign.plus,
+            size: RoundButtonSize.small,
+            turns: 0.125,
+            tone: RoundButtonTone.onCard,
+            semanticLabel: AppLocalizations.of(context).common_close,
+            onPressed: closing ? null : () => Navigator.pop(context),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Labelled extends StatelessWidget {
+  const _Labelled({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: AppColors.of(context).secondary,
+          ),
+        ),
+        child,
+      ],
     );
   }
 }
