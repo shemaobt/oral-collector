@@ -67,10 +67,19 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
   RecordingState build() => _initial;
 
   @override
-  Future<void> discardRecording() async {
+  Future<String?> discardRecording() async {
     _discardCallCount++;
     state = const RecordingState();
+    return 'sess-1';
   }
+
+  @override
+  Future<RecordingResult?> giveBackDiscarded(String sessionId) async =>
+      RecordingResult(
+        filePath: '/docs/recording_$sessionId.m4a',
+        durationSeconds: 192,
+        sessionId: sessionId,
+      );
 
   void stopFromOutside(RecordingResult result) =>
       state = RecordingState(autoStoppedResult: result);
@@ -190,6 +199,14 @@ class _CountingSync extends OnlineSync {
   Future<void> syncAll() async => _sent++;
 }
 
+class _Unsent extends FakeLocal {
+  _Unsent(this._count);
+  final int _count;
+
+  @override
+  Future<int> countUnsentOf(String userId) async => _count;
+}
+
 class _NothingKept extends FakeLocal {
   @override
   Future<List<LocalRecording>> getAllLocalRecordings() async => const [];
@@ -279,6 +296,7 @@ Future<void> _pumpShell(
   required _FakeRecordingSessionNotifier rec,
   required _FakeAuthNotifier auth,
   Project? activeProject = _project,
+  int unsent = 0,
 }) async {
   tester.view.physicalSize = const Size(1280, 810);
   tester.view.devicePixelRatio = 1.0;
@@ -295,6 +313,7 @@ Future<void> _pumpShell(
         inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
         roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
         projectNotifierProvider.overrideWith(() => _Projects(activeProject)),
+        localRecordingRepositoryProvider.overrideWithValue(_Unsent(unsent)),
       ],
       child: MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1246,8 +1265,32 @@ void main() {
       expectStillRecording(app);
     });
 
-    testWidgets('«Discard» still asks before discarding', (tester) async {
+    testWidgets('«Discard» asks nothing, lands on Home and «Undo» opens the '
+        'recording\'s form (ENG-3125)', (tester) async {
       final app = await minimisedAt(tester, '/home');
+      await openRecordingScreen(tester);
+
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+
+      expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text('Recording discarded'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+
+      expect(find.text('Who told it?'), findsOneWidget);
+    });
+
+    testWidgets('on the web «Discard» still asks before discarding', (
+      tester,
+    ) async {
+      final app = await minimisedAt(
+        tester,
+        '/home',
+        overrides: [isWebPlatformProvider.overrideWithValue(true)],
+      );
       await openRecordingScreen(tester);
 
       await tester.tap(find.text('Discard'));
@@ -1664,6 +1707,26 @@ void main() {
         expect(find.text('login page'), findsOneWidget);
       },
     );
+
+    testWidgets('with recordings kept, «Log Out» warns before signing out', (
+      tester,
+    ) async {
+      final rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+      await _pumpShell(tester, rec: rec, auth: auth, unsent: 2);
+
+      await tester.tap(find.bySemanticsLabel('Log Out'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('There are still recordings on this device'), findsOne);
+      expect(auth._logoutCallCount, 0);
+
+      await tester.tap(find.text('Log out anyway'));
+      await tester.pumpAndSettle();
+
+      expect(auth._logoutCallCount, 1);
+      expect(find.text('login page'), findsOneWidget);
+    });
   });
 }
 

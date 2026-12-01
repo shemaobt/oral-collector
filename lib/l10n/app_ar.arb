@@ -1094,5 +1094,10 @@
   "recordings_missingFailed": "تعذّرت رؤية ما ينقص الآن.",
   "recordings_seeAll": "عرض الكل",
   "recordings_missingRest": "تحتاج إلى الإنترنت لرؤية الباقي.",
-  "recordings_missingFailedRest": "تعذّرت رؤية الباقي الآن."
+  "recordings_missingFailedRest": "تعذّرت رؤية الباقي الآن.",
+  "profile_leavePendingTitle": "لا تزال هناك تسجيلات على هذا الجهاز",
+  "profile_leavePendingUnsent": "{count, plural, other{تسجيلات لم تُرسَل بعد: {count}. تبقى محفوظة هنا ولا تُتابَع إلا عندما تسجّل الدخول مجددًا على هذا الجهاز.}}",
+  "profile_leavePendingUnsaved": "{count, plural, other{تسجيلات لم تُحفَظ بعد: {count}. تبقى هنا ولا تُتابَع إلا عندما تسجّل الدخول مجددًا على هذا الجهاز.}}",
+  "profile_leavePendingBoth": "{unsent, plural, other{تسجيلات لم تُرسَل بعد: {unsent}}}، {unsaved, plural, other{ولم تُحفَظ: {unsaved}}}. تبقى هنا ولا تُتابَع إلا عندما تسجّل الدخول مجددًا على هذا الجهاز.",
+  "profile_leaveAnyway": "تسجيل الخروج على أي حال"
 }

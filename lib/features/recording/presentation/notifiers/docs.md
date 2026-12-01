@@ -687,6 +687,10 @@ Path: @/lib/features/recording/presentation/notifiers
   to delete. The two copies are byte-identical and were left that way
   deliberately: sharing them would mean moving the helper out of the
   presentation layer, which is more reorganisation than this change is worth.
+- **«Descartar» while recording puts the recording in the trash (ENG-3125).**
+  `discardRecording` finishes the recorder and trashes the session, or leaves
+  it in «para salvar» if the trash refuses; `giveBackDiscarded` joins it back
+  like a stop. No «Desfazer» on the web or for a loaded-but-not-resumed session.
 - **Neither "resume" nor "leave" may swallow a session's audio (ENG-521).**
   Two paths on `RecordingSessionNotifier` wrote the terminal `discarded` status
   without ever reading the anchor, and both are reached by exactly the session

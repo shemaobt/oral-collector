@@ -126,8 +126,27 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   }
 
   Future<void> _handleDiscard(RecordingSessionNotifier notifier) async {
-    if (!await showBlockNavigationDialog(context)) return;
-    await notifier.discardRecording();
+    if (ref.read(isWebPlatformProvider) &&
+        (!await showBlockNavigationDialog(context) || !mounted)) {
+      return;
+    }
+    final discarded = AppLocalizations.of(context).saveForm_discarded;
+    final notice = quickNoticeOf(context);
+    final router = GoRouter.of(context);
+    final trashed = await notifier.discardRecording();
+    if (trashed != null) {
+      Future<void> giveBack() async {
+        final result = await notifier.giveBackDiscarded(trashed);
+        if (result != null)
+          unawaited(router.push('/record-flow', extra: result));
+      }
+
+      notice.show(
+        discarded,
+        sign: Sign.trash,
+        action: QuickNoticeAction.undo(() => unawaited(giveBack())),
+      );
+    }
     if (!mounted) return;
     popOrGo(context, '/home');
   }

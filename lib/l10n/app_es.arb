@@ -1094,5 +1094,10 @@
   "recordings_missingFailed": "No se pudo ver lo que falta ahora.",
   "recordings_seeAll": "Ver todo",
   "recordings_missingRest": "Necesita internet para ver el resto.",
-  "recordings_missingFailedRest": "No se pudo ver el resto ahora."
+  "recordings_missingFailedRest": "No se pudo ver el resto ahora.",
+  "profile_leavePendingTitle": "Todavía hay grabaciones en este dispositivo",
+  "profile_leavePendingUnsent": "{count, plural, =1{1 grabación aún no se ha enviado. Se queda guardada aquí y solo sigue cuando vuelvas a entrar en este dispositivo.} other{{count} grabaciones aún no se han enviado. Se quedan guardadas aquí y solo siguen cuando vuelvas a entrar en este dispositivo.}}",
+  "profile_leavePendingUnsaved": "{count, plural, =1{1 grabación aún no se ha guardado. Se queda aquí y solo sigue cuando vuelvas a entrar en este dispositivo.} other{{count} grabaciones aún no se han guardado. Se quedan aquí y solo siguen cuando vuelvas a entrar en este dispositivo.}}",
+  "profile_leavePendingBoth": "{unsent, plural, =1{1 grabación aún no se ha enviado} other{{unsent} grabaciones aún no se han enviado}} y {unsaved, plural, =1{1 no se ha guardado} other{{unsaved} no se han guardado}}. Se quedan aquí y solo siguen cuando vuelvas a entrar en este dispositivo.",
+  "profile_leaveAnyway": "Salir de todos modos"
 }

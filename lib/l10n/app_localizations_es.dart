@@ -3254,4 +3254,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recordings_missingFailedRest => 'No se pudo ver el resto ahora.';
+
+  @override
+  String get profile_leavePendingTitle =>
+      'Todavía hay grabaciones en este dispositivo';
+
+  @override
+  String profile_leavePendingUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count grabaciones aún no se han enviado. Se quedan guardadas aquí y solo siguen cuando vuelvas a entrar en este dispositivo.',
+      one:
+          '1 grabación aún no se ha enviado. Se queda guardada aquí y solo sigue cuando vuelvas a entrar en este dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count grabaciones aún no se han guardado. Se quedan aquí y solo siguen cuando vuelvas a entrar en este dispositivo.',
+      one:
+          '1 grabación aún no se ha guardado. Se queda aquí y solo sigue cuando vuelvas a entrar en este dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingBoth(int unsent, int unsaved) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unsent,
+      locale: localeName,
+      other: '$unsent grabaciones aún no se han enviado',
+      one: '1 grabación aún no se ha enviado',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unsaved,
+      locale: localeName,
+      other: '$unsaved no se han guardado',
+      one: '1 no se ha guardado',
+    );
+    return '$_temp0 y $_temp1. Se quedan aquí y solo siguen cuando vuelvas a entrar en este dispositivo.';
+  }
+
+  @override
+  String get profile_leaveAnyway => 'Salir de todos modos';
 }

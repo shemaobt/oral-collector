@@ -3232,4 +3232,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recordings_missingFailedRest =>
       'Couldn\'t see the rest right now.';
+
+  @override
+  String get profile_leavePendingTitle =>
+      'There are still recordings on this device';
+
+  @override
+  String profile_leavePendingUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count recordings have not been sent yet. They are kept here and only continue when you sign in on this device again.',
+      one:
+          '1 recording has not been sent yet. It is kept here and only continues when you sign in on this device again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count recordings have not been saved yet. They are kept here and only continue when you sign in on this device again.',
+      one:
+          '1 recording has not been saved yet. It is kept here and only continues when you sign in on this device again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingBoth(int unsent, int unsaved) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unsent,
+      locale: localeName,
+      other: '$unsent recordings have not been sent yet',
+      one: '1 recording has not been sent yet',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unsaved,
+      locale: localeName,
+      other: '$unsaved have not been saved',
+      one: '1 has not been saved',
+    );
+    return '$_temp0 and $_temp1. They are kept here and only continue when you sign in on this device again.';
+  }
+
+  @override
+  String get profile_leaveAnyway => 'Log out anyway';
 }

@@ -5473,6 +5473,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t see the rest right now.'**
   String get recordings_missingFailedRest;
+
+  /// Title of the window «Sair» shows when the person's recordings stay on this device
+  ///
+  /// In en, this message translates to:
+  /// **'There are still recordings on this device'**
+  String get profile_leavePendingTitle;
+
+  /// Body of that window when only recordings not sent stay
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recording has not been sent yet. It is kept here and only continues when you sign in on this device again.} other{{count} recordings have not been sent yet. They are kept here and only continue when you sign in on this device again.}}'**
+  String profile_leavePendingUnsent(int count);
+
+  /// Body of that window when only recordings not saved stay
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recording has not been saved yet. It is kept here and only continues when you sign in on this device again.} other{{count} recordings have not been saved yet. They are kept here and only continue when you sign in on this device again.}}'**
+  String profile_leavePendingUnsaved(int count);
+
+  /// Body of that window when recordings not sent and not saved stay
+  ///
+  /// In en, this message translates to:
+  /// **'{unsent, plural, =1{1 recording has not been sent yet} other{{unsent} recordings have not been sent yet}} and {unsaved, plural, =1{1 has not been saved} other{{unsaved} have not been saved}}. They are kept here and only continue when you sign in on this device again.'**
+  String profile_leavePendingBoth(int unsent, int unsaved);
+
+  /// Button that signs out and keeps the recordings on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Log out anyway'**
+  String get profile_leaveAnyway;
 }
 
 class _AppLocalizationsDelegate

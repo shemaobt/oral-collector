@@ -1094,5 +1094,10 @@
   "recordings_missingFailed": "Impossible de voir ce qui manque pour l'instant.",
   "recordings_seeAll": "Tout voir",
   "recordings_missingRest": "Il faut internet pour voir le reste.",
-  "recordings_missingFailedRest": "Impossible de voir le reste pour l'instant."
+  "recordings_missingFailedRest": "Impossible de voir le reste pour l'instant.",
+  "profile_leavePendingTitle": "Il reste des enregistrements sur cet appareil",
+  "profile_leavePendingUnsent": "{count, plural, =1{1 enregistrement n'a pas encore été envoyé. Il reste ici et ne repart que lorsque vous vous reconnectez sur cet appareil.} other{{count} enregistrements n'ont pas encore été envoyés. Ils restent ici et ne repartent que lorsque vous vous reconnectez sur cet appareil.}}",
+  "profile_leavePendingUnsaved": "{count, plural, =1{1 enregistrement n'a pas encore été sauvegardé. Il reste ici et ne repart que lorsque vous vous reconnectez sur cet appareil.} other{{count} enregistrements n'ont pas encore été sauvegardés. Ils restent ici et ne repartent que lorsque vous vous reconnectez sur cet appareil.}}",
+  "profile_leavePendingBoth": "{unsent, plural, =1{1 enregistrement n'a pas encore été envoyé} other{{unsent} enregistrements n'ont pas encore été envoyés}} et {unsaved, plural, =1{1 n'a pas été sauvegardé} other{{unsaved} n'ont pas été sauvegardés}}. Ils restent ici et ne repartent que lorsque vous vous reconnectez sur cet appareil.",
+  "profile_leaveAnyway": "Se déconnecter quand même"
 }

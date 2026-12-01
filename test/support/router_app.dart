@@ -80,6 +80,9 @@ class FakeApi implements RecordingApiRepository {
 
 class FakeLocal implements LocalRecordingRepository {
   @override
+  Future<int> countUnsentOf(String userId) async => 0;
+
+  @override
   Future<List<LocalRecording>> getAllRecordings(String projectId) async =>
       const [];
 

@@ -1094,5 +1094,10 @@
   "recordings_missingFailed": "Haikuwezekana kuona kinachokosekana sasa.",
   "recordings_seeAll": "Ona zote",
   "recordings_missingRest": "Unahitaji intaneti kuona vilivyobaki.",
-  "recordings_missingFailedRest": "Haikuwezekana kuona vilivyobaki sasa."
+  "recordings_missingFailedRest": "Haikuwezekana kuona vilivyobaki sasa.",
+  "profile_leavePendingTitle": "Bado kuna rekodi kwenye kifaa hiki",
+  "profile_leavePendingUnsent": "{count, plural, =1{Rekodi 1 bado haijatumwa. Inabaki hapa na itaendelea tu utakapoingia tena kwenye kifaa hiki.} other{Rekodi {count} bado hazijatumwa. Zinabaki hapa na zitaendelea tu utakapoingia tena kwenye kifaa hiki.}}",
+  "profile_leavePendingUnsaved": "{count, plural, =1{Rekodi 1 bado haijahifadhiwa. Inabaki hapa na itaendelea tu utakapoingia tena kwenye kifaa hiki.} other{Rekodi {count} bado hazijahifadhiwa. Zinabaki hapa na zitaendelea tu utakapoingia tena kwenye kifaa hiki.}}",
+  "profile_leavePendingBoth": "{unsent, plural, =1{Rekodi 1 bado haijatumwa} other{Rekodi {unsent} bado hazijatumwa}} na {unsaved, plural, =1{1 haijahifadhiwa} other{{unsaved} hazijahifadhiwa}}. Zinabaki hapa na zitaendelea tu utakapoingia tena kwenye kifaa hiki.",
+  "profile_leaveAnyway": "Ondoka hata hivyo"
 }

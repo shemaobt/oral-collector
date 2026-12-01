@@ -3231,4 +3231,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recordings_missingFailedRest => 'تعذّرت رؤية الباقي الآن.';
+
+  @override
+  String get profile_leavePendingTitle => 'لا تزال هناك تسجيلات على هذا الجهاز';
+
+  @override
+  String profile_leavePendingUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تسجيلات لم تُرسَل بعد: $count. تبقى محفوظة هنا ولا تُتابَع إلا عندما تسجّل الدخول مجددًا على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تسجيلات لم تُحفَظ بعد: $count. تبقى هنا ولا تُتابَع إلا عندما تسجّل الدخول مجددًا على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingBoth(int unsent, int unsaved) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unsent,
+      locale: localeName,
+      other: 'تسجيلات لم تُرسَل بعد: $unsent',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unsaved,
+      locale: localeName,
+      other: 'ولم تُحفَظ: $unsaved',
+    );
+    return '$_temp0، $_temp1. تبقى هنا ولا تُتابَع إلا عندما تسجّل الدخول مجددًا على هذا الجهاز.';
+  }
+
+  @override
+  String get profile_leaveAnyway => 'تسجيل الخروج على أي حال';
 }

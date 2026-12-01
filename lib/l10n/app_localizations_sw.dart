@@ -3232,4 +3232,53 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recordings_missingFailedRest =>
       'Haikuwezekana kuona vilivyobaki sasa.';
+
+  @override
+  String get profile_leavePendingTitle => 'Bado kuna rekodi kwenye kifaa hiki';
+
+  @override
+  String profile_leavePendingUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi $count bado hazijatumwa. Zinabaki hapa na zitaendelea tu utakapoingia tena kwenye kifaa hiki.',
+      one:
+          'Rekodi 1 bado haijatumwa. Inabaki hapa na itaendelea tu utakapoingia tena kwenye kifaa hiki.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi $count bado hazijahifadhiwa. Zinabaki hapa na zitaendelea tu utakapoingia tena kwenye kifaa hiki.',
+      one:
+          'Rekodi 1 bado haijahifadhiwa. Inabaki hapa na itaendelea tu utakapoingia tena kwenye kifaa hiki.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingBoth(int unsent, int unsaved) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unsent,
+      locale: localeName,
+      other: 'Rekodi $unsent bado hazijatumwa',
+      one: 'Rekodi 1 bado haijatumwa',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unsaved,
+      locale: localeName,
+      other: '$unsaved hazijahifadhiwa',
+      one: '1 haijahifadhiwa',
+    );
+    return '$_temp0 na $_temp1. Zinabaki hapa na zitaendelea tu utakapoingia tena kwenye kifaa hiki.';
+  }
+
+  @override
+  String get profile_leaveAnyway => 'Ondoka hata hivyo';
 }

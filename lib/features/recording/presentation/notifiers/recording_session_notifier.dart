@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show File, Platform;
+import 'dart:io' show File, FileSystemException, Platform;
 import 'dart:math' as math;
 
 import 'package:audio_session/audio_session.dart';
@@ -29,6 +29,7 @@ import '../../data/services/recording_finalization_service.dart';
 import '../../data/services/recording_foreground_service.dart';
 import '../../data/services/recording_live_activity.dart';
 import '../../data/services/recording_notification.dart';
+import '../../data/services/recording_trash.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../../data/services/segment_paths.dart';
 import '../../data/services/segmented_recorder.dart';
@@ -970,11 +971,76 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     await ref.read(recordingSessionRepositoryProvider).markDiscarded(sessionId);
   }
 
-  Future<void> discardRecording() async {
-    if (!state.isInProgress) return;
+  Future<RecordingResult?> giveBackDiscarded(String sessionId) async {
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    if (!await RecordingTrash.giveBackRecording(sessions, sessionId)) {
+      return null;
+    }
+    final session = await sessions.getById(sessionId);
+    if (session == null) return null;
+    FinalizationOutcome? outcome;
+    try {
+      outcome = await ref
+          .read(recordingFinalizationServiceProvider)
+          .finalize(
+            sessionId: sessionId,
+            segmentPaths: await resolveSegmentPaths(
+              sessions.decodeSegmentPaths(session),
+            ),
+            totalDuration: Duration(
+              milliseconds: (session.totalDurationSeconds * 1000).round(),
+            ),
+          );
+    } on FileSystemException catch (e, st) {
+      _platformReporter.reportError(e, st);
+    }
+    if (outcome == null) {
+      await _keepUnsaved(sessionId);
+      return null;
+    }
+    final result = outcome.result;
+    await sessions.completeWithFinalizedAudio(
+      sessionId,
+      filePath: result.filePath,
+      durationSeconds: result.durationSeconds,
+    );
+    ref.read(pendingRecordingDecisionProvider.notifier).state = result;
+    return result;
+  }
 
+  Future<String?> _putInTrash(String sessionId) async {
+    try {
+      await RecordingTrash.putRecordingInTrash(
+        ref.read(recordingSessionRepositoryProvider),
+        sessionId,
+      );
+    } on FileSystemException catch (e, st) {
+      _platformReporter.reportError(e, st);
+      await _keepUnsaved(sessionId);
+      return null;
+    }
+    return sessionId;
+  }
+
+  Future<void> _keepUnsaved(String sessionId) async {
+    await ref.read(recordingSessionRepositoryProvider).markCrashed(sessionId);
+    await ref.read(recoveryCoordinatorProvider).refresh();
+  }
+
+  Future<String?> discardRecording() async {
+    if (_isStopping || !state.isInProgress) return null;
+    _isStopping = true;
+    try {
+      return await _discard();
+    } finally {
+      _isStopping = false;
+    }
+  }
+
+  Future<String?> _discard() async {
     _elapsedTimer?.cancel();
     _toastTimer?.cancel();
+    String? trashed;
 
     if (ref.read(isWebPlatformProvider)) {
       // Nada foi escrito no armazenamento ainda — os bytes só chegam lá no
@@ -1006,16 +1072,18 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         _pendingResumeDuration = null;
         await ref.read(recoveryCoordinatorProvider).refresh();
       } else {
-        await _segRecorder?.discard();
+        final finished = await _segRecorder?.finish();
         _segRecorder = null;
         await RecordingNotification.instance.clear();
         await _stopLiveActivityIfIOS();
         await _stopForegroundServiceIfAndroid();
+        if (finished != null) trashed = await _putInTrash(finished.sessionId);
       }
     }
 
     await const RecordingActiveFlag().markInactive();
     state = const RecordingState();
+    return trashed;
   }
 
   Future<void> _showRecordingNotification() async {

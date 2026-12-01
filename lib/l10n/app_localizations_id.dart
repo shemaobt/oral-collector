@@ -3217,4 +3217,47 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recordings_missingFailedRest =>
       'Belum bisa melihat sisanya sekarang.';
+
+  @override
+  String get profile_leavePendingTitle => 'Masih ada rekaman di perangkat ini';
+
+  @override
+  String profile_leavePendingUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count rekaman belum dikirim. Rekaman itu tetap disimpan di sini dan baru dilanjutkan saat Anda masuk lagi di perangkat ini.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count rekaman belum disimpan. Rekaman itu tetap di sini dan baru dilanjutkan saat Anda masuk lagi di perangkat ini.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingBoth(int unsent, int unsaved) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unsent,
+      locale: localeName,
+      other: '$unsent rekaman belum dikirim',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unsaved,
+      locale: localeName,
+      other: '$unsaved belum disimpan',
+    );
+    return '$_temp0 dan $_temp1. Rekaman itu tetap di sini dan baru dilanjutkan saat Anda masuk lagi di perangkat ini.';
+  }
+
+  @override
+  String get profile_leaveAnyway => 'Tetap keluar';
 }

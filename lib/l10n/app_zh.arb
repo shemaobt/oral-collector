@@ -1278,5 +1278,10 @@
   "recordings_missingFailed": "暂时无法查看缺少的内容。",
   "recordings_seeAll": "查看全部",
   "recordings_missingRest": "需要联网才能查看其余内容。",
-  "recordings_missingFailedRest": "暂时无法查看其余内容。"
+  "recordings_missingFailedRest": "暂时无法查看其余内容。",
+  "profile_leavePendingTitle": "此设备上还有录音",
+  "profile_leavePendingUnsent": "{count, plural, other{{count} 条录音尚未发送。它们保存在这里，只有你在此设备上重新登录后才会继续。}}",
+  "profile_leavePendingUnsaved": "{count, plural, other{{count} 条录音尚未保存。它们保存在这里，只有你在此设备上重新登录后才会继续。}}",
+  "profile_leavePendingBoth": "{unsent, plural, other{{unsent} 条录音尚未发送}}，{unsaved, plural, other{{unsaved} 条尚未保存}}。它们保存在这里，只有你在此设备上重新登录后才会继续。",
+  "profile_leaveAnyway": "仍然退出登录"
 }

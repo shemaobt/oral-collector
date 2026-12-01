@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../features/recording/presentation/widgets/finish_recording_first.dart';
+import '../../../features/profile/presentation/widgets/sign_out_warning.dart';
 import '../../../l10n/app_localizations.dart';
 import '../app_button.dart';
 import '../brush_sign.dart';
@@ -93,12 +92,7 @@ class WebSidebar extends ConsumerWidget {
                 colors: colors,
                 theme: theme,
                 onOpenProfile: onOpenProfile,
-                onLogout: () async {
-                  if (refusedWhileRecording(context, ref)) return;
-                  await ref.read(authNotifierProvider.notifier).logout();
-                  if (!context.mounted) return;
-                  context.go('/login');
-                },
+                onLogout: () => signOut(context, ref),
               ),
           ],
         ),

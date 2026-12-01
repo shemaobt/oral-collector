@@ -3103,4 +3103,45 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recordings_missingFailedRest => '지금은 나머지를 볼 수 없어요.';
+
+  @override
+  String get profile_leavePendingTitle => '이 기기에 아직 녹음이 남아 있습니다';
+
+  @override
+  String profile_leavePendingUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개가 아직 전송되지 않았습니다. 이 기기에 보관되며, 이 기기에서 다시 로그인해야 이어집니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개가 아직 저장되지 않았습니다. 이 기기에 보관되며, 이 기기에서 다시 로그인해야 이어집니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingBoth(int unsent, int unsaved) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unsent,
+      locale: localeName,
+      other: '$unsent개가 아직 전송되지 않았고',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unsaved,
+      locale: localeName,
+      other: '$unsaved개가 저장되지 않았습니다',
+    );
+    return '녹음 $_temp0 $_temp1. 이 기기에 보관되며, 이 기기에서 다시 로그인해야 이어집니다.';
+  }
+
+  @override
+  String get profile_leaveAnyway => '그래도 로그아웃';
 }
