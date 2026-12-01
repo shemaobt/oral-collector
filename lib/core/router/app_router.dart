@@ -18,6 +18,7 @@ import '../../features/recording/domain/entities/review_pendency.dart';
 import '../../features/recording/presentation/file_import_screen.dart';
 import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
+import '../../features/recording/presentation/notifiers/recording_session_state.dart';
 import '../../features/recording/presentation/quick_recording_screen.dart';
 import '../../features/recording/presentation/recording_detail_screen.dart';
 import '../../features/recording/presentation/recording_flow_screen.dart';
@@ -123,7 +124,12 @@ List<RouteBase> _routesFor(
     GoRoute(
       path: '/record-flow',
       redirect: _requireActiveProject(ref),
-      builder: (context, state) => const RecordingFlowScreen(),
+      builder: (context, state) {
+        final extra = state.extra;
+        return RecordingFlowScreen(
+          stopped: extra is RecordingResult ? extra : null,
+        );
+      },
     ),
     GoRoute(
       path: '/recording/:id',

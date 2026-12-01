@@ -7,7 +7,6 @@ import '../../../shared/widgets/screen_header.dart';
 import '../domain/entities/classification.dart';
 import 'notifiers/recording_session_state.dart';
 import 'widgets/confirmation_step.dart';
-import 'widgets/recording_navigation_guard.dart';
 import 'widgets/recording_step.dart';
 
 enum _QuickStep { recording, confirmation }
@@ -42,30 +41,28 @@ class _QuickRecordingScreenState extends ConsumerState<QuickRecordingScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return RecordingNavigationGuard(
-      child: Scaffold(
-        appBar: _currentStep == _QuickStep.recording
-            ? null
-            : ScreenHeader(title: l10n.quickRecord_title),
-        body: _currentStep == _QuickStep.recording
-            ? RecordingStep(
-                genreId: kUnclassifiedGenreId,
-                subcategoryId: '',
-                onRecordingComplete: _onRecordingComplete,
-              )
-            : ConfirmationStep(
-                result: _recordingResult!,
-                genreId: kUnclassifiedGenreId,
-                subcategoryId: null,
-                registerId: null,
-                genreName: null,
-                subcategoryName: null,
-                registerName: null,
-                onReRecord: _reRecord,
-                onDiscard: () => context.go('/home'),
-                onKeepForLater: () => context.go('/home'),
-              ),
-      ),
+    return Scaffold(
+      appBar: _currentStep == _QuickStep.recording
+          ? null
+          : ScreenHeader(title: l10n.quickRecord_title),
+      body: _currentStep == _QuickStep.recording
+          ? RecordingStep(
+              genreId: kUnclassifiedGenreId,
+              subcategoryId: '',
+              onRecordingComplete: _onRecordingComplete,
+            )
+          : ConfirmationStep(
+              result: _recordingResult!,
+              genreId: kUnclassifiedGenreId,
+              subcategoryId: null,
+              registerId: null,
+              genreName: null,
+              subcategoryName: null,
+              registerName: null,
+              onReRecord: _reRecord,
+              onDiscard: () => context.go('/home'),
+              onKeepForLater: () => context.go('/home'),
+            ),
     );
   }
 }

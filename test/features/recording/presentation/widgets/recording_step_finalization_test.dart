@@ -241,7 +241,9 @@ void main() {
     );
     await tester.pump();
 
-    final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
+    final popScope = tester.widget<PopScope>(
+      find.byType(PopScope<Object?>).first,
+    );
     expect(popScope.canPop, isFalse);
   });
 
@@ -256,15 +258,21 @@ void main() {
       ),
     );
     await tester.pump();
-    final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
+    final popScope = tester.widget<PopScope>(
+      find.byType(PopScope<Object?>).first,
+    );
     expect(popScope.canPop, isFalse);
   });
 
-  testWidgets('allows back navigation when idle', (tester) async {
+  testWidgets('holds back for Home when idle with nothing beneath', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap(state: const RecordingState()));
     await tester.pump();
-    final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
-    expect(popScope.canPop, isTrue);
+    final popScope = tester.widget<PopScope>(
+      find.byType(PopScope<Object?>).first,
+    );
+    expect(popScope.canPop, isFalse);
   });
 
   testWidgets('an auto-stopped result fires onRecordingComplete', (

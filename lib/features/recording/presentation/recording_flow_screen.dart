@@ -9,11 +9,12 @@ import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recording_session_state.dart';
 import 'save_recording/save_recording_form.dart';
 import 'widgets/confirmation_step.dart';
-import 'widgets/recording_navigation_guard.dart';
 import 'widgets/recording_step.dart';
 
 class RecordingFlowScreen extends ConsumerStatefulWidget {
-  const RecordingFlowScreen({super.key});
+  const RecordingFlowScreen({super.key, this.stopped});
+
+  final RecordingResult? stopped;
 
   @override
   ConsumerState<RecordingFlowScreen> createState() =>
@@ -21,7 +22,7 @@ class RecordingFlowScreen extends ConsumerStatefulWidget {
 }
 
 class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
-  RecordingResult? _recordingResult;
+  late RecordingResult? _recordingResult = widget.stopped;
   bool _startsAtOnce = true;
 
   void _onRecordingComplete(RecordingResult result) {
@@ -53,29 +54,27 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
       );
     }
 
-    return RecordingNavigationGuard(
-      child: Scaffold(
-        appBar: result == null
-            ? null
-            : ScreenHeader(title: l10n.recording_reviewStep),
-        body: result == null
-            ? RecordingStep(
-                genreId: kUnclassifiedGenreId,
-                subcategoryId: kUnclassifiedSubcategoryId,
-                onRecordingComplete: _onRecordingComplete,
-                startsAtOnce: _startsAtOnce,
-              )
-            : ConfirmationStep(
-                result: result,
-                genreId: kUnclassifiedGenreId,
-                subcategoryId: kUnclassifiedSubcategoryId,
-                genreName: null,
-                subcategoryName: null,
-                onReRecord: _reRecord,
-                onDiscard: () => context.go('/home'),
-                onKeepForLater: () => context.go('/home'),
-              ),
-      ),
+    return Scaffold(
+      appBar: result == null
+          ? null
+          : ScreenHeader(title: l10n.recording_reviewStep),
+      body: result == null
+          ? RecordingStep(
+              genreId: kUnclassifiedGenreId,
+              subcategoryId: kUnclassifiedSubcategoryId,
+              onRecordingComplete: _onRecordingComplete,
+              startsAtOnce: _startsAtOnce,
+            )
+          : ConfirmationStep(
+              result: result,
+              genreId: kUnclassifiedGenreId,
+              subcategoryId: kUnclassifiedSubcategoryId,
+              genreName: null,
+              subcategoryName: null,
+              onReRecord: _reRecord,
+              onDiscard: () => context.go('/home'),
+              onKeepForLater: () => context.go('/home'),
+            ),
     );
   }
 }

@@ -11,8 +11,8 @@ import '../../features/auth/data/providers/role_provider.dart';
 import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
+import '../../features/recording/presentation/notifiers/recording_session_state.dart';
 import '../../features/recording/presentation/widgets/leave_recording_dialog.dart';
-import '../../features/recording/presentation/widgets/recording_navigation_guard.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_shell/floating_nav_bar.dart';
 import 'app_shell/tab_item.dart';
@@ -117,10 +117,6 @@ class _AppShellState extends ConsumerState<AppShell> {
       return;
     }
 
-    final canGo = await confirmRecordingNavigationFromTab(context, ref);
-    if (!canGo) return;
-    if (!mounted) return;
-
     final pendingResult = ref.read(pendingRecordingDecisionProvider);
     if (pendingResult != null) {
       final sessionId = pendingResult.sessionId;
@@ -161,6 +157,21 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
   }
 
+  void _openFormOfStopFromOutside(
+    RecordingResult? _,
+    RecordingResult? stopped,
+  ) {
+    final router = GoRouter.of(context);
+    final path = router.routerDelegate.currentConfiguration.uri.path;
+    if (stopped == null || ref.read(isWebPlatformProvider)) return;
+    if (const {'/record-flow', '/quick-record'}.contains(path)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(recordingSessionNotifierProvider.notifier).acknowledgeAutoStop();
+      unawaited(router.push('/record-flow', extra: stopped));
+    });
+  }
+
   bool _parksSilently(String? sessionId) =>
       sessionId != null && !ref.read(isWebPlatformProvider);
 
@@ -194,6 +205,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     final isWide = screenWidth >= AppShell.wideBreakpoint;
 
     ref.watch(roleNotifierProvider);
+    ref.listen<RecordingResult?>(
+      recordingSessionNotifierProvider.select((s) => s.autoStoppedResult),
+      _openFormOfStopFromOutside,
+    );
 
     final recordOff = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject == null),

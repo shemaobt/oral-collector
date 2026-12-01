@@ -693,10 +693,9 @@ Path: @/lib/features/recording/presentation/notifiers
   sweep promotes a *finished* session back to `crashed` with its anchor intact
   precisely when the fire-and-forget deletions took its sources, so the row it
   buried was the one holding the unsaved recording. `discardRecording`'s
-  resumed-session branch is reached from
-  [../widgets/recording_navigation_guard.dart](../widgets/recording_navigation_guard.dart)
-  — leaving the screen or switching tabs mid-recording, not a request to delete
-  anything — and it deleted the pending segments and marked the row discarded,
+  resumed-session branch is reached from the leaving question in
+  [../widgets/block_navigation_dialog.dart](../widgets/block_navigation_dialog.dart)
+  — not a request to delete the finalized audio — and it deleted the pending segments and marked the row discarded,
   never touching the finalized file it stranded. Both now ask
   [`sessionHoldsReachableAudio`](../../data/services/session_audio.dart) first,
   and the criterion is that the audio is still *there*, not that the anchor

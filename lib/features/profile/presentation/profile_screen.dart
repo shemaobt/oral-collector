@@ -29,7 +29,7 @@ import '../../auth/data/providers/role_provider.dart';
 import '../../invite/presentation/answer_invite.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
-import '../../recording/presentation/widgets/recording_navigation_guard.dart';
+import '../../recording/presentation/widgets/block_navigation_dialog.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../sync/presentation/notifiers/sync_state.dart';
 import 'notifiers/profile_notifier.dart';
