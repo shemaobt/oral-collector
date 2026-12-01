@@ -70,8 +70,16 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
   Future<String?> discardRecording() async {
     _discardCallCount++;
     state = const RecordingState();
-    return null;
+    return 'sess-1';
   }
+
+  @override
+  Future<RecordingResult?> giveBackDiscarded(String sessionId) async =>
+      RecordingResult(
+        filePath: '/docs/recording_$sessionId.m4a',
+        durationSeconds: 192,
+        sessionId: sessionId,
+      );
 
   void stopFromOutside(RecordingResult result) =>
       state = RecordingState(autoStoppedResult: result);
@@ -1116,8 +1124,32 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('3:12')), findsOneWidget);
     });
 
-    testWidgets('«Discard» still asks before discarding', (tester) async {
+    testWidgets('«Discard» asks nothing, lands on Home and «Undo» opens the '
+        'recording\'s form (ENG-3125)', (tester) async {
       final app = await minimisedAt(tester, '/home');
+      await openRecordingScreen(tester);
+
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+
+      expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text('Recording discarded'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+
+      expect(find.text('Who told it?'), findsOneWidget);
+    });
+
+    testWidgets('on the web «Discard» still asks before discarding', (
+      tester,
+    ) async {
+      final app = await minimisedAt(
+        tester,
+        '/home',
+        overrides: [isWebPlatformProvider.overrideWithValue(true)],
+      );
       await openRecordingScreen(tester);
 
       await tester.tap(find.text('Discard'));
