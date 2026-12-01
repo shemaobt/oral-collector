@@ -3142,4 +3142,15 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recordings_retryAll => 'Jaribu zote tena';
+
+  @override
+  String recordings_shownOfTotal(String shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$shown kati ya rekodi $total',
+      one: '$shown kati ya rekodi 1',
+    );
+    return '$_temp0';
+  }
 }

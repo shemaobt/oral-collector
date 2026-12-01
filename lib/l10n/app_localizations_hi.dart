@@ -3140,4 +3140,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recordings_retryAll => 'सब फिर से आज़माएँ';
+
+  @override
+  String recordings_shownOfTotal(String shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total में से $shown रिकॉर्डिंग्स',
+      one: '1 में से $shown रिकॉर्डिंग',
+    );
+    return '$_temp0';
+  }
 }

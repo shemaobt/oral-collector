@@ -1068,5 +1068,6 @@
   "recordings_viewWaiting": "Inasubiri",
   "recordings_viewWaitingCount": "Inasubiri · {count}",
   "recordings_waitingLine": "{count, plural, one{{count} inasubiri kutumwa} other{{count} zinasubiri kutumwa}}",
-  "recordings_retryAll": "Jaribu zote tena"
+  "recordings_retryAll": "Jaribu zote tena",
+  "recordings_shownOfTotal": "{total, plural, =1{{shown} kati ya rekodi 1} other{{shown} kati ya rekodi {total}}}"
 }

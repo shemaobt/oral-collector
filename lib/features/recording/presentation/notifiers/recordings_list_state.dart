@@ -36,6 +36,7 @@ class RecordingsListState {
   final Set<String> leaving;
   final RecordingsView view;
   final int? missingOnServer;
+  final int? allOnServer;
   final List<LocalRecordingEntity> device;
   final int? previewCount;
 
@@ -55,6 +56,7 @@ class RecordingsListState {
     this.leaving = const {},
     this.view = RecordingsView.all,
     this.missingOnServer,
+    this.allOnServer,
     this.device = const [],
     this.previewCount,
   });
@@ -76,6 +78,8 @@ class RecordingsListState {
     RecordingsView? view,
     int? missingOnServer,
     bool clearMissingOnServer = false,
+    int? allOnServer,
+    bool clearAllOnServer = false,
     List<LocalRecordingEntity>? device,
     int? previewCount,
     bool clearPreviewCount = false,
@@ -110,6 +114,7 @@ class RecordingsListState {
       missingOnServer: clearMissingOnServer
           ? null
           : (missingOnServer ?? this.missingOnServer),
+      allOnServer: clearAllOnServer ? null : (allOnServer ?? this.allOnServer),
       device: device ?? this.device,
       previewCount: clearPreviewCount
           ? null
@@ -156,6 +161,16 @@ class RecordingsListState {
   int? get missingCount => switch (missingOnServer) {
     null => null,
     final onServer => onServer + _present.where(_neverSentAndMissing).length,
+  };
+
+  int? get viewTotal => switch (view) {
+    RecordingsView.all => switch (allOnServer) {
+      null => null,
+      final onServer =>
+        onServer + _present.where((r) => (r.serverId ?? '').isEmpty).length,
+    },
+    RecordingsView.missing => missingCount,
+    RecordingsView.waiting => waitingCount,
   };
 
   int get waitingCount => _present.where(_isWaiting).length;

@@ -3144,4 +3144,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recordings_retryAll => 'Tentar todos de novo';
+
+  @override
+  String recordings_shownOfTotal(String shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$shown de $total gravações',
+      one: '$shown de 1 gravação',
+    );
+    return '$_temp0';
+  }
 }

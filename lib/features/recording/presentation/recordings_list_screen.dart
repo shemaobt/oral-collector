@@ -289,7 +289,6 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     final colors = AppColors.of(context);
     final listState = ref.watch(recordingsListNotifierProvider);
     final filtered = listState.filteredRecordings;
-    final shown = listState.shownRecordings;
     final syncState = ref.watch(syncNotifierProvider);
     final isOffline = !syncState.isOnline;
 
@@ -356,59 +355,54 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
 
                   const SliverToBoxAdapter(child: ActiveFilterChips()),
 
+                  if (waiting)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          SpacingScale.s16,
+                          SpacingScale.s12,
+                          SpacingScale.s16,
+                          0,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SpacingScale.s4,
+                            ),
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              runAlignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  l10n.recordings_waitingLine(
+                                    listState.waitingCount,
+                                  ),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.secondary,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                                if (ref
+                                    .watch(roleNotifierProvider.notifier)
+                                    .canManageProject(activeProject.id))
+                                  AppLink(
+                                    label: l10n.recordings_retryAll,
+                                    sign: Sign.again,
+                                    onPressed: _retryFailedUploads,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
                   SliverToBoxAdapter(
-                    child: Padding(
-                      // Tighter than it was, to the design package's 14/16/6 —
-                      // snapped to the 4px scale, which is what closes the gap
-                      // the chip row opened above it.
-                      padding: const EdgeInsets.fromLTRB(
-                        SpacingScale.s16,
-                        SpacingScale.s12,
-                        SpacingScale.s16,
-                        SpacingScale.s4,
-                      ),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: waiting ? 44 : 0,
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: waiting ? SpacingScale.s4 : 0,
-                          ),
-                          child: Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            runAlignment: WrapAlignment.center,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                waiting
-                                    ? l10n.recordings_waitingLine(
-                                        listState.waitingCount,
-                                      )
-                                    : listState.loading || listState.checking
-                                    ? ''
-                                    : listState.hasMore
-                                    ? '${shown.length}+'
-                                    : l10n.recordings_count(shown.length),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colors.secondary,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.3,
-                                ),
-                              ),
-                              if (waiting &&
-                                  ref
-                                      .watch(roleNotifierProvider.notifier)
-                                      .canManageProject(activeProject.id))
-                                AppLink(
-                                  label: l10n.recordings_retryAll,
-                                  sign: Sign.again,
-                                  onPressed: _retryFailedUploads,
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    child: SizedBox(
+                      height: waiting ? SpacingScale.s12 : SpacingScale.s16,
                     ),
                   ),
 
@@ -449,11 +443,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                 ),
                         )
                       : SliverPadding(
-                          padding: EdgeInsets.fromLTRB(
-                            SpacingScale.s16,
-                            0,
-                            SpacingScale.s16,
-                            AppShell.scrollPaddingFor(context),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SpacingScale.s16,
                           ),
                           sliver: DecoratedSliver(
                             decoration: BoxDecoration(
@@ -532,11 +523,43 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         ),
                       ),
                     ),
+
+                  if (!listState.loading && filtered.isNotEmpty)
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        SpacingScale.s16,
+                        SpacingScale.s16,
+                        SpacingScale.s16,
+                        AppShell.scrollPaddingFor(context),
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: Text(
+                          listState.checking ? '' : _tally(l10n, listState),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 13,
+                            color: colors.secondary,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
       ),
     );
   }
+}
+
+String _tally(AppLocalizations l10n, RecordingsListState state) {
+  final shown = state.shownRecordings.length;
+  final more = state.hasMore && state.view != RecordingsView.waiting;
+  final loaded = more ? '$shown+' : '$shown';
+  final narrowed = state.activeFilterCount > 0 || state.searchQuery.isNotEmpty;
+  return switch (state.viewTotal) {
+    null => more ? loaded : l10n.recordings_count(shown),
+    final total when narrowed => l10n.recordings_shownOfTotal(loaded, total),
+    final total => l10n.recordings_count(more ? total : shown),
+  };
 }
 
 class _SwipeToDelete extends StatelessWidget {

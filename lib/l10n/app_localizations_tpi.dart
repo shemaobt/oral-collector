@@ -3114,4 +3114,14 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recordings_retryAll => 'Traim olgeta gen';
+
+  @override
+  String recordings_shownOfTotal(String shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$shown long $total rekoding',
+    );
+    return '$_temp0';
+  }
 }

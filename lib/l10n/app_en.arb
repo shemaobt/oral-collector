@@ -1673,5 +1673,9 @@
   "@recordings_waitingLine": {
     "placeholders": {"count": {"type": "int"}}
   },
-  "recordings_retryAll": "Retry all"
+  "recordings_retryAll": "Retry all",
+  "recordings_shownOfTotal": "{total, plural, =1{{shown} of 1 recording} other{{shown} of {total} recordings}}",
+  "@recordings_shownOfTotal": {
+    "placeholders": {"shown": {"type": "String"}, "total": {"type": "int"}}
+  }
 }

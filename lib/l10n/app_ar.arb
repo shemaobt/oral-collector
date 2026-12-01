@@ -1068,5 +1068,6 @@
   "recordings_viewWaiting": "في الانتظار",
   "recordings_viewWaitingCount": "في الانتظار · {count}",
   "recordings_waitingLine": "{count, plural, one{{count} في انتظار الإرسال} other{{count} في انتظار الإرسال}}",
-  "recordings_retryAll": "إعادة محاولة الكل"
+  "recordings_retryAll": "إعادة محاولة الكل",
+  "recordings_shownOfTotal": "{total, plural, =1{{shown} من تسجيل واحد} other{{shown} من {total} تسجيلات}}"
 }

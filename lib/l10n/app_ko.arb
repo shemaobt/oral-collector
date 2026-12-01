@@ -1068,5 +1068,6 @@
   "recordings_viewWaiting": "대기 중",
   "recordings_viewWaitingCount": "대기 중 · {count}",
   "recordings_waitingLine": "{count, plural, other{{count}개 전송 대기 중}}",
-  "recordings_retryAll": "모두 다시 시도"
+  "recordings_retryAll": "모두 다시 시도",
+  "recordings_shownOfTotal": "{total, plural, other{녹음 {total}개 중 {shown}개}}"
 }

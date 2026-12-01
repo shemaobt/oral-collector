@@ -195,6 +195,7 @@ void main() {
     when(
       () => api.countRecordings(any(), anyReviewFlag: true),
     ).thenAnswer((_) async => 0);
+    when(() => api.countRecordings(any())).thenAnswer((_) async => 0);
 
     connectivity = _MockConnectivity();
     // Online, but on mobile data — which is what arms the Wi-Fi gate.

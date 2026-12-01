@@ -5359,6 +5359,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry all'**
   String get recordings_retryAll;
+
+  /// No description provided for @recordings_shownOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{shown} of 1 recording} other{{shown} of {total} recordings}}'**
+  String recordings_shownOfTotal(String shown, int total);
 }
 
 class _AppLocalizationsDelegate
