@@ -1032,10 +1032,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_volume => 'Volume';
 
   @override
-  String get trim_peakClip => 'Saturação';
+  String get trim_volumeQuieter => 'Mais baixo';
 
   @override
-  String get trim_boostOnSave => 'Reforço aplicado ao salvar';
+  String get trim_volumeNormal => 'Normal';
+
+  @override
+  String get trim_volumeLouder => 'Mais alto';
 
   @override
   String get import_title => 'Importar Áudio';

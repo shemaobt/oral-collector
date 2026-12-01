@@ -1035,10 +1035,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_volume => 'Volumen';
 
   @override
-  String get trim_peakClip => 'Saturación';
+  String get trim_volumeQuieter => 'Más bajo';
 
   @override
-  String get trim_boostOnSave => 'Aumento aplicado al guardar';
+  String get trim_volumeNormal => 'Normal';
+
+  @override
+  String get trim_volumeLouder => 'Más alto';
 
   @override
   String get import_title => 'Importar Audio';

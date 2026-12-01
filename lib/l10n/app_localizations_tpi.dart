@@ -1020,10 +1020,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_volume => 'Volium';
 
   @override
-  String get trim_peakClip => 'Klip';
+  String get trim_volumeQuieter => 'Daun liklik';
 
   @override
-  String get trim_boostOnSave => 'Strongim bai kam long sevim';
+  String get trim_volumeNormal => 'Nomol';
+
+  @override
+  String get trim_volumeLouder => 'Antap liklik';
 
   @override
   String get import_title => 'Importim Audio';

@@ -981,10 +981,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_volume => '音量';
 
   @override
-  String get trim_peakClip => '削波';
+  String get trim_volumeQuieter => '更小';
 
   @override
-  String get trim_boostOnSave => '保存时应用增益';
+  String get trim_volumeNormal => '正常';
+
+  @override
+  String get trim_volumeLouder => '更大';
 
   @override
   String get import_title => '导入音频';

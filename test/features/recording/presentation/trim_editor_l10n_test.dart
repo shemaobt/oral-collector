@@ -168,7 +168,7 @@ void main() {
       ) async {
         // Sem cortes e com ganho: é o estado em que a ação vira "aplicar
         // volume" em vez de "gravar segmentos".
-        await pump(tester, locale: tag, splitPoints: const [], gainDb: 3.0);
+        await pump(tester, locale: tag, splitPoints: const [], gainDb: 6.0);
 
         expect(find.text(en.trim_applyBoost), findsNothing);
         expect(find.text(l10n.trim_applyBoost), findsOneWidget);

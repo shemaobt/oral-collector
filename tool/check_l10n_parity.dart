@@ -157,6 +157,10 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr', 'id', 'pt'],
     reason: '"Volume" é palavra destas três línguas.',
   ),
+  'trim_volumeNormal': (
+    locales: ['es', 'fr', 'pt'],
+    reason: '"Normal" é palavra destas três línguas.',
+  ),
   'detail_status': (
     locales: ['id', 'pt'],
     reason: '"Status" é dicionarizado em português e está no KBBI.',

@@ -990,10 +990,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_volume => '볼륨';
 
   @override
-  String get trim_peakClip => '클리핑';
+  String get trim_volumeQuieter => '작게';
 
   @override
-  String get trim_boostOnSave => '저장 시 부스트 적용';
+  String get trim_volumeNormal => '보통';
+
+  @override
+  String get trim_volumeLouder => '크게';
 
   @override
   String get import_title => '오디오 가져오기';

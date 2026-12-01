@@ -1040,10 +1040,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_volume => 'Sauti';
 
   @override
-  String get trim_peakClip => 'Kukata';
+  String get trim_volumeQuieter => 'Chini zaidi';
 
   @override
-  String get trim_boostOnSave => 'Nguvu itawekwa wakati wa kuhifadhi';
+  String get trim_volumeNormal => 'Kawaida';
+
+  @override
+  String get trim_volumeLouder => 'Juu zaidi';
 
   @override
   String get import_title => 'Ingiza Sauti';

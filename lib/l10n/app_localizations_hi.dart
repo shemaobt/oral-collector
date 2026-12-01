@@ -1037,10 +1037,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_volume => 'आवाज़';
 
   @override
-  String get trim_peakClip => 'क्लिपिंग';
+  String get trim_volumeQuieter => 'धीमा';
 
   @override
-  String get trim_boostOnSave => 'सहेजते समय बूस्ट लागू';
+  String get trim_volumeNormal => 'सामान्य';
+
+  @override
+  String get trim_volumeLouder => 'तेज़';
 
   @override
   String get import_title => 'ऑडियो आयात';
