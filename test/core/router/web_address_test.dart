@@ -326,6 +326,25 @@ void main() {
     });
   }
 
+  testWidgets('while recording, /import-file from Home lands on Recordings', (
+    tester,
+  ) async {
+    final app = await _pumpWeb(
+      tester,
+      at: '/home',
+      overrides: [
+        recordingSessionNotifierProvider.overrideWith(_Recording.new),
+      ],
+    );
+
+    app.read(routerProvider).go('/import-file');
+    await settle(tester);
+
+    expect(addressOf(app), '/recordings');
+    expect(find.byType(FileImportScreen), findsNothing);
+    expect(find.text(_finishFirst), findsOneWidget);
+  });
+
   testWidgets('a cut left open on Recordings: during a recording the tab opens '
       'its recording', (tester) async {
     final rec = _Recording(const RecordingState());
