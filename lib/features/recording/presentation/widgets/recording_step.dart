@@ -63,7 +63,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     Future.microtask(() {
       if (!mounted) return;
       ref.read(inputDeviceNotifierProvider.notifier).refresh();
-      if (widget.startsAtOnce) _startOnce();
+      if (widget.startsAtOnce && ModalRoute.isCurrentOf(context) != false) {
+        _startOnce();
+      }
     });
   }
 

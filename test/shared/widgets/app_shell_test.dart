@@ -815,6 +815,36 @@ void main() {
       await leave(tester, app);
     });
 
+    testWidgets('a kept recording opened while Record still holds its '
+        'screen starts no recording and never opens the microphone', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final permission = Completer<bool>();
+      when(() => recorder.hasPermission()).thenAnswer((_) => permission.future);
+      final app = await tapDisc(tester);
+      app.read(routerProvider).go('/home');
+      await tester.pump(const Duration(seconds: 1));
+      permission.complete(true);
+      for (var hop = 0; hop < 10; hop++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump();
+      }
+      final before = (await sessions()).length;
+      clearInteractions(recorder);
+
+      await _openKept(tester, app);
+      for (var hop = 0; hop < 10; hop++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);
+      expect((await sessions()).length, before);
+      verifyNever(() => recorder.start(any(), path: any(named: 'path')));
+      await leave(tester, app);
+    });
+
     testWidgets('a link to /recovery-confirm with nothing pending lands on '
         'Home', (tester) async {
       final app = await pumpApp(
@@ -1172,6 +1202,14 @@ Future<void> _openKeptThenGoHome(
   WidgetTester tester,
   ProviderContainer app,
 ) async {
+  await _openKept(tester, app);
+  app.read(pendingRecoveryProvider.notifier).state = null;
+  app.read(routerProvider).go('/home');
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
+Future<void> _openKept(WidgetTester tester, ProviderContainer app) async {
   const kept = RecordingResult(
     filePath: '/kept.m4a',
     durationSeconds: 45,
@@ -1184,10 +1222,6 @@ Future<void> _openKeptThenGoHome(
     subcategoryId: kUnclassifiedSubcategoryId,
   );
   app.read(routerProvider).go('/recovery-confirm');
-  await tester.pump();
-  await tester.pump(const Duration(seconds: 1));
-  app.read(pendingRecoveryProvider.notifier).state = null;
-  app.read(routerProvider).go('/home');
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
 }

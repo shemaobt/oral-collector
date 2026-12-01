@@ -35,6 +35,8 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/system_back.dart';
+
 const _projectId = 'proj-1';
 
 class _SignedIn extends AuthNotifier {
@@ -282,6 +284,7 @@ void main() {
     var left = 0;
     var discarded = 0;
     var givenBack = 0;
+    late GoRouter router;
 
     Future<void> settle(WidgetTester tester) async {
       await tester.pump();
@@ -295,12 +298,14 @@ void main() {
     ]) async {
       left = discarded = givenBack = 0;
       final result = again ?? (await tester.runAsync(stopped))!;
-      late final GoRouter router;
       Widget form(RecordingResult target) => Scaffold(
         body: SaveRecordingForm(
           target: target,
           onSaved: () {},
-          onLater: () => left++,
+          onLater: () {
+            left++;
+            router.go('/home');
+          },
           onDiscarded: () => discarded++,
           onGivenBack: () {
             givenBack++;
@@ -320,6 +325,14 @@ void main() {
                     path: '/recovery-confirm',
                     builder: (_, _) =>
                         form(container.read(pendingRecoveryProvider)!.result),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: '/home',
+                    builder: (_, _) => const Text('Início'),
                   ),
                 ],
               ),
@@ -398,6 +411,25 @@ void main() {
       await back(tester);
 
       await expectKept(tester, result);
+    });
+
+    testWidgets('Depois on step 2 takes step 2 away: coming back to Record '
+        'shows step 1, and going back there keeps it for later again', (
+      tester,
+    ) async {
+      final platform = recordPlatformCalls(tester);
+      await openForm(tester);
+      await tap(tester, 'Dona Iraci');
+      await tap(tester, 'Depois');
+      expect(find.text('Início'), findsOneWidget);
+
+      router.go('/');
+      await settle(tester);
+      expect(find.text('Do que fala?', skipOffstage: false), findsNothing);
+      expect(find.text('Quem contou?'), findsOneWidget);
+
+      await back(tester);
+      expect([left, platform], [2, isNot(contains('SystemNavigator.pop'))]);
     });
 
     testWidgets('6 — going back on step 2 returns to step 1 with the choice '
