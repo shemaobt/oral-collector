@@ -166,7 +166,9 @@ Path: @/lib/shared/widgets
   come from the caller; only pressable pieces pass a shadow.
 - [app_rule.dart](app_rule.dart) is the kit's 1 px rule in the border colour,
   full width; it separates rows inside a sheet or card.
-- `RoundButton.sign` takes `turns` (rotates the sign, as `BrushSign` does:
+- `RoundButton.sign` takes `signColor` (the sign's colour when not the disc's
+  own, as the brick microphone of a paused recording) and `turns` (rotates the
+  sign, as `BrushSign` does:
   «close» is `plus` at 0.125) and `RoundButtonTone.onCard`, the pale disc for
   a button that sits on a card or sheet.
 - **`AppDisc` is the kit's disc cut by hand** ([app_disc.dart](app_disc.dart),
@@ -182,6 +184,8 @@ Path: @/lib/shared/widgets
   `pressScale` over `pressIn` and darkens by the same amount; let go, it springs
   back over `pressOut` with `pressBack`. With less motion it only darkens. `Pressable` keeps `InkWell`'s focus, Enter and
   Space, cursor and tap target, and shows nothing when it has nothing to do.
+  `still` keeps the focus and the keys but never presses, for a piece with
+  nothing to do that must stay in the Tab order.
   It follows the pointer, not Material's pressed state, so it answers at once in
   scroll views. `RoundButton`, `RecordButton` and the button pieces use it; the theme turns the spreading ink
   off everywhere (`NoSplash`).
@@ -240,6 +244,7 @@ Path: @/lib/shared/widgets
   opens: its own route. The frame (corner 26, grab) is the helper's; content
   leaves the top 24 free. The keyboard's insets are never read. `constraints`
   caps the sheet's width; `useRootNavigator` pushes it on the root navigator.
+  Content asks `AppSheet.contains(context)` to know it sits on the phone sheet.
   From `AppShell.wideBreakpoint` the same call opens an **`AppWindow`**
   ([app_window.dart](app_window.dart)) in the middle through `showAppDialog`:
   520 wide, `card`, corner 24, padded 24/22/18, the question's lifted shadow, no
@@ -267,10 +272,15 @@ Path: @/lib/shared/widgets
   owns the selection and the gap between options; a screen reader hears each as
   one choice of a group, with title and explanation.
 - **`AppSelector`** ([app_selector.dart](app_selector.dart)) switches between up
-  to three views of one list (asserted): a `tint` track, equal parts, the chosen
-  part hand-cut (`card`, `pale` in dark). Labels wrap rather than clip; a count
-  is part of the label the caller passes. The choice changes at once, with no
-  slide.
+  to three views of one list (asserted): a `tint` track, the chosen part
+  hand-cut (`card`, `pale` in dark). Parts are equal while every label fits its
+  share on one line; otherwise no part is narrower than its label at the chosen
+  weight plus its padding, and the others share what is left, so choosing a view
+  never moves a part. When no layout fits on one line, labels wrap rather than
+  clip. A count is part of the label the caller passes. Each part not chosen
+  takes the press of `Pressable`; the chosen one has nothing to do and does not
+  press, but stays in the Tab order. Focus keeps the part's rounded corner. The
+  choice changes at once, with no slide.
 
 - **`AppField`** ([app_field.dart](app_field.dart)) is the one text field a screen
   may use. It wraps `TextFormField` and takes its whole look from the theme; it
@@ -278,6 +288,12 @@ Path: @/lib/shared/widgets
   `enabled: false` switches it off. `helper` is one sentence under the box,
   flush with its start edge, in the secondary style; an error takes its place,
   one sentence at a time, same slot.
+
+- **`AppPickField`** ([app_pick_field.dart](app_pick_field.dart)) is the field
+  one taps to pick: `AppField`'s look (`onCard` too), at least 48 high, the
+  `value` at 17/500 or the `placeholder` in `secondary`, the `next` sign turned
+  down at its end. A button in semantics read as what it shows; it takes the
+  press of `Pressable`. The caller opens the picker.
 
 - **`AppPasswordField`** ([app_password_field.dart](app_password_field.dart))
   is an `AppField` for a password: the lock (18) at the start, the text hidden,
@@ -291,7 +307,7 @@ Path: @/lib/shared/widgets
   They paint the printed shadow unless switched off (`onChanged` null, then 40%)
   or inside a piece that paints one. The tick takes an optional `label` that is
   tappable and read once; the knob and the label follow the reading direction.
-  The state changes at once, with no slide. No screen uses them yet; the
+  The state changes at once, with no slide. The filter sheet uses the switch; the
   theme's Material switch and tick take the kit's colours until each screen
   moves.
 
@@ -311,7 +327,8 @@ Path: @/lib/shared/widgets
   `card` at rest with the paper shadow, `primary` with the ink shadow when
   chosen. The active filter sits in the list: 36 high in 44, `primary`, no
   shadow, the name then a «close» sign; one tap on it calls `onRemove`, and a
-  screen reader hears «Tirar o filtro {name}». No screen uses them yet. The
+  screen reader hears «Tirar o filtro {name}». The genre's subcategories use the
+  choice. The
   theme's Material chips (`card`, no line, corners 12) and tabs (`primary` line
   of 2 under the chosen tab, a `border` line under the row) wear the same look
   until each screen moves.
@@ -330,6 +347,7 @@ Path: @/lib/shared/widgets
   A bead lights at once, with no animation. Decoration beside a word the
   caller writes («Enviando 42%»): left out of semantics.
 - **`AppShareBar`** ([app_share_bar.dart](app_share_bar.dart)) splits its width by each part's value: 12 high, parts 3 apart with corners of 3, none under 6 (a part at zero keeps 6), in the colours the caller passes; out of semantics.
+- **`ScreenFoot`** ([screen_foot.dart](screen_foot.dart)) is the band a screen's main buttons sit in at the bottom: the page's ground with a 1 px `border` line along its top and no shadow, 12 above, 16 at the sides, the device's bottom inset below (12 at least), `children` side by side 12 apart, one across the whole width. `shares` gives each its part of the width (`[5, 7]` is 1 : 1.4); equal when left out. The screen puts it under its scrolling page in a `Column` (the page `Expanded`), so the page's last part scrolls clear of it and, with the keyboard open, it rises above the keyboard. As a `Scaffold` bottom bar it would stay behind the keyboard: do not.
 - **`TodoMark`** ([todo_mark.dart](todo_mark.dart)) is what is still to do: a
   dashed circle of 13 (stroke 1.5, no fill), 6 apart, then the caller's `label`
   at 13, weight 500, all in `foreground`; no fill and no outline around the
@@ -363,7 +381,8 @@ Path: @/lib/shared/widgets
   word, built on [hand_cut_button_style.dart](hand_cut_button_style.dart):
   `ink` (the main one) or `quiet`; `quietOnCard` when it stands on a card;
   `record` is the brick one and `menu` its size, both for the web menu. An
-  optional `sign` leads the word. Off (`onPressed: null`) it takes the `tint`
+  optional `sign` leads the word, turned by `signTurns` (the `next` sign at 0.25
+  points down). Off (`onPressed: null`) it takes the `tint`
   fill and no printed shadow; inside a `PrintedShadowScope` it paints none
   either. The focus tint shows only under keyboard navigation. Its height is
   its size's, on a desktop browser too (no compact density). `small` makes
@@ -373,20 +392,23 @@ Path: @/lib/shared/widgets
   word in `error` («Descartar») with no fill and no printed shadow.
 - **`AppLink`** ([app_link.dart](app_link.dart)) is an underlined word
   («Ver todas») with no fill. The underline sits flush with the word: Flutter
-  has no offset for it, so the kit's 4px gap is not drawn.
+  has no offset for it, so the kit's 4px gap is not drawn. An optional `sign`
+  sits before the word, inside the link and its 44 target.
 - **`AppSignButton`** ([app_sign_button.dart](app_sign_button.dart)) is a lone
   sign with no ring and a touch area of 44 by 44. `semanticLabel` names it for
   the screen reader, which can press it.
 - **`BigChoice` and `BigChoiceRow`** ([big_choice.dart](big_choice.dart)) are the
   big choice of a person (`.person`: hand-cut disc of 56 with initials at 17,
-  weight 600, or `plus` at 18 when there are none) or a genre (`.genre`: hand-cut
+  weight 600, or a `sign` at 18 when there are none, `plus` unless given) or a genre (`.genre`: hand-cut
   disc of 64 with its `sign` at 30). At rest the card colour on the paper
-  shadow; on a sheet (`AppWindow`) the `pale` tone with no shadow; chosen, `primary`
+  shadow; on a phone sheet (`AppSheet.contains`) the `pale` tone on the paper
+  shadow; in an `AppWindow` the `pale` tone with no shadow; chosen, `primary`
   with the mark in the card colour and the ink shadow, no ring. The name sits 8
   below at 13, weight 500 (600 chosen), centred, up to two lines. A button in
   semantics, `selected` when chosen, and it takes the press of `Pressable`;
   `semanticLabel` replaces the name for the screen reader («Outro» is heard
-  as «Escolher outra pessoa»). `BigChoiceRow` is four equal columns 10 apart.
+  as «Escolher outra pessoa»). `BigChoiceRow` is four equal columns 10 apart,
+  the empty ones left blank.
 - **`StepDots`** ([step_dots.dart](step_dots.dart)): one dot per step, 8 × 8, 6
   apart; before `step` in `primary`, the `step` one 22 wide in `accent`, the rest
   in `border`. `semanticLabel` («Passo 3 de 5») is the caller's, localised.

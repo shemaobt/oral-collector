@@ -6,17 +6,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/observability/error_reporter.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/router/tab_visits.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../features/auth/data/providers/role_provider.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_field.dart';
+import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/app_rule.dart';
+import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/arrive.dart';
@@ -35,17 +38,15 @@ import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
-import '../domain/entities/register.dart';
 import '../domain/entities/review_pendency.dart';
-import '../domain/upload_status_actions.dart';
+import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
 import 'widgets/active_filter_chips.dart';
+import 'widgets/filter_sheet.dart';
 import 'widgets/import_drop_zone.dart';
-import 'widgets/pendency_filter_chips.dart';
 import 'widgets/pending_web_uploads_banner.dart';
-import 'widgets/recording_card.dart';
-import 'widgets/recordings_filter_sheet.dart';
+import 'widgets/recording_row.dart';
 
 @Preview(name: 'Recordings List', wrapper: previewWrapper)
 Widget recordingsListPreview() => const RecordingsListScreen();
@@ -95,7 +96,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       // refresh: false — _refreshAll fetches on the next line, and the pendency
       // filter is a server-side one, so letting it fetch too would ask twice.
       if (flag != null) {
-        unawaited(notifier.setReviewFlagFilter(flag, refresh: false));
+        unawaited(notifier.setView(RecordingsView.missing, refresh: false));
       }
       _refreshAll();
     });
@@ -120,7 +121,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       unawaited(
         ref
             .read(recordingsListNotifierProvider.notifier)
-            .setReviewFlagFilter(flag),
+            .setView(
+              flag == null ? RecordingsView.all : RecordingsView.missing,
+            ),
       );
     });
   }
@@ -291,15 +294,16 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     // search sieve emptying the list is this device's doing, and blaming the
     // connection for it sends the user looking for a signal they do not need.
     final pendencyUnanswered =
-        listState.selectedReviewFlag != null &&
-        listState.recordings.isEmpty &&
+        listState.view == RecordingsView.missing &&
+        listState.viewIsEmpty &&
         (isOffline || listState.fetchFailed);
+    final waiting = listState.view == RecordingsView.waiting;
     final activeProject = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject),
     );
 
     return UpdatingLine(
-      checking: listState.isRefreshing,
+      checking: listState.checking,
       child: Scaffold(
         body: activeProject == null
             ? EmptyState(
@@ -341,9 +345,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     ),
                   ),
 
-                  SliverToBoxAdapter(
-                    child: PendencyFilterChips(projectId: activeProject.id),
-                  ),
+                  SliverToBoxAdapter(child: _ViewSelector(state: listState)),
 
                   const SliverToBoxAdapter(child: ActiveFilterChips()),
 
@@ -358,49 +360,47 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         SpacingScale.s16,
                         SpacingScale.s4,
                       ),
-                      child: Row(
-                        children: [
-                          Text(
-                            listState.hasMore
-                                ? '${shown.length}+'
-                                : l10n.recordings_count(shown.length),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.secondary,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.3,
-                            ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: waiting ? 44 : 0,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: waiting ? SpacingScale.s4 : 0,
                           ),
-                          const Spacer(),
-                          if ((listState.selectedFilter ==
-                                      StatusFilter.pending ||
-                                  listState.selectedFilter ==
-                                      StatusFilter.all) &&
-                              hasRetryableFailedUploads(shown) &&
-                              ref
-                                  .watch(roleNotifierProvider.notifier)
-                                  .canManageProject(activeProject.id))
-                            TextButton.icon(
-                              onPressed: _retryFailedUploads,
-                              icon: Icon(
-                                LucideIcons.refreshCw,
-                                size: 14,
-                                color: colors.primary,
-                              ),
-                              label: Text(
-                                l10n.recordings_retryFailedUploads,
-                                style: TextStyle(
-                                  color: colors.primary,
-                                  fontSize: 12,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            runAlignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                waiting
+                                    ? l10n.recordings_waitingLine(
+                                        listState.waitingCount,
+                                      )
+                                    : listState.loading || listState.checking
+                                    ? ''
+                                    : listState.hasMore
+                                    ? '${shown.length}+'
+                                    : l10n.recordings_count(shown.length),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.secondary,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.3,
                                 ),
                               ),
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: SpacingScale.s8,
+                              if (waiting &&
+                                  ref
+                                      .watch(roleNotifierProvider.notifier)
+                                      .canManageProject(activeProject.id))
+                                AppLink(
+                                  label: l10n.recordings_retryAll,
+                                  sign: Sign.again,
+                                  onPressed: _retryFailedUploads,
                                 ),
-                                visualDensity: VisualDensity.compact,
-                              ),
-                            ),
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -411,12 +411,12 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     ),
                     sliver: SliverToBoxAdapter(
                       child: ArriveSwap(
-                        waiting: listState.isLoading,
+                        waiting: listState.loading,
                         shapes: const StillRows(),
                       ),
                     ),
                   ),
-                  listState.isLoading
+                  listState.loading
                       ? const SliverToBoxAdapter(child: SizedBox.shrink())
                       : filtered.isEmpty
                       ? SliverFillRemaining(
@@ -448,82 +448,69 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                             SpacingScale.s16,
                             AppShell.scrollPaddingFor(context),
                           ),
-                          sliver: SliverList.builder(
-                            itemCount: filtered.length,
-                            itemBuilder: (context, index) {
-                              final recording = filtered[index];
-                              final rawGenre = ref
-                                  .read(genreNotifierProvider.notifier)
-                                  .getGenreName(recording.genreId);
-                              final rawSubcat = recording.subcategoryId != null
-                                  ? ref
-                                        .read(genreNotifierProvider.notifier)
-                                        .getSubcategoryName(
-                                          recording.subcategoryId!,
-                                        )
-                                  : null;
-                              final rawReg = getRegisterName(
-                                recording.registerId,
-                              );
-                              final row = Arrive(
-                                turn: _arriving ? index : null,
-                                child: Dismissible(
-                                  key: ValueKey(recording.id),
-                                  direction: DismissDirection.endToStart,
-                                  confirmDismiss: (_) async {
-                                    await _deleteRecording(recording);
-                                    return false;
-                                  },
-                                  background: const _SwipeToDelete(),
-                                  child: RecordingCard(
-                                    recording: recording,
-                                    genreName: rawGenre != null
-                                        ? localizedGenreName(
-                                            l10n,
-                                            rawGenre,
-                                            id: recording.genreId,
-                                          )
-                                        : null,
-                                    subcategoryName: rawSubcat != null
-                                        ? localizedSubcategoryName(
-                                            l10n,
-                                            rawSubcat,
-                                            id: recording.subcategoryId!,
-                                          )
-                                        : null,
-                                    registerName: rawReg != null
-                                        ? localizedRegisterName(l10n, rawReg)
-                                        : null,
-                                    onDelete: () => _deleteRecording(recording),
-                                    onTap: () async {
-                                      await openScreen<void>(
-                                        context,
-                                        ref,
-                                        '/recording/${recording.id}',
-                                      );
-                                      unawaited(
-                                        ref
-                                            .read(
-                                              recordingsListNotifierProvider
-                                                  .notifier,
-                                            )
-                                            .fetchRecordings(),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              );
-                              return LeavingRow(
-                                key: ValueKey(recording.id),
-                                gone: listState.isLeaving(recording),
-                                gap: SpacingScale.s8,
-                                child: row,
-                              );
-                            },
+                          sliver: DecoratedSliver(
+                            decoration: BoxDecoration(
+                              color: colors.card,
+                              borderRadius: BorderRadius.circular(22),
+                              boxShadow: ShadowTints.of(context).edge,
+                            ),
+                            sliver: SliverPadding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 2,
+                              ),
+                              sliver: SliverList.builder(
+                                itemCount: filtered.length,
+                                itemBuilder: (context, index) {
+                                  final recording = filtered[index];
+                                  final row = Arrive(
+                                    turn: _arriving ? index : null,
+                                    child: Dismissible(
+                                      key: ValueKey(recording.id),
+                                      direction: DismissDirection.endToStart,
+                                      confirmDismiss: (_) async {
+                                        await _deleteRecording(recording);
+                                        return false;
+                                      },
+                                      background: const _SwipeToDelete(),
+                                      child: RecordingRow(
+                                        recording: recording,
+                                        onTap: () async {
+                                          await openScreen<void>(
+                                            context,
+                                            ref,
+                                            '/recording/${recording.id}',
+                                          );
+                                          unawaited(
+                                            ref
+                                                .read(
+                                                  recordingsListNotifierProvider
+                                                      .notifier,
+                                                )
+                                                .fetchRecordings(),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                  return LeavingRow(
+                                    key: ValueKey(recording.id),
+                                    gone: listState.isLeaving(recording),
+                                    child: Column(
+                                      children: [
+                                        row,
+                                        if (index < filtered.length - 1)
+                                          const AppRule(),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
                           ),
                         ),
 
-                  if (!listState.isLoading && listState.isLoadingMore)
+                  if (!listState.loading && listState.isLoadingMore)
                     const SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.symmetric(
@@ -600,6 +587,46 @@ class _Header extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ViewSelector extends ConsumerWidget {
+  const _ViewSelector({required this.state});
+
+  final RecordingsListState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final missing = state.missingCount ?? 0;
+    final waiting = state.waitingCount;
+    final views = ref.watch(isWebPlatformProvider)
+        ? const [RecordingsView.all, RecordingsView.missing]
+        : RecordingsView.values;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        SpacingScale.s16,
+        SpacingScale.s16,
+        SpacingScale.s16,
+        0,
+      ),
+      child: AppSelector(
+        labels: [
+          l10n.recordings_viewAll,
+          missing == 0
+              ? l10n.recordings_viewMissing
+              : l10n.recordings_viewMissingCount(missing),
+          if (views.contains(RecordingsView.waiting))
+            waiting == 0
+                ? l10n.recordings_viewWaiting
+                : l10n.recordings_viewWaitingCount(waiting),
+        ],
+        selectedIndex: views.indexOf(state.view),
+        onChanged: (index) => ref
+            .read(recordingsListNotifierProvider.notifier)
+            .setView(views[index]),
+      ),
     );
   }
 }
@@ -696,7 +723,7 @@ class _PendencyFilterUnanswered extends ConsumerWidget {
       // is worth asking again before giving the filter up.
       action: offline
           ? FilledButton.icon(
-              onPressed: notifier.clearAllFilters,
+              onPressed: () => notifier.setView(RecordingsView.all),
               icon: const Icon(LucideIcons.x, size: 18),
               label: Text(l10n.filter_clearAll),
             )

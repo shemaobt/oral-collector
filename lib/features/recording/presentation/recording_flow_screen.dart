@@ -52,11 +52,9 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
 
     return RecordingNavigationGuard(
       child: Scaffold(
-        appBar: ScreenHeader(
-          title: result == null
-              ? l10n.recording_recordingStep
-              : l10n.recording_reviewStep,
-        ),
+        appBar: result == null
+            ? null
+            : ScreenHeader(title: l10n.recording_reviewStep),
         body: result == null
             ? RecordingStep(
                 genreId: kUnclassifiedGenreId,

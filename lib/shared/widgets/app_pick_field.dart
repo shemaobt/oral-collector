@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_shadows.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/field_border.dart';
+import 'brush_sign.dart';
+import 'pressable.dart';
+
+const double _minHeight = 48;
+const double _signSize = 18;
+const double _textSize = 17;
+
+class AppPickField extends StatelessWidget {
+  const AppPickField({
+    super.key,
+    required this.placeholder,
+    required this.onTap,
+    this.value,
+    this.onCard = false,
+  });
+
+  final String placeholder;
+  final String? value;
+  final VoidCallback? onTap;
+  final bool onCard;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = AppColors.of(context);
+    final shown = value ?? placeholder;
+    final field = InputDecorator(
+      isEmpty: false,
+      decoration: InputDecoration(
+        enabled: onTap != null,
+        suffixIcon: BrushSign(
+          Sign.next,
+          size: _signSize,
+          turns: 0.25,
+          color: colors.secondary,
+        ),
+      ),
+      child: Text(
+        shown,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodyLarge?.copyWith(
+          fontSize: _textSize,
+          fontWeight: FontWeight.w500,
+          color: value == null ? colors.secondary : colors.foreground,
+        ),
+      ),
+    );
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: shown,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Pressable(
+        onTap: onTap,
+        customBorder: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(FieldBorder.radius)),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: _minHeight),
+          child: onCard
+              ? Theme(
+                  data: theme.copyWith(
+                    inputDecorationTheme: AppTheme.fieldTheme(
+                      colors,
+                      ShadowTints.of(context),
+                      theme.textTheme,
+                      onCard: true,
+                    ),
+                  ),
+                  child: field,
+                )
+              : field,
+        ),
+      ),
+    );
+  }
+}

@@ -210,18 +210,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Gravação em andamento",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Parar",
   "recording_notFound": "Gravação não encontrada",
   "recording_unknownGenre": "Gênero desconhecido",
@@ -286,6 +274,8 @@
   "sendState_sending": "Enviando",
   "sendState_sent": "Enviada",
   "sendState_missingDetails": "Falta ficha",
+  "sendState_paused": "Parado",
+  "recordings_noStoryteller": "Sem narrador",
   "when_now": "agora",
   "when_minutesAgo": "há {count} min",
   "when_hoursAgo": "há {count} h",
@@ -681,8 +671,11 @@
   "recording_sensitivityMed": "Média",
   "recording_sensitivityHigh": "Alta",
   "recording_stopRecording": "Parar gravação",
-  "recording_stop": "Parar",
-  "recording_resume": "Retomar",
+  "recording_stop": "Parar e salvar",
+  "recording_resume": "Continuar",
+  "recording_resumeSpoken": "Continuar gravando",
+  "recording_minimize": "Minimizar",
+  "recording_minimizeSpoken": "Minimizar. A gravação continua enquanto você usa o app",
   "recording_pause": "Pausar",
   "quickRecord_title": "Gravação Rápida",
   "quickRecord_subtitle": "Classificar depois",
@@ -746,7 +739,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "Gravação continuou em segundo plano",
+  "recording_continuedInBackground": "A gravação continuou em segundo plano.",
   "recording_continue": "Continuar",
   "recording_cancel": "Cancelar",
   "recording_recoverTitle": "Recuperar gravação interrompida?",
@@ -853,7 +846,7 @@
     }
   },
   "filters_buttonLabel": "Filtros",
-  "filters_sheetTitle": "Filtrar gravações",
+  "filters_sheetTitle": "Filtrar",
   "filters_removeFilter": "Tirar o filtro {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -885,6 +878,13 @@
   "filter_storytellerAll": "Qualquer narrador",
   "filter_genreAll": "Qualquer gênero",
   "filter_pendencyAll": "Qualquer campo",
+  "filters_subcategoryOf": "Subcategoria de {genre}",
+  "filters_anySubcategory": "Qualquer uma",
+  "filters_otherStoryteller": "Outro",
+  "filters_anyone": "Qualquer pessoa",
+  "filters_onlyNeedsCleaning": "Só as marcadas para limpeza",
+  "filters_show": "{count, plural, =0{Ver {count} gravações} =1{Ver 1 gravação} other{Ver {count} gravações}}",
+  "filters_showAny": "Ver gravações",
   "detail_recordedBy": "Gravado por",
   "detail_storyteller": "Narrador",
   "recording_unknownUser": "Usuário desconhecido",
@@ -986,7 +986,6 @@
   "upload_completeNotificationTitle": "Envio concluído",
   "upload_failedNotificationTitle": "Falha no envio",
   "liveActivity_recordingStatus": "Gravando",
-  "liveActivity_recordingPausedStatus": "Gravação pausada",
   "liveActivity_uploadingStatus": "Enviando",
   "recording_completeFicha": "Completar ficha",
   "recording_completeFichaTitle": "Complete a ficha",
@@ -1006,5 +1005,12 @@
   "recording_uploadRefusedMessage": "O envio foi recusado. Você pode tentar de novo.",
   "recording_uploadRefusalObjectMissing": "o áudio não chegou ao servidor",
   "recording_uploadRefusalSizeMismatch": "o tamanho do áudio não confere com o registrado",
-  "recording_uploadRefusalChecksumMismatch": "o conteúdo do áudio chegou diferente do enviado"
+  "recording_uploadRefusalChecksumMismatch": "o conteúdo do áudio chegou diferente do enviado",
+  "recordings_viewAll": "Tudo",
+  "recordings_viewMissing": "Falta algo",
+  "recordings_viewMissingCount": "Falta algo · {count}",
+  "recordings_viewWaiting": "Esperando",
+  "recordings_viewWaitingCount": "Esperando · {count}",
+  "recordings_waitingLine": "{count, plural, one{{count} esperando envio} other{{count} esperando envio}}",
+  "recordings_retryAll": "Tentar todos de novo"
 }

@@ -210,18 +210,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Enregistrement en cours",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Arrêter",
   "recording_notFound": "Enregistrement introuvable",
   "recording_unknownGenre": "Genre inconnu",
@@ -281,6 +269,8 @@
   "sendState_sending": "Envoi en cours",
   "sendState_sent": "Envoyée",
   "sendState_missingDetails": "Fiche incomplète",
+  "sendState_paused": "En pause",
+  "recordings_noStoryteller": "Sans conteur",
   "when_now": "maintenant",
   "when_minutesAgo": "il y a {count} min",
   "when_hoursAgo": "il y a {count} h",
@@ -654,8 +644,11 @@
   "recording_sensitivityMed": "Moy",
   "recording_sensitivityHigh": "Haute",
   "recording_stopRecording": "Arrêter l'enregistrement",
-  "recording_stop": "Arrêter",
-  "recording_resume": "Reprendre",
+  "recording_stop": "Arrêter et enregistrer",
+  "recording_resume": "Continuer",
+  "recording_resumeSpoken": "Continuer l'enregistrement",
+  "recording_minimize": "Réduire",
+  "recording_minimizeSpoken": "Réduire. L'enregistrement continue pendant que vous utilisez l'app",
   "recording_pause": "Pause",
   "filter_unclassified": "Non classifié",
   "filter_missingDescription": "Sans description",
@@ -721,7 +714,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "L'enregistrement a continué en arrière-plan",
+  "recording_continuedInBackground": "L'enregistrement a continué en arrière-plan.",
   "recording_continue": "Continuer",
   "recording_cancel": "Annuler",
   "recording_recoverTitle": "Récupérer l'enregistrement interrompu ?",
@@ -828,7 +821,7 @@
     }
   },
   "filters_buttonLabel": "Filtres",
-  "filters_sheetTitle": "Filtrer les enregistrements",
+  "filters_sheetTitle": "Filtrer",
   "filters_removeFilter": "Retirer le filtre {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -860,6 +853,13 @@
   "filter_storytellerAll": "N'importe quel narrateur",
   "filter_genreAll": "N'importe quel genre",
   "filter_pendencyAll": "N'importe quel champ",
+  "filters_subcategoryOf": "Sous-catégorie de {genre}",
+  "filters_anySubcategory": "N'importe laquelle",
+  "filters_otherStoryteller": "Autre",
+  "filters_anyone": "N'importe qui",
+  "filters_onlyNeedsCleaning": "Seulement ceux marqués pour le nettoyage",
+  "filters_show": "{count, plural, =0{Voir {count} enregistrements} =1{Voir 1 enregistrement} other{Voir {count} enregistrements}}",
+  "filters_showAny": "Voir les enregistrements",
   "detail_recordedBy": "Enregistré par",
   "detail_storyteller": "Narrateur",
   "recording_unknownUser": "Utilisateur inconnu",
@@ -1035,7 +1035,6 @@
   "upload_inProgressNotificationTitle": "Téléversement de l'enregistrement",
   "upload_pausedWhileRecording": "Téléversement en pause pendant l'enregistrement",
   "liveActivity_recordingStatus": "Enregistrement",
-  "liveActivity_recordingPausedStatus": "Enregistrement en pause",
   "liveActivity_uploadingStatus": "Téléversement",
   "recording_completeFicha": "Compléter la fiche",
   "recording_completeFichaTitle": "Complétez la fiche",
@@ -1055,5 +1054,12 @@
   "recording_uploadRefusedMessage": "L'envoi a été refusé. Vous pouvez réessayer.",
   "recording_uploadRefusalObjectMissing": "l'audio n'est pas arrivé sur le serveur",
   "recording_uploadRefusalSizeMismatch": "la taille de l'audio ne correspond pas à celle enregistrée",
-  "recording_uploadRefusalChecksumMismatch": "le contenu de l'audio est arrivé différent de celui envoyé"
+  "recording_uploadRefusalChecksumMismatch": "le contenu de l'audio est arrivé différent de celui envoyé",
+  "recordings_viewAll": "Tout",
+  "recordings_viewMissing": "À compléter",
+  "recordings_viewMissingCount": "À compléter · {count}",
+  "recordings_viewWaiting": "En attente",
+  "recordings_viewWaitingCount": "En attente · {count}",
+  "recordings_waitingLine": "{count, plural, one{{count} en attente d'envoi} other{{count} en attente d'envoi}}",
+  "recordings_retryAll": "Tout réessayer"
 }

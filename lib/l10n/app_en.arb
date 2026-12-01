@@ -305,18 +305,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Recording in progress",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Stop",
   "recording_notFound": "Recording not found",
   "recording_unknownGenre": "Unknown genre",
@@ -404,6 +392,8 @@
   "sendState_sending": "Sending",
   "sendState_sent": "Sent",
   "sendState_missingDetails": "Details missing",
+  "sendState_paused": "Paused",
+  "recordings_noStoryteller": "No storyteller",
   "when_now": "now",
   "when_minutesAgo": "{count} min ago",
   "@when_minutesAgo": {
@@ -1103,8 +1093,11 @@
   "recording_sensitivityMed": "Med",
   "recording_sensitivityHigh": "High",
   "recording_stopRecording": "Stop recording",
-  "recording_stop": "Stop",
-  "recording_resume": "Resume",
+  "recording_stop": "Stop and save",
+  "recording_resume": "Continue",
+  "recording_resumeSpoken": "Continue recording",
+  "recording_minimize": "Minimize",
+  "recording_minimizeSpoken": "Minimize. The recording keeps going while you use the app",
   "recording_pause": "Pause",
   "quickRecord_title": "Quick Record",
   "quickRecord_subtitle": "Classify later",
@@ -1168,7 +1161,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "Recording continued in background",
+  "recording_continuedInBackground": "The recording continued in the background.",
   "recording_continue": "Continue",
   "recording_cancel": "Cancel",
   "recording_recoverTitle": "Recover interrupted recording?",
@@ -1306,7 +1299,7 @@
     }
   },
   "filters_buttonLabel": "Filters",
-  "filters_sheetTitle": "Filter recordings",
+  "filters_sheetTitle": "Filter",
   "filters_removeFilter": "Remove the filter {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -1350,6 +1343,27 @@
   "filter_storytellerAll": "Any storyteller",
   "filter_genreAll": "Any genre",
   "filter_pendencyAll": "Any field",
+  "filters_subcategoryOf": "Subcategory of {genre}",
+  "@filters_subcategoryOf": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "filters_anySubcategory": "Any",
+  "filters_otherStoryteller": "Other",
+  "filters_anyone": "Anyone",
+  "filters_onlyNeedsCleaning": "Only the ones marked for cleaning",
+  "filters_show": "{count, plural, =0{See {count} recordings} =1{See 1 recording} other{See {count} recordings}}",
+  "@filters_show": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filters_showAny": "See recordings",
   "detail_recordedBy": "Recorded by",
   "detail_storyteller": "Storyteller",
   "recording_unknownUser": "Unknown user",
@@ -1557,13 +1571,9 @@
   "upload_completeNotificationTitle": "Upload complete",
   "upload_failedNotificationTitle": "Upload failed",
   "liveActivity_recordingStatus": "Recording",
-  "liveActivity_recordingPausedStatus": "Recording paused",
   "liveActivity_uploadingStatus": "Uploading",
   "@liveActivity_recordingStatus": {
     "description": "Live Activity (iOS) lock-screen status while a recording session is active."
-  },
-  "@liveActivity_recordingPausedStatus": {
-    "description": "Live Activity (iOS) lock-screen status while a recording session is paused."
   },
   "@liveActivity_uploadingStatus": {
     "description": "Live Activity (iOS) lock-screen and Dynamic Island short status while an upload is running."
@@ -1637,5 +1647,21 @@
   "recording_uploadRefusedMessage": "The upload was refused. You can try again.",
   "recording_uploadRefusalObjectMissing": "the audio did not reach the server",
   "recording_uploadRefusalSizeMismatch": "the audio size does not match the recorded size",
-  "recording_uploadRefusalChecksumMismatch": "the audio content arrived different from what was sent"
+  "recording_uploadRefusalChecksumMismatch": "the audio content arrived different from what was sent",
+  "recordings_viewAll": "All",
+  "recordings_viewMissing": "Missing something",
+  "recordings_viewMissingCount": "Missing something · {count}",
+  "@recordings_viewMissingCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "recordings_viewWaiting": "Waiting",
+  "recordings_viewWaitingCount": "Waiting · {count}",
+  "@recordings_viewWaitingCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "recordings_waitingLine": "{count, plural, one{{count} waiting to be sent} other{{count} waiting to be sent}}",
+  "@recordings_waitingLine": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "recordings_retryAll": "Retry all"
 }

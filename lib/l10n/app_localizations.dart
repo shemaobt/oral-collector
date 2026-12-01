@@ -1310,18 +1310,6 @@ abstract class AppLocalizations {
   /// **'Upload failed: {error}'**
   String recording_uploadFailed(String error);
 
-  /// No description provided for @recording_serviceNotificationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording in progress'**
-  String get recording_serviceNotificationTitle;
-
-  /// No description provided for @recording_serviceNotificationBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{elapsed} • {genre}'**
-  String recording_serviceNotificationBody(String elapsed, String genre);
-
   /// No description provided for @recording_serviceNotificationStopAction.
   ///
   /// In en, this message translates to:
@@ -1645,6 +1633,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Details missing'**
   String get sendState_missingDetails;
+
+  /// No description provided for @sendState_paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get sendState_paused;
+
+  /// No description provided for @recordings_noStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'No storyteller'**
+  String get recordings_noStoryteller;
 
   /// No description provided for @when_now.
   ///
@@ -3731,14 +3731,32 @@ abstract class AppLocalizations {
   /// No description provided for @recording_stop.
   ///
   /// In en, this message translates to:
-  /// **'Stop'**
+  /// **'Stop and save'**
   String get recording_stop;
 
   /// No description provided for @recording_resume.
   ///
   /// In en, this message translates to:
-  /// **'Resume'**
+  /// **'Continue'**
   String get recording_resume;
+
+  /// No description provided for @recording_resumeSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue recording'**
+  String get recording_resumeSpoken;
+
+  /// No description provided for @recording_minimize.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get recording_minimize;
+
+  /// No description provided for @recording_minimizeSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize. The recording keeps going while you use the app'**
+  String get recording_minimizeSpoken;
 
   /// No description provided for @recording_pause.
   ///
@@ -3995,7 +4013,7 @@ abstract class AppLocalizations {
   /// No description provided for @recording_continuedInBackground.
   ///
   /// In en, this message translates to:
-  /// **'Recording continued in background'**
+  /// **'The recording continued in the background.'**
   String get recording_continuedInBackground;
 
   /// No description provided for @recording_continue.
@@ -4499,7 +4517,7 @@ abstract class AppLocalizations {
   /// No description provided for @filters_sheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Filter recordings'**
+  /// **'Filter'**
   String get filters_sheetTitle;
 
   /// No description provided for @filters_removeFilter.
@@ -4597,6 +4615,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any field'**
   String get filter_pendencyAll;
+
+  /// No description provided for @filters_subcategoryOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory of {genre}'**
+  String filters_subcategoryOf(String genre);
+
+  /// No description provided for @filters_anySubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get filters_anySubcategory;
+
+  /// No description provided for @filters_otherStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get filters_otherStoryteller;
+
+  /// No description provided for @filters_anyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get filters_anyone;
+
+  /// No description provided for @filters_onlyNeedsCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the ones marked for cleaning'**
+  String get filters_onlyNeedsCleaning;
+
+  /// No description provided for @filters_show.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{See {count} recordings} =1{See 1 recording} other{See {count} recordings}}'**
+  String filters_show(int count);
+
+  /// No description provided for @filters_showAny.
+  ///
+  /// In en, this message translates to:
+  /// **'See recordings'**
+  String get filters_showAny;
 
   /// No description provided for @detail_recordedBy.
   ///
@@ -5096,12 +5156,6 @@ abstract class AppLocalizations {
   /// **'Recording'**
   String get liveActivity_recordingStatus;
 
-  /// Live Activity (iOS) lock-screen status while a recording session is paused.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording paused'**
-  String get liveActivity_recordingPausedStatus;
-
   /// Live Activity (iOS) lock-screen and Dynamic Island short status while an upload is running.
   ///
   /// In en, this message translates to:
@@ -5221,6 +5275,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'the audio content arrived different from what was sent'**
   String get recording_uploadRefusalChecksumMismatch;
+
+  /// No description provided for @recordings_viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get recordings_viewAll;
+
+  /// No description provided for @recordings_viewMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing something'**
+  String get recordings_viewMissing;
+
+  /// No description provided for @recordings_viewMissingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing something · {count}'**
+  String recordings_viewMissingCount(int count);
+
+  /// No description provided for @recordings_viewWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get recordings_viewWaiting;
+
+  /// No description provided for @recordings_viewWaitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting · {count}'**
+  String recordings_viewWaitingCount(int count);
+
+  /// No description provided for @recordings_waitingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} waiting to be sent} other{{count} waiting to be sent}}'**
+  String recordings_waitingLine(int count);
+
+  /// No description provided for @recordings_retryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry all'**
+  String get recordings_retryAll;
 }
 
 class _AppLocalizationsDelegate

@@ -26,6 +26,7 @@ import 'package:oral_collector/features/recording/domain/entities/local_recordin
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -200,6 +201,7 @@ Future<ProviderContainer> pumpApp(
       memberNotifierProvider.overrideWith(FakeMemberNotifier.new),
       recordingApiRepositoryProvider.overrideWithValue(FakeApi()),
       localRecordingRepositoryProvider.overrideWithValue(FakeLocal()),
+      storytellerNamesProvider.overrideWith((ref) => const {}),
       // The real Drift watch stream leaves a pending Timer that flutter_test
       // flags on teardown.
       localRecordingStreamProvider(
