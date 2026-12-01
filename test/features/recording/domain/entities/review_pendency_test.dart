@@ -227,6 +227,129 @@ void main() {
     });
   });
 
+  group('what is missing', () {
+    test('a never-sent recording with a genre and no register lacks only '
+        'how it was spoken', () {
+      expect(whatIsMissing(recording(registerId: null)), [
+        MissingDetail.register,
+      ]);
+    });
+
+    test('a never-sent recording with neither lacks both', () {
+      expect(
+        whatIsMissing(recording(genreId: 'unclassified', registerId: null)),
+        [MissingDetail.genre, MissingDetail.register],
+      );
+    });
+
+    test('a never-sent recording names all four in reading order', () {
+      expect(
+        whatIsMissing(
+          recording(
+            genreId: 'unclassified',
+            registerId: null,
+            description: 'curta',
+            storytellerId: null,
+          ),
+        ),
+        [
+          MissingDetail.genre,
+          MissingDetail.register,
+          MissingDetail.storyteller,
+          MissingDetail.description,
+        ],
+      );
+    });
+
+    test('a sent recording flagged missing_classification, with a genre and no '
+        'register, lacks only how it was spoken', () {
+      expect(
+        whatIsMissing(
+          recording(
+            serverId: 'srv-1',
+            registerId: null,
+            reviewFlags: const [
+              ReviewFlag(code: 'missing_classification', origin: 'system'),
+            ],
+          ),
+        ),
+        [MissingDetail.register],
+      );
+    });
+
+    test(
+      'a sent recording flagged missing_classification whose fields look complete '
+      'lacks both genre and how it was spoken',
+      () {
+        expect(
+          whatIsMissing(
+            recording(
+              serverId: 'srv-1',
+              reviewFlags: const [
+                ReviewFlag(code: 'missing_classification', origin: 'system'),
+              ],
+            ),
+          ),
+          [MissingDetail.genre, MissingDetail.register],
+        );
+      },
+    );
+
+    test('a sent recording flagged missing_classification with no genre and '
+        'a register lacks only the genre', () {
+      expect(
+        whatIsMissing(
+          recording(
+            serverId: 'srv-1',
+            genreId: 'unclassified',
+            reviewFlags: const [
+              ReviewFlag(code: 'missing_classification', origin: 'system'),
+            ],
+          ),
+        ),
+        [MissingDetail.genre],
+      );
+    });
+
+    test('an empty serverId answers from its fields', () {
+      expect(whatIsMissing(recording(serverId: '', storytellerId: null)), [
+        MissingDetail.storyteller,
+      ]);
+    });
+
+    test('a sent recording lacks the storyteller and description the server '
+        'names, whatever its fields', () {
+      expect(
+        whatIsMissing(
+          recording(
+            serverId: 'srv-1',
+            reviewFlags: const [
+              ReviewFlag(code: 'insufficient_description', origin: 'system'),
+              ReviewFlag(code: 'missing_storyteller', origin: 'system'),
+            ],
+          ),
+        ),
+        [MissingDetail.storyteller, MissingDetail.description],
+      );
+    });
+
+    test('a sent recording with no flags lacks nothing, whatever its '
+        'fields', () {
+      expect(
+        whatIsMissing(
+          recording(
+            serverId: 'srv-1',
+            genreId: 'unclassified',
+            registerId: null,
+            description: '',
+            storytellerId: null,
+          ),
+        ),
+        isEmpty,
+      );
+    });
+  });
+
   test('the order is stable, so the steps do not shuffle between reads', () {
     final pendencies = recordingPendencies(
       recording(

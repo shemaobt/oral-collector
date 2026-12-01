@@ -93,6 +93,11 @@ Path: @/lib/features/recording/domain
   `hasPendingMetadata` carry this state onto the entity, because the
   recordings list and card read the entity, not the row; nothing in the UI
   reads them yet — a future consumer is tracked as ENG-405.
+- [`MissingDetail`/`whatIsMissing`](entities/review_pendency.dart) names what
+  a recording lacks among genre, how it was spoken, storyteller and description,
+  in that order. The server's flags decide whether something is missing; for a
+  missing classification the fields say which, and both are named when the
+  fields look complete. A never-sent recording answers from its fields.
 - [`PendencyKind`/`recordingPendencies`](entities/review_pendency.dart)
   (ENG-374 PR-B) turn `reviewFlags`, plus the classification/description/
   storyteller fields, into the ordered list of steps the guided completion
