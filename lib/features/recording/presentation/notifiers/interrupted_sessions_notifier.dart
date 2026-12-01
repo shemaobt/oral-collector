@@ -115,9 +115,8 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
     final session = await sessionRepo.getById(sessionId);
     if (session == null) return null;
-    if (session.userId != ref.read(authNotifierProvider).currentUser?.id) {
-      return null;
-    }
+    final userId = ref.read(authNotifierProvider).currentUser?.id;
+    if (userId == null || session.userId != userId) return null;
 
     // Pelo provider, não por `kIsWeb`: um ramo decidido pela constante de
     // compilação é, por construção, um ramo que nenhum teste na VM percorre —
