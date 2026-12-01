@@ -2106,6 +2106,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectPage_incomplete => 'بلا بيانات';
 
   @override
+  String projectPage_incompleteSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تسجيل ببيانات غير مكتملة',
+      many: '$count تسجيلًا ببيانات غير مكتملة',
+      few: '$count تسجيلات ببيانات غير مكتملة',
+      two: 'تسجيلان ببيانات غير مكتملة',
+      one: 'تسجيل واحد ببيانات غير مكتملة',
+      zero: 'لا تسجيلات ببيانات غير مكتملة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get projectStats_recordings => 'التسجيلات';
 
   @override

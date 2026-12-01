@@ -2121,6 +2121,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectPage_incomplete => 'sem ficha';
 
   @override
+  String projectPage_incompleteSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gravações sem ficha completa',
+      one: '1 gravação sem ficha completa',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get projectStats_recordings => 'Gravações';
 
   @override

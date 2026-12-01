@@ -638,6 +638,7 @@
   "projectPage_recordings": "rekaman",
   "projectPage_hoursRecorded": "jam terekam",
   "projectPage_incomplete": "tanpa data",
+  "projectPage_incompleteSpoken": "{count, plural, =1{1 rekaman tanpa data lengkap} other{{count} rekaman tanpa data lengkap}}",
   "projectStats_recordings": "Rekaman",
   "projectStats_duration": "Durasi",
   "projectStats_members": "Anggota",

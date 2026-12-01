@@ -2120,6 +2120,17 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectPage_incomplete => 'bila fomu';
 
   @override
+  String projectPage_incompleteSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rekodi $count bila fomu kamili',
+      one: 'rekodi 1 bila fomu kamili',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get projectStats_recordings => 'Rekodi';
 
   @override

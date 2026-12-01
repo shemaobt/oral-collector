@@ -638,6 +638,7 @@
   "projectPage_recordings": "تسجيلات",
   "projectPage_hoursRecorded": "ساعات مسجلة",
   "projectPage_incomplete": "بلا بيانات",
+  "projectPage_incompleteSpoken": "{count, plural, zero{لا تسجيلات ببيانات غير مكتملة} one{تسجيل واحد ببيانات غير مكتملة} two{تسجيلان ببيانات غير مكتملة} few{{count} تسجيلات ببيانات غير مكتملة} many{{count} تسجيلًا ببيانات غير مكتملة} other{{count} تسجيل ببيانات غير مكتملة}}",
   "projectStats_recordings": "التسجيلات",
   "projectStats_duration": "المدة",
   "projectStats_members": "الأعضاء",

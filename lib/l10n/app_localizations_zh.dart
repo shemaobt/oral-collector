@@ -2025,6 +2025,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectPage_incomplete => '无记录';
 
   @override
+  String projectPage_incompleteSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条录音记录不完整',
+      one: '1 条录音记录不完整',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get projectStats_recordings => '录音';
 
   @override

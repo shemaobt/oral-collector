@@ -638,6 +638,7 @@
   "projectPage_recordings": "rekodi",
   "projectPage_hoursRecorded": "saa zilizorekodiwa",
   "projectPage_incomplete": "bila fomu",
+  "projectPage_incompleteSpoken": "{count, plural, =1{rekodi 1 bila fomu kamili} other{rekodi {count} bila fomu kamili}}",
   "projectStats_recordings": "Rekodi",
   "projectStats_duration": "Muda",
   "projectStats_members": "Wanachama",

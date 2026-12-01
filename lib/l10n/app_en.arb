@@ -1073,6 +1073,10 @@
   "projectPage_recordings": "recordings",
   "projectPage_hoursRecorded": "hours recorded",
   "projectPage_incomplete": "no record",
+  "projectPage_incompleteSpoken": "{count, plural, =1{1 recording without a complete record} other{{count} recordings without a complete record}}",
+  "@projectPage_incompleteSpoken": {
+    "placeholders": {"count": {"type": "int"}}
+  },
   "projectStats_recordings": "Recordings",
   "projectStats_duration": "Duration",
   "projectStats_members": "Members",

@@ -2109,6 +2109,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get projectPage_incomplete => 'tanpa data';
 
   @override
+  String projectPage_incompleteSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekaman tanpa data lengkap',
+      one: '1 rekaman tanpa data lengkap',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get projectStats_recordings => 'Rekaman';
 
   @override
