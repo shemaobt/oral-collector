@@ -68,7 +68,7 @@ Path: @/lib/features/recording/data/repositories
   `getRecordingByServerId`, their row-decoupled entity siblings
   `getRecordingEntityById`/`getRecordingEntityByServerId` and
   `watchRecordingEntityById` (the entity stream behind
-  `localRecordingStreamProvider`), `getPendingUploads`, `getPendingWebUploads`,
+  `localRecordingStreamProvider`), `getPendingUploads`, `getPendingUploadsOf`, `getPendingWebUploads`,
   and the aggregate helpers
   `countRecordings`/`totalDuration`/`getLocalUnclassifiedStats`/`getLocalOnlyStats`.
 - `getRecordingEntityById`/`getRecordingEntityByServerId` are the **one-shot,
@@ -91,10 +91,14 @@ Path: @/lib/features/recording/data/repositories
   [../services/web_audio_sweeper.dart](../services/web_audio_sweeper.dart) can
   skip audio a resume still needs, and it is one query per sweep rather than
   one per key.
-- `getPendingUploads` / `getPendingWebUploads` define the **upload queue
-  order**: they sort `createdAt ASC, id ASC`, and
+- `getPendingUploads` / `getPendingUploadsOf` / `getPendingWebUploads` define
+  the **upload queue order**: they sort `createdAt ASC, id ASC`, and
   [the sync engine](../../../sync/data/repositories/sync_engine.dart) drains
-  the returned list in that order (FIFO). `createdAt` is the row-insertion
+  the list `getPendingUploadsOf` returns for the signed-in person in that
+  order (FIFO). `getPendingUploadsOf` is `getPendingUploads` narrowed to one
+  owner (`userId`); for nobody (null) it returns none (ENG-3300). The plain
+  `getPendingUploads` still holds every person's rows, for the pending count
+  and the queue sheet. `createdAt` is the row-insertion
   timestamp (true enqueue order); `id` is a stable tiebreaker. This is a
   load-bearing ordering invariant — see Things to Know.
 - `getPendingUploads` matches `uploadStatus IN ('local', 'failed',
@@ -904,7 +908,7 @@ Path: @/lib/features/recording/data/repositories
   then calls `processQueue()` once for the batch rather than N times. One
   call is the whole claim — it is **not** a promise that the batch drains.
   The same guard applies to this call: if a pass is already in flight it
-  returns immediately, and that pass read its `getPendingUploads()` snapshot
+  returns immediately, and that pass read its `getPendingUploadsOf()` snapshot
   before the `UPDATE`, so the requeued rows wait for the next trigger (a
   later `processQueue`, the offline→online transition, app start). That is
   acceptable because the requeue is what the action actually promises — the

@@ -433,6 +433,7 @@ class SyncEngineImpl implements SyncEngine {
         );
       }
 
+      if (await _ownerLeft(queued)) return _UploadOutcome.skipped;
       final uploadResult = await _uploadService.upload(
         recordingId: id,
         serverId: serverId,
@@ -456,6 +457,7 @@ class SyncEngineImpl implements SyncEngine {
         throw Exception('Upload failed: ${uploadResult.error}');
       }
 
+      if (await _ownerLeft(queued)) return _UploadOutcome.skipped;
       final confirmBody = <String, dynamic>{};
       if (uploadResult.clientCrc32c != null) {
         confirmBody['crc32c'] = uploadResult.clientCrc32c;
@@ -512,6 +514,18 @@ class SyncEngineImpl implements SyncEngine {
     }
     return _UploadOutcome.failed;
   }
+
+  Future<bool> _ownerLeft(LocalRecording queued) async {
+    if (queued.userId == _signedInUserId()) return false;
+    await _putBack(queued);
+    return true;
+  }
+
+  Future<void> _putBack(LocalRecording queued) =>
+      _recordingRepo.updateRecording(
+        queued.id,
+        LocalRecordingsCompanion(uploadStatus: Value(queued.uploadStatus)),
+      );
 
   Future<void> _processPendingStorytellers() async {
     final userId = _signedInUserId();
