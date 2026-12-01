@@ -1200,13 +1200,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_emptyFile => 'empty file';
 
   @override
-  String get import_compressWav => 'Compress WAV to M4A';
-
-  @override
-  String get import_compressWavHint =>
-      '~10x smaller, no quality loss for ML pipeline';
-
-  @override
   String get import_dropHint => 'Drop audio files to import';
 
   @override

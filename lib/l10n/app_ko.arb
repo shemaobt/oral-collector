@@ -390,8 +390,6 @@
     }
   },
   "import_emptyFile": "빈 파일",
-  "import_compressWav": "WAV을 M4A로 압축",
-  "import_compressWavHint": "~10x 작음, ML 파이프라인에 품질 손실 없음",
   "moveCategory_title": "분류 이동",
   "moveCategory_genre": "장르",
   "moveCategory_subcategory": "하위 분류",

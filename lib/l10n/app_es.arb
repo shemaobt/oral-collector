@@ -390,8 +390,6 @@
     }
   },
   "import_emptyFile": "archivo vacío",
-  "import_compressWav": "Comprimir WAV a M4A",
-  "import_compressWavHint": "~10x más pequeño, sin pérdida de calidad para pipeline de ML",
   "moveCategory_title": "Mover Categoría",
   "moveCategory_genre": "Género",
   "moveCategory_subcategory": "Subcategoría",

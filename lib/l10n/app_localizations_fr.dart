@@ -1218,13 +1218,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get import_emptyFile => 'fichier vide';
 
   @override
-  String get import_compressWav => 'Compresser WAV en M4A';
-
-  @override
-  String get import_compressWavHint =>
-      '~10x plus petit, aucune perte de qualité pour le pipeline ML';
-
-  @override
   String get import_dropHint => 'Déposez des fichiers audio à importer';
 
   @override

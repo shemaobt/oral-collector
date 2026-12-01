@@ -1164,12 +1164,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_emptyFile => '빈 파일';
 
   @override
-  String get import_compressWav => 'WAV을 M4A로 압축';
-
-  @override
-  String get import_compressWavHint => '~10x 작음, ML 파이프라인에 품질 손실 없음';
-
-  @override
   String get import_dropHint => '가져올 오디오 파일을 놓으세요';
 
   @override

@@ -1196,13 +1196,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_emptyFile => 'fail i emti';
 
   @override
-  String get import_compressWav => 'Mekim WAV i kamap M4A';
-
-  @override
-  String get import_compressWavHint =>
-      '~10x liklik moa, i no lusim gutpela sait long ML pipeline';
-
-  @override
   String get import_dropHint => 'Drop ol audio fail bilong imotim';
 
   @override

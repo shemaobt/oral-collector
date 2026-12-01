@@ -390,8 +390,6 @@
     }
   },
   "import_emptyFile": "खाली फ़ाइल",
-  "import_compressWav": "WAV को M4A में कम्प्रेस करें",
-  "import_compressWavHint": "~10x छोटा, ML पाइपलाइन के लिए गुणवत्ता हानि नहीं",
   "moveCategory_title": "श्रेणी बदलें",
   "moveCategory_genre": "विधा",
   "moveCategory_subcategory": "उपश्रेणी",

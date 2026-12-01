@@ -449,8 +449,6 @@
     }
   },
   "import_emptyFile": "空文件",
-  "import_compressWav": "将 WAV 压缩为 M4A",
-  "import_compressWavHint": "~10x 更小，对 ML 流水线无质量损失",
   "moveCategory_title": "移动分类",
   "moveCategory_genre": "体裁",
   "moveCategory_subcategory": "子类别",

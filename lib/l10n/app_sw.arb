@@ -390,8 +390,6 @@
     }
   },
   "import_emptyFile": "faili tupu",
-  "import_compressWav": "Bana WAV kuwa M4A",
-  "import_compressWavHint": "~10x ndogo, bila kupoteza ubora kwa mfereji wa ML",
   "moveCategory_title": "Hamisha Kategoria",
   "moveCategory_genre": "Aina",
   "moveCategory_subcategory": "Aina Ndogo",

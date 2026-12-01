@@ -605,8 +605,6 @@
     }
   },
   "import_emptyFile": "empty file",
-  "import_compressWav": "Compress WAV to M4A",
-  "import_compressWavHint": "~10x smaller, no quality loss for ML pipeline",
   "import_dropHint": "Drop audio files to import",
   "import_dropActive": "Release to import",
   "import_rejectedTooLarge": "{count, plural, =1{Skipped 1 file over 10 GB: {names}} other{Skipped {count} files over 10 GB: {names}}}",

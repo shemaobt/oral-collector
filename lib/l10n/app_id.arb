@@ -390,8 +390,6 @@
     }
   },
   "import_emptyFile": "file kosong",
-  "import_compressWav": "Kompres WAV ke M4A",
-  "import_compressWavHint": "~10x lebih kecil, tanpa kehilangan kualitas untuk pipeline ML",
   "moveCategory_title": "Pindah Kategori",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subkategori",
