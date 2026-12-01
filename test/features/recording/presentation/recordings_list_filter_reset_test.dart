@@ -63,6 +63,7 @@ class _FakeApi implements RecordingApiRepository {
     String projectId, {
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) async => 0;
 
   @override

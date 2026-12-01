@@ -2623,6 +2623,7 @@ class AppLocalizationsHi extends AppLocalizations {
       locale: localeName,
       other: '$count रिकॉर्डिंग देखें',
       one: '1 रिकॉर्डिंग देखें',
+      zero: '$count रिकॉर्डिंग देखें',
     );
     return '$_temp0';
   }

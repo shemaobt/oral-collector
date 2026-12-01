@@ -2630,6 +2630,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Ver $count gravações',
       one: 'Ver 1 gravação',
+      zero: 'Ver $count gravações',
     );
     return '$_temp0';
   }

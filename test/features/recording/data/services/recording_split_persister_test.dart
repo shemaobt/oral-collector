@@ -295,6 +295,7 @@ class _FakeApiRepo implements RecordingApiRepository {
     String projectId, {
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) => throw UnimplementedError();
 
   @override

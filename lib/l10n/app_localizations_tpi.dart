@@ -2605,6 +2605,7 @@ class AppLocalizationsTpi extends AppLocalizations {
       locale: localeName,
       other: 'Lukim $count rekoding',
       one: 'Lukim 1 rekoding',
+      zero: 'Lukim $count rekoding',
     );
     return '$_temp0';
   }

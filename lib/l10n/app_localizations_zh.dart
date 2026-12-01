@@ -2496,6 +2496,7 @@ class AppLocalizationsZh extends AppLocalizations {
       locale: localeName,
       other: '查看 $count 条录音',
       one: '查看 1 条录音',
+      zero: '查看 $count 条录音',
     );
     return '$_temp0';
   }

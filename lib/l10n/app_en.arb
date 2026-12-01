@@ -1313,7 +1313,7 @@
   "filters_otherStoryteller": "Other",
   "filters_anyone": "Anyone",
   "filters_onlyNeedsCleaning": "Only the ones marked for cleaning",
-  "filters_show": "{count, plural, =1{See 1 recording} other{See {count} recordings}}",
+  "filters_show": "{count, plural, =0{See {count} recordings} =1{See 1 recording} other{See {count} recordings}}",
   "@filters_show": {
     "placeholders": {
       "count": {

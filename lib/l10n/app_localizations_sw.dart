@@ -2627,6 +2627,7 @@ class AppLocalizationsSw extends AppLocalizations {
       locale: localeName,
       other: 'Ona rekodi $count',
       one: 'Ona rekodi 1',
+      zero: 'Ona rekodi $count',
     );
     return '$_temp0';
   }
