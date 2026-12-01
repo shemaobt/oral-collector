@@ -65,15 +65,14 @@ class StatTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: SpacingScale.s8),
-              _Fit(
-                child: Row(
-                  spacing: 3,
-                  children: [
-                    Text(label, style: small),
-                    if (opens)
-                      BrushSign(Sign.next, size: 14, color: colors.secondary),
-                  ],
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 3,
+                children: [
+                  Flexible(child: Text(label, style: small)),
+                  if (opens)
+                    BrushSign(Sign.next, size: 14, color: colors.secondary),
+                ],
               ),
             ],
           ),
