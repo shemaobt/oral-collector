@@ -621,6 +621,60 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_saved => 'Rekodi imehifadhiwa';
 
   @override
+  String get saveForm_whoTold => 'Nani alisimulia?';
+
+  @override
+  String get saveForm_discard => 'Futa rekodi';
+
+  @override
+  String get saveForm_discarded => 'Rekodi imefutwa';
+
+  @override
+  String get saveForm_later => 'Baadaye';
+
+  @override
+  String get saveForm_laterSpoken =>
+      'Baadaye. Rekodi itabaki kwenye «za kuhifadhi»';
+
+  @override
+  String get saveForm_other => 'Mwingine';
+
+  @override
+  String get saveForm_otherPerson => 'Chagua mtu mwingine';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'Hatua $step kati ya $total';
+  }
+
+  @override
+  String get saveForm_recordedNow => 'imerekodiwa sasa hivi';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'imehifadhiwa $when';
+  }
+
+  @override
+  String get saveForm_whatAbout => 'Inahusu nini?';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return 'Angalau herufi $count.';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'zimebaki herufi $count',
+      one: 'imebaki herufi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'Inapakia rekodi…';
 
   @override

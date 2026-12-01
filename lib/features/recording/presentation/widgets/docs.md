@@ -570,7 +570,7 @@ Path: @/lib/features/recording/presentation/widgets
   user-driven change schedules a 400 ms-debounced write through
   `ConfirmationDraftStore`
   ([../../data/services/confirmation_draft_store.dart](../../data/services/confirmation_draft_store.dart)),
-  keyed by `widget.result.filePath`, and `_restoreDraft` reads it back on
+  keyed by the signed-in person (captured on mount) and `widget.result.filePath`, and `_restoreDraft` reads it back on
   mount. Details that are load-bearing:
   - **The debounce never decides whether the text survives.** `dispose` and
     `didChangeAppLifecycleState(paused | detached)` both flush whatever is
@@ -598,7 +598,7 @@ Path: @/lib/features/recording/presentation/widgets
     is the whole point of the two slices being one feature.
   [../recovery_confirm_screen.dart](../recovery_confirm_screen.dart) needed
   **no change at all**: it already passes the same `RecordingResult`, so the
-  same audio path keys the same draft and a crash-recovered recording now opens
+  same person and audio path key the same draft and a crash-recovered recording now opens
   filled in instead of always empty. Any code special to recovery would have
   been a sign the key was wrong.
 - **Leaving the confirmation form no longer costs the recording (ENG-518,

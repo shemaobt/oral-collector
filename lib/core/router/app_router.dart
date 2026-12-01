@@ -16,6 +16,7 @@ import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/project/presentation/project_settings_screen.dart';
 import '../../features/recording/domain/entities/review_pendency.dart';
 import '../../features/recording/presentation/file_import_screen.dart';
+import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../features/recording/presentation/quick_recording_screen.dart';
 import '../../features/recording/presentation/recording_detail_screen.dart';
@@ -249,7 +250,9 @@ List<RouteBase> _recordRoutes(Ref ref, {required bool isWeb}) => [
     ),
   GoRoute(
     path: '/recovery-confirm',
-    redirect: _requireActiveProject(ref),
+    redirect: (context, state) =>
+        _requireActiveProject(ref)(context, state) ??
+        (ref.read(pendingRecoveryProvider) == null ? '/home' : null),
     builder: (context, state) =>
         _freshOnEveryEntry(state, const RecoveryConfirmScreen()),
   ),

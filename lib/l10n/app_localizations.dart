@@ -1232,6 +1232,84 @@ abstract class AppLocalizations {
   /// **'Recording saved'**
   String get recording_saved;
 
+  /// No description provided for @saveForm_whoTold.
+  ///
+  /// In en, this message translates to:
+  /// **'Who told it?'**
+  String get saveForm_whoTold;
+
+  /// No description provided for @saveForm_discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard recording'**
+  String get saveForm_discard;
+
+  /// No description provided for @saveForm_discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording discarded'**
+  String get saveForm_discarded;
+
+  /// No description provided for @saveForm_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get saveForm_later;
+
+  /// No description provided for @saveForm_laterSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Later. The recording waits in «to save»'**
+  String get saveForm_laterSpoken;
+
+  /// No description provided for @saveForm_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get saveForm_other;
+
+  /// No description provided for @saveForm_otherPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another person'**
+  String get saveForm_otherPerson;
+
+  /// No description provided for @saveForm_stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String saveForm_stepOf(int step, int total);
+
+  /// No description provided for @saveForm_recordedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'recorded just now'**
+  String get saveForm_recordedNow;
+
+  /// No description provided for @saveForm_keptWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'kept {when}'**
+  String saveForm_keptWhen(String when);
+
+  /// No description provided for @saveForm_whatAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get saveForm_whatAbout;
+
+  /// No description provided for @saveForm_atLeastLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} letters.'**
+  String saveForm_atLeastLetters(int count);
+
+  /// No description provided for @saveForm_lettersMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 letter to go} other{{count} letters to go}}'**
+  String saveForm_lettersMissing(int count);
+
   /// No description provided for @recording_uploading.
   ///
   /// In en, this message translates to:
