@@ -125,7 +125,8 @@ Path: @/lib/features/recording/data/repositories
   pass would ever move, counted by every pending count that reads this query.
 - `getLocalOnlyStats(projectId, userId)` (ENG-355) is a single count/duration query
   for `uploadStatus NOT IN ('uploaded', 'verified')` — every recording of a
-  project the server does not have yet, counted exactly once. It exists so the
+  project, owned by one person, that the server does not have yet, counted
+  exactly once. It exists so the
   home screen's device-only addend
   ([../../../home/presentation/notifiers/docs.md](../../../home/presentation/notifiers/docs.md))
   can be one non-overlapping set; it deliberately differs from
@@ -133,8 +134,8 @@ Path: @/lib/features/recording/data/repositories
   `getPendingUploads` (a `List<LocalRecording>` scoped to the retryable subset
   `local`/`failed`/`uploading`, used to drive the actual upload queue, not to
   total a pending count).
-- `getStoppedUploadIds(projectId, userId)` (ENG-3090) returns the ids of a project's
-  rows whose `uploadStatus` is in `stoppedUploadStatuses`
+- `getStoppedUploadIds(projectId, userId)` (ENG-3090) returns the ids of one person's
+  rows in a project whose `uploadStatus` is in `stoppedUploadStatuses`
   (`@/lib/features/recording/domain/upload_refusal.dart`): sending stopped for
   good and only the user can move them. It feeds the home screen's «não
   enviou» row; ids, not a count, because one stopped recording opens directly.

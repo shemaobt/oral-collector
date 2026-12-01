@@ -273,7 +273,8 @@ class LocalRecordingRepository {
         .toSet();
   }
 
-  /// Recordings of [projectId] the server does not have yet, counted once each.
+  /// Recordings of [projectId] owned by [userId] that the server does not have
+  /// yet, counted once each.
   ///
   /// The home total used to add `getPendingUploads` to
   /// [getLocalUnclassifiedStats]; those sets overlap (a `local` unclassified row

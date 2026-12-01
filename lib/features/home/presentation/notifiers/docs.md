@@ -49,8 +49,8 @@ Path: @/lib/features/home/presentation/notifiers
   [/lib/features/recording/data/providers.dart](../../../recording/data/providers.dart).
 - Consumed by
   [../home_screen.dart](../home_screen.dart), which drives *when* the
-  notifier recomputes (see Core Implementation) — the notifier itself does
-  not subscribe to anything.
+  notifier recomputes (see Core Implementation); the notifier itself listens
+  to the sync round, the active project and the signed-in person.
 - `getLocalOnlyStats`'s `uploadStatus NOT IN ('uploaded', 'verified')`
   predicate is the same status vocabulary the sync feature owns; see
   [/lib/features/sync/docs.md](../../../sync/docs.md) for what each

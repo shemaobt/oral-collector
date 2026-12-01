@@ -59,6 +59,8 @@ class _SignedInAs extends AuthNotifier {
   AuthState build() => AuthState(currentUser: _user(_id));
 
   void switchTo(String id) => state = AuthState(currentUser: _user(id));
+
+  void signOut() => state = const AuthState();
 }
 
 User _user(String id) =>
@@ -71,6 +73,22 @@ class _QuietSync extends SyncNotifier {
 
   @override
   SyncState build() => SyncState(isOnline: _online);
+}
+
+class _HeldRepository extends LocalRecordingRepository {
+  _HeldRepository(super.db);
+
+  Completer<void>? held;
+
+  @override
+  Future<({int count, double durationSeconds})> getLocalOnlyStats(
+    String projectId,
+    String userId,
+  ) async {
+    final result = await super.getLocalOnlyStats(projectId, userId);
+    await held?.future;
+    return result;
+  }
 }
 
 void main() {
@@ -119,12 +137,13 @@ void main() {
     bool online = true,
     bool web = false,
     String signedInAs = 'a',
+    LocalRecordingRepository? local,
   }) {
     final container = ProviderContainer(
       overrides: [
         isWebPlatformProvider.overrideWithValue(web),
         authNotifierProvider.overrideWith(() => _SignedInAs(signedInAs)),
-        localRecordingRepositoryProvider.overrideWithValue(repo),
+        localRecordingRepositoryProvider.overrideWithValue(local ?? repo),
         projectNotifierProvider.overrideWith(
           () => _FakeProjectNotifier(
             const ProjectState(
@@ -458,14 +477,33 @@ void main() {
       await container.read(homeNotifierProvider.notifier).refreshAll();
       expect(container.read(homeNotifierProvider).notSentCount, 2);
 
-      (container.read(authNotifierProvider.notifier) as _SignedInAs).switchTo(
-        'b',
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final auth = container.read(authNotifierProvider.notifier) as _SignedInAs;
+      auth.signOut();
+      await pumpEventQueue();
+      expect(container.read(homeNotifierProvider).notSentCount, 0);
+
+      auth.switchTo('b');
+      await pumpEventQueue();
 
       final state = container.read(homeNotifierProvider);
       expect(state.notSentCount, 1);
       expect(state.incompleteCount, 0);
+    });
+
+    test('a load still running for the person who signed out does not '
+        'write over the numbers read after', () async {
+      await seedShared();
+      final held = _HeldRepository(db)..held = Completer<void>();
+      final container = makeContainer(local: held);
+      final slow = container.read(homeNotifierProvider.notifier).refreshAll();
+      await pumpEventQueue();
+
+      (container.read(authNotifierProvider.notifier) as _SignedInAs).signOut();
+      await pumpEventQueue();
+      held.held!.complete();
+      await slow;
+
+      expect(container.read(homeNotifierProvider).totalRecordings, 0);
     });
 
     test('on the web each person reads only their own sending begun', () async {
