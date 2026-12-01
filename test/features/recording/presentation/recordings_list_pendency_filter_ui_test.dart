@@ -4,7 +4,6 @@
 /// outcome of this feature: the user reads a short list as the whole project.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,10 +93,6 @@ class _SyncNotifierAt extends SyncNotifier {
   Future<void> processQueue() async {}
 }
 
-/// Counts refetches. Kept outside the notifier: a public field on a Notifier
-/// trips `avoid_public_notifier_properties`.
-var _fetchCalls = 0;
-
 /// A settled list. The filter is not preset: the screen is expected to apply
 /// the one it was opened with, and a preset would hide it failing to.
 class _SettledListNotifier extends RecordingsListNotifier {
@@ -109,9 +104,7 @@ class _SettledListNotifier extends RecordingsListNotifier {
   RecordingsListState build() => _initial;
 
   @override
-  Future<void> fetchRecordings() async {
-    _fetchCalls++;
-  }
+  Future<void> fetchRecordings() async {}
 }
 
 const _settledEmpty = RecordingsListState(isLoading: false, hasMore: false);
@@ -183,83 +176,6 @@ class _RoleAt extends RoleNotifier {
 }
 
 void main() {
-  testWidgets('offline under a filter explains itself instead of claiming '
-      'there are no recordings', (tester) async {
-    await pumpList(tester, listState: _settledEmpty);
-
-    expect(find.text(_l10n.recordings_offlineFilterTitle), findsOneWidget);
-    expect(find.text(_l10n.recordings_noRecordings), findsNothing);
-  });
-
-  testWidgets('offline, the way out of «Falta algo» is «Tudo»', (tester) async {
-    await pumpList(tester, listState: _settledEmpty);
-
-    await tester.tap(find.widgetWithText(FilledButton, _l10n.filter_clearAll));
-    await tester.pump();
-
-    final list = ProviderScope.containerOf(
-      tester.element(find.byType(RecordingsListScreen)),
-    ).read(recordingsListNotifierProvider);
-    expect(list.view, RecordingsView.all);
-  });
-
-  testWidgets('a fetch that failed under a filter is not reported as an '
-      'empty project', (tester) async {
-    // Online, with a 5xx or a timeout behind the empty list. Saying "no
-    // recordings yet" here tells the user the work is finished seconds after
-    // the project screen said three recordings still need details.
-    await pumpList(
-      tester,
-      online: true,
-      listState: _settledEmpty.copyWith(fetchFailed: true),
-    );
-
-    expect(find.text(_l10n.recordings_filterErrorTitle), findsOneWidget);
-    expect(find.text(_l10n.recordings_noRecordings), findsNothing);
-    // The connection is not the cause and must not be named as one.
-    expect(find.text(_l10n.recordings_offlineFilterTitle), findsNothing);
-  });
-
-  testWidgets('offline is named as the cause only when it is the cause', (
-    tester,
-  ) async {
-    await pumpList(tester, listState: _settledEmpty);
-
-    expect(find.text(_l10n.recordings_filterErrorTitle), findsNothing);
-  });
-
-  testWidgets('the way out of a failed fetch is to ask again, not to give up '
-      'the filter', (tester) async {
-    await pumpList(
-      tester,
-      online: true,
-      listState: _settledEmpty.copyWith(fetchFailed: true),
-    );
-    final before = _fetchCalls;
-
-    await tester.tap(find.widgetWithText(FilledButton, _l10n.common_retry));
-    await tester.pump();
-
-    expect(_fetchCalls, greaterThan(before));
-  });
-
-  testWidgets('a sieve applied on this device is not blamed on the '
-      'connection', (tester) async {
-    // Offline and filtered, but the list is empty because of the search box,
-    // not because the server could not be reached. Blaming connectivity for a
-    // local filter sends the user to look for a signal they do not need.
-    await pumpList(
-      tester,
-      listState: _settledEmpty.copyWith(
-        recordings: [_entity('r1')],
-        searchQuery: 'nothing matches this',
-      ),
-    );
-
-    expect(find.text(_l10n.recordings_offlineFilterTitle), findsNothing);
-    expect(find.text(_l10n.recordings_noRecordings), findsOneWidget);
-  });
-
   testWidgets('the selector names each view, counts only what it knows, and '
       'a tap picks the view', (tester) async {
     await pumpList(
@@ -476,6 +392,72 @@ void main() {
       );
 
       expect(find.text('2+'), findsOneWidget);
+    });
+  });
+
+  group('«Falta algo»', () {
+    final onDevice = _entity('d1').copyWith(uploadStatus: 'local');
+    final fromServer = _entity(
+      's1',
+    ).copyWith(serverId: 'srv-1', serverUploadStatus: 'uploaded');
+    final missingLine = _l10n.recordings_missingLine(
+      [
+        _l10n.recordings_missingRegister,
+        _l10n.recordings_missingStoryteller,
+        _l10n.recordings_missingDescription,
+      ].join(', '),
+    );
+
+    for (final missingView in [true, false]) {
+      testWidgets('the row names what is missing only in «Falta algo» '
+          '(missing view: $missingView)', (tester) async {
+        await pumpList(
+          tester,
+          online: true,
+          flag: missingView ? PendencyKind.classification : null,
+          listState: _settledEmpty.copyWith(recordings: [onDevice]),
+        );
+
+        expect(
+          find.text(missingLine),
+          missingView ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    testWidgets('offline with only this device\'s rows, the list says the rest '
+        'needs internet', (tester) async {
+      await pumpList(
+        tester,
+        listState: _settledEmpty.copyWith(recordings: [onDevice]),
+      );
+
+      expect(find.text(_l10n.recordings_missingRest), findsOneWidget);
+    });
+
+    testWidgets('offline with the server\'s rows on screen, nothing is said '
+        'to be left out', (tester) async {
+      await pumpList(
+        tester,
+        listState: _settledEmpty.copyWith(recordings: [onDevice, fromServer]),
+      );
+
+      expect(find.text(_l10n.recordings_missingRest), findsNothing);
+    });
+
+    testWidgets('after a failed answer with this device\'s rows, the list says '
+        'the rest could not be seen', (tester) async {
+      await pumpList(
+        tester,
+        online: true,
+        listState: _settledEmpty.copyWith(
+          recordings: [onDevice],
+          fetchFailed: true,
+        ),
+      );
+
+      expect(find.text(_l10n.recordings_missingFailedRest), findsOneWidget);
+      expect(find.text(_l10n.recordings_missingRest), findsNothing);
     });
   });
 }

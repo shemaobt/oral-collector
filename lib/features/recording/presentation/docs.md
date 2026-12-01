@@ -396,10 +396,15 @@ Path: @/lib/features/recording/presentation
   answer (ENG-381, ENG-3146).** `recordings_list_screen.dart` computes
   `pendencyUnanswered` (the view is «Falta algo», it holds no row of its own,
   and the device is offline or the fetch failed) ahead of the ordinary "no
-  recordings" branch and renders `_PendencyFilterUnanswered` instead. Without
-  an answer the view still lists what the device holds for it (ADR-0004); the
-  state shows only when that is nothing. Offline its button leads to «Tudo», a
-  failed fetch gets a retry. The condition reads the view's rows before the
+  recordings" branch and renders `_MissingUnanswered` instead. Without
+  an answer the view still lists what the device holds for it (ADR-0004),
+  ending on «Precisa de internet para ver o resto.» offline or «Não deu para
+  ver o resto agora.» after a failed answer, unless the server's rows are
+  on screen; the state shows
+  only when that is nothing. Offline its button leads to «Tudo», a failed
+  fetch gets a retry (ENG-3147). In this view each row's second line names
+  what is missing (`whatIsMissing`) and carries no state unless the recording
+  also needs the person. The condition reads the view's rows before the
   search, so a search emptying the list is never blamed on the connection. See
   [./notifiers/docs.md](notifiers/docs.md) for the notifier side (`setView`,
   `fetchFailed`).
