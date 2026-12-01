@@ -8,13 +8,11 @@ void showErrorNotice(
   BuildContext context,
   Object rawError, {
   String Function(String friendlyError)? template,
-  QuickNoticeAction? action,
 }) {
   final friendly = friendlyErrorFor(rawError, AppLocalizations.of(context));
   showQuickNotice(
     context,
     template?.call(friendly) ?? friendly,
     tone: QuickNoticeTone.failed,
-    action: action,
   );
 }

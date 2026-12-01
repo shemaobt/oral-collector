@@ -458,6 +458,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final currentUserId = ref.read(authNotifierProvider).currentUser?.id;
     final repo = ref.read(localRecordingRepositoryProvider);
     final uploader = ref.read(directRecordingUploaderProvider);
+    final compress = ref.read(compressToM4aProvider);
 
     try {
       await runImportSave(
@@ -469,6 +470,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           currentUserId: currentUserId,
           repo: repo,
           uploader: uploader,
+          compress: compress,
         ),
         onProgress: (count) {
           if (mounted) setState(() => _saveProgress = count);
@@ -522,6 +524,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     required String? currentUserId,
     required LocalRecordingRepository repo,
     required DirectRecordingUploader uploader,
+    required Future<bool> Function(String input, String output) compress,
   }) async {
     String savedFilePath = entry.path;
     int fileSizeBytes = entry.sizeBytes;
@@ -596,7 +599,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         RegExp(r'\.wav$', caseSensitive: false),
         '.m4a',
       );
-      final success = await ref.read(compressToM4aProvider)(destPath, m4aPath);
+      final success = await compress(destPath, m4aPath);
       if (success) {
         await file_ops.deleteFile(destPath);
         savedFilePath = m4aPath;
