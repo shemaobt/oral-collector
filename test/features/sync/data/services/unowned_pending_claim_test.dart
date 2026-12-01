@@ -97,16 +97,11 @@ void main() {
     await addRecording('rec-not-uploaded');
     await addRecording('rec-failed', uploadStatus: 'failed_exhausted');
     await addRecording('rec-not-uploaded-by-a', userId: 'A');
-    await addRecording(
-      'rec-uploaded',
-      uploadStatus: 'uploaded',
-      serverId: 'srv-1',
-    );
-    await addRecording(
-      'rec-verified',
-      uploadStatus: 'verified',
-      serverId: 'srv-2',
-    );
+    await addRecording('rec-uploaded', uploadStatus: 'uploaded', serverId: '1');
+    await addRecording('rec-verified', uploadStatus: 'verified', serverId: '2');
+    await addRecording('rec-stopped', uploadStatus: 'failed', serverId: '5');
+    await addRecording('rec-audio-replaced', serverId: '6');
+    await addRecording('rec-details-not-sent', metadataSyncStatus: 'pending');
     await addRecording(
       'edit-pending',
       userId: 'A',
@@ -132,7 +127,7 @@ void main() {
   Future<_Owners> owners() async => {
     for (final r in await db.select(db.localRecordings).get()) ...{
       r.id: r.userId,
-      '${r.id} edit': r.metadataEditedByUserId,
+      '${r.id} edit': ?r.metadataEditedByUserId,
     },
     for (final s in await db.select(db.recordingSessions).get()) s.id: s.userId,
     for (final s in await db.select(db.localStorytellers).get())
@@ -141,15 +136,13 @@ void main() {
 
   _Owners givenTo(String userId) => {
     'rec-not-uploaded': userId,
-    'rec-not-uploaded edit': null,
     'rec-failed': userId,
-    'rec-failed edit': null,
     'rec-not-uploaded-by-a': 'A',
-    'rec-not-uploaded-by-a edit': null,
     'rec-uploaded': null,
-    'rec-uploaded edit': null,
     'rec-verified': null,
-    'rec-verified edit': null,
+    'rec-stopped': userId,
+    'rec-audio-replaced': userId,
+    'rec-details-not-sent': userId,
     'edit-pending': 'A',
     'edit-pending edit': userId,
     'edit-pending-by-a': 'A',
@@ -221,10 +214,6 @@ void main() {
 
     await signIn(container, 'C');
 
-    expect(await owners(), {
-      ...givenTo('B'),
-      'rec-left-later': 'C',
-      'rec-left-later edit': null,
-    });
+    expect(await owners(), {...givenTo('B'), 'rec-left-later': 'C'});
   });
 }
