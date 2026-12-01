@@ -344,6 +344,19 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Rekod, i of: yu no stap long wanpela projek yet';
 
   @override
+  String nav_recordingBand(String time) {
+    return 'I rekod · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int minutes, int seconds) {
+    return 'I rekod, $minutes minit na $seconds sekon. Go bek long rekoding';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => 'I rekod. Go bek long rekoding';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

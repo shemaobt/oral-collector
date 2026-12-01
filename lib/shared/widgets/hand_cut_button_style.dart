@@ -68,7 +68,8 @@ enum HandCutButtonTone { ink, quiet, quietOnCard, danger, record }
 enum HandCutButtonSize {
   regular(52, 14, Offset(3, 4), SpacingScale.s20, 17, 10, 18),
   small(44, RadiusScale.r12, Offset(2, 3), 14, 15, 7, 14),
-  menu(52, 14, Offset(3, 4), 14, 15, 12, 18);
+  menu(52, 14, Offset(3, 4), 14, 15, 12, 18),
+  band(48, 14, Offset(3, 4), 16, 15, 10, 18);
 
   const HandCutButtonSize(
     this.height,

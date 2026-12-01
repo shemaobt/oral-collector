@@ -699,6 +699,72 @@ void main() {
     });
   }
 
+  group('a recording going on in the background (ENG-3097)', () {
+    const going = RecordingState(
+      isRecording: true,
+      sessionId: 's1',
+      elapsed: Duration(minutes: 3, seconds: 12),
+    );
+    const band = 'Recording, 3 minutes and 12 seconds. Back to the recording';
+    const disc = 'Recording. Back to the recording';
+
+    Future<ProviderContainer> pumpAt(
+      WidgetTester tester,
+      String path,
+      RecordingState state,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final router = _buildRouter();
+      await tester.pumpWidget(_harness(recordingState: state, router: router));
+      router.go(path);
+      await tester.pumpAndSettle();
+      return ProviderScope.containerOf(tester.element(find.byType(AppShell)));
+    }
+
+    for (final (name, state) in [
+      ('recording', going),
+      ('paused', going.copyWith(isPaused: true)),
+    ]) {
+      for (final page in ['home', 'recordings']) {
+        testWidgets('while $name, the band «Recording · 3:12» stands above '
+            '«$page page»', (tester) async {
+          await pumpAt(tester, '/$page', state);
+
+          expect(find.text('Recording · 3:12'), findsOneWidget);
+          expect(
+            tester.getRect(find.bySemanticsLabel(band)).bottom,
+            lessThanOrEqualTo(
+              tester.getTopLeft(find.byKey(ValueKey('$page-screen'))).dy,
+            ),
+          );
+        });
+      }
+    }
+
+    testWidgets('with no session there is no band', (tester) async {
+      await pumpAt(tester, '/home', _idle);
+
+      expect(find.bySemanticsLabel(band), findsNothing);
+      expect(find.textContaining('Recording ·'), findsNothing);
+    });
+
+    for (final (name, label) in [('band', band), ('disc', disc)]) {
+      testWidgets('a tap on the $name «$label» opens the recording screen '
+          'with the same session', (tester) async {
+        final app = await pumpAt(tester, '/recordings', going);
+
+        await tester.tap(find.bySemanticsLabel(label));
+        await tester.pumpAndSettle();
+
+        expect(find.text('record page'), findsOneWidget);
+        expect(app.read(recordingSessionNotifierProvider).sessionId, 's1');
+        expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
+      });
+    }
+  });
+
   group('the record disc records at once (ENG-3121)', () {
     late AppDatabase db;
     late _Recorder recorder;
@@ -1050,7 +1116,9 @@ void main() {
     }
 
     Future<void> openRecordingScreen(WidgetTester tester) async {
-      await tester.tap(find.bySemanticsLabel('Record tab'));
+      await tester.tap(
+        find.bySemanticsLabel('Recording. Back to the recording'),
+      );
       await settle(tester);
       expect(find.byType(RecordingStep), findsOneWidget);
     }
@@ -1285,7 +1353,15 @@ void main() {
     ) async {
       final app = await tapInProfile(tester, 'Log Out');
 
-      await tester.tap(find.text('Back'));
+      await tester.tap(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text(_finishFirst),
+            matching: find.byType(Row),
+          ),
+          matching: find.text('Back'),
+        ),
+      );
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 

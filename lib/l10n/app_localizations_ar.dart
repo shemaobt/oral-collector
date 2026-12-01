@@ -340,6 +340,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_recordOffNoProject => 'تسجيل، متوقف: أنت لست في مشروع بعد';
 
   @override
+  String nav_recordingBand(String time) {
+    return 'جارٍ التسجيل · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int minutes, int seconds) {
+    return 'جارٍ التسجيل، $minutes دقيقة و$seconds ثانية. العودة إلى التسجيل';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => 'جارٍ التسجيل. العودة إلى التسجيل';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

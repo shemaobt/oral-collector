@@ -15,6 +15,7 @@ import '../../features/recording/presentation/notifiers/recording_session_state.
 import '../../features/recording/presentation/widgets/leave_recording_dialog.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_shell/floating_nav_bar.dart';
+import 'app_shell/recording_band.dart';
 import 'app_shell/tab_item.dart';
 import 'app_shell/web_sidebar.dart';
 import 'brush_sign.dart';
@@ -245,21 +246,57 @@ class _AppShellState extends ConsumerState<AppShell> {
       );
     }
 
+    final barShown = !formUp && !_onRecordingScreen(context);
+    final going = ref.watch(
+      recordingSessionNotifierProvider.select(
+        (s) => s.isInProgress ? s.elapsed : null,
+      ),
+    );
+    final band = barShown ? going : null;
+
     return Scaffold(
       extendBody: true,
       body: _PillGap(
         gap: FloatingNavBar.bottomGap(MediaQuery.of(context)),
-        child: QuickNoticeFloor(child: _shellWithVisits()),
+        child: QuickNoticeFloor(
+          child: _underBand(band, () => _navigateToTab(mobileTabs[1])),
+        ),
       ),
-      bottomNavigationBar: formUp || _onRecordingScreen(context)
-          ? null
-          : FloatingNavBar(
+      bottomNavigationBar: barShown
+          ? FloatingNavBar(
               tabs: mobileTabs,
               selectedIndex: _currentIndexFrom(context, mobileTabs),
               onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
               colors: colors,
               recordOff: recordOff,
+              recording: going != null,
+            )
+          : null,
+    );
+  }
+
+  Widget _underBand(Duration? elapsed, VoidCallback onBand) {
+    final media = MediaQuery.of(context);
+    final screenTop = elapsed == null ? media.padding.top : 12.0;
+    return Column(
+      children: [
+        if (elapsed == null)
+          const SizedBox.shrink()
+        else
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, media.padding.top + 6, 20, 0),
+            child: RecordingBand(elapsed: elapsed, onTap: onBand),
+          ),
+        Expanded(
+          child: MediaQuery(
+            data: media.copyWith(
+              padding: media.padding.copyWith(top: screenTop),
+              viewPadding: media.viewPadding.copyWith(top: screenTop),
             ),
+            child: Semantics(container: true, child: _shellWithVisits()),
+          ),
+        ),
+      ],
     );
   }
 }

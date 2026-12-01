@@ -344,6 +344,20 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिकॉर्ड, बंद: आप अभी किसी प्रोजेक्ट में नहीं हैं';
 
   @override
+  String nav_recordingBand(String time) {
+    return 'रिकॉर्ड हो रहा है · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int minutes, int seconds) {
+    return 'रिकॉर्ड हो रहा है, $minutes मिनट और $seconds सेकंड। रिकॉर्डिंग पर वापस जाएँ';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken =>
+      'रिकॉर्ड हो रहा है। रिकॉर्डिंग पर वापस जाएँ';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

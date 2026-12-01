@@ -334,6 +334,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nav_recordOffNoProject => '녹음, 꺼짐: 아직 프로젝트에 참여하지 않았습니다';
 
   @override
+  String nav_recordingBand(String time) {
+    return '녹음 중 · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int minutes, int seconds) {
+    return '녹음 중, $minutes분 $seconds초. 녹음으로 돌아가기';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => '녹음 중. 녹음으로 돌아가기';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

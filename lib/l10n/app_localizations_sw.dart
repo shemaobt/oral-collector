@@ -352,6 +352,19 @@ class AppLocalizationsSw extends AppLocalizations {
       'Rekodi, imezimwa: bado hauko kwenye mradi';
 
   @override
+  String nav_recordingBand(String time) {
+    return 'Inarekodi · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int minutes, int seconds) {
+    return 'Inarekodi, dakika $minutes na sekunde $seconds. Rudi kwenye rekodi';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => 'Inarekodi. Rudi kwenye rekodi';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

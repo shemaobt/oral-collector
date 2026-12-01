@@ -343,6 +343,19 @@ class AppLocalizationsId extends AppLocalizations {
       'Rekam, nonaktif: Anda belum berada di proyek mana pun';
 
   @override
+  String nav_recordingBand(String time) {
+    return 'Merekam · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int minutes, int seconds) {
+    return 'Merekam, $minutes menit dan $seconds detik. Kembali ke rekaman';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => 'Merekam. Kembali ke rekaman';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

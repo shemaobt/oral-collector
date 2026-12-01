@@ -334,6 +334,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_recordOffNoProject => '录音，已停用：你还没有加入任何项目';
 
   @override
+  String nav_recordingBand(String time) {
+    return '录音中 · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int minutes, int seconds) {
+    return '录音中，$minutes 分 $seconds 秒。返回录音';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => '录音中。返回录音';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../brush_sign.dart';
 import '../pressable.dart';
 import '../round_button.dart';
+import '../sound_strokes.dart';
 import 'tab_item.dart';
 
 class FloatingNavBar extends StatelessWidget {
@@ -20,6 +21,7 @@ class FloatingNavBar extends StatelessWidget {
     required this.onTabTapped,
     required this.colors,
     this.recordOff = false,
+    this.recording = false,
   }) : assert(tabs.length == 3);
 
   static const double height = 72;
@@ -50,6 +52,7 @@ class FloatingNavBar extends StatelessWidget {
   final ValueChanged<int> onTabTapped;
   final AppColorSet colors;
   final bool recordOff;
+  final bool recording;
 
   @override
   Widget build(BuildContext context) {
@@ -86,20 +89,29 @@ class FloatingNavBar extends StatelessWidget {
           top: 0,
           child: Semantics(
             selected: selectedIndex == 1,
-            child: RoundButton.sign(
-              sign: _signs[1],
-              signSize: 32,
-              semanticLabel: recordOff
-                  ? AppLocalizations.of(context).nav_recordOffNoProject
-                  : AppLocalizations.of(context).a11y_tabLabel(tabs[1].label),
-              size: RoundButtonSize.big,
-              tone: RoundButtonTone.record,
-              onPressed: recordOff ? null : () => onTabTapped(1),
+            child: SoundStrokes(
+              diameter: RoundButtonSize.big.diameter,
+              color: colors.mic,
+              sounding: recording,
+              child: RoundButton.sign(
+                sign: _signs[1],
+                signSize: 32,
+                semanticLabel: _discLabel(AppLocalizations.of(context)),
+                size: RoundButtonSize.big,
+                tone: RoundButtonTone.record,
+                onPressed: recordOff ? null : () => onTabTapped(1),
+              ),
             ),
           ),
         ),
       ],
     );
+  }
+
+  String _discLabel(AppLocalizations l10n) {
+    if (recording) return l10n.nav_recordingDiscSpoken;
+    if (recordOff) return l10n.nav_recordOffNoProject;
+    return l10n.a11y_tabLabel(tabs[1].label);
   }
 
   Widget _sidePlace(BuildContext context, int index) {

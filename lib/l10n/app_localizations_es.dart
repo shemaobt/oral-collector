@@ -346,6 +346,31 @@ class AppLocalizationsEs extends AppLocalizations {
       'Grabar, desactivado: todavía no estás en un proyecto';
 
   @override
+  String nav_recordingBand(String time) {
+    return 'Grabando · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutos',
+      one: '1 minuto',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds segundos',
+      one: '1 segundo',
+    );
+    return 'Grabando, $_temp0 y $_temp1. Volver a la grabación';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => 'Grabando. Volver a la grabación';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

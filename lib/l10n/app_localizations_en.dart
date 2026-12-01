@@ -341,6 +341,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Record, off: you are not in a project yet';
 
   @override
+  String nav_recordingBand(String time) {
+    return 'Recording · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return 'Recording, $_temp0 and $_temp1. Back to the recording';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => 'Recording. Back to the recording';
+
+  @override
   String format_spokenHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

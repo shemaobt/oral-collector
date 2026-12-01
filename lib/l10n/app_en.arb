@@ -146,6 +146,15 @@
   "home_noProjectAcceptInvite": "Accept the invitation to begin.",
   "home_noProjectCreateOrAsk": "Create a project or ask for an invitation.",
   "nav_recordOffNoProject": "Record, off: you are not in a project yet",
+  "nav_recordingBand": "Recording · {time}",
+  "nav_recordingBandSpoken": "Recording, {minutes, plural, =1{1 minute} other{{minutes} minutes}} and {seconds, plural, =1{1 second} other{{seconds} seconds}}. Back to the recording",
+  "nav_recordingDiscSpoken": "Recording. Back to the recording",
+  "@nav_recordingBand": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "@nav_recordingBandSpoken": {
+    "placeholders": {"minutes": {"type": "int"}, "seconds": {"type": "int"}}
+  },
   "format_spokenHours": "{count, plural, =1{1 hour} other{{count} hours}}",
   "format_spokenMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "format_spokenHoursAndMinutes": "{hours} and {minutes}",

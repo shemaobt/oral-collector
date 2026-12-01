@@ -746,6 +746,24 @@ abstract class AppLocalizations {
   /// **'Record, off: you are not in a project yet'**
   String get nav_recordOffNoProject;
 
+  /// No description provided for @nav_recordingBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording · {time}'**
+  String nav_recordingBand(String time);
+
+  /// No description provided for @nav_recordingBandSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording, {minutes, plural, =1{1 minute} other{{minutes} minutes}} and {seconds, plural, =1{1 second} other{{seconds} seconds}}. Back to the recording'**
+  String nav_recordingBandSpoken(int minutes, int seconds);
+
+  /// No description provided for @nav_recordingDiscSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording. Back to the recording'**
+  String get nav_recordingDiscSpoken;
+
   /// No description provided for @format_spokenHours.
   ///
   /// In en, this message translates to:
