@@ -6,7 +6,6 @@ import '../../../../core/auth/auth_notifier.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_question.dart';
-import '../../../../shared/widgets/app_word_button.dart';
 import '../../../recording/data/providers.dart';
 import '../../../recording/data/services/recovery_coordinator.dart';
 import '../../../recording/presentation/widgets/finish_recording_first.dart';
@@ -61,8 +60,10 @@ Future<bool> _confirm(
     title: l10n.profile_leavePendingTitle,
     message: pendingOnDeviceMessage(l10n, unsent: unsent, unsaved: unsaved),
     actionsBuilder: (ctx) => [
-      AppWordButton(
+      AppButton(
         label: l10n.common_cancel,
+        tone: HandCutButtonTone.quietOnCard,
+        size: HandCutButtonSize.small,
         onPressed: () => Navigator.of(ctx).pop(false),
       ),
       AppButton(
