@@ -13,9 +13,13 @@ import 'package:oral_collector/core/config/upload_retry_policy.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
+import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/services/unowned_pending_claim.dart';
+import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _MockConnectivity extends Mock implements ConnectivityService {}
 
 User _user(String id) =>
     User(id: id, email: '$id@example.com', isPlatformAdmin: false);
@@ -25,11 +29,14 @@ typedef _Owners = Map<String, String?>;
 void main() {
   late AppDatabase db;
   late _MockAuthRepository authRepo;
+  late _MockConnectivity connectivity;
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
     authRepo = _MockAuthRepository();
+    connectivity = _MockConnectivity();
+    when(() => connectivity.isOnline).thenAnswer((_) async => true);
   });
 
   void deviceSignedInAs(String? userId) {
@@ -160,6 +167,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         authRepositoryProvider.overrideWithValue(authRepo),
+        connectivityServiceProvider.overrideWithValue(connectivity),
       ],
     );
     addTearDown(container.dispose);
@@ -216,6 +224,47 @@ void main() {
     await signIn(container, 'C');
 
     expect(await owners(), {...givenTo('B'), 'rec-left-later': 'C'});
+  });
+
+  Future<void> parkAll() => db
+      .update(db.localRecordings)
+      .write(
+        const LocalRecordingsCompanion(
+          uploadStatus: Value('failed_exhausted'),
+          retryCount: Value(kMaxUploadRetries),
+        ),
+      );
+
+  Future<(String, int)> parked() async {
+    final row = await db.select(db.localRecordings).getSingle();
+    return (row.uploadStatus, row.retryCount);
+  }
+
+  test('the app opening with A signed in hands A\'s final failure back to '
+      'the queue with its whole retry budget', () async {
+    await addRecording('rec-parked', userId: 'A');
+    await parkAll();
+    deviceSignedInAs('A');
+
+    await openApp();
+
+    expect(await parked(), ('local', 0));
+  });
+
+  test('an auth change that keeps A signed in leaves A\'s final failure '
+      'parked', () async {
+    await addRecording('rec-parked', userId: 'A');
+    deviceSignedInAs('A');
+    final container = await openApp();
+    await parkAll();
+    when(() => authRepo.getMe(any())).thenAnswer((_) async => _user('A'));
+
+    await container
+        .read(authNotifierProvider.notifier)
+        .refreshSessionIfOnline();
+    await container.read(unownedPendingClaimProvider.future);
+
+    expect(await parked(), ('failed_exhausted', kMaxUploadRetries));
   });
 
   test('A signing out and in again hands A\'s final failure back to the '
