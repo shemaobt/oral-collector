@@ -53,7 +53,7 @@ Future<bool> _confirm(
     actionsBuilder: (ctx) => [
       AppButton(
         label: l10n.common_cancel,
-        tone: HandCutButtonTone.quietOnCard,
+        tone: HandCutButtonTone.quiet,
         size: HandCutButtonSize.small,
         onPressed: () => Navigator.of(ctx).pop(false),
       ),
