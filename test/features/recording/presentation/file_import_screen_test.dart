@@ -247,25 +247,35 @@ void main() {
     });
   });
 
-  testWidgets('a failed write keeps the first file; retry writes the second '
-      'even after leaving the screen', (tester) async {
-    var failed = false;
-    final repo = _Repo(db, (title) {
-      if (title != 'canto-roca' || failed) return;
-      failed = true;
-      throw const FileSystemException('No space left on device');
+  for (final leave in [false, true]) {
+    testWidgets('a failed write keeps the first file; retry writes only the '
+        'second${leave ? ' after leaving the screen' : ''}', (tester) async {
+      var failed = false;
+      final repo = _Repo(db, (title) {
+        if (title != 'canto-roca' || failed) return;
+        failed = true;
+        throw const FileSystemException('No space left on device');
+      });
+      final router = await openImport(tester, [wav, m4a], repo: repo);
+      await waitFor(tester, l10nEn.common_retry);
+      final kept = (await rows(tester)).single;
+      expect(kept.title, 'relato-aldeia');
+
+      if (leave) {
+        router.pop();
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text(l10nEn.common_retry));
+      await tester.pump();
+      expect(find.text(l10nEn.import_chooseFile), findsNothing);
+      await waitFor(tester, l10nEn.import_importedCount(2));
+
+      final written = await rows(tester);
+      expect(written, hasLength(2));
+      expect(
+        {for (final r in written) r.title: r.id},
+        {'relato-aldeia': kept.id, 'canto-roca': isNotNull},
+      );
     });
-    final router = await openImport(tester, [wav, m4a], repo: repo);
-    await waitFor(tester, l10nEn.common_retry);
-    final kept = (await rows(tester)).single;
-    expect(kept.title, 'relato-aldeia');
-
-    router.pop();
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10nEn.common_retry));
-    await waitFor(tester, l10nEn.import_importedCount(2));
-
-    final titles = {for (final r in await rows(tester)) r.title: r.id};
-    expect(titles, {'relato-aldeia': kept.id, 'canto-roca': isNotNull});
-  });
+  }
 }

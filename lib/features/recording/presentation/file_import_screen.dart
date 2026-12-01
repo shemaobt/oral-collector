@@ -448,11 +448,12 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   Future<void> _save() async {
     if (_entries.isEmpty) return;
-    setState(() {
-      _isSaving = true;
-      _saveProgress = _completedEntryIds.length;
-    });
     await _saveRun()();
+  }
+
+  void _setSaving(bool saving) {
+    _isSaving = saving;
+    if (mounted) setState(() => _saveProgress = _completedEntryIds.length);
   }
 
   Future<void> Function() _saveRun() {
@@ -470,6 +471,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
     late final Future<void> Function() run;
     run = () async {
+      if (_isSaving) return;
+      _setSaving(true);
       try {
         await runImportSave(
           entries,
@@ -487,7 +490,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           },
         );
       } catch (e) {
-        if (mounted) setState(() => _isSaving = false);
+        _setSaving(false);
         notice.show(
           l10n.import_saveError(friendlyErrorFor(e, l10n)),
           tone: QuickNoticeTone.failed,
