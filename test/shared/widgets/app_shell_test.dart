@@ -1142,6 +1142,26 @@ void main() {
       expect(find.text('Who told it?'), findsOneWidget);
     });
 
+    testWidgets('on the web «Discard» still asks before discarding', (
+      tester,
+    ) async {
+      final app = await minimisedAt(
+        tester,
+        '/home',
+        overrides: [isWebPlatformProvider.overrideWithValue(true)],
+      );
+      await openRecordingScreen(tester);
+
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+      expect(find.text('Recording in progress'), findsOneWidget);
+      await tester.tap(find.text('Discard and leave'));
+      await settle(tester);
+
+      expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
     testWidgets('a tap on «Recordings» opens the list and the session still '
         'records', (tester) async {
       final app = await minimisedAt(tester, '/home');

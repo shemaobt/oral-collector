@@ -978,7 +978,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     }
     final session = await sessions.getById(sessionId);
     if (session == null) return null;
-    final FinalizationOutcome? outcome;
+    FinalizationOutcome? outcome;
     try {
       outcome = await ref
           .read(recordingFinalizationServiceProvider)
@@ -993,8 +993,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
           );
     } on FileSystemException catch (e, st) {
       _platformReporter.reportError(e, st);
-      await _keepUnsaved(sessionId);
-      return null;
     }
     if (outcome == null) {
       await _keepUnsaved(sessionId);
@@ -1030,8 +1028,16 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   }
 
   Future<String?> discardRecording() async {
-    if (!state.isInProgress) return null;
+    if (_isStopping || !state.isInProgress) return null;
+    _isStopping = true;
+    try {
+      return await _discard();
+    } finally {
+      _isStopping = false;
+    }
+  }
 
+  Future<String?> _discard() async {
     _elapsedTimer?.cancel();
     _toastTimer?.cancel();
     String? trashed;

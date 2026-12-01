@@ -2363,6 +2363,16 @@ class AppLocalizationsSw extends AppLocalizations {
       'Sauti fulani karibu na mwisho haikuweza kusomwa na ikarukwa.';
 
   @override
+  String get recording_blockNavTitle => 'Kurekodi kunaendelea';
+
+  @override
+  String get recording_blockNavMessage =>
+      'Una rekodi inayoendelea. Ukiitupa itafutwa kabisa.';
+
+  @override
+  String get recording_blockNavDiscardAndLeave => 'Tupa na uondoke';
+
+  @override
   String get recording_finishFirst => 'Unarekodi. Maliza kwanza.';
 
   @override

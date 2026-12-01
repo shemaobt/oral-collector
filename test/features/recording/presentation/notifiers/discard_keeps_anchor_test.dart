@@ -21,6 +21,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -330,16 +331,12 @@ void main() {
       await pcm.close();
     });
 
-    Future<void> record(int seconds) async {
-      for (var i = 0; i < seconds; i++) {
-        pcm.add(Uint8List(32000));
-        await pumpEventQueue();
-      }
-    }
-
     Future<String> recordThreeTwelve() async {
       await sessionNotifier().startRecording('gen_narrative', 'sub_genealogy');
-      await record(192);
+      for (var i = 0; i < 192; i++) {
+        pcm.add(Uint8List(32000)..fillRange(0, 32000, i % 251));
+        await pumpEventQueue();
+      }
       return container.read(recordingSessionNotifierProvider).sessionId!;
     }
 
@@ -348,41 +345,55 @@ void main() {
         if (f.path.endsWith('.wav')) p.basename(f.path),
     ];
 
-    Directory trash() => Directory('${docs.path}/.trash');
+    String original(File f) => p.basename(f.path).split('_').skip(2).join('_');
 
-    List<String> trashedSegments() => [
-      for (final name in segmentsIn(trash())) name.split('_').skip(2).join('_'),
-    ];
+    List<File> trashed() => [
+      for (final f in Directory('${docs.path}/.trash').listSync())
+        if (f is File && f.path.endsWith('.wav')) f,
+    ]..sort((a, b) => original(a).compareTo(original(b)));
 
-    Future<void> discardsWholeAndGivesBack({required bool paused}) async {
+    Future<void> discardsWholeAndGivesBack({
+      bool paused = false,
+      int taps = 1,
+    }) async {
       final sessionId = await recordThreeTwelve();
       if (paused) await sessionNotifier().pauseRecording();
-      final recorded = segmentsIn(docs);
+      final recorded = segmentsIn(docs)..sort();
       expect(recorded, hasLength(greaterThan(1)));
 
-      final trashed = await sessionNotifier().discardRecording();
+      final ids = await Future.wait([
+        for (var i = 0; i < taps; i++) sessionNotifier().discardRecording(),
+      ]);
 
-      expect(trashed, sessionId);
+      expect(ids.first, sessionId);
       expect(
         container.read(recordingSessionNotifierProvider).isInProgress,
         isFalse,
       );
       expect(segmentsIn(docs), isEmpty);
-      expect(trashedSegments(), unorderedEquals(recorded));
+      expect(trashed().map(original), recorded);
       expect(unsavedIds(), isNot(contains(sessionId)));
+      final joined = [for (final f in trashed()) ...f.readAsBytesSync()];
 
       final result = await sessionNotifier().giveBackDiscarded(sessionId);
 
       expect(result?.durationSeconds, closeTo(192, 0.5));
-      expect(result?.sessionId, sessionId);
-      expect(File(result!.filePath).existsSync(), isTrue);
+      expect(
+        listEquals(File(result!.filePath).readAsBytesSync(), joined),
+        isTrue,
+        reason: 'every recorded segment, once and in order',
+      );
       expect(container.read(pendingRecordingDecisionProvider), same(result));
-      expect(segmentsIn(trash()), isEmpty);
+      expect(trashed(), isEmpty);
     }
 
     test('while recording, Descartar keeps every segment in the trash and '
         'Desfazer gives back the whole 3:12 waiting for its form', () async {
-      await discardsWholeAndGivesBack(paused: false);
+      await discardsWholeAndGivesBack();
+    });
+
+    test('a double tap on Descartar gives the recording back once', () async {
+      await discardsWholeAndGivesBack(taps: 2);
     });
 
     test('while paused, Descartar and Desfazer behave the same', () async {
@@ -392,12 +403,12 @@ void main() {
     test('without Desfazer the recording stays in the trash and out of '
         'para salvar', () async {
       final sessionId = await recordThreeTwelve();
-      final recorded = segmentsIn(docs);
+      final recorded = segmentsIn(docs)..sort();
 
       await sessionNotifier().discardRecording();
       await container.read(recoveryCoordinatorProvider).refresh();
 
-      expect(trashedSegments(), unorderedEquals(recorded));
+      expect(trashed().map(original), recorded);
       expect(container.read(pendingRecordingDecisionProvider), isNull);
       expect(unsavedIds(), isNot(contains(sessionId)));
     });

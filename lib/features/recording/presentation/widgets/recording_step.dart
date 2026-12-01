@@ -23,6 +23,7 @@ import '../../data/services/storage_guard.dart';
 import '../notifiers/input_device_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
+import 'block_navigation_dialog.dart';
 import 'control_button.dart';
 import 'finalizing_overlay.dart';
 import 'finalizing_status_card.dart';
@@ -125,6 +126,10 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   }
 
   Future<void> _handleDiscard(RecordingSessionNotifier notifier) async {
+    if (ref.read(isWebPlatformProvider) &&
+        (!await showBlockNavigationDialog(context) || !mounted)) {
+      return;
+    }
     final discarded = AppLocalizations.of(context).saveForm_discarded;
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
@@ -132,9 +137,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     if (trashed != null) {
       Future<void> giveBack() async {
         final result = await notifier.giveBackDiscarded(trashed);
-        if (result != null) {
+        if (result != null)
           unawaited(router.push('/record-flow', extra: result));
-        }
       }
 
       notice.show(

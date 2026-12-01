@@ -2351,6 +2351,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذرت قراءة بعض الصوت قرب النهاية وتم تخطيه.';
 
   @override
+  String get recording_blockNavTitle => 'جارٍ التسجيل';
+
+  @override
+  String get recording_blockNavMessage =>
+      'لديك تسجيل قيد التنفيذ. التجاهل سيحذفه نهائيًا.';
+
+  @override
+  String get recording_blockNavDiscardAndLeave => 'تجاهل واخرج';
+
+  @override
   String get recording_finishFirst => 'أنت تسجّل الآن. أنهِ التسجيل أولًا.';
 
   @override
