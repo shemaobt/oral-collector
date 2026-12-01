@@ -33,10 +33,11 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_s
 import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
-import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -194,6 +195,14 @@ class _FakeRecordingApi implements RecordingApiRepository {
   }) async => const [];
 
   @override
+  Future<int> countRecordings(
+    String projectId, {
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async => 0;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} not expected in test');
 }
@@ -291,8 +300,8 @@ void main() {
     }
 
     expect(
-      container.read(recordingsListNotifierProvider).selectedReviewFlag,
-      PendencyKind.classification,
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.missing,
     );
     expect(find.byType(RecordingsListScreen), findsOneWidget);
   });
@@ -308,8 +317,8 @@ void main() {
     }
 
     expect(
-      container.read(recordingsListNotifierProvider).selectedReviewFlag,
-      PendencyKind.storyteller,
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.missing,
     );
   });
 
@@ -328,8 +337,8 @@ void main() {
     expect(_setActiveCalls, ['p1']);
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p1');
     expect(
-      container.read(recordingsListNotifierProvider).selectedReviewFlag,
-      PendencyKind.classification,
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.missing,
     );
   });
 
@@ -358,8 +367,8 @@ void main() {
     expect(find.byType(RecordingsListScreen), findsNothing);
     expect(find.byType(ProjectSettingsScreen), findsOneWidget);
     expect(
-      container.read(recordingsListNotifierProvider).selectedReviewFlag,
-      isNull,
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.all,
     );
 
     expect(find.byType(SnackBar), findsNothing);
@@ -392,8 +401,8 @@ void main() {
 
     expect(find.byType(RecordingsListScreen), findsOneWidget);
     expect(
-      container.read(recordingsListNotifierProvider).selectedReviewFlag,
-      isNull,
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.all,
     );
   });
 
@@ -432,8 +441,8 @@ void main() {
     }
 
     expect(
-      container.read(recordingsListNotifierProvider).selectedReviewFlag,
-      PendencyKind.classification,
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.missing,
     );
     handle.dispose();
   });

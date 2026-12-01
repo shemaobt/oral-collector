@@ -18,8 +18,7 @@ Path: @/lib/features/recording/domain
 - Holds no Flutter, Riverpod, Drift, or `http` dependencies: every file
   here imports nothing but other domain types (the edit policy depends
   only on the auth `User` entity; `canRetryUpload` and `isRetryableFailure` in
-  `upload_status_actions.dart` import nothing at all,
-  `hasRetryableFailedUploads` reads only `LocalRecordingEntity`;
+  `upload_status_actions.dart` import nothing at all;
   `classification.dart` imports nothing at all). This keeps the rules
   headless-testable in isolation from any row or screen. The
   classification predicates are pure id-logic — they take genre/register
@@ -228,15 +227,13 @@ Path: @/lib/features/recording/domain
   ([/lib/features/auth/domain/entities/user.dart](../../auth/domain/entities/user.dart))
   and is fed the boolean result of `RoleNotifier.canManageProject`
   ([/lib/features/auth/data/providers/role_provider.dart](../../auth/data/providers/role_provider.dart)).
-- `upload_status_actions.dart` (ENG-46) holds two predicates gating
-  upload-adjacent affordances, both built on the shared `isRetryableFailure`
-  (ENG-404): `recording_detail_screen.dart`'s Retry button calls
-  `canRetryUpload`, and `recordings_list_screen.dart`'s bulk-retry button
-  calls `hasRetryableFailedUploads`. Both started as inline boolean
-  expressions in the presentation layer and moved here in two steps —
+- `upload_status_actions.dart` (ENG-46) holds the predicate gating
+  `recording_detail_screen.dart`'s Retry button, `canRetryUpload`, built on
+  the shared `isRetryableFailure` (ENG-404). It started as an inline boolean
+  expression in the presentation layer and moved here in two steps —
   extracted alongside the ENG-46 fix, then relocated from `presentation/`
-  into `domain/` as a pure follow-up refactor once it was clear neither
-  function touches Flutter, Riverpod, or Drift — following the
+  into `domain/` as a pure follow-up refactor once it was clear the
+  predicate touches none of Flutter, Riverpod, or Drift — following the
   `recording_edit_policy.dart` precedent above: same shape (a pure predicate
   consumed by exactly the screen it gates), same test placement under
   `test/features/recording/domain/`. ENG-407 deliberately did **not** add a
@@ -272,27 +269,15 @@ Path: @/lib/features/recording/domain
   `failed_conflict`, `failed_description`, and `failed_missing_file` are
   excluded: each would be refused the same way on the next attempt (a
   duplicate title, a description under the minimum, or no audio file at
-  all), and each already has its own banner leading to its own fix. Both
-  `canRetryUpload` and `hasRetryableFailedUploads` below delegate to it, so
-  the two affordances cannot disagree about which statuses a retry can
-  touch.
+  all), and each already has its own banner leading to its own fix.
+  `canRetryUpload` below and `LocalRecordingRepository.requeueFailedUploads`
+  agree on it.
 - `canRetryUpload(uploadStatus, retryCount)` returns true for
   `isRetryableFailure(uploadStatus)` or `local` with `retryCount > 0` (a row
   that already burned at least one attempt before landing back on `local`,
   e.g. via `resetAndRetry`). It excludes `uploading`: the upload is already
   happening, so offering Retry there would queue a second attempt on top of
   the one in flight and reset a budget that has not actually been spent.
-- `hasRetryableFailedUploads(recordings)` is true iff at least one entity in
-  the iterable satisfies `isRetryableFailure`. It mirrors — deliberately, by
-  scope not by shared code — the `WHERE` clause
-  `LocalRecordingRepository.requeueFailedUploads` uses (see
-  [../data/repositories/docs.md](../data/repositories/docs.md)), so the
-  list's bulk-retry button only ever appears over a set the write would
-  actually touch. Nothing enforces the two stay in sync beyond both being
-  reviewed together and the shared `isRetryableFailure` predicate; a future
-  change to one without the other would reopen the ENG-46 shape of bug (an
-  affordance advertising an action it does not perform, or an action
-  reaching rows the button never showed).
 - `serverHasRecording({serverId, uploadStatus})` returns true only
   for a non-empty `serverId` whose `uploadStatus` is `uploaded` or
   `verified`; an empty string and a null id are the same "no id" case. Any

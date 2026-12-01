@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
@@ -158,4 +159,55 @@ void main() {
     expect(find.text(l10n.recording_blockNavTitle), findsOneWidget);
     expect(find.text('recording'), findsOneWidget);
   });
+
+  testWidgets(
+    'discard-and-leave on the root of a route goes home instead of popping the '
+    'last page',
+    (tester) async {
+      final fake = _FakeRecordingSessionNotifier(
+        const RecordingState(isRecording: true),
+      );
+      final router = GoRouter(
+        initialLocation: '/record',
+        routes: [
+          GoRoute(
+            path: '/home',
+            builder: (_, _) => const Scaffold(body: Text('home')),
+          ),
+          GoRoute(
+            path: '/record',
+            builder: (_, _) => const RecordingNavigationGuard(
+              child: Scaffold(body: Text('recording')),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            recordingSessionNotifierProvider.overrideWith(() => fake),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(AppLocalizationsEn().recording_blockNavDiscardAndLeave),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(fake._discardCallCount, 1);
+      expect(find.text('home'), findsOneWidget);
+      expect(find.text('recording'), findsNothing);
+    },
+  );
 }

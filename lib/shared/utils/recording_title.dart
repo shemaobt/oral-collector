@@ -13,14 +13,15 @@ String defaultRecordingTitle({
     intl.DateFormat.localeExists,
     onFailure: (_) => 'en',
   );
-  final title = '${_dayAndMonth(known, at)}${_two(at.hour)}:${_two(at.minute)}';
+  final title =
+      '${recordingDayAndMonth(known, at)}${_two(at.hour)}:${_two(at.minute)}';
   if (!isTitleTaken(existing, title)) return title;
   return '$title:${_two(at.second)}';
 }
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
-String _dayAndMonth(String? locale, DateTime at) {
+String recordingDayAndMonth(String? locale, DateTime at) {
   final language = intl.Intl.shortLocale(locale ?? 'en');
   if (_monthWithDayMark.contains(language)) {
     return '${intl.DateFormat.MMMd(locale).format(at)} ';

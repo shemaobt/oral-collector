@@ -661,14 +661,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => '녹음 진행 중';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => '중지';
 
   @override
@@ -855,6 +847,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sendState_missingDetails => '정보 부족';
+
+  @override
+  String get sendState_paused => '멈춤';
+
+  @override
+  String get recordings_noStoryteller => '이야기꾼 없음';
 
   @override
   String get when_now => '지금';
@@ -2066,10 +2064,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_stopRecording => '녹음 중지';
 
   @override
-  String get recording_stop => '중지';
+  String get recording_stop => '중지하고 저장';
 
   @override
-  String get recording_resume => '재개';
+  String get recording_resume => '계속';
+
+  @override
+  String get recording_resumeSpoken => '녹음 계속';
+
+  @override
+  String get recording_minimize => '최소화';
+
+  @override
+  String get recording_minimizeSpoken => '최소화. 앱을 사용하는 동안 녹음이 계속됩니다';
 
   @override
   String get recording_pause => '일시정지';
@@ -2207,7 +2214,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_continuedInBackground => '녹음이 백그라운드에서 계속되었습니다';
+  String get recording_continuedInBackground => '녹음이 백그라운드에서 계속되었습니다.';
 
   @override
   String get recording_continue => '계속';
@@ -2474,7 +2481,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filters_buttonLabel => '필터';
 
   @override
-  String get filters_sheetTitle => '녹음 필터';
+  String get filters_sheetTitle => '필터';
 
   @override
   String filters_removeFilter(String name) {
@@ -2538,6 +2545,38 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => '모든 항목';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return '$genre 하위 분류';
+  }
+
+  @override
+  String get filters_anySubcategory => '전체';
+
+  @override
+  String get filters_otherStoryteller => '다른 화자';
+
+  @override
+  String get filters_anyone => '누구나';
+
+  @override
+  String get filters_onlyNeedsCleaning => '정리 표시된 것만';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개 보기',
+      one: '녹음 1개 보기',
+      zero: '녹음 $count개 보기',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => '녹음 보기';
 
   @override
   String get detail_recordedBy => '녹음자';
@@ -2844,9 +2883,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get liveActivity_recordingStatus => '녹음 중';
 
   @override
-  String get liveActivity_recordingPausedStatus => '녹음 일시 중지';
-
-  @override
   String get liveActivity_uploadingStatus => '업로드 중';
 
   @override
@@ -2926,4 +2962,36 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       '오디오 내용이 보낸 것과 다르게 도착했습니다';
+
+  @override
+  String get recordings_viewAll => '전체';
+
+  @override
+  String get recordings_viewMissing => '빠진 정보';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return '빠진 정보 · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => '대기 중';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return '대기 중 · $count';
+  }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 전송 대기 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => '모두 다시 시도';
 }

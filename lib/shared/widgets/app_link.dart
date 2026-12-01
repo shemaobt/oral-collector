@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import 'brush_sign.dart';
 import 'pressable.dart';
 
 class AppLink extends StatelessWidget {
-  const AppLink({super.key, required this.label, required this.onPressed});
+  const AppLink({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.sign,
+  });
 
   final String label;
   final VoidCallback? onPressed;
+  final Sign? sign;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +43,17 @@ class AppLink extends StatelessWidget {
               ),
             ),
           ),
-      child: Text(label),
+      child: switch (sign) {
+        null => Text(label),
+        final sign => Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            BrushSign(sign, size: 14, color: c.foreground),
+            Flexible(child: Text(label)),
+          ],
+        ),
+      },
     );
   }
 }

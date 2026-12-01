@@ -673,15 +673,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle =>
-      'Perekaman sedang berlangsung';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'Berhenti';
 
   @override
@@ -878,6 +869,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sendState_missingDetails => 'Data belum lengkap';
+
+  @override
+  String get sendState_paused => 'Berhenti';
+
+  @override
+  String get recordings_noStoryteller => 'Tanpa pencerita';
 
   @override
   String get when_now => 'sekarang';
@@ -2138,10 +2135,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_stopRecording => 'Hentikan perekaman';
 
   @override
-  String get recording_stop => 'Berhenti';
+  String get recording_stop => 'Berhenti dan simpan';
 
   @override
   String get recording_resume => 'Lanjutkan';
+
+  @override
+  String get recording_resumeSpoken => 'Lanjutkan merekam';
+
+  @override
+  String get recording_minimize => 'Kecilkan';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'Kecilkan. Rekaman terus berjalan saat Anda memakai aplikasi';
 
   @override
   String get recording_pause => 'Jeda';
@@ -2286,7 +2293,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground =>
-      'Perekaman berlanjut di latar belakang';
+      'Rekaman berlanjut di latar belakang.';
 
   @override
   String get recording_continue => 'Lanjutkan';
@@ -2574,7 +2581,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get filters_buttonLabel => 'Filter';
 
   @override
-  String get filters_sheetTitle => 'Saring rekaman';
+  String get filters_sheetTitle => 'Saring';
 
   @override
   String filters_removeFilter(String name) {
@@ -2639,6 +2646,39 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'Semua bidang';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'Subkategori $genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'Apa saja';
+
+  @override
+  String get filters_otherStoryteller => 'Lainnya';
+
+  @override
+  String get filters_anyone => 'Siapa saja';
+
+  @override
+  String get filters_onlyNeedsCleaning =>
+      'Hanya yang ditandai untuk dibersihkan';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lihat $count rekaman',
+      one: 'Lihat 1 rekaman',
+      zero: 'Lihat $count rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'Lihat rekaman';
 
   @override
   String get detail_recordedBy => 'Direkam oleh';
@@ -2951,9 +2991,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get liveActivity_recordingStatus => 'Merekam';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'Rekaman dijeda';
-
-  @override
   String get liveActivity_uploadingStatus => 'Mengunggah';
 
   @override
@@ -3037,4 +3074,36 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'isi audio tiba berbeda dari yang dikirim';
+
+  @override
+  String get recordings_viewAll => 'Semua';
+
+  @override
+  String get recordings_viewMissing => 'Belum lengkap';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'Belum lengkap · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'Menunggu';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'Menunggu · $count';
+  }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count menunggu dikirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'Coba semua lagi';
 }

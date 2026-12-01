@@ -238,12 +238,7 @@ class LocalRecordingRepository {
 
   Future<List<LocalRecording>> getPendingUploads() async {
     return (_db.select(_db.localRecordings)
-          ..where(
-            (t) =>
-                t.uploadStatus.equals('local') |
-                t.uploadStatus.equals('failed') |
-                t.uploadStatus.equals('uploading'),
-          )
+          ..where((t) => t.uploadStatus.isIn(willSendStatuses))
           ..orderBy([
             (t) => OrderingTerm.asc(t.createdAt),
             (t) => OrderingTerm.asc(t.id),
@@ -460,6 +455,23 @@ class LocalRecordingRepository {
           ..where((t) => t.uploadStatus.equals('uploading')))
         .write(const LocalRecordingsCompanion(uploadStatus: Value('local')));
   }
+
+  Future<void> claimUnowned(String userId) => _db.transaction(() async {
+    await (_db.update(_db.localRecordings)..where(
+          (t) =>
+              t.userId.isNull() &
+              t.uploadStatus.isIn(const ['uploaded', 'verified']).not(),
+        ))
+        .write(LocalRecordingsCompanion(userId: Value(userId)));
+    await (_db.update(_db.localRecordings)..where(
+          (t) =>
+              t.metadataEditedByUserId.isNull() &
+              t.metadataSyncStatus.equals(MetadataSyncStatus.synced).not() &
+              t.serverId.isNotNull() &
+              t.serverId.equals('').not(),
+        ))
+        .write(LocalRecordingsCompanion(metadataEditedByUserId: Value(userId)));
+  });
 
   /// Stores what the server says the recording still owes (ENG-379).
   ///

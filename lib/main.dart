@@ -31,6 +31,7 @@ import 'features/recording/data/services/web_audio_sweeper.dart';
 import 'features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'features/sync/data/providers.dart';
 import 'features/sync/data/services/background_upload_coordinator.dart';
+import 'features/sync/data/services/unowned_pending_claim.dart';
 import 'features/sync/data/services/upload_progress_visualizer.dart';
 import 'features/sync/presentation/notifiers/sync_notifier.dart';
 import 'l10n/app_localizations.dart';
@@ -113,6 +114,11 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
       unawaited(
         ref.read(authNotifierProvider.notifier).refreshSessionIfOnline(),
       );
+      ref.listenManual(unownedPendingClaimProvider, (_, claim) {
+        if (claim case AsyncError(:final error, :final stackTrace)) {
+          ref.read(errorReporterProvider).reportError(error, stackTrace);
+        }
+      }, fireImmediately: true);
 
       // Reclaim recordings orphaned in `uploading` by a mid-upload crash so the
       // queue drains them again; must run before sync/listeners go live.

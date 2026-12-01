@@ -38,15 +38,19 @@ class SaveRecordingNotifier
 
   bool _busy = false;
   bool _touched = false;
+  String? _owner;
 
   @override
   SaveRecordingState build(SaveRecordingTarget arg) {
+    _owner = ref.read(authNotifierProvider).currentUser?.id;
     unawaited(_restore());
     return const SaveRecordingState();
   }
 
   Future<void> _restore() async {
-    final draft = await _drafts.read(arg.filePath);
+    final owner = _owner;
+    if (owner == null) return;
+    final draft = await _drafts.read(owner, arg.filePath);
     if (draft == null || _touched) return;
     state = SaveRecordingState(
       storytellerId: draft.storytellerId,
@@ -68,8 +72,11 @@ class SaveRecordingNotifier
   void _change(SaveRecordingState next) {
     _touched = true;
     state = next;
+    final owner = _owner;
+    if (owner == null) return;
     unawaited(
       _drafts.write(
+        owner,
         arg.filePath,
         ConfirmationDraft(
           title: '',
@@ -131,7 +138,8 @@ class SaveRecordingNotifier
         durationSeconds: result.durationSeconds,
       );
     }
-    await _drafts.clear(result.filePath);
+    final owner = _owner;
+    if (owner != null) await _drafts.clear(owner, result.filePath);
     unawaited(sync.processQueue());
   }
 

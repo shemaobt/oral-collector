@@ -13,6 +13,7 @@ import 'package:oral_collector/features/recording/data/local_recording_to_entity
 import 'package:oral_collector/features/recording/data/server_to_local_recording.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -173,7 +174,9 @@ void main() {
         read: () => const HomeState(incompleteCount: 3, notFinishedCount: 4),
         extra: overrides,
       );
-      app.read(recordingsListNotifierProvider.notifier)
+      final notifier = app.read(recordingsListNotifierProvider.notifier);
+      await notifier.setView(RecordingsView.missing, refresh: false);
+      notifier
         ..setGenreFilter('g1')
         ..setSubcategoryFilter('s1')
         ..setSearchQuery('hunter');
@@ -187,6 +190,10 @@ void main() {
       expect(list.selectedGenreId, isNull);
       expect(list.selectedSubcategoryId, isNull);
       expect(list.searchQuery, isEmpty);
+      expect(
+        list.view,
+        label == 'See all' ? RecordingsView.all : RecordingsView.missing,
+      );
       expect(
         tester.widget<TextField>(find.byType(TextField).first).controller!.text,
         isEmpty,
