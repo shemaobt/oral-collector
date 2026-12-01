@@ -621,6 +621,20 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_saved => 'Rekodi imehifadhiwa';
 
   @override
+  String get saveForm_whoTold => 'Nani alisimulia?';
+
+  @override
+  String get saveForm_other => 'Mwingine';
+
+  @override
+  String get saveForm_otherPerson => 'Chagua mtu mwingine';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'Hatua $step kati ya $total';
+  }
+
+  @override
   String get recording_uploading => 'Inapakia rekodi…';
 
   @override

@@ -1232,6 +1232,30 @@ abstract class AppLocalizations {
   /// **'Recording saved'**
   String get recording_saved;
 
+  /// No description provided for @saveForm_whoTold.
+  ///
+  /// In en, this message translates to:
+  /// **'Who told it?'**
+  String get saveForm_whoTold;
+
+  /// No description provided for @saveForm_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get saveForm_other;
+
+  /// No description provided for @saveForm_otherPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another person'**
+  String get saveForm_otherPerson;
+
+  /// No description provided for @saveForm_stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String saveForm_stepOf(int step, int total);
+
   /// No description provided for @recording_uploading.
   ///
   /// In en, this message translates to:

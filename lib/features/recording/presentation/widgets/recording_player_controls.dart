@@ -37,7 +37,7 @@ class RecordingPlayerControls extends ConsumerWidget {
           height: _barHeight,
           child: Row(
             children: [
-              _PlayPauseDisc(player: player, onTap: notifier.togglePlay),
+              PlayPauseDisc(player: player, onTap: notifier.togglePlay),
               SizedBox(width: _gap - _discSlack),
               Expanded(
                 child: _WaveAndTime(
@@ -56,8 +56,8 @@ class RecordingPlayerControls extends ConsumerWidget {
   }
 }
 
-class _PlayPauseDisc extends StatelessWidget {
-  const _PlayPauseDisc({required this.player, required this.onTap});
+class PlayPauseDisc extends StatelessWidget {
+  const PlayPauseDisc({super.key, required this.player, required this.onTap});
 
   final AudioPlayer player;
   final VoidCallback onTap;

@@ -204,6 +204,10 @@
   "recording_leaveMessage": "音频会保留 — 你可以稍后从未保存的录音中继续完成。现在删除将无法恢复。",
   "recording_keepForLater": "留待稍后",
   "recording_saved": "录音已保存",
+  "saveForm_whoTold": "谁讲述的？",
+  "saveForm_other": "其他",
+  "saveForm_otherPerson": "选择其他人",
+  "saveForm_stepOf": "第 {step} 步，共 {total} 步",
   "recording_uploading": "正在上传录音…",
   "recording_uploadFailed": "上传失败:{error}",
   "@recording_uploadFailed": {

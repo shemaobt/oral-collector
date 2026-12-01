@@ -190,6 +190,10 @@
   "recording_leaveMessage": "Rekoding i stap yet — yu inap pinisim bihain long ol rekoding i no seiv yet. Sapos yu tromoi nau, em bai lus olgeta.",
   "recording_keepForLater": "Holim bilong bihain",
   "recording_saved": "Rekoding i sev pinis",
+  "saveForm_whoTold": "Husat i stori?",
+  "saveForm_other": "Narapela",
+  "saveForm_otherPerson": "Makim narapela man",
+  "saveForm_stepOf": "Step {step} long {total}",
   "recording_uploading": "Wok long aplotim rekoding…",
   "recording_uploadFailed": "Aplot i bagarap: {error}",
   "@recording_uploadFailed": {
