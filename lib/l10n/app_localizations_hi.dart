@@ -3207,4 +3207,53 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recordings_missingFailedRest => 'अभी बाकी नहीं देख सके।';
+
+  @override
+  String get profile_leavePendingTitle => 'इस डिवाइस पर अभी भी रिकॉर्डिंग हैं';
+
+  @override
+  String profile_leavePendingUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count रिकॉर्डिंग अभी तक भेजी नहीं गई हैं। वे यहीं रखी रहती हैं और इस डिवाइस पर दोबारा लॉग इन करने पर ही आगे बढ़ती हैं।',
+      one:
+          '1 रिकॉर्डिंग अभी तक भेजी नहीं गई है। वह यहीं रखी रहती है और इस डिवाइस पर दोबारा लॉग इन करने पर ही आगे बढ़ती है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count रिकॉर्डिंग अभी तक सहेजी नहीं गई हैं। वे यहीं रखी रहती हैं और इस डिवाइस पर दोबारा लॉग इन करने पर ही आगे बढ़ती हैं।',
+      one:
+          '1 रिकॉर्डिंग अभी तक सहेजी नहीं गई है। वह यहीं रखी रहती है और इस डिवाइस पर दोबारा लॉग इन करने पर ही आगे बढ़ती है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingBoth(int unsent, int unsaved) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unsent,
+      locale: localeName,
+      other: '$unsent रिकॉर्डिंग अभी तक भेजी नहीं गई हैं',
+      one: '1 रिकॉर्डिंग अभी तक भेजी नहीं गई है',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unsaved,
+      locale: localeName,
+      other: '$unsaved सहेजी नहीं गई हैं',
+      one: '1 सहेजी नहीं गई है',
+    );
+    return '$_temp0 और $_temp1। वे यहीं रखी रहती हैं और इस डिवाइस पर दोबारा लॉग इन करने पर ही आगे बढ़ती हैं।';
+  }
+
+  @override
+  String get profile_leaveAnyway => 'फिर भी लॉग आउट करें';
 }

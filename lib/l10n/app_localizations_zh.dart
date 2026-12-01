@@ -3054,4 +3054,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recordings_missingFailedRest => '暂时无法查看其余内容。';
+
+  @override
+  String get profile_leavePendingTitle => '此设备上还有录音';
+
+  @override
+  String profile_leavePendingUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条录音尚未发送。它们保存在这里，只有你在此设备上重新登录后才会继续。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条录音尚未保存。它们保存在这里，只有你在此设备上重新登录后才会继续。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingBoth(int unsent, int unsaved) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unsent,
+      locale: localeName,
+      other: '$unsent 条录音尚未发送',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unsaved,
+      locale: localeName,
+      other: '$unsaved 条尚未保存',
+    );
+    return '$_temp0，$_temp1。它们保存在这里，只有你在此设备上重新登录后才会继续。';
+  }
+
+  @override
+  String get profile_leaveAnyway => '仍然退出登录';
 }

@@ -3243,4 +3243,54 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recordings_missingFailedRest =>
       'Impossible de voir le reste pour l\'instant.';
+
+  @override
+  String get profile_leavePendingTitle =>
+      'Il reste des enregistrements sur cet appareil';
+
+  @override
+  String profile_leavePendingUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count enregistrements n\'ont pas encore été envoyés. Ils restent ici et ne repartent que lorsque vous vous reconnectez sur cet appareil.',
+      one:
+          '1 enregistrement n\'a pas encore été envoyé. Il reste ici et ne repart que lorsque vous vous reconnectez sur cet appareil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count enregistrements n\'ont pas encore été sauvegardés. Ils restent ici et ne repartent que lorsque vous vous reconnectez sur cet appareil.',
+      one:
+          '1 enregistrement n\'a pas encore été sauvegardé. Il reste ici et ne repart que lorsque vous vous reconnectez sur cet appareil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingBoth(int unsent, int unsaved) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unsent,
+      locale: localeName,
+      other: '$unsent enregistrements n\'ont pas encore été envoyés',
+      one: '1 enregistrement n\'a pas encore été envoyé',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unsaved,
+      locale: localeName,
+      other: '$unsaved n\'ont pas été sauvegardés',
+      one: '1 n\'a pas été sauvegardé',
+    );
+    return '$_temp0 et $_temp1. Ils restent ici et ne repartent que lorsque vous vous reconnectez sur cet appareil.';
+  }
+
+  @override
+  String get profile_leaveAnyway => 'Se déconnecter quand même';
 }
