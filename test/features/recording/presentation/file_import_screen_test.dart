@@ -1,0 +1,238 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../support/system_ffmpeg.dart';
+
+const _projectId = 'proj-1';
+
+class _FakeProjectNotifier extends ProjectNotifier {
+  @override
+  ProjectState build() => const ProjectState(
+    activeProject: Project(id: _projectId, name: 'P', languageId: 'l1'),
+  );
+}
+
+class _FakeSyncNotifier extends SyncNotifier {
+  @override
+  SyncState build() => const SyncState(isOnline: false);
+
+  @override
+  Future<void> processQueue() async {}
+}
+
+class _FakeRecordingsList extends RecordingsListNotifier {
+  @override
+  Future<void> fetchRecordings() async {}
+}
+
+class _Picker extends FilePicker {
+  _Picker(this.paths);
+
+  final List<String> paths;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async => FilePickerResult([
+    for (final path in paths)
+      PlatformFile(
+        path: path,
+        name: path.split('/').last,
+        size: File(path).lengthSync(),
+      ),
+  ]);
+}
+
+class _SecondWriteFailsOnce extends LocalRecordingRepository {
+  _SecondWriteFailsOnce(super.db);
+
+  var _failed = false;
+
+  @override
+  Future<void> insertRecording(LocalRecordingsCompanion data) async {
+    if (!_failed && data.title.value == 'canto-roca') {
+      _failed = true;
+      throw const FileSystemException('No space left on device');
+    }
+    await super.insertRecording(data);
+  }
+}
+
+void main() {
+  final l10nEn = AppLocalizationsEn();
+  final sources = Directory.systemTemp.createTempSync('eng3190_');
+  final wav = '${sources.path}/relato-aldeia.wav';
+  final m4a = '${sources.path}/canto-roca.m4a';
+  late AppDatabase db;
+
+  setUpAll(() async {
+    await runSystemFFmpeg('-y -f lavfi -i "sine=duration=1" "$wav"');
+    await writeToneM4a(m4a, seconds: 2);
+  });
+
+  tearDownAll(() => sources.deleteSync(recursive: true));
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    final docs = sources.createTempSync('docs_');
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+  });
+
+  Future<void> openImport(
+    WidgetTester tester,
+    List<String> chosen, {
+    LocalRecordingRepository? repo,
+  }) async {
+    FilePicker.platform = _Picker(chosen);
+    final router = GoRouter(
+      initialLocation: '/recordings',
+      routes: [
+        GoRoute(path: '/recordings', builder: (_, _) => const Text('list')),
+        GoRoute(
+          path: '/import-file',
+          builder: (_, _) => const FileImportScreen(),
+        ),
+        GoRoute(
+          path: '/recording/:id',
+          builder: (_, state) => Text('ficha ${state.pathParameters['id']}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        projectNotifierProvider.overrideWith(_FakeProjectNotifier.new),
+        syncNotifierProvider.overrideWith(_FakeSyncNotifier.new),
+        recordingsListNotifierProvider.overrideWith(_FakeRecordingsList.new),
+        localRecordingRepositoryProvider.overrideWithValue(
+          repo ?? LocalRecordingRepository(db),
+        ),
+        compressToM4aProvider.overrideWithValue(
+          (input, output) =>
+              compressToM4a(input, output, runner: runSystemFFmpeg),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+        ),
+      ),
+    );
+    unawaited(router.push('/import-file'));
+  }
+
+  Future<void> waitFor(WidgetTester tester, String text) async {
+    for (var i = 0; i < 250 && find.text(text).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Durations.short1));
+      await tester.pump(Durations.short1);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text(text), findsOneWidget);
+  }
+
+  Future<List<LocalRecording>> rows(WidgetTester tester) async =>
+      (await tester.runAsync(() => db.select(db.localRecordings).get()))!;
+
+  testWidgets('chosen files enter the list at once without a ficha', (
+    tester,
+  ) async {
+    await openImport(tester, [wav, m4a]);
+    await waitFor(tester, l10nEn.import_importedCount(2));
+
+    expect(find.text('list'), findsOneWidget);
+    final written = await rows(tester);
+    for (final r in written) {
+      expect(r.projectId, _projectId);
+      expect([r.genreId, r.subcategoryId], ['unclassified', 'unclassified']);
+      expect([
+        r.registerId,
+        r.storytellerId,
+        r.description,
+      ], everyElement(null));
+      expect(r.uploadStatus, 'local');
+      expect(File(r.localFilePath).existsSync(), isTrue);
+    }
+    expect(
+      {for (final r in written) r.title: r.format},
+      {'relato-aldeia': 'm4a', 'canto-roca': 'm4a'},
+    );
+
+    await tester.tap(find.text(l10nEn.recording_completeFicha));
+    await tester.pumpAndSettle();
+    expect(find.text('ficha ${written.first.id}'), findsOneWidget);
+  });
+
+  testWidgets('one file is announced in the singular', (tester) async {
+    await openImport(tester, [m4a]);
+    await waitFor(tester, l10nEn.import_importedCount(1));
+  });
+
+  testWidgets('a failed write keeps the first file; retry writes the second', (
+    tester,
+  ) async {
+    await openImport(tester, [wav, m4a], repo: _SecondWriteFailsOnce(db));
+    await waitFor(tester, l10nEn.common_retry);
+    final kept = (await rows(tester)).single;
+    expect(kept.title, 'relato-aldeia');
+
+    await tester.tap(find.text(l10nEn.common_retry));
+    await waitFor(tester, l10nEn.import_importedCount(2));
+
+    final titles = {for (final r in await rows(tester)) r.title: r.id};
+    expect(titles, {'relato-aldeia': kept.id, 'canto-roca': isNotNull});
+  });
+}
