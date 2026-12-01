@@ -760,38 +760,6 @@ void main() {
   });
 
   group('error handling', () {
-    test('401 response marks as non-retryable', () async {
-      final testFile = File('${tempDir.path}/auth_fail.m4a');
-      testFile.writeAsBytesSync(Uint8List(1024));
-
-      final rec = makeRecording(localFilePath: testFile.path);
-
-      when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      stubQueue([rec]);
-      stubRepoForUpload(testFile.path);
-
-      final httpClient = MockClient((request) async {
-        if (request.method == 'POST' &&
-            request.url.path == '/api/oc/recordings') {
-          return http.Response('Unauthorized', 401);
-        }
-        return http.Response('Not Found', 404);
-      });
-
-      final engine = buildEngine(httpClient);
-
-      await engine.processQueue();
-
-      verify(
-        () => mockRepo.updateRecording(
-          'rec-1',
-          any(that: isA<LocalRecordingsCompanion>()),
-        ),
-      ).called(greaterThanOrEqualTo(1));
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
-      httpClient.close();
-    });
-
     test('500 response marks as retryable failure', () async {
       final testFile = File('${tempDir.path}/server_err.m4a');
       testFile.writeAsBytesSync(Uint8List(1024));
@@ -1574,6 +1542,42 @@ void main() {
       expect(postedTitles, isEmpty);
       expect(await db.select(db.localRecordings).get(), before);
     });
+
+    for (final refused in [
+      '/api/oc/recordings',
+      '/api/oc/recordings/upload-url',
+      '/api/oc/recordings/resumable-upload-url',
+      '/api/oc/recordings/srv-a/confirm-upload',
+    ]) {
+      test('a 401 at $refused leaves the recording pending', () async {
+        await repo.updateRecording(
+          'a',
+          LocalRecordingsCompanion(
+            uploadStatus: const Value('failed'),
+            retryCount: const Value(2),
+            lastRetryAt: Value(DateTime(2024)),
+            fileSizeBytes: Value(refused.contains('resumable') ? 5 << 20 : 1),
+          ),
+        );
+        answer = (request) => http.Response(
+          jsonEncode({
+            'id': 'srv-a',
+            'upload_url': 'https://gcs.test/a',
+            'session_uri': 'https://gcs.test/s',
+          }),
+          request.url.path == refused ? 401 : 200,
+        );
+
+        await engineFor('A').processQueue();
+
+        final a = await repo.getRecordingById('a');
+        expect(postedPaths, contains(refused));
+        expect(
+          (a!.uploadStatus, a.retryCount, a.lastRetryAt),
+          ('failed', 2, DateTime(2024)),
+        );
+      });
+    }
 
     test(
       'a person change between recordings sends no more of theirs',
