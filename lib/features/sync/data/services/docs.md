@@ -53,6 +53,15 @@ Path: @/lib/features/sync/data/services
 
 ### Core Implementation
 
+- `unownedPendingClaimProvider` (ENG-3299) gives every pending item with no
+  owner to whoever is signed in, at the app's opening and at each sign-in: a
+  recording not on the server (`userId`), any recording session (`userId`), a
+  storyteller not yet sent (`createdByUserId`) and a pending edit
+  (`metadataEditedByUserId`). Each kind's `claimUnowned` writes only rows whose
+  owner is `null`, so an owned item never changes hands, and a recording the
+  server holds (`uploaded` / `verified`) keeps its author. Nobody signed in
+  writes nothing. `main.dart` keeps it alive with `listenManual` and reports a
+  failed claim.
 - `UploadForegroundService.start` calls `FlutterForegroundTask.init` before
   every start because recording and upload use different notification
   channels (`upload_foreground` vs `recording_foreground`); the active

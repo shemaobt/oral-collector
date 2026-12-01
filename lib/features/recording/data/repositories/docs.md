@@ -471,6 +471,10 @@ Path: @/lib/features/recording/data/repositories
 
 ### Things to Know
 
+- **`claimUnowned` (ENG-3299) fills an empty owner with the signed-in
+  person.** It never overwrites a set owner, and it skips rows the server
+  holds, whose author the heal path fills from the server instead.
+
 - **`cacheDownloadedAudio` is transactional and idempotent.** Repeated
   calls with different `localFilePath` values converge to the latest
   path; metadata is established on first insert and never overwritten by

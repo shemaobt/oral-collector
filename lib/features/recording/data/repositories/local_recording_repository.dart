@@ -456,6 +456,23 @@ class LocalRecordingRepository {
         .write(const LocalRecordingsCompanion(uploadStatus: Value('local')));
   }
 
+  Future<void> claimUnowned(String userId) => _db.transaction(() async {
+    await (_db.update(_db.localRecordings)..where(
+          (t) =>
+              t.userId.isNull() &
+              t.uploadStatus.isIn(const ['uploaded', 'verified']).not(),
+        ))
+        .write(LocalRecordingsCompanion(userId: Value(userId)));
+    await (_db.update(_db.localRecordings)..where(
+          (t) =>
+              t.metadataEditedByUserId.isNull() &
+              t.metadataSyncStatus.equals(MetadataSyncStatus.synced).not() &
+              t.serverId.isNotNull() &
+              t.serverId.equals('').not(),
+        ))
+        .write(LocalRecordingsCompanion(metadataEditedByUserId: Value(userId)));
+  });
+
   /// Stores what the server says the recording still owes (ENG-379).
   ///
   /// Its own write rather than a field on the typed metadata writes: the flags
