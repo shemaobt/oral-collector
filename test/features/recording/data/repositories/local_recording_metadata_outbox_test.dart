@@ -24,10 +24,14 @@ void main() {
   });
   tearDown(() => db.close());
 
+  Future<void> markPending(String id, Set<PendingMetadataField> fields) =>
+      repo.markMetadataPending(id, fields, editedBy: 'user-a');
+
   Future<void> seed({
     String id = 'rec-1',
     String? serverId = 'srv-1',
     DateTime? createdAt,
+    String? userId,
   }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
@@ -36,6 +40,7 @@ void main() {
         genreId: const Value('genre-1'),
         localFilePath: Value('/audio/$id.m4a'),
         serverId: Value(serverId),
+        userId: Value(userId),
         uploadStatus: const Value('verified'),
         recordedAt: Value(DateTime.utc(2026, 5, 1)),
         createdAt: Value(createdAt ?? DateTime.utc(2026, 5, 1)),
@@ -47,9 +52,7 @@ void main() {
     test('names the fields and queues the row', () async {
       await seed();
 
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.cleaningStatus,
-      });
+      await markPending('rec-1', {PendingMetadataField.cleaningStatus});
 
       final row = (await repo.getRecordingById('rec-1'))!;
       expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
@@ -58,9 +61,22 @@ void main() {
       });
     });
 
+    test('a manager editing an author\'s recording is who the edit belongs '
+        'to', () async {
+      await seed(userId: 'author-c');
+
+      await repo.markMetadataPending('rec-1', {
+        PendingMetadataField.title,
+      }, editedBy: 'manager-a');
+
+      final row = (await repo.getRecordingById('rec-1'))!;
+      expect(row.metadataEditedByUserId, 'manager-a');
+      expect(row.userId, 'author-c');
+    });
+
     test('survives a restart', () async {
       await seed();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       // A fresh repository over the same database is what the next launch
       // sees: the pendency is a column, not something held in memory.
@@ -77,10 +93,8 @@ void main() {
     test('unions successive edits instead of replacing them', () async {
       await seed();
 
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.description,
-      });
+      await markPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.description});
 
       final row = (await repo.getRecordingById('rec-1'))!;
       expect(decodePendingMetadataFields(row.pendingMetadataJson), {
@@ -94,13 +108,13 @@ void main() {
       // row drainable again. This is the exit from a title clash — the rename
       // is what clears it.
       await seed();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
       await repo.markMetadataSyncTerminal(
         'rec-1',
         status: MetadataSyncStatus.failedConflict,
       );
 
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       final row = (await repo.getRecordingById('rec-1'))!;
       expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
@@ -114,8 +128,8 @@ void main() {
       await seed(id: 'newer', createdAt: DateTime.utc(2026, 5, 2));
       await seed(id: 'older', createdAt: DateTime.utc(2026, 5, 1));
       await seed(id: 'quiet');
-      await repo.markMetadataPending('newer', {PendingMetadataField.title});
-      await repo.markMetadataPending('older', {PendingMetadataField.title});
+      await markPending('newer', {PendingMetadataField.title});
+      await markPending('older', {PendingMetadataField.title});
 
       final pending = await repo.getPendingMetadataSyncs();
 
@@ -126,14 +140,14 @@ void main() {
       // Without a serverId there is nothing to PATCH — the metadata rides along
       // on the upload's create call instead.
       await seed(id: 'rec-1', serverId: null);
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       expect(await repo.getPendingMetadataSyncs(), isEmpty);
     });
 
     test('never a row parked in a terminal state', () async {
       await seed();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
       await repo.markMetadataSyncTerminal(
         'rec-1',
         status: MetadataSyncStatus.failedForbidden,
@@ -148,7 +162,7 @@ void main() {
       'drops the pushed fields and leaves the row out of the queue',
       () async {
         await seed();
-        await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+        await markPending('rec-1', {PendingMetadataField.title});
 
         await repo.clearPendingMetadataFields('rec-1', {
           PendingMetadataField.title,
@@ -167,7 +181,7 @@ void main() {
       // retired again on its first failure. Only markMetadataPending revives a
       // row, and it says so: with a fresh budget.
       await seed();
-      await repo.markMetadataPending('rec-1', {
+      await markPending('rec-1', {
         PendingMetadataField.title,
         PendingMetadataField.cleaningStatus,
       });
@@ -193,7 +207,7 @@ void main() {
       // Nothing outstanding means no verdict left to keep, so the row goes back
       // to a clean slate rather than wearing a refusal about an empty set.
       await seed();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
       await repo.markMetadataSyncTerminal(
         'rec-1',
         status: MetadataSyncStatus.failedForbidden,
@@ -211,7 +225,7 @@ void main() {
 
     test('keeps the row queued while something is still owed', () async {
       await seed();
-      await repo.markMetadataPending('rec-1', {
+      await markPending('rec-1', {
         PendingMetadataField.title,
         PendingMetadataField.cleaningStatus,
       });
@@ -231,7 +245,7 @@ void main() {
   group('spending the retry budget', () {
     test('counts one attempt and stamps the time', () async {
       await seed();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       await repo.markMetadataSyncFailed('rec-1');
 
@@ -243,7 +257,7 @@ void main() {
 
     test('retires the row on the attempt that spends the last one', () async {
       await seed();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       for (var i = 0; i < kMaxUploadRetries; i++) {
         await repo.markMetadataSyncFailed('rec-1');

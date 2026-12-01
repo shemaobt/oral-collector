@@ -246,6 +246,7 @@ void main() {
       newDurationSeconds: boostedDuration,
       newFileSizeBytes: boostedSize,
       newFormat: newFormat,
+      editedBy: 'user-a',
     );
   }
 

@@ -483,6 +483,11 @@ Path: @/lib/features/recording/data/repositories
 - **`claimUnowned` (ENG-3299) fills an empty owner with the signed-in
   person.** It never overwrites a set owner, and it skips rows the server
   holds, whose author the heal path fills from the server instead.
+- **A pending edit belongs to who made it (ENG-3303).** `markMetadataPending`
+  and `replaceAudioAndQueueResend` take `editedBy`, the signed-in person, and
+  write it over any earlier maker: the fields owed keep accumulating, and the
+  edit is now the last editor's. It is not the recording's author, since a
+  manager or an admin may edit too.
 
 - **`cacheDownloadedAudio` is transactional and idempotent.** Repeated
   calls with different `localFilePath` values converge to the latest

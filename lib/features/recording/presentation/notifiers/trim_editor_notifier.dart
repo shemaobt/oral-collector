@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../shared/utils/recording_title.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
@@ -361,6 +362,7 @@ class TrimEditorNotifier
       originalTitle:
           recording.title ?? defaultRecordingTitle(locale: localeTag),
       localRepo: _localRepo,
+      editedBy: ref.read(authNotifierProvider).currentUser?.id,
       triggerUpload: ref.read(syncNotifierProvider.notifier).processQueue,
       boostPersisterFactory: _boostPersisterFactory,
       saveAsNewPersisterFactory: ref.read(recordingSaveAsNewPersisterProvider),
@@ -429,6 +431,7 @@ class _LocalSave {
     required this.recording,
     required this.originalTitle,
     required this.localRepo,
+    required this.editedBy,
     required this.triggerUpload,
     required this.boostPersisterFactory,
     required this.saveAsNewPersisterFactory,
@@ -439,6 +442,7 @@ class _LocalSave {
   final LocalRecordingEntity recording;
   final String originalTitle;
   final LocalRecordingRepository localRepo;
+  final String? editedBy;
   final Future<void> Function() triggerUpload;
   final RecordingBoostPersisterFactory boostPersisterFactory;
   final RecordingSaveAsNewPersisterFactory saveAsNewPersisterFactory;
@@ -462,6 +466,7 @@ class _LocalSave {
         newDurationSeconds: audio.durationSeconds,
         newFileSizeBytes: audio.fileSizeBytes,
         newFormat: audio.format,
+        editedBy: editedBy,
       );
 
   Future<void> splitInto(List<SplitSegmentSpec> segments) =>

@@ -21,6 +21,7 @@ import 'package:oral_collector/features/recording/presentation/trim_edit_decisio
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 
+import '../../../../support/signed_in.dart';
 import '../../../../support/system_ffmpeg.dart';
 
 const _recordingId = 'rec-1';
@@ -154,6 +155,7 @@ void main() {
       overrides: [
         localRecordingRepositoryProvider.overrideWithValue(repo),
         recordingApiRepositoryProvider.overrideWithValue(server),
+        signedInAs('user-a'),
         syncNotifierProvider.overrideWith(
           () => _CountingSyncNotifier(() => uploadKicks++),
         ),
@@ -230,6 +232,7 @@ void main() {
     expect(decodePendingMetadataFields(row.pendingMetadataJson), {
       PendingMetadataField.audio,
     });
+    expect(row.metadataEditedByUserId, 'user-a');
     expect(row.durationSeconds, closeTo(50, 0.1));
     expect(row.fileSizeBytes, File(row.localFilePath).lengthSync());
     expect(row.uploadStatus, 'local');

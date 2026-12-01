@@ -40,6 +40,7 @@ class RecordingBoostPersister {
     required double newDurationSeconds,
     required int newFileSizeBytes,
     String? newFormat,
+    required String? editedBy,
   }) async {
     await localRepo.replaceAudioAndQueueResend(
       recordingId: recording.id,
@@ -47,6 +48,7 @@ class RecordingBoostPersister {
       newDurationSeconds: newDurationSeconds,
       newFileSizeBytes: newFileSizeBytes,
       newFormat: newFormat,
+      editedBy: editedBy,
     );
 
     // After the write commits, and outside it: a file move cannot be rolled
