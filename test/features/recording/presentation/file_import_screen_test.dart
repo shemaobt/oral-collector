@@ -278,4 +278,35 @@ void main() {
       );
     });
   }
+
+  testWidgets('a retry while another save runs writes nothing twice', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    var cantoWrites = 0;
+    final repo = _Repo(db, (title) {
+      if (title != 'canto-roca') return null;
+      cantoWrites++;
+      if (cantoWrites == 1) {
+        throw const FileSystemException('No space left on device');
+      }
+      return cantoWrites == 2 ? gate.future : null;
+    });
+    await openImport(tester, [wav, m4a], repo: repo);
+    await waitFor(tester, l10nEn.common_retry);
+
+    final third = File(m4a).copySync('${sources.path}/terceiro.m4a').path;
+    FilePicker.platform = _Picker([third]);
+    await tester.tap(find.text(l10nEn.import_chooseFile));
+    await until(tester, () => cantoWrites == 2);
+    await tester.tap(find.text(l10nEn.common_retry));
+    gate.complete();
+    await waitFor(tester, l10nEn.import_importedCount(3));
+
+    expect((await rows(tester)).map((r) => r.title).toList()..sort(), [
+      'canto-roca',
+      'relato-aldeia',
+      'terceiro',
+    ]);
+  });
 }
