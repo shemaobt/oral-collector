@@ -176,7 +176,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           syncState: syncState,
           theme: theme,
           colors: colors,
-          onSyncNow: () => syncNowWithFeedback(context, ref),
+          onSyncNow: () {
+            if (refusedWhileRecording(context, ref)) return;
+            syncNowWithFeedback(context, ref);
+          },
           onWifiOnlyChanged: (value) {
             ref
                 .read(syncNotifierProvider.notifier)
