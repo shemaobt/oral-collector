@@ -2094,6 +2094,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get action_delete => 'Delete';
 
   @override
+  String get projectPage_recordings => 'recordings';
+
+  @override
+  String get projectPage_hoursRecorded => 'hours recorded';
+
+  @override
+  String get projectPage_incomplete => 'no record';
+
+  @override
   String get projectStats_recordings => 'Recordings';
 
   @override

@@ -2105,6 +2105,15 @@ class AppLocalizationsSw extends AppLocalizations {
   String get action_delete => 'Futa';
 
   @override
+  String get projectPage_recordings => 'rekodi';
+
+  @override
+  String get projectPage_hoursRecorded => 'saa zilizorekodiwa';
+
+  @override
+  String get projectPage_incomplete => 'bila fomu';
+
+  @override
   String get projectStats_recordings => 'Rekodi';
 
   @override

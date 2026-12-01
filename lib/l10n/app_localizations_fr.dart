@@ -2123,6 +2123,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get action_delete => 'Supprimer';
 
   @override
+  String get projectPage_recordings => 'enregistrements';
+
+  @override
+  String get projectPage_hoursRecorded => 'heures enregistrées';
+
+  @override
+  String get projectPage_incomplete => 'sans fiche';
+
+  @override
   String get projectStats_recordings => 'Enregistrements';
 
   @override

@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import 'app_tile.dart';
 import 'brush_number.dart';
+import 'brush_sign.dart';
 
 const double _radius = 18;
 const double _minWidth = 108;
@@ -16,11 +17,15 @@ class StatTile extends StatelessWidget {
     required this.value,
     required this.label,
     this.hot = false,
+    this.semanticLabel,
+    this.opens = false,
   });
 
   final String value;
   final String label;
   final bool hot;
+  final String? semanticLabel;
+  final bool opens;
 
   @override
   Widget build(BuildContext context) {
@@ -32,39 +37,62 @@ class StatTile extends StatelessWidget {
     );
     final ink = hot ? colors.accent : colors.foreground;
     return Semantics(
-      label: '$value $label',
+      container: true,
+      label: semanticLabel ?? '$value $label',
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: _minWidth),
         child: AppTile(
           radius: _radius,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: EdgeInsetsDirectional.fromSTEB(14, 14, opens ? 10 : 14, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final run in _runs(value))
-                    run.digits
-                        ? BrushNumber(
-                            run.text,
-                            height: _numberHeight,
-                            color: ink,
-                          )
-                        : Text(run.text, style: small),
-                ],
+              _Fit(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final run in _runs(value))
+                      run.digits
+                          ? BrushNumber(
+                              run.text,
+                              height: _numberHeight,
+                              color: ink,
+                            )
+                          : Text(run.text, style: small),
+                  ],
+                ),
               ),
               const SizedBox(height: SpacingScale.s8),
-              Text(label, style: small),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 3,
+                children: [
+                  Flexible(child: Text(label, style: small)),
+                  if (opens)
+                    BrushSign(Sign.next, size: 14, color: colors.secondary),
+                ],
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+class _Fit extends StatelessWidget {
+  const _Fit({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: child,
+  );
 }
 
 typedef _Run = ({String text, bool digits});
