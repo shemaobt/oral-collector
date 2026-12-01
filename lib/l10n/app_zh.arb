@@ -440,6 +440,14 @@
     }
   },
   "import_emptyFile": "空文件",
+  "import_importedCount": "{count, plural, =1{已导入 1 个音频} other{已导入 {count} 个音频}}",
+  "@import_importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "移动分类",
   "moveCategory_genre": "体裁",
   "moveCategory_subcategory": "子类别",

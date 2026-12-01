@@ -1172,6 +1172,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_emptyFile => 'ملف فارغ';
 
   @override
+  String import_importedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم استيراد $count مقاطع صوتية',
+      one: 'تم استيراد مقطع صوتي واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get import_dropHint => 'أسقط ملفات الصوت للاستيراد';
 
   @override

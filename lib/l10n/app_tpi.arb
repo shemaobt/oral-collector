@@ -381,6 +381,14 @@
     }
   },
   "import_emptyFile": "fail i emti",
+  "import_importedCount": "{count, plural, =1{1 odio i kam insait} other{{count} odio i kam insait}}",
+  "@import_importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "Muvim Kategori",
   "moveCategory_genre": "Kain",
   "moveCategory_subcategory": "Sabkategori",

@@ -1183,6 +1183,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_emptyFile => 'खाली फ़ाइल';
 
   @override
+  String import_importedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो इम्पोर्ट हुए',
+      one: '1 ऑडियो इम्पोर्ट हुआ',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get import_dropHint => 'आयात करने के लिए ऑडियो फ़ाइलें छोड़ें';
 
   @override

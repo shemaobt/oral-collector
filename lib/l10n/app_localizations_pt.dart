@@ -1179,6 +1179,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_emptyFile => 'arquivo vazio';
 
   @override
+  String import_importedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count áudios importados',
+      one: '1 áudio importado',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get import_dropHint => 'Solte arquivos de áudio para importar';
 
   @override

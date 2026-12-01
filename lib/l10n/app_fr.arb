@@ -381,6 +381,14 @@
     }
   },
   "import_emptyFile": "fichier vide",
+  "import_importedCount": "{count, plural, =1{1 audio importé} other{{count} audios importés}}",
+  "@import_importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "Déplacer la Catégorie",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Sous-catégorie",

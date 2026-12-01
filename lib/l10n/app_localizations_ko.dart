@@ -1135,6 +1135,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_emptyFile => '빈 파일';
 
   @override
+  String import_importedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개 가져옴',
+      one: '오디오 1개 가져옴',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get import_dropHint => '가져올 오디오 파일을 놓으세요';
 
   @override

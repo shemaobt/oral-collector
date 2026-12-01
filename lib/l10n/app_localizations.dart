@@ -2078,6 +2078,12 @@ abstract class AppLocalizations {
   /// **'empty file'**
   String get import_emptyFile;
 
+  /// No description provided for @import_importedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 audio imported} other{{count} audios imported}}'**
+  String import_importedCount(int count);
+
   /// No description provided for @import_dropHint.
   ///
   /// In en, this message translates to:

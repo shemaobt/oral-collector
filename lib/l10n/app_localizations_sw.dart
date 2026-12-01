@@ -1186,6 +1186,17 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_emptyFile => 'faili tupu';
 
   @override
+  String import_importedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauti $count zimeingizwa',
+      one: 'Sauti 1 imeingizwa',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get import_dropHint => 'Dondosha faili za sauti ili kuingiza';
 
   @override

@@ -381,6 +381,14 @@
     }
   },
   "import_emptyFile": "빈 파일",
+  "import_importedCount": "{count, plural, =1{오디오 1개 가져옴} other{오디오 {count}개 가져옴}}",
+  "@import_importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "분류 이동",
   "moveCategory_genre": "장르",
   "moveCategory_subcategory": "하위 분류",

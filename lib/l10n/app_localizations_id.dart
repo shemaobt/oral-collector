@@ -1167,6 +1167,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_emptyFile => 'file kosong';
 
   @override
+  String import_importedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio diimpor',
+      one: '1 audio diimpor',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get import_dropHint => 'Jatuhkan berkas audio untuk diimpor';
 
   @override
