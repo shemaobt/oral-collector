@@ -204,6 +204,7 @@ class SyncEngineImpl implements SyncEngine {
 
       final outcome = await _uploadRecording(
         recording,
+        sender: _uploadSender(recording),
         deleteAfterUpload: deleteAfterUpload,
         onProgress: onProgress,
       );
@@ -243,6 +244,7 @@ class SyncEngineImpl implements SyncEngine {
         entry =
             _uploadRecording(
                   recording,
+                  sender: _uploadSender(recording),
                   deleteAfterUpload: deleteAfterUpload,
                   onProgress: onProgress,
                 )
@@ -279,6 +281,7 @@ class SyncEngineImpl implements SyncEngine {
 
     await _uploadRecording(
       recording,
+      sender: _uploadSender(recording),
       deleteAfterUpload: deleteAfterUpload,
       onProgress: onProgress,
     );
@@ -303,15 +306,14 @@ class SyncEngineImpl implements SyncEngine {
 
   Future<_UploadOutcome> _uploadRecording(
     LocalRecording queued, {
-    String? sender,
+    required String? sender,
     bool deleteAfterUpload = false,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
   }) async {
     final id = queued.id;
     final localFilePath = queued.localFilePath;
-    final from = sender ?? (_owesAudio(queued) ? null : queued.userId);
-    if (from == null || from != _signedInUserId()) {
+    if (sender == null || sender != _signedInUserId()) {
       return _UploadOutcome.skipped;
     }
     try {
@@ -435,7 +437,7 @@ class SyncEngineImpl implements SyncEngine {
         );
       }
 
-      if (await _senderLeft(queued, from)) return _UploadOutcome.skipped;
+      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
       final uploadResult = await _uploadService.upload(
         recordingId: id,
         serverId: serverId,
@@ -459,7 +461,7 @@ class SyncEngineImpl implements SyncEngine {
         throw Exception('Upload failed: ${uploadResult.error}');
       }
 
-      if (await _senderLeft(queued, from)) return _UploadOutcome.skipped;
+      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
       final confirmBody = <String, dynamic>{};
       if (uploadResult.clientCrc32c != null) {
         confirmBody['crc32c'] = uploadResult.clientCrc32c;
@@ -674,11 +676,8 @@ class SyncEngineImpl implements SyncEngine {
       // that landed while the PATCH was in flight must stay owed, or the server
       // keeps the older value and the device the newer one with nothing left to
       // reconcile them.
-      await _recordingRepo.clearPushedMetadataFields(
-        row.id,
-        fields.difference({PendingMetadataField.audio}),
-        row,
-      );
+      final settled = fields.difference({PendingMetadataField.audio});
+      await _recordingRepo.clearPushedMetadataFields(row.id, settled, row);
       final flags = outcome.reviewFlags;
       if (flags != null) {
         await _recordingRepo.updateReviewFlags(row.id, flags);
@@ -734,6 +733,9 @@ class SyncEngineImpl implements SyncEngine {
     }
     return false;
   }
+
+  String? _uploadSender(LocalRecording row) =>
+      _owesAudio(row) ? null : row.userId;
 
   bool _owesAudio(LocalRecording row) => decodePendingMetadataFields(
     row.pendingMetadataJson,
