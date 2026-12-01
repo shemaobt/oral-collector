@@ -208,18 +208,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Kurekodi kunaendelea",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Simama",
   "recording_notFound": "Rekodi haikupatikana",
   "recording_unknownGenre": "Aina isiyojulikana",
@@ -279,6 +267,8 @@
   "sendState_sending": "Inatumwa",
   "sendState_sent": "Imetumwa",
   "sendState_missingDetails": "Taarifa hazijakamilika",
+  "sendState_paused": "Imesimama",
+  "recordings_noStoryteller": "Hakuna msimulizi",
   "when_now": "sasa",
   "when_minutesAgo": "{count, plural, =1{dakika 1 iliyopita} other{dakika {count} zilizopita}}",
   "when_hoursAgo": "{count, plural, =1{saa 1 iliyopita} other{saa {count} zilizopita}}",
@@ -652,8 +642,11 @@
   "recording_sensitivityMed": "Wastani",
   "recording_sensitivityHigh": "Juu",
   "recording_stopRecording": "Simamisha kurekodi",
-  "recording_stop": "Simama",
+  "recording_stop": "Simamisha na uhifadhi",
   "recording_resume": "Endelea",
+  "recording_resumeSpoken": "Endelea kurekodi",
+  "recording_minimize": "Punguza",
+  "recording_minimizeSpoken": "Punguza. Rekodi inaendelea ukitumia programu",
   "recording_pause": "Simamisha",
   "filter_unclassified": "Haijainishwa",
   "filter_missingDescription": "Hakuna maelezo",
@@ -719,7 +712,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "Kurekodi kuliendelea nyuma",
+  "recording_continuedInBackground": "Rekodi iliendelea nyuma ya pazia.",
   "recording_continue": "Endelea",
   "recording_cancel": "Ghairi",
   "recording_recoverTitle": "Rejesha kurekodi kulikoingiliwa?",
@@ -826,7 +819,7 @@
     }
   },
   "filters_buttonLabel": "Vichujio",
-  "filters_sheetTitle": "Chuja rekodi",
+  "filters_sheetTitle": "Chuja",
   "filters_removeFilter": "Ondoa kichujio {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -858,6 +851,13 @@
   "filter_storytellerAll": "Msimulizi yeyote",
   "filter_genreAll": "Aina yoyote",
   "filter_pendencyAll": "Sehemu yoyote",
+  "filters_subcategoryOf": "Kategoria ndogo ya {genre}",
+  "filters_anySubcategory": "Yoyote",
+  "filters_otherStoryteller": "Mwingine",
+  "filters_anyone": "Mtu yeyote",
+  "filters_onlyNeedsCleaning": "Zilizowekwa alama ya kusafishwa tu",
+  "filters_show": "{count, plural, =0{Ona rekodi {count}} =1{Ona rekodi 1} other{Ona rekodi {count}}}",
+  "filters_showAny": "Ona rekodi",
   "detail_recordedBy": "Imerekodiwa na",
   "detail_storyteller": "Msimulizi",
   "recording_unknownUser": "Mtumiaji asiyejulikana",
@@ -1033,7 +1033,6 @@
   "upload_inProgressNotificationTitle": "Inapakia rekodi",
   "upload_pausedWhileRecording": "Upakiaji umesitishwa wakati wa kurekodi",
   "liveActivity_recordingStatus": "Inarekodi",
-  "liveActivity_recordingPausedStatus": "Rekodi imesimama",
   "liveActivity_uploadingStatus": "Inapakia",
   "recording_completeFicha": "Kamilisha maelezo",
   "recording_completeFichaTitle": "Kamilisha maelezo",
@@ -1053,5 +1052,12 @@
   "recording_uploadRefusedMessage": "Utumaji umekataliwa. Unaweza kujaribu tena.",
   "recording_uploadRefusalObjectMissing": "sauti haikufika kwenye seva",
   "recording_uploadRefusalSizeMismatch": "ukubwa wa sauti haulingani na uliorekodiwa",
-  "recording_uploadRefusalChecksumMismatch": "maudhui ya sauti yalifika tofauti na yaliyotumwa"
+  "recording_uploadRefusalChecksumMismatch": "maudhui ya sauti yalifika tofauti na yaliyotumwa",
+  "recordings_viewAll": "Zote",
+  "recordings_viewMissing": "Kinakosekana",
+  "recordings_viewMissingCount": "Kinakosekana · {count}",
+  "recordings_viewWaiting": "Inasubiri",
+  "recordings_viewWaitingCount": "Inasubiri · {count}",
+  "recordings_waitingLine": "{count, plural, one{{count} inasubiri kutumwa} other{{count} zinasubiri kutumwa}}",
+  "recordings_retryAll": "Jaribu zote tena"
 }

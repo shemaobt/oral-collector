@@ -7,16 +7,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/router/navigation.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
-import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_question.dart';
-import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/brush_sign.dart';
-import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/recording_clock.dart';
+import '../../../../shared/widgets/status_banner.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../../data/services/storage_guard.dart';
 import '../notifiers/input_device_notifier.dart';
@@ -26,7 +26,6 @@ import 'control_button.dart';
 import 'finalizing_overlay.dart';
 import 'finalizing_status_card.dart';
 import 'finalizing_waveform.dart';
-import 'input_device_picker_sheet.dart';
 import 'saving_recording_label.dart';
 import 'scrolling_waveform.dart';
 import 'unsaved_recordings_banner.dart';
@@ -154,7 +153,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       widget.genreId,
       widget.subcategoryId,
       stillWanted: () =>
-          mounted && TickerMode.getValuesNotifier(context).value.enabled,
+          mounted &&
+          TickerMode.getValuesNotifier(context).value.enabled &&
+          ModalRoute.of(context)?.isActive != false,
     );
   }
 
@@ -240,7 +241,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
-    final theme = Theme.of(context);
     final recState = ref.watch(recordingSessionNotifierProvider);
     final notifier = ref.read(recordingSessionNotifierProvider.notifier);
 
@@ -255,7 +255,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final isFinalizingOrError = isFinalizing || hasError;
     final isReady =
         !recState.isRecording && !recState.isPaused && !isFinalizingOrError;
-    final isActive = recState.isRecording;
+    final isActive = recState.isRecording && !isFinalizing;
     final interrupted = ref.watch(interruptedSessionsProvider);
     final hasInterruptedAndReady = isReady && interrupted.isNotEmpty;
 
@@ -273,20 +273,29 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                     errorKind: recState.finalizationErrorKind,
                     onDiscard: notifier.dismissFinalizationError,
                   )
+                : isActive
+                ? _buildLive(colors, notifier, recState, l10n)
                 : Column(
                     children: [
-                      if (isActive &&
-                          recState.storageBannerSeverity ==
-                              StorageBannerSeverity.critical)
-                        _StorageBanner(
-                          message: l10n.recording_storageCriticalBanner(
-                            ((recState.lastCheckpointAt?.inSeconds ?? 0) / 60)
-                                .floor(),
+                      if (isReady)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              SpacingScale.s16,
+                              6,
+                              SpacingScale.s16,
+                              0,
+                            ),
+                            child: AppButton(
+                              label: l10n.recording_minimize,
+                              sign: Sign.next,
+                              signTurns: 0.25,
+                              tone: HandCutButtonTone.quiet,
+                              size: HandCutButtonSize.small,
+                              onPressed: () => popOrGo(context, '/home'),
+                            ),
                           ),
-                        ),
-                      if (isActive && _showBackgroundResumeBanner)
-                        _InfoBanner(
-                          message: l10n.recording_continuedInBackground,
                         ),
                       if (hasInterruptedAndReady)
                         Padding(
@@ -316,60 +325,17 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                             ),
                           ),
                         ),
-                        if (isActive && !isFinalizing)
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              top: SpacingScale.s8,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (!recState.isPaused)
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      right: SpacingScale.s8,
-                                    ),
-                                    child: _PulsingDot(color: colors.accent),
-                                  ),
-                                Text(
-                                  recState.isPaused
-                                      ? l10n.recording_paused
-                                      : l10n.recording_recording,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colors.secondary,
-                                    letterSpacing: 1.2,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                         if (isFinalizing)
                           const Padding(
                             padding: EdgeInsets.only(top: SpacingScale.s8),
                             child: SavingRecordingLabel(),
                           ),
-                        if (isActive &&
-                            (recState.isPendingResume ||
-                                recState.wasResumedSession))
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              top: SpacingScale.s8,
-                            ),
-                            child: _BackToListButton(
-                              label: l10n.recovery_backToList,
-                              onTap: () => _handleCancelPendingResume(notifier),
-                            ),
-                          ),
                       ],
                       Expanded(
                         child: isReady
                             ? _buildReadyContent(colors, notifier, recState)
-                            : isFinalizing
-                            ? const Center(child: FinalizingWaveform())
-                            : _buildRecordingContent(colors, recState, l10n),
+                            : const Center(child: FinalizingWaveform()),
                       ),
-                      if (isActive)
-                        _buildBottomControls(colors, notifier, recState),
                       if (isFinalizing)
                         Padding(
                           padding: const EdgeInsets.only(
@@ -393,13 +359,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     RecordingSessionNotifier notifier,
     RecordingState recState,
   ) {
-    final sensitivity = ref.watch(noiseSensitivityProvider);
     return Column(
       children: [
-        const SizedBox(height: SpacingScale.s24),
-        _buildInputSourceRow(colors),
-        const SizedBox(height: SpacingScale.s12),
-        _buildSensitivitySelector(colors, sensitivity),
         Expanded(
           child: Center(
             child: FittedBox(
@@ -426,74 +387,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildInputSourceRow(AppColorSet colors) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final deviceState = ref.watch(inputDeviceNotifierProvider);
-    final selected = deviceState.selectedDevice;
-    final label = selected?.label.isNotEmpty == true
-        ? selected!.label
-        : l10n.recording_builtInMicrophone;
-
-    return Pressable(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        showAppSheet<void>(
-          context: context,
-          builder: (_) => const InputDevicePickerSheet(),
-        );
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: SpacingScale.s16,
-          vertical: SpacingScale.s8,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(LucideIcons.mic2, size: 14, color: colors.secondary),
-            ),
-            const SizedBox(width: SpacingScale.s8),
-            Flexible(
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: SpacingScale.s8,
-                runSpacing: 2,
-                children: [
-                  Text(
-                    l10n.recording_inputSource,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.secondary,
-                    ),
-                  ),
-                  Text(
-                    label,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.foreground,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: SpacingScale.s4),
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(
-                LucideIcons.chevronDown,
-                size: 14,
-                color: colors.secondary,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -528,152 +421,128 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     );
   }
 
-  Widget _buildSensitivitySelector(
-    AppColorSet colors,
-    NoiseSensitivity current,
-  ) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s16),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(LucideIcons.mic, size: 14, color: colors.secondary),
-          const SizedBox(width: SpacingScale.s8),
-          Text(
-            l10n.recording_sensitivity,
-            maxLines: 1,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: colors.secondary,
-            ),
-          ),
-          const SizedBox(width: SpacingScale.s8),
-          Flexible(
-            child: Wrap(
-              spacing: SpacingScale.s4,
-              runSpacing: SpacingScale.s4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                _sensitivityChip(
-                  colors,
-                  NoiseSensitivity.low,
-                  current,
-                  l10n.recording_sensitivityLow,
-                ),
-                _sensitivityChip(
-                  colors,
-                  NoiseSensitivity.medium,
-                  current,
-                  l10n.recording_sensitivityMed,
-                ),
-                _sensitivityChip(
-                  colors,
-                  NoiseSensitivity.high,
-                  current,
-                  l10n.recording_sensitivityHigh,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sensitivityChip(
-    AppColorSet colors,
-    NoiseSensitivity value,
-    NoiseSensitivity current,
-    String label,
-  ) {
-    final isSelected = value == current;
-    return Pressable(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        ref.read(noiseSensitivityProvider.notifier).state = value;
-      },
-      child: AnimatedContainer(
-        duration: context.motion.fast,
-        padding: const EdgeInsets.symmetric(
-          horizontal: SpacingScale.s12,
-          vertical: SpacingScale.s8,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? colors.foreground : colors.surfaceAlt,
-          borderRadius: BorderRadius.circular(RadiusScale.r12),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          softWrap: false,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: isSelected ? colors.background : colors.secondary,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRecordingContent(
-    AppColorSet colors,
-    RecordingState recState,
-    AppLocalizations l10n,
-  ) {
-    final checkpoint = recState.lastCheckpointAt;
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Center(
-          child: ScrollingWaveform(
-            amplitudeStream: recState.amplitudeStream,
-            isPaused: recState.isPaused,
-            height: 200,
-          ),
-        ),
-        if (checkpoint != null)
-          Positioned(
-            bottom: 16,
-            child: AnimatedOpacity(
-              opacity: recState.showCheckpointToast ? 1.0 : 0.0,
-              duration: context.motion.fast,
-              curve: context.motion.enter,
-              child: _CheckpointChip(
-                label: l10n.recording_savedAt(formatElapsed(checkpoint)),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildBottomControls(
+  Widget _buildLive(
     AppColorSet colors,
     RecordingSessionNotifier notifier,
     RecordingState recState,
+    AppLocalizations l10n,
   ) {
+    final paused = recState.isPaused;
+    final resumed = recState.isPendingResume || recState.wasResumedSession;
     return Padding(
-      padding: const EdgeInsets.only(bottom: SpacingScale.s40),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      padding: const EdgeInsets.fromLTRB(
+        SpacingScale.s16,
+        6,
+        SpacingScale.s16,
+        SpacingScale.s24,
+      ),
+      child: Column(
+        spacing: 18,
         children: [
-          ControlButton(
-            sign: recState.isPaused ? Sign.play : Sign.pause,
-            label: recState.isPaused
-                ? AppLocalizations.of(context).recording_resume
-                : AppLocalizations.of(context).recording_pause,
-            onTap: () => recState.isPaused
-                ? notifier.resumeRecording()
-                : notifier.pauseRecording(),
+          if (recState.storageBannerSeverity == StorageBannerSeverity.critical)
+            _StorageBanner(
+              message: l10n.recording_storageCriticalBanner(
+                ((recState.lastCheckpointAt?.inSeconds ?? 0) / 60).floor(),
+              ),
+            ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                Semantics(
+                  button: true,
+                  label: l10n.recording_minimizeSpoken,
+                  excludeSemantics: true,
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: AppButton(
+                    label: l10n.recording_minimize,
+                    sign: Sign.next,
+                    signTurns: 0.25,
+                    tone: HandCutButtonTone.quiet,
+                    size: HandCutButtonSize.small,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ),
+                if (resumed) ...[
+                  const Spacer(),
+                  _BackToListButton(
+                    label: l10n.recovery_backToList,
+                    onTap: () => _handleCancelPendingResume(notifier),
+                  ),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(width: SpacingScale.s48),
-
-          ControlButton.stop(
-            label: AppLocalizations.of(context).recording_stop,
-            semanticLabel: AppLocalizations.of(context).recording_stopRecording,
-            sounding: !recState.isPaused,
-            onTap: () => _handleStop(notifier),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 22,
+                  children: [
+                    if (_showBackgroundResumeBanner)
+                      StatusBanner(
+                        sign: Sign.info,
+                        text: l10n.recording_continuedInBackground,
+                        margin: EdgeInsets.zero,
+                      ),
+                    _StateWord(paused: paused),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: RecordingClock(
+                        elapsed: recState.elapsed,
+                        paused: paused,
+                        height: 104,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 18),
+                      child: ScrollingWaveform(
+                        amplitudeStream: recState.amplitudeStream,
+                        isPaused: paused,
+                        height: 72,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 28),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 26,
+                children: [
+                  ControlButton(
+                    sign: paused ? Sign.mic : Sign.pause,
+                    signColor: paused ? colors.mic : null,
+                    label: paused
+                        ? l10n.recording_resume
+                        : l10n.recording_pause,
+                    semanticLabel: paused ? l10n.recording_resumeSpoken : null,
+                    onTap: () => paused
+                        ? notifier.resumeRecording()
+                        : notifier.pauseRecording(),
+                  ),
+                  ControlButton.stop(
+                    label: l10n.recording_stop,
+                    semanticLabel: l10n.recording_stop,
+                    sounding: !paused,
+                    onTap: () => _handleStop(notifier),
+                  ),
+                  ControlButton(
+                    sign: Sign.trash,
+                    label: l10n.recording_discard,
+                    onTap: () => Navigator.of(context).maybePop(),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -708,76 +577,6 @@ class _StorageBanner extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoBanner extends StatelessWidget {
-  const _InfoBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: SpacingScale.s16,
-        vertical: SpacingScale.s8,
-      ),
-      color: colors.surfaceAlt,
-      child: Row(
-        children: [
-          Icon(LucideIcons.info, size: 16, color: colors.secondary),
-          const SizedBox(width: SpacingScale.s8),
-          Expanded(
-            child: Text(
-              message,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.secondary,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CheckpointChip extends StatelessWidget {
-  const _CheckpointChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: SpacingScale.s8,
-        vertical: SpacingScale.s4,
-      ),
-      decoration: BoxDecoration(
-        color: colors.foreground.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(RadiusScale.r16),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(LucideIcons.checkCircle2, size: 12, color: colors.background),
-          const SizedBox(width: SpacingScale.s8),
-          Text(
-            label,
-            style: TextStyle(
-              color: colors.background,
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -826,52 +625,38 @@ class _BackToListButton extends StatelessWidget {
   }
 }
 
-class _PulsingDot extends StatefulWidget {
-  const _PulsingDot({required this.color});
+class _StateWord extends StatelessWidget {
+  const _StateWord({required this.paused});
 
-  final Color color;
-  final double size = 8;
-
-  @override
-  State<_PulsingDot> createState() => _PulsingDotState();
-}
-
-class _PulsingDotState extends State<_PulsingDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(vsync: this, duration: MotionScale.blink);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _controller.loopUnless(still: context.motion.still, reverse: true, rest: 1);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  final bool paused;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) => Container(
-        width: widget.size,
-        height: widget.size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: widget.color.withValues(
-            alpha: (0.3 + 0.7 * _controller.value).clamp(0.0, 1.0),
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final color = paused ? colors.secondary : colors.foreground;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 9,
+      children: [
+        Container(
+          width: 11,
+          height: 11,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: paused ? null : colors.mic,
+            border: paused ? Border.all(color: color, width: 2) : null,
           ),
         ),
-      ),
+        Text(
+          paused ? l10n.recording_paused : l10n.recording_recording,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: color,
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -13,24 +13,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/upload_status_actions.dart';
-
-LocalRecordingEntity _recording(String uploadStatus) => LocalRecordingEntity(
-  id: 'rec-$uploadStatus',
-  projectId: 'proj-1',
-  genreId: 'genre-1',
-  durationSeconds: 60,
-  fileSizeBytes: 1024,
-  format: 'm4a',
-  localFilePath: '/tmp/rec.m4a',
-  uploadStatus: uploadStatus,
-  cleaningStatus: 'none',
-  recordedAt: DateTime.utc(2026, 1, 1),
-  createdAt: DateTime.utc(2026, 1, 1),
-  retryCount: 0,
-  uploadedBytes: 0,
-);
 
 void main() {
   group('canRetryUpload', () {
@@ -50,52 +33,5 @@ void main() {
         expect(canRetryUpload(c.status, c.retryCount), c.expected);
       });
     }
-  });
-
-  group('hasRetryableFailedUploads', () {
-    const offered = [
-      'failed',
-      'failed_exhausted',
-      'failed_refused',
-      'failed_refused_object_missing',
-      'failed_refused_size_mismatch',
-      'failed_refused_checksum_mismatch',
-    ];
-    const withheld = [
-      'uploading',
-      'local',
-      'uploaded',
-      'verified',
-      'failed_conflict',
-      'failed_description',
-      'failed_missing_file',
-    ];
-
-    for (final status in offered) {
-      test('$status is worth retrying in bulk', () {
-        expect(hasRetryableFailedUploads([_recording(status)]), isTrue);
-      });
-    }
-
-    for (final status in withheld) {
-      test('$status is not', () {
-        expect(hasRetryableFailedUploads([_recording(status)]), isFalse);
-      });
-    }
-
-    test('an empty list has nothing to retry', () {
-      expect(hasRetryableFailedUploads(const []), isFalse);
-    });
-
-    test('one retryable failure among unretryable ones is enough', () {
-      expect(
-        hasRetryableFailedUploads([
-          _recording('failed_conflict'),
-          _recording('uploaded'),
-          _recording('failed_exhausted'),
-        ]),
-        isTrue,
-      );
-    });
   });
 }

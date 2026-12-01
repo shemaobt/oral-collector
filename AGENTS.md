@@ -105,12 +105,16 @@ This document defines engineering standards and behaviors for LLM agents working
 - **Local storage**: **flutter_secure_storage** for tokens/credentials; **path_provider** for files; **shared_preferences** for simple key-value when appropriate
 - **Env / config**: compile-time `--dart-define` / `--dart-define-from-file=.env` read via `String.fromEnvironment` (see `core/config/env.dart`); never bundle `.env` as a Flutter asset; never ship secrets in the client
 - **Icons**: the kit's 47 brush signs, drawn by `BrushSign`; `lucide_icons` stays only until its last use is swapped; no new lucide icon
-- **Fonts**: bundled in `assets/fonts/` and declared in `pubspec.yaml` (no google_fonts): Caveat Brush for screen, section and dialog titles and big numbers, Geist (medium and semibold only) for everything else; no italics
+- **Fonts**: bundled in `assets/fonts/` and declared in `pubspec.yaml` (no google_fonts): Caveat Brush for screen, section and dialog titles and big numbers, Geist (medium and semibold only) for everything else, with Noto Sans (cut to the Latin ranges, every letter and mark) as the fallback for the letters Geist lacks; no italics
 - **Linting**: **flutter_lints** + **custom_lint** / **riverpod_lint** in `dev_dependencies`; respect `analysis_options.yaml`. Strict rules are staged at `info` and analysis runs with `--no-fatal-infos` — see [ADR-0007](docs/adr/ADR-0007-lint-baseline.md)
 
 Use only these stack choices unless the project already uses something else. Do not introduce GetX, Bloc, or a second state/navigation system.
 
 **Build and run:** Flutter commands run on the host. Use `flutter pub get`, `flutter run`, `flutter test`, `flutter build apk`, `flutter build ios` / `flutter build ipa`. Do not run Flutter inside Docker unless the project explicitly uses containers for builds. Do not suggest backend or web frontend commands (e.g. `npm run build`, `uvicorn`) as if they were part of the mobile app.
+
+**Toolchain:** run Flutter through `fvm`; in a worktree, symlink `.env` and `.fvm`. Mass `ink_sparkle.frag` failures or an `ffmpegkit` linker error on the iOS simulator mean a stale build: `fvm flutter clean && fvm flutter pub get`.
+
+**Branches:** feature PRs target `dev`; only the release merge targets `main`. `dev` is deleted after each release: check `git ls-remote --heads origin`, recreate it from `main`, and branch worktrees from `origin/dev`.
 
 ---
 
@@ -309,11 +313,13 @@ and `obt/.claude/quality-gates-plan.md`.
   with a one-line reason — see `@/lib/l10n/docs.md`.
 - **Import cycles** (`layerlens --fail-on-cycles`): **advisory** — reported in CI, does not block.
   The codebase has known cycles documented in ADR-0009.
-- **Coverage** (`flutter test --coverage`): **advisory** — generated and uploaded in CI, not yet
-  enforced (current ~19%).
+- **Coverage** (`flutter test --coverage`): **advisory** — generated and uploaded in CI as four
+  parts (`coverage-0` to `coverage-3`, one per test shard), not yet enforced (current ~19%).
 
 The existing `flutter analyze --no-fatal-infos` / ADR-0007 lint baseline is unchanged; these gates
 are additive.
+
+After a signature or return-type change the gate is the full suite, not `flutter analyze` (`expect` takes `dynamic`). In `testWidgets`, wrap real async work in `tester.runAsync` and use the `Sync` `dart:io` calls. `kIsWeb` is always false in VM tests: branch on `isWebPlatformProvider`.
 
 ---
 

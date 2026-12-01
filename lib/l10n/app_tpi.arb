@@ -208,18 +208,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Rekodim i wok yet",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Stopim",
   "recording_notFound": "Rekoding i no stap",
   "recording_unknownGenre": "Kain i no save",
@@ -279,6 +267,8 @@
   "sendState_sending": "I salim nau",
   "sendState_sent": "Salim pinis",
   "sendState_missingDetails": "Sampela save i no stap",
+  "sendState_paused": "I stap",
+  "recordings_noStoryteller": "I no gat stori man",
   "when_now": "nau",
   "when_minutesAgo": "{count} minit i go pinis",
   "when_hoursAgo": "{count} aua i go pinis",
@@ -652,8 +642,11 @@
   "recording_sensitivityMed": "Namel",
   "recording_sensitivityHigh": "Antap",
   "recording_stopRecording": "Stopim rekodim",
-  "recording_stop": "Stopim",
-  "recording_resume": "Stat gen",
+  "recording_stop": "Stopim na sevim",
+  "recording_resume": "Go het",
+  "recording_resumeSpoken": "Go het long rekodim",
+  "recording_minimize": "Smolim",
+  "recording_minimizeSpoken": "Smolim. Rekod i go het taim yu yusim app",
   "recording_pause": "Stopim liklik",
   "filter_unclassified": "I no makim kain yet",
   "filter_missingDescription": "I no gat stori",
@@ -719,7 +712,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "Rekodim i go yet long bek",
+  "recording_continuedInBackground": "Rekod i go het long baksait.",
   "recording_continue": "Kontiniu",
   "recording_cancel": "Kanselim",
   "recording_recoverTitle": "Bringim bek rekodim i stop?",
@@ -826,7 +819,7 @@
     }
   },
   "filters_buttonLabel": "Ol filta",
-  "filters_sheetTitle": "Filta ol rekoding",
+  "filters_sheetTitle": "Skelim",
   "filters_removeFilter": "Rausim filta {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -858,6 +851,13 @@
   "filter_storytellerAll": "Wanem stori man",
   "filter_genreAll": "Wanem kain stori",
   "filter_pendencyAll": "Wanem samting",
+  "filters_subcategoryOf": "Liklik kain bilong {genre}",
+  "filters_anySubcategory": "Olgeta",
+  "filters_otherStoryteller": "Narapela",
+  "filters_anyone": "Olgeta man",
+  "filters_onlyNeedsCleaning": "Ol i gat mak bilong klinim tasol",
+  "filters_show": "{count, plural, =0{Lukim {count} rekoding} =1{Lukim 1 rekoding} other{Lukim {count} rekoding}}",
+  "filters_showAny": "Lukim ol rekoding",
   "detail_recordedBy": "Husat i rekodim",
   "detail_storyteller": "Stori man",
   "recording_unknownUser": "Yusa yumi no save",
@@ -1033,7 +1033,6 @@
   "upload_inProgressNotificationTitle": "Aplotim rekod",
   "upload_pausedWhileRecording": "Aplotim i wet taim rekodim",
   "liveActivity_recordingStatus": "Rekodim",
-  "liveActivity_recordingPausedStatus": "Rekodim i wet",
   "liveActivity_uploadingStatus": "Aplotim",
   "recording_completeFicha": "Pinisim ol samting",
   "recording_completeFichaTitle": "Pinisim ol samting",
@@ -1053,5 +1052,12 @@
   "recording_uploadRefusedMessage": "Server i no laikim dispela send. Yu ken traim gen.",
   "recording_uploadRefusalObjectMissing": "audio i no kamap long server",
   "recording_uploadRefusalSizeMismatch": "bikpela bilong audio i no stret long dispela i stap long rekod",
-  "recording_uploadRefusalChecksumMismatch": "samting insait long audio i kamap narapela kain long wanem i go"
+  "recording_uploadRefusalChecksumMismatch": "samting insait long audio i kamap narapela kain long wanem i go",
+  "recordings_viewAll": "Olgeta",
+  "recordings_viewMissing": "I no pinis",
+  "recordings_viewMissingCount": "I no pinis · {count}",
+  "recordings_viewWaiting": "Wet",
+  "recordings_viewWaitingCount": "Wet · {count}",
+  "recordings_waitingLine": "{count, plural, other{{count} i wet long salim}}",
+  "recordings_retryAll": "Traim olgeta gen"
 }

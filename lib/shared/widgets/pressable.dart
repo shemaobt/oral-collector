@@ -135,6 +135,7 @@ class Pressable extends StatefulWidget {
     this.onLongPress,
     this.customBorder,
     this.label,
+    this.still = false,
   });
 
   final Widget child;
@@ -142,6 +143,7 @@ class Pressable extends StatefulWidget {
   final VoidCallback? onLongPress;
   final ShapeBorder? customBorder;
   final String? label;
+  final bool still;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -161,7 +163,10 @@ class _PressableState extends State<Pressable> {
           child: Stack(
             fit: StackFit.passthrough,
             children: [
-              PressLook(down: down && _enabled, child: widget.child),
+              PressLook(
+                down: down && _enabled && !widget.still,
+                child: widget.child,
+              ),
               Positioned.fill(
                 child: Material(
                   color: AppColors.transparent,

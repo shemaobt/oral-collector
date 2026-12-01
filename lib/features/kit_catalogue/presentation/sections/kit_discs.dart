@@ -304,7 +304,12 @@ class _BigChoices extends StatelessWidget {
               chosen: false,
               onTap: _nothing,
             ),
-            BigChoice.person(label: 'Outro', chosen: false, onTap: _nothing),
+            BigChoice.person(
+              label: 'Outro',
+              sign: Sign.search,
+              chosen: false,
+              onTap: _nothing,
+            ),
           ],
         ),
         BigChoiceRow(

@@ -1,4 +1,3 @@
-import 'entities/local_recording_entity.dart';
 import 'upload_refusal.dart';
 
 /// The failure statuses a bare retry can still move.
@@ -23,10 +22,3 @@ bool isRetryableFailure(String uploadStatus) =>
 bool canRetryUpload(String uploadStatus, int retryCount) =>
     isRetryableFailure(uploadStatus) ||
     (uploadStatus == 'local' && retryCount > 0);
-
-/// Whether the recordings list offers its bulk retry over [recordings].
-///
-/// Matches what `LocalRecordingRepository.requeueFailedUploads` requeues, so
-/// the button never appears over a set it would not touch.
-bool hasRetryableFailedUploads(Iterable<LocalRecordingEntity> recordings) =>
-    recordings.any((r) => isRetryableFailure(r.uploadStatus));

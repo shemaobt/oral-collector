@@ -26,6 +26,7 @@ import '../../project/presentation/notifiers/stats_notifier.dart';
 import '../../recording/data/services/recovery_coordinator.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
+import '../../recording/presentation/notifiers/recordings_list_state.dart';
 import '../../recording/presentation/widgets/unsaved_recordings_sheet.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/home_notifier.dart';
@@ -205,7 +206,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     incompleteCount: homeState.incompleteCount,
     onSave: () => UnsavedRecordingsSheet.show(
       context,
-      onSessionResumed: () => context.go('/quick-record'),
+      onSessionResumed: () =>
+          unawaited(openScreen<void>(context, ref, '/quick-record')),
     ),
     onResolve: () async {
       if (homeState.notSentCount > 1) {
@@ -255,6 +257,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
           .clearAllFilters(clearSearch: true),
     );
     context.go('/recordings');
+  }
+
+  void _openAllRecordings() {
+    unawaited(
+      ref
+          .read(recordingsListNotifierProvider.notifier)
+          .setView(RecordingsView.all, refresh: false),
+    );
+    _openRecordings();
   }
 
   @override
@@ -493,7 +504,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                             recordings: shown,
                             genres: genreState.genres,
                             padding: section,
-                            onSeeAll: _openRecordings,
+                            onSeeAll: _openAllRecordings,
                             onOpen: (id) async {
                               await openScreen<void>(
                                 context,

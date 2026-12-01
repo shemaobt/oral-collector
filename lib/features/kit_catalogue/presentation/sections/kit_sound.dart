@@ -105,6 +105,16 @@ class _Recording extends StatelessWidget {
                 ),
               ),
             ),
+            KitItem(
+              label: 'Continuar',
+              child: RoundButton.sign(
+                sign: Sign.mic,
+                semanticLabel: 'Continuar gravando',
+                onPressed: _nothing,
+                tone: RoundButtonTone.resting,
+                signColor: colors.mic,
+              ),
+            ),
             const KitItem(
               label: 'Descartar',
               child: RoundButton.sign(
