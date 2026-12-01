@@ -100,6 +100,7 @@ class _Api extends FakeApi {
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) async => deleted ? [] : [serverRecording];
 }
 

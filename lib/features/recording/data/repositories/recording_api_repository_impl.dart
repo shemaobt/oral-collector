@@ -43,6 +43,7 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) async {
     final params = <String, String>{
       'project_id': projectId,
@@ -57,6 +58,7 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
       'storyteller_id': ?filter.storytellerId,
       'user_id': ?filter.userId,
       if (filter.onlyNeedsCleaning) 'cleaning_status': 'needs_cleaning',
+      if (search.isNotEmpty) 'search': search,
     };
     // encodeComponent, not encodeQueryComponent: the latter writes a space as
     // `+`, which only means space in form-encoded bodies. `%20` is unambiguous

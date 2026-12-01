@@ -47,6 +47,7 @@ class _GrowingServer extends FakeApi {
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) async {
     calls++;
     return [...recordings];

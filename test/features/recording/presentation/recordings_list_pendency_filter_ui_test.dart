@@ -48,6 +48,7 @@ class _FakeApi implements RecordingApiRepository {
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) async => const [];
 
   @override

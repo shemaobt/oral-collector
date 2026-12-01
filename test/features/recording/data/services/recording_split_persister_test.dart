@@ -307,6 +307,7 @@ class _FakeApiRepo implements RecordingApiRepository {
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) => throw UnimplementedError();
 
   @override

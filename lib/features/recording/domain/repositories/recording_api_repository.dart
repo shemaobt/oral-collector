@@ -28,6 +28,7 @@ abstract class RecordingApiRepository {
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   });
   Future<int> countRecordings(
     String projectId, {

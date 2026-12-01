@@ -90,4 +90,12 @@ void main() {
     expect(requested.queryParameters['subcategory_id'], 's-1');
     expect(requested.queryParameters['cleaning_status'], 'needs_cleaning');
   });
+
+  test('sends the search only when there is one', () async {
+    await repo.listRecordings('p-1');
+    expect(requested.queryParameters.containsKey('search'), isFalse);
+
+    await repo.listRecordings('p-1', search: 'a&b hunter');
+    expect(requested.queryParameters['search'], 'a&b hunter');
+  });
 }

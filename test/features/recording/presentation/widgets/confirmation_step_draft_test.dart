@@ -90,6 +90,7 @@ class _EmptyApiRepo implements RecordingApiRepository {
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) async => const [];
 
   @override
