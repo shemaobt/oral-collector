@@ -3578,6 +3578,24 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get action_delete;
 
+  /// No description provided for @projectPage_recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'recordings'**
+  String get projectPage_recordings;
+
+  /// No description provided for @projectPage_hoursRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'hours recorded'**
+  String get projectPage_hoursRecorded;
+
+  /// No description provided for @projectPage_incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'no record'**
+  String get projectPage_incomplete;
+
   /// No description provided for @projectStats_recordings.
   ///
   /// In en, this message translates to:

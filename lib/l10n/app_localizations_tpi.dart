@@ -2027,6 +2027,15 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get action_delete => 'Rausim';
 
   @override
+  String get projectPage_recordings => 'rekording';
+
+  @override
+  String get projectPage_hoursRecorded => 'aua i rekodim pinis';
+
+  @override
+  String get projectPage_incomplete => 'nogat pepa';
+
+  @override
   String get projectStats_recordings => 'Ol Rekoding';
 
   @override

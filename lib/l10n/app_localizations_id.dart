@@ -2039,6 +2039,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get action_delete => 'Hapus';
 
   @override
+  String get projectPage_recordings => 'rekaman';
+
+  @override
+  String get projectPage_hoursRecorded => 'jam terekam';
+
+  @override
+  String get projectPage_incomplete => 'tanpa data';
+
+  @override
   String get projectStats_recordings => 'Rekaman';
 
   @override

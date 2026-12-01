@@ -2050,6 +2050,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get action_delete => 'Excluir';
 
   @override
+  String get projectPage_recordings => 'gravações';
+
+  @override
+  String get projectPage_hoursRecorded => 'horas gravadas';
+
+  @override
+  String get projectPage_incomplete => 'sem ficha';
+
+  @override
   String get projectStats_recordings => 'Gravações';
 
   @override

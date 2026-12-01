@@ -3,21 +3,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/observability/error_reporter.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/invite_dialog.dart';
 import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/round_button.dart';
 import '../../auth/data/providers/role_provider.dart';
-import '../../recording/domain/entities/review_pendency.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/project.dart';
@@ -27,7 +26,9 @@ import '../domain/entities/project_update.dart';
 import 'notifiers/member_notifier.dart';
 import 'notifiers/project_notifier.dart';
 import 'widgets/member_list.dart';
-import 'widgets/project_settings_header.dart';
+import 'widgets/project_doors.dart';
+import 'widgets/project_numbers.dart';
+import 'widgets/project_page_head.dart';
 
 class ProjectSettingsScreen extends ConsumerStatefulWidget {
   const ProjectSettingsScreen({super.key, required this.projectId});
@@ -246,45 +247,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     }
   }
 
-  /// Opens the recordings list narrowed to [kind] (ENG-381).
-  ///
-  /// Settings can be opened for any project in the list, but the recordings
-  /// list only ever reads the active one, so pushing straight there from
-  /// another project's settings would answer with the wrong project's
-  /// recordings. The switch happens first, and only when it is needed.
-  ///
-  /// The code travels as a query parameter rather than as `extra`: go_router's
-  /// own documentation warns against `extra`, and it is dropped on a back
-  /// navigation, which would silently widen the list.
-  ///
-  /// A failed switch stops here rather than pushing anyway: the list reads the
-  /// active project, so navigating would answer with another project's
-  /// recordings. Nothing else would notice — the caller's type is
-  /// `void Function(PendencyKind)`, so the Future is dropped and the tap would
-  /// simply do nothing.
-  Future<void> _openPendencyFilter(PendencyKind kind) async {
-    final project = _project;
-    if (project == null) return;
-
-    final active = ref.read(projectNotifierProvider).activeProject;
-    if (active?.id != project.id) {
-      try {
-        await ref
-            .read(projectNotifierProvider.notifier)
-            .setActiveProject(project);
-      } on Exception catch (e, st) {
-        ref.read(errorReporterProvider).reportError(e, st);
-        if (!mounted) return;
-        showErrorNotice(context, e);
-        return;
-      }
-    }
-    if (!mounted) return;
-    unawaited(
-      context.push<void>('/recordings?reviewFlag=${reviewFlagCodeFor(kind)}'),
-    );
-  }
-
   Future<void> _showInviteDialog() async {
     final result = await showAppDialog<bool>(
       context: context,
@@ -313,11 +275,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
       if (next && prev == false) _fetchAll();
     });
-
-    final memberState = ref.watch(memberNotifierProvider);
-    final memberCount = memberState.members.isNotEmpty
-        ? memberState.members.length
-        : _project?.memberCount ?? 0;
 
     if (_project == null) {
       final isOffline = !syncState.isOnline;
@@ -442,89 +399,59 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
           projectId: widget.projectId,
           onRemove: _isManager ? _confirmRemoveMember : null,
         ),
-        const SizedBox(height: SpacingScale.s16),
-        OutlinedButton.icon(
-          onPressed: () => openScreen<void>(
-            context,
-            ref,
-            '/project/${widget.projectId}/storytellers',
-          ),
-          icon: const Icon(LucideIcons.users, size: 16),
-          label: Text(l10n.storyteller_manageAction),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(44),
-          ),
-        ),
       ],
     );
 
+    final project = _project!;
     return Scaffold(
-      body: Form(
-        key: _formKey,
-        child: CustomScrollView(
-          slivers: [
-            ProjectSettingsHeader(
-              project: _project!,
-              memberCount: memberCount,
-              onBack: () => popOrGo(context, '/home'),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                SpacingScale.s20,
-                SpacingScale.s20,
-                SpacingScale.s20,
-                SpacingScale.s40,
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, SpacingScale.s48),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(4),
+                child: SizedBox(
+                  height: 48,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: RoundButton.sign(
+                      sign: Sign.back,
+                      semanticLabel: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
+                      onPressed: () => popOrGo(context, '/home'),
+                      size: RoundButtonSize.small,
+                      tone: RoundButtonTone.resting,
+                    ),
+                  ),
+                ),
               ),
-              sliver: SliverLayoutBuilder(
-                builder: (context, constraints) {
-                  final isWide = constraints.crossAxisExtent >= 700;
-
-                  if (isWide) {
-                    return SliverToBoxAdapter(
-                      child: Column(
-                        children: [
-                          ProjectSettingsStatsSection(
-                            project: _project!,
-                            memberCount: memberCount,
-                            storytellerCount: _project!.storytellerCount,
-                            stats: _stats,
-                            onPendencyTap: _openPendencyFilter,
-                          ),
-                          const SizedBox(height: SpacingScale.s28),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: detailsColumn),
-                              const SizedBox(width: SpacingScale.s32),
-                              Expanded(child: teamColumn),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  return SliverList(
-                    delegate: SliverChildListDelegate([
-                      ProjectSettingsStatsSection(
-                        project: _project!,
-                        memberCount: memberCount,
-                        storytellerCount: _project!.storytellerCount,
-                        stats: _stats,
-                        onPendencyTap: _openPendencyFilter,
-                      ),
-                      if (_isManager) ...[
-                        const SizedBox(height: SpacingScale.s28),
-                        detailsColumn,
-                      ],
-                      const SizedBox(height: SpacingScale.s28),
-                      teamColumn,
-                    ]),
-                  );
-                },
+              const SizedBox(height: 18),
+              ProjectPageHead(project: project),
+              const SizedBox(height: 18),
+              ProjectNumbers(
+                project: project,
+                withoutRecord: _stats?.recordingsWithReviewFlags,
               ),
-            ),
-          ],
+              const SizedBox(height: 18),
+              ProjectDoors(
+                storytellerCount: project.storytellerCount,
+                onStorytellers: () => openScreen<void>(
+                  context,
+                  ref,
+                  '/project/${widget.projectId}/storytellers',
+                ),
+              ),
+              if (_isManager) ...[
+                const SizedBox(height: SpacingScale.s28),
+                detailsColumn,
+              ],
+              const SizedBox(height: SpacingScale.s28),
+              teamColumn,
+            ],
+          ),
         ),
       ),
     );

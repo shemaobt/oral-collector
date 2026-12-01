@@ -166,14 +166,8 @@ SpacingScale/RadiusScale/MotionScale/OpacityScale ─► AppSpacing/AppRadii/App
   ([/lib/features/profile/presentation/widgets](/lib/features/profile/presentation/widgets),
   [/lib/features/project/presentation/widgets](/lib/features/project/presentation/widgets)),
   under one guiding principle: **let text grow/wrap where space allows; ellipsize
-  only where width is locked** (a name beside a fixed chip or icon). Two
-  techniques recur there: a shared `LanguageChipRow` (globe + `Flexible`,
-  ellipsizing name + optional code chip) replaces the formerly-inline language
-  rows so the name truncates instead of overflowing; and a **scale-aware
-  `SliverAppBar` `expandedHeight`** (fixed top/bottom padding plus the
-  text-bearing portion multiplied by the system `textScaler`) so the expanded
-  project-settings header grows vertically with the font instead of clipping its
-  title/language row. A third recurs in the home expandable-record FAB (ENG-185,
+  only where width is locked** (a name beside a fixed chip or icon). A technique
+  recurs in the home expandable-record FAB (ENG-185,
   a follow-up to ENG-181): a fixed-size corner box with hardcoded `Transform`
   offsets was replaced by an intrinsic, bottom-anchored layout whose action
   labels are width-capped by a `ConstrainedBox` and **wrap (never ellipsize)**,

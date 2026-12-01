@@ -2045,6 +2045,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get action_delete => 'हटाएँ';
 
   @override
+  String get projectPage_recordings => 'रिकॉर्डिंग';
+
+  @override
+  String get projectPage_hoursRecorded => 'घंटे रिकॉर्ड किए गए';
+
+  @override
+  String get projectPage_incomplete => 'बिना विवरण';
+
+  @override
   String get projectStats_recordings => 'रिकॉर्डिंग्स';
 
   @override

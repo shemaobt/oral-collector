@@ -1955,6 +1955,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get action_delete => '删除';
 
   @override
+  String get projectPage_recordings => '录音';
+
+  @override
+  String get projectPage_hoursRecorded => '已录时长';
+
+  @override
+  String get projectPage_incomplete => '无记录';
+
+  @override
   String get projectStats_recordings => '录音';
 
   @override
