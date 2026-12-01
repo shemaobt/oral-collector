@@ -1041,5 +1041,10 @@
   "recordings_missingFailed": "Não deu para ver o que falta agora.",
   "recordings_seeAll": "Ver tudo",
   "recordings_missingRest": "Precisa de internet para ver o resto.",
-  "recordings_missingFailedRest": "Não deu para ver o resto agora."
+  "recordings_missingFailedRest": "Não deu para ver o resto agora.",
+  "profile_leavePendingTitle": "Ainda há gravações neste aparelho",
+  "profile_leavePendingUnsent": "{count, plural, =1{1 gravação ainda não foi enviada. Ela fica guardada aqui e só segue quando você entrar de novo neste aparelho.} other{{count} gravações ainda não foram enviadas. Elas ficam guardadas aqui e só seguem quando você entrar de novo neste aparelho.}}",
+  "profile_leavePendingUnsaved": "{count, plural, =1{1 gravação ainda não foi salva. Ela fica guardada aqui e só segue quando você entrar de novo neste aparelho.} other{{count} gravações ainda não foram salvas. Elas ficam guardadas aqui e só seguem quando você entrar de novo neste aparelho.}}",
+  "profile_leavePendingBoth": "{unsent, plural, =1{1 gravação ainda não foi enviada} other{{unsent} gravações ainda não foram enviadas}} e {unsaved, plural, =1{1 não foi salva} other{{unsaved} não foram salvas}}. Elas ficam guardadas aqui e só seguem quando você entrar de novo neste aparelho.",
+  "profile_leaveAnyway": "Sair mesmo assim"
 }

@@ -3180,4 +3180,48 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recordings_missingFailedRest => 'Nau i no inap lukim ol narapela.';
+
+  @override
+  String get profile_leavePendingTitle =>
+      'I gat sampela rekoding yet long dispela fon';
+
+  @override
+  String profile_leavePendingUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count rekoding i no salim i go yet. Ol i stap hia na bai ol i go tasol taim yu login gen long dispela fon.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingUnsaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count rekoding i no seivim yet. Ol i stap hia na bai ol i go tasol taim yu login gen long dispela fon.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_leavePendingBoth(int unsent, int unsaved) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unsent,
+      locale: localeName,
+      other: '$unsent rekoding i no salim i go yet',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unsaved,
+      locale: localeName,
+      other: '$unsaved i no seivim yet',
+    );
+    return '$_temp0 na $_temp1. Ol i stap hia na bai ol i go tasol taim yu login gen long dispela fon.';
+  }
+
+  @override
+  String get profile_leaveAnyway => 'Go aut tasol';
 }

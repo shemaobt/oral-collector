@@ -1090,5 +1090,10 @@
   "recordings_missingFailed": "Belum bisa melihat yang kurang sekarang.",
   "recordings_seeAll": "Lihat semua",
   "recordings_missingRest": "Perlu internet untuk melihat sisanya.",
-  "recordings_missingFailedRest": "Belum bisa melihat sisanya sekarang."
+  "recordings_missingFailedRest": "Belum bisa melihat sisanya sekarang.",
+  "profile_leavePendingTitle": "Masih ada rekaman di perangkat ini",
+  "profile_leavePendingUnsent": "{count, plural, other{{count} rekaman belum dikirim. Rekaman itu tetap disimpan di sini dan baru dilanjutkan saat Anda masuk lagi di perangkat ini.}}",
+  "profile_leavePendingUnsaved": "{count, plural, other{{count} rekaman belum disimpan. Rekaman itu tetap di sini dan baru dilanjutkan saat Anda masuk lagi di perangkat ini.}}",
+  "profile_leavePendingBoth": "{unsent, plural, other{{unsent} rekaman belum dikirim}} dan {unsaved, plural, other{{unsaved} belum disimpan}}. Rekaman itu tetap di sini dan baru dilanjutkan saat Anda masuk lagi di perangkat ini.",
+  "profile_leaveAnyway": "Tetap keluar"
 }
