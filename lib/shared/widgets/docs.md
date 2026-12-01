@@ -33,6 +33,13 @@ Path: @/lib/shared/widgets
   from the web menu or Profile, waits for the recording to end (ENG-3124). A stop from
   outside the app while the recording screen is not in view opens the save
   form over the current screen. Every routed screen renders inside it.
+- While a recording goes on (recording or paused), on the phone layout the
+  shell puts `RecordingBand` above every screen that has the bar: a brick
+  hand-cut button (tone `record`, size `band`) «Gravando · 3:12» with
+  «Voltar», and the bar's disc wears the sound strokes. Both lead back to the
+  same session through the record tab's path (ENG-3097). The screen below gets
+  its own semantics container, or its route would hide the band from screen
+  readers.
 - The web menu is a card 232 wide, 16 from the window's top, left and bottom:
   the mark, the brick «Gravar» button (`AppButton`, tone `record`, size
   `menu`; same checks as a tab, off with no active project), then Início,
