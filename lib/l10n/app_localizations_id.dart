@@ -613,6 +613,58 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_saved => 'Rekaman disimpan';
 
   @override
+  String get saveForm_whoTold => 'Siapa yang bercerita?';
+
+  @override
+  String get saveForm_discard => 'Buang rekaman';
+
+  @override
+  String get saveForm_discarded => 'Rekaman dibuang';
+
+  @override
+  String get saveForm_later => 'Nanti';
+
+  @override
+  String get saveForm_laterSpoken => 'Nanti. Rekaman tetap di «untuk disimpan»';
+
+  @override
+  String get saveForm_other => 'Lainnya';
+
+  @override
+  String get saveForm_otherPerson => 'Pilih orang lain';
+
+  @override
+  String saveForm_stepOf(int step, int total) {
+    return 'Langkah $step dari $total';
+  }
+
+  @override
+  String get saveForm_recordedNow => 'baru direkam';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'disimpan $when';
+  }
+
+  @override
+  String get saveForm_whatAbout => 'Tentang apa?';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return 'Minimal $count huruf.';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'kurang $count huruf',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'Mengunggah rekaman…';
 
   @override
