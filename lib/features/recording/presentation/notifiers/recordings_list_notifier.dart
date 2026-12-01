@@ -236,6 +236,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       state = state.copyWith(
         device: sameProject ? null : const [],
         clearMissingOnServer: !sameProject || !online,
+        clearAllOnServer: !sameProject || !online,
       );
       _askNumbers(projectId, gen, online: online);
       return;
@@ -258,6 +259,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         isLoadingMore: false,
         device: sameProject ? null : const [],
         clearMissingOnServer: !sameProject,
+        clearAllOnServer: !sameProject,
       );
       final sameFilters =
           answered == null || answered.filter == question.filter;
@@ -280,6 +282,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         // Offline is its own story, and the screen tells it differently.
         fetchFailed: false,
         clearMissingOnServer: true,
+        clearAllOnServer: true,
       );
       return;
     }
@@ -329,17 +332,29 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   }
 
   Future<void> _askMissingOnServer(String projectId, int gen) async {
-    int? total;
-    try {
-      total = await _apiRepo.countRecordings(projectId, anyReviewFlag: true);
-    } catch (e, st) {
-      _reportUnexpected(e, st);
-    }
+    final (missing, all) = await (
+      _count(projectId, anyReviewFlag: true),
+      _count(projectId, anyReviewFlag: false),
+    ).wait;
     if (gen != _fetchGeneration) return;
     state = state.copyWith(
-      missingOnServer: total,
-      clearMissingOnServer: total == null,
+      missingOnServer: missing,
+      clearMissingOnServer: missing == null,
+      allOnServer: all,
+      clearAllOnServer: all == null,
     );
+  }
+
+  Future<int?> _count(String projectId, {required bool anyReviewFlag}) async {
+    try {
+      return await _apiRepo.countRecordings(
+        projectId,
+        anyReviewFlag: anyReviewFlag,
+      );
+    } catch (e, st) {
+      _reportUnexpected(e, st);
+      return null;
+    }
   }
 
   Future<void> _showDevice(_Question question, int gen) async {

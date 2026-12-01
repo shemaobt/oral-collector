@@ -3135,4 +3135,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recordings_retryAll => 'Coba semua lagi';
+
+  @override
+  String recordings_shownOfTotal(String shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$shown dari $total rekaman',
+    );
+    return '$_temp0';
+  }
 }

@@ -3182,4 +3182,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recordings_retryAll => 'Tout réessayer';
+
+  @override
+  String recordings_shownOfTotal(String shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$shown sur $total enregistrements',
+      one: '$shown sur 1 enregistrement',
+    );
+    return '$_temp0';
+  }
 }

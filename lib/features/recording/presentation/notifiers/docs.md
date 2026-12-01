@@ -370,6 +370,10 @@ Path: @/lib/features/recording/presentation/notifiers
   unfiltered read, so search and filters never move them. `refresh: false`
   lets the screen's `initState` apply the route's view without
   double-fetching.
+- `viewTotal` (ENG-3151) is the denominator of «2 de 42 gravações» under the
+  list: «Tudo» is the server's unfiltered count plus the device's never-sent
+  rows, asked beside «Falta algo»'s; offline it is unknown and the line says
+  only how many it shows.
 - `RecordingsListState.fetchFailed` (ENG-381) records whether the last
   `fetchRecordings` ended in the `catch`. It exists because the device's
   fallback looks the same for "offline" and "the request threw", which left the screen unable to tell *no recordings* from *I

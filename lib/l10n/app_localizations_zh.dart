@@ -2996,4 +2996,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recordings_retryAll => '全部重试';
+
+  @override
+  String recordings_shownOfTotal(String shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 条录音中的 $shown 条',
+    );
+    return '$_temp0';
+  }
 }

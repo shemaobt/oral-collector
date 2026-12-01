@@ -233,6 +233,7 @@ void main() {
     when(
       () => api.countRecordings(any(), anyReviewFlag: true),
     ).thenAnswer((_) async => 0);
+    when(() => api.countRecordings(any())).thenAnswer((_) async => 0);
   });
 
   group('RecordingsListNotifier.fetchRecordings — offline', () {
@@ -2780,6 +2781,28 @@ void main() {
 
       expect(shownIds(container), {'srv-1', 'srv-2', 'no-teller'});
       expect(container.read(recordingsListNotifierProvider).missingCount, 5);
+    });
+
+    test('«Tudo» totals the server\'s recordings and the never-sent ones '
+        'on this device', () async {
+      onServer(
+        anyMissing: false,
+        answer: () async => [_makeServerRecording('srv-1')],
+      );
+      when(() => api.countRecordings('proj-1')).thenAnswer((_) async => 41);
+      await onDevice('never-sent');
+      await onDevice('sent', uploadStatus: 'uploaded', serverId: 'srv-1');
+      final container = viewsContainer();
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+      await pumpUntil(
+        () => container.read(recordingsListNotifierProvider).viewTotal != null,
+      );
+
+      expect(container.read(recordingsListNotifierProvider).viewTotal, 42);
     });
 
     test('«Falta algo» shows its list before its number, and without '

@@ -1254,5 +1254,6 @@
   "recordings_viewWaiting": "等待中",
   "recordings_viewWaitingCount": "等待中 · {count}",
   "recordings_waitingLine": "{count, plural, other{{count} 个等待发送}}",
-  "recordings_retryAll": "全部重试"
+  "recordings_retryAll": "全部重试",
+  "recordings_shownOfTotal": "{total, plural, other{{total} 条录音中的 {shown} 条}}"
 }

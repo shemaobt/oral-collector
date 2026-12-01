@@ -3023,4 +3023,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recordings_retryAll => '모두 다시 시도';
+
+  @override
+  String recordings_shownOfTotal(String shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '녹음 $total개 중 $shown개',
+    );
+    return '$_temp0';
+  }
 }

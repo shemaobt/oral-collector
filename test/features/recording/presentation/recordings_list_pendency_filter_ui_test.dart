@@ -362,4 +362,49 @@ void main() {
       ]);
     });
   }
+
+  group('the count under the list', () {
+    final rows = _settledEmpty.copyWith(
+      recordings: [_entity('r1'), _entity('r2')],
+      allOnServer: 42,
+    );
+
+    testWidgets('under a filter it says how many of the project it shows', (
+      tester,
+    ) async {
+      await pumpList(
+        tester,
+        flag: null,
+        listState: rows.copyWith(selectedGenreId: 'g1'),
+      );
+
+      expect(find.text('2 of 42 recordings'), findsOneWidget);
+    });
+
+    testWidgets('with no filter it says the project\'s total', (tester) async {
+      await pumpList(
+        tester,
+        flag: null,
+        listState: rows.copyWith(hasMore: true),
+      );
+
+      expect(find.text('42 recordings'), findsOneWidget);
+    });
+
+    testWidgets('before the total arrives it says what is loaded, with a +', (
+      tester,
+    ) async {
+      await pumpList(
+        tester,
+        flag: null,
+        listState: rows.copyWith(
+          selectedGenreId: 'g1',
+          hasMore: true,
+          clearAllOnServer: true,
+        ),
+      );
+
+      expect(find.text('2+'), findsOneWidget);
+    });
+  });
 }

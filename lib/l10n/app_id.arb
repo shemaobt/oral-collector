@@ -1070,5 +1070,6 @@
   "recordings_viewWaiting": "Menunggu",
   "recordings_viewWaitingCount": "Menunggu · {count}",
   "recordings_waitingLine": "{count, plural, other{{count} menunggu dikirim}}",
-  "recordings_retryAll": "Coba semua lagi"
+  "recordings_retryAll": "Coba semua lagi",
+  "recordings_shownOfTotal": "{total, plural, other{{shown} dari {total} rekaman}}"
 }

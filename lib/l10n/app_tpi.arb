@@ -1070,5 +1070,6 @@
   "recordings_viewWaiting": "Wet",
   "recordings_viewWaitingCount": "Wet · {count}",
   "recordings_waitingLine": "{count, plural, other{{count} i wet long salim}}",
-  "recordings_retryAll": "Traim olgeta gen"
+  "recordings_retryAll": "Traim olgeta gen",
+  "recordings_shownOfTotal": "{total, plural, other{{shown} long {total} rekoding}}"
 }
