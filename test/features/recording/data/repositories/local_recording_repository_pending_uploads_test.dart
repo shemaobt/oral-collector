@@ -31,6 +31,7 @@ void main() {
     required DateTime recordedAt,
     required DateTime createdAt,
     String uploadStatus = 'local',
+    String? userId,
   }) {
     return repo.insertRecording(
       LocalRecordingsCompanion(
@@ -41,6 +42,7 @@ void main() {
         uploadStatus: Value(uploadStatus),
         recordedAt: Value(recordedAt),
         createdAt: Value(createdAt),
+        userId: Value(userId),
       ),
     );
   }
@@ -81,6 +83,33 @@ void main() {
       expect(pending.map((r) => r.id).toList(), ['b_first', 'a_second']);
     },
   );
+
+  group('the queue of one person', () {
+    final t = DateTime.utc(2026, 5, 1, 10);
+
+    setUp(() async {
+      await insertPending(id: 'a2', recordedAt: t, createdAt: t, userId: 'A');
+      await insertPending(id: 'b1', recordedAt: t, createdAt: t, userId: 'B');
+      await insertPending(id: 'none', recordedAt: t, createdAt: t);
+      await insertPending(
+        id: 'a1',
+        recordedAt: t,
+        createdAt: t,
+        uploadStatus: 'failed',
+        userId: 'A',
+      );
+    });
+
+    test('holds only that person\'s recordings, in queue order', () async {
+      final pending = await repo.getPendingUploadsOf('A');
+
+      expect(pending.map((r) => r.id).toList(), ['a1', 'a2']);
+    });
+
+    test('is empty when nobody is signed in', () async {
+      expect(await repo.getPendingUploadsOf(null), isEmpty);
+    });
+  });
 
   test(
     'getPendingWebUploads breaks createdAt ties deterministically by id',

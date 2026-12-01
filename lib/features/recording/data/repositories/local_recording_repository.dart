@@ -236,9 +236,17 @@ class LocalRecordingRepository {
     return rows > 0;
   }
 
-  Future<List<LocalRecording>> getPendingUploads() async {
+  Future<List<LocalRecording>> getPendingUploads() =>
+      _pendingUploadsWhere(const Constant(true));
+
+  Future<List<LocalRecording>> getPendingUploadsOf(String? userId) async {
+    if (userId == null) return [];
+    return _pendingUploadsWhere(_db.localRecordings.userId.equals(userId));
+  }
+
+  Future<List<LocalRecording>> _pendingUploadsWhere(Expression<bool> owner) {
     return (_db.select(_db.localRecordings)
-          ..where((t) => t.uploadStatus.isIn(willSendStatuses))
+          ..where((t) => t.uploadStatus.isIn(willSendStatuses) & owner)
           ..orderBy([
             (t) => OrderingTerm.asc(t.createdAt),
             (t) => OrderingTerm.asc(t.id),

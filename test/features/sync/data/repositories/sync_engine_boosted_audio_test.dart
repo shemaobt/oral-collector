@@ -215,6 +215,7 @@ void main() {
       LocalRecordingsCompanion(
         id: const Value('rec-1'),
         projectId: const Value('proj'),
+        userId: const Value('user-a'),
         genreId: const Value('genre-1'),
         subcategoryId: const Value('sub-1'),
         serverId: const Value('srv-1'),

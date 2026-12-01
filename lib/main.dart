@@ -109,7 +109,8 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
       // Local session restore is gated by appStartupProvider (the splash waits
       // on it). Once it settles, kick the online refresh and the rest of the
       // post-boot work. Token availability is storage-based, so this ordering
-      // only removes the login flash — it does not gate uploads on auth.
+      // only removes the login flash; the upload queue gates itself on the
+      // signed-in person (ENG-3300).
       await ref.read(appStartupProvider.future);
       unawaited(
         ref.read(authNotifierProvider.notifier).refreshSessionIfOnline(),
