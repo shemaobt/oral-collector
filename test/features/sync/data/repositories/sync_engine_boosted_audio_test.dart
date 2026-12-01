@@ -15,10 +15,10 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -95,6 +95,7 @@ void main() {
   late _MockConnectivity connectivity;
   late _MockSecureStorage storage;
   late Map<String, _ServerRecording> server;
+  int? confirmAnswer;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -111,6 +112,7 @@ void main() {
     server = {
       'srv-1': _ServerRecording(durationSeconds: 60, fileSizeBytes: 100000),
     };
+    confirmAnswer = null;
   });
 
   tearDown(() async {
@@ -161,6 +163,7 @@ void main() {
         final id = path.split('/')[4];
         final record = server[id];
         if (record == null) return http.Response('Not Found', 404);
+        if (confirmAnswer != null) return http.Response('no', confirmAnswer!);
         // What the real endpoint verifies the blob against, and the reason the
         // new size has to reach the server before the bytes do.
         if (record.fileSizeBytes != audioFile.lengthSync()) {
@@ -325,6 +328,74 @@ void main() {
     expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
     expect(row.metadataRetryCount, 0);
     client.close();
+  });
+
+  group('a transfer of the owed audio that fails is the edit\'s alone', () {
+    Future<LocalRecording> failOnce() async {
+      await seedUploaded();
+      await applyBoostOffline();
+      setOnline(online: true);
+      final client = serverClient();
+      await buildEngine(client).processQueue();
+      client.close();
+      return (await repo.getRecordingById('rec-1'))!;
+    }
+
+    void expectUploadUntouched(LocalRecording row) {
+      expect(row.uploadStatus, 'local');
+      expect(row.retryCount, 0);
+      expect(row.lastRetryAt, isNull);
+      expect(
+        decodePendingMetadataFields(row.pendingMetadataJson),
+        contains(PendingMetadataField.audio),
+      );
+    }
+
+    test('one that may pass spends one edit retry', () async {
+      confirmAnswer = 503;
+
+      final row = await failOnce();
+
+      expectUploadUntouched(row);
+      expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
+      expect(row.metadataRetryCount, 1);
+    });
+
+    test('a refused confirm parks the edit, and a new edit sends the audio '
+        'again', () async {
+      confirmAnswer = 400;
+
+      final row = await failOnce();
+
+      expectUploadUntouched(row);
+      expect(row.metadataSyncStatus, MetadataSyncStatus.failedExhausted);
+
+      confirmAnswer = null;
+      await repo.markMetadataPending('rec-1', {
+        PendingMetadataField.title,
+      }, editedBy: 'user-a');
+      final client = serverClient();
+      await buildEngine(client).processQueue();
+      client.close();
+      final after = (await repo.getRecordingById('rec-1'))!;
+      expect(after.uploadStatus, 'uploaded');
+      expect(after.metadataSyncStatus, MetadataSyncStatus.synced);
+    });
+
+    test('a missing file parks the edit', () async {
+      final docsDir = Directory('${tempDir.path}/docs')..createSync();
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => docsDir.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      audioFile.deleteSync();
+
+      final row = await failOnce();
+
+      expectUploadUntouched(row);
+      expect(row.metadataSyncStatus, MetadataSyncStatus.failedExhausted);
+    });
   });
 
   test('new m4a audio for an uploaded mp3 recording goes up as mp3, the '
