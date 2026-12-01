@@ -398,7 +398,9 @@ Path: @/lib/features/recording/presentation
   and the device is offline or the fetch failed) ahead of the ordinary "no
   recordings" branch and renders `_MissingUnanswered` instead. Without
   an answer the view still lists what the device holds for it (ADR-0004),
-  ending offline on «Precisa de internet para ver o resto.»; the state shows
+  ending on «Precisa de internet para ver o resto.» offline or «Não deu para
+  ver o resto agora.» after a failed answer, unless the server's rows are
+  on screen; the state shows
   only when that is nothing. Offline its button leads to «Tudo», a failed
   fetch gets a retry (ENG-3147). In this view each row's second line names
   what is missing (`whatIsMissing`) and carries no state unless the recording

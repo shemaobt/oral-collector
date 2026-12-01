@@ -561,9 +561,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         child: Text(
                           listState.checking
                               ? ''
-                              : missingView && isOffline
-                              ? l10n.recordings_missingRest
-                              : _tally(l10n, listState),
+                              : _endLine(l10n, listState, offline: isOffline),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 13,
@@ -577,6 +575,20 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       ),
     );
   }
+}
+
+String _endLine(
+  AppLocalizations l10n,
+  RecordingsListState state, {
+  required bool offline,
+}) {
+  final answered = state.recordings.any((r) => r.serverUploadStatus != null);
+  if (state.view != RecordingsView.missing || answered) {
+    return _tally(l10n, state);
+  }
+  if (offline) return l10n.recordings_missingRest;
+  if (state.fetchFailed) return l10n.recordings_missingFailedRest;
+  return _tally(l10n, state);
 }
 
 String _tally(AppLocalizations l10n, RecordingsListState state) {
@@ -766,7 +778,12 @@ class _MissingUnanswered extends ConsumerWidget {
     return EmptyState.sign(
       sign: offline ? Sign.offline : Sign.info,
       tone: EmptyTone.failed,
-      padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
+      padding: EdgeInsets.fromLTRB(
+        26,
+        0,
+        26,
+        60 + AppShell.scrollPaddingFor(context),
+      ),
       title: offline
           ? l10n.recordings_missingOffline
           : l10n.recordings_missingFailed,
