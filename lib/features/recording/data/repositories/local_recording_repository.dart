@@ -254,6 +254,22 @@ class LocalRecordingRepository {
         .get();
   }
 
+  Future<int> countUnsentOf(String userId) async {
+    final count = _db.localRecordings.id.count();
+    final row =
+        await (_db.selectOnly(_db.localRecordings)
+              ..addColumns([count])
+              ..where(
+                _db.localRecordings.userId.equals(userId) &
+                    _db.localRecordings.uploadStatus.isIn({
+                      ...willSendStatuses,
+                      ...stoppedUploadStatuses,
+                    }),
+              ))
+            .getSingle();
+    return row.read(count) ?? 0;
+  }
+
   Stream<void> watchChanges() =>
       _db.tableUpdates(TableUpdateQuery.onTable(_db.localRecordings));
 

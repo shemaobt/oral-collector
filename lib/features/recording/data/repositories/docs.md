@@ -483,6 +483,9 @@ Path: @/lib/features/recording/data/repositories
   what feeds that person's screens filters by owner; the sweep queries
   (`findActiveSessions`, `findFinishedSessions`, `findDiscardedSessions`,
   `getLiveAudioAnchors`) still see every person's sessions.
+- **`countUnsentOf(userId)` (ENG-3309) is what «Sair» warns about.** One
+  person's rows the queue will still send plus their terminal failures;
+  `web_uploading` rows and pending edits are not counted.
 - **`claimUnowned` (ENG-3299) fills an empty owner with the signed-in
   person.** It never overwrites a set owner, and it skips rows the server
   holds, whose author the heal path fills from the server instead.
