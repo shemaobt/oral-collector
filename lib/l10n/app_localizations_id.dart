@@ -3188,4 +3188,8 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recordings_missingRest => 'Perlu internet untuk melihat sisanya.';
+
+  @override
+  String get recordings_missingFailedRest =>
+      'Belum bisa melihat sisanya sekarang.';
 }

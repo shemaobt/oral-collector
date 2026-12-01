@@ -3203,4 +3203,8 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recordings_missingRest => 'Unahitaji intaneti kuona vilivyobaki.';
+
+  @override
+  String get recordings_missingFailedRest =>
+      'Haikuwezekana kuona vilivyobaki sasa.';
 }

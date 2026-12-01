@@ -3203,4 +3203,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recordings_missingRest => 'تحتاج إلى الإنترنت لرؤية الباقي.';
+
+  @override
+  String get recordings_missingFailedRest => 'تعذّرت رؤية الباقي الآن.';
 }

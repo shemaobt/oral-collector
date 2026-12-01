@@ -1088,5 +1088,6 @@
   "recordings_missingOffline": "Unahitaji intaneti kuona kinachokosekana.",
   "recordings_missingFailed": "Haikuwezekana kuona kinachokosekana sasa.",
   "recordings_seeAll": "Ona zote",
-  "recordings_missingRest": "Unahitaji intaneti kuona vilivyobaki."
+  "recordings_missingRest": "Unahitaji intaneti kuona vilivyobaki.",
+  "recordings_missingFailedRest": "Haikuwezekana kuona vilivyobaki sasa."
 }

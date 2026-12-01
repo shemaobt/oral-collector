@@ -1088,5 +1088,6 @@
   "recordings_missingOffline": "Il faut internet pour voir ce qui manque.",
   "recordings_missingFailed": "Impossible de voir ce qui manque pour l'instant.",
   "recordings_seeAll": "Tout voir",
-  "recordings_missingRest": "Il faut internet pour voir le reste."
+  "recordings_missingRest": "Il faut internet pour voir le reste.",
+  "recordings_missingFailedRest": "Impossible de voir le reste pour l'instant."
 }

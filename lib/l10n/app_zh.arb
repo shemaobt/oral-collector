@@ -1272,5 +1272,6 @@
   "recordings_missingOffline": "需要联网才能查看缺少的内容。",
   "recordings_missingFailed": "暂时无法查看缺少的内容。",
   "recordings_seeAll": "查看全部",
-  "recordings_missingRest": "需要联网才能查看其余内容。"
+  "recordings_missingRest": "需要联网才能查看其余内容。",
+  "recordings_missingFailedRest": "暂时无法查看其余内容。"
 }

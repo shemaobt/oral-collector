@@ -5437,6 +5437,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You need internet to see the rest.'**
   String get recordings_missingRest;
+
+  /// No description provided for @recordings_missingFailedRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t see the rest right now.'**
+  String get recordings_missingFailedRest;
 }
 
 class _AppLocalizationsDelegate

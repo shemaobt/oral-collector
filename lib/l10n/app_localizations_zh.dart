@@ -3048,4 +3048,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recordings_missingRest => '需要联网才能查看其余内容。';
+
+  @override
+  String get recordings_missingFailedRest => '暂时无法查看其余内容。';
 }

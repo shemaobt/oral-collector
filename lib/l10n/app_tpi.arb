@@ -1088,5 +1088,6 @@
   "recordings_missingOffline": "Yu mas gat intanet long lukim wanem i sot.",
   "recordings_missingFailed": "Nau i no inap lukim wanem i sot.",
   "recordings_seeAll": "Lukim olgeta",
-  "recordings_missingRest": "Yu mas gat intanet long lukim ol narapela."
+  "recordings_missingRest": "Yu mas gat intanet long lukim ol narapela.",
+  "recordings_missingFailedRest": "Nau i no inap lukim ol narapela."
 }

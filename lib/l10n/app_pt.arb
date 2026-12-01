@@ -1039,5 +1039,6 @@
   "recordings_missingOffline": "Precisa de internet para ver o que falta.",
   "recordings_missingFailed": "Não deu para ver o que falta agora.",
   "recordings_seeAll": "Ver tudo",
-  "recordings_missingRest": "Precisa de internet para ver o resto."
+  "recordings_missingRest": "Precisa de internet para ver o resto.",
+  "recordings_missingFailedRest": "Não deu para ver o resto agora."
 }

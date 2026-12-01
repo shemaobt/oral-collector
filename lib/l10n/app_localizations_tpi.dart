@@ -3174,4 +3174,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recordings_missingRest =>
       'Yu mas gat intanet long lukim ol narapela.';
+
+  @override
+  String get recordings_missingFailedRest => 'Nau i no inap lukim ol narapela.';
 }

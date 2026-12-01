@@ -1702,5 +1702,6 @@
   "recordings_missingOffline": "You need internet to see what is missing.",
   "recordings_missingFailed": "Couldn't see what is missing right now.",
   "recordings_seeAll": "See all",
-  "recordings_missingRest": "You need internet to see the rest."
+  "recordings_missingRest": "You need internet to see the rest.",
+  "recordings_missingFailedRest": "Couldn't see the rest right now."
 }

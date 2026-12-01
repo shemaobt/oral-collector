@@ -3200,4 +3200,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recordings_missingRest => 'बाकी देखने के लिए इंटरनेट चाहिए।';
+
+  @override
+  String get recordings_missingFailedRest => 'अभी बाकी नहीं देख सके।';
 }

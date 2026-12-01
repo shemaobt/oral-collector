@@ -3190,4 +3190,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordings_missingRest => 'You need internet to see the rest.';
+
+  @override
+  String get recordings_missingFailedRest =>
+      'Couldn\'t see the rest right now.';
 }

@@ -3075,4 +3075,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recordings_missingRest => '나머지를 보려면 인터넷이 필요해요.';
+
+  @override
+  String get recordings_missingFailedRest => '지금은 나머지를 볼 수 없어요.';
 }

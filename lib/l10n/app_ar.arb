@@ -1088,5 +1088,6 @@
   "recordings_missingOffline": "تحتاج إلى الإنترنت لرؤية ما ينقص.",
   "recordings_missingFailed": "تعذّرت رؤية ما ينقص الآن.",
   "recordings_seeAll": "عرض الكل",
-  "recordings_missingRest": "تحتاج إلى الإنترنت لرؤية الباقي."
+  "recordings_missingRest": "تحتاج إلى الإنترنت لرؤية الباقي.",
+  "recordings_missingFailedRest": "تعذّرت رؤية الباقي الآن."
 }

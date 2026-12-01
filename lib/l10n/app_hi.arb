@@ -1088,5 +1088,6 @@
   "recordings_missingOffline": "क्या बाकी है, यह देखने के लिए इंटरनेट चाहिए।",
   "recordings_missingFailed": "अभी यह नहीं देख सके कि क्या बाकी है।",
   "recordings_seeAll": "सब देखें",
-  "recordings_missingRest": "बाकी देखने के लिए इंटरनेट चाहिए।"
+  "recordings_missingRest": "बाकी देखने के लिए इंटरनेट चाहिए।",
+  "recordings_missingFailedRest": "अभी बाकी नहीं देख सके।"
 }
