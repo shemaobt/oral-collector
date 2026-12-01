@@ -729,13 +729,26 @@ class LocalRecordingRepository {
   /// one there is nothing to PATCH, because the recording's metadata rides along
   /// on the upload's create call instead. Ordering matches
   /// [getPendingUploads] — `createdAt` is enqueue time, `id` the tiebreaker.
-  Future<List<LocalRecording>> getPendingMetadataSyncs() async {
+  Future<List<LocalRecording>> getPendingMetadataSyncs() =>
+      _pendingMetadataSyncsWhere(const Constant(true));
+
+  Future<List<LocalRecording>> getPendingMetadataSyncsOf(String? userId) async {
+    if (userId == null) return [];
+    return _pendingMetadataSyncsWhere(
+      _db.localRecordings.metadataEditedByUserId.equals(userId),
+    );
+  }
+
+  Future<List<LocalRecording>> _pendingMetadataSyncsWhere(
+    Expression<bool> editedBy,
+  ) {
     return (_db.select(_db.localRecordings)
           ..where(
             (t) =>
                 t.metadataSyncStatus.equals(MetadataSyncStatus.pending) &
                 t.serverId.isNotNull() &
-                t.serverId.equals('').not(),
+                t.serverId.equals('').not() &
+                editedBy,
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.createdAt),

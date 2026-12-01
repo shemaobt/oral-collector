@@ -611,7 +611,8 @@ class SyncEngineImpl implements SyncEngine {
   /// the reconnect hook that already calls `processQueue` is what makes an
   /// offline edit go up by itself.
   Future<void> _processPendingMetadata() async {
-    final pending = await _recordingRepo.getPendingMetadataSyncs();
+    final userId = _signedInUserId();
+    final pending = await _recordingRepo.getPendingMetadataSyncsOf(userId);
     for (final row in pending) {
       if (_isWithinBackoffWindow(
         row.metadataRetryCount,
@@ -621,7 +622,7 @@ class SyncEngineImpl implements SyncEngine {
       }
 
       final stillOnline = await _connectivity.isOnline;
-      if (!stillOnline) return;
+      if (!stillOnline || _signedInUserId() != userId) return;
 
       if (await _pushPendingMetadata(row)) return;
     }

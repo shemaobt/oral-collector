@@ -156,7 +156,7 @@ void main() {
     // Nothing owes the server a metadata edit in these tests; the drain is
     // covered end to end in sync_engine_metadata_outbox_test.dart (ENG-403).
     when(
-      () => mockRepo.getPendingMetadataSyncs(),
+      () => mockRepo.getPendingMetadataSyncsOf(any()),
     ).thenAnswer((_) async => <LocalRecording>[]);
     when(
       () => mockStorytellerRepo.getRowById(any()),
