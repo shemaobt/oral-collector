@@ -36,6 +36,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_undo => '실행 취소';
 
   @override
+  String get common_back => '뒤로';
+
+  @override
   String get common_discard => '삭제';
 
   @override
@@ -332,6 +335,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nav_recordOffNoProject => '녹음, 꺼짐: 아직 프로젝트에 참여하지 않았습니다';
+
+  @override
+  String nav_recordingBand(String time) {
+    return '녹음 중 · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int hours, int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours시간 ',
+      zero: '',
+    );
+    return '녹음 중, $_temp0$minutes분 $seconds초. 녹음으로 돌아가기';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => '녹음 중. 녹음으로 돌아가기';
 
   @override
   String format_spokenHours(int count) {

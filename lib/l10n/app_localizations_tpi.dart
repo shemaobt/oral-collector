@@ -36,6 +36,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get common_undo => 'Rausim bek';
 
   @override
+  String get common_back => 'Go bek';
+
+  @override
   String get common_discard => 'Rausim';
 
   @override
@@ -342,6 +345,25 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get nav_recordOffNoProject =>
       'Rekod, i of: yu no stap long wanpela projek yet';
+
+  @override
+  String nav_recordingBand(String time) {
+    return 'I rekod · $time';
+  }
+
+  @override
+  String nav_recordingBandSpoken(int hours, int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours aua, ',
+      zero: '',
+    );
+    return 'I rekod, $_temp0$minutes minit na $seconds sekon. Go bek long rekoding';
+  }
+
+  @override
+  String get nav_recordingDiscSpoken => 'I rekod. Go bek long rekoding';
 
   @override
   String format_spokenHours(int count) {
