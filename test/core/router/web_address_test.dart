@@ -35,6 +35,7 @@ import 'package:oral_collector/features/storyteller/presentation/storyteller_for
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/brush_signs.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/router_app.dart';
@@ -281,7 +282,12 @@ void main() {
     }
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
-    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ProjectSettingsScreen),
+        matching: find.byType(RoundButton),
+      ),
+    );
     await tester.pump();
     await tester.pump();
 

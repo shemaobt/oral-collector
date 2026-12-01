@@ -117,8 +117,8 @@ Path: @/lib/features/recording/domain
   map — so a code and a kind can never disagree about which one names the
   other. `reviewFlagCodeFor` is what the recordings-list notifier
   ([../presentation/notifiers/docs.md](../presentation/notifiers/docs.md))
-  sends as the `review_flag` query parameter when the project settings screen's
-  pendency breakdown is tapped: the enum stays total over the server's closed
+  sends as the `review_flag` query parameter when the list is opened narrowed to
+  one pendency: the enum stays total over the server's closed
   code set, so a code the server would 422 on is unreachable from this path by
   construction. What this file deliberately does **not** own is the *label*:
   `pendencyLabel(AppLocalizations, PendencyKind)` lives on the presentation
