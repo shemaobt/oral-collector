@@ -916,11 +916,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendState_paused => 'Paused';
 
   @override
-  String sendState_sentWhen(String when) {
-    return 'Sent · $when';
-  }
-
-  @override
   String get sendState_pausedWhileRecording => 'Paused while you record';
 
   @override

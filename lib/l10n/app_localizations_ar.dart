@@ -907,11 +907,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sendState_paused => 'متوقف';
 
   @override
-  String sendState_sentWhen(String when) {
-    return 'أُرسل · $when';
-  }
-
-  @override
   String get sendState_pausedWhileRecording => 'متوقف أثناء التسجيل';
 
   @override

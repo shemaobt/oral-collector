@@ -924,11 +924,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sendState_paused => 'Parado';
 
   @override
-  String sendState_sentWhen(String when) {
-    return 'Enviada · $when';
-  }
-
-  @override
   String get sendState_pausedWhileRecording => 'En pausa mientras grabas';
 
   @override

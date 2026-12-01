@@ -904,11 +904,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get sendState_paused => 'I stap';
 
   @override
-  String sendState_sentWhen(String when) {
-    return 'Salim pinis · $when';
-  }
-
-  @override
   String get sendState_pausedWhileRecording => 'I stap taim yu rekodim';
 
   @override

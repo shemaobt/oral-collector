@@ -1688,12 +1688,6 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get sendState_paused;
 
-  /// No description provided for @sendState_sentWhen.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent · {when}'**
-  String sendState_sentWhen(String when);
-
   /// No description provided for @sendState_pausedWhileRecording.
   ///
   /// In en, this message translates to:

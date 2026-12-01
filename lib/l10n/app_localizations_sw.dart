@@ -912,11 +912,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get sendState_paused => 'Imesimama';
 
   @override
-  String sendState_sentWhen(String when) {
-    return 'Imetumwa · $when';
-  }
-
-  @override
   String get sendState_pausedWhileRecording => 'Imesimama wakati unarekodi';
 
   @override
