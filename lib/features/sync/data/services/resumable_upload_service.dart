@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 
 import '../../../../core/config/url_policy.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/errors/app_exception.dart' show UnauthorizedException;
 import '../../../../core/network/authenticated_client.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/platform/file_source.dart';
@@ -156,6 +157,7 @@ class ResumableUploadService {
           )
           .timeout(const Duration(seconds: 30));
 
+      _throwIfSessionRefused(uploadUrlResponse);
       if (uploadUrlResponse.statusCode != 200) {
         return ResumableUploadResult(
           success: false,
@@ -445,6 +447,7 @@ class ResumableUploadService {
           )
           .timeout(const Duration(seconds: 30));
 
+      _throwIfSessionRefused(uploadUrlResponse);
       if (uploadUrlResponse.statusCode != 200) {
         return ResumableUploadResult(
           success: false,
@@ -680,6 +683,7 @@ class ResumableUploadService {
           )
           .timeout(const Duration(seconds: 30));
 
+      _throwIfSessionRefused(response);
       if (response.statusCode != 200) return null;
 
       final data = decodeObject(response);
@@ -689,9 +693,15 @@ class ResumableUploadService {
         return null;
       }
       return sessionUri;
+    } on UnauthorizedException {
+      rethrow;
     } on Exception {
       return null;
     }
+  }
+
+  void _throwIfSessionRefused(http.Response response) {
+    if (response.statusCode == 401) throw const UnauthorizedException();
   }
 
   Future<int?> _queryUploadOffset(String sessionUri, int totalSize) async {

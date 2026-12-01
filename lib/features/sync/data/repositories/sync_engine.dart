@@ -433,6 +433,7 @@ class SyncEngineImpl implements SyncEngine {
         );
       }
 
+      if (await _ownerLeft(queued)) return _UploadOutcome.skipped;
       final uploadResult = await _uploadService.upload(
         recordingId: id,
         serverId: serverId,
@@ -456,6 +457,7 @@ class SyncEngineImpl implements SyncEngine {
         throw Exception('Upload failed: ${uploadResult.error}');
       }
 
+      if (await _ownerLeft(queued)) return _UploadOutcome.skipped;
       final confirmBody = <String, dynamic>{};
       if (uploadResult.clientCrc32c != null) {
         confirmBody['crc32c'] = uploadResult.clientCrc32c;
@@ -488,10 +490,7 @@ class SyncEngineImpl implements SyncEngine {
       return _UploadOutcome.uploaded;
     } on UnauthorizedException catch (e) {
       _log.info('upload of $id waits for a session', e);
-      await _recordingRepo.updateRecording(
-        id,
-        LocalRecordingsCompanion(uploadStatus: Value(queued.uploadStatus)),
-      );
+      await _putBack(queued);
       return _UploadOutcome.skipped;
     } on AppException catch (e, st) {
       // Retry decision by the typed flag (ENG-103), not by exception subtype.
@@ -500,8 +499,8 @@ class SyncEngineImpl implements SyncEngine {
         await _recordingRepo.markAsFailed(id);
       } else {
         // Warning, not severe: non-retryable here is dominated by expected
-        // conditions (a 403, server validation/conflict), so
-        // keep it off the reporter. Genuinely malformed payloads surface via the
+        // conditions (a 403, server validation/conflict), so keep it off the
+        // reporter. Genuinely malformed payloads surface via the
         // FormatException arm below.
         _log.warning('permanent upload failure for $id', e, st);
         await _markPermanentlyFailed(id);
@@ -519,6 +518,18 @@ class SyncEngineImpl implements SyncEngine {
     }
     return _UploadOutcome.failed;
   }
+
+  Future<bool> _ownerLeft(LocalRecording queued) async {
+    if (queued.userId == _signedInUserId()) return false;
+    await _putBack(queued);
+    return true;
+  }
+
+  Future<void> _putBack(LocalRecording queued) =>
+      _recordingRepo.updateRecording(
+        queued.id,
+        LocalRecordingsCompanion(uploadStatus: Value(queued.uploadStatus)),
+      );
 
   Future<void> _processPendingStorytellers() async {
     final userId = _signedInUserId();
