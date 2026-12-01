@@ -671,7 +671,10 @@ Path: @/lib/features/recording/data
 - **A session belongs to who recorded it (ENG-3302).** Both start paths write
   the signed-in person into `userId`. `refresh()` lists only that person's
   crashed sessions (none with nobody signed in), re-runs when the signed-in
-  person changes, and drops a result computed for someone who has since left.
+  person changes and again once the ENG-3299 claim of unowned rows settles, and
+  drops a result computed for someone who has since left. Refreshes run one
+  after another, never side by side, so two repairs never attach the same
+  segment twice.
   The startup sweeps stay unfiltered: another person's session and audio are
   left on the device untouched.
 - **`RecoveryCoordinator.refresh()` never touches a torn-down ref (ENG-140

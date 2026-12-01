@@ -10,6 +10,7 @@ import '../../../../core/config/recording_config.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/recording_active_flag.dart';
+import '../../../sync/data/services/unowned_pending_claim.dart';
 import '../providers.dart';
 import 'recovery_disk.dart';
 import 'session_audio.dart';
@@ -44,6 +45,9 @@ class RecoveryCoordinator {
       authNotifierProvider.select((s) => s.currentUser?.id),
       (_, _) => unawaited(refresh()),
     );
+    _ref.listen(unownedPendingClaimProvider, (_, claim) {
+      if (!claim.isLoading) unawaited(refresh());
+    });
   }
 
   static final _log = Logger('RecoveryCoordinator');
@@ -54,6 +58,7 @@ class RecoveryCoordinator {
   /// implementação responde "não há nenhum" (ENG-519, fatia 2).
   final RecoveryDisk _disk;
   bool _disposed = false;
+  Future<void> _refreshes = Future.value();
 
   Future<void> scanOnStartup() async {
     final repo = _ref.read(recordingSessionRepositoryProvider);
@@ -186,7 +191,13 @@ class RecoveryCoordinator {
     return _disk.hasOrphanSegmentFiles(session.id);
   }
 
-  Future<void> refresh() async {
+  Future<void> refresh() => _refreshes = _refreshes.then(
+    (_) => _refreshOnce(),
+    onError: (Object _) => _refreshOnce(),
+  );
+
+  Future<void> _refreshOnce() async {
+    if (_disposed) return;
     final repo = _ref.read(recordingSessionRepositoryProvider);
     // Capture the notifier before the awaits; the post-await write is skipped
     // via _disposed if the provider is torn down mid-refresh (ENG-140 F22).

@@ -17,6 +17,7 @@ import 'package:oral_collector/features/recording/data/services/recovery_coordin
 import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
 import 'package:oral_collector/features/recording/data/services/wav_header_repair.dart';
+import 'package:oral_collector/features/sync/data/services/unowned_pending_claim.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../support/signed_in.dart';
@@ -52,7 +53,7 @@ void main() {
     List<String> segmentPaths = const [],
     double totalDurationSeconds = 0.0,
     int lastSegmentIndex = -1,
-    String userId = 'user-a',
+    String? userId = 'user-a',
   }) async {
     await repo.insertSession(
       RecordingSessionsCompanion.insert(
@@ -281,6 +282,40 @@ void main() {
       auth.signOut();
       await pumpEventQueue();
       expect(unsaved(), isEmpty);
+    });
+
+    test('a session with no owner shows up for who signs in once the claim '
+        'gives it to them', () async {
+      await seedSession(
+        id: 'unowned',
+        status: 'crashed',
+        startedAt: DateTime(2026, 5, 12),
+        segmentPaths: ['/u.wav'],
+        userId: null,
+      );
+      final slowClaim = _SlowClaim(db);
+      final signingIn = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          signedInAs('user-a'),
+          recordingSessionRepositoryProvider.overrideWithValue(slowClaim),
+        ],
+      );
+      addTearDown(signingIn.dispose);
+      final auth = signingIn.read(authNotifierProvider.notifier) as SignedInAs;
+      auth.signOut();
+      await signingIn.read(recoveryCoordinatorProvider).refresh();
+
+      auth.switchTo('user-a');
+      await pumpEventQueue();
+      slowClaim.gate.complete();
+      await signingIn.read(unownedPendingClaimProvider.future);
+      await pumpEventQueue();
+
+      expect(
+        signingIn.read(interruptedSessionsProvider).map((s) => s.sessionId),
+        ['unowned'],
+      );
     });
 
     test('a list still loading for who left never replaces the list of who '
@@ -600,6 +635,18 @@ class _ThrowingWavHeaderRepair extends WavHeaderRepair {
   @override
   Future<WavRepairResult?> repair(String filePath) async {
     throw StateError('simulated repair failure');
+  }
+}
+
+class _SlowClaim extends RecordingSessionRepository {
+  _SlowClaim(super.db);
+
+  final Completer<void> gate = Completer<void>();
+
+  @override
+  Future<void> claimUnowned(String userId) async {
+    await gate.future;
+    await super.claimUnowned(userId);
   }
 }
 
