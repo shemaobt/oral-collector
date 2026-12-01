@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
+import 'app_sheet.dart';
 import 'app_window.dart';
 import 'brush_sign.dart';
 import 'hand_cut_disc.dart';
@@ -47,15 +48,15 @@ class BigChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final shadows = PrintedShadows.of(context);
-    final onSheet = AppWindow.contains(context);
+    final inWindow = AppWindow.contains(context);
     final fill = chosen
         ? colors.primary
-        : onSheet
+        : inWindow || AppSheet.contains(context)
         ? colors.pale
         : colors.card;
     final shadow = chosen
         ? shadows.ink
-        : onSheet
+        : inWindow
         ? null
         : shadows.paper;
     final ink = chosen ? colors.card : colors.foreground;

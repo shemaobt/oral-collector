@@ -847,7 +847,7 @@
   "filters_otherStoryteller": "Lainnya",
   "filters_anyone": "Siapa saja",
   "filters_onlyNeedsCleaning": "Hanya yang ditandai untuk dibersihkan",
-  "filters_show": "{count, plural, =1{Lihat 1 rekaman} other{Lihat {count} rekaman}}",
+  "filters_show": "{count, plural, =0{Lihat {count} rekaman} =1{Lihat 1 rekaman} other{Lihat {count} rekaman}}",
   "filters_showAny": "Lihat rekaman",
   "detail_recordedBy": "Direkam oleh",
   "detail_storyteller": "Pencerita",

@@ -4583,7 +4583,7 @@ abstract class AppLocalizations {
   /// No description provided for @filters_show.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{See 1 recording} other{See {count} recordings}}'**
+  /// **'{count, plural, =0{See {count} recordings} =1{See 1 recording} other{See {count} recordings}}'**
   String filters_show(int count);
 
   /// No description provided for @filters_showAny.

@@ -19,6 +19,7 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_api_repository_impl.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -3293,6 +3294,128 @@ void main() {
       await notifier.deleteRecording(flagged);
       await pumpUntil(
         () => container.read(recordingsListNotifierProvider).missingCount == 0,
+      );
+    });
+  });
+
+  group('filter preview', () {
+    const narrativa = (
+      genreId: 'genre-1',
+      subcategoryId: null,
+      storytellerId: null,
+      userId: null,
+      onlyNeedsCleaning: true,
+    );
+
+    void serverCounts(
+      RecordingFilter filter,
+      Future<int> Function() answer, {
+      bool anyReviewFlag = false,
+      String search = '',
+    }) => when(
+      () => api.countRecordings(
+        'proj-1',
+        anyReviewFlag: anyReviewFlag,
+        filter: filter,
+        search: search,
+      ),
+    ).thenAnswer((_) => answer());
+
+    int? preview(ProviderContainer c) =>
+        c.read(recordingsListNotifierProvider).previewCount;
+
+    void onDevice() => when(() => local.getAllRecordings('proj-1')).thenAnswer(
+      (_) async => [
+        _makeRecording('r1').copyWith(cleaningStatus: 'needs_cleaning'),
+        _makeRecording('r2'),
+      ],
+    );
+
+    test(
+      'online, «Tudo» asks the server with the filter and the search',
+      () async {
+        serverCounts(narrativa, () async => 2, search: 'lobo');
+        final container = makeContainer(online: true);
+        addTearDown(container.dispose);
+        final notifier = container.read(recordingsListNotifierProvider.notifier)
+          ..setSearchQuery('lobo');
+
+        await notifier.previewFilter(narrativa);
+
+        expect(preview(container), 2);
+      },
+    );
+
+    test('online, «Falta algo» asks the server for the flagged ones', () async {
+      serverCounts(narrativa, () async => 3, anyReviewFlag: true);
+      final container = makeContainer(online: true);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.setView(RecordingsView.missing, refresh: false);
+
+      await notifier.previewFilter(narrativa);
+
+      expect(preview(container), 3);
+    });
+
+    test('offline, the device counts its own rows with the filter', () async {
+      onDevice();
+      final container = makeContainer(online: false);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.fetchRecordings();
+
+      await notifier.previewFilter(narrativa);
+
+      expect(preview(container), 1);
+    });
+
+    test('«Esperando» counts the device rows even online', () async {
+      onDevice();
+      final container = makeContainer(online: true);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.setView(RecordingsView.waiting);
+
+      await notifier.previewFilter(narrativa);
+
+      expect(preview(container), 1);
+    });
+
+    test('a slower older answer never replaces a newer one', () async {
+      final slow = Completer<int>();
+      serverCounts(narrativa, () => slow.future);
+      serverCounts(noRecordingFilter, () async => 7);
+      final container = makeContainer(online: true);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+
+      final older = notifier.previewFilter(narrativa);
+      await notifier.previewFilter(noRecordingFilter);
+      slow.complete(99);
+      await older;
+
+      expect(preview(container), 7);
+    });
+
+    test('clearing takes every filter off, the cleaning switch too', () async {
+      when(() => local.getAllRecordings('proj-1')).thenAnswer((_) async => []);
+      final container = makeContainer(online: false);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.applyFilter((
+        genreId: 'genre-1',
+        subcategoryId: 'sub-1',
+        storytellerId: 'teller-1',
+        userId: 'user-1',
+        onlyNeedsCleaning: true,
+      ));
+
+      await notifier.clearAllFilters();
+
+      expect(
+        container.read(recordingsListNotifierProvider).filter,
+        noRecordingFilter,
       );
     });
   });

@@ -248,6 +248,7 @@ Path: @/lib/shared/widgets
   opens: its own route. The frame (corner 26, grab) is the helper's; content
   leaves the top 24 free. The keyboard's insets are never read. `constraints`
   caps the sheet's width; `useRootNavigator` pushes it on the root navigator.
+  Content asks `AppSheet.contains(context)` to know it sits on the phone sheet.
   From `AppShell.wideBreakpoint` the same call opens an **`AppWindow`**
   ([app_window.dart](app_window.dart)) in the middle through `showAppDialog`:
   520 wide, `card`, corner 24, padded 24/22/18, the question's lifted shadow, no
@@ -404,7 +405,8 @@ Path: @/lib/shared/widgets
   big choice of a person (`.person`: hand-cut disc of 56 with initials at 17,
   weight 600, or a `sign` at 18 when there are none, `plus` unless given) or a genre (`.genre`: hand-cut
   disc of 64 with its `sign` at 30). At rest the card colour on the paper
-  shadow; on a sheet (`AppWindow`) the `pale` tone with no shadow; chosen, `primary`
+  shadow; on a phone sheet (`AppSheet.contains`) the `pale` tone on the paper
+  shadow; in an `AppWindow` the `pale` tone with no shadow; chosen, `primary`
   with the mark in the card colour and the ink shadow, no ring. The name sits 8
   below at 13, weight 500 (600 chosen), centred, up to two lines. A button in
   semantics, `selected` when chosen, and it takes the press of `Pressable`.

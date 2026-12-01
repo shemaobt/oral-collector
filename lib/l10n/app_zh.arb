@@ -1031,7 +1031,7 @@
   "filters_otherStoryteller": "其他",
   "filters_anyone": "任何人",
   "filters_onlyNeedsCleaning": "仅标记为待清理的",
-  "filters_show": "{count, plural, =1{查看 1 条录音} other{查看 {count} 条录音}}",
+  "filters_show": "{count, plural, =0{查看 {count} 条录音} =1{查看 1 条录音} other{查看 {count} 条录音}}",
   "filters_showAny": "查看录音",
   "detail_recordedBy": "录制者",
   "detail_storyteller": "讲述者",

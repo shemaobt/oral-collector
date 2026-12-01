@@ -34,6 +34,7 @@ abstract class RecordingApiRepository {
     String projectId, {
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   });
   Future<void> deleteRecording(String serverId);
   Future<UpdateRecordingOutcome> updateRecording(
