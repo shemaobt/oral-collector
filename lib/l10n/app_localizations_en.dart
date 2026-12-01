@@ -3208,9 +3208,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count recordings have not been sent yet. They are kept here and only go on when you sign in on this device again.',
+          '$count recordings have not been sent yet. They are kept here and only continue when you sign in on this device again.',
       one:
-          '1 recording has not been sent yet. It is kept here and only goes on when you sign in on this device again.',
+          '1 recording has not been sent yet. It is kept here and only continues when you sign in on this device again.',
     );
     return '$_temp0';
   }
@@ -3221,9 +3221,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count recordings have not been saved yet. They are kept here and only go on when you sign in on this device again.',
+          '$count recordings have not been saved yet. They are kept here and only continue when you sign in on this device again.',
       one:
-          '1 recording has not been saved yet. It is kept here and only goes on when you sign in on this device again.',
+          '1 recording has not been saved yet. It is kept here and only continues when you sign in on this device again.',
     );
     return '$_temp0';
   }
@@ -3242,7 +3242,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$unsaved have not been saved',
       one: '1 has not been saved',
     );
-    return '$_temp0 and $_temp1. They are kept here and only go on when you sign in on this device again.';
+    return '$_temp0 and $_temp1. They are kept here and only continue when you sign in on this device again.';
   }
 
   @override
