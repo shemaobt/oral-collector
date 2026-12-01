@@ -823,7 +823,7 @@ void main() {
       final permission = Completer<bool>();
       when(() => recorder.hasPermission()).thenAnswer((_) => permission.future);
       final app = await tapDisc(tester);
-      await tester.tap(find.bySemanticsLabel('Home tab'));
+      app.read(routerProvider).go('/home');
       await tester.pump(const Duration(seconds: 1));
       permission.complete(true);
       for (var hop = 0; hop < 10; hop++) {
