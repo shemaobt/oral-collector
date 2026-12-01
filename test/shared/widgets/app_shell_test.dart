@@ -24,9 +24,11 @@ import 'package:oral_collector/features/home/presentation/notifiers/home_state.d
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
+import 'package:oral_collector/features/profile/presentation/profile_screen.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
@@ -36,8 +38,9 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
-import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
@@ -164,6 +167,25 @@ class _Storage extends StorageGuard {
 }
 
 const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
+
+const _idle = RecordingState();
+
+const _finishFirst = "You're recording. Finish first.";
+
+class _CountingSync extends OnlineSync {
+  int _sent = 0;
+
+  @override
+  SyncState build() => const SyncState(isOnline: true, pendingCount: 1);
+
+  @override
+  Future<void> syncAll() async => _sent++;
+}
+
+class _NothingKept extends FakeLocal {
+  @override
+  Future<List<LocalRecording>> getAllLocalRecordings() async => const [];
+}
 
 Widget _harness({
   required RecordingState recordingState,
@@ -998,12 +1020,16 @@ void main() {
 
     Future<ProviderContainer> minimisedAt(
       WidgetTester tester,
-      String path,
-    ) async {
+      String path, {
+      List<Override> overrides = const [],
+      bool settled = true,
+    }) async {
       final app = await pumpApp(
         tester,
         at: path,
+        settled: settled,
         overrides: [
+          ...overrides,
           recordingSessionNotifierProvider.overrideWith(() => rec),
           storageGuardProvider.overrideWithValue(_Storage()),
           homeNotifierProvider.overrideWith(_QuietHome.new),
@@ -1107,6 +1133,98 @@ void main() {
 
       await openRecordingScreen(tester);
       expectStillRecording(app);
+    });
+
+    late _CountingSync sync;
+
+    Future<ProviderContainer> tapInProfile(
+      WidgetTester tester,
+      String door,
+    ) async {
+      sync = _CountingSync();
+      final app = await minimisedAt(
+        tester,
+        '/profile',
+        overrides: [
+          syncNotifierProvider.overrideWith(() => sync),
+          localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
+          authNotifierProvider.overrideWith(
+            () => _FakeAuthNotifier(const AuthState(currentUser: _testUser)),
+          ),
+        ],
+        settled: false,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.ensureVisible(find.text(door));
+      await tester.tap(find.text(door));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      return app;
+    }
+
+    for (final door in ['Log Out', 'Delete Account', 'Sync Now']) {
+      testWidgets('«$door» in Profile says to finish first, asks nothing, and '
+          'the person stays signed in', (tester) async {
+        final app = await tapInProfile(tester, door);
+
+        expect(find.text(_finishFirst), findsOneWidget);
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(ProfileScreen), findsOneWidget);
+        expect(app.read(authNotifierProvider).isAuthenticated, isTrue);
+        expect(sync._sent, 0);
+        expectStillRecording(app);
+      });
+    }
+
+    for (final (door, today) in [
+      ('Log Out', 'signs out'),
+      ('Delete Account', 'asks first'),
+      ('Sync Now', 'sends the uploads'),
+    ]) {
+      testWidgets('with no session «$door» in Profile $today', (tester) async {
+        rec = _FakeRecordingSessionNotifier(_idle);
+        final app = await tapInProfile(tester, door);
+
+        expect(find.text(_finishFirst), findsNothing);
+        expect(switch (door) {
+          'Log Out' => !app.read(authNotifierProvider).isAuthenticated,
+          'Delete Account' => find.byType(AlertDialog).evaluate().length == 1,
+          _ => sync._sent == 1,
+        }, isTrue);
+      });
+    }
+
+    testWidgets('«Back» on the notice opens the same recording', (
+      tester,
+    ) async {
+      final app = await tapInProfile(tester, 'Log Out');
+
+      await tester.tap(find.text('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expectStillRecording(app);
+    });
+
+    testWidgets('«Back» after the recording stopped from outside opens no new '
+        'recording', (tester) async {
+      await tapInProfile(tester, 'Log Out');
+      rec.stopFromOutside(
+        const RecordingResult(filePath: '/s.m4a', durationSeconds: 192),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.text('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingStep, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(SaveRecordingForm, skipOffstage: false),
+        findsOneWidget,
+      );
     });
 
     for (final inView in [false, true]) {
@@ -1281,76 +1399,33 @@ void main() {
     );
   });
 
-  group('AppShell logout guard (G1)', () {
-    testWidgets(
-      'logout while recording shows the block-nav dialog and does not log out yet',
-      (tester) async {
-        final rec = _FakeRecordingSessionNotifier(
-          const RecordingState(isRecording: true),
-        );
-        final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
+  group('sign-out from the web menu (G1)', () {
+    for (final (how, recording) in [
+      ('recording', const RecordingState(isRecording: true)),
+      ('paused', const RecordingState(isRecording: true, isPaused: true)),
+    ]) {
+      testWidgets(
+        '$how, «Log Out» says to finish first and signs nothing out',
+        (tester) async {
+          final rec = _FakeRecordingSessionNotifier(recording);
+          final auth = _FakeAuthNotifier(
+            const AuthState(currentUser: _testUser),
+          );
 
-        await _pumpShell(tester, rec: rec, auth: auth);
+          await _pumpShell(tester, rec: rec, auth: auth);
+          await tester.tap(find.bySemanticsLabel('Log Out'));
+          await tester.pumpAndSettle();
 
-        await tester.tap(find.bySemanticsLabel('Log Out'));
-        await tester.pumpAndSettle();
-
-        final l10n = AppLocalizationsEn();
-        expect(find.text(l10n.recording_blockNavTitle), findsOneWidget);
-        expect(auth._logoutCallCount, 0);
-        expect(rec._discardCallCount, 0);
-        expect(find.text('login page'), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'cancel on logout dialog keeps user logged in and does not discard',
-      (tester) async {
-        final rec = _FakeRecordingSessionNotifier(
-          const RecordingState(isRecording: true),
-        );
-        final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
-
-        await _pumpShell(tester, rec: rec, auth: auth);
-
-        await tester.tap(find.bySemanticsLabel('Log Out'));
-        await tester.pumpAndSettle();
-
-        final l10n = AppLocalizationsEn();
-        await tester.tap(find.text(l10n.common_cancel));
-        await tester.pumpAndSettle();
-
-        expect(auth._logoutCallCount, 0);
-        expect(rec._discardCallCount, 0);
-        expect(find.text('login page'), findsNothing);
-      },
-    );
+          expect(find.text(_finishFirst), findsOneWidget);
+          expect(auth._logoutCallCount, 0);
+          expect(rec._discardCallCount, 0);
+          expect(find.text('login page'), findsNothing);
+        },
+      );
+    }
 
     testWidgets(
-      'confirm on logout dialog discards recording, logs out, and navigates to /login',
-      (tester) async {
-        final rec = _FakeRecordingSessionNotifier(
-          const RecordingState(isRecording: true),
-        );
-        final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
-
-        await _pumpShell(tester, rec: rec, auth: auth);
-
-        await tester.tap(find.bySemanticsLabel('Log Out'));
-        await tester.pumpAndSettle();
-
-        final l10n = AppLocalizationsEn();
-        await tester.tap(find.text(l10n.recording_blockNavDiscardAndLeave));
-        await tester.pumpAndSettle();
-
-        expect(rec._discardCallCount, 1);
-        expect(auth._logoutCallCount, 1);
-        expect(find.text('login page'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'logout when no recording is in progress skips the dialog and logs out immediately',
+      'logout when no recording is in progress logs out immediately',
       (tester) async {
         final rec = _FakeRecordingSessionNotifier(const RecordingState());
         final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
@@ -1360,8 +1435,6 @@ void main() {
         await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
-        final l10n = AppLocalizationsEn();
-        expect(find.text(l10n.recording_blockNavTitle), findsNothing);
         expect(auth._logoutCallCount, 1);
         expect(find.text('login page'), findsOneWidget);
       },

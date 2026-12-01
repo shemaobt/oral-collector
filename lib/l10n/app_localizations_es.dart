@@ -2381,6 +2381,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_blockNavDiscardAndLeave => 'Descartar y salir';
 
   @override
+  String get recording_finishFirst => 'Estás grabando. Termina primero.';
+
+  @override
   String get recording_inProgressNotificationTitle => 'Grabación en curso';
 
   @override

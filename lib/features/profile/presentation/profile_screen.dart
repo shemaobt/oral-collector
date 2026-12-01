@@ -29,7 +29,7 @@ import '../../auth/data/providers/role_provider.dart';
 import '../../invite/presentation/answer_invite.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
-import '../../recording/presentation/widgets/block_navigation_dialog.dart';
+import '../../recording/presentation/widgets/finish_recording_first.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../sync/presentation/notifiers/sync_state.dart';
 import 'notifiers/profile_notifier.dart';
@@ -176,7 +176,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           syncState: syncState,
           theme: theme,
           colors: colors,
-          onSyncNow: () => syncNowWithFeedback(context, ref),
+          onSyncNow: () {
+            if (refusedWhileRecording(context, ref)) return;
+            syncNowWithFeedback(context, ref);
+          },
           onWifiOnlyChanged: (value) {
             ref
                 .read(syncNotifierProvider.notifier)
@@ -226,12 +229,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   ),
                 ),
                 onTap: () async {
-                  final canGo = await confirmRecordingNavigationFromTab(
-                    context,
-                    ref,
-                  );
-                  if (!canGo) return;
-                  if (!context.mounted) return;
+                  if (refusedWhileRecording(context, ref)) return;
                   await ref.read(authNotifierProvider.notifier).logout();
                   if (!context.mounted) return;
                   context.go('/login');
@@ -349,6 +347,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   }
 
   Future<void> _showDeleteAccountDialog(BuildContext context) async {
+    if (refusedWhileRecording(context, ref)) return;
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
 

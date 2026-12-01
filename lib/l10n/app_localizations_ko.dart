@@ -2284,6 +2284,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_blockNavDiscardAndLeave => '삭제하고 나가기';
 
   @override
+  String get recording_finishFirst => '녹음 중입니다. 먼저 끝내세요.';
+
+  @override
   String get recording_inProgressNotificationTitle => '녹음 중';
 
   @override

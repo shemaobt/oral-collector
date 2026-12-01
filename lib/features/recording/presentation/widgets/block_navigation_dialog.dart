@@ -1,10 +1,8 @@
 // ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_question.dart';
-import '../notifiers/recording_session_notifier.dart';
 
 Future<bool> showBlockNavigationDialog(BuildContext context) async {
   final l10n = AppLocalizations.of(context);
@@ -28,18 +26,4 @@ Future<bool> showBlockNavigationDialog(BuildContext context) async {
     ],
   );
   return result ?? false;
-}
-
-Future<bool> confirmRecordingNavigationFromTab(
-  BuildContext context,
-  WidgetRef ref,
-) async {
-  final inProgress = ref.read(
-    recordingSessionNotifierProvider.select((s) => s.isInProgress),
-  );
-  if (!inProgress) return true;
-  final confirmed = await showBlockNavigationDialog(context);
-  if (!confirmed) return false;
-  await ref.read(recordingSessionNotifierProvider.notifier).discardRecording();
-  return true;
 }

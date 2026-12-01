@@ -747,6 +747,7 @@
   "recording_blockNavTitle": "Perekaman sedang berlangsung",
   "recording_blockNavMessage": "Anda sedang merekam. Jika dibuang, rekaman akan dihapus permanen.",
   "recording_blockNavDiscardAndLeave": "Buang dan keluar",
+  "recording_finishFirst": "Anda sedang merekam. Selesaikan dulu.",
   "recording_inProgressNotificationTitle": "Perekaman berlangsung",
   "recording_inProgressNotificationBody": "Ketuk untuk kembali ke aplikasi",
   "recording_finalizing": "Menyelesaikan rekaman…",

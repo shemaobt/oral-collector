@@ -2373,6 +2373,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_blockNavDiscardAndLeave => 'Tupa na uondoke';
 
   @override
+  String get recording_finishFirst => 'Unarekodi. Maliza kwanza.';
+
+  @override
   String get recording_inProgressNotificationTitle => 'Inarekodi';
 
   @override

@@ -29,7 +29,8 @@ Path: @/lib/shared/widgets
   [/lib/core/router/app_router.dart](/lib/core/router/app_router.dart); it
   hosts the bottom nav (mobile) / collapsible sidebar (web), the global FAB,
   and reads Riverpod state (auth/role, the recording session, invites). A tab
-  tap leaves a recording going (ENG-3123); only saving holds it. A stop from
+  tap leaves a recording going (ENG-3123); only saving holds it. Sign-out,
+  from the web menu or Profile, waits for the recording to end (ENG-3124). A stop from
   outside the app while the recording screen is not in view opens the save
   form over the current screen. Every routed screen renders inside it.
 - The web menu is a card 232 wide, 16 from the window's top, left and bottom:
@@ -266,7 +267,8 @@ Path: @/lib/shared/widgets
   `noticeStayAction` and runs once, on a tap. A downward swipe sends it away.
   It stands 10 above the safe area, the keyboard and the bar of a visible
   `QuickNoticeFloor` (the shell's body), read live; `quickNoticeOf(context)`
-  takes a handle before an `await` to show one after the caller is gone.
+  takes a handle before an `await` to show one after the caller is gone;
+  `quickNoticeOn(overlay)` takes one where only the overlay is at hand.
 
 - **`AppOption`** ([app_option.dart](app_option.dart)) is one choice among
   several, with a title and an optional explanation: hand-cut, `card` at rest,

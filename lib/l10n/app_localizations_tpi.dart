@@ -2353,6 +2353,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_blockNavDiscardAndLeave => 'Tromoi na go';
 
   @override
+  String get recording_finishFirst => 'Yu wok long rekodim. Pinisim pastaim.';
+
+  @override
   String get recording_inProgressNotificationTitle => 'Rekodim i wok';
 
   @override

@@ -2361,6 +2361,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_blockNavDiscardAndLeave => 'تجاهل واخرج';
 
   @override
+  String get recording_finishFirst => 'أنت تسجّل الآن. أنهِ التسجيل أولًا.';
+
+  @override
   String get recording_inProgressNotificationTitle => 'جاري التسجيل';
 
   @override

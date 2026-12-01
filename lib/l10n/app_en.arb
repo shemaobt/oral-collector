@@ -1206,6 +1206,10 @@
   "@recording_blockNavDiscardAndLeave": {
     "description": "Destructive action label that discards the recording and navigates away"
   },
+  "recording_finishFirst": "You're recording. Finish first.",
+  "@recording_finishFirst": {
+    "description": "Quick notice when a door is refused because a recording is in course or paused"
+  },
   "recording_inProgressNotificationTitle": "Recording in progress",
   "recording_inProgressNotificationBody": "Tap to return to the app",
   "recording_finalizing": "Finalizing recording…",

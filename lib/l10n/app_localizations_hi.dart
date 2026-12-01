@@ -2371,6 +2371,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_blockNavDiscardAndLeave => 'छोड़ दें और बाहर जाएँ';
 
   @override
+  String get recording_finishFirst =>
+      'आप रिकॉर्ड कर रहे हैं। पहले इसे पूरा करें।';
+
+  @override
   String get recording_inProgressNotificationTitle => 'रिकॉर्डिंग जारी है';
 
   @override
