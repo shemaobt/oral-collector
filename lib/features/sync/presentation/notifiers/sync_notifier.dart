@@ -14,6 +14,7 @@ import '../../../recording/data/providers.dart';
 import '../../../recording/data/repositories/local_recording_repository.dart';
 import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/server_deletion_policy.dart';
+import '../../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/services/upload_foreground_service.dart';
 import '../../domain/repositories/connectivity_service.dart';
@@ -330,6 +331,7 @@ class SyncNotifier extends Notifier<SyncState> {
   bool get _heldForWifi => state.blockReason == SyncBlockReason.wifiOnly;
 
   Future<void> processQueue() async {
+    if (ref.read(recordingSessionNotifierProvider).isInProgress) return;
     if (!state.isOnline) {
       // Being offline is its own (already visible) condition; don't leave a
       // stale Wi-Fi-only verdict behind to be reported instead.

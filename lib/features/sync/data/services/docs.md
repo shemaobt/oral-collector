@@ -81,6 +81,10 @@ Path: @/lib/features/sync/data/services
   the arbiter, it is safe in any ordering relative to recording taking over:
   if recording already owns the service, the upload release no-ops rather
   than killing the recording notification.
+- `SyncNotifier.processQueue` does nothing while a recording is in course or
+  paused: a minimised recording can reach the list, whose refresh would
+  otherwise take the recording's foreground service and then stop it
+  (ENG-3123). The coordinator's resume runs the queue once recording ends.
 - The transport itself (`resumable_upload_service.dart`,
   `upload_downloader.dart`) validates CRC32C and resumes from the saved GCS
   offset; the foreground service / Live Activity are lifecycle and UI
