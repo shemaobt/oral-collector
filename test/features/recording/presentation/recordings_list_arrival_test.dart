@@ -14,6 +14,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
@@ -35,11 +36,10 @@ class _GatedApi implements RecordingApiRepository {
     String projectId, {
     int offset = 0,
     int limit = 50,
-    String? userId,
-    String? storytellerId,
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
   }) async {
     await gate.future;
     if (offset > 0) return const [];

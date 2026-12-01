@@ -167,6 +167,14 @@ ServerRecording _makeServerRecording(String id) => ServerRecording(
   storytellerName: 'Dona Iraci',
 );
 
+RecordingFilter _by({String? userId, String? storytellerId}) => (
+  genreId: null,
+  subcategoryId: null,
+  storytellerId: storytellerId,
+  userId: userId,
+  onlyNeedsCleaning: false,
+);
+
 /// Pumps the event loop until [done], failing fast instead of hanging until the
 /// suite timeout when a regression means it never will.
 Future<void> pumpUntil(bool Function() done, {int maxTurns = 200}) async {
@@ -177,6 +185,8 @@ Future<void> pumpUntil(bool Function() done, {int maxTurns = 200}) async {
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(noRecordingFilter));
+
   late _MockApi api;
   late _MockLocal local;
   late _RecordingReporter reporter;
@@ -249,8 +259,7 @@ void main() {
             any(),
             offset: any(named: 'offset'),
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         );
       },
@@ -287,8 +296,7 @@ void main() {
             'proj-1',
             offset: 0,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         ).thenAnswer(
           (_) async => List.generate(50, (i) => _makeServerRecording('s$i')),
@@ -328,8 +336,7 @@ void main() {
             'proj-1',
             offset: 50,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         );
       },
@@ -346,8 +353,7 @@ void main() {
           'proj-1',
           offset: any(named: 'offset'),
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenAnswer((_) async => const []);
       return ProviderContainer(
@@ -411,8 +417,7 @@ void main() {
             'proj-1',
             offset: 0,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         ).thenAnswer((_) async => [_makeServerRecording('srv-1')]);
         when(() => local.getAllRecordings('proj-1')).thenAnswer(
@@ -436,8 +441,7 @@ void main() {
             'proj-1',
             offset: 0,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         ).called(1);
       },
@@ -452,8 +456,7 @@ void main() {
           any(),
           offset: any(named: 'offset'),
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
           reviewFlag: any(named: 'reviewFlag'),
         ),
       ).thenAnswer((_) {
@@ -762,8 +765,7 @@ void main() {
           any(),
           offset: 50,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
           reviewFlag: any(named: 'reviewFlag'),
         ),
       );
@@ -830,8 +832,7 @@ void main() {
               'proj-1',
               offset: 0,
               limit: any(named: 'limit'),
-              userId: any(named: 'userId'),
-              storytellerId: any(named: 'storytellerId'),
+              filter: any(named: 'filter'),
             ),
           ).thenAnswer((_) async => [_makeServerRecording('srv-1')]);
 
@@ -868,8 +869,7 @@ void main() {
               any(),
               offset: any(named: 'offset'),
               limit: any(named: 'limit'),
-              userId: any(named: 'userId'),
-              storytellerId: any(named: 'storytellerId'),
+              filter: any(named: 'filter'),
             ),
           );
 
@@ -881,8 +881,7 @@ void main() {
               'proj-1',
               offset: 0,
               limit: any(named: 'limit'),
-              userId: any(named: 'userId'),
-              storytellerId: any(named: 'storytellerId'),
+              filter: any(named: 'filter'),
             ),
           ).called(1);
           final state = container.read(recordingsListNotifierProvider);
@@ -901,8 +900,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: 'A',
-          storytellerId: any(named: 'storytellerId'),
+          filter: _by(userId: 'A'),
         ),
       ).thenAnswer((_) => fetchAGate.future);
       when(
@@ -910,8 +908,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: 'B',
-          storytellerId: any(named: 'storytellerId'),
+          filter: _by(userId: 'B'),
         ),
       ).thenAnswer((_) => fetchBGate.future);
       when(
@@ -944,8 +941,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenAnswer(
         (_) async => List.generate(50, (i) => _makeServerRecording('p0-$i')),
@@ -966,8 +962,7 @@ void main() {
           'proj-1',
           offset: 50,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenAnswer((_) => loadMoreGate.future);
       final loadMore = notifier.loadMore();
@@ -978,8 +973,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenAnswer((_) => fetchGate.future);
       final fetch = notifier.fetchRecordings();
@@ -1014,8 +1008,7 @@ void main() {
             'proj-1',
             offset: 0,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         ).thenAnswer(
           (_) async => List.generate(50, (i) => _makeServerRecording('p0-$i')),
@@ -1038,8 +1031,7 @@ void main() {
             'proj-1',
             offset: 50,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         ).thenAnswer((_) => loadMoreGate.future);
         final loadMore = notifier.loadMore();
@@ -1055,8 +1047,7 @@ void main() {
             'proj-1',
             offset: 0,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         ).thenAnswer((_) => fetchGate.future);
         final fetch = notifier.fetchRecordings();
@@ -1081,8 +1072,7 @@ void main() {
             'proj-1',
             offset: 0,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         ).thenAnswer(
           (_) async => List.generate(50, (i) => _makeServerRecording('p0-$i')),
@@ -1097,8 +1087,7 @@ void main() {
             'proj-1',
             offset: 50,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         ).thenAnswer((_) async => const []);
 
@@ -1118,8 +1107,7 @@ void main() {
             'proj-1',
             offset: 0,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         ).thenAnswer((_) => fetchGate.future);
         final fetch = notifier.fetchRecordings();
@@ -1130,8 +1118,7 @@ void main() {
             'proj-1',
             offset: 50,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         );
 
@@ -1208,8 +1195,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenAnswer((_) async => server);
       final notifier = container.read(recordingsListNotifierProvider.notifier);
@@ -1223,8 +1209,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenAnswer((_) => answer());
     }
@@ -1763,8 +1748,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
           reviewFlag: any(named: 'reviewFlag'),
         ),
       ).thenAnswer((_) async => page);
@@ -1917,8 +1901,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: 'st-1',
+          filter: _by(storytellerId: 'st-1'),
           reviewFlag: any(named: 'reviewFlag'),
         ),
       ).thenAnswer((_) => filteredGate.future);
@@ -1927,8 +1910,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: null,
+          filter: noRecordingFilter,
           reviewFlag: any(named: 'reviewFlag'),
         ),
       ).thenAnswer((_) async => [_makeServerRecording('srv-gone')]);
@@ -2056,8 +2038,7 @@ void main() {
           projectId,
           offset: offset,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
           reviewFlag: any(named: 'reviewFlag'),
         ),
       ).thenAnswer((_) => answer());
@@ -2160,8 +2141,7 @@ void main() {
             'proj-1',
             offset: 0,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: null,
+            filter: noRecordingFilter,
             reviewFlag: any(named: 'reviewFlag'),
           ),
         ).thenAnswer((_) async => fullPage('s'));
@@ -2170,8 +2150,7 @@ void main() {
             'proj-1',
             offset: 0,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: 'st-1',
+            filter: _by(storytellerId: 'st-1'),
             reviewFlag: any(named: 'reviewFlag'),
           ),
         ).thenAnswer((_) async => fullPage('f'));
@@ -2582,8 +2561,7 @@ void main() {
             'proj-1',
             offset: 0,
             limit: any(named: 'limit'),
-            userId: any(named: 'userId'),
-            storytellerId: any(named: 'storytellerId'),
+            filter: any(named: 'filter'),
           ),
         ).thenThrow(boom);
         when(
@@ -2611,8 +2589,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenThrow(Exception('boom'));
       when(
@@ -2633,8 +2610,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenThrow(const UnauthorizedException());
       await notifier.fetchRecordings();
@@ -2647,8 +2623,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenAnswer(
         (_) async => List.generate(50, (i) => _makeServerRecording('s$i')),
@@ -2668,8 +2643,7 @@ void main() {
           'proj-1',
           offset: 50,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenThrow(boom);
       await notifier.loadMore();
@@ -2688,8 +2662,7 @@ void main() {
           'proj-1',
           offset: 0,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenAnswer((_) async => [_makeServerRecording('srv-1')]);
       when(() => local.getAllRecordings('proj-1')).thenThrow(boom);
@@ -2766,8 +2739,7 @@ void main() {
         'proj-1',
         offset: 0,
         limit: any(named: 'limit'),
-        userId: any(named: 'userId'),
-        storytellerId: any(named: 'storytellerId'),
+        filter: any(named: 'filter'),
         reviewFlag: any(named: 'reviewFlag'),
         anyReviewFlag: anyMissing,
       ),
@@ -2974,8 +2946,7 @@ void main() {
           any(),
           offset: any(named: 'offset'),
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
           reviewFlag: any(named: 'reviewFlag'),
           anyReviewFlag: any(named: 'anyReviewFlag'),
         ),
@@ -3001,8 +2972,7 @@ void main() {
           any(),
           offset: any(named: 'offset'),
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
           reviewFlag: any(named: 'reviewFlag'),
           anyReviewFlag: any(named: 'anyReviewFlag'),
         ),
@@ -3055,8 +3025,7 @@ void main() {
           any(),
           offset: 50,
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
           reviewFlag: any(named: 'reviewFlag'),
           anyReviewFlag: any(named: 'anyReviewFlag'),
         ),
@@ -3113,8 +3082,7 @@ void main() {
           any(),
           offset: any(named: 'offset'),
           limit: any(named: 'limit'),
-          userId: any(named: 'userId'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
           anyReviewFlag: any(named: 'anyReviewFlag'),
         ),
       );
@@ -3162,7 +3130,7 @@ void main() {
           'proj-2',
           offset: 0,
           limit: any(named: 'limit'),
-          storytellerId: any(named: 'storytellerId'),
+          filter: any(named: 'filter'),
         ),
       ).thenAnswer((_) => list());
       when(

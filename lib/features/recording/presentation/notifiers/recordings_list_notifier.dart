@@ -388,9 +388,14 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         projectId,
         offset: _serverOffset,
         limit: _pageSize,
-        userId: state.selectedUserId,
-        storytellerId: state.selectedStorytellerId,
         anyReviewFlag: state.view == RecordingsView.missing,
+        filter: (
+          genreId: null,
+          subcategoryId: null,
+          storytellerId: state.selectedStorytellerId,
+          userId: state.selectedUserId,
+          onlyNeedsCleaning: false,
+        ),
       );
       // A fetchRecordings started after us reset the list and offset; applying
       // this page now would append a stale page, so discard it.
@@ -533,9 +538,14 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       projectId,
       offset: 0,
       limit: _pageSize,
-      userId: userId,
-      storytellerId: storytellerId,
       anyReviewFlag: anyMissing,
+      filter: (
+        genreId: null,
+        subcategoryId: null,
+        storytellerId: storytellerId,
+        userId: userId,
+        onlyNeedsCleaning: false,
+      ),
     );
     final localRecordings =
         (await _loadLocal(projectId)) ?? const <LocalRecordingEntity>[];

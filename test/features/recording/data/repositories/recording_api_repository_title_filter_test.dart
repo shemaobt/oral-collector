@@ -59,9 +59,35 @@ void main() {
   });
 
   test('percent-encodes other filter values too', () async {
-    await repo.listRecordings('p-1', userId: 'u&1', storytellerId: 's=2');
+    await repo.listRecordings(
+      'p-1',
+      filter: (
+        genreId: null,
+        subcategoryId: null,
+        storytellerId: 's=2',
+        userId: 'u&1',
+        onlyNeedsCleaning: false,
+      ),
+    );
 
     expect(requested.queryParameters['user_id'], 'u&1');
     expect(requested.queryParameters['storyteller_id'], 's=2');
+  });
+
+  test('sends the genre, the subcategory and the cleaning switch', () async {
+    await repo.listRecordings(
+      'p-1',
+      filter: (
+        genreId: 'g&1',
+        subcategoryId: 's-1',
+        storytellerId: null,
+        userId: null,
+        onlyNeedsCleaning: true,
+      ),
+    );
+
+    expect(requested.queryParameters['genre_id'], 'g&1');
+    expect(requested.queryParameters['subcategory_id'], 's-1');
+    expect(requested.queryParameters['cleaning_status'], 'needs_cleaning');
   });
 }

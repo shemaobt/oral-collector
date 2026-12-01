@@ -38,6 +38,7 @@ import 'package:oral_collector/features/recording/data/repositories/recording_se
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
@@ -88,11 +89,10 @@ class _EmptyApiRepo implements RecordingApiRepository {
     String projectId, {
     int offset = 0,
     int limit = 50,
-    String? userId,
-    String? storytellerId,
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
   }) async => const [];
 
   @override

@@ -14,6 +14,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
@@ -94,6 +95,8 @@ Future<void> _pumpUntil(bool Function() done, {int maxTurns = 200}) async {
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(noRecordingFilter));
+
   late AppDatabase db;
   late LocalRecordingRepository repo;
   late _MockApi api;
@@ -104,8 +107,7 @@ void main() {
       any(),
       offset: offset,
       limit: any(named: 'limit'),
-      userId: any(named: 'userId'),
-      storytellerId: any(named: 'storytellerId'),
+      filter: any(named: 'filter'),
       reviewFlag: any(named: 'reviewFlag'),
     ),
   ).thenAnswer((_) async => page);

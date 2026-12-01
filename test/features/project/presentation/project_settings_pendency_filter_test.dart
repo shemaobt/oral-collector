@@ -187,11 +187,10 @@ class _FakeRecordingApi implements RecordingApiRepository {
     String projectId, {
     int offset = 0,
     int limit = 50,
-    String? userId,
-    String? storytellerId,
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
   }) async => const [];
 
   @override
