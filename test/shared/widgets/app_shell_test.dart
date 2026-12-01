@@ -39,7 +39,6 @@ import 'package:oral_collector/features/recording/presentation/recordings_list_s
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
-import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
@@ -1122,22 +1121,33 @@ void main() {
       expectStillRecording(app);
     });
 
+    Future<ProviderContainer> tapInProfile(
+      WidgetTester tester,
+      String door,
+    ) async {
+      final app = await minimisedAt(
+        tester,
+        '/profile',
+        overrides: [
+          localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
+          authNotifierProvider.overrideWith(
+            () => _FakeAuthNotifier(const AuthState(currentUser: _testUser)),
+          ),
+        ],
+        settled: false,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.ensureVisible(find.text(door));
+      await tester.tap(find.text(door));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      return app;
+    }
+
     for (final door in ['Log Out', 'Delete Account']) {
       testWidgets('«$door» in Profile says to finish first, asks nothing, and '
           'the person stays signed in', (tester) async {
-        final app = await minimisedAt(
-          tester,
-          '/profile',
-          overrides: [
-            localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
-          ],
-          settled: false,
-        );
-        await tester.pump(const Duration(seconds: 1));
-
-        await tester.ensureVisible(find.text(door));
-        await tester.tap(find.text(door));
-        await tester.pump(const Duration(seconds: 1));
+        final app = await tapInProfile(tester, door);
 
         expect(find.text(_finishFirst), findsOneWidget);
         expect(find.byType(AlertDialog), findsNothing);
@@ -1147,21 +1157,30 @@ void main() {
       });
     }
 
+    testWidgets('with no session «Log Out» in Profile signs out', (
+      tester,
+    ) async {
+      rec = _FakeRecordingSessionNotifier(const RecordingState());
+      final app = await tapInProfile(tester, 'Log Out');
+
+      expect(find.text(_finishFirst), findsNothing);
+      expect(app.read(authNotifierProvider).isAuthenticated, isFalse);
+    });
+
+    testWidgets('with no session «Delete Account» in Profile asks first', (
+      tester,
+    ) async {
+      rec = _FakeRecordingSessionNotifier(const RecordingState());
+      await tapInProfile(tester, 'Delete Account');
+
+      expect(find.text(_finishFirst), findsNothing);
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
+
     testWidgets('«Back» on the notice opens the same recording', (
       tester,
     ) async {
-      final app = await minimisedAt(
-        tester,
-        '/profile',
-        overrides: [
-          localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
-        ],
-        settled: false,
-      );
-      await tester.pump(const Duration(seconds: 1));
-      await tester.ensureVisible(find.text('Log Out'));
-      await tester.tap(find.text('Log Out'));
-      await tester.pump(const Duration(seconds: 1));
+      final app = await tapInProfile(tester, 'Log Out');
 
       await tester.tap(find.text('Back'));
       await tester.pump();
@@ -1169,6 +1188,26 @@ void main() {
 
       expect(find.byType(RecordingStep), findsOneWidget);
       expectStillRecording(app);
+    });
+
+    testWidgets('«Back» after the recording stopped from outside opens no new '
+        'recording', (tester) async {
+      await tapInProfile(tester, 'Log Out');
+      rec.stopFromOutside(
+        const RecordingResult(filePath: '/s.m4a', durationSeconds: 192),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.text('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingStep, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(SaveRecordingForm, skipOffstage: false),
+        findsOneWidget,
+      );
     });
 
     for (final inView in [false, true]) {
@@ -1369,7 +1408,7 @@ void main() {
     }
 
     testWidgets(
-      'logout when no recording is in progress skips the dialog and logs out immediately',
+      'logout when no recording is in progress logs out immediately',
       (tester) async {
         final rec = _FakeRecordingSessionNotifier(const RecordingState());
         final auth = _FakeAuthNotifier(const AuthState(currentUser: _testUser));
@@ -1379,8 +1418,6 @@ void main() {
         await tester.tap(find.bySemanticsLabel('Log Out'));
         await tester.pumpAndSettle();
 
-        final l10n = AppLocalizationsEn();
-        expect(find.text(l10n.recording_blockNavTitle), findsNothing);
         expect(auth._logoutCallCount, 1);
         expect(find.text('login page'), findsOneWidget);
       },
