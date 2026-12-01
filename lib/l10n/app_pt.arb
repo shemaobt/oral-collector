@@ -194,6 +194,8 @@
   "saveForm_other": "Outro",
   "saveForm_otherPerson": "Escolher outra pessoa",
   "saveForm_stepOf": "Passo {step} de {total}",
+  "saveForm_recordedNow": "gravada agora",
+  "saveForm_keptWhen": "guardada {when}",
   "saveForm_whatAbout": "Do que fala?",
   "saveForm_atLeastLetters": "Pelo menos {count} letras.",
   "saveForm_lettersMissing": "{count, plural, =1{falta 1 letra} other{faltam {count} letras}}",

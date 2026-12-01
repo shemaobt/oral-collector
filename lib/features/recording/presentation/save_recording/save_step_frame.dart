@@ -103,9 +103,8 @@ class _SaveRecordingRowState extends ConsumerState<SaveRecordingRow> {
   @override
   void initState() {
     super.initState();
-    ref
-        .read(recordingPlayerProvider(widget.filePath).notifier)
-        .load(filePath: widget.filePath);
+    final player = ref.read(recordingPlayerProvider(widget.filePath).notifier);
+    Future.microtask(() => player.load(filePath: widget.filePath));
   }
 
   @override

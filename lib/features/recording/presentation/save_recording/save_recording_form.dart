@@ -1,0 +1,151 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/error_notice.dart';
+import '../../../../shared/widgets/quick_notice.dart';
+import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import '../notifiers/recording_session_notifier.dart';
+import '../notifiers/recording_session_state.dart';
+import 'save_recording_notifier.dart';
+import 'save_step_frame.dart';
+import 'what_about_step.dart';
+import 'who_told_step.dart';
+
+class SaveRecordingForm extends ConsumerStatefulWidget {
+  const SaveRecordingForm({
+    super.key,
+    required this.target,
+    required this.onSaved,
+  });
+
+  final SaveRecordingTarget target;
+  final VoidCallback onSaved;
+
+  @override
+  ConsumerState<SaveRecordingForm> createState() => _SaveRecordingFormState();
+}
+
+class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
+  late final StateController<RecordingResult?> _decision = ref.read(
+    pendingRecordingDecisionProvider.notifier,
+  );
+  ({String title, DateTime? startedAt, bool kept})? _recording;
+
+  RecordingResult get _result => widget.target;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) _decision.state = _result;
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_recording != null) return;
+    final locale = Localizations.localeOf(context).toString();
+    ref
+        .read(saveRecordingProvider(widget.target).notifier)
+        .recording(locale)
+        .then((recording) {
+          if (mounted) setState(() => _recording = recording);
+        });
+  }
+
+  @override
+  void dispose() {
+    final decision = _decision;
+    final owned = _result;
+    Future.microtask(() {
+      if (decision.mounted && identical(decision.state, owned)) {
+        decision.state = null;
+      }
+    });
+    super.dispose();
+  }
+
+  Widget _row(String meta) => SaveRecordingRow(
+    filePath: _result.filePath,
+    name: _recording?.title ?? '',
+    meta: '${formatLength(_result.durationSeconds)} · $meta',
+  );
+
+  String _whenKept(AppLocalizations l10n) {
+    final startedAt = _recording?.startedAt;
+    if (_recording?.kept != true) return l10n.saveForm_recordedNow;
+    if (startedAt == null) return '';
+    return l10n.saveForm_keptWhen(
+      formatWhen(
+        startedAt,
+        now: DateTime.now(),
+        locale: Localizations.localeOf(context).toString(),
+        l10n: l10n,
+      ),
+    );
+  }
+
+  void _toStepTwo() {
+    final storytellerId = ref
+        .read(saveRecordingProvider(widget.target))
+        .storytellerId;
+    final name = ref
+        .read(projectStorytellersNotifierProvider)
+        .storytellers
+        .where((s) => s.id == storytellerId)
+        .firstOrNull
+        ?.name;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (route) => Scaffold(
+            body: WhatAboutStep(
+              target: widget.target,
+              recording: _row(name ?? ''),
+              onBack: () => Navigator.of(route).pop(),
+              onSave: () => _save(route),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _save(BuildContext route) async {
+    final l10n = AppLocalizations.of(context);
+    final notifier = ref.read(saveRecordingProvider(widget.target).notifier);
+    try {
+      await notifier.save(locale: Localizations.localeOf(context).toString());
+    } on Exception catch (e) {
+      if (route.mounted) {
+        showErrorNotice(route, e, template: l10n.recording_uploadFailed);
+      }
+      return;
+    }
+    _decision.state = null;
+    unawaited(HapticFeedback.mediumImpact());
+    if (!route.mounted) return;
+    showQuickNotice(route, l10n.recording_saved);
+    Navigator.of(route).pop();
+    widget.onSaved();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopScope(
+      canPop: false,
+      child: WhoToldStep(
+        target: widget.target,
+        recording: _row(_whenKept(l10n)),
+        onChosen: _toStepTwo,
+      ),
+    );
+  }
+}

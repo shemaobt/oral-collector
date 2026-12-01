@@ -627,6 +627,14 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get saveForm_recordedNow => 'yu rekodim nau tasol';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'yu holim $when';
+  }
+
+  @override
   String get saveForm_whatAbout => 'Em i toktok long wanem?';
 
   @override

@@ -630,6 +630,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get saveForm_recordedNow => 'gravada agora';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'guardada $when';
+  }
+
+  @override
   String get saveForm_whatAbout => 'Do que fala?';
 
   @override

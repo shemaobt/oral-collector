@@ -632,6 +632,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get saveForm_recordedNow => 'سُجّلت الآن';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'حُفظت $when';
+  }
+
+  @override
   String get saveForm_whatAbout => 'عمّ تتحدث؟';
 
   @override

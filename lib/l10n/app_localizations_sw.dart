@@ -635,6 +635,14 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get saveForm_recordedNow => 'imerekodiwa sasa hivi';
+
+  @override
+  String saveForm_keptWhen(String when) {
+    return 'imehifadhiwa $when';
+  }
+
+  @override
   String get saveForm_whatAbout => 'Inahusu nini?';
 
   @override
