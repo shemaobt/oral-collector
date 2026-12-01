@@ -28,8 +28,6 @@ import '../../../shared/widgets/section_header.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../invite/presentation/answer_invite.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
-import '../../recording/data/providers.dart';
-import '../../recording/data/services/recovery_coordinator.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../recording/presentation/widgets/finish_recording_first.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -231,13 +229,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                onTap: () async {
-                  if (refusedWhileRecording(context, ref)) return;
-                  if (!await _leavesWhatIsKept(context)) return;
-                  await ref.read(authNotifierProvider.notifier).logout();
-                  if (!context.mounted) return;
-                  context.go('/login');
-                },
+                onTap: () => signOut(context, ref),
               ),
               const Divider(height: 1),
               ListTile(
@@ -422,20 +414,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       await ref.read(authNotifierProvider.notifier).deleteAccount();
       if (context.mounted) router.go('/login');
     }
-  }
-
-  Future<bool> _leavesWhatIsKept(BuildContext context) async {
-    final userId = ref.read(authNotifierProvider).currentUser?.id;
-    if (userId == null) return true;
-    final unsent = await ref
-        .read(localRecordingRepositoryProvider)
-        .countUnsentOf(userId);
-    if (!context.mounted) return false;
-    return confirmSignOutWithPending(
-      context,
-      unsent: unsent,
-      unsaved: ref.read(interruptedSessionsProvider).length,
-    );
   }
 
   Future<void> _showClearCacheConfirmation(BuildContext context) async {
