@@ -1238,6 +1238,18 @@ abstract class AppLocalizations {
   /// **'Who told it?'**
   String get saveForm_whoTold;
 
+  /// No description provided for @saveForm_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get saveForm_later;
+
+  /// No description provided for @saveForm_laterSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Later. The recording waits in «to save»'**
+  String get saveForm_laterSpoken;
+
   /// No description provided for @saveForm_other.
   ///
   /// In en, this message translates to:

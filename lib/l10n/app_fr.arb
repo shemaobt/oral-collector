@@ -191,6 +191,8 @@
   "recording_keepForLater": "Garder pour plus tard",
   "recording_saved": "Enregistrement sauvegardé",
   "saveForm_whoTold": "Qui l'a raconté ?",
+  "saveForm_later": "Plus tard",
+  "saveForm_laterSpoken": "Plus tard. L'enregistrement reste dans «à enregistrer»",
   "saveForm_other": "Autre",
   "saveForm_otherPerson": "Choisir une autre personne",
   "saveForm_stepOf": "Étape {step} sur {total}",
