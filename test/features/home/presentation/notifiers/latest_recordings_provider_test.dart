@@ -56,6 +56,9 @@ class _ServerPages implements RecordingApiRepository {
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
+    String? genreId,
+    String? subcategoryId,
+    bool onlyNeedsCleaning = false,
   }) => pages.putIfAbsent(projectId, Completer.new).future;
 
   @override

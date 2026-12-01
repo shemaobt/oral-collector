@@ -44,6 +44,9 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
+    String? genreId,
+    String? subcategoryId,
+    bool onlyNeedsCleaning = false,
   }) async {
     final params = <String, String>{
       'project_id': projectId,
@@ -56,6 +59,9 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
       if (reviewFlag != null && reviewFlag.isNotEmpty)
         'review_flag': reviewFlag,
       if (anyReviewFlag) 'any_review_flag': 'true',
+      'genre_id': ?genreId,
+      'subcategory_id': ?subcategoryId,
+      if (onlyNeedsCleaning) 'cleaning_status': 'needs_cleaning',
     };
     // encodeComponent, not encodeQueryComponent: the latter writes a space as
     // `+`, which only means space in form-encoded bodies. `%20` is unambiguous

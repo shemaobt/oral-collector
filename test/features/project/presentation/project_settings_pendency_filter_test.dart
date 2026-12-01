@@ -192,6 +192,9 @@ class _FakeRecordingApi implements RecordingApiRepository {
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
+    String? genreId,
+    String? subcategoryId,
+    bool onlyNeedsCleaning = false,
   }) async => const [];
 
   @override

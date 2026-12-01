@@ -3140,9 +3140,8 @@ void main() {
       final narrowing = notifier.setStorytellerFilter('someone-else');
       expect(numbers(), (6, 2));
       await narrowing;
-      notifier
-        ..setSearchQuery('nothing matches this')
-        ..setGenreFilter('another-genre');
+      notifier.setSearchQuery('nothing matches this');
+      await notifier.setGenreFilter('another-genre');
 
       expect(
         container.read(recordingsListNotifierProvider).shownRecordings,

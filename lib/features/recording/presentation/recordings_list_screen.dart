@@ -132,8 +132,10 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     final notifier = ref.read(recordingsListNotifierProvider.notifier);
     final gid = widget.initialGenreId;
     final sid = widget.initialSubcategoryId;
-    if (gid != null && gid.isNotEmpty) notifier.setGenreFilter(gid);
-    if (sid != null && sid.isNotEmpty) notifier.setSubcategoryFilter(sid);
+    if (gid != null && gid.isNotEmpty) unawaited(notifier.setGenreFilter(gid));
+    if (sid != null && sid.isNotEmpty) {
+      unawaited(notifier.setSubcategoryFilter(sid));
+    }
   }
 
   @override

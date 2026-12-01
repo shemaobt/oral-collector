@@ -64,4 +64,17 @@ void main() {
     expect(requested.queryParameters['user_id'], 'u&1');
     expect(requested.queryParameters['storyteller_id'], 's=2');
   });
+
+  test('sends the genre, the subcategory and the cleaning switch', () async {
+    await repo.listRecordings(
+      'p-1',
+      genreId: 'g&1',
+      subcategoryId: 's-1',
+      onlyNeedsCleaning: true,
+    );
+
+    expect(requested.queryParameters['genre_id'], 'g&1');
+    expect(requested.queryParameters['subcategory_id'], 's-1');
+    expect(requested.queryParameters['cleaning_status'], 'needs_cleaning');
+  });
 }

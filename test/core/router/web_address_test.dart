@@ -93,6 +93,9 @@ class _Api extends FakeApi {
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
+    String? genreId,
+    String? subcategoryId,
+    bool onlyNeedsCleaning = false,
   }) async => deleted ? [] : [serverRecording];
 }
 

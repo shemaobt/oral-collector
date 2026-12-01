@@ -754,7 +754,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
-  void setGenreFilter(String? genreId) {
+  Future<void> setGenreFilter(String? genreId) async {
     if (genreId == null) {
       state = state.copyWith(clearGenreId: true);
     } else {
@@ -762,7 +762,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
-  void setSubcategoryFilter(String? subcategoryId) {
+  Future<void> setSubcategoryFilter(String? subcategoryId) async {
     if (subcategoryId == null || subcategoryId.isEmpty) {
       state = state.copyWith(clearSubcategoryId: true);
     } else {

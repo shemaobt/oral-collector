@@ -67,6 +67,9 @@ class _CountingApi implements RecordingApiRepository {
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
+    String? genreId,
+    String? subcategoryId,
+    bool onlyNeedsCleaning = false,
   }) async {
     listCalls++;
     return [_flagged];

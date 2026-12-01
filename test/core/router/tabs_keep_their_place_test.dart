@@ -47,6 +47,9 @@ class _GrowingServer extends FakeApi {
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
+    String? genreId,
+    String? subcategoryId,
+    bool onlyNeedsCleaning = false,
   }) async {
     calls++;
     return [...recordings];
@@ -185,9 +188,9 @@ void main() {
   testWidgets('a filter cleared on Recordings stays cleared after a visit '
       'to Home', (tester) async {
     final app = await _openSubcategoryFromHome(tester);
-    app.read(recordingsListNotifierProvider.notifier)
-      ..setGenreFilter(null)
-      ..setSubcategoryFilter(null);
+    final list = app.read(recordingsListNotifierProvider.notifier);
+    await list.setGenreFilter(null);
+    await list.setSubcategoryFilter(null);
     await settle(tester);
 
     await _visitHomeAndComeBack(tester);
@@ -199,9 +202,9 @@ void main() {
     tester,
   ) async {
     final app = await _openSubcategoryFromHome(tester);
-    app.read(recordingsListNotifierProvider.notifier)
-      ..setSubcategoryFilter(null)
-      ..setGenreFilter('g2');
+    final list = app.read(recordingsListNotifierProvider.notifier);
+    await list.setSubcategoryFilter(null);
+    await list.setGenreFilter('g2');
     await settle(tester);
 
     await _visitHomeAndComeBack(tester);
@@ -232,9 +235,9 @@ void main() {
     expect(find.byType(RecordingRow), findsOneWidget);
     expect(find.text('Story r2'), findsOneWidget);
 
-    app.read(recordingsListNotifierProvider.notifier)
-      ..setGenreFilter(null)
-      ..setSubcategoryFilter(null);
+    final list = app.read(recordingsListNotifierProvider.notifier);
+    await list.setGenreFilter(null);
+    await list.setSubcategoryFilter(null);
     await settle(tester);
     expect(find.byType(RecordingRow), findsNWidgets(2));
     await _tapTab(tester, 'Home');
