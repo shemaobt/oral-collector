@@ -847,7 +847,7 @@
   "filters_otherStoryteller": "Autre",
   "filters_anyone": "N'importe qui",
   "filters_onlyNeedsCleaning": "Seulement ceux marqués pour le nettoyage",
-  "filters_show": "{count, plural, =1{Voir 1 enregistrement} other{Voir {count} enregistrements}}",
+  "filters_show": "{count, plural, =0{Voir {count} enregistrements} =1{Voir 1 enregistrement} other{Voir {count} enregistrements}}",
   "filters_showAny": "Voir les enregistrements",
   "detail_recordedBy": "Enregistré par",
   "detail_storyteller": "Narrateur",

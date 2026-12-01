@@ -2637,6 +2637,7 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: 'Ver $count grabaciones',
       one: 'Ver 1 grabación',
+      zero: 'Ver $count grabaciones',
     );
     return '$_temp0';
   }

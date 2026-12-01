@@ -77,6 +77,7 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
     String projectId, {
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) async {
     final query = Uri(
       queryParameters: {
@@ -87,6 +88,7 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
         'storyteller_id': ?filter.storytellerId,
         'user_id': ?filter.userId,
         if (filter.onlyNeedsCleaning) 'cleaning_status': 'needs_cleaning',
+        if (search.isNotEmpty) 'search': search,
       },
     ).query;
     final response = await _client.get('/api/oc/recordings/count?$query');

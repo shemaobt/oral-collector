@@ -847,7 +847,7 @@
   "filters_otherStoryteller": "다른 화자",
   "filters_anyone": "누구나",
   "filters_onlyNeedsCleaning": "정리 표시된 것만",
-  "filters_show": "{count, plural, =1{녹음 1개 보기} other{녹음 {count}개 보기}}",
+  "filters_show": "{count, plural, =0{녹음 {count}개 보기} =1{녹음 1개 보기} other{녹음 {count}개 보기}}",
   "filters_showAny": "녹음 보기",
   "detail_recordedBy": "녹음자",
   "detail_storyteller": "화자",
