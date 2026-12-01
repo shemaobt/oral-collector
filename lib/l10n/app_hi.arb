@@ -206,18 +206,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "रिकॉर्डिंग चल रही है",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "बंद करें",
   "recording_notFound": "रिकॉर्डिंग नहीं मिली",
   "recording_unknownGenre": "अज्ञात विधा",
@@ -277,6 +265,8 @@
   "sendState_sending": "भेजा जा रहा है",
   "sendState_sent": "भेजी गई",
   "sendState_missingDetails": "विवरण बाकी",
+  "sendState_paused": "रुका हुआ",
+  "recordings_noStoryteller": "कथावाचक नहीं",
   "when_now": "अभी",
   "when_minutesAgo": "{count} मिनट पहले",
   "when_hoursAgo": "{count} घंटे पहले",
@@ -650,8 +640,11 @@
   "recording_sensitivityMed": "मध्यम",
   "recording_sensitivityHigh": "उच्च",
   "recording_stopRecording": "रिकॉर्डिंग बंद करें",
-  "recording_stop": "बंद करें",
-  "recording_resume": "फिर शुरू करें",
+  "recording_stop": "रोकें और सहेजें",
+  "recording_resume": "जारी रखें",
+  "recording_resumeSpoken": "रिकॉर्डिंग जारी रखें",
+  "recording_minimize": "छोटा करें",
+  "recording_minimizeSpoken": "छोटा करें। ऐप इस्तेमाल करते समय रिकॉर्डिंग चलती रहती है",
   "recording_pause": "रोकें",
   "filter_unclassified": "अवर्गीकृत",
   "filter_missingDescription": "विवरण नहीं है",
@@ -717,7 +710,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "रिकॉर्डिंग बैकग्राउंड में जारी रही",
+  "recording_continuedInBackground": "रिकॉर्डिंग पृष्ठभूमि में जारी रही।",
   "recording_continue": "जारी रखें",
   "recording_cancel": "रद्द करें",
   "recording_recoverTitle": "बाधित रिकॉर्डिंग पुनर्प्राप्त करें?",
@@ -824,7 +817,7 @@
     }
   },
   "filters_buttonLabel": "फ़िल्टर",
-  "filters_sheetTitle": "रिकॉर्डिंग फ़िल्टर करें",
+  "filters_sheetTitle": "फ़िल्टर",
   "filters_removeFilter": "फ़िल्टर {name} हटाएं",
   "@filters_removeFilter": {
     "placeholders": {
@@ -856,6 +849,13 @@
   "filter_storytellerAll": "कोई भी कथाकार",
   "filter_genreAll": "कोई भी शैली",
   "filter_pendencyAll": "कोई भी विवरण",
+  "filters_subcategoryOf": "{genre} की उपश्रेणी",
+  "filters_anySubcategory": "कोई भी",
+  "filters_otherStoryteller": "अन्य",
+  "filters_anyone": "कोई भी व्यक्ति",
+  "filters_onlyNeedsCleaning": "केवल सफ़ाई के लिए चिह्नित",
+  "filters_show": "{count, plural, =0{{count} रिकॉर्डिंग देखें} =1{1 रिकॉर्डिंग देखें} other{{count} रिकॉर्डिंग देखें}}",
+  "filters_showAny": "रिकॉर्डिंग देखें",
   "detail_recordedBy": "द्वारा रिकॉर्ड",
   "detail_storyteller": "कथाकार",
   "recording_unknownUser": "अज्ञात उपयोगकर्ता",
@@ -1031,7 +1031,6 @@
   "upload_inProgressNotificationTitle": "रिकॉर्डिंग अपलोड हो रही है",
   "upload_pausedWhileRecording": "रिकॉर्डिंग के दौरान अपलोड रोका गया",
   "liveActivity_recordingStatus": "रिकॉर्डिंग",
-  "liveActivity_recordingPausedStatus": "रिकॉर्डिंग रोकी गई",
   "liveActivity_uploadingStatus": "अपलोड हो रहा है",
   "recording_completeFicha": "विवरण पूरा करें",
   "recording_completeFichaTitle": "विवरण पूरा करें",
@@ -1051,5 +1050,12 @@
   "recording_uploadRefusedMessage": "अपलोड अस्वीकार कर दिया गया। आप फिर से कोशिश कर सकते हैं।",
   "recording_uploadRefusalObjectMissing": "ऑडियो सर्वर तक नहीं पहुँचा",
   "recording_uploadRefusalSizeMismatch": "ऑडियो का आकार दर्ज आकार से मेल नहीं खाता",
-  "recording_uploadRefusalChecksumMismatch": "ऑडियो की सामग्री भेजी गई सामग्री से अलग पहुँची"
+  "recording_uploadRefusalChecksumMismatch": "ऑडियो की सामग्री भेजी गई सामग्री से अलग पहुँची",
+  "recordings_viewAll": "सब",
+  "recordings_viewMissing": "कुछ बाकी",
+  "recordings_viewMissingCount": "कुछ बाकी · {count}",
+  "recordings_viewWaiting": "प्रतीक्षा में",
+  "recordings_viewWaitingCount": "प्रतीक्षा में · {count}",
+  "recordings_waitingLine": "{count, plural, one{{count} भेजे जाने की प्रतीक्षा में} other{{count} भेजे जाने की प्रतीक्षा में}}",
+  "recordings_retryAll": "सब फिर से आज़माएँ"
 }

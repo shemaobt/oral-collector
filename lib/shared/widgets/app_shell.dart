@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -59,6 +61,11 @@ class AppShell extends ConsumerStatefulWidget {
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
 }
+
+bool _onRecordingScreen(BuildContext context) => const {
+  '/record',
+  '/quick-record',
+}.contains(GoRouterState.of(context).uri.path);
 
 int _currentIndexFrom(
   BuildContext context,
@@ -140,6 +147,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
 
     if (!mounted) return;
+    if (tab.tab == ShellTab.record && !ref.read(isWebPlatformProvider)) {
+      unawaited(context.push('/record-flow'));
+      return;
+    }
     final shell = widget.navigationShell;
     final branch = tab.tab.index;
     if (branch >= shell.route.branches.length) return context.go(tab.path);
@@ -219,13 +230,15 @@ class _AppShellState extends ConsumerState<AppShell> {
         gap: FloatingNavBar.bottomGap(MediaQuery.of(context)),
         child: QuickNoticeFloor(child: _shellWithVisits()),
       ),
-      bottomNavigationBar: FloatingNavBar(
-        tabs: mobileTabs,
-        selectedIndex: _currentIndexFrom(context, mobileTabs),
-        onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
-        colors: colors,
-        recordOff: recordOff,
-      ),
+      bottomNavigationBar: _onRecordingScreen(context)
+          ? null
+          : FloatingNavBar(
+              tabs: mobileTabs,
+              selectedIndex: _currentIndexFrom(context, mobileTabs),
+              onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
+              colors: colors,
+              recordOff: recordOff,
+            ),
     );
   }
 }

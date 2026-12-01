@@ -8,6 +8,7 @@ import 'screen_transition.dart';
 import 'tokens.dart';
 
 const _fontFamily = 'Geist';
+const _fallbackFamily = 'NotoSans';
 const _brushFamily = 'CaveatBrush';
 
 abstract class AppButtonStyles {
@@ -21,7 +22,7 @@ abstract class AppTheme {
   static TextStyle _brushStyle(double size, double height, Color fg) {
     return TextStyle(
       fontFamily: _brushFamily,
-      fontFamilyFallback: const [_fontFamily],
+      fontFamilyFallback: const [_fontFamily, _fallbackFamily],
       fontWeight: FontWeight.w400,
       fontStyle: FontStyle.normal,
       fontSize: size,
@@ -39,6 +40,7 @@ abstract class AppTheme {
   ) {
     return TextStyle(
       fontFamily: _fontFamily,
+      fontFamilyFallback: const [_fallbackFamily],
       fontWeight: weight,
       fontStyle: FontStyle.normal,
       fontSize: size,
@@ -129,6 +131,7 @@ abstract class AppTheme {
         minimumSize: const Size(0, 48),
         textStyle: const TextStyle(
           fontFamily: _fontFamily,
+          fontFamilyFallback: [_fallbackFamily],
           fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
@@ -239,6 +242,7 @@ abstract class AppTheme {
 
   static TextStyle _menuText(AppColorSet c) => TextStyle(
     fontFamily: _fontFamily,
+    fontFamilyFallback: const [_fallbackFamily],
     fontSize: _menuTextSize,
     fontWeight: FontWeight.w500,
     color: c.foreground,
@@ -321,6 +325,7 @@ abstract class AppTheme {
       checkmarkColor: c.onPrimary,
       labelStyle: TextStyle(
         fontFamily: _fontFamily,
+        fontFamilyFallback: const [_fallbackFamily],
         fontSize: 13,
         fontWeight: FontWeight.w600,
         color: WidgetStateColor.resolveWith(
@@ -331,6 +336,7 @@ abstract class AppTheme {
       ),
       secondaryLabelStyle: TextStyle(
         fontFamily: _fontFamily,
+        fontFamilyFallback: const [_fallbackFamily],
         fontSize: 13,
         fontWeight: FontWeight.w600,
         color: c.onPrimary,
@@ -355,11 +361,13 @@ abstract class AppTheme {
       dividerHeight: 1,
       labelStyle: const TextStyle(
         fontFamily: _fontFamily,
+        fontFamilyFallback: [_fallbackFamily],
         fontSize: 15,
         fontWeight: FontWeight.w600,
       ),
       unselectedLabelStyle: const TextStyle(
         fontFamily: _fontFamily,
+        fontFamilyFallback: [_fallbackFamily],
         fontSize: 15,
         fontWeight: FontWeight.w500,
       ),
@@ -409,7 +417,10 @@ abstract class AppTheme {
 
   static ThemeData get lightTheme {
     final textTheme = _buildTextTheme(
-      ThemeData.light().textTheme.apply(fontFamily: _fontFamily),
+      ThemeData.light().textTheme.apply(
+        fontFamily: _fontFamily,
+        fontFamilyFallback: const [_fallbackFamily],
+      ),
       AppColors.foreground,
     );
 
@@ -417,6 +428,7 @@ abstract class AppTheme {
       useMaterial3: true,
       splashFactory: NoSplash.splashFactory,
       fontFamily: _fontFamily,
+      fontFamilyFallback: const [_fallbackFamily],
       extensions: const <ThemeExtension<dynamic>>[
         AppColors.light,
         GenreColors.light,
@@ -493,6 +505,7 @@ abstract class AppTheme {
         selectedIconTheme: const IconThemeData(color: AppColors.accent),
         selectedLabelTextStyle: const TextStyle(
           fontFamily: _fontFamily,
+          fontFamilyFallback: [_fallbackFamily],
           fontSize: 13,
           fontWeight: FontWeight.w600,
           color: AppColors.accent,
@@ -507,12 +520,14 @@ abstract class AppTheme {
       listTileTheme: const ListTileThemeData(
         titleTextStyle: TextStyle(
           fontFamily: _fontFamily,
+          fontFamilyFallback: [_fallbackFamily],
           fontSize: 17,
           fontWeight: FontWeight.w600,
           color: AppColors.foreground,
         ),
         subtitleTextStyle: TextStyle(
           fontFamily: _fontFamily,
+          fontFamilyFallback: [_fallbackFamily],
           fontSize: 15,
           fontWeight: FontWeight.w500,
           color: AppColors.secondary,
@@ -544,7 +559,10 @@ abstract class AppTheme {
 
   static ThemeData get darkTheme {
     final textTheme = _buildTextTheme(
-      ThemeData.dark().textTheme.apply(fontFamily: _fontFamily),
+      ThemeData.dark().textTheme.apply(
+        fontFamily: _fontFamily,
+        fontFamilyFallback: const [_fallbackFamily],
+      ),
       AppColors.darkForeground,
     );
 
@@ -552,6 +570,7 @@ abstract class AppTheme {
       useMaterial3: true,
       splashFactory: NoSplash.splashFactory,
       fontFamily: _fontFamily,
+      fontFamilyFallback: const [_fallbackFamily],
       extensions: const <ThemeExtension<dynamic>>[
         AppColors.dark,
         GenreColors.dark,
@@ -636,12 +655,14 @@ abstract class AppTheme {
       listTileTheme: const ListTileThemeData(
         titleTextStyle: TextStyle(
           fontFamily: _fontFamily,
+          fontFamilyFallback: [_fallbackFamily],
           fontSize: 17,
           fontWeight: FontWeight.w600,
           color: AppColors.darkForeground,
         ),
         subtitleTextStyle: TextStyle(
           fontFamily: _fontFamily,
+          fontFamilyFallback: [_fallbackFamily],
           fontSize: 15,
           fontWeight: FontWeight.w500,
           color: AppColors.darkSecondary,

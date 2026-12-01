@@ -11,6 +11,7 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v13.dart' as v13;
+import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v6.dart' as v6;
 
 void main() {
@@ -20,18 +21,18 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  group('migrating a database at each historical version up to v14', () {
+  group('migrating a database at each historical version up to v15', () {
     // A user who skipped builds upgrades straight from their on-disk version to
-    // the current schema. drift runs onUpgrade(from, 14) once. The resulting
-    // schema must match the official v14 reference for every starting point —
+    // the current schema. drift runs onUpgrade(from, 15) once. The resulting
+    // schema must match the official v15 reference for every starting point —
     // indexes included, so a forgotten createIndex in onUpgrade fails here
     // (migrateAndValidate diffs indexes, not just tables and columns).
-    for (var from = 1; from < 14; from++) {
-      test('v$from -> v14 yields the expected v14 schema', () async {
+    for (var from = 1; from < 15; from++) {
+      test('v$from -> v15 yields the expected v15 schema', () async {
         final connection = await verifier.startAt(from);
         final db = AppDatabase.forTesting(connection);
         try {
-          await verifier.migrateAndValidate(db, 14);
+          await verifier.migrateAndValidate(db, 15);
         } finally {
           await db.close();
         }
@@ -44,7 +45,7 @@ void main() {
     // exactly on the next version's schema instead of running through to the
     // latest. migrateAndValidate diffs tables, columns and indexes, so every
     // single step is validated against its own snapshot in isolation.
-    for (var from = 1; from < 14; from++) {
+    for (var from = 1; from < 15; from++) {
       test(
         'v$from -> v${from + 1} yields the expected v${from + 1} schema',
         () async {
@@ -61,7 +62,7 @@ void main() {
   });
 
   test(
-    'preserves an un-uploaded recording across the full v1 -> v14 upgrade',
+    'preserves an un-uploaded recording across the full v1 -> v15 upgrade',
     () async {
       final schema = await verifier.schemaAt(1);
 
@@ -88,10 +89,10 @@ void main() {
           );
       await oldDb.close();
 
-      // Run the real migration to v14 on the app's database class.
+      // Run the real migration to v15 on the app's database class.
       final db = AppDatabase.forTesting(schema.newConnection());
       try {
-        await verifier.migrateAndValidate(db, 14);
+        await verifier.migrateAndValidate(db, 15);
 
         final rows = await db.select(db.localRecordings).get();
         expect(rows, hasLength(1));
@@ -119,7 +120,7 @@ void main() {
     },
   );
 
-  test('preserves a storyteller across the v6 -> v14 upgrade', () async {
+  test('preserves a storyteller across the v6 -> v15 upgrade', () async {
     final schema = await verifier.schemaAt(6);
 
     // Seed a storyteller at v6 — the version where local_storytellers exists
@@ -143,7 +144,7 @@ void main() {
 
     final db = AppDatabase.forTesting(schema.newConnection());
     try {
-      await verifier.migrateAndValidate(db, 14);
+      await verifier.migrateAndValidate(db, 15);
 
       final rows = await db.select(db.localStorytellers).get();
       expect(rows, hasLength(1));
@@ -213,6 +214,136 @@ void main() {
           expect(row.lastSegmentIndex, 0);
           expect(row.finalizedAudioPath, isNull);
           expect(row.finalizedDurationSeconds, isNull);
+        }
+      } finally {
+        await db.close();
+      }
+    },
+  );
+
+  test(
+    'keeps pending work and leaves its owner empty across the v14 -> v15 upgrade',
+    () async {
+      final schema = await verifier.schemaAt(14);
+      final recordedAt = DateTime.fromMillisecondsSinceEpoch(1700000000 * 1000);
+      const sessionStates = [
+        'active',
+        'crashed',
+        'completed',
+        'recovered',
+        'discarded',
+      ];
+
+      final oldDb = v14.DatabaseAtV14(schema.newConnection());
+      await oldDb
+          .into(oldDb.localRecordings)
+          .insert(
+            v14.LocalRecordingsCompanion.insert(
+              id: 'rec-local',
+              projectId: 'proj-1',
+              genreId: 'genre-1',
+              localFilePath: '/audio/rec-local.m4a',
+              recordedAt: recordedAt,
+              title: const Value('Not sent'),
+              userId: const Value('author-1'),
+              storytellerId: const Value('st-local'),
+            ),
+          );
+      await oldDb
+          .into(oldDb.localRecordings)
+          .insert(
+            v14.LocalRecordingsCompanion.insert(
+              id: 'rec-edited',
+              projectId: 'proj-1',
+              genreId: 'genre-1',
+              localFilePath: '/audio/rec-edited.m4a',
+              recordedAt: recordedAt,
+              title: const Value('Edited offline'),
+              userId: const Value('author-2'),
+              uploadStatus: const Value('uploaded'),
+              serverId: const Value('srv-rec-edited'),
+              metadataSyncStatus: const Value('pending'),
+              pendingMetadataJson: const Value('["title"]'),
+              metadataRetryCount: const Value(1),
+            ),
+          );
+      await oldDb
+          .into(oldDb.localStorytellers)
+          .insert(
+            v14.LocalStorytellersCompanion.insert(
+              id: 'st-local',
+              projectId: 'proj-1',
+              name: 'Ada',
+              sex: 'F',
+              syncStatus: const Value('local'),
+              retryCount: const Value(2),
+            ),
+          );
+      for (final state in sessionStates) {
+        await oldDb
+            .into(oldDb.recordingSessions)
+            .insert(
+              v14.RecordingSessionsCompanion.insert(
+                id: 'sess-$state',
+                projectId: 'proj-1',
+                genreId: 'genre-1',
+                userId: const Value('author-1'),
+                startedAt: recordedAt,
+                status: Value(state),
+                segmentPathsJson: const Value('["/audio/seg_0.wav"]'),
+                totalDurationSeconds: const Value(1080.0),
+                lastSegmentIndex: const Value(0),
+                finalizedAudioPath: const Value('/audio/final.m4a'),
+              ),
+            );
+      }
+      await oldDb.close();
+
+      final db = AppDatabase.forTesting(schema.newConnection());
+      try {
+        await verifier.migrateAndValidate(db, 15);
+
+        final recordings = await db.select(db.localRecordings).get();
+        expect(recordings, hasLength(2));
+        final notSent = recordings.singleWhere((r) => r.id == 'rec-local');
+        expect(notSent.uploadStatus, 'local');
+        expect(notSent.title, 'Not sent');
+        expect(notSent.userId, 'author-1');
+        expect(notSent.storytellerId, 'st-local');
+        expect(notSent.localFilePath, '/audio/rec-local.m4a');
+        expect(notSent.recordedAt, recordedAt);
+        expect(notSent.metadataSyncStatus, 'synced');
+        expect(notSent.metadataEditedByUserId, isNull);
+        final edited = recordings.singleWhere((r) => r.id == 'rec-edited');
+        expect(edited.uploadStatus, 'uploaded');
+        expect(edited.serverId, 'srv-rec-edited');
+        expect(edited.title, 'Edited offline');
+        expect(edited.userId, 'author-2');
+        expect(edited.metadataSyncStatus, 'pending');
+        expect(edited.pendingMetadataJson, '["title"]');
+        expect(edited.metadataRetryCount, 1);
+        expect(edited.metadataEditedByUserId, isNull);
+
+        final storyteller = await db.select(db.localStorytellers).getSingle();
+        expect(storyteller.id, 'st-local');
+        expect(storyteller.name, 'Ada');
+        expect(storyteller.sex, 'F');
+        expect(storyteller.syncStatus, 'local');
+        expect(storyteller.retryCount, 2);
+        expect(storyteller.serverId, isNull);
+        expect(storyteller.createdByUserId, isNull);
+
+        final sessions = await db.select(db.recordingSessions).get();
+        expect(sessions, hasLength(sessionStates.length));
+        for (final state in sessionStates) {
+          final session = sessions.singleWhere((s) => s.id == 'sess-$state');
+          expect(session.status, state);
+          expect(session.userId, 'author-1');
+          expect(session.startedAt, recordedAt);
+          expect(session.segmentPathsJson, '["/audio/seg_0.wav"]');
+          expect(session.totalDurationSeconds, 1080.0);
+          expect(session.lastSegmentIndex, 0);
+          expect(session.finalizedAudioPath, '/audio/final.m4a');
         }
       } finally {
         await db.close();

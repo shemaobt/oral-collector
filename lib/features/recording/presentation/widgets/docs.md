@@ -133,82 +133,10 @@ Path: @/lib/features/recording/presentation/widgets
   or the row-level classification extension.
 - `ActiveFilterChips` (`active_filter_chips.dart`) renders one chip per active
   filter on `RecordingsListState`, each removable back through the matching
-  notifier setter. **The pendency is the exception: it has no chip here.** It
-  had one (ENG-381), until `PendencyFilterChips` took over showing which
-  pendency the list is narrowed to and offering the way back — two controls for
-  one filter is the case where the user can watch them disagree.
-- `PendencyFilterChips` (`pendency_filter_chips.dart`) is the always-visible
-  shortcut in front of the sheet's pendency section: "all" plus one chip per
-  `PendencyKind`, scrolling horizontally, each carrying how many recordings owe
-  that field. It keeps **no selection of its own** — it watches
-  `selectedReviewFlag` and calls `setReviewFlagFilter`, the same field the sheet
-  mirrors in `initState`, which is the whole mechanism behind "pick a chip, open
-  the sheet, and it is already selected". Labels come from the shared
-  `pendencyLabel` in [../pendency_label.dart](../pendency_label.dart), not a
-  local switch: the project settings breakdown names the same three kinds and
-  the copies would drift. That helper sits in `presentation/`, not next to the
-  `PendencyKind` enum it switches on, because a translated string is not domain
-  knowledge — see [../../domain/docs.md](../../domain/docs.md).
-- **The chip is a Material `ChoiceChip` overridden down to the package's pill**,
-  not Material's own metrics: `showCheckmark: false`, `StadiumBorder`, no side,
-  `labelPadding: zero`, `padding` 8×4, `VisualDensity.compact` and
-  `MaterialTapTargetSize.shrinkWrap` take it from a 32px label box inside a 48px
-  tap target down to ~28px. The count is bold text beside the label, not a
-  capsule of its own — the capsule was most of the extra width. The design's
-  literal `6px 10px` / `gap: 5` are off the codebase's 4px scale
-  ([/lib/core/theme/app_spacing.dart](../../../../core/theme/app_spacing.dart)),
-  so the tokens one step tighter are used instead. **The trade is the tap
-  target**: ~28px is below the 44px both platforms ask for, and
-  `MaterialTapTargetSize.padded` would restore it without changing how the chip
-  looks, at the cost of a row half again as tall. The density is what the design
-  is explicit about, so it wins — but it is a real trade, not an oversight.
-- **Those counts are the project's, not the visible list's.** They come from
-  `projectStatsProvider` → `ProjectStats.reviewFlagCounts`, the same aggregate
-  the project screen quotes, so the two surfaces can never answer "how many
-  still need a narrator" differently. The cost is that under another filter — a
-  genre, a narrower status — the chip counts more recordings than the list ends
-  up showing. A code absent from that map is a real zero and reads as `0`; an
-  aggregate that never answered shows **no number at all**, because the list
-  works offline and an invented count is worse than a missing one.
-- `RecordingsFilterSheet` (`recordings_filter_sheet.dart`) must carry every
-  filter `RecordingsListState.activeFilterCount` counts, because that count is
-  the badge on the sheet's own button. It shipped without the pendency one:
-  the badge said "1", the sheet showed nothing selected, and Reset + Apply left
-  the filter standing — only the chip on the list could remove it (ENG-383).
-  The sheet mirrors the notifier's filters into local fields in `initState` and
-  writes them back on Apply, so Reset is a local clear that only takes effect
-  through Apply. Apply calls `setReviewFlagFilter(..., refresh: false)` before
-  the storyteller and user setters: all three are server-side, and those two
-  re-fetch, so the flag is in state by the time the request goes out and one
-  Apply still costs the fetches it already did. Its chips iterate
-  `PendencyKind.values` and label them with the shared `pendencyLabel`, the
-  same helper `PendencyFilterChips` uses.
-- **The subcategory is carried without a control of its own (ENG-383).** It is
-  counted by `activeFilterCount` too, and it is reachable: the route
-  accepts `/recordings?genreId=…&subcategoryId=…`. The sheet mirrors
-  it into a field like every other filter, Reset clears it, and Apply writes it
-  — but it gets no chips, because a subcategory only means something under the
-  genre it arrived with. Picking a *different* genre in the sheet drops it, for
-  the same reason: kept across a genre change it would narrow the list to
-  nothing while the badge counted it.
-- **Two sections in that sheet hold chips that read identically, on purpose.**
-  `filter_unclassified` (status) and `recording_pendencyClassification`
-  (pendency) are word-for-word the same string in ar, es, id, ko, sw, tpi and
-  zh — "Sin clasificar" twice in Spanish — and the description pair overlaps in
-  meaning everywhere. Both stay: the status filter sieves the recordings already
-  in memory and therefore **works offline**, which is how this app is used in
-  the field, while the pendency filter is a question only the server can answer.
-  What distinguishes them is the section, so the section is what the tree and
-  the copy lean on. `FilterSection` (same file, public so tests can scope a
-  finder to one section) groups a header, an optional supporting line and the
-  controls into a real subtree instead of leaving them as siblings; the two
-  colliding sections name where their answer comes from
-  (`filters_sectionStatus` → "Status on this device",
-  `filters_sectionPendency` → "What the server says is missing") and each
-  carries a line saying what it costs ("Works offline" against "Needs a
-  connection"). The copy deliberately describes the effect and never the
-  mechanism — no "client-side" on screen. Covered in Spanish by
-  [/test/features/recording/presentation/widgets/recordings_filter_sheet_test.dart](../../../../../test/features/recording/presentation/widgets/recordings_filter_sheet_test.dart).
+  notifier setter.
+- `RecordingsFilterSheet` (`filter_sheet.dart`) edits a draft and applies it
+  in one `applyFilter`; its number is the notifier's `previewCount`, asked
+  through `previewFilter` on each change.
 - **The card is three rows, and the design package is what makes it three.**
   Title line (title, upload glyph, date), an optional description line, and a
   footer (tag, full classification, pendency chip, chevron). The title line is
@@ -593,9 +521,7 @@ Path: @/lib/features/recording/presentation/widgets
   rejected because it hurts low-vision users; only the app-wide *high* ceiling
   in [/lib/main.dart](/lib/main.dart) applies — see
   [/lib/core/theme/docs.md](/lib/core/theme/docs.md)). The mechanism is a few
-  reflowing primitives instead of fixed sizes: the sensitivity chips scroll
-  horizontally (label/icon stay pinned), the input-source row wraps its
-  label + device name to a second line instead of truncating it, and both the
+  reflowing primitives instead of fixed sizes: both the
   fixed-size record-ring stack and the elapsed timer sit in a `FittedBox` that
   scales them down only when space is tight (base size unchanged at 1×). The
   "tap to record" hint is the last child *inside* the centered ready-content
@@ -644,7 +570,7 @@ Path: @/lib/features/recording/presentation/widgets
   user-driven change schedules a 400 ms-debounced write through
   `ConfirmationDraftStore`
   ([../../data/services/confirmation_draft_store.dart](../../data/services/confirmation_draft_store.dart)),
-  keyed by `widget.result.filePath`, and `_restoreDraft` reads it back on
+  keyed by the signed-in person (captured on mount) and `widget.result.filePath`, and `_restoreDraft` reads it back on
   mount. Details that are load-bearing:
   - **The debounce never decides whether the text survives.** `dispose` and
     `didChangeAppLifecycleState(paused | detached)` both flush whatever is
@@ -672,7 +598,7 @@ Path: @/lib/features/recording/presentation/widgets
     is the whole point of the two slices being one feature.
   [../recovery_confirm_screen.dart](../recovery_confirm_screen.dart) needed
   **no change at all**: it already passes the same `RecordingResult`, so the
-  same audio path keys the same draft and a crash-recovered recording now opens
+  same person and audio path key the same draft and a crash-recovered recording now opens
   filled in instead of always empty. Any code special to recovery would have
   been a sign the key was wrong.
 - **Leaving the confirmation form no longer costs the recording (ENG-518,

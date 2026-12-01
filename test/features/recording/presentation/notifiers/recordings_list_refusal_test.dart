@@ -17,7 +17,6 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
-import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_card.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
@@ -122,16 +121,10 @@ void main() {
     }
   }
 
-  List<String> filtered(StatusFilter filter) {
-    container
-        .read(recordingsListNotifierProvider.notifier)
-        .setStatusFilter(filter);
-    return container
-        .read(recordingsListNotifierProvider)
-        .filteredRecordings
-        .map((r) => r.id)
-        .toList();
-  }
+  List<String> listed({required bool sent}) => [
+    for (final r in container.read(recordingsListNotifierProvider).recordings)
+      if (const {'uploaded', 'verified'}.contains(r.uploadStatus) == sent) r.id,
+  ];
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -220,27 +213,7 @@ void main() {
 
       expect(find.byIcon(LucideIcons.alertOctagon), findsOneWidget);
       expect(find.byIcon(LucideIcons.checkCircle2), findsNothing);
-      expect(filtered(StatusFilter.uploaded), isEmpty);
-    },
-  );
-
-  test(
-    'a published recording whose edit was refused appears under the pending filter',
-    () async {
-      await repo.insertRecording(_publishedRow('failed_refused_size_mismatch'));
-      await loadList();
-
-      container
-          .read(recordingsListNotifierProvider.notifier)
-          .setStatusFilter(StatusFilter.pending);
-
-      expect(
-        container
-            .read(recordingsListNotifierProvider)
-            .filteredRecordings
-            .map((r) => r.serverId),
-        [_serverId],
-      );
+      expect(listed(sent: true), isEmpty);
     },
   );
 
@@ -313,7 +286,7 @@ void main() {
       await settle();
 
       expect(statusOfId('cached-1'), 'local');
-      expect(filtered(StatusFilter.pending), contains('cached-1'));
+      expect(listed(sent: false), contains('cached-1'));
     },
   );
 
@@ -358,8 +331,8 @@ void main() {
       await repo.resetRetryCount(_localId);
       await settle();
 
-      expect(filtered(StatusFilter.pending), [_serverId]);
-      expect(filtered(StatusFilter.uploaded), isEmpty);
+      expect(listed(sent: false), [_serverId]);
+      expect(listed(sent: true), isEmpty);
     },
   );
 
@@ -371,8 +344,8 @@ void main() {
     await deviceStatus('failed_exhausted');
     await settle();
 
-    expect(filtered(StatusFilter.pending), [_serverId]);
-    expect(filtered(StatusFilter.uploaded), isEmpty);
+    expect(listed(sent: false), [_serverId]);
+    expect(listed(sent: true), isEmpty);
   });
 
   test(
@@ -382,8 +355,8 @@ void main() {
 
       await loadList();
 
-      expect(filtered(StatusFilter.pending), [_serverId]);
-      expect(filtered(StatusFilter.uploaded), isEmpty);
+      expect(listed(sent: false), [_serverId]);
+      expect(listed(sent: true), isEmpty);
     },
   );
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../l10n/app_localizations.dart';
+import 'recording_title.dart';
 
 String formatDurationHMS(double totalSeconds) {
   final seconds = totalSeconds.round();
@@ -215,7 +216,7 @@ String formatPositionMS(Duration d) {
 }
 
 String formatDayAndTime(DateTime date, String locale) =>
-    '${intl.DateFormat.MMMd(locale).format(date)}, '
+    '${recordingDayAndMonth(locale, date)}'
     '${intl.DateFormat.jm(locale).format(date)}';
 
 String formatLength(double totalSeconds) {

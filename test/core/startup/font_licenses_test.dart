@@ -16,12 +16,12 @@ Future<Map<String, String>> _registeredByPackage() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('registers the OFL text of Geist and Caveat Brush', () async {
+  test('registers the OFL text of Geist, Caveat Brush and Noto Sans', () async {
     registerFontLicenses();
 
     final byPackage = await _registeredByPackage();
 
-    for (final family in ['Geist', 'Caveat Brush']) {
+    for (final family in ['Geist', 'Caveat Brush', 'Noto Sans']) {
       expect(byPackage[family], contains('SIL OPEN FONT LICENSE Version 1.1'));
     }
     expect(byPackage, isNot(contains('Montserrat')));

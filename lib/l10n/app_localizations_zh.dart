@@ -639,14 +639,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => '正在录音';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => '停止';
 
   @override
@@ -829,6 +821,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sendState_missingDetails => '信息未填完';
+
+  @override
+  String get sendState_paused => '已暂停';
+
+  @override
+  String get recordings_noStoryteller => '无讲述人';
 
   @override
   String get when_now => '刚刚';
@@ -2033,10 +2031,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_stopRecording => '停止录音';
 
   @override
-  String get recording_stop => '停止';
+  String get recording_stop => '停止并保存';
 
   @override
   String get recording_resume => '继续';
+
+  @override
+  String get recording_resumeSpoken => '继续录音';
+
+  @override
+  String get recording_minimize => '最小化';
+
+  @override
+  String get recording_minimizeSpoken => '最小化。您使用应用时录音会继续';
 
   @override
   String get recording_pause => '暂停';
@@ -2172,7 +2179,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_continuedInBackground => '录音在后台继续';
+  String get recording_continuedInBackground => '录音已在后台继续。';
 
   @override
   String get recording_continue => '继续';
@@ -2433,7 +2440,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filters_buttonLabel => '筛选条件';
 
   @override
-  String get filters_sheetTitle => '筛选录音';
+  String get filters_sheetTitle => '筛选';
 
   @override
   String filters_removeFilter(String name) {
@@ -2496,6 +2503,38 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => '任意字段';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return '$genre子类别';
+  }
+
+  @override
+  String get filters_anySubcategory => '任意';
+
+  @override
+  String get filters_otherStoryteller => '其他';
+
+  @override
+  String get filters_anyone => '任何人';
+
+  @override
+  String get filters_onlyNeedsCleaning => '仅标记为待清理的';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '查看 $count 条录音',
+      one: '查看 1 条录音',
+      zero: '查看 $count 条录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => '查看录音';
 
   @override
   String get detail_recordedBy => '录制者';
@@ -2800,9 +2839,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get liveActivity_recordingStatus => '录音中';
 
   @override
-  String get liveActivity_recordingPausedStatus => '录音已暂停';
-
-  @override
   String get liveActivity_uploadingStatus => '上传中';
 
   @override
@@ -2879,4 +2915,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_uploadRefusalChecksumMismatch => '音频内容与发送的不一致';
+
+  @override
+  String get recordings_viewAll => '全部';
+
+  @override
+  String get recordings_viewMissing => '缺少信息';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return '缺少信息 · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => '等待中';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return '等待中 · $count';
+  }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个等待发送',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => '全部重试';
 }

@@ -336,7 +336,7 @@ Path: @/lib/features/recording/presentation/notifiers
   trial and turn one listing into a request storm. `_advanceSweep` does not
   re-check the filters itself, and that rests on an invariant that lives in
   this class rather than in it: **every server-side filter setter
-  (`setUserFilter`, `setStorytellerFilter`, `setReviewFlagFilter`,
+  (`setUserFilter`, `setStorytellerFilter`, `setView`, `applyFilter`,
   `clearAllFilters`) refetches**, and a fetch installs a fresh sweep — a
   filtered one installs none at all. Break that (a filter that mutates `state`
   without refetching) and a filtered pagination could close a sweep opened
@@ -347,53 +347,30 @@ Path: @/lib/features/recording/presentation/notifiers
   them out; the deletions they authorise stay serial. A project of 50 or more
   recordings now heals as the user pages to the end of the list, which is what
   ENG-400 fixed — before it, only a short first page reconciled and a large
-  project never self-healed at all (see Things to Know). Status / genre /
+  project never self-healed at all (see Things to Know). Genre /
   subcategory / search filtering is computed client-side by
-  `RecordingsListState.filteredRecordings` (`StatusFilter.uploaded` matches
-  `uploadStatus` in `{'uploaded', 'verified'}` (ENG-376), not just
-  `'uploaded'` — a `verified` recording already shows the same
-  `recording_statusUploaded` badge on its card, so excluding it from the
-  `filter_uploaded` chip looked like a missing-recording bug rather than a
-  filter bug; `unclassified` reads the entity's
-  `isUnclassified` extension; `missingDescription`, added by ENG-354, negates
-  `isDescriptionSufficient` from
-  [../../../../shared/utils/recording_description.dart](../../../../shared/utils/recording_description.dart)
-  — the same predicate the save gates use, so a recording the filter surfaces
-  is exactly one the editor would reject; recordings predating ENG-354 keep
-  their local row untouched, but they **cannot upload** until the description is
-  fixed — the sync engine pre-flights the same predicate and parks them in
-  `uploadStatus='failed_description'`, so this filter is how the user finds them
-  and the detail banner is how they clear them) and never refetches, so only
-  `setUserFilter`, `setStorytellerFilter`, `setReviewFlagFilter`,
+  `RecordingsListState.filteredRecordings` and never refetches, so only
+  `setUserFilter`, `setStorytellerFilter`, `setView`, `applyFilter`,
   `clearAllFilters`, `retryFailedUploads`, and
   pull-to-refresh re-hit the server. `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`
   rather than Drift's `Value(...)` wrapper.
-- `setReviewFlagFilter(PendencyKind?)` (ENG-381) is the one narrowing filter
-  that is **server-side**, unlike genre/status/subcategory/search: the API
-  accepts exactly one `review_flag` code from the closed
-  [`PendencyKind`](../../domain/entities/review_pendency.dart) enum and 422s on
-  anything else, and there is no "has any pendency" filter to ask for — the
-  headline pendency counter on
-  [project settings](../../../project/presentation/project_settings_screen.dart)
-  stays untappable for the same reason (see
-  [../../../project/data/docs.md](../../../project/data/docs.md) for why the
-  two review counters on that screen must never be summed as a substitute).
-  Setting a flag routes through `_reviewFlagCode` into every `listRecordings`
-  call (`fetchRecordings` and `loadMore`), and while it is set: local-only rows
-  are excluded from the merge (the server's counts only cover
-  `uploaded`/`verified` recordings, so a row that never left the device was
-  never part of the number tapped), and the offline fallback returns an empty
-  list instead of the device's local set (`_localFallback`) — the screen at
-  [../recordings_list_screen.dart](../recordings_list_screen.dart) renders a
-  dedicated "not available offline" empty state rather than either the full
-  local set or the ordinary "no recordings" state. `refresh: false` lets the
-  screen's `initState` apply the filter without double-fetching, since
-  `_refreshAll` fetches immediately after.
+- `setView(RecordingsView)` (ENG-3146) picks «Tudo», «Falta algo» or
+  «Esperando». «Falta algo» is the one **server-side** view: every
+  `listRecordings` call asks with `any_review_flag`; offline it lists the
+  device's never-sent rows with something missing. «Esperando» lists the
+  device's own read and never asks the server, not even on a refresh; the web
+  has no «Esperando» (a browser holds nothing that waits), so there the device
+  is not read for it and the view falls to «Tudo». A change of view drops the last
+  view's rows; the device's rows for the new one show at once, or the still
+  shapes wait when there are none. The two numbers on
+  the selector are project totals: the server's count plus the device's own
+  unfiltered read, so search and filters never move them. `refresh: false`
+  lets the screen's `initState` apply the route's view without
+  double-fetching.
 - `RecordingsListState.fetchFailed` (ENG-381) records whether the last
-  `fetchRecordings` ended in the `catch`. It exists because the local fallback
-  returns the same empty list for "offline under a pendency filter" and "the
-  request threw", which left the screen unable to tell *no recordings* from *I
+  `fetchRecordings` ended in the `catch`. It exists because the device's
+  fallback looks the same for "offline" and "the request threw", which left the screen unable to tell *no recordings* from *I
   could not find out* — and it picked the reassuring one, painting "no
   recordings yet / 0 recordings" under a chip saying "No classification" on
   any 5xx, timeout or 401. Set in the `catch`, cleared on a successful fetch
@@ -744,13 +721,14 @@ Path: @/lib/features/recording/presentation/notifiers
   every second — a platform channel call slower than the 1 s interval would
   stack, and any throw became an unhandled async error. Each now runs through a
   `SingleFlightRunner` (`single_flight_runner.dart`), which holds an `_inFlight`
-  bool and **drops** further `run()` calls while a run is outstanding
-  (at-most-one in flight; coalescing), and routes failures to an `onError` sink
+  bool and, while a run is outstanding, marks further `run()` calls as
+  pending: they collapse into **one** re-run right after the flight ends
+  (at-most-one in flight; the action reads state at its start, so a
+  pause/resume during the flight is never lost), and routes failures to an `onError` sink
   wired to `errorReporterProvider`
   ([/lib/core/observability/docs.md](../../../../core/observability/docs.md))
-  instead of dropping them. The runner is deliberately drop-on-busy, not queue:
-  a missed tick is harmless because the next tick re-pushes the current elapsed
-  value.
+  instead of dropping them. The runner coalesces, it does not queue: both
+  consumers are idempotent state pushes, so one trailing re-run is enough.
 - **`stopRecording` is guarded by a synchronous `_isStopping` reentrancy
   flag (ENG-139 F6).** A user-initiated stop and a background stop (the Android
   FGS notification action, or an iOS Live Activity deep-link) can fire

@@ -10,6 +10,18 @@ import 'app_window.dart';
 const double _corner = 26;
 const double _grabTop = 10;
 
+abstract final class AppSheet {
+  static bool contains(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_SheetScope>() != null;
+}
+
+class _SheetScope extends InheritedWidget {
+  const _SheetScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_SheetScope old) => false;
+}
+
 Future<T?> showAppSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -153,7 +165,7 @@ class _AppSheetBodyState extends State<_AppSheetBody> {
       },
       builder: (context) => Stack(
         children: [
-          _route.builder(context),
+          _SheetScope(child: _route.builder(context)),
           Positioned(
             top: _grabTop,
             left: 0,

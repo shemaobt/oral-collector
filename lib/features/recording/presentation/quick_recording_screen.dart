@@ -44,7 +44,9 @@ class _QuickRecordingScreenState extends ConsumerState<QuickRecordingScreen> {
 
     return RecordingNavigationGuard(
       child: Scaffold(
-        appBar: ScreenHeader(title: l10n.quickRecord_title),
+        appBar: _currentStep == _QuickStep.recording
+            ? null
+            : ScreenHeader(title: l10n.quickRecord_title),
         body: _currentStep == _QuickStep.recording
             ? RecordingStep(
                 genreId: kUnclassifiedGenreId,

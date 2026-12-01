@@ -96,6 +96,23 @@ void main() {
     expect(find.byType(FinalizingOverlay), findsNothing);
   });
 
+  testWidgets('the live screen with its Discard is gone while stopping', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        state: const RecordingState(
+          isRecording: true,
+          finalizationStage: FinalizationStage.finalizing,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(SavingRecordingLabel), findsOneWidget);
+    expect(find.text('Discard'), findsNothing);
+  });
+
   testWidgets('shows "Saving recording…" label while finalizing', (
     tester,
   ) async {
