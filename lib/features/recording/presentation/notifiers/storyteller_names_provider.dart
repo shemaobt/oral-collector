@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../storyteller/data/providers.dart';
 import 'recordings_list_notifier.dart';
@@ -10,8 +11,11 @@ final storytellerNamesProvider =
         projectNotifierProvider.select((s) => s.activeProject?.id),
       );
       ref.watch(recordingsListNotifierProvider.select((s) => s.recordings));
+      final userId = ref.watch(
+        authNotifierProvider.select((s) => s.currentUser?.id),
+      );
       if (projectId == null) return const {};
       return ref
           .read(localStorytellerRepositoryProvider)
-          .namesByProject(projectId);
+          .namesByProject(projectId, userId);
     });

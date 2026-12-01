@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
@@ -24,6 +27,13 @@ class _FakeSyncNotifier extends SyncNotifier {
   SyncState build() => SyncState(isOnline: _initialOnline);
 }
 
+class _SignedInAsA extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(id: 'user-a', email: 'a@x.org', isPlatformAdmin: false),
+  );
+}
+
 void main() {
   late AppDatabase db;
   late MockStorytellerApi mockApi;
@@ -40,6 +50,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        authNotifierProvider.overrideWith(_SignedInAsA.new),
         storytellerApiRepositoryProvider.overrideWithValue(mockApi),
         syncNotifierProvider.overrideWith(
           () => _FakeSyncNotifier(initialOnline: true),
@@ -125,6 +136,9 @@ void main() {
       expect(pending.length, 1);
       expect(pending.single.name, 'Ana');
       expect(pending.single.syncStatus, 'local');
+      expect(pending.single.createdByUserId, 'user-a');
+      final listed = await repo.getByProject('proj-1', 'user-a');
+      expect(listed.map((s) => s.name), ['Ana']);
     });
 
     test(
@@ -185,7 +199,7 @@ void main() {
         expect(state.storytellers.any((s) => s.id == created.id), isFalse);
 
         final repo = container.read(localStorytellerRepositoryProvider);
-        final remaining = await repo.getByProject('proj-1');
+        final remaining = await repo.getByProject('proj-1', 'user-a');
         expect(remaining.any((s) => s.id == created.id), isFalse);
       },
     );

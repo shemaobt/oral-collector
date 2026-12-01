@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/auth_notifier.dart';
 import '../../../core/network/authenticated_client.dart';
 import '../../recording/data/providers.dart';
 import '../../storyteller/data/providers.dart';
@@ -40,6 +41,7 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     connectivity: connectivity,
     client: client,
     recordingApi: ref.watch(recordingApiRepositoryProvider),
+    signedInUserId: () => ref.read(authNotifierProvider).currentUser?.id,
     uploadDownloader: downloader,
   );
 });

@@ -154,6 +154,7 @@ void main() {
       connectivity: _OnlineConnectivity(),
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: () => 'user-a',
       uploadDownloader: const _AlwaysOkDownloader(),
     );
   }

@@ -67,6 +67,7 @@ class SyncEngineImpl implements SyncEngine {
   final LocalStorytellerRepository _storytellerRepo;
   final ConnectivityService _connectivity;
   final AuthenticatedClient _client;
+  final String? Function() _signedInUserId;
 
   /// The metadata drain goes through the API repository rather than [_client]
   /// so it inherits the one place that knows what `PATCH /recordings/{id}`
@@ -86,8 +87,10 @@ class SyncEngineImpl implements SyncEngine {
     required ConnectivityService connectivity,
     required AuthenticatedClient client,
     required RecordingApiRepository recordingApi,
+    required String? Function() signedInUserId,
     UploadDownloader? uploadDownloader,
   }) : _recordingRepo = recordingRepo,
+       _signedInUserId = signedInUserId,
        _storytellerRepo = storytellerRepo,
        _connectivity = connectivity,
        _client = client,
@@ -507,8 +510,10 @@ class SyncEngineImpl implements SyncEngine {
   }
 
   Future<void> _processPendingStorytellers() async {
+    final userId = _signedInUserId();
+    if (userId == null) return;
     final pending = await _storytellerRepo.getPendingSyncs();
-    for (final row in pending) {
+    for (final row in pending.where((r) => r.createdByUserId == userId)) {
       if (_isWithinBackoffWindow(row.retryCount, row.lastRetryAt)) continue;
 
       final stillOnline = await _connectivity.isOnline;

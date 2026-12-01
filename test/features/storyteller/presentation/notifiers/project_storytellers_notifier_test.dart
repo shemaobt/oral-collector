@@ -67,7 +67,7 @@ void main() {
           _makeStoryteller('s2', 'Bob'),
         ];
         when(
-          () => local.getByProject('proj-1'),
+          () => local.getByProject('proj-1', null),
         ).thenAnswer((_) async => cached);
 
         final container = makeContainer(online: false);
@@ -87,7 +87,9 @@ void main() {
     test(
       'offline with empty cache ends with empty list, no API call, not loading',
       () async {
-        when(() => local.getByProject('proj-1')).thenAnswer((_) async => []);
+        when(
+          () => local.getByProject('proj-1', null),
+        ).thenAnswer((_) async => []);
 
         final container = makeContainer(online: false);
         addTearDown(container.dispose);
@@ -112,7 +114,9 @@ void main() {
         _makeStoryteller('s3', 'Carol'),
       ];
       var stored = <Storyteller>[];
-      when(() => local.getByProject('proj-1')).thenAnswer((_) async => stored);
+      when(
+        () => local.getByProject('proj-1', null),
+      ).thenAnswer((_) async => stored);
       when(() => api.listByProject('proj-1')).thenAnswer((_) async => fromApi);
       when(() => local.upsertAll(any(), any())).thenAnswer((invocation) async {
         stored = invocation.positionalArguments[0] as List<Storyteller>;
@@ -136,7 +140,9 @@ void main() {
     test(
       'two simultaneous fetch() calls for the same projectId only hit the API once',
       () async {
-        when(() => local.getByProject('proj-1')).thenAnswer((_) async => []);
+        when(
+          () => local.getByProject('proj-1', null),
+        ).thenAnswer((_) async => []);
         when(
           () => api.listByProject('proj-1'),
         ).thenAnswer((_) async => [_makeStoryteller('s1', 'Alice')]);
@@ -160,7 +166,9 @@ void main() {
     test(
       'sequential fetch() calls (one completes before the next starts) both run',
       () async {
-        when(() => local.getByProject('proj-1')).thenAnswer((_) async => []);
+        when(
+          () => local.getByProject('proj-1', null),
+        ).thenAnswer((_) async => []);
         when(
           () => api.listByProject('proj-1'),
         ).thenAnswer((_) async => [_makeStoryteller('s1', 'Alice')]);
@@ -189,7 +197,7 @@ void main() {
       () async {
         var stored = <Storyteller>[];
         when(
-          () => local.getByProject('proj-1'),
+          () => local.getByProject('proj-1', null),
         ).thenAnswer((_) async => stored);
         when(
           () => api.listByProject('proj-1'),

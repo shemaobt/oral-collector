@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/network/error_boundary.dart' show guard;
 import '../../../project/presentation/notifiers/project_notifier.dart';
@@ -31,10 +32,13 @@ final latestRecordingsOfProvider = StreamProvider.autoDispose
     .family<List<LatestRecording>, String>((ref, projectId) async* {
       final online = ref.watch(syncNotifierProvider.select((s) => s.isOnline));
       ref.watch(syncNotifierProvider.select((s) => s.lastSyncAt));
+      final userId = ref.watch(
+        authNotifierProvider.select((s) => s.currentUser?.id),
+      );
       final server = online ? _onServer(ref, projectId) : null;
       final names = await ref
           .read(localStorytellerRepositoryProvider)
-          .namesByProject(projectId);
+          .namesByProject(projectId, userId);
       final device = await _onDevice(ref, projectId, names);
       if (server == null || !ref.state.hasValue) {
         yield _merged(device, const [], names);

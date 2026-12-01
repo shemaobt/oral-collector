@@ -59,6 +59,7 @@ void main() {
     String id = 'stl_local_1',
     String projectId = 'proj-1',
     String name = 'João',
+    String createdByUserId = 'user-a',
   }) {
     return Storyteller(
       id: id,
@@ -67,10 +68,14 @@ void main() {
       sex: StorytellerSex.male,
       externalAcceptanceConfirmed: true,
       createdAt: DateTime(2026, 1, 1),
+      createdByUserId: createdByUserId,
     );
   }
 
-  SyncEngineImpl buildEngine(MockClient httpClient) {
+  SyncEngineImpl buildEngine(
+    MockClient httpClient, {
+    String? signedInUserId = 'user-a',
+  }) {
     final authClient = AuthenticatedClient(
       client: httpClient,
       storage: mockStorage,
@@ -81,6 +86,7 @@ void main() {
       connectivity: mockConnectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: () => signedInUserId,
     );
   }
 
@@ -124,7 +130,7 @@ void main() {
         final pendingAfter = await storytellerRepo.getPendingSyncs();
         expect(pendingAfter, isEmpty);
 
-        final all = await storytellerRepo.getByProject('proj-1');
+        final all = await storytellerRepo.getByProject('proj-1', 'user-a');
         expect(all.length, 1);
 
         httpClient.close();
@@ -291,5 +297,65 @@ void main() {
         httpClient.close();
       },
     );
+
+    group('with storytellers of two people waiting', () {
+      late List<String> postedNames;
+      late MockClient httpClient;
+
+      setUp(() async {
+        await storytellerRepo.insertLocal(
+          makeStoryteller(id: 'stl_a', name: 'Of A', createdByUserId: 'user-a'),
+          syncStatus: 'local',
+        );
+        await storytellerRepo.insertLocal(
+          makeStoryteller(id: 'stl_b', name: 'Of B', createdByUserId: 'user-b'),
+          syncStatus: 'local',
+        );
+        postedNames = [];
+        httpClient = MockClient((request) async {
+          if (request.method == 'POST' &&
+              request.url.path == '/api/oc/projects/proj-1/storytellers') {
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            postedNames.add(body['name'] as String);
+            return http.Response(
+              jsonEncode({
+                'id': 'srv-${body['name']}',
+                'project_id': 'proj-1',
+                'name': body['name'],
+                'sex': 'male',
+                'external_acceptance_confirmed': true,
+                'created_at': DateTime(2026, 1, 1).toIso8601String(),
+              }),
+              201,
+            );
+          }
+          return http.Response('Not Found', 404);
+        });
+      });
+
+      tearDown(() => httpClient.close());
+
+      test('a pass sends only the signed-in person\'s storyteller', () async {
+        await buildEngine(httpClient, signedInUserId: 'user-a').processQueue();
+
+        expect(postedNames, ['Of A']);
+        final ofB = await storytellerRepo.getRowById('stl_b');
+        expect((ofB!.syncStatus, ofB.retryCount), ('local', 0));
+      });
+
+      test(
+        'with nobody signed in a pass sends nothing and spends no retry',
+        () async {
+          await buildEngine(httpClient, signedInUserId: null).processQueue();
+
+          expect(postedNames, isEmpty);
+          final rows = await storytellerRepo.getPendingSyncs();
+          expect(
+            {for (final r in rows) r.id: (r.syncStatus, r.retryCount)},
+            {'stl_a': ('local', 0), 'stl_b': ('local', 0)},
+          );
+        },
+      );
+    });
   });
 }

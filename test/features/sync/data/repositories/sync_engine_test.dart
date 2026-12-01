@@ -178,6 +178,7 @@ void main() {
       connectivity: mockConnectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: () => 'user-a',
       uploadDownloader: downloader ?? const _AlwaysOkDownloader(),
     );
   }
