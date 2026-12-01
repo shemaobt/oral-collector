@@ -633,6 +633,7 @@
   "projectPage_recordings": "rekording",
   "projectPage_hoursRecorded": "aua i rekodim pinis",
   "projectPage_incomplete": "nogat pepa",
+  "projectPage_incompleteSpoken": "{count, plural, =1{1 rekording nogat pepa i pinis} other{{count} rekording nogat pepa i pinis}}",
   "projectStats_recordings": "Ol Rekoding",
   "projectStats_duration": "Hamas longpela taim",
   "projectStats_members": "Ol Memba",

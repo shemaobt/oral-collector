@@ -2023,6 +2023,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectPage_incomplete => '기록 없음';
 
   @override
+  String projectPage_incompleteSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '기록이 불완전한 녹음 $count개',
+      one: '기록이 불완전한 녹음 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get projectStats_recordings => '녹음';
 
   @override

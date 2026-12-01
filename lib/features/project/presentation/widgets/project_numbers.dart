@@ -52,10 +52,9 @@ class ProjectNumbers extends StatelessWidget {
               child: StatTile(
                 value: '$incomplete',
                 label: l10n.projectPage_incomplete,
-                hot: true,
+                hot: incomplete > 0,
                 opens: true,
-                semanticLabel:
-                    '$incomplete ${l10n.projectPage_recordings} ${l10n.home_incomplete}',
+                semanticLabel: l10n.projectPage_incompleteSpoken(incomplete),
               ),
             ),
         ],

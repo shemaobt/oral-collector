@@ -2084,6 +2084,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get projectPage_incomplete => 'nogat pepa';
 
   @override
+  String projectPage_incompleteSpoken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekording nogat pepa i pinis',
+      one: '1 rekording nogat pepa i pinis',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get projectStats_recordings => 'Ol Rekoding';
 
   @override

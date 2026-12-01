@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/widgets/app_tile.dart';
+import '../../../../shared/widgets/app_row.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
+import '../../../../shared/widgets/row_group.dart';
 
 class ProjectDoors extends StatelessWidget {
   const ProjectDoors({
@@ -18,40 +19,34 @@ class ProjectDoors extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return AppTile(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Pressable(
-        onTap: onStorytellers,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 58),
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Row(
-            spacing: 14,
-            children: [
-              const BrushSign(Sign.people, size: 24),
-              Expanded(
-                child: Text(
-                  AppLocalizations.of(context).storyteller_title,
-                  style: text.bodyLarge?.copyWith(fontSize: 17, height: 1.25),
+    return RowGroup(
+      children: [
+        Pressable(
+          onTap: onStorytellers,
+          child: AppRow(
+            kind: AppRowKind.setting,
+            title: AppLocalizations.of(context).storyteller_title,
+            lead: const BrushSign(Sign.people, size: 24),
+            state: Row(
+              spacing: 8,
+              children: [
+                Text(
+                  '$storytellerCount',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              Text(
-                '$storytellerCount',
-                style: text.bodyMedium?.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                BrushSign(
+                  Sign.next,
+                  size: 14,
+                  color: AppColors.of(context).secondary,
                 ),
-              ),
-              BrushSign(
-                Sign.next,
-                size: 14,
-                color: AppColors.of(context).secondary,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

@@ -633,6 +633,7 @@
   "projectPage_recordings": "रिकॉर्डिंग",
   "projectPage_hoursRecorded": "घंटे रिकॉर्ड किए गए",
   "projectPage_incomplete": "बिना विवरण",
+  "projectPage_incompleteSpoken": "{count, plural, =1{1 रिकॉर्डिंग बिना पूरे विवरण के} other{{count} रिकॉर्डिंग बिना पूरे विवरण के}}",
   "projectStats_recordings": "रिकॉर्डिंग्स",
   "projectStats_duration": "अवधि",
   "projectStats_members": "सदस्य",
