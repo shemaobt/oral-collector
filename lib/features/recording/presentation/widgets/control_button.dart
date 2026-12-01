@@ -13,9 +13,10 @@ class ControlButton extends StatelessWidget {
     required this.sign,
     required this.label,
     required this.onTap,
+    this.semanticLabel,
+    this.signColor,
   }) : stop = false,
-       sounding = false,
-       semanticLabel = null;
+       sounding = false;
 
   const ControlButton.stop({
     super.key,
@@ -24,11 +25,13 @@ class ControlButton extends StatelessWidget {
     required this.onTap,
     required this.sounding,
   }) : sign = Sign.stop,
+       signColor = null,
        stop = true;
 
   final Sign sign;
   final String label;
   final String? semanticLabel;
+  final Color? signColor;
   final VoidCallback onTap;
   final bool stop;
   final bool sounding;
@@ -48,38 +51,42 @@ class ControlButton extends StatelessWidget {
       size: size,
       tone: stop ? RoundButtonTone.record : RoundButtonTone.resting,
       signSize: size.diameter * 0.46,
+      signColor: signColor,
       onPressed: press,
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        stop
-            ? SoundStrokes(
-                diameter: size.diameter,
-                color: colors.mic,
-                sounding: sounding,
-                child: button,
-              )
-            : button,
-        const SizedBox(height: 14),
-        ExcludeSemantics(
-          child: ExcludeFocus(
-            child: Pressable(
-              onTap: press,
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontSize: 13,
-                  color: colors.secondary,
-                  fontWeight: FontWeight.w500,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 76),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          stop
+              ? SoundStrokes(
+                  diameter: size.diameter,
+                  color: colors.mic,
+                  sounding: sounding,
+                  child: button,
+                )
+              : button,
+          const SizedBox(height: 14),
+          ExcludeSemantics(
+            child: ExcludeFocus(
+              child: Pressable(
+                onTap: press,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontSize: 13,
+                    color: colors.secondary,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

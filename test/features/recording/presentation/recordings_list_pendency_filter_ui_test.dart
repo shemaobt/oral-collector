@@ -5,10 +5,12 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
@@ -20,13 +22,14 @@ import 'package:oral_collector/features/recording/domain/entities/local_recordin
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/pendency_filter_chips.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_selector.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -56,6 +59,9 @@ class _FakeLocal implements LocalRecordingRepository {
   @override
   Future<List<LocalRecording>> getAllRecordings(String projectId) async =>
       const [];
+
+  @override
+  Future<List<LocalRecording>> getPendingWebUploads() async => const [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -139,50 +145,61 @@ Future<void> pumpList(
   WidgetTester tester, {
   required RecordingsListState listState,
   bool online = false,
+  PendencyKind? flag = PendencyKind.classification,
+  bool manager = false,
+  Locale locale = const Locale('en'),
+  double scale = 1.0,
+  bool web = false,
 }) async {
   await pumpAtTextScale(
     tester,
+    locale: locale,
+    scale: scale,
     overrides: [
       ..._overrides(online: online),
+      roleNotifierProvider.overrideWith(() => _RoleAt(manager: manager)),
+      isWebPlatformProvider.overrideWithValue(web),
       recordingsListNotifierProvider.overrideWith(
         () => _SettledListNotifier(listState),
       ),
     ],
-    child: const RecordingsListScreen(
-      initialReviewFlag: PendencyKind.classification,
-    ),
+    child: RecordingsListScreen(initialReviewFlag: flag),
   );
   await tester.pump();
   await tester.pump();
 }
 
+class _RoleAt extends RoleNotifier {
+  _RoleAt({required bool manager}) : _manager = manager;
+
+  final bool _manager;
+
+  @override
+  RoleState build() => const RoleState();
+
+  @override
+  bool canManageProject(String projectId) => _manager;
+}
+
 void main() {
-  // What each chip does is `pendency_filter_chips_test`'s subject. What this
-  // one holds is that the row reaches the screen at all: the filter can arrive
-  // from a project counter or a deep link, and a narrowed list with nothing on
-  // it saying so reads as the whole project.
-  testWidgets('a filtered list says which pendency it is showing, and offers '
-      'the whole project back', (tester) async {
-    await pumpList(tester, listState: _settledEmpty);
-
-    expect(find.byType(PendencyFilterChips), findsOneWidget);
-    final selected = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, _l10n.recording_pendencyClassification),
-    );
-
-    expect(selected.selected, isTrue);
-    expect(
-      find.widgetWithText(ChoiceChip, _l10n.filter_pendencyAll),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('offline under a filter explains itself instead of claiming '
       'there are no recordings', (tester) async {
     await pumpList(tester, listState: _settledEmpty);
 
     expect(find.text(_l10n.recordings_offlineFilterTitle), findsOneWidget);
     expect(find.text(_l10n.recordings_noRecordings), findsNothing);
+  });
+
+  testWidgets('offline, the way out of «Falta algo» is «Tudo»', (tester) async {
+    await pumpList(tester, listState: _settledEmpty);
+
+    await tester.tap(find.widgetWithText(FilledButton, _l10n.filter_clearAll));
+    await tester.pump();
+
+    final list = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    ).read(recordingsListNotifierProvider);
+    expect(list.view, RecordingsView.all);
   });
 
   testWidgets('a fetch that failed under a filter is not reported as an '
@@ -241,4 +258,108 @@ void main() {
     expect(find.text(_l10n.recordings_offlineFilterTitle), findsNothing);
     expect(find.text(_l10n.recordings_noRecordings), findsOneWidget);
   });
+
+  testWidgets('the selector names each view, counts only what it knows, and '
+      'a tap picks the view', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+    );
+    final selector = tester.widget<AppSelector>(find.byType(AppSelector));
+
+    expect(selector.labels, [
+      _l10n.recordings_viewAll,
+      _l10n.recordings_viewMissing,
+      _l10n.recordings_viewWaiting,
+    ]);
+    expect(selector.selectedIndex, RecordingsView.waiting.index);
+
+    await tester.tap(find.text(_l10n.recordings_viewMissing));
+    await tester.pump();
+
+    final list = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    ).read(recordingsListNotifierProvider);
+    expect(list.view, RecordingsView.missing);
+  });
+
+  testWidgets('the count line waits for the answer', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      listState: _settledEmpty.copyWith(
+        recordings: [_entity('r1')],
+        isRefreshing: true,
+      ),
+    );
+
+    expect(find.text(_l10n.recordings_count(1)), findsNothing);
+  });
+
+  testWidgets('with nothing waiting the line says 0', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      locale: const Locale('pt'),
+      listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+    );
+
+    expect(find.text('0 esperando envio'), findsOneWidget);
+  });
+
+  for (final manager in [false, true]) {
+    testWidgets('«Tentar todos de novo» shows for a manager only '
+        '(manager: $manager)', (tester) async {
+      await pumpList(
+        tester,
+        flag: null,
+        manager: manager,
+        listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+      );
+
+      expect(
+        find.text(_l10n.recordings_retryAll),
+        manager ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
+  testWidgets('at large text the waiting line breaks no word', (tester) async {
+    await pumpList(
+      tester,
+      flag: null,
+      manager: true,
+      locale: const Locale('pt'),
+      scale: 2.0,
+      listState: _settledEmpty.copyWith(
+        view: RecordingsView.waiting,
+        device: [
+          for (final id in ['a', 'b', 'c'])
+            _entity(id).copyWith(uploadStatus: 'local'),
+        ],
+      ),
+    );
+
+    final line = tester.renderObject<RenderParagraph>(
+      find.text('3 esperando envio'),
+    );
+    final lineHeight = line.getFullHeightForCaret(
+      const TextPosition(offset: 0),
+    );
+    expect((line.size.height / lineHeight).round(), lessThanOrEqualTo(2));
+  });
+
+  for (final web in [true, false]) {
+    testWidgets('the selector has ${web ? 'two' : 'three'} views '
+        '(web: $web)', (tester) async {
+      await pumpList(tester, flag: null, web: web, listState: _settledEmpty);
+
+      expect(tester.widget<AppSelector>(find.byType(AppSelector)).labels, [
+        _l10n.recordings_viewAll,
+        _l10n.recordings_viewMissing,
+        if (!web) _l10n.recordings_viewWaiting,
+      ]);
+    });
+  }
 }

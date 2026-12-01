@@ -662,14 +662,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'Kurekodi kunaendelea';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'Simama';
 
   @override
@@ -866,6 +858,12 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get sendState_missingDetails => 'Taarifa hazijakamilika';
+
+  @override
+  String get sendState_paused => 'Imesimama';
+
+  @override
+  String get recordings_noStoryteller => 'Hakuna msimulizi';
 
   @override
   String get when_now => 'sasa';
@@ -2127,10 +2125,20 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_stopRecording => 'Simamisha kurekodi';
 
   @override
-  String get recording_stop => 'Simama';
+  String get recording_stop => 'Simamisha na uhifadhi';
 
   @override
   String get recording_resume => 'Endelea';
+
+  @override
+  String get recording_resumeSpoken => 'Endelea kurekodi';
+
+  @override
+  String get recording_minimize => 'Punguza';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'Punguza. Rekodi inaendelea ukitumia programu';
 
   @override
   String get recording_pause => 'Simamisha';
@@ -2273,7 +2281,8 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_continuedInBackground => 'Kurekodi kuliendelea nyuma';
+  String get recording_continuedInBackground =>
+      'Rekodi iliendelea nyuma ya pazia.';
 
   @override
   String get recording_continue => 'Endelea';
@@ -2561,7 +2570,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get filters_buttonLabel => 'Vichujio';
 
   @override
-  String get filters_sheetTitle => 'Chuja rekodi';
+  String get filters_sheetTitle => 'Chuja';
 
   @override
   String filters_removeFilter(String name) {
@@ -2626,6 +2635,38 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'Sehemu yoyote';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'Kategoria ndogo ya $genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'Yoyote';
+
+  @override
+  String get filters_otherStoryteller => 'Mwingine';
+
+  @override
+  String get filters_anyone => 'Mtu yeyote';
+
+  @override
+  String get filters_onlyNeedsCleaning => 'Zilizowekwa alama ya kusafishwa tu';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ona rekodi $count',
+      one: 'Ona rekodi 1',
+      zero: 'Ona rekodi $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'Ona rekodi';
 
   @override
   String get detail_recordedBy => 'Imerekodiwa na';
@@ -2942,9 +2983,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get liveActivity_recordingStatus => 'Inarekodi';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'Rekodi imesimama';
-
-  @override
   String get liveActivity_uploadingStatus => 'Inapakia';
 
   @override
@@ -3028,4 +3066,37 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'maudhui ya sauti yalifika tofauti na yaliyotumwa';
+
+  @override
+  String get recordings_viewAll => 'Zote';
+
+  @override
+  String get recordings_viewMissing => 'Kinakosekana';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'Kinakosekana · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'Inasubiri';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'Inasubiri · $count';
+  }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zinasubiri kutumwa',
+      one: '$count inasubiri kutumwa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'Jaribu zote tena';
 }

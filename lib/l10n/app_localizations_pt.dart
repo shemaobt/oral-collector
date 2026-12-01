@@ -657,14 +657,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'Gravação em andamento';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'Parar';
 
   @override
@@ -863,6 +855,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sendState_missingDetails => 'Falta ficha';
+
+  @override
+  String get sendState_paused => 'Parado';
+
+  @override
+  String get recordings_noStoryteller => 'Sem narrador';
 
   @override
   String get when_now => 'agora';
@@ -2129,10 +2127,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_stopRecording => 'Parar gravação';
 
   @override
-  String get recording_stop => 'Parar';
+  String get recording_stop => 'Parar e salvar';
 
   @override
-  String get recording_resume => 'Retomar';
+  String get recording_resume => 'Continuar';
+
+  @override
+  String get recording_resumeSpoken => 'Continuar gravando';
+
+  @override
+  String get recording_minimize => 'Minimizar';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'Minimizar. A gravação continua enquanto você usa o app';
 
   @override
   String get recording_pause => 'Pausar';
@@ -2278,7 +2286,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground =>
-      'Gravação continuou em segundo plano';
+      'A gravação continuou em segundo plano.';
 
   @override
   String get recording_continue => 'Continuar';
@@ -2565,7 +2573,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filters_buttonLabel => 'Filtros';
 
   @override
-  String get filters_sheetTitle => 'Filtrar gravações';
+  String get filters_sheetTitle => 'Filtrar';
 
   @override
   String filters_removeFilter(String name) {
@@ -2630,6 +2638,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'Qualquer campo';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'Subcategoria de $genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'Qualquer uma';
+
+  @override
+  String get filters_otherStoryteller => 'Outro';
+
+  @override
+  String get filters_anyone => 'Qualquer pessoa';
+
+  @override
+  String get filters_onlyNeedsCleaning => 'Só as marcadas para limpeza';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count gravações',
+      one: 'Ver 1 gravação',
+      zero: 'Ver $count gravações',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'Ver gravações';
 
   @override
   String get detail_recordedBy => 'Gravado por';
@@ -2946,9 +2986,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get liveActivity_recordingStatus => 'Gravando';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'Gravação pausada';
-
-  @override
   String get liveActivity_uploadingStatus => 'Enviando';
 
   @override
@@ -3032,4 +3069,37 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'o conteúdo do áudio chegou diferente do enviado';
+
+  @override
+  String get recordings_viewAll => 'Tudo';
+
+  @override
+  String get recordings_viewMissing => 'Falta algo';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'Falta algo · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'Esperando';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'Esperando · $count';
+  }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esperando envio',
+      one: '$count esperando envio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'Tentar todos de novo';
 }

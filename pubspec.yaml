@@ -121,6 +121,7 @@ flutter:
     - assets/hero_xingu.jpg
     - assets/fonts/OFL-Geist.txt
     - assets/fonts/OFL-CaveatBrush.txt
+    - assets/fonts/OFL-NotoSans.txt
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -134,6 +135,12 @@ flutter:
         - asset: assets/fonts/Geist-Medium.ttf
           weight: 500
         - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSans-SemiBold.ttf
           weight: 600
     - family: CaveatBrush
       fonts:

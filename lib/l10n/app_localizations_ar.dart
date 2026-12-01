@@ -659,14 +659,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'جارٍ التسجيل';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'إيقاف';
 
   @override
@@ -862,6 +854,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sendState_missingDetails => 'تنقصها البيانات';
+
+  @override
+  String get sendState_paused => 'متوقف';
+
+  @override
+  String get recordings_noStoryteller => 'بلا راوٍ';
 
   @override
   String get when_now => 'الآن';
@@ -2114,10 +2112,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_stopRecording => 'إيقاف التسجيل';
 
   @override
-  String get recording_stop => 'إيقاف';
+  String get recording_stop => 'إيقاف وحفظ';
 
   @override
-  String get recording_resume => 'استئناف';
+  String get recording_resume => 'متابعة';
+
+  @override
+  String get recording_resumeSpoken => 'متابعة التسجيل';
+
+  @override
+  String get recording_minimize => 'تصغير';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'تصغير. يستمر التسجيل بينما تستخدم التطبيق';
 
   @override
   String get recording_pause => 'إيقاف مؤقت';
@@ -2259,7 +2267,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_continuedInBackground => 'استمر التسجيل في الخلفية';
+  String get recording_continuedInBackground => 'استمر التسجيل في الخلفية.';
 
   @override
   String get recording_continue => 'متابعة';
@@ -2542,7 +2550,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filters_buttonLabel => 'عوامل التصفية';
 
   @override
-  String get filters_sheetTitle => 'تصفية التسجيلات';
+  String get filters_sheetTitle => 'تصفية';
 
   @override
   String filters_removeFilter(String name) {
@@ -2607,6 +2615,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'أي حقل';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'الفئة الفرعية لـ$genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'أي فئة';
+
+  @override
+  String get filters_otherStoryteller => 'آخر';
+
+  @override
+  String get filters_anyone => 'أي شخص';
+
+  @override
+  String get filters_onlyNeedsCleaning => 'المعلَّمة للتنظيف فقط';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض $count تسجيل',
+      many: 'عرض $count تسجيلًا',
+      few: 'عرض $count تسجيلات',
+      two: 'عرض تسجيلين',
+      one: 'عرض تسجيل واحد',
+      zero: 'عرض $count تسجيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'عرض التسجيلات';
 
   @override
   String get detail_recordedBy => 'سُجل بواسطة';
@@ -2938,9 +2981,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get liveActivity_recordingStatus => 'تسجيل';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'إيقاف التسجيل مؤقتًا';
-
-  @override
   String get liveActivity_uploadingStatus => 'جاري الرفع';
 
   @override
@@ -3025,4 +3065,37 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'وصل محتوى الصوت مختلفًا عمّا أُرسل';
+
+  @override
+  String get recordings_viewAll => 'الكل';
+
+  @override
+  String get recordings_viewMissing => 'ينقصه شيء';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'ينقصه شيء · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'في الانتظار';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'في الانتظار · $count';
+  }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count في انتظار الإرسال',
+      one: '$count في انتظار الإرسال',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'إعادة محاولة الكل';
 }

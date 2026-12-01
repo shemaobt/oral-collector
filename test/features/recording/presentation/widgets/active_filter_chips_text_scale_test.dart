@@ -11,7 +11,7 @@ import '../../../../support/text_scale.dart';
 class _FakeRecordingsListNotifier extends RecordingsListNotifier {
   @override
   RecordingsListState build() =>
-      const RecordingsListState(selectedFilter: StatusFilter.needsCleaning);
+      const RecordingsListState(selectedGenreId: 'genre-1');
 }
 
 Future<void> _pump(WidgetTester tester, double scale) async {

@@ -25,7 +25,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/recording_card.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_row.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
@@ -165,7 +165,7 @@ void main() {
   ) async {
     final app = await _pumpWeb(tester, at: '/recordings');
 
-    await tester.tap(find.byType(RecordingCard));
+    await tester.tap(find.byType(RecordingRow));
     await settle(tester);
 
     expect(addressOf(app), '/recording/r1');
@@ -190,7 +190,7 @@ void main() {
       at: '/recordings',
       overrides: [recordingApiRepositoryProvider.overrideWithValue(api)],
     );
-    await tester.tap(find.byType(RecordingCard));
+    await tester.tap(find.byType(RecordingRow));
     await settle(tester);
 
     api.deleted = true;
@@ -198,7 +198,7 @@ void main() {
     await settle(tester);
 
     expect(addressOf(app), '/recordings');
-    expect(find.byType(RecordingCard), findsNothing);
+    expect(find.byType(RecordingRow), findsNothing);
   });
 
   testWidgets('Recordings returns to the open recording after a visit to Home, '

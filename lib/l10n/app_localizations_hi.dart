@@ -657,14 +657,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'रिकॉर्डिंग चल रही है';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'बंद करें';
 
   @override
@@ -862,6 +854,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sendState_missingDetails => 'विवरण बाकी';
+
+  @override
+  String get sendState_paused => 'रुका हुआ';
+
+  @override
+  String get recordings_noStoryteller => 'कथावाचक नहीं';
 
   @override
   String get when_now => 'अभी';
@@ -2124,10 +2122,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_stopRecording => 'रिकॉर्डिंग बंद करें';
 
   @override
-  String get recording_stop => 'बंद करें';
+  String get recording_stop => 'रोकें और सहेजें';
 
   @override
-  String get recording_resume => 'फिर शुरू करें';
+  String get recording_resume => 'जारी रखें';
+
+  @override
+  String get recording_resumeSpoken => 'रिकॉर्डिंग जारी रखें';
+
+  @override
+  String get recording_minimize => 'छोटा करें';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'छोटा करें। ऐप इस्तेमाल करते समय रिकॉर्डिंग चलती रहती है';
 
   @override
   String get recording_pause => 'रोकें';
@@ -2272,7 +2280,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground =>
-      'रिकॉर्डिंग बैकग्राउंड में जारी रही';
+      'रिकॉर्डिंग पृष्ठभूमि में जारी रही।';
 
   @override
   String get recording_continue => 'जारी रखें';
@@ -2558,7 +2566,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get filters_buttonLabel => 'फ़िल्टर';
 
   @override
-  String get filters_sheetTitle => 'रिकॉर्डिंग फ़िल्टर करें';
+  String get filters_sheetTitle => 'फ़िल्टर';
 
   @override
   String filters_removeFilter(String name) {
@@ -2623,6 +2631,38 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'कोई भी विवरण';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return '$genre की उपश्रेणी';
+  }
+
+  @override
+  String get filters_anySubcategory => 'कोई भी';
+
+  @override
+  String get filters_otherStoryteller => 'अन्य';
+
+  @override
+  String get filters_anyone => 'कोई भी व्यक्ति';
+
+  @override
+  String get filters_onlyNeedsCleaning => 'केवल सफ़ाई के लिए चिह्नित';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग देखें',
+      one: '1 रिकॉर्डिंग देखें',
+      zero: '$count रिकॉर्डिंग देखें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'रिकॉर्डिंग देखें';
 
   @override
   String get detail_recordedBy => 'द्वारा रिकॉर्ड';
@@ -2941,9 +2981,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get liveActivity_recordingStatus => 'रिकॉर्डिंग';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'रिकॉर्डिंग रोकी गई';
-
-  @override
   String get liveActivity_uploadingStatus => 'अपलोड हो रहा है';
 
   @override
@@ -3027,4 +3064,37 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'ऑडियो की सामग्री भेजी गई सामग्री से अलग पहुँची';
+
+  @override
+  String get recordings_viewAll => 'सब';
+
+  @override
+  String get recordings_viewMissing => 'कुछ बाकी';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'कुछ बाकी · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'प्रतीक्षा में';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'प्रतीक्षा में · $count';
+  }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भेजे जाने की प्रतीक्षा में',
+      one: '$count भेजे जाने की प्रतीक्षा में',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'सब फिर से आज़माएँ';
 }

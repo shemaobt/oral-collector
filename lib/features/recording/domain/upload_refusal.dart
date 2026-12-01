@@ -19,6 +19,8 @@ final refusalStatuses = [
   for (final reason in UploadRefusalReason.values) reason.status,
 ];
 
+const willSendStatuses = {'local', 'uploading', 'failed'};
+
 final stoppedUploadStatuses = {
   'failed_conflict',
   'failed_description',
