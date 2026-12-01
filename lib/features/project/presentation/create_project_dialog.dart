@@ -6,6 +6,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../shared/utils/error_helpers.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_pick_field.dart';
@@ -105,8 +106,10 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
 
     setState(() => _isSubmitting = true);
 
+    final notice = quickNoticeOf(context);
+    final projects = ProviderScope.containerOf(context);
     final description = _descriptionController.text.trim();
-    await ref
+    await projects
         .read(projectNotifierProvider.notifier)
         .createProject(
           name: _nameController.text.trim(),
@@ -114,15 +117,13 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
           description: description.isEmpty ? null : description,
         );
 
-    if (!mounted) return;
-
-    final error = ref.read(projectNotifierProvider).error;
+    final error = projects.read(projectNotifierProvider).error;
     if (error != null) {
-      setState(() => _isSubmitting = false);
-      showErrorNotice(context, error);
+      if (mounted) setState(() => _isSubmitting = false);
+      notice.show(friendlyErrorFor(error, l10n), tone: QuickNoticeTone.failed);
     } else {
-      showQuickNotice(context, l10n.project_created);
-      Navigator.of(context).pop(true);
+      notice.show(l10n.project_created);
+      if (mounted) Navigator.of(context).pop(true);
     }
   }
 
@@ -135,67 +136,73 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
         ? keyboardInset + SpacingScale.s16
         : AppShell.scrollPaddingFor(context);
 
-    return SingleChildScrollView(
-      padding: window
-          ? EdgeInsets.zero
-          : EdgeInsets.fromLTRB(
-              SpacingScale.s20,
-              SpacingScale.s24,
-              SpacingScale.s20,
-              bottomPadding,
-            ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            _Title(l10n.project_newProject),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
-              children: [
-                _Labelled(
-                  label: l10n.admin_projectName,
-                  child: AppField(
-                    controller: _nameController,
-                    autofocus: true,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    onCard: true,
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? l10n.project_projectNameRequired
-                        : null,
+    return PopScope(
+      canPop: !_isSubmitting,
+      child: SingleChildScrollView(
+        padding: window
+            ? EdgeInsets.zero
+            : EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                SpacingScale.s24,
+                SpacingScale.s20,
+                bottomPadding,
+              ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              _Title(l10n.project_newProject, closing: _isSubmitting),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  _Labelled(
+                    label: l10n.admin_projectName,
+                    child: AppField(
+                      controller: _nameController,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      onCard: true,
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? l10n.project_projectNameRequired
+                          : null,
+                    ),
                   ),
-                ),
-                _Labelled(
-                  label: l10n.project_language,
-                  child: AppPickField(
-                    placeholder: l10n.project_selectLanguage,
-                    value: _selectedLanguage?.name,
-                    onTap: _pickLanguage,
-                    onCard: true,
+                  _Labelled(
+                    label: l10n.project_language,
+                    child: AppPickField(
+                      placeholder: l10n.project_selectLanguage,
+                      value: _selectedLanguage?.name,
+                      onTap: _isSubmitting ? null : _pickLanguage,
+                      onCard: true,
+                    ),
                   ),
-                ),
-                _Labelled(
-                  label: l10n.admin_descriptionOptional,
-                  child: AppField(
-                    controller: _descriptionController,
-                    hint: l10n.project_descriptionHint,
-                    minLines: 4,
-                    maxLines: 6,
-                    textCapitalization: TextCapitalization.sentences,
-                    onCard: true,
+                  _Labelled(
+                    label: l10n.admin_descriptionOptional,
+                    child: AppField(
+                      controller: _descriptionController,
+                      hint: l10n.project_descriptionHint,
+                      minLines: 3,
+                      maxLines: 6,
+                      textCapitalization: TextCapitalization.sentences,
+                      onCard: true,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: SpacingScale.s8),
-            AppButton(
-              label: l10n.project_createProject,
-              onPressed: _isSubmitting ? null : _submit,
-            ),
-          ],
+                  Padding(
+                    padding: const EdgeInsets.only(top: SpacingScale.s8),
+                    child: AppButton(
+                      label: l10n.project_createProject,
+                      onPressed: _isSubmitting ? null : _submit,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -203,9 +210,10 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
 }
 
 class _Title extends StatelessWidget {
-  const _Title(this.text);
+  const _Title(this.text, {required this.closing});
 
   final String text;
+  final bool closing;
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +235,7 @@ class _Title extends StatelessWidget {
             turns: 0.125,
             tone: RoundButtonTone.onCard,
             semanticLabel: AppLocalizations.of(context).common_close,
-            onPressed: () => Navigator.pop(context),
+            onPressed: closing ? null : () => Navigator.pop(context),
           ),
         ],
       ),
