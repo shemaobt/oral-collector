@@ -62,8 +62,12 @@ void main() {
     );
 
     final tile = tester.getRect(find.byType(StatTile));
-    for (final number in find.byType(BrushNumber).evaluate()) {
-      final rect = tester.getRect(find.byWidget(number.widget));
+    final numbers = find.byType(BrushNumber).evaluate();
+    expect(numbers, isNotEmpty);
+    for (final number in numbers) {
+      final finder = find.byWidget(number.widget);
+      final rect = tester.getRect(finder);
+      expect(rect.height, lessThan(tester.getSize(finder).height));
       expect(rect.left, greaterThanOrEqualTo(tile.left));
       expect(rect.right, lessThanOrEqualTo(tile.right));
     }

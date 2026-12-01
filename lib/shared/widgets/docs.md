@@ -197,8 +197,8 @@ Path: @/lib/shared/widgets
   **`StatTile`** ([stat_tile.dart](stat_tile.dart)) is a project number: runs of
   digits in brush, the rest as small text, and one semantic label (the value and
   the word, or the screen's own `semanticLabel`). It can end in the `next` sign
-  (`opens`). Value and word scale down to fit a narrow tile, never cut or
-  wrapped. The theme's `dataTableTheme` gives every `DataTable` the kit's
+  (`opens`). The value scales down to fit a narrow tile, never cut or
+  wrapped; the word wraps. The theme's `dataTableTheme` gives every `DataTable` the kit's
   quiet heading, 46-high rows and 1 px `border` lines.
   **`AppTable`** ([app_table.dart](app_table.dart)) is the wide window's table
   on a tile: a screen passes columns (fixed width or a share) and rows of
