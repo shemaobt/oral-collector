@@ -45,6 +45,7 @@ import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
 import 'widgets/active_filter_line.dart';
 import 'widgets/filter_sheet.dart';
+import 'widgets/finish_recording_first.dart';
 import 'widgets/import_drop_zone.dart';
 import 'widgets/pending_web_uploads_banner.dart';
 import 'widgets/recording_row.dart';
@@ -450,6 +451,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                               : ImportDropZone(
                                   onFilesDropped: (files) {
                                     if (!mounted) return;
+                                    if (refusedWhileRecording(context, ref)) {
+                                      return;
+                                    }
                                     context.push<void>(
                                       '/import-file',
                                       extra: files,
@@ -649,7 +653,10 @@ class _Header extends ConsumerWidget {
           semanticLabel: l10n.recordings_importAudio,
           size: RoundButtonSize.small,
           tone: RoundButtonTone.resting,
-          onPressed: () => openScreen<void>(context, ref, '/import-file'),
+          onPressed: () {
+            if (refusedWhileRecording(context, ref)) return;
+            openScreen<void>(context, ref, '/import-file');
+          },
         ),
         RoundButton.sign(
           sign: Sign.filter,

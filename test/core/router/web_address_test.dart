@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,10 +23,13 @@ import 'package:oral_collector/features/project/presentation/project_settings_sc
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_row.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
@@ -162,6 +166,21 @@ class _Admin extends FakeAuthNotifier {
 
 final _asAdmin = authNotifierProvider.overrideWith(_Admin.new);
 
+const _recording = RecordingState(isRecording: true);
+
+class _Recording extends RecordingSessionNotifier {
+  _Recording([this._initial = _recording]);
+
+  final RecordingState _initial;
+
+  @override
+  RecordingState build() => _initial;
+
+  void start() => state = _recording;
+}
+
+const _finishFirst = "You're recording. Finish first.";
+
 void main() {
   testWidgets('opening a recording from the list sets its address', (
     tester,
@@ -233,6 +252,100 @@ void main() {
     expect(find.byType(TrimEditorScreen), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
+    await settle(tester);
+
+    expect(addressOf(app), '/recording/r1');
+    expect(find.byType(RecordingDetailScreen), findsOneWidget);
+  });
+
+  for (final recording in [true, false]) {
+    final session = recording ? _recording : const RecordingState();
+    final how = recording ? 'while recording' : 'with no session';
+
+    for (final (from, to, opened) in [
+      ('/recordings', '/import-file', FileImportScreen),
+      ('/recording/r1', '/recording/r1/trim', TrimEditorScreen),
+    ]) {
+      testWidgets('$how, $to from $from', (tester) async {
+        final app = await _pumpWeb(
+          tester,
+          at: from,
+          overrides: [
+            recordingSessionNotifierProvider.overrideWith(
+              () => _Recording(session),
+            ),
+          ],
+        );
+
+        app.read(routerProvider).go(to);
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(opened), recording ? findsNothing : findsOneWidget);
+        await settle(tester);
+
+        if (recording) expect(addressOf(app), from);
+        expect(
+          find.text(_finishFirst),
+          recording ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    testWidgets('$how, a file dropped on the empty list', (tester) async {
+      final app = await _pumpWeb(
+        tester,
+        at: '/recordings',
+        overrides: [
+          recordingSessionNotifierProvider.overrideWith(
+            () => _Recording(session),
+          ),
+          recordingApiRepositoryProvider.overrideWithValue(
+            _Api()..deleted = true,
+          ),
+        ],
+      );
+
+      tester.widget<ImportDropZone>(find.byType(ImportDropZone)).onFilesDropped(
+        [XFile('/story.m4a')],
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.byType(FileImportScreen),
+        recording ? findsNothing : findsOneWidget,
+      );
+      if (!recording) return;
+      await settle(tester);
+
+      expect(addressOf(app), '/recordings');
+      expect(
+        find.byType(RecordingsListScreen, skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(find.text(_finishFirst), findsOneWidget);
+    });
+  }
+
+  testWidgets('a cut left open on Recordings: during a recording the tab opens '
+      'its recording', (tester) async {
+    final rec = _Recording(const RecordingState());
+    final app = await _pumpWeb(
+      tester,
+      at: '/recording/r1/trim',
+      overrides: [recordingSessionNotifierProvider.overrideWith(() => rec)],
+    );
+    app.read(routerProvider).go('/home');
+    await settle(tester);
+    rec.start();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FloatingNavBar),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is BrushSign && widget.sign == Sign.layers,
+        ),
+      ),
+    );
     await settle(tester);
 
     expect(addressOf(app), '/recording/r1');

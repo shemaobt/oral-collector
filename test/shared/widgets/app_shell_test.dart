@@ -31,12 +31,15 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_s
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
+import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_quick_actions.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -171,6 +174,11 @@ const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
 const _idle = RecordingState();
 
 const _finishFirst = "You're recording. Finish first.";
+
+class _Loaded extends FakeApi {
+  @override
+  Future<ServerRecording> getRecording(String id) async => serverRecording;
+}
 
 class _CountingSync extends OnlineSync {
   int _sent = 0;
@@ -1133,6 +1141,84 @@ void main() {
 
       await openRecordingScreen(tester);
       expectStillRecording(app);
+    });
+
+    testWidgets(
+      'import from Recordings says to finish first and opens nothing',
+      (tester) async {
+        final app = await minimisedAt(tester, '/recordings');
+
+        await tester.tap(find.bySemanticsLabel('Import audio'));
+        await settle(tester);
+
+        expect(find.byType(FileImportScreen), findsNothing);
+        expect(
+          find.byType(RecordingsListScreen, skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.text(_finishFirst), findsOneWidget);
+        expectStillRecording(app);
+      },
+    );
+
+    testWidgets('«Edit» on a recording says to finish first and cuts nothing', (
+      tester,
+    ) async {
+      final app = await minimisedAt(
+        tester,
+        '/recording/r1',
+        overrides: [
+          recordingApiRepositoryProvider.overrideWithValue(_Loaded()),
+        ],
+        settled: false,
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      tester.view.physicalSize = const Size(390, 1400) * 3;
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.widgetWithText(ActionTile, 'Edit'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text(_finishFirst), findsOneWidget);
+      expectStillRecording(app);
+    });
+
+    testWidgets('with no session, import from Recordings opens it', (
+      tester,
+    ) async {
+      rec = _FakeRecordingSessionNotifier(const RecordingState());
+      await minimisedAt(tester, '/recordings');
+
+      await tester.tap(find.bySemanticsLabel('Import audio'));
+      await tester.pump();
+
+      expect(
+        find.byType(FileImportScreen, skipOffstage: false),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('with no session, «Edit» goes on to fetch the audio', (
+      tester,
+    ) async {
+      rec = _FakeRecordingSessionNotifier(const RecordingState());
+      await minimisedAt(
+        tester,
+        '/recording/r1',
+        overrides: [
+          recordingApiRepositoryProvider.overrideWithValue(_Loaded()),
+        ],
+        settled: false,
+      );
+      tester.view.physicalSize = const Size(390, 1400) * 3;
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.widgetWithText(ActionTile, 'Edit'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text(_finishFirst), findsNothing);
+      expect(find.text('Audio file not available'), findsOneWidget);
     });
 
     late _CountingSync sync;

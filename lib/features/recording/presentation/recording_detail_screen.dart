@@ -45,6 +45,7 @@ import 'widgets/classify_recording_dialog.dart';
 import 'widgets/complete_ficha_overlay.dart';
 import 'widgets/complete_ficha_sheet.dart';
 import 'widgets/edit_recording_details_sheet.dart';
+import 'widgets/finish_recording_first.dart';
 import 'widgets/move_category_dialog.dart';
 import 'widgets/recording_action_menu.dart';
 import 'widgets/recording_classification_section.dart';
@@ -361,6 +362,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   }
 
   Future<void> _handleTrim() async {
+    if (refusedWhileRecording(context, ref)) return;
     final recording = _state.recording;
     if (recording == null) return;
 

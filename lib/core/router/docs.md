@@ -33,6 +33,12 @@ Path: @/lib/core/router
   (`appStartupProvider`, [../startup/docs.md](../startup/docs.md)), so it
   never sees a transient logged-out flash while `restoreSession` is still
   running.
+- While a recording is in course or paused, the import and trim addresses
+  wait (ENG-3124): the redirect keeps the person where they were and shows
+  «Você está gravando. Termine antes.» with «Voltar» to the recording. A
+  redirect cannot cancel a `push` in go_router 14 (it pushes a copy of the
+  current screen), so every in-app tap that opens them refuses first too.
+  From another tab it lands on the list or the recording, not there.
 - `AppShell` ([../../shared/widgets/docs.md](../../shared/widgets/docs.md))
   wraps a `StatefulShellRoute`: each tab is a branch with its own
   Navigator, kept alive while another tab shows. Its container is `TabFade`,

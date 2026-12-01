@@ -13,6 +13,8 @@ import 'package:oral_collector/features/home/presentation/widgets/project_switch
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/app_sheet.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
@@ -37,6 +39,15 @@ class _Held extends ProjectNotifier {
   ProjectState build() => _held;
 }
 
+class _Recording extends RecordingSessionNotifier {
+  _Recording(this._held);
+
+  final RecordingState _held;
+
+  @override
+  RecordingState build() => _held;
+}
+
 class _Client extends Mock implements AuthenticatedClient {}
 
 class _Manager extends AuthNotifier {
@@ -54,6 +65,8 @@ Future<ProviderContainer> _openSheet(
   ),
   bool canCreate = false,
   List<Override>? roles,
+  RecordingState recording = const RecordingState(),
+  VoidCallback? onNewProject,
 }) async {
   SharedPreferences.setMockInitialValues({});
   await pumpAtTextScale(
@@ -61,6 +74,9 @@ Future<ProviderContainer> _openSheet(
     locale: const Locale('pt'),
     overrides: [
       projectNotifierProvider.overrideWith(() => _Held(held)),
+      recordingSessionNotifierProvider.overrideWith(
+        () => _Recording(recording),
+      ),
       ...roles ?? [canCreateProjectProvider.overrideWithValue(canCreate)],
     ],
     child: Router.withConfig(
@@ -71,7 +87,8 @@ Future<ProviderContainer> _openSheet(
             builder: (context, _) => TextButton(
               onPressed: () => showAppSheet<void>(
                 context: context,
-                builder: (_) => ProjectSwitcherSheet(onNewProject: () {}),
+                builder: (_) =>
+                    ProjectSwitcherSheet(onNewProject: onNewProject ?? () {}),
               ),
               child: const Text('open'),
             ),
@@ -106,6 +123,49 @@ void main() {
       },
     );
   }
+
+  for (final (how, recording) in [
+    ('recording', const RecordingState(isRecording: true)),
+    ('paused', const RecordingState(isRecording: true, isPaused: true)),
+  ]) {
+    testWidgets('$how, a tap on «Guarani» keeps p1 active and says to finish '
+        'first', (tester) async {
+      final container = await _openSheet(tester, recording: recording);
+      await tester.tap(find.bySemanticsLabel('Guarani'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(projectNotifierProvider).activeProject, _p1);
+      expect(find.text('Você está gravando. Termine antes.'), findsOneWidget);
+    });
+
+    testWidgets('$how, «Novo projeto» opens nothing and says to finish first', (
+      tester,
+    ) async {
+      var opened = 0;
+      await _openSheet(
+        tester,
+        canCreate: true,
+        recording: recording,
+        onNewProject: () => opened++,
+      );
+      await tester.tap(find.text('Novo projeto'));
+      await tester.pumpAndSettle();
+
+      expect(opened, 0);
+      expect(find.text('Você está gravando. Termine antes.'), findsOneWidget);
+    });
+  }
+
+  testWidgets('with no session «Novo projeto» opens the new project', (
+    tester,
+  ) async {
+    var opened = 0;
+    await _openSheet(tester, canCreate: true, onNewProject: () => opened++);
+    await tester.tap(find.text('Novo projeto'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+  });
 
   for (final (who, canCreate) in [
     ('whoever can create', true),

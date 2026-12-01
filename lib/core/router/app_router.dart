@@ -25,6 +25,7 @@ import '../../features/recording/presentation/recording_flow_screen.dart';
 import '../../features/recording/presentation/recordings_list_screen.dart';
 import '../../features/recording/presentation/recovery_confirm_screen.dart';
 import '../../features/recording/presentation/trim_editor_screen.dart';
+import '../../features/recording/presentation/widgets/finish_recording_first.dart';
 import '../../features/storyteller/presentation/storyteller_form_screen.dart';
 import '../../features/storyteller/presentation/storytellers_list_screen.dart';
 import '../../shared/widgets/app_shell.dart';
@@ -75,7 +76,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (!isLoggedIn && !isAuthRoute) return '/login';
       if (isLoggedIn && isAuthRoute) return '/home';
-      return null;
+      return _waitForRecording(ref, router, state);
     },
     routes: _routesFor(
       ref,
@@ -86,6 +87,22 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return router;
 });
+
+const _waitsForRecording = {'/import-file', '/recording/:id/trim'};
+
+String? _waitForRecording(Ref ref, GoRouter router, GoRouterState state) {
+  if (!_waitsForRecording.contains(state.fullPath)) return null;
+  if (!ref.read(recordingSessionNotifierProvider).isInProgress) return null;
+  final here = router.routerDelegate.currentConfiguration.uri.toString();
+  if (here == state.uri.toString()) return null;
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => showFinishRecordingFirst(router, ref.read),
+  );
+  if (here.startsWith('/recording')) return here;
+  return state.fullPath == '/import-file'
+      ? '/recordings'
+      : '/recording/${state.pathParameters['id']}';
+}
 
 GoRouterRedirect _requireActiveProject(Ref ref) =>
     (context, state) => ref.read(projectNotifierProvider).activeProject != null
