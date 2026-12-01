@@ -3170,4 +3170,34 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recordings_filterCleaning => 'सफ़ाई के लिए चिह्नित';
+
+  @override
+  String recordings_missingLine(String list) {
+    return 'बाकी: $list';
+  }
+
+  @override
+  String get recordings_missingGenre => 'विधा';
+
+  @override
+  String get recordings_missingRegister => 'कैसे बोला गया';
+
+  @override
+  String get recordings_missingStoryteller => 'कथावाचक';
+
+  @override
+  String get recordings_missingDescription => 'विवरण';
+
+  @override
+  String get recordings_missingOffline =>
+      'क्या बाकी है, यह देखने के लिए इंटरनेट चाहिए।';
+
+  @override
+  String get recordings_missingFailed => 'अभी यह नहीं देख सके कि क्या बाकी है।';
+
+  @override
+  String get recordings_seeAll => 'सब देखें';
+
+  @override
+  String get recordings_missingRest => 'बाकी देखने के लिए इंटरनेट चाहिए।';
 }

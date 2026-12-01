@@ -3159,4 +3159,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordings_filterCleaning => 'marked for cleaning';
+
+  @override
+  String recordings_missingLine(String list) {
+    return 'Missing: $list';
+  }
+
+  @override
+  String get recordings_missingGenre => 'genre';
+
+  @override
+  String get recordings_missingRegister => 'how it was spoken';
+
+  @override
+  String get recordings_missingStoryteller => 'storyteller';
+
+  @override
+  String get recordings_missingDescription => 'description';
+
+  @override
+  String get recordings_missingOffline =>
+      'You need internet to see what is missing.';
+
+  @override
+  String get recordings_missingFailed =>
+      'Couldn\'t see what is missing right now.';
+
+  @override
+  String get recordings_seeAll => 'See all';
+
+  @override
+  String get recordings_missingRest => 'You need internet to see the rest.';
 }

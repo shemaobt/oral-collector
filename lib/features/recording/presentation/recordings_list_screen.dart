@@ -15,6 +15,7 @@ import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../features/auth/data/providers/role_provider.dart';
 import '../../../shared/preview_helpers.dart';
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
@@ -300,8 +301,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     // details. Read from `recordings`, not `filtered`: a genre, status or
     // search sieve emptying the list is this device's doing, and blaming the
     // connection for it sends the user looking for a signal they do not need.
+    final missingView = listState.view == RecordingsView.missing;
     final pendencyUnanswered =
-        listState.view == RecordingsView.missing &&
+        missingView &&
         listState.viewIsEmpty &&
         (isOffline || listState.fetchFailed);
     final waiting = listState.view == RecordingsView.waiting;
@@ -444,7 +446,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       : filtered.isEmpty
                       ? SliverFillRemaining(
                           child: pendencyUnanswered
-                              ? _PendencyFilterUnanswered(offline: isOffline)
+                              ? _MissingUnanswered(offline: isOffline)
                               : ImportDropZone(
                                   onFilesDropped: (files) {
                                     if (!mounted) return;
@@ -495,6 +497,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                       background: const _SwipeToDelete(),
                                       child: RecordingRow(
                                         recording: recording,
+                                        showsMissing: missingView,
                                         onTap: () async {
                                           await openScreen<void>(
                                             context,
@@ -556,7 +559,11 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       ),
                       sliver: SliverToBoxAdapter(
                         child: Text(
-                          listState.checking ? '' : _tally(l10n, listState),
+                          listState.checking
+                              ? ''
+                              : missingView && isOffline
+                              ? l10n.recordings_missingRest
+                              : _tally(l10n, listState),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 13,
@@ -747,45 +754,33 @@ class _SearchField extends StatelessWidget {
   }
 }
 
-/// What the list says when a pendency filter is on and nothing came back
-/// because nothing could be asked (ENG-381).
-///
-/// Not "no recordings yet": there may well be plenty. Only the server can say
-/// which of them still carry a review flag, so an empty list here is the
-/// absence of an answer rather than an answer of zero.
-class _PendencyFilterUnanswered extends ConsumerWidget {
-  const _PendencyFilterUnanswered({required this.offline});
+class _MissingUnanswered extends ConsumerWidget {
+  const _MissingUnanswered({required this.offline});
 
-  /// Whether the connection is the reason. It usually is not: a 5xx, a
-  /// timeout or an expired session all land here with the device online, and
-  /// telling that user to reconnect sends them after a signal they have.
   final bool offline;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(recordingsListNotifierProvider.notifier);
-
-    return EmptyState(
-      icon: offline ? LucideIcons.cloudOff : LucideIcons.alertTriangle,
+    return EmptyState.sign(
+      sign: offline ? Sign.offline : Sign.info,
+      tone: EmptyTone.failed,
+      padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
       title: offline
-          ? l10n.recordings_offlineFilterTitle
-          : l10n.recordings_filterErrorTitle,
-      description: offline
-          ? l10n.recordings_offlineFilterDescription
-          : l10n.recordings_filterErrorDescription,
-      // Dropping the filter is the only way forward offline; a failed request
-      // is worth asking again before giving the filter up.
+          ? l10n.recordings_missingOffline
+          : l10n.recordings_missingFailed,
       action: offline
-          ? FilledButton.icon(
+          ? AppButton(
+              label: l10n.recordings_seeAll,
+              tone: HandCutButtonTone.quiet,
               onPressed: () => notifier.setView(RecordingsView.all),
-              icon: const Icon(LucideIcons.x, size: 18),
-              label: Text(l10n.filter_clearAll),
             )
-          : FilledButton.icon(
+          : AppButton(
+              label: l10n.common_retry,
+              sign: Sign.again,
+              tone: HandCutButtonTone.quiet,
               onPressed: notifier.fetchRecordings,
-              icon: const Icon(LucideIcons.refreshCw, size: 18),
-              label: Text(l10n.common_retry),
             ),
     );
   }

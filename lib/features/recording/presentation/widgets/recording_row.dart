@@ -15,15 +15,23 @@ import '../../../../shared/widgets/upload_status_badge.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../../domain/entities/review_pendency.dart';
 import '../../domain/recording_row_state.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/storyteller_names_provider.dart';
+import '../pendency_label.dart';
 
 class RecordingRow extends ConsumerWidget {
-  const RecordingRow({super.key, required this.recording, required this.onTap});
+  const RecordingRow({
+    super.key,
+    required this.recording,
+    required this.onTap,
+    this.showsMissing = false,
+  });
 
   final LocalRecordingEntity recording;
   final VoidCallback onTap;
+  final bool showsMissing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,6 +59,7 @@ class RecordingRow extends ConsumerWidget {
       sendingPercent: percent,
     );
     final title = r.title?.trim() ?? '';
+    final missing = showsMissing ? whatIsMissing(r) : const <MissingDetail>[];
     return Pressable(
       onTap: onTap,
       child: AppRow(
@@ -59,17 +68,23 @@ class RecordingRow extends ConsumerWidget {
           child: BrushSign(genre == null ? Sign.tag : genreSign(genre.icon)),
         ),
         title: title.isEmpty ? formatDayAndTime(r.recordedAt, locale) : title,
-        detailLead: storyteller ?? l10n.recordings_noStoryteller,
-        detail: [
-          formatLength(r.durationSeconds),
-          formatWhen(
-            r.recordedAt,
-            now: DateTime.now(),
-            locale: locale,
-            l10n: l10n,
-          ),
-        ].join(' · '),
-        state: _State(state, percent),
+        detailLead: missing.isEmpty
+            ? storyteller ?? l10n.recordings_noStoryteller
+            : null,
+        detail: missing.isEmpty
+            ? [
+                formatLength(r.durationSeconds),
+                formatWhen(
+                  r.recordedAt,
+                  now: DateTime.now(),
+                  locale: locale,
+                  l10n: l10n,
+                ),
+              ].join(' · ')
+            : missingDetailsLine(l10n, missing),
+        state: missing.isEmpty || state == RecordingRowState.needsYou
+            ? _State(state, percent)
+            : null,
         below: switch (state) {
           RecordingRowState.sending || RecordingRowState.paused =>
             ProgressBeads(percent: percent ?? sentPercent(r)),

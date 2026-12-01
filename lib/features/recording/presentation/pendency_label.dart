@@ -21,3 +21,17 @@ String pendencyLabel(AppLocalizations l10n, PendencyKind kind) =>
       PendencyKind.description => l10n.recording_pendencyDescription,
       PendencyKind.storyteller => l10n.recording_pendencyStoryteller,
     };
+
+String missingDetailsLine(AppLocalizations l10n, List<MissingDetail> details) =>
+    l10n.recordings_missingLine(
+      details
+          .map(
+            (detail) => switch (detail) {
+              MissingDetail.genre => l10n.recordings_missingGenre,
+              MissingDetail.register => l10n.recordings_missingRegister,
+              MissingDetail.storyteller => l10n.recordings_missingStoryteller,
+              MissingDetail.description => l10n.recordings_missingDescription,
+            },
+          )
+          .join(', '),
+    );

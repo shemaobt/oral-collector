@@ -1690,5 +1690,17 @@
   "@recordings_activeFilter": {
     "placeholders": {"list": {"type": "String"}}
   },
-  "recordings_filterCleaning": "marked for cleaning"
+  "recordings_filterCleaning": "marked for cleaning",
+  "recordings_missingLine": "Missing: {list}",
+  "@recordings_missingLine": {
+    "placeholders": {"list": {"type": "String"}}
+  },
+  "recordings_missingGenre": "genre",
+  "recordings_missingRegister": "how it was spoken",
+  "recordings_missingStoryteller": "storyteller",
+  "recordings_missingDescription": "description",
+  "recordings_missingOffline": "You need internet to see what is missing.",
+  "recordings_missingFailed": "Couldn't see what is missing right now.",
+  "recordings_seeAll": "See all",
+  "recordings_missingRest": "You need internet to see the rest."
 }

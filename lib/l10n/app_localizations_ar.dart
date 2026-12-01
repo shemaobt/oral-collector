@@ -3174,4 +3174,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recordings_filterCleaning => 'المعلَّمة للتنظيف';
+
+  @override
+  String recordings_missingLine(String list) {
+    return 'ينقص: $list';
+  }
+
+  @override
+  String get recordings_missingGenre => 'النوع';
+
+  @override
+  String get recordings_missingRegister => 'طريقة الكلام';
+
+  @override
+  String get recordings_missingStoryteller => 'الراوي';
+
+  @override
+  String get recordings_missingDescription => 'الوصف';
+
+  @override
+  String get recordings_missingOffline => 'تحتاج إلى الإنترنت لرؤية ما ينقص.';
+
+  @override
+  String get recordings_missingFailed => 'تعذّرت رؤية ما ينقص الآن.';
+
+  @override
+  String get recordings_seeAll => 'عرض الكل';
+
+  @override
+  String get recordings_missingRest => 'تحتاج إلى الإنترنت لرؤية الباقي.';
 }

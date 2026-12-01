@@ -1079,5 +1079,14 @@
   "recordings_retryAll": "सब फिर से आज़माएँ",
   "recordings_shownOfTotal": "{total, plural, =1{1 में से {shown} रिकॉर्डिंग} other{{total} में से {shown} रिकॉर्डिंग्स}}",
   "recordings_activeFilter": "फ़िल्टर चालू: {list}. बदलें",
-  "recordings_filterCleaning": "सफ़ाई के लिए चिह्नित"
+  "recordings_filterCleaning": "सफ़ाई के लिए चिह्नित",
+  "recordings_missingLine": "बाकी: {list}",
+  "recordings_missingGenre": "विधा",
+  "recordings_missingRegister": "कैसे बोला गया",
+  "recordings_missingStoryteller": "कथावाचक",
+  "recordings_missingDescription": "विवरण",
+  "recordings_missingOffline": "क्या बाकी है, यह देखने के लिए इंटरनेट चाहिए।",
+  "recordings_missingFailed": "अभी यह नहीं देख सके कि क्या बाकी है।",
+  "recordings_seeAll": "सब देखें",
+  "recordings_missingRest": "बाकी देखने के लिए इंटरनेट चाहिए।"
 }

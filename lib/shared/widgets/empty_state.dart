@@ -15,6 +15,7 @@ class EmptyState extends StatelessWidget {
     this.description,
     this.action,
     this.tone = EmptyTone.calm,
+    this.padding = _padding,
   }) : sign = null;
   const EmptyState.sign({
     super.key,
@@ -22,8 +23,9 @@ class EmptyState extends StatelessWidget {
     required this.title,
     this.description,
     this.action,
-  }) : icon = null,
-       tone = EmptyTone.calm;
+    this.tone = EmptyTone.calm,
+    this.padding = _padding,
+  }) : icon = null;
 
   final IconData? icon;
   final Sign? sign;
@@ -31,7 +33,9 @@ class EmptyState extends StatelessWidget {
   final String? description;
   final Widget? action;
   final EmptyTone tone;
+  final EdgeInsets padding;
   static const _gap = 14.0;
+  static const _padding = EdgeInsets.all(SpacingScale.s32);
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +48,7 @@ class EmptyState extends StatelessWidget {
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: IntrinsicHeight(
             child: Padding(
-              padding: const EdgeInsets.all(SpacingScale.s32),
+              padding: padding,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

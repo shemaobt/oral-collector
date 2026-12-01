@@ -1079,5 +1079,14 @@
   "recordings_retryAll": "إعادة محاولة الكل",
   "recordings_shownOfTotal": "{total, plural, =1{{shown} من تسجيل واحد} other{{shown} من {total} تسجيلات}}",
   "recordings_activeFilter": "المرشح مفعّل: {list}. تغيير",
-  "recordings_filterCleaning": "المعلَّمة للتنظيف"
+  "recordings_filterCleaning": "المعلَّمة للتنظيف",
+  "recordings_missingLine": "ينقص: {list}",
+  "recordings_missingGenre": "النوع",
+  "recordings_missingRegister": "طريقة الكلام",
+  "recordings_missingStoryteller": "الراوي",
+  "recordings_missingDescription": "الوصف",
+  "recordings_missingOffline": "تحتاج إلى الإنترنت لرؤية ما ينقص.",
+  "recordings_missingFailed": "تعذّرت رؤية ما ينقص الآن.",
+  "recordings_seeAll": "عرض الكل",
+  "recordings_missingRest": "تحتاج إلى الإنترنت لرؤية الباقي."
 }
