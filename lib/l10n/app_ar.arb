@@ -277,7 +277,6 @@
   "sendState_sent": "تم الإرسال",
   "sendState_missingDetails": "تنقصها البيانات",
   "sendState_paused": "متوقف",
-  "sendState_sentWhen": "أُرسل · {when}",
   "sendState_pausedWhileRecording": "متوقف أثناء التسجيل",
   "common_moreActions": "المزيد من الإجراءات",
   "recordings_noStoryteller": "بلا راوٍ",

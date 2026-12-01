@@ -909,11 +909,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sendState_paused => 'रुका हुआ';
 
   @override
-  String sendState_sentWhen(String when) {
-    return 'भेजा गया · $when';
-  }
-
-  @override
   String get sendState_pausedWhileRecording => 'आपके रिकॉर्ड करते समय रुका';
 
   @override

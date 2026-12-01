@@ -282,7 +282,6 @@
   "sendState_sent": "Enviada",
   "sendState_missingDetails": "Falta ficha",
   "sendState_paused": "Parado",
-  "sendState_sentWhen": "Enviada · {when}",
   "sendState_pausedWhileRecording": "Parado enquanto você grava",
   "common_moreActions": "Mais ações",
   "recordings_noStoryteller": "Sem narrador",

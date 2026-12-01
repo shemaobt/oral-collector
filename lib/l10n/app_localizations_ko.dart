@@ -880,11 +880,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sendState_paused => '멈춤';
 
   @override
-  String sendState_sentWhen(String when) {
-    return '보냄 · $when';
-  }
-
-  @override
   String get sendState_pausedWhileRecording => '녹음하는 동안 멈춤';
 
   @override

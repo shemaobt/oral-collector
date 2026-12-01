@@ -874,11 +874,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sendState_paused => '已暂停';
 
   @override
-  String sendState_sentWhen(String when) {
-    return '已发送 · $when';
-  }
-
-  @override
   String get sendState_pausedWhileRecording => '录音时已暂停';
 
   @override

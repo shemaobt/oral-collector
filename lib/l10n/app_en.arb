@@ -407,14 +407,6 @@
   "sendState_sent": "Sent",
   "sendState_missingDetails": "Details missing",
   "sendState_paused": "Paused",
-  "sendState_sentWhen": "Sent · {when}",
-  "@sendState_sentWhen": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
   "sendState_pausedWhileRecording": "Paused while you record",
   "common_moreActions": "More actions",
   "recordings_noStoryteller": "No storyteller",

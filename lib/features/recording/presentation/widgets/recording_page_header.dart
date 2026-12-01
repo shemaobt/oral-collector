@@ -103,7 +103,7 @@ class RecordingPageHeader extends ConsumerWidget {
                 style: muted,
               ),
               if (genreLine.isNotEmpty) Text(genreLine, style: muted),
-              ?_stateLine(context, state, percent, locale),
+              ?_stateLine(context, state, percent),
             ],
           ),
         ),
@@ -115,23 +115,11 @@ class RecordingPageHeader extends ConsumerWidget {
     BuildContext context,
     RecordingRowState state,
     int? percent,
-    String locale,
   ) {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     final (sign, color, word) = switch (state) {
-      RecordingRowState.sent => (
-        Sign.check,
-        colors.info,
-        l10n.sendState_sentWhen(
-          formatWhen(
-            recording.recordedAt,
-            now: DateTime.now(),
-            locale: locale,
-            l10n: l10n,
-          ),
-        ),
-      ),
+      RecordingRowState.sent => (Sign.check, colors.info, l10n.sendState_sent),
       RecordingRowState.sending => (
         Sign.up,
         colors.deep,
