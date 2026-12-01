@@ -11,6 +11,8 @@
 /// leave it alone.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +45,8 @@ const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
 /// check the list re-asked the server rather than only that the state changed.
 class _FakeApi implements RecordingApiRepository {
   final askedMissing = <bool>[];
+  final searched = <String>[];
+  final answer = Completer<void>();
 
   @override
   Future<List<ServerRecording>> listRecordings(
@@ -56,6 +60,8 @@ class _FakeApi implements RecordingApiRepository {
     String search = '',
   }) async {
     askedMissing.add(anyReviewFlag);
+    searched.add(search);
+    if (search.isNotEmpty) await answer.future;
     return const [];
   }
 
@@ -285,5 +291,27 @@ void main() {
     await openList(tester, null);
 
     expect(api.askedMissing.last, isFalse);
+  });
+
+  testWidgets('the field keeps its text and cursor while the server answers', (
+    tester,
+  ) async {
+    useOverrides(online: true);
+    await openList(tester, null);
+    final field = tester.widget<TextField>(find.byType(TextField)).controller!;
+
+    await tester.enterText(find.byType(TextField), 'hunter');
+    field.selection = const TextSelection.collapsed(offset: 3);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(api.searched.last, 'hunter');
+    expect(field.text, 'hunter');
+    expect(field.selection, const TextSelection.collapsed(offset: 3));
+
+    api.answer.complete();
+    await tester.pump();
+    await tester.pump();
+
+    expect(field.text, 'hunter');
+    expect(field.selection, const TextSelection.collapsed(offset: 3));
   });
 }
