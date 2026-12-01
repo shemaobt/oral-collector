@@ -929,6 +929,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sendState_paused => 'En pause';
 
   @override
+  String sendState_sentWhen(String when) {
+    return 'Envoyé · $when';
+  }
+
+  @override
+  String get sendState_pausedWhileRecording =>
+      'En pause pendant que vous enregistrez';
+
+  @override
+  String get common_moreActions => 'Plus d’actions';
+
+  @override
   String get recordings_noStoryteller => 'Sans conteur';
 
   @override

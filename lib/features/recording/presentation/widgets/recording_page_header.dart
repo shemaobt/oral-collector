@@ -1,0 +1,186 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/progress_beads.dart';
+import '../../../../shared/widgets/round_button.dart';
+import '../../../storyteller/domain/entities/storyteller.dart';
+import '../../../sync/presentation/notifiers/sync_notifier.dart';
+import '../../domain/entities/local_recording_entity.dart';
+import '../../domain/recording_row_state.dart';
+import '../notifiers/recording_session_notifier.dart';
+import '../notifiers/storyteller_names_provider.dart';
+
+const double _rowHeight = 48;
+const double _word = 15;
+
+class RecordingPageHeader extends ConsumerWidget {
+  const RecordingPageHeader({
+    super.key,
+    required this.recording,
+    required this.resolvedStoryteller,
+    required this.genreLine,
+    required this.onBack,
+    this.menu,
+  });
+
+  final LocalRecordingEntity recording;
+  final Storyteller? resolvedStoryteller;
+  final String genreLine;
+  final VoidCallback onBack;
+  final Widget? menu;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).languageCode;
+    final r = recording;
+    final percent = ref.watch(
+      syncNotifierProvider.select(
+        (s) => s.uploadingId == (r.deviceId ?? r.id) ? s.syncProgress : null,
+      ),
+    );
+    final state = recordingRowState(
+      r,
+      recordingActive: ref.watch(
+        recordingSessionNotifierProvider.select((s) => s.isRecording),
+      ),
+      sendingPercent: percent,
+    );
+    final storyteller =
+        resolvedStoryteller?.name ??
+        r.storytellerName ??
+        ref.watch(storytellerNamesProvider).valueOrNull?[r.storytellerId];
+    final title = r.title?.trim() ?? '';
+    final muted = text.bodyMedium!.copyWith(
+      fontSize: _word,
+      color: colors.secondary,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: _rowHeight),
+          child: Row(
+            children: [
+              RoundButton.sign(
+                sign: Sign.back,
+                semanticLabel: l10n.common_back,
+                onPressed: onBack,
+                size: RoundButtonSize.small,
+                tone: RoundButtonTone.resting,
+              ),
+              const Spacer(),
+              ?menu,
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [
+              Text(
+                title.isEmpty ? formatDayAndTime(r.recordedAt, locale) : title,
+                style: text.bodyLarge!.copyWith(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  height: 1.15,
+                  color: colors.foreground,
+                ),
+              ),
+              Text(
+                '${storyteller ?? l10n.recordings_noStoryteller}'
+                ' · ${DateFormat.yMMMd(locale).format(r.recordedAt)}',
+                style: muted,
+              ),
+              if (genreLine.isNotEmpty) Text(genreLine, style: muted),
+              ?_stateLine(context, state, percent, locale),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget? _stateLine(
+    BuildContext context,
+    RecordingRowState state,
+    int? percent,
+    String locale,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final (sign, color, word) = switch (state) {
+      RecordingRowState.sent => (
+        Sign.check,
+        colors.info,
+        l10n.sendState_sentWhen(
+          formatWhen(
+            recording.recordedAt,
+            now: DateTime.now(),
+            locale: locale,
+            l10n: l10n,
+          ),
+        ),
+      ),
+      RecordingRowState.sending => (
+        Sign.up,
+        colors.deep,
+        percent == null
+            ? l10n.sendState_sending
+            : l10n.sendState_sendingPercent(percent),
+      ),
+      RecordingRowState.onDevice => (
+        Sign.device,
+        colors.secondary,
+        l10n.sendState_onDevice,
+      ),
+      RecordingRowState.paused => (
+        Sign.pause,
+        colors.secondary,
+        l10n.sendState_pausedWhileRecording,
+      ),
+      _ => (null, null, null),
+    };
+    if (sign == null) return null;
+    final beads =
+        state == RecordingRowState.sending || state == RecordingRowState.paused
+        ? ProgressBeads(percent: percent ?? sentPercent(recording))
+        : null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          Row(
+            children: [
+              BrushSign(sign, size: 18, color: color),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  word!,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontSize: _word,
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          ?beads,
+        ],
+      ),
+    );
+  }
+}

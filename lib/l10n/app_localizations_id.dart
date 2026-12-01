@@ -902,6 +902,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get sendState_paused => 'Berhenti';
 
   @override
+  String sendState_sentWhen(String when) {
+    return 'Terkirim · $when';
+  }
+
+  @override
+  String get sendState_pausedWhileRecording => 'Dijeda saat Anda merekam';
+
+  @override
+  String get common_moreActions => 'Aksi lainnya';
+
+  @override
   String get recordings_noStoryteller => 'Tanpa pencerita';
 
   @override
