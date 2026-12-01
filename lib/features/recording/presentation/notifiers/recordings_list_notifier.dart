@@ -66,6 +66,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   ({String projectId, Set<String> serverIds})? _sweep;
   _Question? _answered;
   final Map<String, int> _deletedAtGeneration = {};
+  int _previewAsk = 0;
 
   @override
   RecordingsListState build() {
@@ -814,7 +815,18 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     await fetchRecordings();
   }
 
-  Future<int?> countMatching(RecordingFilter filter) async {
+  Future<void> previewFilter(RecordingFilter filter) async {
+    final ask = ++_previewAsk;
+    state = state.copyWith(clearPreviewCount: true);
+    final count = await _countMatching(filter);
+    if (ask != _previewAsk) return;
+    state = state.copyWith(
+      previewCount: count,
+      clearPreviewCount: count == null,
+    );
+  }
+
+  Future<int?> _countMatching(RecordingFilter filter) async {
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
     if (projectId == null) return null;
     final online = ref.read(syncNotifierProvider).isOnline;
@@ -826,6 +838,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         projectId,
         anyReviewFlag: state.view == RecordingsView.missing,
         filter: filter,
+        search: state.searchQuery,
       );
     } catch (e, st) {
       _reportUnexpected(e, st);

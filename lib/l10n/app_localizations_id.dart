@@ -2620,6 +2620,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other: 'Lihat $count rekaman',
       one: 'Lihat 1 rekaman',
+      zero: 'Lihat $count rekaman',
     );
     return '$_temp0';
   }

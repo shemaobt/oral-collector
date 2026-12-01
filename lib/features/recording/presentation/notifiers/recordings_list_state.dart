@@ -37,6 +37,7 @@ class RecordingsListState {
   final RecordingsView view;
   final int? missingOnServer;
   final List<LocalRecordingEntity> device;
+  final int? previewCount;
 
   const RecordingsListState({
     this.recordings = const [],
@@ -55,6 +56,7 @@ class RecordingsListState {
     this.view = RecordingsView.all,
     this.missingOnServer,
     this.device = const [],
+    this.previewCount,
   });
 
   RecordingsListState copyWith({
@@ -75,6 +77,8 @@ class RecordingsListState {
     int? missingOnServer,
     bool clearMissingOnServer = false,
     List<LocalRecordingEntity>? device,
+    int? previewCount,
+    bool clearPreviewCount = false,
     bool clearGenreId = false,
     bool clearSubcategoryId = false,
     bool clearStorytellerId = false,
@@ -107,6 +111,9 @@ class RecordingsListState {
           ? null
           : (missingOnServer ?? this.missingOnServer),
       device: device ?? this.device,
+      previewCount: clearPreviewCount
+          ? null
+          : (previewCount ?? this.previewCount),
     );
   }
 

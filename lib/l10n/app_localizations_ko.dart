@@ -2518,6 +2518,7 @@ class AppLocalizationsKo extends AppLocalizations {
       locale: localeName,
       other: '녹음 $count개 보기',
       one: '녹음 1개 보기',
+      zero: '녹음 $count개 보기',
     );
     return '$_temp0';
   }
