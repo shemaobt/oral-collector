@@ -75,6 +75,19 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
 
   void stopFromOutside(RecordingResult result) =>
       state = RecordingState(autoStoppedResult: result);
+
+  @override
+  Future<bool> startRecording(
+    String genreId,
+    String subcategoryId, {
+    String? projectId,
+    String? genreName,
+    String? subcategoryName,
+    bool Function()? stillWanted,
+  }) async {
+    state = const RecordingState(isRecording: true, sessionId: 'second');
+    return true;
+  }
 }
 
 class _FakeAuthNotifier extends AuthNotifier {
@@ -991,15 +1004,15 @@ void main() {
     late AppDatabase db;
     late _FakeRecordingSessionNotifier rec;
 
+    const inCourse = RecordingState(
+      isRecording: true,
+      sessionId: 's1',
+      elapsed: Duration(minutes: 3, seconds: 12),
+    );
+
     setUp(() {
       db = AppDatabase.forTesting(NativeDatabase.memory());
-      rec = _FakeRecordingSessionNotifier(
-        const RecordingState(
-          isRecording: true,
-          sessionId: 's1',
-          elapsed: Duration(minutes: 3, seconds: 12),
-        ),
-      );
+      rec = _FakeRecordingSessionNotifier(inCourse);
     });
 
     Future<ProviderContainer> minimisedAt(
@@ -1015,6 +1028,7 @@ void main() {
         overrides: [
           ...overrides,
           recordingSessionNotifierProvider.overrideWith(() => rec),
+          storageGuardProvider.overrideWithValue(_Storage()),
           homeNotifierProvider.overrideWith(_QuietHome.new),
           latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
           appDatabaseProvider.overrideWithValue(db),
@@ -1036,38 +1050,33 @@ void main() {
       expect(session.sessionId, 's1');
     }
 
-    testWidgets('«Minimize» lands on Home and the session still records', (
-      tester,
-    ) async {
-      final app = await minimisedAt(tester, '/home');
-      await openRecordingScreen(tester);
-
-      await tester.tap(find.text('Minimize'));
-      await settle(tester);
-
-      expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.byType(RecordingStep), findsNothing);
-      expectStillRecording(app);
-    });
-
-    testWidgets('the back gesture lands on the screen the recording was '
-        'opened from, asking nothing', (tester) async {
-      final app = await minimisedAt(tester, '/recordings');
-      await openRecordingScreen(tester);
-
-      await tester.binding.handlePopRoute();
-      await settle(tester);
-
-      expect(find.byType(RecordingsListScreen), findsOneWidget);
-      expect(find.byType(RecordingStep), findsNothing);
-      expect(find.text('Recording in progress'), findsNothing);
-      expectStillRecording(app);
-    });
-
-    for (final (name, leave) in [
+    final leaves = [
       ('«Minimize»', (WidgetTester t) => t.tap(find.text('Minimize'))),
       ('the back gesture', (WidgetTester t) => t.binding.handlePopRoute()),
+    ];
+
+    for (final (origin, screen) in [
+      ('/home', HomeScreen),
+      ('/recordings', RecordingsListScreen),
     ]) {
+      for (final (name, leave) in leaves) {
+        testWidgets('$name from a recording opened on $origin lands back '
+            'there, asking nothing', (tester) async {
+          final app = await minimisedAt(tester, origin);
+          await openRecordingScreen(tester);
+
+          await leave(tester);
+          await settle(tester);
+
+          expect(find.byType(screen), findsOneWidget);
+          expect(find.byType(RecordingStep), findsNothing);
+          expect(find.text('Recording in progress'), findsNothing);
+          expectStillRecording(app);
+        });
+      }
+    }
+
+    for (final (name, leave) in leaves) {
       testWidgets('$name with nothing beneath lands on Home', (tester) async {
         final app = await minimisedAt(tester, '/record-flow');
         expect(find.byType(RecordingStep), findsOneWidget);
@@ -1082,14 +1091,7 @@ void main() {
 
     testWidgets('paused, «Minimize» and the disc bring back the same session '
         'still paused at 3:12', (tester) async {
-      rec = _FakeRecordingSessionNotifier(
-        const RecordingState(
-          isRecording: true,
-          isPaused: true,
-          sessionId: 's1',
-          elapsed: Duration(minutes: 3, seconds: 12),
-        ),
-      );
+      rec = _FakeRecordingSessionNotifier(inCourse.copyWith(isPaused: true));
       final app = await minimisedAt(tester, '/home');
       await openRecordingScreen(tester);
       await tester.tap(find.text('Minimize'));
@@ -1222,25 +1224,29 @@ void main() {
       expectStillRecording(app);
     });
 
-    testWidgets('a stop from the notification on «Recordings» opens the form '
-        'over the list with that recording', (tester) async {
-      await minimisedAt(tester, '/recordings');
-      const stopped = RecordingResult(
-        filePath: '/stopped.m4a',
-        durationSeconds: 192,
-        sessionId: 's1',
-      );
+    for (final inView in [false, true]) {
+      testWidgets('a stop from the notification on «Recordings» (recording '
+          'screen in view: $inView) opens one form with that recording, over '
+          'the list', (tester) async {
+        await minimisedAt(tester, '/recordings');
+        if (inView) await openRecordingScreen(tester);
 
-      rec.stopFromOutside(stopped);
-      await settle(tester);
+        rec.stopFromOutside(
+          const RecordingResult(filePath: '/s.m4a', durationSeconds: 192),
+        );
+        await settle(tester);
 
-      expect(find.byType(SaveRecordingForm), findsOneWidget);
-      expect(find.textContaining('3:12'), findsOneWidget);
-      expect(
-        find.byType(RecordingsListScreen, skipOffstage: false),
-        findsOneWidget,
-      );
-    });
+        expect(
+          find.byType(SaveRecordingForm, skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.textContaining('3:12'), findsOneWidget);
+        expect(
+          find.byType(RecordingsListScreen, skipOffstage: false),
+          findsOneWidget,
+        );
+      });
+    }
   });
 
   group('the person at the foot of the web menu (ENG-3039)', () {
