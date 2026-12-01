@@ -23,10 +23,12 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -39,7 +41,7 @@ const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
 /// Remembers the `review_flag` of every listing it is asked for, so a test can
 /// check the list re-asked the server rather than only that the state changed.
 class _FakeApi implements RecordingApiRepository {
-  final askedFlags = <String?>[];
+  final askedMissing = <bool>[];
 
   @override
   Future<List<ServerRecording>> listRecordings(
@@ -52,9 +54,17 @@ class _FakeApi implements RecordingApiRepository {
     String? reviewFlag,
     bool anyReviewFlag = false,
   }) async {
-    askedFlags.add(reviewFlag);
+    askedMissing.add(anyReviewFlag);
     return const [];
   }
+
+  @override
+  Future<int> countRecordings(
+    String projectId, {
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async => 0;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -124,21 +134,21 @@ void main() {
     await tester.pump();
   }
 
-  PendencyKind? filterOf(WidgetTester tester) => ProviderScope.containerOf(
+  RecordingsView filterOf(WidgetTester tester) => ProviderScope.containerOf(
     tester.element(find.byType(RecordingsListScreen)),
-  ).read(recordingsListNotifierProvider).selectedReviewFlag;
+  ).read(recordingsListNotifierProvider).view;
 
   testWidgets('coming back to the plain list drops the pendency it had', (
     tester,
   ) async {
     await openList(tester, PendencyKind.classification);
-    expect(filterOf(tester), PendencyKind.classification);
+    expect(filterOf(tester), RecordingsView.missing);
 
     // The tab bar's `context.go('/recordings')`: same screen, same State, a
     // route that names no pendency.
     await openList(tester, null);
 
-    expect(filterOf(tester), isNull);
+    expect(filterOf(tester), RecordingsView.all);
   });
 
   testWidgets('a rebuild that changes no route leaves the user filter alone', (
@@ -151,7 +161,7 @@ void main() {
     );
     await container
         .read(recordingsListNotifierProvider.notifier)
-        .setReviewFlagFilter(PendencyKind.storyteller);
+        .setView(RecordingsView.missing);
     await tester.pump();
 
     // Rebuilt for its own reasons, still on `/recordings`. A reset keyed on
@@ -159,7 +169,7 @@ void main() {
     // chose from the sheet.
     await openList(tester, null);
 
-    expect(filterOf(tester), PendencyKind.storyteller);
+    expect(filterOf(tester), RecordingsView.missing);
   });
 
   testWidgets('a filter chosen in the sheet survives leaving and coming back', (
@@ -171,7 +181,7 @@ void main() {
     );
     await container
         .read(recordingsListNotifierProvider.notifier)
-        .setReviewFlagFilter(PendencyKind.storyteller);
+        .setView(RecordingsView.missing);
     await tester.pump();
 
     // Away: the State is disposed, as it is when the user leaves for another
@@ -184,7 +194,7 @@ void main() {
     // again here, and the filter it must not touch is the one the user chose.
     await openList(tester, null);
 
-    expect(filterOf(tester), PendencyKind.storyteller);
+    expect(filterOf(tester), RecordingsView.missing);
   });
 
   testWidgets('clearing every filter keeps the search text and the field', (
@@ -266,13 +276,13 @@ void main() {
   ) async {
     useOverrides(online: true);
     await openList(tester, PendencyKind.classification);
-    expect(api.askedFlags.last, 'missing_classification');
+    expect(api.askedMissing.last, isTrue);
 
     // The tab bar's `context.go('/recordings')`. Clearing the state is not
     // enough: the narrowing lives on the server, so a list left holding the
     // filtered page shows fewer recordings than the URL says it should.
     await openList(tester, null);
 
-    expect(api.askedFlags.last, isNull);
+    expect(api.askedMissing.last, isFalse);
   });
 }

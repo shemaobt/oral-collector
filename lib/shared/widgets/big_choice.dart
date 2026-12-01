@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
+import 'app_sheet.dart';
 import 'app_window.dart';
 import 'brush_sign.dart';
 import 'hand_cut_disc.dart';
@@ -11,7 +12,7 @@ import 'pressable.dart';
 const double _disc = 56;
 const double _square = 64;
 const double _initialsSize = 17;
-const double _plusSize = 18;
+const double _personSignSize = 18;
 const double _genreSignSize = 30;
 const double _nameSize = 13;
 
@@ -24,9 +25,9 @@ class BigChoice extends StatelessWidget {
     required this.chosen,
     required this.onTap,
     this.initials,
+    this.sign,
     this.semanticLabel,
-  }) : _mark = _Mark.person,
-       sign = null;
+  }) : _mark = _Mark.person;
 
   const BigChoice.genre({
     super.key,
@@ -50,15 +51,15 @@ class BigChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final shadows = PrintedShadows.of(context);
-    final onSheet = AppWindow.contains(context);
+    final inWindow = AppWindow.contains(context);
     final fill = chosen
         ? colors.primary
-        : onSheet
+        : inWindow || AppSheet.contains(context)
         ? colors.pale
         : colors.card;
     final shadow = chosen
         ? shadows.ink
-        : onSheet
+        : inWindow
         ? null
         : shadows.paper;
     final ink = chosen ? colors.card : colors.foreground;
@@ -66,7 +67,7 @@ class BigChoice extends StatelessWidget {
       _Mark.person => (
         _disc,
         initials == null
-            ? BrushSign(Sign.plus, size: _plusSize, color: ink)
+            ? BrushSign(sign ?? Sign.plus, size: _personSignSize, color: ink)
             : Text(
                 initials!,
                 style: TextStyle(
@@ -131,7 +132,10 @@ class BigChoiceRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 10,
-      children: [for (final choice in choices) Expanded(child: choice)],
+      children: [
+        for (final choice in choices) Expanded(child: choice),
+        for (var i = choices.length; i < 4; i++) const Spacer(),
+      ],
     );
   }
 }

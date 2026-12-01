@@ -11,6 +11,7 @@ import '../../../../shared/widgets/app_shell/tab_item.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/row_group.dart';
+import '../../../../shared/widgets/screen_foot.dart';
 import '../../../../shared/widgets/screen_header.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../../shared/widgets/slab_card.dart';
@@ -132,6 +133,20 @@ class KitFrame extends StatelessWidget {
               ),
             ),
           ),
+        ),
+        const ScreenFoot(
+          children: [AppButton(label: 'Novo narrador', onPressed: _nothing)],
+        ),
+        const ScreenFoot(
+          shares: [5, 7],
+          children: [
+            AppButton(
+              label: 'Cancelar',
+              onPressed: _nothing,
+              tone: HandCutButtonTone.quiet,
+            ),
+            AppButton(label: 'Tirar o trecho', onPressed: _nothing),
+          ],
         ),
         const SlabCard(
           title: 'Falta fazer',

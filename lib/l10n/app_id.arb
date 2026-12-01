@@ -203,18 +203,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "Perekaman sedang berlangsung",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "Berhenti",
   "recording_notFound": "Rekaman tidak ditemukan",
   "recording_unknownGenre": "Genre tidak dikenal",
@@ -274,6 +262,8 @@
   "sendState_sending": "Mengirim",
   "sendState_sent": "Terkirim",
   "sendState_missingDetails": "Data belum lengkap",
+  "sendState_paused": "Berhenti",
+  "recordings_noStoryteller": "Tanpa pencerita",
   "when_now": "sekarang",
   "when_minutesAgo": "{count} mnt lalu",
   "when_hoursAgo": "{count} jam lalu",
@@ -647,8 +637,11 @@
   "recording_sensitivityMed": "Sedang",
   "recording_sensitivityHigh": "Tinggi",
   "recording_stopRecording": "Hentikan perekaman",
-  "recording_stop": "Berhenti",
+  "recording_stop": "Berhenti dan simpan",
   "recording_resume": "Lanjutkan",
+  "recording_resumeSpoken": "Lanjutkan merekam",
+  "recording_minimize": "Kecilkan",
+  "recording_minimizeSpoken": "Kecilkan. Rekaman terus berjalan saat Anda memakai aplikasi",
   "recording_pause": "Jeda",
   "filter_unclassified": "Belum diklasifikasi",
   "filter_missingDescription": "Tanpa deskripsi",
@@ -714,7 +707,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "Perekaman berlanjut di latar belakang",
+  "recording_continuedInBackground": "Rekaman berlanjut di latar belakang.",
   "recording_continue": "Lanjutkan",
   "recording_cancel": "Batal",
   "recording_recoverTitle": "Pulihkan rekaman yang terputus?",
@@ -821,7 +814,7 @@
     }
   },
   "filters_buttonLabel": "Filter",
-  "filters_sheetTitle": "Saring rekaman",
+  "filters_sheetTitle": "Saring",
   "filters_removeFilter": "Hapus filter {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -853,6 +846,13 @@
   "filter_storytellerAll": "Semua pencerita",
   "filter_genreAll": "Semua genre",
   "filter_pendencyAll": "Semua bidang",
+  "filters_subcategoryOf": "Subkategori {genre}",
+  "filters_anySubcategory": "Apa saja",
+  "filters_otherStoryteller": "Lainnya",
+  "filters_anyone": "Siapa saja",
+  "filters_onlyNeedsCleaning": "Hanya yang ditandai untuk dibersihkan",
+  "filters_show": "{count, plural, =0{Lihat {count} rekaman} =1{Lihat 1 rekaman} other{Lihat {count} rekaman}}",
+  "filters_showAny": "Lihat rekaman",
   "detail_recordedBy": "Direkam oleh",
   "detail_storyteller": "Pencerita",
   "recording_unknownUser": "Pengguna tidak dikenal",
@@ -1028,7 +1028,6 @@
   "upload_inProgressNotificationTitle": "Mengunggah rekaman",
   "upload_pausedWhileRecording": "Unggahan dijeda saat merekam",
   "liveActivity_recordingStatus": "Merekam",
-  "liveActivity_recordingPausedStatus": "Rekaman dijeda",
   "liveActivity_uploadingStatus": "Mengunggah",
   "recording_completeFicha": "Lengkapi detail",
   "recording_completeFichaTitle": "Lengkapi detail",
@@ -1048,5 +1047,12 @@
   "recording_uploadRefusedMessage": "Pengiriman ditolak. Anda dapat mencoba lagi.",
   "recording_uploadRefusalObjectMissing": "audio tidak sampai ke server",
   "recording_uploadRefusalSizeMismatch": "ukuran audio tidak sesuai dengan yang tercatat",
-  "recording_uploadRefusalChecksumMismatch": "isi audio tiba berbeda dari yang dikirim"
+  "recording_uploadRefusalChecksumMismatch": "isi audio tiba berbeda dari yang dikirim",
+  "recordings_viewAll": "Semua",
+  "recordings_viewMissing": "Belum lengkap",
+  "recordings_viewMissingCount": "Belum lengkap · {count}",
+  "recordings_viewWaiting": "Menunggu",
+  "recordings_viewWaitingCount": "Menunggu · {count}",
+  "recordings_waitingLine": "{count, plural, other{{count} menunggu dikirim}}",
+  "recordings_retryAll": "Coba semua lagi"
 }

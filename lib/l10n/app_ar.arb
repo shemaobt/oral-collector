@@ -203,18 +203,6 @@
       }
     }
   },
-  "recording_serviceNotificationTitle": "جارٍ التسجيل",
-  "recording_serviceNotificationBody": "{elapsed} • {genre}",
-  "@recording_serviceNotificationBody": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "recording_serviceNotificationStopAction": "إيقاف",
   "recording_notFound": "التسجيل غير موجود",
   "recording_unknownGenre": "نوع غير معروف",
@@ -274,6 +262,8 @@
   "sendState_sending": "جارٍ الإرسال",
   "sendState_sent": "تم الإرسال",
   "sendState_missingDetails": "تنقصها البيانات",
+  "sendState_paused": "متوقف",
+  "recordings_noStoryteller": "بلا راوٍ",
   "when_now": "الآن",
   "when_minutesAgo": "منذ {count} د",
   "when_hoursAgo": "منذ {count} س",
@@ -647,8 +637,11 @@
   "recording_sensitivityMed": "متوسط",
   "recording_sensitivityHigh": "مرتفع",
   "recording_stopRecording": "إيقاف التسجيل",
-  "recording_stop": "إيقاف",
-  "recording_resume": "استئناف",
+  "recording_stop": "إيقاف وحفظ",
+  "recording_resume": "متابعة",
+  "recording_resumeSpoken": "متابعة التسجيل",
+  "recording_minimize": "تصغير",
+  "recording_minimizeSpoken": "تصغير. يستمر التسجيل بينما تستخدم التطبيق",
   "recording_pause": "إيقاف مؤقت",
   "filter_unclassified": "غير مصنف",
   "filter_missingDescription": "بدون وصف",
@@ -714,7 +707,7 @@
       }
     }
   },
-  "recording_continuedInBackground": "استمر التسجيل في الخلفية",
+  "recording_continuedInBackground": "استمر التسجيل في الخلفية.",
   "recording_continue": "متابعة",
   "recording_cancel": "إلغاء",
   "recording_recoverTitle": "هل تريد استعادة التسجيل المتوقف؟",
@@ -821,7 +814,7 @@
     }
   },
   "filters_buttonLabel": "عوامل التصفية",
-  "filters_sheetTitle": "تصفية التسجيلات",
+  "filters_sheetTitle": "تصفية",
   "filters_removeFilter": "إزالة عامل التصفية {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -853,6 +846,13 @@
   "filter_storytellerAll": "أي راوٍ",
   "filter_genreAll": "أي نوع",
   "filter_pendencyAll": "أي حقل",
+  "filters_subcategoryOf": "الفئة الفرعية لـ{genre}",
+  "filters_anySubcategory": "أي فئة",
+  "filters_otherStoryteller": "آخر",
+  "filters_anyone": "أي شخص",
+  "filters_onlyNeedsCleaning": "المعلَّمة للتنظيف فقط",
+  "filters_show": "{count, plural, zero{عرض {count} تسجيل} one{عرض تسجيل واحد} two{عرض تسجيلين} few{عرض {count} تسجيلات} many{عرض {count} تسجيلًا} other{عرض {count} تسجيل}}",
+  "filters_showAny": "عرض التسجيلات",
   "detail_recordedBy": "سُجل بواسطة",
   "detail_storyteller": "الراوي",
   "recording_unknownUser": "مستخدم غير معروف",
@@ -1028,7 +1028,6 @@
   "upload_inProgressNotificationTitle": "جاري رفع التسجيل",
   "upload_pausedWhileRecording": "تم إيقاف الرفع مؤقتًا أثناء التسجيل",
   "liveActivity_recordingStatus": "تسجيل",
-  "liveActivity_recordingPausedStatus": "إيقاف التسجيل مؤقتًا",
   "liveActivity_uploadingStatus": "جاري الرفع",
   "recording_completeFicha": "أكمل البيانات",
   "recording_completeFichaTitle": "أكمل البيانات",
@@ -1048,5 +1047,12 @@
   "recording_uploadRefusedMessage": "تم رفض الرفع. يمكنك المحاولة مرة أخرى.",
   "recording_uploadRefusalObjectMissing": "لم يصل الصوت إلى الخادم",
   "recording_uploadRefusalSizeMismatch": "حجم الصوت لا يطابق الحجم المسجَّل",
-  "recording_uploadRefusalChecksumMismatch": "وصل محتوى الصوت مختلفًا عمّا أُرسل"
+  "recording_uploadRefusalChecksumMismatch": "وصل محتوى الصوت مختلفًا عمّا أُرسل",
+  "recordings_viewAll": "الكل",
+  "recordings_viewMissing": "ينقصه شيء",
+  "recordings_viewMissingCount": "ينقصه شيء · {count}",
+  "recordings_viewWaiting": "في الانتظار",
+  "recordings_viewWaitingCount": "في الانتظار · {count}",
+  "recordings_waitingLine": "{count, plural, one{{count} في انتظار الإرسال} other{{count} في انتظار الإرسال}}",
+  "recordings_retryAll": "إعادة محاولة الكل"
 }

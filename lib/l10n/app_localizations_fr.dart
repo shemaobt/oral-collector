@@ -643,14 +643,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get recording_serviceNotificationTitle => 'Enregistrement en cours';
-
-  @override
-  String recording_serviceNotificationBody(String elapsed, String genre) {
-    return '$elapsed • $genre';
-  }
-
-  @override
   String get recording_serviceNotificationStopAction => 'Arrêter';
 
   @override
@@ -850,6 +842,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sendState_missingDetails => 'Fiche incomplète';
+
+  @override
+  String get sendState_paused => 'En pause';
+
+  @override
+  String get recordings_noStoryteller => 'Sans conteur';
 
   @override
   String get when_now => 'maintenant';
@@ -2126,10 +2124,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_stopRecording => 'Arrêter l\'enregistrement';
 
   @override
-  String get recording_stop => 'Arrêter';
+  String get recording_stop => 'Arrêter et enregistrer';
 
   @override
-  String get recording_resume => 'Reprendre';
+  String get recording_resume => 'Continuer';
+
+  @override
+  String get recording_resumeSpoken => 'Continuer l\'enregistrement';
+
+  @override
+  String get recording_minimize => 'Réduire';
+
+  @override
+  String get recording_minimizeSpoken =>
+      'Réduire. L\'enregistrement continue pendant que vous utilisez l\'app';
 
   @override
   String get recording_pause => 'Pause';
@@ -2279,7 +2287,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground =>
-      'L\'enregistrement a continué en arrière-plan';
+      'L\'enregistrement a continué en arrière-plan.';
 
   @override
   String get recording_continue => 'Continuer';
@@ -2569,7 +2577,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get filters_buttonLabel => 'Filtres';
 
   @override
-  String get filters_sheetTitle => 'Filtrer les enregistrements';
+  String get filters_sheetTitle => 'Filtrer';
 
   @override
   String filters_removeFilter(String name) {
@@ -2634,6 +2642,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'N\'importe quel champ';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'Sous-catégorie de $genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'N\'importe laquelle';
+
+  @override
+  String get filters_otherStoryteller => 'Autre';
+
+  @override
+  String get filters_anyone => 'N\'importe qui';
+
+  @override
+  String get filters_onlyNeedsCleaning =>
+      'Seulement ceux marqués pour le nettoyage';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voir $count enregistrements',
+      one: 'Voir 1 enregistrement',
+      zero: 'Voir $count enregistrements',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'Voir les enregistrements';
 
   @override
   String get detail_recordedBy => 'Enregistré par';
@@ -2954,9 +2995,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get liveActivity_recordingStatus => 'Enregistrement';
 
   @override
-  String get liveActivity_recordingPausedStatus => 'Enregistrement en pause';
-
-  @override
   String get liveActivity_uploadingStatus => 'Téléversement';
 
   @override
@@ -3042,4 +3080,37 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recording_uploadRefusalChecksumMismatch =>
       'le contenu de l\'audio est arrivé différent de celui envoyé';
+
+  @override
+  String get recordings_viewAll => 'Tout';
+
+  @override
+  String get recordings_viewMissing => 'À compléter';
+
+  @override
+  String recordings_viewMissingCount(int count) {
+    return 'À compléter · $count';
+  }
+
+  @override
+  String get recordings_viewWaiting => 'En attente';
+
+  @override
+  String recordings_viewWaitingCount(int count) {
+    return 'En attente · $count';
+  }
+
+  @override
+  String recordings_waitingLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en attente d\'envoi',
+      one: '$count en attente d\'envoi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordings_retryAll => 'Tout réessayer';
 }

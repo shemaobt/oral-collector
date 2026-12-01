@@ -25,7 +25,7 @@ import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/recording_card.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_row.dart';
 
 import '../../support/router_app.dart';
 import '../../support/system_back.dart';
@@ -36,7 +36,7 @@ void main() {
     final platformCalls = recordPlatformCalls(tester);
     await pumpApp(tester, at: '/recordings');
 
-    await tester.tap(find.byType(RecordingCard));
+    await tester.tap(find.byType(RecordingRow));
     await settle(tester);
     expect(find.byType(RecordingDetailScreen), findsOneWidget);
 

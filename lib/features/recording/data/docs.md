@@ -379,8 +379,9 @@ Path: @/lib/features/recording/data
 - `services/confirmation_draft_store.dart` exposes `ConfirmationDraft` (title,
   description, storyteller id) and `ConfirmationDraftStore`, which keeps what
   was typed on the confirmation screen alive across the death of the process
-  (ENG-518, slice 1). **The key is the recording's audio path**, not a session
-  and not a single global slot: that path is the only identity the confirmation
+  (ENG-518, slice 1). **The key is the signed-in person and the recording's audio
+  path**, not a session and not a single global slot; a draft stored before
+  drafts had a person is adopted by whoever reads it first. The path is the only identity the confirmation
   form and
   [../presentation/recovery_confirm_screen.dart](../presentation/recovery_confirm_screen.dart)
   already share, on both platforms, and it carries the instant of creation so it

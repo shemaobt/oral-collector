@@ -1,3 +1,4 @@
+import '../entities/recording_filter.dart';
 import '../entities/review_flag.dart';
 import '../entities/server_recording.dart';
 import '../entities/split_segment_request.dart';
@@ -29,7 +30,12 @@ abstract class RecordingApiRepository {
     String? reviewFlag,
     bool anyReviewFlag = false,
   });
-  Future<int> countRecordings(String projectId, {bool anyReviewFlag = false});
+  Future<int> countRecordings(
+    String projectId, {
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  });
   Future<void> deleteRecording(String serverId);
   Future<UpdateRecordingOutcome> updateRecording(
     String serverId,
