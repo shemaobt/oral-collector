@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
@@ -34,6 +36,9 @@ void _expectPaddingFromTokens(ThemeData theme) {
 
 const _brush = 'CaveatBrush';
 const _sans = 'Geist';
+const _noto = 'NotoSans';
+const _lettersGeistLacks = 'ɛɔɓɗƙƴǝɨʉɲɣɖʋɩ';
+const _dotted = 'ṣ';
 final _sansSizes = {13.0, 15.0, 17.0, 24.0};
 final _sansWeights = {FontWeight.w500, FontWeight.w600};
 
@@ -83,8 +88,9 @@ void _expectTypography(ThemeData theme) {
     expect(style.fontWeight, weight, reason: role);
     expect(style.fontStyle, isNot(FontStyle.italic), reason: role);
     if (family == _brush) {
-      expect(style.fontFamilyFallback, [_sans], reason: role);
+      expect(style.fontFamilyFallback, [_sans, _noto], reason: role);
     } else {
+      expect(style.fontFamilyFallback, [_noto], reason: role);
       expect(_sansSizes, contains(style.fontSize), reason: role);
       expect(_sansWeights, contains(style.fontWeight), reason: role);
     }
@@ -95,7 +101,7 @@ void _expectBrushTitles(ThemeData theme) {
   final style = theme.appBarTheme.titleTextStyle;
   expect(style?.fontFamily, _brush);
   expect(style?.fontSize, 28);
-  expect(style?.fontFamilyFallback, [_sans]);
+  expect(style?.fontFamilyFallback, [_sans, _noto]);
   expect(theme.appBarTheme.toolbarHeight, 64);
   final line = (theme.appBarTheme.shape! as Border).bottom;
   expect(line.width, 1.5);
@@ -219,6 +225,24 @@ void main() {
         },
       );
 
+      test(
+        'the theme and the component text styles fall back to Noto Sans',
+        () {
+          expect(theme.textTheme.bodyMedium!.fontFamilyFallback, [_noto]);
+          expect(theme.tabBarTheme.labelStyle!.fontFamilyFallback, [_noto]);
+          expect(theme.tabBarTheme.unselectedLabelStyle!.fontFamilyFallback, [
+            _noto,
+          ]);
+          expect(theme.chipTheme.labelStyle!.fontFamilyFallback, [_noto]);
+          expect(theme.listTileTheme.titleTextStyle!.fontFamilyFallback, [
+            _noto,
+          ]);
+          expect(theme.listTileTheme.subtitleTextStyle!.fontFamilyFallback, [
+            _noto,
+          ]);
+        },
+      );
+
       test('app bar and dialog titles read in the brush at 28', () {
         _expectBrushTitles(theme);
       });
@@ -297,4 +321,85 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  group('letters Geist lacks', () {
+    setUpAll(() async {
+      for (final (family, files) in const [
+        ('Geist', ['Geist-Medium.ttf', 'Geist-SemiBold.ttf']),
+        (_noto, ['NotoSans-Medium.ttf', 'NotoSans-SemiBold.ttf']),
+      ]) {
+        final loader = FontLoader(family);
+        for (final file in files) {
+          loader.addFont(rootBundle.load('assets/fonts/$file'));
+        }
+        await loader.load();
+      }
+    });
+
+    for (final weight in [FontWeight.w500, FontWeight.w600]) {
+      TextStyle body() => AppTheme.lightTheme.textTheme.bodyMedium!.copyWith(
+        fontWeight: weight,
+      );
+
+      testWidgets('paint like Noto Sans at $weight', (tester) async {
+        final noto = body().copyWith(
+          fontFamily: _noto,
+          fontFamilyFallback: const <String>[],
+        );
+
+        final themed = await _paint(tester, body(), _lettersGeistLacks);
+        final direct = await _paint(tester, noto, _lettersGeistLacks);
+
+        expect(themed, direct);
+      });
+
+      testWidgets('s with a dot below paints like Geist at $weight', (
+        tester,
+      ) async {
+        final geist = body().copyWith(fontFamilyFallback: const <String>[]);
+
+        final themed = await _paint(tester, body(), _dotted);
+        final direct = await _paint(tester, geist, _dotted);
+
+        expect(themed, direct);
+      });
+    }
+  });
+}
+
+Future<Uint8List> _paint(
+  WidgetTester tester,
+  TextStyle style,
+  String text,
+) async {
+  final key = GlobalKey();
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: RepaintBoundary(
+          key: key,
+          child: SizedBox(
+            width: 240,
+            height: 40,
+            child: ColoredBox(
+              color: const Color(0xFFFFFFFF),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Text(text, style: style),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  final boundary =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final bytes = await tester.runAsync(() async {
+    final image = await boundary.toImage();
+    return (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+  });
+  return bytes!.buffer.asUint8List();
 }
