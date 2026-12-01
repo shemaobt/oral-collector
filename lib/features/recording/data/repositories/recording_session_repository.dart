@@ -183,6 +183,11 @@ class RecordingSessionRepository {
         .write(RecordingSessionsCompanion(status: Value(status)));
   }
 
+  Future<void> claimUnowned(String userId) async {
+    await (_db.update(_db.recordingSessions)..where((t) => t.userId.isNull()))
+        .write(RecordingSessionsCompanion(userId: Value(userId)));
+  }
+
   Future<void> deleteSession(String sessionId) async {
     await (_db.delete(
       _db.recordingSessions,
