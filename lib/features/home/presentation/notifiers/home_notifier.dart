@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../project/presentation/notifiers/project_stats_provider.dart';
 import '../../../project/presentation/notifiers/stats_notifier.dart';
@@ -22,6 +23,7 @@ class HomeNotifier extends Notifier<HomeState> {
   int _localIncompleteCount = 0;
   List<String> _notSentIds = const [];
   int _notFinishedCount = 0;
+  int _fetchGeneration = 0;
   ProviderSubscription<Object?>? _projectStats;
 
   @override
@@ -30,6 +32,9 @@ class HomeNotifier extends Notifier<HomeState> {
       final projectId = ref.read(projectNotifierProvider).activeProject?.id;
       if (projectId == null) return;
       unawaited(_refreshAfterSync(projectId));
+    });
+    ref.listen(authNotifierProvider.select((s) => s.currentUser?.id), (_, _) {
+      unawaited(_loadLocalStats());
     });
     ref.listen(
       projectNotifierProvider.select((s) => s.activeProject?.id),
@@ -65,6 +70,7 @@ class HomeNotifier extends Notifier<HomeState> {
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
     if (projectId == null) return;
 
+    final generation = ++_fetchGeneration;
     _localOnlyCount = 0;
     _localOnlyDuration = 0;
     _localUnclassifiedCount = 0;
@@ -72,19 +78,32 @@ class HomeNotifier extends Notifier<HomeState> {
     _notSentIds = const [];
     _notFinishedCount = 0;
 
+    final userId = ref.read(authNotifierProvider).currentUser?.id;
+    if (userId == null) {
+      computeTotals();
+      return;
+    }
+
     final repo = ref.read(localRecordingRepositoryProvider);
     if (ref.read(isWebPlatformProvider)) {
       final begun = await repo.getPendingWebUploads();
-      _notFinishedCount = begun.where((r) => r.projectId == projectId).length;
+      if (generation != _fetchGeneration) return;
+      _notFinishedCount = begun
+          .where((r) => r.projectId == projectId && r.userId == userId)
+          .length;
     } else {
-      final localOnly = await repo.getLocalOnlyStats(projectId);
+      final (localOnly, unclassified, incomplete, notSent) = await (
+        repo.getLocalOnlyStats(projectId, userId),
+        repo.getLocalUnclassifiedStats(projectId, userId),
+        repo.countLocalNeedingDetails(projectId, userId),
+        repo.getStoppedUploadIds(projectId, userId),
+      ).wait;
+      if (generation != _fetchGeneration) return;
       _localOnlyCount = localOnly.count;
       _localOnlyDuration = localOnly.durationSeconds;
-
-      final unclassified = await repo.getLocalUnclassifiedStats(projectId);
       _localUnclassifiedCount = unclassified.count;
-      _localIncompleteCount = await repo.countLocalNeedingDetails(projectId);
-      _notSentIds = await repo.getStoppedUploadIds(projectId);
+      _localIncompleteCount = incomplete;
+      _notSentIds = notSent;
     }
 
     computeTotals();

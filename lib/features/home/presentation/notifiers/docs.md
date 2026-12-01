@@ -29,6 +29,9 @@ Path: @/lib/features/home/presentation/notifiers
 - `HomeState.notFinishedCount` feeds the web's row «não terminou de enviar»:
   the browser's `web_uploading` rows of the active project
   (`getPendingWebUploads`). It stays 0 off the web.
+- Every device-side number above counts only the signed-in person's rows
+  (`userId`); what the server holds counts for everyone. The notifier
+  reloads when the signed-in person changes, and reads 0 with nobody signed in.
 - `latestRecordingsProvider` feeds «Últimas gravações»: the device's rows at
   once, the server's page merged on top, per project (ADR-0004).
 
@@ -46,8 +49,8 @@ Path: @/lib/features/home/presentation/notifiers
   [/lib/features/recording/data/providers.dart](../../../recording/data/providers.dart).
 - Consumed by
   [../home_screen.dart](../home_screen.dart), which drives *when* the
-  notifier recomputes (see Core Implementation) — the notifier itself does
-  not subscribe to anything.
+  notifier recomputes (see Core Implementation); the notifier itself listens
+  to the sync round, the active project and the signed-in person.
 - `getLocalOnlyStats`'s `uploadStatus NOT IN ('uploaded', 'verified')`
   predicate is the same status vocabulary the sync feature owns; see
   [/lib/features/sync/docs.md](../../../sync/docs.md) for what each
@@ -70,10 +73,10 @@ Path: @/lib/features/home/presentation/notifiers
   a server-side stats refresh updates the card without a local re-query, and
   a local-only change (a new local recording, an upload finishing) requires
   `refreshAll()` to pick up the new device-only count.
-- The formula: `totalRecordings = getLocalOnlyStats(projectId).count + Σ
+- The formula: `totalRecordings = getLocalOnlyStats(projectId, userId).count + Σ
   genreStats[*].recordingCount`, `totalDuration` mirrors it on
   `durationSeconds`. `unclassifiedCount` is computed separately —
-  `getLocalUnclassifiedStats(projectId).count + genreStats[kUnclassifiedGenreId].recordingCount`
+  `getLocalUnclassifiedStats(projectId, userId).count + genreStats[kUnclassifiedGenreId].recordingCount`
   — and is not part of the total formula; it powers a distinct badge that can
   overlap with the device-only addend (an unclassified local recording is
   counted in both numbers, which is correct — they answer different

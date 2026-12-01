@@ -12,7 +12,10 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/domain/entities/project_stats.dart';
@@ -47,6 +50,22 @@ class _FakeStatsNotifier extends StatsNotifier {
   StatsState build() => _state;
 }
 
+class _SignedInAs extends AuthNotifier {
+  _SignedInAs(this._id);
+
+  final String _id;
+
+  @override
+  AuthState build() => AuthState(currentUser: _user(_id));
+
+  void switchTo(String id) => state = AuthState(currentUser: _user(id));
+
+  void signOut() => state = const AuthState();
+}
+
+User _user(String id) =>
+    User(id: id, email: '$id@x.org', isPlatformAdmin: false);
+
 class _QuietSync extends SyncNotifier {
   _QuietSync({bool online = true}) : _online = online;
 
@@ -54,6 +73,22 @@ class _QuietSync extends SyncNotifier {
 
   @override
   SyncState build() => SyncState(isOnline: _online);
+}
+
+class _HeldRepository extends LocalRecordingRepository {
+  _HeldRepository(super.db);
+
+  Completer<void>? held;
+
+  @override
+  Future<({int count, double durationSeconds})> getLocalOnlyStats(
+    String projectId,
+    String userId,
+  ) async {
+    final result = await super.getLocalOnlyStats(projectId, userId);
+    await held?.future;
+    return result;
+  }
 }
 
 void main() {
@@ -77,6 +112,7 @@ void main() {
     String uploadStatus = 'local',
     double durationSeconds = 60,
     String reviewFlagsJson = '[]',
+    String userId = 'a',
   }) {
     return repo.insertRecording(
       LocalRecordingsCompanion(
@@ -88,6 +124,7 @@ void main() {
         uploadStatus: Value(uploadStatus),
         durationSeconds: Value(durationSeconds),
         reviewFlagsJson: Value(reviewFlagsJson),
+        userId: Value(userId),
         recordedAt: Value(DateTime.utc(2026, 5, 1)),
         createdAt: Value(DateTime.utc(2026, 5, 1)),
       ),
@@ -99,11 +136,14 @@ void main() {
     Future<ProjectStats> Function()? projectStats,
     bool online = true,
     bool web = false,
+    String signedInAs = 'a',
+    LocalRecordingRepository? local,
   }) {
     final container = ProviderContainer(
       overrides: [
         isWebPlatformProvider.overrideWithValue(web),
-        localRecordingRepositoryProvider.overrideWithValue(repo),
+        authNotifierProvider.overrideWith(() => _SignedInAs(signedInAs)),
+        localRecordingRepositoryProvider.overrideWithValue(local ?? repo),
         projectNotifierProvider.overrideWith(
           () => _FakeProjectNotifier(
             const ProjectState(
@@ -363,6 +403,124 @@ void main() {
         expect(container.read(homeNotifierProvider).notSentCount, 5);
       },
     );
+  });
+
+  group('two people on one device', () {
+    const flagged = '["missing_field"]';
+
+    Future<void> seedShared() async {
+      await seed(id: 'a-sent-not', uploadStatus: 'failed_exhausted');
+      await seed(
+        id: 'a-no-genre',
+        uploadStatus: 'failed_exhausted',
+        genreId: kUnclassifiedGenreId,
+        registerId: null,
+      );
+      await seed(
+        id: 'b-stopped',
+        uploadStatus: 'failed_exhausted',
+        userId: 'b',
+      );
+    }
+
+    test('each person reads only their own pending recordings', () async {
+      await seedShared();
+
+      for (final (person, notSent, missing, total) in [
+        ('a', 2, 1, 2),
+        ('b', 1, 0, 1),
+      ]) {
+        final container = makeContainer(signedInAs: person);
+        await container.read(homeNotifierProvider.notifier).refreshAll();
+
+        final state = container.read(homeNotifierProvider);
+        expect(state.notSentCount, notSent, reason: 'não enviou de $person');
+        expect(state.incompleteCount, missing, reason: 'sem ficha de $person');
+        expect(state.totalRecordings, total, reason: 'total de $person');
+        expect(state.unclassifiedCount, missing);
+      }
+    });
+
+    test('the device rows of the other person with review flags do not '
+        'reach this person', () async {
+      await seed(id: 'b-flagged', reviewFlagsJson: flagged, userId: 'b');
+
+      final container = makeContainer();
+      await container.read(homeNotifierProvider.notifier).refreshAll();
+
+      expect(container.read(homeNotifierProvider).incompleteCount, 0);
+    });
+
+    test('what the server holds, authored by the other person and missing '
+        'its genre, still counts for this person', () async {
+      await seed(
+        id: 'b-on-server',
+        uploadStatus: 'verified',
+        genreId: kUnclassifiedGenreId,
+        registerId: null,
+        userId: 'b',
+      );
+      final container = makeContainer(
+        projectStats: () =>
+            Future.value(const ProjectStats(recordingsWithReviewFlags: 1)),
+      );
+      await container.read(projectStatsProvider('proj-1').future);
+      await container.read(homeNotifierProvider.notifier).refreshAll();
+
+      expect(container.read(homeNotifierProvider).incompleteCount, 1);
+    });
+
+    test('a change of person with the app open moves the numbers with no '
+        'restart', () async {
+      await seedShared();
+      final container = makeContainer();
+      await container.read(homeNotifierProvider.notifier).refreshAll();
+      expect(container.read(homeNotifierProvider).notSentCount, 2);
+
+      final auth = container.read(authNotifierProvider.notifier) as _SignedInAs;
+      auth.signOut();
+      await pumpEventQueue();
+      expect(container.read(homeNotifierProvider).notSentCount, 0);
+
+      auth.switchTo('b');
+      await pumpEventQueue();
+
+      final state = container.read(homeNotifierProvider);
+      expect(state.notSentCount, 1);
+      expect(state.incompleteCount, 0);
+    });
+
+    test('a load still running for the person who signed out does not '
+        'write over the numbers read after', () async {
+      await seedShared();
+      final held = _HeldRepository(db)..held = Completer<void>();
+      final container = makeContainer(local: held);
+      final slow = container.read(homeNotifierProvider.notifier).refreshAll();
+      await pumpEventQueue();
+
+      (container.read(authNotifierProvider.notifier) as _SignedInAs).signOut();
+      await pumpEventQueue();
+      held.held!.complete();
+      await slow;
+
+      expect(container.read(homeNotifierProvider).totalRecordings, 0);
+    });
+
+    test('on the web each person reads only their own sending begun', () async {
+      await seed(id: 'a-begun', uploadStatus: 'web_uploading');
+      await seed(id: 'b-begun', uploadStatus: 'web_uploading', userId: 'b');
+
+      for (final person in ['a', 'b']) {
+        final container = makeContainer(web: true, signedInAs: person);
+        await container.read(homeNotifierProvider.notifier).refreshAll();
+
+        expect(
+          container.read(homeNotifierProvider).notFinishedCount,
+          1,
+          reason: 'não terminou de $person',
+        );
+      }
+    });
   });
 
   group('web', () {

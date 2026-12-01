@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show HandshakeException;
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -386,7 +387,7 @@ class _Browser extends FakeLocal {
   final begun = [
     serverRecordingToLocal(
       serverRecording,
-    ).copyWith(uploadStatus: 'web_uploading'),
+    ).copyWith(uploadStatus: 'web_uploading', userId: const Value('u1')),
   ];
 
   @override
