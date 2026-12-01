@@ -448,75 +448,71 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   Future<void> _save() async {
     if (_entries.isEmpty) return;
-
     setState(() {
       _isSaving = true;
       _saveProgress = _completedEntryIds.length;
     });
+    await _saveRun()();
+  }
 
-    final projectState = ref.read(projectNotifierProvider);
-    final projectId = projectState.activeProject?.id ?? '';
+  Future<void> Function() _saveRun() {
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id ?? '';
     final currentUserId = ref.read(authNotifierProvider).currentUser?.id;
     final repo = ref.read(localRecordingRepositoryProvider);
     final uploader = ref.read(directRecordingUploaderProvider);
     final compress = ref.read(compressToM4aProvider);
+    final sync = ref.read(syncNotifierProvider.notifier);
+    final recordings = ref.read(recordingsListNotifierProvider.notifier);
+    final l10n = AppLocalizations.of(context);
+    final notice = quickNoticeOf(context);
+    final router = GoRouter.of(context);
+    final entries = _entries.toList();
 
-    try {
-      await runImportSave(
-        _entries.toList(),
-        _completedEntryIds,
-        (entry) => _saveEntry(
-          entry,
-          projectId: projectId,
-          currentUserId: currentUserId,
-          repo: repo,
-          uploader: uploader,
-          compress: compress,
-        ),
-        onProgress: (count) {
-          if (mounted) setState(() => _saveProgress = count);
-        },
-      );
-
-      if (!kIsWeb) {
-        unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
-      }
-      unawaited(
-        ref.read(recordingsListNotifierProvider.notifier).fetchRecordings(),
-      );
-
-      if (mounted) {
-        if (!kIsWeb) _announceImported();
-        popOrGo(context, '/recordings');
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isSaving = false);
-        final l10n = AppLocalizations.of(context);
-        showQuickNotice(
-          context,
+    late final Future<void> Function() run;
+    run = () async {
+      try {
+        await runImportSave(
+          entries,
+          _completedEntryIds,
+          (entry) => _saveEntry(
+            entry,
+            projectId: projectId,
+            currentUserId: currentUserId,
+            repo: repo,
+            uploader: uploader,
+            compress: compress,
+          ),
+          onProgress: (count) {
+            if (mounted) setState(() => _saveProgress = count);
+          },
+        );
+      } catch (e) {
+        if (mounted) setState(() => _isSaving = false);
+        notice.show(
           l10n.import_saveError(friendlyErrorFor(e, l10n)),
           tone: QuickNoticeTone.failed,
           action: kIsWeb
               ? null
-              : QuickNoticeAction(l10n.common_retry, () => unawaited(_save())),
+              : QuickNoticeAction(l10n.common_retry, () => unawaited(run())),
+        );
+        return;
+      }
+
+      if (!kIsWeb) {
+        unawaited(sync.processQueue());
+        final firstId = _recordingIds[entries.first.id];
+        notice.show(
+          l10n.import_importedCount(entries.length),
+          action: QuickNoticeAction(
+            l10n.recording_completeFicha,
+            () => router.push('/recording/$firstId'),
+          ),
         );
       }
-    }
-  }
-
-  void _announceImported() {
-    final l10n = AppLocalizations.of(context);
-    final router = GoRouter.of(context);
-    final firstId = _recordingIds[_entries.first.id];
-    showQuickNotice(
-      context,
-      l10n.import_importedCount(_entries.length),
-      action: QuickNoticeAction(
-        l10n.recording_completeFicha,
-        () => router.push('/recording/$firstId'),
-      ),
-    );
+      unawaited(recordings.fetchRecordings());
+      if (mounted) popOrGo(context, '/recordings');
+    };
+    return run;
   }
 
   Future<void> _saveEntry(
