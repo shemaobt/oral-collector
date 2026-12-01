@@ -94,6 +94,15 @@ class LocalStorytellerRepository {
         );
   }
 
+  Future<void> claimUnowned(String userId) async {
+    await (_db.update(_db.localStorytellers)..where(
+          (tbl) =>
+              tbl.createdByUserId.isNull() &
+              tbl.syncStatus.isIn(_pendingStatuses),
+        ))
+        .write(LocalStorytellersCompanion(createdByUserId: Value(userId)));
+  }
+
   Future<List<LocalStoryteller>> getPendingSyncs() async {
     return (_db.select(_db.localStorytellers)..where(
           (tbl) =>
