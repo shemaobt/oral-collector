@@ -15,6 +15,7 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 
 import '../../../support/router_app.dart';
 
@@ -124,6 +125,10 @@ void main() {
         ),
         findsOneWidget,
       );
+      AppButton button(String label) =>
+          tester.widget(find.widgetWithText(AppButton, label));
+      expect(button('Cancelar').tone, HandCutButtonTone.quietOnCard);
+      expect(button('Sair mesmo assim').tone, HandCutButtonTone.danger);
     });
 
     testWidgets('«Cancelar» closes it and keeps the person signed in', (
