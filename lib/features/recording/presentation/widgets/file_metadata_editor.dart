@@ -1,5 +1,4 @@
 // ignore_for_file: only_kit_pieces
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -43,9 +42,6 @@ class FileMetadataEditor extends StatelessWidget {
     required this.saveProgress,
     this.currentFileBytesSent = 0,
     this.currentFileBytesTotal = 0,
-    required this.hasWavFiles,
-    required this.compressWav,
-    required this.onCompressWavChanged,
     required this.onCancel,
     required this.onSave,
     required this.showFormatsBanner,
@@ -80,9 +76,6 @@ class FileMetadataEditor extends StatelessWidget {
   final int saveProgress;
   final int currentFileBytesSent;
   final int currentFileBytesTotal;
-  final bool hasWavFiles;
-  final bool compressWav;
-  final ValueChanged<bool> onCompressWavChanged;
 
   final VoidCallback onCancel;
   final VoidCallback onSave;
@@ -427,7 +420,6 @@ class FileMetadataEditor extends StatelessWidget {
     final colors = AppColors.of(context);
     final theme = Theme.of(context);
     final showProgress = isSaving && entries.length > 1;
-    final showCompressToggle = hasWavFiles && !kIsWeb;
 
     return Container(
       decoration: BoxDecoration(
@@ -448,26 +440,6 @@ class FileMetadataEditor extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (showCompressToggle)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: SpacingScale.s4),
-                  child: SwitchListTile.adaptive(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      l10n.import_compressWav,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    subtitle: Text(
-                      l10n.import_compressWavHint,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.foreground.withValues(alpha: 0.5),
-                      ),
-                    ),
-                    value: compressWav,
-                    onChanged: isSaving ? null : onCompressWavChanged,
-                  ),
-                ),
               if (showProgress) ...[
                 LinearProgressIndicator(
                   value: entries.isEmpty ? 0 : saveProgress / entries.length,

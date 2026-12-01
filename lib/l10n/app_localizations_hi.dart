@@ -1183,13 +1183,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_emptyFile => 'खाली फ़ाइल';
 
   @override
-  String get import_compressWav => 'WAV को M4A में कम्प्रेस करें';
-
-  @override
-  String get import_compressWavHint =>
-      '~10x छोटा, ML पाइपलाइन के लिए गुणवत्ता हानि नहीं';
-
-  @override
   String get import_dropHint => 'आयात करने के लिए ऑडियो फ़ाइलें छोड़ें';
 
   @override

@@ -1179,13 +1179,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_emptyFile => 'arquivo vazio';
 
   @override
-  String get import_compressWav => 'Comprimir WAV para M4A';
-
-  @override
-  String get import_compressWavHint =>
-      '~10x menor, sem perda de qualidade para pipeline de ML';
-
-  @override
   String get import_dropHint => 'Solte arquivos de áudio para importar';
 
   @override

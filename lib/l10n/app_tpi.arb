@@ -381,8 +381,6 @@
     }
   },
   "import_emptyFile": "fail i emti",
-  "import_compressWav": "Mekim WAV i kamap M4A",
-  "import_compressWavHint": "~10x liklik moa, i no lusim gutpela sait long ML pipeline",
   "moveCategory_title": "Muvim Kategori",
   "moveCategory_genre": "Kain",
   "moveCategory_subcategory": "Sabkategori",

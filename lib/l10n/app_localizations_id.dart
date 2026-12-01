@@ -1167,13 +1167,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_emptyFile => 'file kosong';
 
   @override
-  String get import_compressWav => 'Kompres WAV ke M4A';
-
-  @override
-  String get import_compressWavHint =>
-      '~10x lebih kecil, tanpa kehilangan kualitas untuk pipeline ML';
-
-  @override
   String get import_dropHint => 'Jatuhkan berkas audio untuk diimpor';
 
   @override

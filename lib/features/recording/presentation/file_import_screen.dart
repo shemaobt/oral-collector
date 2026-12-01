@@ -67,7 +67,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   int _saveProgress = 0;
   int _currentFileBytesSent = 0;
   int _currentFileBytesTotal = 0;
-  bool _compressWav = true;
   bool _formatsBannerDismissed = false;
 
   String? _bulkGenreId;
@@ -79,8 +78,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   final Set<String> _completedEntryIds = {};
   final Map<String, GlobalKey> _errorKeys = {};
   final ScrollController _scrollController = ScrollController();
-
-  bool get _hasWavFiles => _entries.any((f) => f.format == 'wav');
 
   @override
   void initState() {
@@ -569,7 +566,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     await file_ops.copyFile(entry.path, destPath);
     savedFilePath = destPath;
 
-    if (_compressWav && format == 'wav') {
+    if (format == 'wav') {
       final m4aPath = destPath.replaceAll(
         RegExp(r'\.wav$', caseSensitive: false),
         '.m4a',
@@ -667,9 +664,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
                 saveProgress: _saveProgress,
                 currentFileBytesSent: _currentFileBytesSent,
                 currentFileBytesTotal: _currentFileBytesTotal,
-                hasWavFiles: _hasWavFiles,
-                compressWav: _compressWav,
-                onCompressWavChanged: (v) => setState(() => _compressWav = v),
                 onCancel: () => popOrGo(context, '/recordings'),
                 onSave: _onSavePressed,
                 showFormatsBanner: !_formatsBannerDismissed,

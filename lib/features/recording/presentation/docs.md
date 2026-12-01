@@ -183,7 +183,7 @@ Path: @/lib/features/recording/presentation
   the entries and invokes a per-entry callback. That callback branches on
   `kIsWeb`: web uploads bytes straight to the server through
   `DirectRecordingUploader.upload`; native copies the file into the docs
-  `recordings/` dir, optionally compresses WAV→M4A via FFmpeg, then writes a
+  `recordings/` dir, always compresses WAV→M4A via FFmpeg, then writes a
   row through `LocalRecordingRepository.insertRecording` and lets the sync
   queue pick it up. The native compress step deletes the copied WAV
   (`destPath`) only when `compressToM4a` returns `true`, which now means a

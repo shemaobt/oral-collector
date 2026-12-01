@@ -1126,12 +1126,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_emptyFile => '空文件';
 
   @override
-  String get import_compressWav => '将 WAV 压缩为 M4A';
-
-  @override
-  String get import_compressWavHint => '~10x 更小，对 ML 流水线无质量损失';
-
-  @override
   String get import_dropHint => '拖放音频文件以导入';
 
   @override

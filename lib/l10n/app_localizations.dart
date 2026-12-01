@@ -2078,18 +2078,6 @@ abstract class AppLocalizations {
   /// **'empty file'**
   String get import_emptyFile;
 
-  /// No description provided for @import_compressWav.
-  ///
-  /// In en, this message translates to:
-  /// **'Compress WAV to M4A'**
-  String get import_compressWav;
-
-  /// No description provided for @import_compressWavHint.
-  ///
-  /// In en, this message translates to:
-  /// **'~10x smaller, no quality loss for ML pipeline'**
-  String get import_compressWavHint;
-
   /// No description provided for @import_dropHint.
   ///
   /// In en, this message translates to:

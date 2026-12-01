@@ -1186,13 +1186,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_emptyFile => 'faili tupu';
 
   @override
-  String get import_compressWav => 'Bana WAV kuwa M4A';
-
-  @override
-  String get import_compressWavHint =>
-      '~10x ndogo, bila kupoteza ubora kwa mfereji wa ML';
-
-  @override
   String get import_dropHint => 'Dondosha faili za sauti ili kuingiza';
 
   @override

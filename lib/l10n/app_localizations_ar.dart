@@ -1172,13 +1172,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_emptyFile => 'ملف فارغ';
 
   @override
-  String get import_compressWav => 'ضغط WAV إلى M4A';
-
-  @override
-  String get import_compressWavHint =>
-      '~10x أصغر، بدون فقدان للجودة لخط أنابيب ML';
-
-  @override
   String get import_dropHint => 'أسقط ملفات الصوت للاستيراد';
 
   @override
