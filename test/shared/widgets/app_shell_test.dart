@@ -41,6 +41,8 @@ import 'package:oral_collector/features/recording/presentation/recordings_list_s
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_quick_actions.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
@@ -169,11 +171,23 @@ class _Storage extends StorageGuard {
 
 const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
 
+const _idle = RecordingState();
+
 const _finishFirst = "You're recording. Finish first.";
 
 class _Loaded extends FakeApi {
   @override
   Future<ServerRecording> getRecording(String id) async => serverRecording;
+}
+
+class _CountingSync extends OnlineSync {
+  int sent = 0;
+
+  @override
+  SyncState build() => const SyncState(isOnline: true, pendingCount: 1);
+
+  @override
+  Future<void> syncAll() async => sent++;
 }
 
 class _NothingKept extends FakeLocal {
@@ -1207,14 +1221,18 @@ void main() {
       expect(find.text('Audio file not available'), findsOneWidget);
     });
 
+    late _CountingSync sync;
+
     Future<ProviderContainer> tapInProfile(
       WidgetTester tester,
       String door,
     ) async {
+      sync = _CountingSync();
       final app = await minimisedAt(
         tester,
         '/profile',
         overrides: [
+          syncNotifierProvider.overrideWith(() => sync),
           localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
           authNotifierProvider.overrideWith(
             () => _FakeAuthNotifier(const AuthState(currentUser: _testUser)),
@@ -1230,7 +1248,7 @@ void main() {
       return app;
     }
 
-    for (final door in ['Log Out', 'Delete Account']) {
+    for (final door in ['Log Out', 'Delete Account', 'Sync Now']) {
       testWidgets('«$door» in Profile says to finish first, asks nothing, and '
           'the person stays signed in', (tester) async {
         final app = await tapInProfile(tester, door);
@@ -1239,29 +1257,28 @@ void main() {
         expect(find.byType(AlertDialog), findsNothing);
         expect(find.byType(ProfileScreen), findsOneWidget);
         expect(app.read(authNotifierProvider).isAuthenticated, isTrue);
+        expect(sync.sent, 0);
         expectStillRecording(app);
       });
     }
 
-    testWidgets('with no session «Log Out» in Profile signs out', (
-      tester,
-    ) async {
-      rec = _FakeRecordingSessionNotifier(const RecordingState());
-      final app = await tapInProfile(tester, 'Log Out');
+    for (final (door, today) in [
+      ('Log Out', 'signs out'),
+      ('Delete Account', 'asks first'),
+      ('Sync Now', 'sends the uploads'),
+    ]) {
+      testWidgets('with no session «$door» in Profile $today', (tester) async {
+        rec = _FakeRecordingSessionNotifier(_idle);
+        final app = await tapInProfile(tester, door);
 
-      expect(find.text(_finishFirst), findsNothing);
-      expect(app.read(authNotifierProvider).isAuthenticated, isFalse);
-    });
-
-    testWidgets('with no session «Delete Account» in Profile asks first', (
-      tester,
-    ) async {
-      rec = _FakeRecordingSessionNotifier(const RecordingState());
-      await tapInProfile(tester, 'Delete Account');
-
-      expect(find.text(_finishFirst), findsNothing);
-      expect(find.byType(AlertDialog), findsOneWidget);
-    });
+        expect(find.text(_finishFirst), findsNothing);
+        expect(switch (door) {
+          'Log Out' => !app.read(authNotifierProvider).isAuthenticated,
+          'Delete Account' => find.byType(AlertDialog).evaluate().length == 1,
+          _ => sync.sent == 1,
+        }, isTrue);
+      });
+    }
 
     testWidgets('«Back» on the notice opens the same recording', (
       tester,
