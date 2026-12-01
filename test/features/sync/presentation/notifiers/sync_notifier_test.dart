@@ -7,6 +7,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/services/upload_foreground_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
@@ -20,6 +22,14 @@ class MockConnectivity extends Mock implements ConnectivityService {}
 class MockSyncEngine extends Mock implements SyncEngine {}
 
 class MockRecordingRepo extends Mock implements LocalRecordingRepository {}
+
+class _Session extends RecordingSessionNotifier {
+  _Session(this._state);
+  final RecordingState _state;
+
+  @override
+  RecordingState build() => _state;
+}
 
 class _FakeUploadForegroundService implements UploadForegroundService {
   int startCount = 0;
@@ -479,6 +489,39 @@ void main() {
   });
 
   group('processQueue', () {
+    for (final (name, session) in [
+      ('in course', const RecordingState(isRecording: true)),
+      ('paused', const RecordingState(isRecording: true, isPaused: true)),
+    ]) {
+      test('with a recording $name it waits: no upload takes the foreground '
+          'service', () async {
+        final fakeFgs = _FakeUploadForegroundService();
+        when(
+          () => mockRecordingRepo.getPendingUploads(),
+        ).thenAnswer((_) async => [makeRecording()]);
+        final c = ProviderContainer(
+          overrides: [
+            connectivityServiceProvider.overrideWithValue(mockConnectivity),
+            syncEngineProvider.overrideWithValue(mockSyncEngine),
+            localRecordingRepositoryProvider.overrideWithValue(
+              mockRecordingRepo,
+            ),
+            uploadForegroundServiceProvider.overrideWithValue(fakeFgs),
+            recordingSessionNotifierProvider.overrideWith(
+              () => _Session(session),
+            ),
+          ],
+        );
+        addTearDown(c.dispose);
+
+        final notifier = c.read(syncNotifierProvider.notifier);
+        await Future<void>.delayed(Duration.zero);
+        await notifier.processQueue();
+
+        expect(fakeFgs.startCount, 0);
+      });
+    }
+
     test('a concurrent call does not stop the foreground service while the '
         'first run is still uploading', () async {
       final fakeFgs = _FakeUploadForegroundService();
