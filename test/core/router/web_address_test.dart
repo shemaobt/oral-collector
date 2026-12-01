@@ -49,10 +49,12 @@ class _WebLocal extends FakeLocal {
   @override
   Future<({int count, double durationSeconds})> getLocalOnlyStats(
     String _,
+    String _,
   ) async => (count: 0, durationSeconds: 0.0);
 
   @override
   Future<({int count, double durationSeconds})> getLocalUnclassifiedStats(
+    String _,
     String _,
   ) async => (count: 0, durationSeconds: 0.0);
 }

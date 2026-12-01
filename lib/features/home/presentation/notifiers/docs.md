@@ -29,6 +29,9 @@ Path: @/lib/features/home/presentation/notifiers
 - `HomeState.notFinishedCount` feeds the web's row «não terminou de enviar»:
   the browser's `web_uploading` rows of the active project
   (`getPendingWebUploads`). It stays 0 off the web.
+- Every device-side number above counts only the signed-in person's rows
+  (`userId`); what the server holds counts for everyone. The notifier
+  reloads when the signed-in person changes, and reads 0 with nobody signed in.
 - `latestRecordingsProvider` feeds «Últimas gravações»: the device's rows at
   once, the server's page merged on top, per project (ADR-0004).
 

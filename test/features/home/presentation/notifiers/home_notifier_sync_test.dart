@@ -2,7 +2,10 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
@@ -20,6 +23,13 @@ class _FakeProjectNotifier extends ProjectNotifier {
   @override
   ProjectState build() => const ProjectState(
     activeProject: Project(id: 'proj-1', name: 'Test', languageId: 'en'),
+  );
+}
+
+class _SignedIn extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(id: 'a', email: 'a@x.org', isPlatformAdmin: false),
   );
 }
 
@@ -55,6 +65,7 @@ void main() {
       overrides: [
         localRecordingRepositoryProvider.overrideWithValue(local),
         statsRepositoryProvider.overrideWithValue(server),
+        authNotifierProvider.overrideWith(_SignedIn.new),
         projectNotifierProvider.overrideWith(_FakeProjectNotifier.new),
         syncNotifierProvider.overrideWith(_FakeSync.new),
       ],
@@ -101,6 +112,7 @@ void main() {
         genreId: const Value('genre-1'),
         localFilePath: const Value('/tmp/r1.m4a'),
         uploadStatus: const Value('local'),
+        userId: const Value('a'),
         durationSeconds: const Value(60),
         recordedAt: Value(DateTime.utc(2026, 5, 1)),
         createdAt: Value(DateTime.utc(2026, 5, 1)),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../project/presentation/notifiers/project_stats_provider.dart';
 import '../../../project/presentation/notifiers/stats_notifier.dart';
@@ -30,6 +31,9 @@ class HomeNotifier extends Notifier<HomeState> {
       final projectId = ref.read(projectNotifierProvider).activeProject?.id;
       if (projectId == null) return;
       unawaited(_refreshAfterSync(projectId));
+    });
+    ref.listen(authNotifierProvider.select((s) => s.currentUser?.id), (_, _) {
+      unawaited(_loadLocalStats());
     });
     ref.listen(
       projectNotifierProvider.select((s) => s.activeProject?.id),
@@ -72,19 +76,33 @@ class HomeNotifier extends Notifier<HomeState> {
     _notSentIds = const [];
     _notFinishedCount = 0;
 
+    final userId = ref.read(authNotifierProvider).currentUser?.id;
+    if (userId == null) {
+      computeTotals();
+      return;
+    }
+
     final repo = ref.read(localRecordingRepositoryProvider);
     if (ref.read(isWebPlatformProvider)) {
       final begun = await repo.getPendingWebUploads();
-      _notFinishedCount = begun.where((r) => r.projectId == projectId).length;
+      _notFinishedCount = begun
+          .where((r) => r.projectId == projectId && r.userId == userId)
+          .length;
     } else {
-      final localOnly = await repo.getLocalOnlyStats(projectId);
+      final localOnly = await repo.getLocalOnlyStats(projectId, userId);
       _localOnlyCount = localOnly.count;
       _localOnlyDuration = localOnly.durationSeconds;
 
-      final unclassified = await repo.getLocalUnclassifiedStats(projectId);
+      final unclassified = await repo.getLocalUnclassifiedStats(
+        projectId,
+        userId,
+      );
       _localUnclassifiedCount = unclassified.count;
-      _localIncompleteCount = await repo.countLocalNeedingDetails(projectId);
-      _notSentIds = await repo.getStoppedUploadIds(projectId);
+      _localIncompleteCount = await repo.countLocalNeedingDetails(
+        projectId,
+        userId,
+      );
+      _notSentIds = await repo.getStoppedUploadIds(projectId, userId);
     }
 
     computeTotals();

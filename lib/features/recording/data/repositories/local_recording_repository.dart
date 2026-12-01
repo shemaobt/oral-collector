@@ -281,6 +281,7 @@ class LocalRecordingRepository {
   /// are neither retryable nor unclassified. See ENG-355.
   Future<({int count, double durationSeconds})> getLocalOnlyStats(
     String projectId,
+    String userId,
   ) async {
     final countExpr = _db.localRecordings.id.count();
     final durationExpr = _db.localRecordings.durationSeconds.sum();
@@ -288,6 +289,7 @@ class LocalRecordingRepository {
       ..addColumns([countExpr, durationExpr])
       ..where(
         _db.localRecordings.projectId.equals(projectId) &
+            _db.localRecordings.userId.equals(userId) &
             _db.localRecordings.uploadStatus.equals('uploaded').not() &
             _db.localRecordings.uploadStatus.equals('verified').not(),
       );
@@ -300,6 +302,7 @@ class LocalRecordingRepository {
 
   Future<({int count, double durationSeconds})> getLocalUnclassifiedStats(
     String projectId,
+    String userId,
   ) async {
     final countExpr = _db.localRecordings.id.count();
     final durationExpr = _db.localRecordings.durationSeconds.sum();
@@ -307,6 +310,7 @@ class LocalRecordingRepository {
       ..addColumns([countExpr, durationExpr])
       ..where(
         _db.localRecordings.projectId.equals(projectId) &
+            _db.localRecordings.userId.equals(userId) &
             (_db.localRecordings.genreId.equals(kUnclassifiedGenreId) |
                 _db.localRecordings.registerId.isNull()) &
             _db.localRecordings.uploadStatus.equals('uploaded').not() &
@@ -319,12 +323,16 @@ class LocalRecordingRepository {
     );
   }
 
-  Future<List<String>> getStoppedUploadIds(String projectId) async {
+  Future<List<String>> getStoppedUploadIds(
+    String projectId,
+    String userId,
+  ) async {
     final rows =
         await (_db.selectOnly(_db.localRecordings)
               ..addColumns([_db.localRecordings.id])
               ..where(
                 _db.localRecordings.projectId.equals(projectId) &
+                    _db.localRecordings.userId.equals(userId) &
                     _db.localRecordings.uploadStatus.isIn(
                       stoppedUploadStatuses,
                     ),
@@ -333,12 +341,13 @@ class LocalRecordingRepository {
     return [for (final row in rows) row.read(_db.localRecordings.id)!];
   }
 
-  Future<int> countLocalNeedingDetails(String projectId) async {
+  Future<int> countLocalNeedingDetails(String projectId, String userId) async {
     final countExpr = _db.localRecordings.id.count();
     final query = _db.selectOnly(_db.localRecordings)
       ..addColumns([countExpr])
       ..where(
         _db.localRecordings.projectId.equals(projectId) &
+            _db.localRecordings.userId.equals(userId) &
             (_db.localRecordings.genreId.equals(kUnclassifiedGenreId) |
                 _db.localRecordings.registerId.isNull() |
                 _db.localRecordings.reviewFlagsJson.equals('[]').not()) &
