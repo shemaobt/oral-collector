@@ -24,6 +24,8 @@ class MockConnectivity extends Mock implements ConnectivityService {}
 
 class MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
+String? _signedInAsA() => 'user-a';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -59,7 +61,7 @@ void main() {
     String id = 'stl_local_1',
     String projectId = 'proj-1',
     String name = 'João',
-    String createdByUserId = 'user-a',
+    String? createdByUserId = 'user-a',
   }) {
     return Storyteller(
       id: id,
@@ -74,7 +76,7 @@ void main() {
 
   SyncEngineImpl buildEngine(
     MockClient httpClient, {
-    String? signedInUserId = 'user-a',
+    String? Function() signedInUserId = _signedInAsA,
   }) {
     final authClient = AuthenticatedClient(
       client: httpClient,
@@ -86,7 +88,7 @@ void main() {
       connectivity: mockConnectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
-      signedInUserId: () => signedInUserId,
+      signedInUserId: signedInUserId,
     );
   }
 
@@ -318,14 +320,7 @@ void main() {
             final body = jsonDecode(request.body) as Map<String, dynamic>;
             postedNames.add(body['name'] as String);
             return http.Response(
-              jsonEncode({
-                'id': 'srv-${body['name']}',
-                'project_id': 'proj-1',
-                'name': body['name'],
-                'sex': 'male',
-                'external_acceptance_confirmed': true,
-                'created_at': DateTime(2026, 1, 1).toIso8601String(),
-              }),
+              jsonEncode({'id': 'srv-${body['name']}'}),
               201,
             );
           }
@@ -336,7 +331,7 @@ void main() {
       tearDown(() => httpClient.close());
 
       test('a pass sends only the signed-in person\'s storyteller', () async {
-        await buildEngine(httpClient, signedInUserId: 'user-a').processQueue();
+        await buildEngine(httpClient).processQueue();
 
         expect(postedNames, ['Of A']);
         final ofB = await storytellerRepo.getRowById('stl_b');
@@ -347,18 +342,14 @@ void main() {
         'with nobody signed in a pass sends nothing and spends no retry',
         () async {
           await storytellerRepo.insertLocal(
-            Storyteller(
-              id: 'stl_nobody',
-              projectId: 'proj-1',
-              name: 'Of nobody',
-              sex: StorytellerSex.male,
-              externalAcceptanceConfirmed: true,
-              createdAt: DateTime(2026, 1, 1),
-            ),
+            makeStoryteller(id: 'stl_nobody', createdByUserId: null),
             syncStatus: 'local',
           );
 
-          await buildEngine(httpClient, signedInUserId: null).processQueue();
+          await buildEngine(
+            httpClient,
+            signedInUserId: () => null,
+          ).processQueue();
 
           expect(postedNames, isEmpty);
           final rows = await storytellerRepo.getPendingSyncs();
