@@ -1261,5 +1261,7 @@
   "recordings_viewWaitingCount": "等待中 · {count}",
   "recordings_waitingLine": "{count, plural, other{{count} 个等待发送}}",
   "recordings_retryAll": "全部重试",
-  "recordings_shownOfTotal": "{total, plural, other{{total} 条录音中的 {shown} 条}}"
+  "recordings_shownOfTotal": "{total, plural, other{{total} 条录音中的 {shown} 条}}",
+  "recordings_activeFilter": "已开启筛选：{list}。更改",
+  "recordings_filterCleaning": "标记为待清理"
 }

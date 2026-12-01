@@ -3166,4 +3166,12 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String recordings_activeFilter(String list) {
+    return 'المرشح مفعّل: $list. تغيير';
+  }
+
+  @override
+  String get recordings_filterCleaning => 'المعلَّمة للتنظيف';
 }

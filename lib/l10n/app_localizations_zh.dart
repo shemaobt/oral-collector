@@ -3011,4 +3011,12 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String recordings_activeFilter(String list) {
+    return '已开启筛选：$list。更改';
+  }
+
+  @override
+  String get recordings_filterCleaning => '标记为待清理';
 }

@@ -1077,5 +1077,7 @@
   "recordings_viewWaitingCount": "En attente · {count}",
   "recordings_waitingLine": "{count, plural, one{{count} en attente d'envoi} other{{count} en attente d'envoi}}",
   "recordings_retryAll": "Tout réessayer",
-  "recordings_shownOfTotal": "{total, plural, =1{{shown} sur 1 enregistrement} other{{shown} sur {total} enregistrements}}"
+  "recordings_shownOfTotal": "{total, plural, =1{{shown} sur 1 enregistrement} other{{shown} sur {total} enregistrements}}",
+  "recordings_activeFilter": "Filtre actif : {list}. Modifier",
+  "recordings_filterCleaning": "marqués pour le nettoyage"
 }

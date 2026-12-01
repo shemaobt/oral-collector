@@ -5371,6 +5371,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{total, plural, =1{{shown} of 1 recording} other{{shown} of {total} recordings}}'**
   String recordings_shownOfTotal(String shown, int total);
+
+  /// No description provided for @recordings_activeFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter on: {list}. Change'**
+  String recordings_activeFilter(String list);
+
+  /// No description provided for @recordings_filterCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'marked for cleaning'**
+  String get recordings_filterCleaning;
 }
 
 class _AppLocalizationsDelegate
