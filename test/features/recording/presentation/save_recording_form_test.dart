@@ -24,6 +24,7 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -551,6 +552,64 @@ void main() {
       expect(find.text('Discurso Oral'), findsOneWidget);
       expect(find.text('Não Classificado'), findsNothing);
       expect((await savedRow(tester)).genreId, 'unclassified');
+    });
+
+    testWidgets('1 — Narrativa, then História de origem: the saved recording '
+        'reads both, keeps Dona Iraci and its text, and owes the server the '
+        'edit', (tester) async {
+      await tester.runAsync(
+        () => LocalStorytellerRepository(db).upsertAll([_iraci], _projectId),
+      );
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+      await tester.runAsync(() async {
+        final row = (await savedRows()).single;
+        await LocalRecordingRepository(db).updateRecording(
+          row.id,
+          const LocalRecordingsCompanion(serverId: Value('srv-1')),
+        );
+      });
+
+      await tap(tester, 'Narrativa');
+
+      expect(find.text('Que tipo de narrativa é?'), findsOneWidget);
+      expect(find.text('3:12 · Dona Iraci · Narrativa'), findsOneWidget);
+      expect(
+        find.text('Histórias sobre como as coisas surgiram'),
+        findsOneWidget,
+      );
+
+      await tap(tester, 'História de Origem / Criação');
+
+      final row = await savedRow(tester);
+      expect(
+        [row.genreId, row.subcategoryId, row.storytellerId, row.description],
+        ['g-narrative', 's-origin', 'st-iraci', _thirtyTwoLetters],
+      );
+      expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
+      expect(
+        decodePendingMetadataFields(row.pendingMetadataJson),
+        containsAll([
+          PendingMetadataField.genre,
+          PendingMetadataField.subcategory,
+        ]),
+      );
+      expect([saved, left], [1, 0]);
+      expect(find.text('Gravações'), findsOneWidget);
+    });
+
+    testWidgets('going back on step 4 returns to step 3 with the genre kept, '
+        'and the recording still unclassified', (tester) async {
+      final result = await openForm(tester);
+      await saveThroughStepTwo(tester);
+      await tap(tester, 'Narrativa');
+
+      await back(tester);
+
+      expect(find.text('Que gênero é?'), findsOneWidget);
+      expect(stateOf(result).genreId, 'g-narrative');
+      expect((await savedRow(tester)).genreId, 'unclassified');
+      expect(saved, 0);
     });
 
     testWidgets('2 — Depois on step 3 leaves the recording saved and '
