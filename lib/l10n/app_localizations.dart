@@ -1256,6 +1256,24 @@ abstract class AppLocalizations {
   /// **'Step {step} of {total}'**
   String saveForm_stepOf(int step, int total);
 
+  /// No description provided for @saveForm_whatAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get saveForm_whatAbout;
+
+  /// No description provided for @saveForm_atLeastLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} letters.'**
+  String saveForm_atLeastLetters(int count);
+
+  /// No description provided for @saveForm_lettersMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 letter to go} other{{count} letters to go}}'**
+  String saveForm_lettersMissing(int count);
+
   /// No description provided for @recording_uploading.
   ///
   /// In en, this message translates to:

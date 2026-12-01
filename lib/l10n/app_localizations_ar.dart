@@ -632,6 +632,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get saveForm_whatAbout => 'عمّ تتحدث؟';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return '$count حرفًا على الأقل.';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count حرفًا',
+      one: 'بقي حرف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'جاري رفع التسجيل…';
 
   @override

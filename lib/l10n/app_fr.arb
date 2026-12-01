@@ -194,6 +194,9 @@
   "saveForm_other": "Autre",
   "saveForm_otherPerson": "Choisir une autre personne",
   "saveForm_stepOf": "Étape {step} sur {total}",
+  "saveForm_whatAbout": "De quoi ça parle ?",
+  "saveForm_atLeastLetters": "Au moins {count} lettres.",
+  "saveForm_lettersMissing": "{count, plural, =1{encore 1 lettre} other{encore {count} lettres}}",
   "recording_uploading": "Envoi de l'enregistrement…",
   "recording_uploadFailed": "Échec de l'envoi : {error}",
   "@recording_uploadFailed": {

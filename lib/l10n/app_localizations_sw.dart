@@ -635,6 +635,25 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get saveForm_whatAbout => 'Inahusu nini?';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return 'Angalau herufi $count.';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'zimebaki herufi $count',
+      one: 'imebaki herufi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'Inapakia rekodi…';
 
   @override

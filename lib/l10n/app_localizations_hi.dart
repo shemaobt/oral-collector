@@ -630,6 +630,25 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get saveForm_whatAbout => 'यह किस बारे में है?';
+
+  @override
+  String saveForm_atLeastLetters(int count) {
+    return 'कम से कम $count अक्षर।';
+  }
+
+  @override
+  String saveForm_lettersMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count अक्षर बाकी',
+      one: '1 अक्षर बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get recording_uploading => 'रिकॉर्डिंग अपलोड की जा रही है…';
 
   @override
