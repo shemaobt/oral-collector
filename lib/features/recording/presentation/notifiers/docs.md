@@ -687,6 +687,14 @@ Path: @/lib/features/recording/presentation/notifiers
   to delete. The two copies are byte-identical and were left that way
   deliberately: sharing them would mean moving the helper out of the
   presentation layer, which is more reorganisation than this change is worth.
+- **«Descartar» while recording puts the recording in the device's trash
+  (ENG-3125).** `discardRecording` finishes the live recorder, so every
+  segment stays on disk, and moves the session to the trash through
+  `RecordingTrash`; it returns the session id the screen offers «Desfazer» for.
+  `giveBackDiscarded` gives the files back, joins them like a stop does and
+  sets `pendingRecordingDecisionProvider`. A trash that refuses leaves the
+  session in «para salvar» instead. The web and a loaded-but-not-resumed
+  session keep their old discard and offer no «Desfazer».
 - **Neither "resume" nor "leave" may swallow a session's audio (ENG-521).**
   Two paths on `RecordingSessionNotifier` wrote the terminal `discarded` status
   without ever reading the anchor, and both are reached by exactly the session
@@ -695,9 +703,9 @@ Path: @/lib/features/recording/presentation/notifiers
   sweep promotes a *finished* session back to `crashed` with its anchor intact
   precisely when the fire-and-forget deletions took its sources, so the row it
   buried was the one holding the unsaved recording. `discardRecording`'s
-  resumed-session branch is reached from the leaving question in
-  [../widgets/block_navigation_dialog.dart](../widgets/block_navigation_dialog.dart)
-  — not a request to delete the finalized audio — and it deleted the pending segments and marked the row discarded,
+  resumed-session branch is reached from the «Descartar» disc on a session
+  loaded but not yet recording again — not a request to delete the finalized
+  audio — and it deleted the pending segments and marked the row discarded,
   never touching the finalized file it stranded. Both now ask
   [`sessionHoldsReachableAudio`](../../data/services/session_audio.dart) first,
   and the criterion is that the audio is still *there*, not that the anchor

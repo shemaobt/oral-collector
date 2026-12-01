@@ -2388,16 +2388,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une partie de l\'audio près de la fin n\'a pas pu être lue et a été ignorée.';
 
   @override
-  String get recording_blockNavTitle => 'Enregistrement en cours';
-
-  @override
-  String get recording_blockNavMessage =>
-      'Un enregistrement est en cours. L\'abandonner le supprimera définitivement.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'Abandonner et quitter';
-
-  @override
   String get recording_finishFirst => 'Vous enregistrez. Terminez d\'abord.';
 
   @override

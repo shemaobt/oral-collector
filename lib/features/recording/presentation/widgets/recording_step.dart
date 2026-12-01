@@ -23,7 +23,6 @@ import '../../data/services/storage_guard.dart';
 import '../notifiers/input_device_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
-import 'block_navigation_dialog.dart';
 import 'control_button.dart';
 import 'finalizing_overlay.dart';
 import 'finalizing_status_card.dart';
@@ -126,8 +125,24 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   }
 
   Future<void> _handleDiscard(RecordingSessionNotifier notifier) async {
-    if (!await showBlockNavigationDialog(context)) return;
-    await notifier.discardRecording();
+    final discarded = AppLocalizations.of(context).saveForm_discarded;
+    final notice = quickNoticeOf(context);
+    final router = GoRouter.of(context);
+    final trashed = await notifier.discardRecording();
+    if (trashed != null) {
+      Future<void> giveBack() async {
+        final result = await notifier.giveBackDiscarded(trashed);
+        if (result != null) {
+          unawaited(router.push('/record-flow', extra: result));
+        }
+      }
+
+      notice.show(
+        discarded,
+        sign: Sign.trash,
+        action: QuickNoticeAction.undo(() => unawaited(giveBack())),
+      );
+    }
     if (!mounted) return;
     popOrGo(context, '/home');
   }
