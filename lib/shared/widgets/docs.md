@@ -267,7 +267,8 @@ Path: @/lib/shared/widgets
   `noticeStayAction` and runs once, on a tap. A downward swipe sends it away.
   It stands 10 above the safe area, the keyboard and the bar of a visible
   `QuickNoticeFloor` (the shell's body), read live; `quickNoticeOf(context)`
-  takes a handle before an `await` to show one after the caller is gone.
+  takes a handle before an `await` to show one after the caller is gone;
+  `quickNoticeOn(overlay)` takes one where only the overlay is at hand.
 
 - **`AppOption`** ([app_option.dart](app_option.dart)) is one choice among
   several, with a title and an optional explanation: hand-cut, `card` at rest,

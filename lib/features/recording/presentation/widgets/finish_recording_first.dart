@@ -13,19 +13,23 @@ bool refusedWhileRecording(BuildContext context, WidgetRef ref) {
   if (!ref.read(recordingSessionNotifierProvider).isInProgress) return false;
   showFinishRecordingFirst(
     GoRouter.of(context),
-    isWeb: ref.read(isWebPlatformProvider),
+    ProviderScope.containerOf(context, listen: false).read,
   );
   return true;
 }
 
-void showFinishRecordingFirst(GoRouter router, {required bool isWeb}) {
+void showFinishRecordingFirst(
+  GoRouter router,
+  T Function<T>(ProviderListenable<T>) read,
+) {
   final overlay = router.routerDelegate.navigatorKey.currentState!.overlay!;
   final l10n = AppLocalizations.of(overlay.context);
   quickNoticeOn(overlay).show(
     l10n.recording_finishFirst,
     sign: Sign.mic,
     action: QuickNoticeAction(l10n.recording_finalizationErrorBack, () {
-      if (isWeb) return router.go('/record');
+      if (!read(recordingSessionNotifierProvider).isInProgress) return;
+      if (read(isWebPlatformProvider)) return router.go('/record');
       unawaited(router.push<void>('/record-flow'));
     }),
   );
