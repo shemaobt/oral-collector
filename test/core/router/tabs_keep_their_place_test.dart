@@ -185,9 +185,9 @@ void main() {
   testWidgets('a filter cleared on Recordings stays cleared after a visit '
       'to Home', (tester) async {
     final app = await _openSubcategoryFromHome(tester);
-    final list = app.read(recordingsListNotifierProvider.notifier);
-    await list.setGenreFilter(null);
-    await list.setSubcategoryFilter(null);
+    app.read(recordingsListNotifierProvider.notifier)
+      ..setGenreFilter(null)
+      ..setSubcategoryFilter(null);
     await settle(tester);
 
     await _visitHomeAndComeBack(tester);
@@ -199,9 +199,9 @@ void main() {
     tester,
   ) async {
     final app = await _openSubcategoryFromHome(tester);
-    final list = app.read(recordingsListNotifierProvider.notifier);
-    await list.setSubcategoryFilter(null);
-    await list.setGenreFilter('g2');
+    app.read(recordingsListNotifierProvider.notifier)
+      ..setSubcategoryFilter(null)
+      ..setGenreFilter('g2');
     await settle(tester);
 
     await _visitHomeAndComeBack(tester);
@@ -232,9 +232,9 @@ void main() {
     expect(find.byType(RecordingRow), findsOneWidget);
     expect(find.text('Story r2'), findsOneWidget);
 
-    final list = app.read(recordingsListNotifierProvider.notifier);
-    await list.setGenreFilter(null);
-    await list.setSubcategoryFilter(null);
+    app.read(recordingsListNotifierProvider.notifier)
+      ..setGenreFilter(null)
+      ..setSubcategoryFilter(null);
     await settle(tester);
     expect(find.byType(RecordingRow), findsNWidgets(2));
     await _tapTab(tester, 'Home');

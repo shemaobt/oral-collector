@@ -173,10 +173,10 @@ void main() {
         read: () => const HomeState(incompleteCount: 3, notFinishedCount: 4),
         extra: overrides,
       );
-      final notifier = app.read(recordingsListNotifierProvider.notifier)
+      app.read(recordingsListNotifierProvider.notifier)
+        ..setGenreFilter('g1')
+        ..setSubcategoryFilter('s1')
         ..setSearchQuery('hunter');
-      await notifier.setGenreFilter('g1');
-      await notifier.setSubcategoryFilter('s1');
 
       await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
@@ -255,9 +255,9 @@ void main() {
     tester,
   ) async {
     final app = await _pumpHome(tester, notSent: ['a', 'b']);
-    await (app.read(
-      recordingsListNotifierProvider.notifier,
-    )..setSearchQuery('hunter')).setGenreFilter('g1');
+    app.read(recordingsListNotifierProvider.notifier)
+      ..setGenreFilter('g1')
+      ..setSearchQuery('hunter');
 
     await tester.tap(find.text('Resolve'));
     await settle(tester);
