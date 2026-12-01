@@ -191,6 +191,8 @@
   "recording_keepForLater": "Guardar para depois",
   "recording_saved": "Gravação salva",
   "saveForm_whoTold": "Quem contou?",
+  "saveForm_later": "Depois",
+  "saveForm_laterSpoken": "Depois. A gravação fica em «para salvar»",
   "saveForm_other": "Outro",
   "saveForm_otherPerson": "Escolher outra pessoa",
   "saveForm_stepOf": "Passo {step} de {total}",

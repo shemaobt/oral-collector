@@ -151,9 +151,11 @@ Widget _harness({
   RecordingResult? pendingDecision,
   required GoRouter router,
   Project? activeProject = _project,
+  bool web = false,
 }) {
   return ProviderScope(
     overrides: [
+      isWebPlatformProvider.overrideWithValue(web),
       recordingSessionNotifierProvider.overrideWith(
         () => _FakeRecordingSessionNotifier(recordingState),
       ),
@@ -575,8 +577,8 @@ void main() {
   );
 
   testWidgets(
-    'tapping a tab while a recording decision is pending shows discard '
-    'dialog; Cancel keeps user on current page',
+    'on the web, tapping a tab while a recording decision is pending shows '
+    'the discard dialog; Cancel keeps user on current page',
     (tester) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -591,6 +593,7 @@ void main() {
             durationSeconds: 5.0,
           ),
           router: router,
+          web: true,
         ),
       );
       await tester.pumpAndSettle();

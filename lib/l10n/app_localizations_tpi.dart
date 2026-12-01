@@ -616,6 +616,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get saveForm_whoTold => 'Husat i stori?';
 
   @override
+  String get saveForm_later => 'Bihain';
+
+  @override
+  String get saveForm_laterSpoken =>
+      'Bihain. Rekoding i stap long «long sevim»';
+
+  @override
   String get saveForm_other => 'Narapela';
 
   @override

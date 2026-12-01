@@ -619,6 +619,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveForm_whoTold => 'किसने सुनाया?';
 
   @override
+  String get saveForm_later => 'बाद में';
+
+  @override
+  String get saveForm_laterSpoken =>
+      'बाद में। रिकॉर्डिंग «सहेजने के लिए» में रहेगी';
+
+  @override
   String get saveForm_other => 'अन्य';
 
   @override

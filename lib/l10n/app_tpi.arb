@@ -191,6 +191,8 @@
   "recording_keepForLater": "Holim bilong bihain",
   "recording_saved": "Rekoding i sev pinis",
   "saveForm_whoTold": "Husat i stori?",
+  "saveForm_later": "Bihain",
+  "saveForm_laterSpoken": "Bihain. Rekoding i stap long «long sevim»",
   "saveForm_other": "Narapela",
   "saveForm_otherPerson": "Makim narapela man",
   "saveForm_stepOf": "Step {step} long {total}",

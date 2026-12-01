@@ -36,14 +36,17 @@ class RecoveryConfirmScreen extends ConsumerWidget {
     void clearPending() =>
         ref.read(pendingRecoveryProvider.notifier).state = null;
 
+    void leave() {
+      clearPending();
+      context.go('/home');
+    }
+
     if (!ref.watch(isWebPlatformProvider)) {
       return Scaffold(
         body: SaveRecordingForm(
           target: pending.result,
-          onSaved: () {
-            clearPending();
-            context.go('/home');
-          },
+          onSaved: leave,
+          onLater: leave,
         ),
       );
     }

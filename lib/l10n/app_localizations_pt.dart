@@ -619,6 +619,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saveForm_whoTold => 'Quem contou?';
 
   @override
+  String get saveForm_later => 'Depois';
+
+  @override
+  String get saveForm_laterSpoken => 'Depois. A gravação fica em «para salvar»';
+
+  @override
   String get saveForm_other => 'Outro';
 
   @override
