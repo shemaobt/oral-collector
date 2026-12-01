@@ -207,7 +207,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     onSave: () => UnsavedRecordingsSheet.show(
       context,
       onSessionResumed: () =>
-          unawaited(openScreen<void>(context, ref, '/quick-record')),
+          unawaited(openScreen<void>(context, ref, '/record')),
     ),
     onResolve: () async {
       if (homeState.notSentCount > 1) {
