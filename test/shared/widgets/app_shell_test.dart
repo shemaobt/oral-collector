@@ -181,13 +181,13 @@ class _Loaded extends FakeApi {
 }
 
 class _CountingSync extends OnlineSync {
-  int sent = 0;
+  int _sent = 0;
 
   @override
   SyncState build() => const SyncState(isOnline: true, pendingCount: 1);
 
   @override
-  Future<void> syncAll() async => sent++;
+  Future<void> syncAll() async => _sent++;
 }
 
 class _NothingKept extends FakeLocal {
@@ -1257,7 +1257,7 @@ void main() {
         expect(find.byType(AlertDialog), findsNothing);
         expect(find.byType(ProfileScreen), findsOneWidget);
         expect(app.read(authNotifierProvider).isAuthenticated, isTrue);
-        expect(sync.sent, 0);
+        expect(sync._sent, 0);
         expectStillRecording(app);
       });
     }
@@ -1275,7 +1275,7 @@ void main() {
         expect(switch (door) {
           'Log Out' => !app.read(authNotifierProvider).isAuthenticated,
           'Delete Account' => find.byType(AlertDialog).evaluate().length == 1,
-          _ => sync.sent == 1,
+          _ => sync._sent == 1,
         }, isTrue);
       });
     }
