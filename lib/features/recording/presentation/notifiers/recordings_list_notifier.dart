@@ -380,11 +380,12 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     state = state.copyWith(isLoadingMore: true);
 
     try {
-      final serverPage = await _listPage(
+      final serverPage = await _apiRepo.listRecordings(
         projectId,
         offset: _serverOffset,
+        limit: _pageSize,
+        anyReviewFlag: state.view == RecordingsView.missing,
         filter: state.filter,
-        anyMissing: state.view == RecordingsView.missing,
       );
       // A fetchRecordings started after us reset the list and offset; applying
       // this page now would append a stale page, so discard it.
@@ -522,11 +523,12 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final filter = state.filter;
     final anyMissing = state.view == RecordingsView.missing;
 
-    final serverRecordings = await _listPage(
+    final serverRecordings = await _apiRepo.listRecordings(
       projectId,
       offset: 0,
+      limit: _pageSize,
+      anyReviewFlag: anyMissing,
       filter: filter,
-      anyMissing: anyMissing,
     );
     final localRecordings =
         (await _loadLocal(projectId)) ?? const <LocalRecordingEntity>[];
@@ -576,23 +578,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       serverOffset: serverRecordings.length,
     );
   }
-
-  Future<List<ServerRecording>> _listPage(
-    String projectId, {
-    required int offset,
-    required RecordingFilter filter,
-    required bool anyMissing,
-  }) => _apiRepo.listRecordings(
-    projectId,
-    offset: offset,
-    limit: _pageSize,
-    userId: filter.userId,
-    storytellerId: filter.storytellerId,
-    anyReviewFlag: anyMissing,
-    genreId: filter.genreId,
-    subcategoryId: filter.subcategoryId,
-    onlyNeedsCleaning: filter.onlyNeedsCleaning,
-  );
 
   /// Feeds a paginated page into the sweep [_fetchAndMerge] started and, once
   /// the sweep ends, hands what no page showed to [_eraseDeletedOnServer] as

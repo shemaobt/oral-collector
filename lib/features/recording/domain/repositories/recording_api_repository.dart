@@ -24,14 +24,10 @@ abstract class RecordingApiRepository {
     String projectId, {
     int offset = 0,
     int limit = 50,
-    String? userId,
-    String? storytellerId,
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
-    String? genreId,
-    String? subcategoryId,
-    bool onlyNeedsCleaning = false,
+    RecordingFilter filter = noRecordingFilter,
   });
   Future<int> countRecordings(
     String projectId, {

@@ -68,8 +68,14 @@ void main() {
     await repo.listRecordings(
       'p-1',
       reviewFlag: 'missing_storyteller',
-      userId: 'u-1',
       title: 'My Recording',
+      filter: (
+        genreId: null,
+        subcategoryId: null,
+        storytellerId: null,
+        userId: 'u-1',
+        onlyNeedsCleaning: false,
+      ),
     );
 
     expect(requested.queryParameters['review_flag'], 'missing_storyteller');

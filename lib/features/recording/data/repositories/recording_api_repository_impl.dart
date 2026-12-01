@@ -39,29 +39,24 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
     String projectId, {
     int offset = 0,
     int limit = 50,
-    String? userId,
-    String? storytellerId,
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
-    String? genreId,
-    String? subcategoryId,
-    bool onlyNeedsCleaning = false,
+    RecordingFilter filter = noRecordingFilter,
   }) async {
     final params = <String, String>{
       'project_id': projectId,
       'offset': '$offset',
       'limit': '$limit',
-      if (userId != null && userId.isNotEmpty) 'user_id': userId,
-      if (storytellerId != null && storytellerId.isNotEmpty)
-        'storyteller_id': storytellerId,
       if (title != null && title.isNotEmpty) 'title': title,
       if (reviewFlag != null && reviewFlag.isNotEmpty)
         'review_flag': reviewFlag,
       if (anyReviewFlag) 'any_review_flag': 'true',
-      'genre_id': ?genreId,
-      'subcategory_id': ?subcategoryId,
-      if (onlyNeedsCleaning) 'cleaning_status': 'needs_cleaning',
+      'genre_id': ?filter.genreId,
+      'subcategory_id': ?filter.subcategoryId,
+      'storyteller_id': ?filter.storytellerId,
+      'user_id': ?filter.userId,
+      if (filter.onlyNeedsCleaning) 'cleaning_status': 'needs_cleaning',
     };
     // encodeComponent, not encodeQueryComponent: the latter writes a space as
     // `+`, which only means space in form-encoded bodies. `%20` is unambiguous

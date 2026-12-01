@@ -20,6 +20,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
@@ -88,14 +89,10 @@ class _Api extends FakeApi {
     String projectId, {
     int offset = 0,
     int limit = 50,
-    String? userId,
-    String? storytellerId,
     String? title,
     String? reviewFlag,
     bool anyReviewFlag = false,
-    String? genreId,
-    String? subcategoryId,
-    bool onlyNeedsCleaning = false,
+    RecordingFilter filter = noRecordingFilter,
   }) async => deleted ? [] : [serverRecording];
 }
 
