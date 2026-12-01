@@ -522,8 +522,9 @@ class LocalRecordingRepository {
   /// recording cannot drop one another's field.
   Future<void> markMetadataPending(
     String id,
-    Set<PendingMetadataField> fields,
-  ) async {
+    Set<PendingMetadataField> fields, {
+    required String? editedBy,
+  }) async {
     if (fields.isEmpty) return;
     await _db.transaction(() async {
       final row = await getRecordingById(id);
@@ -537,6 +538,7 @@ class LocalRecordingRepository {
           metadataSyncStatus: const Value(MetadataSyncStatus.pending),
           metadataRetryCount: const Value(0),
           metadataLastRetryAt: const Value(null),
+          metadataEditedByUserId: Value(editedBy),
         ),
       );
     });
@@ -947,6 +949,7 @@ class LocalRecordingRepository {
     required double newDurationSeconds,
     required int newFileSizeBytes,
     String? newFormat,
+    required String? editedBy,
   }) async {
     return _db.transaction(() async {
       final row = await getRecordingById(recordingId);
@@ -960,7 +963,9 @@ class LocalRecordingRepository {
         newFormat: onServer ? null : newFormat,
       );
       if (onServer) {
-        await markMetadataPending(recordingId, {PendingMetadataField.audio});
+        await markMetadataPending(recordingId, {
+          PendingMetadataField.audio,
+        }, editedBy: editedBy);
       }
       return true;
     });

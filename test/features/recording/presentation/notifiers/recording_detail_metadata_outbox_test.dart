@@ -43,6 +43,8 @@ import 'package:oral_collector/features/storyteller/domain/repositories/storytel
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 
+import '../../../../support/signed_in.dart';
+
 const recordingId = 'rec-1';
 
 Storyteller teller(String id) => Storyteller(
@@ -172,6 +174,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        signedInAs('user-a'),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         localRecordingStreamProvider(
           recordingId,
@@ -209,6 +212,10 @@ void main() {
 
       expect(await owed(), {PendingMetadataField.cleaningStatus});
       expect(await outboxStatus(), MetadataSyncStatus.pending);
+      expect(
+        (await repo.getRecordingById(recordingId))!.metadataEditedByUserId,
+        'user-a',
+      );
     });
 
     test('moveCategory owes the category it moved', () async {

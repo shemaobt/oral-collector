@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/errors/app_exception.dart' show ConflictException;
@@ -500,7 +501,11 @@ class RecordingDetailNotifier
   }) async {
     if (kIsWeb || _disposed) return;
     if (owed) {
-      await _localRepo.markMetadataPending(id, fields);
+      await _localRepo.markMetadataPending(
+        id,
+        fields,
+        editedBy: ref.read(authNotifierProvider).currentUser?.id,
+      );
     } else {
       await _localRepo.clearPendingMetadataFields(id, fields);
     }
