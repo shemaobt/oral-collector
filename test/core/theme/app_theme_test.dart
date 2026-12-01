@@ -240,6 +240,32 @@ void main() {
           expect(theme.listTileTheme.subtitleTextStyle!.fontFamilyFallback, [
             _noto,
           ]);
+          expect(theme.chipTheme.secondaryLabelStyle!.fontFamilyFallback, [
+            _noto,
+          ]);
+          expect(theme.primaryTextTheme.bodyMedium!.fontFamilyFallback, [
+            _noto,
+          ]);
+          expect(_on(theme.popupMenuTheme.labelTextStyle)!.fontFamilyFallback, [
+            _noto,
+          ]);
+          expect(
+            _on(theme.menuButtonTheme.style!.textStyle)!.fontFamilyFallback,
+            [_noto],
+          );
+          if (theme.brightness == Brightness.light) {
+            expect(
+              _on(theme.textButtonTheme.style!.textStyle)!.fontFamilyFallback,
+              [_noto],
+            );
+            expect(
+              theme
+                  .navigationRailTheme
+                  .selectedLabelTextStyle!
+                  .fontFamilyFallback,
+              [_noto],
+            );
+          }
         },
       );
 
