@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,8 @@ import 'package:oral_collector/features/recording/data/services/segmented_record
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/signed_in.dart';
 
 class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
@@ -55,6 +58,7 @@ void main() {
     repo = RecordingSessionRepository(db);
     container = ProviderContainer(
       overrides: [
+        signedInAs('user-a'),
         appDatabaseProvider.overrideWithValue(db),
         recoveryCoordinatorProvider.overrideWith(
           (ref) => RecoveryCoordinator(
@@ -117,6 +121,7 @@ void main() {
       await repo.insertSession(
         RecordingSessionsCompanion.insert(
           id: 'killed',
+          userId: const Value('user-a'),
           projectId: 'proj-1',
           genreId: 'genre-1',
           startedAt: DateTime(2026, 8, 11),

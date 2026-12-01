@@ -668,8 +668,14 @@ Path: @/lib/features/recording/data
   the next launch. The full rationale — why once, why both legs of the
   predicate, why no migration — lives with the anchor invariant in
   [repositories/docs.md](repositories/docs.md).
+- **A session belongs to who recorded it (ENG-3302).** Both start paths write
+  the signed-in person into `userId`. `refresh()` lists only that person's
+  crashed sessions (none with nobody signed in), re-runs when the signed-in
+  person changes, and drops a result computed for someone who has since left.
+  The startup sweeps stay unfiltered: another person's session and audio are
+  left on the device untouched.
 - **`RecoveryCoordinator.refresh()` never touches a torn-down ref (ENG-140
-  F22).** `refresh()` reads `findCrashedSessions()` and other providers across
+  F22).** `refresh()` reads `findCrashedSessions(userId)` and other providers across
   several awaits, then writes the derived list to
   `interruptedSessionsProvider.notifier.state`. Because the coordinator's
   backing provider can be disposed mid-await (the recovery UI unmounts), the

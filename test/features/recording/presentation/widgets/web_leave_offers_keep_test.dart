@@ -57,6 +57,8 @@ import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 const _keepForLaterLabel = 'Keep for later';
 const _discardLabel = 'Discard';
 
@@ -132,6 +134,7 @@ late StreamController<RecordState> _recorderState;
 /// microtask adiado, e derrubar o container com ele na fila lança.
 ProviderContainer _makeWebContainer() => ProviderContainer(
   overrides: [
+    signedInAs('user-a'),
     appDatabaseProvider.overrideWithValue(_db),
     isWebPlatformProvider.overrideWithValue(true),
     webAudioRecorderFactoryProvider.overrideWithValue(() => _recorder),

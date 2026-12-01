@@ -41,6 +41,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
 class _FakeRecordConfig extends Fake implements RecordConfig {}
@@ -100,6 +102,7 @@ void main() {
 
     container = ProviderContainer(
       overrides: [
+        signedInAs('user-a'),
         appDatabaseProvider.overrideWithValue(db),
         isWebPlatformProvider.overrideWithValue(true),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
@@ -268,6 +271,7 @@ void main() {
       // varredura tem de continuar acontecendo.
       final native = ProviderContainer(
         overrides: [
+          signedInAs('user-a'),
           appDatabaseProvider.overrideWithValue(db),
           recoveryCoordinatorProvider.overrideWith(
             (ref) => RecoveryCoordinator(
@@ -284,6 +288,7 @@ void main() {
           .insertSession(
             RecordingSessionsCompanion.insert(
               id: 'sess-native',
+              userId: const Value('user-a'),
               projectId: 'project-1',
               genreId: 'genre-1',
               startedAt: DateTime(2026, 8, 12),
