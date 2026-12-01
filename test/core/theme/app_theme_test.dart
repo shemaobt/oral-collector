@@ -39,6 +39,7 @@ const _sans = 'Geist';
 const _noto = 'NotoSans';
 const _lettersGeistLacks = 'ɛɔɓɗƙƴǝɨʉɲɣɖʋɩ';
 const _dotted = 'ṣ';
+const _geistText = 'Oral Collector: né, ñ, ç, 123';
 final _sansSizes = {13.0, 15.0, 17.0, 24.0};
 final _sansWeights = {FontWeight.w500, FontWeight.w600};
 
@@ -375,6 +376,40 @@ void main() {
 
         final themed = await _paint(tester, body(), _lettersGeistLacks);
         final direct = await _paint(tester, noto, _lettersGeistLacks);
+
+        expect(themed, direct);
+      });
+
+      for (final (base, mark) in const [
+        ('ɛ', '\u0301'),
+        ('ɔ', '\u0300'),
+        ('n', '\u0329'),
+        ('e', '\u0331'),
+      ]) {
+        testWidgets('$base with mark U+${mark.codeUnitAt(0).toRadixString(16)} '
+            'paints like Noto Sans at $weight', (tester) async {
+          final noto = body().copyWith(
+            fontFamily: _noto,
+            fontFamilyFallback: const <String>[],
+          );
+          final geist = body().copyWith(fontFamilyFallback: const <String>[]);
+
+          final themed = await _paint(tester, body(), '$base$mark');
+          final direct = await _paint(tester, noto, '$base$mark');
+
+          expect(themed, direct);
+          expect(themed, isNot(await _paint(tester, geist, '$base$mark')));
+          expect(themed, isNot(await _paint(tester, body(), base)));
+        });
+      }
+
+      testWidgets('text Geist already draws paints as Geist at $weight', (
+        tester,
+      ) async {
+        final geist = body().copyWith(fontFamilyFallback: const <String>[]);
+
+        final themed = await _paint(tester, body(), _geistText);
+        final direct = await _paint(tester, geist, _geistText);
 
         expect(themed, direct);
       });
