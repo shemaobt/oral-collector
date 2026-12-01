@@ -242,7 +242,10 @@ Path: @/lib/features/recording/presentation
   a **30 s timeout** on the call, matching the upload paths' `_apiTimeout`: the
   save blocks on this answer and the shared HTTP client bounds only the connect
   phase, so a connected-but-silent server would otherwise hold the saving
-  spinner up forever. The web
+  spinner up forever. A holder that is this form's own recording (ENG-3288,
+  `isOwnServerRecording`) does not count as taken: a press whose answer was
+  lost must not block the next one, so the form keeps one recording instant
+  across every press of the same recording. The web
   direct-upload path additionally catches `ConflictException` from the create
   call and shows the same message. On native the create happens later in the
   sync engine, which parks the row in `uploadStatus='failed_conflict'`; the

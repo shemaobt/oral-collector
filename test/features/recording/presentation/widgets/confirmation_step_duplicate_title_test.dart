@@ -19,7 +19,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
@@ -63,6 +66,24 @@ class _RecordingRepositorySpy implements LocalRecordingRepository {
       throw UnimplementedError('${invocation.memberName} not expected in test');
 }
 
+class _LostFirstAnswerSpy extends _RecordingRepositorySpy {
+  final attempts = <LocalRecordingEntity>[];
+
+  @override
+  Future<void> saveRecording(LocalRecordingEntity entity) async {
+    attempts.add(entity);
+    if (attempts.length == 1) throw Exception('answer lost');
+    saved.add(entity);
+  }
+}
+
+class _SignedIn extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(id: 'user-1', email: 'a@x.org', isPlatformAdmin: false),
+  );
+}
+
 /// Stands in for the dedup-aware backend: echoes the queried title back as an
 /// existing recording when [taken], or fails the lookup when [failure] is set.
 class _TitleLookupApiRepo implements RecordingApiRepository {
@@ -74,6 +95,8 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
   /// A connected-but-silent server: the request is accepted and simply never
   /// answered, which no error path can rescue.
   final bool hang;
+
+  ServerRecording? holder;
 
   @override
   Future<List<ServerRecording>> listRecordings(
@@ -88,6 +111,8 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
     if (hang) return Completer<List<ServerRecording>>().future;
     final error = failure;
     if (error != null) throw error;
+    final held = holder;
+    if (held != null) return [held];
     if (!taken) return const [];
     return [
       ServerRecording(
@@ -172,10 +197,12 @@ ProviderContainer _container({
   required _TitleLookupApiRepo api,
   bool isOnline = true,
   bool realSync = false,
+  bool signedIn = false,
   RecordingSessionRepository? sessions,
 }) {
   return ProviderContainer(
     overrides: [
+      if (signedIn) authNotifierProvider.overrideWith(_SignedIn.new),
       if (realSync)
         connectivityServiceProvider.overrideWithValue(_Offline())
       else
@@ -312,6 +339,46 @@ void main() {
       find.byType(ElevatedButton),
     );
     expect(saveButton.onPressed, isNotNull);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
+  testWidgets('a second save finds the name held by its own first attempt', (
+    tester,
+  ) async {
+    final repo = _LostFirstAnswerSpy();
+    final api = _TitleLookupApiRepo();
+    final container = _container(repo: repo, api: api, signedIn: true);
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(_harness(container));
+    await tester.pump();
+    await _pickStorytellerAndSave(tester);
+    final first = repo.attempts.single;
+    api.holder = ServerRecording(
+      id: 'srv-own',
+      projectId: _projectId,
+      genreId: 'g1',
+      userId: 'user-1',
+      title: first.title,
+      durationSeconds: 5,
+      fileSizeBytes: first.fileSizeBytes,
+      format: 'm4a',
+      uploadStatus: 'local',
+      cleaningStatus: 'none',
+      recordedAt: first.recordedAt,
+    );
+
+    await tester.runAsync(() async {
+      await tester.tap(find.byType(ElevatedButton));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.textContaining('already exists'), findsNothing);
+    expect(repo.saved.single.recordedAt, first.recordedAt);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump();

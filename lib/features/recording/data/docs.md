@@ -220,6 +220,9 @@ Path: @/lib/features/recording/data
   private `_UploaderException` remains only for failures that are *not* an
   API status: the GCS PUT, a CRC32C mismatch, a non-https upload URL, and a
   failed resumable transfer — all genuinely transient, all correctly retried.
+  **A create 409 held by this same recording is not a taken title
+  (ENG-3288):** the uploader adopts the holder `findOwnServerRecording` finds
+  and sends the audio into it.
   **A 409 is only a taken title when it comes from the create call.** The
   backend deduplicates `POST /api/oc/recordings` on `(project_id, title)`, so
   that one 409 is a name clash the user can resolve by renaming; it is tagged

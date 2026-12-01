@@ -18,6 +18,8 @@ import 'package:oral_collector/features/recording/data/services/direct_recording
 import 'package:oral_collector/features/recording/data/services/web_audio_sweeper.dart';
 import 'package:oral_collector/features/sync/data/services/resumable_upload_service.dart';
 
+import '../../../../support/sync_engine_api.dart';
+
 /// A browser upload over 5 MB goes the resumable way, which writes a shadow row
 /// before the first byte leaves. When that upload is cut short the row survives
 /// the reload, and it is the only thing left that could lead back to the audio
@@ -90,6 +92,7 @@ void main() {
   DirectRecordingUploader uploaderThat(ResumableUploadService resumable) =>
       DirectRecordingUploader(
         client: auth,
+        recordingApi: apiRepoFor(auth),
         resumableUploadService: resumable,
         recordingRepo: repo,
       );
