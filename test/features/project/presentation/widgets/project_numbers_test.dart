@@ -61,14 +61,23 @@ void main() {
     expect(_ink(tester, '3'), isNot(_ink(tester, '1240')));
   });
 
-  testWidgets('a wide number on a phone is never cut', (tester) async {
+  testWidgets('a wide number on a phone shrinks to fit, never cut', (
+    tester,
+  ) async {
     await _pump(tester, 1240);
 
     expect(tester.takeException(), isNull);
     final row = tester.getRect(find.byType(ProjectNumbers));
-    for (final number in find.byType(BrushNumber).evaluate()) {
-      final rect = tester.getRect(find.byWidget(number.widget));
+    final numbers = find.byType(BrushNumber).evaluate();
+    expect(numbers, isNotEmpty);
+    for (final number in numbers) {
+      final finder = find.byWidget(number.widget);
+      final rect = tester.getRect(finder);
       expect(rect.right, lessThanOrEqualTo(row.right));
     }
+    final wide = find
+        .byWidgetPredicate((w) => w is BrushNumber && w.text == '1240')
+        .first;
+    expect(tester.getRect(wide).height, lessThan(tester.getSize(wide).height));
   });
 }
