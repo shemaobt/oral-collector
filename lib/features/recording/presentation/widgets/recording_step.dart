@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
@@ -22,6 +23,7 @@ import '../../data/services/storage_guard.dart';
 import '../notifiers/input_device_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
+import 'block_navigation_dialog.dart';
 import 'control_button.dart';
 import 'finalizing_overlay.dart';
 import 'finalizing_status_card.dart';
@@ -121,6 +123,13 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     if (result != null) {
       widget.onRecordingComplete(result);
     }
+  }
+
+  Future<void> _handleDiscard(RecordingSessionNotifier notifier) async {
+    if (!await showBlockNavigationDialog(context)) return;
+    await notifier.discardRecording();
+    if (!mounted) return;
+    popOrGo(context, '/home');
   }
 
   Future<void> _handleRecordTap(
@@ -261,8 +270,14 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final interrupted = ref.watch(interruptedSessionsProvider);
     final hasInterruptedAndReady = isReady && interrupted.isNotEmpty;
 
-    return PopScope(
-      canPop: !isFinalizingOrError,
+    final nothingBeneath = !Navigator.of(context).canPop();
+
+    return PopScope<Object?>(
+      canPop: !isFinalizingOrError && !nothingBeneath,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || isFinalizingOrError) return;
+        context.go('/home');
+      },
       child: SizedBox.expand(
         child: ColoredBox(
           color: colors.background,
@@ -455,14 +470,14 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                   button: true,
                   label: l10n.recording_minimizeSpoken,
                   excludeSemantics: true,
-                  onTap: () => Navigator.of(context).maybePop(),
+                  onTap: () => popOrGo(context, '/home'),
                   child: AppButton(
                     label: l10n.recording_minimize,
                     sign: Sign.next,
                     signTurns: 0.25,
                     tone: HandCutButtonTone.quiet,
                     size: HandCutButtonSize.small,
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed: () => popOrGo(context, '/home'),
                   ),
                 ),
                 if (resumed) ...[
@@ -540,7 +555,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                   ControlButton(
                     sign: Sign.trash,
                     label: l10n.recording_discard,
-                    onTap: () => Navigator.of(context).maybePop(),
+                    onTap: () => _handleDiscard(notifier),
                   ),
                 ],
               ),

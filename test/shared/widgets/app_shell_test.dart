@@ -33,6 +33,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/input_d
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
+import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
@@ -62,6 +64,22 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
   Future<void> discardRecording() async {
     _discardCallCount++;
     state = const RecordingState();
+  }
+
+  void stopFromOutside(RecordingResult result) =>
+      state = RecordingState(autoStoppedResult: result);
+
+  @override
+  Future<bool> startRecording(
+    String genreId,
+    String subcategoryId, {
+    String? projectId,
+    String? genreName,
+    String? subcategoryName,
+    bool Function()? stillWanted,
+  }) async {
+    state = const RecordingState(isRecording: true, sessionId: 'second');
+    return true;
   }
 }
 
@@ -961,6 +979,159 @@ void main() {
       find.text('Saving your recording — please wait a moment.'),
       findsNothing,
     );
+  });
+
+  group('a minimised recording goes on (ENG-3123)', () {
+    late AppDatabase db;
+    late _FakeRecordingSessionNotifier rec;
+
+    const inCourse = RecordingState(
+      isRecording: true,
+      sessionId: 's1',
+      elapsed: Duration(minutes: 3, seconds: 12),
+    );
+
+    setUp(() {
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      rec = _FakeRecordingSessionNotifier(inCourse);
+    });
+
+    Future<ProviderContainer> minimisedAt(
+      WidgetTester tester,
+      String path,
+    ) async {
+      final app = await pumpApp(
+        tester,
+        at: path,
+        overrides: [
+          recordingSessionNotifierProvider.overrideWith(() => rec),
+          storageGuardProvider.overrideWithValue(_Storage()),
+          homeNotifierProvider.overrideWith(_QuietHome.new),
+          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
+          appDatabaseProvider.overrideWithValue(db),
+        ],
+      );
+      addTearDown(db.close);
+      return app;
+    }
+
+    Future<void> openRecordingScreen(WidgetTester tester) async {
+      await tester.tap(find.bySemanticsLabel('Record tab'));
+      await settle(tester);
+      expect(find.byType(RecordingStep), findsOneWidget);
+    }
+
+    void expectStillRecording(ProviderContainer app) {
+      final session = app.read(recordingSessionNotifierProvider);
+      expect(session.isRecording, isTrue);
+      expect(session.sessionId, 's1');
+    }
+
+    final leaves = [
+      ('«Minimize»', (WidgetTester t) => t.tap(find.text('Minimize'))),
+      ('the back gesture', (WidgetTester t) => t.binding.handlePopRoute()),
+    ];
+
+    for (final (origin, screen) in [
+      ('/home', HomeScreen),
+      ('/recordings', RecordingsListScreen),
+    ]) {
+      for (final (name, leave) in leaves) {
+        testWidgets('$name from a recording opened on $origin lands back '
+            'there, asking nothing', (tester) async {
+          final app = await minimisedAt(tester, origin);
+          await openRecordingScreen(tester);
+
+          await leave(tester);
+          await settle(tester);
+
+          expect(find.byType(screen), findsOneWidget);
+          expect(find.byType(RecordingStep), findsNothing);
+          expect(find.text('Recording in progress'), findsNothing);
+          expectStillRecording(app);
+        });
+      }
+    }
+
+    for (final (name, leave) in leaves) {
+      testWidgets('$name with nothing beneath lands on Home', (tester) async {
+        final app = await minimisedAt(tester, '/record-flow');
+        expect(find.byType(RecordingStep), findsOneWidget);
+
+        await leave(tester);
+        await settle(tester);
+
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expectStillRecording(app);
+      });
+    }
+
+    testWidgets('paused, «Minimize» and the disc bring back the same session '
+        'still paused at 3:12', (tester) async {
+      rec = _FakeRecordingSessionNotifier(inCourse.copyWith(isPaused: true));
+      final app = await minimisedAt(tester, '/home');
+      await openRecordingScreen(tester);
+      await tester.tap(find.text('Minimize'));
+      await settle(tester);
+
+      await openRecordingScreen(tester);
+
+      expectStillRecording(app);
+      expect(find.text('Paused'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('3:12')), findsOneWidget);
+    });
+
+    testWidgets('«Discard» still asks before discarding', (tester) async {
+      final app = await minimisedAt(tester, '/home');
+      await openRecordingScreen(tester);
+
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+      expect(find.text('Recording in progress'), findsOneWidget);
+      await tester.tap(find.text('Discard and leave'));
+      await settle(tester);
+
+      expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('a tap on «Recordings» opens the list and the session still '
+        'records', (tester) async {
+      final app = await minimisedAt(tester, '/home');
+
+      await tester.tap(find.bySemanticsLabel('Recordings tab'));
+      await settle(tester);
+
+      expect(find.byType(RecordingsListScreen), findsOneWidget);
+      expectStillRecording(app);
+
+      await openRecordingScreen(tester);
+      expectStillRecording(app);
+    });
+
+    for (final inView in [false, true]) {
+      testWidgets('a stop from the notification on «Recordings» (recording '
+          'screen in view: $inView) opens one form with that recording, over '
+          'the list', (tester) async {
+        await minimisedAt(tester, '/recordings');
+        if (inView) await openRecordingScreen(tester);
+
+        rec.stopFromOutside(
+          const RecordingResult(filePath: '/s.m4a', durationSeconds: 192),
+        );
+        await settle(tester);
+
+        expect(
+          find.byType(SaveRecordingForm, skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.textContaining(RegExp('^3:12 · ')), findsOneWidget);
+        expect(
+          find.byType(RecordingsListScreen, skipOffstage: false),
+          findsOneWidget,
+        );
+      });
+    }
   });
 
   group('the person at the foot of the web menu (ENG-3039)', () {
