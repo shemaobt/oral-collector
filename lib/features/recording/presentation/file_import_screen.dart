@@ -22,6 +22,7 @@ import '../../../core/platform/web_file_picker.dart' as web_picker;
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../shared/utils/error_helpers.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
@@ -492,10 +493,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       if (mounted) {
         setState(() => _isSaving = false);
         final l10n = AppLocalizations.of(context);
-        showErrorNotice(
+        showQuickNotice(
           context,
-          e,
-          template: l10n.import_saveError,
+          l10n.import_saveError(friendlyErrorFor(e, l10n)),
+          tone: QuickNoticeTone.failed,
           action: kIsWeb
               ? null
               : QuickNoticeAction(l10n.common_retry, () => unawaited(_save())),
