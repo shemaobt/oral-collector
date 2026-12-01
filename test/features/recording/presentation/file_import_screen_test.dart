@@ -79,17 +79,14 @@ class _Picker extends FilePicker {
   ]);
 }
 
-class _SecondWriteFailsOnce extends LocalRecordingRepository {
-  _SecondWriteFailsOnce(super.db);
+class _Repo extends LocalRecordingRepository {
+  _Repo(super.db, this.beforeInsert);
 
-  var _failed = false;
+  final FutureOr<void> Function(String? title) beforeInsert;
 
   @override
   Future<void> insertRecording(LocalRecordingsCompanion data) async {
-    if (!_failed && data.title.value == 'canto-roca') {
-      _failed = true;
-      throw const FileSystemException('No space left on device');
-    }
+    await beforeInsert(data.title.value);
     await super.insertRecording(data);
   }
 }
@@ -120,7 +117,7 @@ void main() {
     addTearDown(db.close);
   });
 
-  Future<void> openImport(
+  Future<GoRouter> openImport(
     WidgetTester tester,
     List<String> chosen, {
     LocalRecordingRepository? repo,
@@ -173,13 +170,18 @@ void main() {
       ),
     );
     unawaited(router.push('/import-file'));
+    return router;
   }
 
-  Future<void> waitFor(WidgetTester tester, String text) async {
-    for (var i = 0; i < 250 && find.text(text).evaluate().isEmpty; i++) {
+  Future<void> until(WidgetTester tester, bool Function() done) async {
+    for (var i = 0; i < 250 && !done(); i++) {
       await tester.runAsync(() => Future<void>.delayed(Durations.short1));
       await tester.pump(Durations.short1);
     }
+  }
+
+  Future<void> waitFor(WidgetTester tester, String text) async {
+    await until(tester, () => find.text(text).evaluate().isNotEmpty);
     await tester.pumpAndSettle();
     expect(find.text(text), findsOneWidget);
   }
@@ -221,18 +223,90 @@ void main() {
     await waitFor(tester, l10nEn.import_importedCount(1));
   });
 
-  testWidgets('a failed write keeps the first file; retry writes the second', (
+  testWidgets('leaving the screen mid-import still writes every file', (
     tester,
   ) async {
-    await openImport(tester, [wav, m4a], repo: _SecondWriteFailsOnce(db));
-    await waitFor(tester, l10nEn.common_retry);
-    final kept = (await rows(tester)).single;
-    expect(kept.title, 'relato-aldeia');
-
-    await tester.tap(find.text(l10nEn.common_retry));
+    final gate = Completer<void>();
+    var held = false;
+    final repo = _Repo(db, (title) {
+      if (title != 'canto-roca') return null;
+      held = true;
+      return gate.future;
+    });
+    final router = await openImport(tester, [m4a, wav], repo: repo);
+    await until(tester, () => held);
+    router.pop();
+    await tester.pumpAndSettle();
+    gate.complete();
     await waitFor(tester, l10nEn.import_importedCount(2));
 
-    final titles = {for (final r in await rows(tester)) r.title: r.id};
-    expect(titles, {'relato-aldeia': kept.id, 'canto-roca': isNotNull});
+    expect(find.text('list'), findsOneWidget);
+    expect((await rows(tester)).map((r) => r.title).toSet(), {
+      'canto-roca',
+      'relato-aldeia',
+    });
+  });
+
+  for (final leave in [false, true]) {
+    testWidgets('a failed write keeps the first file; retry writes only the '
+        'second${leave ? ' after leaving the screen' : ''}', (tester) async {
+      var failed = false;
+      final repo = _Repo(db, (title) {
+        if (title != 'canto-roca' || failed) return;
+        failed = true;
+        throw const FileSystemException('No space left on device');
+      });
+      final router = await openImport(tester, [wav, m4a], repo: repo);
+      await waitFor(tester, l10nEn.common_retry);
+      final kept = (await rows(tester)).single;
+      expect(kept.title, 'relato-aldeia');
+
+      if (leave) {
+        router.pop();
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text(l10nEn.common_retry));
+      await tester.pump();
+      expect(find.text(l10nEn.import_chooseFile), findsNothing);
+      await waitFor(tester, l10nEn.import_importedCount(2));
+
+      final written = await rows(tester);
+      expect(written, hasLength(2));
+      expect(
+        {for (final r in written) r.title: r.id},
+        {'relato-aldeia': kept.id, 'canto-roca': isNotNull},
+      );
+    });
+  }
+
+  testWidgets('a retry while another save runs writes nothing twice', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    var cantoWrites = 0;
+    final repo = _Repo(db, (title) {
+      if (title != 'canto-roca') return null;
+      cantoWrites++;
+      if (cantoWrites == 1) {
+        throw const FileSystemException('No space left on device');
+      }
+      return cantoWrites == 2 ? gate.future : null;
+    });
+    await openImport(tester, [wav, m4a], repo: repo);
+    await waitFor(tester, l10nEn.common_retry);
+
+    final third = File(m4a).copySync('${sources.path}/terceiro.m4a').path;
+    FilePicker.platform = _Picker([third]);
+    await tester.tap(find.text(l10nEn.import_chooseFile));
+    await until(tester, () => cantoWrites == 2);
+    await tester.tap(find.text(l10nEn.common_retry));
+    gate.complete();
+    await waitFor(tester, l10nEn.import_importedCount(3));
+
+    expect((await rows(tester)).map((r) => r.title).toList()..sort(), [
+      'canto-roca',
+      'relato-aldeia',
+      'terceiro',
+    ]);
   });
 }
