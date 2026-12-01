@@ -141,7 +141,7 @@ void main() {
       );
       AppButton button(String label) =>
           tester.widget(find.widgetWithText(AppButton, label));
-      expect(button('Cancelar').tone, HandCutButtonTone.quietOnCard);
+      expect(button('Cancelar').tone, HandCutButtonTone.quiet);
       expect(button('Sair mesmo assim').tone, HandCutButtonTone.danger);
     });
 
