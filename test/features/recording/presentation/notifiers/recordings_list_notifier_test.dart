@@ -3297,6 +3297,205 @@ void main() {
     });
   });
 
+  group('a filter asks the server', () {
+    RecordingFilter only({String? genre, String? sub, bool cleaning = false}) =>
+        (
+          genreId: genre,
+          subcategoryId: sub,
+          storytellerId: null,
+          userId: null,
+          onlyNeedsCleaning: cleaning,
+        );
+
+    String genreOf(int i) => switch (i) {
+      < 50 when i % 10 == 0 => 'narrativa',
+      >= 50 && < 75 => 'narrativa',
+      >= 75 && < 85 => 'poetico',
+      _ => 'other',
+    };
+
+    final held = [
+      for (var i = 0; i < 200; i++)
+        ServerRecording(
+          id: 's$i',
+          projectId: 'proj-1',
+          genreId: genreOf(i),
+          subcategoryId: i % 7 == 0 ? 'sub-x' : null,
+          durationSeconds: 30,
+          fileSizeBytes: 2048,
+          format: 'm4a',
+          uploadStatus: 'uploaded',
+          cleaningStatus: i % 9 == 0 ? 'needs_cleaning' : 'none',
+          recordedAt: DateTime(2026, 2, 1).subtract(Duration(minutes: i)),
+        ),
+    ];
+
+    bool matches(ServerRecording r, RecordingFilter f) =>
+        (f.genreId == null || r.genreId == f.genreId) &&
+        (f.subcategoryId == null || r.subcategoryId == f.subcategoryId) &&
+        (!f.onlyNeedsCleaning || r.cleaningStatus == 'needs_cleaning');
+
+    List<String> idsMatching(RecordingFilter f) => [
+      for (final r in held)
+        if (matches(r, f)) r.id,
+    ];
+
+    late List<RecordingFilter> asked;
+    late Map<String, Completer<void>> gates;
+
+    setUp(() {
+      asked = [];
+      gates = {};
+      when(() => local.getAllRecordings('proj-1')).thenAnswer((_) async => []);
+      when(
+        () => api.listRecordings(
+          'proj-1',
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          anyReviewFlag: any(named: 'anyReviewFlag'),
+          genreId: any(named: 'genreId'),
+          subcategoryId: any(named: 'subcategoryId'),
+          onlyNeedsCleaning: any(named: 'onlyNeedsCleaning'),
+        ),
+      ).thenAnswer((call) async {
+        final named = call.namedArguments;
+        final filter = only(
+          genre: named[#genreId] as String?,
+          sub: named[#subcategoryId] as String?,
+          cleaning: named[#onlyNeedsCleaning] as bool,
+        );
+        asked.add(filter);
+        await gates[filter.genreId]?.future;
+        return held
+            .where((r) => matches(r, filter))
+            .skip(named[#offset] as int)
+            .take(named[#limit] as int)
+            .toList();
+      });
+    });
+
+    List<String> shown(ProviderContainer c) => [
+      for (final r in c.read(recordingsListNotifierProvider).shownRecordings)
+        r.id,
+    ];
+
+    Future<List<String>> shownAfterPaging(ProviderContainer c) async {
+      final notifier = c.read(recordingsListNotifierProvider.notifier);
+      while (c.read(recordingsListNotifierProvider).hasMore) {
+        await notifier.loadMore();
+      }
+      return shown(c);
+    }
+
+    test('Narrativa lists all 30 the server holds, as «Ver» counts', () async {
+      final narrativa = only(genre: 'narrativa');
+      when(
+        () => api.countRecordings('proj-1', filter: narrativa),
+      ).thenAnswer((_) async => 30);
+      final container = makeContainer(online: true);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.fetchRecordings();
+      await notifier.previewFilter(narrativa);
+
+      await notifier.applyFilter(narrativa);
+
+      expect(asked.last, narrativa);
+      expect(shown(container), idsMatching(narrativa));
+      expect(
+        await shownAfterPaging(container),
+        hasLength(container.read(recordingsListNotifierProvider).previewCount!),
+      );
+    });
+
+    for (final (name, chosen, remove) in [
+      (
+        'genre',
+        only(genre: 'poetico'),
+        (RecordingsListNotifier n) => n.setGenreFilter(null),
+      ),
+      (
+        'subcategory',
+        only(sub: 'sub-x'),
+        (RecordingsListNotifier n) => n.setSubcategoryFilter(null),
+      ),
+      (
+        'cleaning switch',
+        only(cleaning: true),
+        (RecordingsListNotifier n) => n.applyFilter(noRecordingFilter),
+      ),
+    ]) {
+      test('the $name asks the server; removing it asks again', () async {
+        final container = makeContainer(online: true);
+        addTearDown(container.dispose);
+        final notifier = container.read(
+          recordingsListNotifierProvider.notifier,
+        );
+
+        await notifier.applyFilter(chosen);
+        expect(asked.last, chosen);
+        expect(shown(container), idsMatching(chosen));
+
+        await remove(notifier);
+        expect(asked, [chosen, noRecordingFilter]);
+      });
+    }
+
+    test('a slow answer for Narrativa never replaces Poético', () async {
+      gates['narrativa'] = Completer<void>();
+      final container = makeContainer(online: true);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+
+      final older = notifier.applyFilter(only(genre: 'narrativa'));
+      await notifier.applyFilter(only(genre: 'poetico'));
+      gates['narrativa']!.complete();
+      await older;
+
+      expect(shown(container), idsMatching(only(genre: 'poetico')));
+    });
+
+    test('paging a genre to its end asks about no local row', () async {
+      when(() => local.getAllRecordings('proj-1')).thenAnswer(
+        (_) async => [
+          _makeRecording('gone-here').copyWith(
+            genreId: 'other',
+            serverId: const Value('gone-on-server'),
+            uploadStatus: 'uploaded',
+          ),
+        ],
+      );
+      final container = makeContainer(online: true);
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .applyFilter(only(genre: 'other'));
+
+      expect(await shownAfterPaging(container), contains('gone-here'));
+      verifyNever(() => api.getRecording(any()));
+      verifyNever(() => local.deleteRecording(any()));
+    });
+
+    test('offline, a genre shows the device rows of that genre', () async {
+      when(() => local.getAllRecordings('proj-1')).thenAnswer(
+        (_) async => [
+          _makeRecording('r1'),
+          _makeRecording('r2').copyWith(genreId: 'narrativa'),
+        ],
+      );
+      final container = makeContainer(online: false);
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .applyFilter(only(genre: 'narrativa'));
+
+      expect(shown(container), ['r2']);
+      expect(asked, isEmpty);
+    });
+  });
+
   group('filter preview', () {
     const narrativa = (
       genreId: 'genre-1',

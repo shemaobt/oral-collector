@@ -39,8 +39,7 @@ final recordingsListNotifierProvider =
 
 typedef _Question = ({
   String projectId,
-  String? userId,
-  String? storytellerId,
+  RecordingFilter filter,
   bool anyMissing,
 });
 
@@ -227,8 +226,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final online = ref.read(syncNotifierProvider).isOnline;
     final question = (
       projectId: projectId,
-      userId: state.selectedUserId,
-      storytellerId: state.selectedStorytellerId,
+      filter: state.filter,
       anyMissing: state.view == RecordingsView.missing,
     );
     final answered = _answered;
@@ -262,9 +260,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         clearMissingOnServer: !sameProject,
       );
       final sameFilters =
-          answered == null ||
-          (answered.userId == question.userId &&
-              answered.storytellerId == question.storytellerId);
+          answered == null || answered.filter == question.filter;
       if (online && sameFilters) {
         unawaited(_showDevice(question, gen));
       }
@@ -384,13 +380,11 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     state = state.copyWith(isLoadingMore: true);
 
     try {
-      final serverPage = await _apiRepo.listRecordings(
+      final serverPage = await _listPage(
         projectId,
         offset: _serverOffset,
-        limit: _pageSize,
-        userId: state.selectedUserId,
-        storytellerId: state.selectedStorytellerId,
-        anyReviewFlag: state.view == RecordingsView.missing,
+        filter: state.filter,
+        anyMissing: state.view == RecordingsView.missing,
       );
       // A fetchRecordings started after us reset the list and offset; applying
       // this page now would append a stale page, so discard it.
@@ -525,17 +519,14 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     // response be mistaken for a whole-project answer once the user clears the
     // filter, and the generation counter in the caller does not help — it
     // discards the stale list, not the deletes done on the way to building it.
-    final userId = state.selectedUserId;
-    final storytellerId = state.selectedStorytellerId;
+    final filter = state.filter;
     final anyMissing = state.view == RecordingsView.missing;
 
-    final serverRecordings = await _apiRepo.listRecordings(
+    final serverRecordings = await _listPage(
       projectId,
       offset: 0,
-      limit: _pageSize,
-      userId: userId,
-      storytellerId: storytellerId,
-      anyReviewFlag: anyMissing,
+      filter: filter,
+      anyMissing: anyMissing,
     );
     final localRecordings =
         (await _loadLocal(projectId)) ?? const <LocalRecordingEntity>[];
@@ -545,7 +536,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         .where((r) => r.serverId == null || !serverIds.contains(r.serverId))
         .toList();
 
-    final unfiltered = userId == null && storytellerId == null && !anyMissing;
+    final unfiltered = filter == noRecordingFilter && !anyMissing;
 
     // This page is where a sweep begins, so a project past one page can heal
     // once pagination reaches the end instead of never (ENG-400). It is stamped
@@ -585,6 +576,23 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       serverOffset: serverRecordings.length,
     );
   }
+
+  Future<List<ServerRecording>> _listPage(
+    String projectId, {
+    required int offset,
+    required RecordingFilter filter,
+    required bool anyMissing,
+  }) => _apiRepo.listRecordings(
+    projectId,
+    offset: offset,
+    limit: _pageSize,
+    userId: filter.userId,
+    storytellerId: filter.storytellerId,
+    anyReviewFlag: anyMissing,
+    genreId: filter.genreId,
+    subcategoryId: filter.subcategoryId,
+    onlyNeedsCleaning: filter.onlyNeedsCleaning,
+  );
 
   /// Feeds a paginated page into the sweep [_fetchAndMerge] started and, once
   /// the sweep ends, hands what no page showed to [_eraseDeletedOnServer] as
@@ -754,20 +762,25 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
-  Future<void> setGenreFilter(String? genreId) async {
+  Future<void> setGenreFilter(String? genreId, {bool refresh = true}) async {
     if (genreId == null) {
       state = state.copyWith(clearGenreId: true);
     } else {
       state = state.copyWith(selectedGenreId: genreId);
     }
+    if (refresh) await fetchRecordings();
   }
 
-  Future<void> setSubcategoryFilter(String? subcategoryId) async {
+  Future<void> setSubcategoryFilter(
+    String? subcategoryId, {
+    bool refresh = true,
+  }) async {
     if (subcategoryId == null || subcategoryId.isEmpty) {
       state = state.copyWith(clearSubcategoryId: true);
     } else {
       state = state.copyWith(selectedSubcategoryId: subcategoryId);
     }
+    if (refresh) await fetchRecordings();
   }
 
   Future<void> setView(RecordingsView chosen, {bool refresh = true}) async {
