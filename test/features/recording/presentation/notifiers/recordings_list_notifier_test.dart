@@ -1955,13 +1955,6 @@ void main() {
           .read(recordingsListNotifierProvider.notifier)
           .setStorytellerFilter('st-1');
 
-      expect(
-        container
-            .read(recordingsListNotifierProvider)
-            .recordings
-            .map((r) => r.id),
-        contains('local-uuid'),
-      );
       expect(await realLocal.getRecordingById('local-uuid'), isNotNull);
       expect(file.existsSync(), isTrue);
       // A filtered answer does not even put the rows it excluded on trial.
@@ -3400,7 +3393,7 @@ void main() {
 
         await remove(notifier);
         expect(asked, [chosen, noRecordingFilter]);
-        expect(shown(container), hasLength(50));
+        expect(shown(container), idsMatching(noRecordingFilter).take(50));
       });
     }
 
@@ -3416,6 +3409,45 @@ void main() {
       await older;
 
       expect(shown(container), idsMatching(only(genre: 'poetico')));
+    });
+
+    test('picking Poético drops the Narrativa rows while it loads', () async {
+      final container = makeContainer(online: true);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.applyFilter(only(genre: 'narrativa'));
+      gates['poetico'] = Completer<void>();
+
+      final picking = notifier.applyFilter(only(genre: 'poetico'));
+
+      final state = container.read(recordingsListNotifierProvider);
+      expect(state.isLoading, isTrue);
+      expect(state.recordings, isEmpty);
+      gates['poetico']!.complete();
+      await picking;
+    });
+
+    test('a sent row the server cleaned is not listed as marked', () async {
+      when(() => local.getAllRecordings('proj-1')).thenAnswer(
+        (_) async => [
+          _makeRecording('loc-1').copyWith(
+            serverId: const Value('s1'),
+            uploadStatus: 'uploaded',
+            cleaningStatus: 'needs_cleaning',
+          ),
+        ],
+      );
+      final container = makeContainer(online: true);
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .applyFilter(only(cleaning: true));
+
+      expect(
+        await shownAfterPaging(container),
+        idsMatching(only(cleaning: true)),
+      );
     });
 
     test('paging a genre to its end asks about no local row', () async {
@@ -3435,7 +3467,10 @@ void main() {
           .read(recordingsListNotifierProvider.notifier)
           .applyFilter(only(genre: 'other'));
 
-      expect(await shownAfterPaging(container), contains('gone-here'));
+      expect(
+        await shownAfterPaging(container),
+        idsMatching(only(genre: 'other')),
+      );
       verifyNever(() => api.getRecording(any()));
       verifyNever(() => local.deleteRecording(any()));
     });

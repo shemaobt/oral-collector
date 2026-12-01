@@ -51,9 +51,9 @@ Path: @/lib/features/recording/presentation
   on the server, so a list that only cleared its state would keep the narrowed
   page on screen under a URL that names no filter. Both halves are pinned in
   [/test/features/recording/presentation/recordings_list_filter_reset_test.dart](../../../../test/features/recording/presentation/recordings_list_filter_reset_test.dart).
-  `didUpdateWidget` follows the pendency and nothing else: `initialGenreId` and
-  `initialSubcategoryId` can diverge the same way in principle, but no live path
-  produces one, so following them would be untestable code for a hypothetical.
+  `didUpdateWidget` follows the pendency, and re-applies a changed
+  `initialGenreId` or `initialSubcategoryId` and refetches, since those
+  filters live on the server too (ENG-3310).
 - The detail screen is now a thin consumer of `RecordingDetailNotifier`
   (ENG-194), which owns the load orchestration, the metadata/audio mutations,
   and the `localRecordingStreamProvider` listen (see
