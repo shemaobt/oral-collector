@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/pressable.dart';
+import '../../../shared/widgets/quick_notice.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/language.dart';
@@ -87,9 +88,10 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedLanguage == null) {
-      showErrorNotice(
+      showQuickNotice(
         context,
-        AppLocalizations.of(context).project_selectLanguage,
+        AppLocalizations.of(context).project_languageRequired,
+        tone: QuickNoticeTone.failed,
       );
       return;
     }
@@ -113,6 +115,7 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
       setState(() => _isSubmitting = false);
       showErrorNotice(context, error);
     } else {
+      showQuickNotice(context, AppLocalizations.of(context).project_created);
       Navigator.of(context).pop(true);
     }
   }

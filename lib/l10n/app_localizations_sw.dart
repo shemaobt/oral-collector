@@ -423,13 +423,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_projectNameHint => 'mf. Tafsiri ya Biblia ya Kosrae';
 
   @override
-  String get project_projectNameRequired => 'Jina la mradi linahitajika';
+  String get project_projectNameRequired => 'Andika jina la mradi.';
 
   @override
   String get project_description => 'Maelezo';
 
   @override
-  String get project_descriptionHint => 'Si lazima';
+  String get project_descriptionHint => 'Mradi huu unahusu nini';
 
   @override
   String get project_language => 'Lugha';
@@ -442,6 +442,12 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get project_createProject => 'Unda Mradi';
+
+  @override
+  String get project_languageRequired => 'Chagua lugha ya mradi.';
+
+  @override
+  String get project_created => 'Mradi umeundwa';
 
   @override
   String get project_selectLanguageTitle => 'Chagua Lugha';

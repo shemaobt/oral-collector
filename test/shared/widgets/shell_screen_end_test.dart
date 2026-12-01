@@ -161,7 +161,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final discTop = tester.getTopLeft(find.bySemanticsLabel('Record tab')).dy;
-      final button = find.widgetWithText(ElevatedButton, 'Create Project');
+      final button = find.widgetWithText(ElevatedButton, 'Create project');
       expect(tester.getBottomLeft(button).dy, lessThanOrEqualTo(discTop));
     },
   );

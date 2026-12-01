@@ -404,13 +404,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_projectNameHint => '예: 코스라에 성경 번역';
 
   @override
-  String get project_projectNameRequired => '프로젝트 이름은 필수입니다';
+  String get project_projectNameRequired => '프로젝트 이름을 입력하세요.';
 
   @override
   String get project_description => '설명';
 
   @override
-  String get project_descriptionHint => '선택 사항';
+  String get project_descriptionHint => '이 프로젝트의 내용';
 
   @override
   String get project_language => '언어';
@@ -423,6 +423,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get project_createProject => '프로젝트 만들기';
+
+  @override
+  String get project_languageRequired => '프로젝트 언어를 선택하세요.';
+
+  @override
+  String get project_created => '프로젝트를 만들었습니다';
 
   @override
   String get project_selectLanguageTitle => '언어 선택';
