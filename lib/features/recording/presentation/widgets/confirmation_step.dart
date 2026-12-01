@@ -116,10 +116,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   bool _descriptionTouched = false;
   bool _draftDirty = false;
   bool _draftClosed = false;
-  late final String? _draftOwnerId = ref
-      .read(authNotifierProvider)
-      .currentUser
-      ?.id;
+  late final String? _draftOwnerId;
 
   // Captured in initState so dispose() can clear the marker without touching
   // `ref` — flutter_riverpod 2.x invalidates `ref` before State.dispose runs
@@ -142,6 +139,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     _pendingDecisionController = ref.read(
       pendingRecordingDecisionProvider.notifier,
     );
+    _draftOwnerId = ref.read(authNotifierProvider).currentUser?.id;
     _descriptionController.addListener(_clearDescriptionError);
     WidgetsBinding.instance.addObserver(this);
     unawaited(_restoreDraft());

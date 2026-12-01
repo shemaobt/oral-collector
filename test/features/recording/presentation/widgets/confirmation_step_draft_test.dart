@@ -492,28 +492,35 @@ void main() {
     await _settle(tester);
   });
 
-  testWidgets('8 — rascunho antigo, sem dono, é de quem abrir primeiro', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({
-      'com.shema.oralCollector.confirmation_draft.${_recordingA.filePath}':
-          '{"title":"$_typedTitle","description":"$_typedDescription",'
-          '"storytellerId":"st1"}',
-    });
+  testWidgets(
+    '8 — rascunho antigo, sem dono, é de quem abrir primeiro e continua dele',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'com.shema.oralCollector.confirmation_draft.${_recordingA.filePath}':
+            '{"title":"$_typedTitle","description":"$_typedDescription",'
+            '"storytellerId":"st1"}',
+      });
 
-    await tester.pumpWidget(_confirmationApp(_makeContainer(), _recordingA));
-    await _settle(tester);
-    _expectFilledIn(tester);
-    await _killTheTree(tester);
+      await tester.pumpWidget(_confirmationApp(_makeContainer(), _recordingA));
+      await _settle(tester);
+      _expectFilledIn(tester);
+      await _killTheTree(tester);
 
-    await tester.pumpWidget(
-      _confirmationApp(_makeContainer(userId: 'b'), _recordingA),
-    );
-    await _settle(tester);
+      await tester.pumpWidget(
+        _confirmationApp(_makeContainer(userId: 'b'), _recordingA),
+      );
+      await _settle(tester);
 
-    _expectBlank(tester);
+      _expectBlank(tester);
+      await _killTheTree(tester);
 
-    await tester.pumpWidget(const SizedBox());
-    await _settle(tester);
-  });
+      await tester.pumpWidget(_confirmationApp(_makeContainer(), _recordingA));
+      await _settle(tester);
+
+      _expectFilledIn(tester);
+
+      await tester.pumpWidget(const SizedBox());
+      await _settle(tester);
+    },
+  );
 }

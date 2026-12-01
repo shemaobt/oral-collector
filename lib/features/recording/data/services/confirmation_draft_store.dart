@@ -38,9 +38,12 @@ class ConfirmationDraft {
 
 /// Keeps confirmation-screen drafts alive across the death of the process.
 ///
-/// Keyed by the recording's audio path — the only identity the confirmation
-/// form and the crash-recovery screen already share, on both platforms, and it
-/// carries the instant of creation so it is not reused. A single global key
+/// Keyed by the signed-in person and the recording's audio path. The path is
+/// the only identity the confirmation form and the crash-recovery screen
+/// already share, on both platforms, and it carries the instant of creation so
+/// it is not reused; the person keeps a draft from reaching someone else. A
+/// draft stored before drafts had a person is adopted by whoever reads it
+/// first. A single global key
 /// would survive process death just as well and be strictly worse: the next
 /// recording would open wearing the previous one's title (ENG-518).
 ///
@@ -72,8 +75,6 @@ class ConfirmationDraftStore {
     await prefs.setString(key, jsonEncode(draft._toJson()));
   }
 
-  /// A draft stored before drafts had an owner is adopted by whoever reads it
-  /// first.
   Future<ConfirmationDraft?> read(String userId, String audioPath) async {
     final prefs = await SharedPreferences.getInstance();
     final key = _keyFor(userId, audioPath);
@@ -81,9 +82,11 @@ class ConfirmationDraftStore {
     final raw = prefs.getString(key) ?? prefs.getString(legacyKey);
     if (raw == null) return null;
     if (!prefs.containsKey(key)) {
+      // Removed first: a kill in between loses the draft instead of handing it
+      // to the next person.
+      await prefs.remove(legacyKey);
       await prefs.setString(key, raw);
     }
-    await prefs.remove(legacyKey);
     // A draft is disposable: unreadable stored text opens an empty form rather
     // than taking the screen down with it.
     try {
