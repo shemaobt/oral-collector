@@ -33,6 +33,8 @@ class _FakeInputDeviceNotifier extends InputDeviceNotifier {
   Future<void> refresh() async {}
 }
 
+final _popScope = find.byType(PopScope<Object?>);
+
 Widget _wrap({
   required RecordingState state,
   _MutableRecordingSessionNotifier? notifier,
@@ -241,9 +243,7 @@ void main() {
     );
     await tester.pump();
 
-    final popScope = tester.widget<PopScope>(
-      find.byType(PopScope<Object?>).first,
-    );
+    final popScope = tester.widget<PopScope>(_popScope.first);
     expect(popScope.canPop, isFalse);
   });
 
@@ -258,20 +258,14 @@ void main() {
       ),
     );
     await tester.pump();
-    final popScope = tester.widget<PopScope>(
-      find.byType(PopScope<Object?>).first,
-    );
+    final popScope = tester.widget<PopScope>(_popScope.first);
     expect(popScope.canPop, isFalse);
   });
 
-  testWidgets('holds back for Home when idle with nothing beneath', (
-    tester,
-  ) async {
+  testWidgets('idle, nothing beneath, holds back for Home', (tester) async {
     await tester.pumpWidget(_wrap(state: const RecordingState()));
     await tester.pump();
-    final popScope = tester.widget<PopScope>(
-      find.byType(PopScope<Object?>).first,
-    );
+    final popScope = tester.widget<PopScope>(_popScope.first);
     expect(popScope.canPop, isFalse);
   });
 

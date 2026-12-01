@@ -162,7 +162,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     RecordingResult? stopped,
   ) {
     final router = GoRouter.of(context);
-    final path = router.routerDelegate.currentConfiguration.uri.path;
+    final path =
+        router.routerDelegate.currentConfiguration.last.matchedLocation;
     if (stopped == null || ref.read(isWebPlatformProvider)) return;
     if (const {'/record-flow', '/quick-record'}.contains(path)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
