@@ -166,10 +166,20 @@ class _Admin extends FakeAuthNotifier {
 
 final _asAdmin = authNotifierProvider.overrideWith(_Admin.new);
 
+const _recording = RecordingState(isRecording: true);
+
 class _Recording extends RecordingSessionNotifier {
+  _Recording([this._initial = _recording]);
+
+  final RecordingState _initial;
+
   @override
-  RecordingState build() => const RecordingState(isRecording: true);
+  RecordingState build() => _initial;
+
+  void start() => state = _recording;
 }
+
+const _finishFirst = "You're recording. Finish first.";
 
 void main() {
   testWidgets('opening a recording from the list sets its address', (
@@ -248,54 +258,98 @@ void main() {
     expect(find.byType(RecordingDetailScreen), findsOneWidget);
   });
 
-  for (final (from, to, opened) in [
-    ('/recordings', '/import-file', FileImportScreen),
-    ('/recording/r1', '/recording/r1/trim', TrimEditorScreen),
-  ]) {
-    testWidgets('while recording, $to from $from stays on $from and says to '
-        'finish first', (tester) async {
+  for (final recording in [true, false]) {
+    final session = recording ? _recording : const RecordingState();
+    final how = recording ? 'while recording' : 'with no session';
+
+    for (final (from, to, opened) in [
+      ('/recordings', '/import-file', FileImportScreen),
+      ('/recording/r1', '/recording/r1/trim', TrimEditorScreen),
+    ]) {
+      testWidgets('$how, $to from $from', (tester) async {
+        final app = await _pumpWeb(
+          tester,
+          at: from,
+          overrides: [
+            recordingSessionNotifierProvider.overrideWith(
+              () => _Recording(session),
+            ),
+          ],
+        );
+
+        app.read(routerProvider).go(to);
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(opened), recording ? findsNothing : findsOneWidget);
+        await settle(tester);
+
+        if (recording) expect(addressOf(app), from);
+        expect(
+          find.text(_finishFirst),
+          recording ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    testWidgets('$how, a file dropped on the empty list', (tester) async {
       final app = await _pumpWeb(
         tester,
-        at: from,
+        at: '/recordings',
         overrides: [
-          recordingSessionNotifierProvider.overrideWith(_Recording.new),
+          recordingSessionNotifierProvider.overrideWith(
+            () => _Recording(session),
+          ),
+          recordingApiRepositoryProvider.overrideWithValue(
+            _Api()..deleted = true,
+          ),
         ],
       );
 
-      app.read(routerProvider).go(to);
+      tester.widget<ImportDropZone>(find.byType(ImportDropZone)).onFilesDropped(
+        [XFile('/story.m4a')],
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.byType(FileImportScreen),
+        recording ? findsNothing : findsOneWidget,
+      );
+      if (!recording) return;
       await settle(tester);
 
-      expect(addressOf(app), from);
-      expect(find.byType(opened), findsNothing);
-      expect(find.text("You're recording. Finish first."), findsOneWidget);
+      expect(addressOf(app), '/recordings');
+      expect(
+        find.byType(RecordingsListScreen, skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(find.text(_finishFirst), findsOneWidget);
     });
   }
 
-  testWidgets('while recording, a file dropped on the empty list stays on '
-      'Recordings and says to finish first', (tester) async {
+  testWidgets('a cut left open on Recordings: during a recording the tab opens '
+      'its recording', (tester) async {
+    final rec = _Recording(const RecordingState());
     final app = await _pumpWeb(
       tester,
-      at: '/recordings',
-      overrides: [
-        recordingSessionNotifierProvider.overrideWith(_Recording.new),
-        recordingApiRepositoryProvider.overrideWithValue(
-          _Api()..deleted = true,
-        ),
-      ],
+      at: '/recording/r1/trim',
+      overrides: [recordingSessionNotifierProvider.overrideWith(() => rec)],
     );
+    app.read(routerProvider).go('/home');
+    await settle(tester);
+    rec.start();
 
-    tester.widget<ImportDropZone>(find.byType(ImportDropZone)).onFilesDropped([
-      XFile('/story.m4a'),
-    ]);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FloatingNavBar),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is BrushSign && widget.sign == Sign.layers,
+        ),
+      ),
+    );
     await settle(tester);
 
-    expect(addressOf(app), '/recordings');
-    expect(find.byType(FileImportScreen), findsNothing);
-    expect(
-      find.byType(RecordingsListScreen, skipOffstage: false),
-      findsOneWidget,
-    );
-    expect(find.text("You're recording. Finish first."), findsOneWidget);
+    expect(addressOf(app), '/recording/r1');
+    expect(find.byType(RecordingDetailScreen), findsOneWidget);
   });
 
   testWidgets('import without an active project goes home', (tester) async {

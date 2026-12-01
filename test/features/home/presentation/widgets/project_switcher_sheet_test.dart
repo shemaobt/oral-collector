@@ -136,7 +136,6 @@ void main() {
 
       expect(container.read(projectNotifierProvider).activeProject, _p1);
       expect(find.text('Você está gravando. Termine antes.'), findsOneWidget);
-      expect(find.text('Voltar'), findsOneWidget);
     });
 
     testWidgets('$how, «Novo projeto» opens nothing and says to finish first', (

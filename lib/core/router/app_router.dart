@@ -96,12 +96,12 @@ String? _waitForRecording(Ref ref, GoRouter router, GoRouterState state) {
   final here = router.routerDelegate.currentConfiguration.uri.toString();
   if (here == state.uri.toString()) return null;
   WidgetsBinding.instance.addPostFrameCallback(
-    (_) => showFinishRecordingFirst(
-      router,
-      isWeb: ref.read(isWebPlatformProvider),
-    ),
+    (_) => showFinishRecordingFirst(router, ref.read),
   );
-  return here.isEmpty ? '/home' : here;
+  if (here.startsWith('/recording')) return here;
+  return state.fullPath == '/import-file'
+      ? '/recordings'
+      : '/recording/${state.pathParameters['id']}';
 }
 
 GoRouterRedirect _requireActiveProject(Ref ref) =>

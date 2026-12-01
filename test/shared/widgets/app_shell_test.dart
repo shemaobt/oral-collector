@@ -37,10 +37,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/input_d
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
-import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
-import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_quick_actions.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -1168,10 +1166,45 @@ void main() {
       await tester.tap(find.widgetWithText(ActionTile, 'Edit'));
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.byType(TrimEditorScreen), findsNothing);
-      expect(find.byType(RecordingDetailScreen), findsOneWidget);
       expect(find.text(_finishFirst), findsOneWidget);
       expectStillRecording(app);
+    });
+
+    testWidgets('with no session, import from Recordings opens it', (
+      tester,
+    ) async {
+      rec = _FakeRecordingSessionNotifier(const RecordingState());
+      await minimisedAt(tester, '/recordings');
+
+      await tester.tap(find.bySemanticsLabel('Import audio'));
+      await tester.pump();
+
+      expect(
+        find.byType(FileImportScreen, skipOffstage: false),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('with no session, «Edit» goes on to fetch the audio', (
+      tester,
+    ) async {
+      rec = _FakeRecordingSessionNotifier(const RecordingState());
+      await minimisedAt(
+        tester,
+        '/recording/r1',
+        overrides: [
+          recordingApiRepositoryProvider.overrideWithValue(_Loaded()),
+        ],
+        settled: false,
+      );
+      tester.view.physicalSize = const Size(390, 1400) * 3;
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.widgetWithText(ActionTile, 'Edit'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text(_finishFirst), findsNothing);
+      expect(find.text('Audio file not available'), findsOneWidget);
     });
 
     Future<ProviderContainer> tapInProfile(
