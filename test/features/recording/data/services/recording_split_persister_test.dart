@@ -24,6 +24,7 @@ import 'package:oral_collector/features/recording/data/local_recording_to_entity
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_split_persister.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
 import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
@@ -290,8 +291,11 @@ class _FakeApiRepo implements RecordingApiRepository {
       throw UnimplementedError();
 
   @override
-  Future<int> countRecordings(String projectId, {bool anyReviewFlag = false}) =>
-      throw UnimplementedError();
+  Future<int> countRecordings(
+    String projectId, {
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+  }) => throw UnimplementedError();
 
   @override
   Future<List<ServerRecording>> listRecordings(

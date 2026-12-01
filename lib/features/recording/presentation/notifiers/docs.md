@@ -336,7 +336,7 @@ Path: @/lib/features/recording/presentation/notifiers
   trial and turn one listing into a request storm. `_advanceSweep` does not
   re-check the filters itself, and that rests on an invariant that lives in
   this class rather than in it: **every server-side filter setter
-  (`setUserFilter`, `setStorytellerFilter`, `setView`,
+  (`setUserFilter`, `setStorytellerFilter`, `setView`, `applyFilter`,
   `clearAllFilters`) refetches**, and a fetch installs a fresh sweep — a
   filtered one installs none at all. Break that (a filter that mutates `state`
   without refetching) and a filtered pagination could close a sweep opened
@@ -350,7 +350,7 @@ Path: @/lib/features/recording/presentation/notifiers
   project never self-healed at all (see Things to Know). Genre /
   subcategory / search filtering is computed client-side by
   `RecordingsListState.filteredRecordings` and never refetches, so only
-  `setUserFilter`, `setStorytellerFilter`, `setView`,
+  `setUserFilter`, `setStorytellerFilter`, `setView`, `applyFilter`,
   `clearAllFilters`, `retryFailedUploads`, and
   pull-to-refresh re-hit the server. `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`

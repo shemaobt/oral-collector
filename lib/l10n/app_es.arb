@@ -810,7 +810,7 @@
     }
   },
   "filters_buttonLabel": "Filtros",
-  "filters_sheetTitle": "Filtrar grabaciones",
+  "filters_sheetTitle": "Filtrar",
   "filters_removeFilter": "Quitar el filtro {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -842,6 +842,13 @@
   "filter_storytellerAll": "Cualquier narrador",
   "filter_genreAll": "Cualquier género",
   "filter_pendencyAll": "Cualquier campo",
+  "filters_subcategoryOf": "Subcategoría de {genre}",
+  "filters_anySubcategory": "Cualquiera",
+  "filters_otherStoryteller": "Otro",
+  "filters_anyone": "Cualquier persona",
+  "filters_onlyNeedsCleaning": "Solo las marcadas para limpieza",
+  "filters_show": "{count, plural, =1{Ver 1 grabación} other{Ver {count} grabaciones}}",
+  "filters_showAny": "Ver grabaciones",
   "detail_recordedBy": "Grabado por",
   "detail_storyteller": "Narrador",
   "recording_unknownUser": "Usuario desconocido",

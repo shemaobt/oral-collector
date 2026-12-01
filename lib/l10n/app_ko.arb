@@ -810,7 +810,7 @@
     }
   },
   "filters_buttonLabel": "필터",
-  "filters_sheetTitle": "녹음 필터",
+  "filters_sheetTitle": "필터",
   "filters_removeFilter": "{name} 필터 제거",
   "@filters_removeFilter": {
     "placeholders": {
@@ -842,6 +842,13 @@
   "filter_storytellerAll": "모든 화자",
   "filter_genreAll": "모든 장르",
   "filter_pendencyAll": "모든 항목",
+  "filters_subcategoryOf": "{genre} 하위 분류",
+  "filters_anySubcategory": "전체",
+  "filters_otherStoryteller": "다른 화자",
+  "filters_anyone": "누구나",
+  "filters_onlyNeedsCleaning": "정리 표시된 것만",
+  "filters_show": "{count, plural, =1{녹음 1개 보기} other{녹음 {count}개 보기}}",
+  "filters_showAny": "녹음 보기",
   "detail_recordedBy": "녹음자",
   "detail_storyteller": "화자",
   "recording_unknownUser": "알 수 없는 사용자",

@@ -1,4 +1,5 @@
 import '../../domain/entities/local_recording_entity.dart';
+import '../../domain/entities/recording_filter.dart';
 import '../../domain/entities/review_pendency.dart';
 import '../../domain/upload_refusal.dart';
 
@@ -29,6 +30,7 @@ class RecordingsListState {
   final String? selectedSubcategoryId;
   final String? selectedStorytellerId;
   final String? selectedUserId;
+  final bool onlyNeedsCleaning;
 
   final String searchQuery;
   final Set<String> leaving;
@@ -47,6 +49,7 @@ class RecordingsListState {
     this.selectedSubcategoryId,
     this.selectedStorytellerId,
     this.selectedUserId,
+    this.onlyNeedsCleaning = false,
     this.searchQuery = '',
     this.leaving = const {},
     this.view = RecordingsView.all,
@@ -65,6 +68,7 @@ class RecordingsListState {
     String? selectedSubcategoryId,
     String? selectedStorytellerId,
     String? selectedUserId,
+    bool? onlyNeedsCleaning,
     String? searchQuery,
     Set<String>? leaving,
     RecordingsView? view,
@@ -95,6 +99,7 @@ class RecordingsListState {
       selectedUserId: clearUserId
           ? null
           : (selectedUserId ?? this.selectedUserId),
+      onlyNeedsCleaning: onlyNeedsCleaning ?? this.onlyNeedsCleaning,
       searchQuery: searchQuery ?? this.searchQuery,
       leaving: leaving ?? this.leaving,
       view: view ?? this.view,
@@ -111,8 +116,29 @@ class RecordingsListState {
     if (selectedSubcategoryId != null) count++;
     if (selectedStorytellerId != null) count++;
     if (selectedUserId != null) count++;
+    if (onlyNeedsCleaning) count++;
     return count;
   }
+
+  RecordingsListState withFilter(RecordingFilter filter) => copyWith(
+    selectedGenreId: filter.genreId,
+    clearGenreId: filter.genreId == null,
+    selectedSubcategoryId: filter.subcategoryId,
+    clearSubcategoryId: filter.subcategoryId == null,
+    selectedStorytellerId: filter.storytellerId,
+    clearStorytellerId: filter.storytellerId == null,
+    selectedUserId: filter.userId,
+    clearUserId: filter.userId == null,
+    onlyNeedsCleaning: filter.onlyNeedsCleaning,
+  );
+
+  RecordingFilter get filter => (
+    genreId: selectedGenreId,
+    subcategoryId: selectedSubcategoryId,
+    storytellerId: selectedStorytellerId,
+    userId: selectedUserId,
+    onlyNeedsCleaning: onlyNeedsCleaning,
+  );
 
   bool isLeaving(LocalRecordingEntity recording) =>
       leaving.contains(recording.id) || leaving.contains(recording.serverId);
@@ -176,6 +202,10 @@ class RecordingsListState {
 
     if (selectedUserId != null) {
       list = list.where((r) => r.userId == selectedUserId).toList();
+    }
+
+    if (onlyNeedsCleaning) {
+      list = list.where((r) => r.cleaningStatus == 'needs_cleaning').toList();
     }
 
     return list;

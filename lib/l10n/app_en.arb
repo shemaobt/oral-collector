@@ -1257,7 +1257,7 @@
     }
   },
   "filters_buttonLabel": "Filters",
-  "filters_sheetTitle": "Filter recordings",
+  "filters_sheetTitle": "Filter",
   "filters_removeFilter": "Remove the filter {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -1301,6 +1301,27 @@
   "filter_storytellerAll": "Any storyteller",
   "filter_genreAll": "Any genre",
   "filter_pendencyAll": "Any field",
+  "filters_subcategoryOf": "Subcategory of {genre}",
+  "@filters_subcategoryOf": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "filters_anySubcategory": "Any",
+  "filters_otherStoryteller": "Other",
+  "filters_anyone": "Anyone",
+  "filters_onlyNeedsCleaning": "Only the ones marked for cleaning",
+  "filters_show": "{count, plural, =1{See 1 recording} other{See {count} recordings}}",
+  "@filters_show": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filters_showAny": "See recordings",
   "detail_recordedBy": "Recorded by",
   "detail_storyteller": "Storyteller",
   "recording_unknownUser": "Unknown user",

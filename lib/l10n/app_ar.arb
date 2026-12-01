@@ -810,7 +810,7 @@
     }
   },
   "filters_buttonLabel": "عوامل التصفية",
-  "filters_sheetTitle": "تصفية التسجيلات",
+  "filters_sheetTitle": "تصفية",
   "filters_removeFilter": "إزالة عامل التصفية {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -842,6 +842,13 @@
   "filter_storytellerAll": "أي راوٍ",
   "filter_genreAll": "أي نوع",
   "filter_pendencyAll": "أي حقل",
+  "filters_subcategoryOf": "الفئة الفرعية لـ{genre}",
+  "filters_anySubcategory": "أي فئة",
+  "filters_otherStoryteller": "آخر",
+  "filters_anyone": "أي شخص",
+  "filters_onlyNeedsCleaning": "المعلَّمة للتنظيف فقط",
+  "filters_show": "{count, plural, zero{عرض {count} تسجيل} one{عرض تسجيل واحد} two{عرض تسجيلين} few{عرض {count} تسجيلات} many{عرض {count} تسجيلًا} other{عرض {count} تسجيل}}",
+  "filters_showAny": "عرض التسجيلات",
   "detail_recordedBy": "سُجل بواسطة",
   "detail_storyteller": "الراوي",
   "recording_unknownUser": "مستخدم غير معروف",

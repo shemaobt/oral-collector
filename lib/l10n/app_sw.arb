@@ -810,7 +810,7 @@
     }
   },
   "filters_buttonLabel": "Vichujio",
-  "filters_sheetTitle": "Chuja rekodi",
+  "filters_sheetTitle": "Chuja",
   "filters_removeFilter": "Ondoa kichujio {name}",
   "@filters_removeFilter": {
     "placeholders": {
@@ -842,6 +842,13 @@
   "filter_storytellerAll": "Msimulizi yeyote",
   "filter_genreAll": "Aina yoyote",
   "filter_pendencyAll": "Sehemu yoyote",
+  "filters_subcategoryOf": "Kategoria ndogo ya {genre}",
+  "filters_anySubcategory": "Yoyote",
+  "filters_otherStoryteller": "Mwingine",
+  "filters_anyone": "Mtu yeyote",
+  "filters_onlyNeedsCleaning": "Zilizowekwa alama ya kusafishwa tu",
+  "filters_show": "{count, plural, =1{Ona rekodi 1} other{Ona rekodi {count}}}",
+  "filters_showAny": "Ona rekodi",
   "detail_recordedBy": "Imerekodiwa na",
   "detail_storyteller": "Msimulizi",
   "recording_unknownUser": "Mtumiaji asiyejulikana",

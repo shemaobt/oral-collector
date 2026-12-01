@@ -2547,7 +2547,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filters_buttonLabel => 'Filtros';
 
   @override
-  String get filters_sheetTitle => 'Filtrar grabaciones';
+  String get filters_sheetTitle => 'Filtrar';
 
   @override
   String filters_removeFilter(String name) {
@@ -2612,6 +2612,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'Cualquier campo';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'Subcategoría de $genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'Cualquiera';
+
+  @override
+  String get filters_otherStoryteller => 'Otro';
+
+  @override
+  String get filters_anyone => 'Cualquier persona';
+
+  @override
+  String get filters_onlyNeedsCleaning => 'Solo las marcadas para limpieza';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count grabaciones',
+      one: 'Ver 1 grabación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'Ver grabaciones';
 
   @override
   String get detail_recordedBy => 'Grabado por';

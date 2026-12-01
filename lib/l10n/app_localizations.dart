@@ -4451,7 +4451,7 @@ abstract class AppLocalizations {
   /// No description provided for @filters_sheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Filter recordings'**
+  /// **'Filter'**
   String get filters_sheetTitle;
 
   /// No description provided for @filters_removeFilter.
@@ -4549,6 +4549,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any field'**
   String get filter_pendencyAll;
+
+  /// No description provided for @filters_subcategoryOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory of {genre}'**
+  String filters_subcategoryOf(String genre);
+
+  /// No description provided for @filters_anySubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get filters_anySubcategory;
+
+  /// No description provided for @filters_otherStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get filters_otherStoryteller;
+
+  /// No description provided for @filters_anyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get filters_anyone;
+
+  /// No description provided for @filters_onlyNeedsCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the ones marked for cleaning'**
+  String get filters_onlyNeedsCleaning;
+
+  /// No description provided for @filters_show.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{See 1 recording} other{See {count} recordings}}'**
+  String filters_show(int count);
+
+  /// No description provided for @filters_showAny.
+  ///
+  /// In en, this message translates to:
+  /// **'See recordings'**
+  String get filters_showAny;
 
   /// No description provided for @detail_recordedBy.
   ///

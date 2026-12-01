@@ -2563,7 +2563,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get filters_buttonLabel => 'Filtres';
 
   @override
-  String get filters_sheetTitle => 'Filtrer les enregistrements';
+  String get filters_sheetTitle => 'Filtrer';
 
   @override
   String filters_removeFilter(String name) {
@@ -2628,6 +2628,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filter_pendencyAll => 'N\'importe quel champ';
+
+  @override
+  String filters_subcategoryOf(String genre) {
+    return 'Sous-catégorie de $genre';
+  }
+
+  @override
+  String get filters_anySubcategory => 'N\'importe laquelle';
+
+  @override
+  String get filters_otherStoryteller => 'Autre';
+
+  @override
+  String get filters_anyone => 'N\'importe qui';
+
+  @override
+  String get filters_onlyNeedsCleaning =>
+      'Seulement ceux marqués pour le nettoyage';
+
+  @override
+  String filters_show(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voir $count enregistrements',
+      one: 'Voir 1 enregistrement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters_showAny => 'Voir les enregistrements';
 
   @override
   String get detail_recordedBy => 'Enregistré par';
