@@ -404,13 +404,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_projectNameHint => '例如：科斯雷语圣经翻译';
 
   @override
-  String get project_projectNameRequired => '项目名称为必填项';
+  String get project_projectNameRequired => '请填写项目名称。';
 
   @override
   String get project_description => '描述';
 
   @override
-  String get project_descriptionHint => '选填';
+  String get project_descriptionHint => '这个项目讲什么';
 
   @override
   String get project_language => '语言';
@@ -423,6 +423,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get project_createProject => '创建项目';
+
+  @override
+  String get project_languageRequired => '请选择项目语言。';
+
+  @override
+  String get project_created => '项目已创建';
 
   @override
   String get project_selectLanguageTitle => '选择语言';

@@ -415,25 +415,31 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_projectNameHint => 'olsem. Kosrae Baibel Tanim Tok';
 
   @override
-  String get project_projectNameRequired => 'Nem bilong projek i mas i stap';
+  String get project_projectNameRequired => 'Raitim nem bilong projek.';
 
   @override
   String get project_description => 'Tok piksa';
 
   @override
-  String get project_descriptionHint => 'Sapos yu laik';
+  String get project_descriptionHint => 'Projek ia i toktok long wanem samting';
 
   @override
   String get project_language => 'Tokples';
 
   @override
-  String get project_selectLanguage => 'Makim wanpela tokples';
+  String get project_selectLanguage => 'Makim tokples';
 
   @override
   String get project_pleaseSelectLanguage => 'Plis makim wanpela tokples';
 
   @override
   String get project_createProject => 'Wokim Projek';
+
+  @override
+  String get project_languageRequired => 'Makim tokples bilong projek.';
+
+  @override
+  String get project_created => 'Projek i kamap';
 
   @override
   String get project_selectLanguageTitle => 'Makim Tokples';

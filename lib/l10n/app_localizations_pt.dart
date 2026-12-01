@@ -416,25 +416,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get project_projectNameHint => 'ex. Tradução Bíblica Kosrae';
 
   @override
-  String get project_projectNameRequired => 'O nome do projeto é obrigatório';
+  String get project_projectNameRequired => 'Escreva o nome do projeto.';
 
   @override
   String get project_description => 'Descrição';
 
   @override
-  String get project_descriptionHint => 'Opcional';
+  String get project_descriptionHint => 'Do que trata este projeto';
 
   @override
   String get project_language => 'Idioma';
 
   @override
-  String get project_selectLanguage => 'Selecione um idioma';
+  String get project_selectLanguage => 'Escolher o idioma';
 
   @override
   String get project_pleaseSelectLanguage => 'Por favor, selecione um idioma';
 
   @override
-  String get project_createProject => 'Criar Projeto';
+  String get project_createProject => 'Criar projeto';
+
+  @override
+  String get project_languageRequired => 'Escolha o idioma do projeto.';
+
+  @override
+  String get project_created => 'Projeto criado';
 
   @override
   String get project_selectLanguageTitle => 'Selecionar Idioma';

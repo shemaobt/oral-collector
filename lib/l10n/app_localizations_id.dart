@@ -414,13 +414,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_projectNameHint => 'mis. Terjemahan Alkitab Kosrae';
 
   @override
-  String get project_projectNameRequired => 'Nama proyek wajib diisi';
+  String get project_projectNameRequired => 'Tulis nama proyek.';
 
   @override
   String get project_description => 'Deskripsi';
 
   @override
-  String get project_descriptionHint => 'Opsional';
+  String get project_descriptionHint => 'Tentang apa proyek ini';
 
   @override
   String get project_language => 'Bahasa';
@@ -433,6 +433,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get project_createProject => 'Buat Proyek';
+
+  @override
+  String get project_languageRequired => 'Pilih bahasa proyek.';
+
+  @override
+  String get project_created => 'Proyek dibuat';
 
   @override
   String get project_selectLanguageTitle => 'Pilih Bahasa';

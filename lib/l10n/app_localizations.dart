@@ -857,7 +857,7 @@ abstract class AppLocalizations {
   /// No description provided for @project_projectNameRequired.
   ///
   /// In en, this message translates to:
-  /// **'Project name is required'**
+  /// **'Write the project name.'**
   String get project_projectNameRequired;
 
   /// No description provided for @project_description.
@@ -869,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @project_descriptionHint.
   ///
   /// In en, this message translates to:
-  /// **'Optional'**
+  /// **'What this project is about'**
   String get project_descriptionHint;
 
   /// No description provided for @project_language.
@@ -881,7 +881,7 @@ abstract class AppLocalizations {
   /// No description provided for @project_selectLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Select a language'**
+  /// **'Choose the language'**
   String get project_selectLanguage;
 
   /// No description provided for @project_pleaseSelectLanguage.
@@ -893,8 +893,20 @@ abstract class AppLocalizations {
   /// No description provided for @project_createProject.
   ///
   /// In en, this message translates to:
-  /// **'Create Project'**
+  /// **'Create project'**
   String get project_createProject;
+
+  /// No description provided for @project_languageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the project\'s language.'**
+  String get project_languageRequired;
+
+  /// No description provided for @project_created.
+  ///
+  /// In en, this message translates to:
+  /// **'Project created'**
+  String get project_created;
 
   /// No description provided for @project_selectLanguageTitle.
   ///

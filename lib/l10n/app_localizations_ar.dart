@@ -421,25 +421,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_projectNameHint => 'مثال: ترجمة الكتاب المقدس كوسراي';
 
   @override
-  String get project_projectNameRequired => 'اسم المشروع مطلوب';
+  String get project_projectNameRequired => 'اكتب اسم المشروع.';
 
   @override
   String get project_description => 'الوصف';
 
   @override
-  String get project_descriptionHint => 'اختياري';
+  String get project_descriptionHint => 'عمّ يدور هذا المشروع';
 
   @override
   String get project_language => 'اللغة';
 
   @override
-  String get project_selectLanguage => 'اختر لغة';
+  String get project_selectLanguage => 'اختر اللغة';
 
   @override
   String get project_pleaseSelectLanguage => 'يرجى اختيار لغة';
 
   @override
   String get project_createProject => 'إنشاء المشروع';
+
+  @override
+  String get project_languageRequired => 'اختر لغة المشروع.';
+
+  @override
+  String get project_created => 'تم إنشاء المشروع';
 
   @override
   String get project_selectLanguageTitle => 'اختيار اللغة';

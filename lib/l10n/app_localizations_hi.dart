@@ -417,13 +417,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_projectNameHint => 'जैसे कोसरा बाइबल अनुवाद';
 
   @override
-  String get project_projectNameRequired => 'प्रोजेक्ट का नाम आवश्यक है';
+  String get project_projectNameRequired => 'प्रोजेक्ट का नाम लिखें।';
 
   @override
   String get project_description => 'विवरण';
 
   @override
-  String get project_descriptionHint => 'वैकल्पिक';
+  String get project_descriptionHint => 'यह प्रोजेक्ट किस बारे में है';
 
   @override
   String get project_language => 'भाषा';
@@ -436,6 +436,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get project_createProject => 'प्रोजेक्ट बनाएँ';
+
+  @override
+  String get project_languageRequired => 'प्रोजेक्ट की भाषा चुनें।';
+
+  @override
+  String get project_created => 'प्रोजेक्ट बन गया';
 
   @override
   String get project_selectLanguageTitle => 'भाषा चुनें';
