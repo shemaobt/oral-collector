@@ -446,9 +446,7 @@ class SyncEngineImpl implements SyncEngine {
           id,
           LocalRecordingsCompanion(
             serverId: Value(serverId),
-            reviewFlagsJson: createdFlags == null
-                ? const Value.absent()
-                : Value(encodeReviewFlags(createdFlags)),
+            reviewFlagsJson: _storedFlags(createdFlags),
           ),
         );
       }
@@ -538,6 +536,9 @@ class SyncEngineImpl implements SyncEngine {
     }
     return _UploadOutcome.failed;
   }
+
+  Value<String> _storedFlags(List<ReviewFlag>? flags) =>
+      flags == null ? const Value.absent() : Value(encodeReviewFlags(flags));
 
   Future<bool> _senderLeft(LocalRecording queued, String sender) async {
     if (sender == _signedInUserId()) return false;
