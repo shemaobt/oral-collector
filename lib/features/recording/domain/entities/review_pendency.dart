@@ -91,3 +91,22 @@ final Map<PendencyKind, String> _codeForKind = {
 /// the server's closed set, so a code the server would reject with a 422 is
 /// unreachable from here.
 String reviewFlagCodeFor(PendencyKind kind) => _codeForKind[kind]!;
+
+enum MissingDetail { genre, register, storyteller, description }
+
+List<MissingDetail> whatIsMissing(LocalRecordingEntity recording) {
+  final pendencies = recordingPendencies(recording);
+  final hasGenre = recordingHasGenre(recording.genreId);
+  final hasRegister = recordingHasRegister(recording.registerId);
+  final unclassified = pendencies.contains(PendencyKind.classification);
+  final fieldsComplete = hasGenre && hasRegister;
+  return [
+    if (unclassified && (!hasGenre || fieldsComplete)) MissingDetail.genre,
+    if (unclassified && (!hasRegister || fieldsComplete))
+      MissingDetail.register,
+    if (pendencies.contains(PendencyKind.storyteller))
+      MissingDetail.storyteller,
+    if (pendencies.contains(PendencyKind.description))
+      MissingDetail.description,
+  ];
+}
