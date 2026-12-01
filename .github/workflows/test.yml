@@ -39,7 +39,8 @@ jobs:
           }
           if ! static_ffmpeg; then
             echo "::warning::the pinned static ffmpeg was not installed, so apt is installing it"
-            sudo apt-get update && sudo apt-get install -y ffmpeg
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
           fi
           ffmpeg -version | head -1
 
