@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
@@ -15,7 +16,10 @@ import 'package:oral_collector/features/profile/presentation/profile_screen.dart
 import 'package:oral_collector/features/profile/presentation/widgets/sign_out_warning.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 
@@ -74,6 +78,8 @@ Future<void> _keepSent(AppDatabase db) async {
   await _keep(db, 'a4', owner: 'A', status: 'verified');
 }
 
+const _ioTurn = Duration(milliseconds: 20);
+
 Future<void> _quiet(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
@@ -90,6 +96,7 @@ void main() {
     List<InterruptedSession> unsaved = const [],
     int taps = 1,
     LocalRecordingRepository? local,
+    RecordingResult? waiting,
   }) async {
     tester.platformDispatcher.localesTestValue = const [Locale('pt')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -103,6 +110,7 @@ void main() {
           local ?? LocalRecordingRepository(db),
         ),
         interruptedSessionsProvider.overrideWith((_) => unsaved),
+        pendingRecordingDecisionProvider.overrideWith((_) => waiting),
       ],
       settled: false,
     );
@@ -218,6 +226,94 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group('a form waiting for its recording', () {
+    testWidgets('is kept for later as one not saved, then A signs out', (
+      tester,
+    ) async {
+      await db
+          .into(db.recordingSessions)
+          .insert(
+            RecordingSessionsCompanion.insert(
+              id: 's-w',
+              projectId: 'p1',
+              genreId: 'g1',
+              startedAt: DateTime(2026, 12, 1),
+              userId: const Value('A'),
+              status: const Value('completed'),
+              segmentPathsJson: const Value('["/audio/s-w_0.wav"]'),
+              finalizedAudioPath: const Value('/audio/s-w.m4a'),
+            ),
+          );
+      final app = await profileOfA(
+        tester,
+        waiting: const RecordingResult(
+          filePath: '/audio/s-w.m4a',
+          durationSeconds: 9,
+          sessionId: 's-w',
+        ),
+      );
+
+      expect(
+        find.text(
+          '1 gravação ainda não foi salva. Ela fica guardada aqui e só segue '
+          'quando você entrar de novo neste aparelho.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Sair mesmo assim'));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await _quiet(tester);
+
+      expect(app.read(authNotifierProvider).isAuthenticated, isFalse);
+      expect(app.read(pendingRecordingDecisionProvider), isNull);
+      final unsavedOfA = await tester.runAsync(
+        () => RecordingSessionRepository(db).findCrashedSessions('A'),
+      );
+      expect([for (final s in unsavedOfA!) s.id], ['s-w']);
+    });
+
+    Future<(ProviderContainer, File)> withNoSession(WidgetTester tester) async {
+      final dir = Directory.systemTemp.createTempSync();
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final audio = File('${dir.path}/w.m4a')..writeAsStringSync('audio');
+      final app = await profileOfA(
+        tester,
+        waiting: RecordingResult(filePath: audio.path, durationSeconds: 9),
+      );
+      expect(find.text('Descartar Gravação?'), findsOneWidget);
+      return (app, audio);
+    }
+
+    testWidgets('with no session, «Cancelar» stays with the form', (
+      tester,
+    ) async {
+      final (app, audio) = await withNoSession(tester);
+
+      await tester.tap(find.text('Cancelar'));
+      await _quiet(tester);
+
+      expect(app.read(authNotifierProvider).currentUser?.id, 'A');
+      expect(app.read(pendingRecordingDecisionProvider), isNotNull);
+      expect(audio.existsSync(), isTrue);
+    });
+
+    testWidgets('with no session, «Descartar» deletes it and goes on', (
+      tester,
+    ) async {
+      final (app, audio) = await withNoSession(tester);
+
+      await tester.tap(find.text('Descartar'));
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(() => Future<void>.delayed(_ioTurn));
+        await _quiet(tester);
+      }
+
+      expect(audio.existsSync(), isFalse);
+      expect(app.read(pendingRecordingDecisionProvider), isNull);
+      expect(app.read(authNotifierProvider).isAuthenticated, isFalse);
+    });
   });
 
   group('the sentence', () {
