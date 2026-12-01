@@ -9,6 +9,7 @@ import '../../../../shared/widgets/app_filter_choice.dart';
 import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/app_option.dart';
 import '../../../../shared/widgets/app_password_field.dart';
+import '../../../../shared/widgets/app_pick_field.dart';
 import '../../../../shared/widgets/app_selector.dart';
 import '../../../../shared/widgets/app_switch.dart';
 import '../../../../shared/widgets/app_tick.dart';
@@ -74,6 +75,13 @@ class _FieldsState extends State<_Fields> {
           label: 'Busca',
           hint: 'Buscar',
           prefixIcon: BrushSign(Sign.search, size: 20),
+        ),
+        const AppPickField(placeholder: 'Qualquer pessoa', onTap: _nothing),
+        const AppPickField(
+          placeholder: 'Qualquer pessoa',
+          value: 'Maria Silva',
+          onCard: true,
+          onTap: _nothing,
         ),
         AppPasswordField(
           hint: 'Senha',
