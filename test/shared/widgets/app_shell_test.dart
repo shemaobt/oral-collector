@@ -743,6 +743,57 @@ void main() {
       }
     }
 
+    for (final (name, state) in [
+      ('no session', _idle),
+      ('a recording', going),
+    ]) {
+      testWidgets('with $name, a screen keeps the bar clear at its foot and '
+          'the keyboard is taken off once', (tester) async {
+        late MediaQueryData seen;
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1.0;
+        tester.view.padding = const FakeViewPadding(bottom: 34);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          _harness(
+            recordingState: state,
+            router: _buildRouter(
+              screens: {
+                '/home': (context) {
+                  seen = MediaQuery.of(context);
+                  return const Text('home page');
+                },
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(seen.padding.bottom, 111);
+
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        await tester.pumpAndSettle();
+
+        expect(seen.viewInsets.bottom, 0);
+      });
+    }
+
+    testWidgets('past an hour the band says the hours', (tester) async {
+      await pumpAt(
+        tester,
+        '/home',
+        going.copyWith(elapsed: const Duration(hours: 1, minutes: 5)),
+      );
+
+      expect(find.text('Recording · 1:05:00'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          'Recording, 1 hour, 5 minutes and 0 seconds. Back to the recording',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('with no session there is no band', (tester) async {
       await pumpAt(tester, '/home', _idle);
 
@@ -1181,6 +1232,18 @@ void main() {
       expectStillRecording(app);
       expect(find.text('Paused'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('3:12')), findsOneWidget);
+    });
+
+    testWidgets('a tap on the band brings back the same session', (
+      tester,
+    ) async {
+      final app = await minimisedAt(tester, '/recordings');
+
+      await tester.tap(find.bySemanticsLabel(RegExp('^Recording, 3 minutes')));
+      await settle(tester);
+
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expectStillRecording(app);
     });
 
     testWidgets('«Discard» still asks before discarding', (tester) async {

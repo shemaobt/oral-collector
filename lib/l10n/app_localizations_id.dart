@@ -36,6 +36,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_undo => 'Urungkan';
 
   @override
+  String get common_back => 'Kembali';
+
+  @override
   String get common_discard => 'Buang';
 
   @override
@@ -348,8 +351,14 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String nav_recordingBandSpoken(int minutes, int seconds) {
-    return 'Merekam, $minutes menit dan $seconds detik. Kembali ke rekaman';
+  String nav_recordingBandSpoken(int hours, int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours jam, ',
+      zero: '',
+    );
+    return 'Merekam, $_temp0$minutes menit dan $seconds detik. Kembali ke rekaman';
   }
 
   @override

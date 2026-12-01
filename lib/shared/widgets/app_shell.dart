@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/platform/file_ops.dart' as file_ops;
 import '../../core/router/tab_visits.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/tokens.dart';
 import '../../features/auth/data/providers/role_provider.dart';
 import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
@@ -19,6 +20,7 @@ import 'app_shell/recording_band.dart';
 import 'app_shell/tab_item.dart';
 import 'app_shell/web_sidebar.dart';
 import 'brush_sign.dart';
+import 'hand_cut_button_style.dart';
 import 'quick_notice.dart';
 
 class AppShell extends ConsumerStatefulWidget {
@@ -247,19 +249,24 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
 
     final barShown = !formUp && !_onRecordingScreen(context);
-    final going = ref.watch(
+    final elapsed = ref.watch(
       recordingSessionNotifierProvider.select(
         (s) => s.isInProgress ? s.elapsed : null,
       ),
     );
-    final band = barShown ? going : null;
 
     return Scaffold(
       extendBody: true,
       body: _PillGap(
         gap: FloatingNavBar.bottomGap(MediaQuery.of(context)),
         child: QuickNoticeFloor(
-          child: _underBand(band, () => _navigateToTab(mobileTabs[1])),
+          child: Builder(
+            builder: (context) => _underBand(
+              MediaQuery.of(context),
+              barShown ? elapsed : null,
+              () => _navigateToTab(mobileTabs[1]),
+            ),
+          ),
         ),
       ),
       bottomNavigationBar: barShown
@@ -269,22 +276,30 @@ class _AppShellState extends ConsumerState<AppShell> {
               onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
               colors: colors,
               recordOff: recordOff,
-              recording: going != null,
+              recording: elapsed != null,
             )
           : null,
     );
   }
 
-  Widget _underBand(Duration? elapsed, VoidCallback onBand) {
-    final media = MediaQuery.of(context);
-    final screenTop = elapsed == null ? media.padding.top : 12.0;
+  Widget _underBand(
+    MediaQueryData media,
+    Duration? elapsed,
+    VoidCallback onBand,
+  ) {
+    final screenTop = elapsed == null ? media.padding.top : SpacingScale.s8;
     return Column(
       children: [
         if (elapsed == null)
           const SizedBox.shrink()
         else
           Padding(
-            padding: EdgeInsets.fromLTRB(20, media.padding.top + 6, 20, 0),
+            padding: EdgeInsets.fromLTRB(
+              SpacingScale.s20,
+              media.padding.top + 6,
+              SpacingScale.s20,
+              HandCutButtonSize.band.shadowOffset.dy,
+            ),
             child: RecordingBand(elapsed: elapsed, onTap: onBand),
           ),
         Expanded(

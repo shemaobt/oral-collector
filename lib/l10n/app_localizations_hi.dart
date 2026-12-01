@@ -36,6 +36,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_undo => 'पूर्ववत करें';
 
   @override
+  String get common_back => 'वापस';
+
+  @override
   String get common_discard => 'हटाएँ';
 
   @override
@@ -349,8 +352,14 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String nav_recordingBandSpoken(int minutes, int seconds) {
-    return 'रिकॉर्ड हो रहा है, $minutes मिनट और $seconds सेकंड। रिकॉर्डिंग पर वापस जाएँ';
+  String nav_recordingBandSpoken(int hours, int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours घंटे, ',
+      zero: '',
+    );
+    return 'रिकॉर्ड हो रहा है, $_temp0$minutes मिनट और $seconds सेकंड। रिकॉर्डिंग पर वापस जाएँ';
   }
 
   @override

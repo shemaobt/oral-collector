@@ -36,6 +36,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_undo => 'تراجع';
 
   @override
+  String get common_back => 'رجوع';
+
+  @override
   String get common_discard => 'تجاهل';
 
   @override
@@ -345,8 +348,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String nav_recordingBandSpoken(int minutes, int seconds) {
-    return 'جارٍ التسجيل، $minutes دقيقة و$seconds ثانية. العودة إلى التسجيل';
+  String nav_recordingBandSpoken(int hours, int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ساعة، ',
+      zero: '',
+    );
+    return 'جارٍ التسجيل، $_temp0$minutes دقيقة و$seconds ثانية. العودة إلى التسجيل';
   }
 
   @override

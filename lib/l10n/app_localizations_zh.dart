@@ -36,6 +36,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_undo => '撤销';
 
   @override
+  String get common_back => '返回';
+
+  @override
   String get common_discard => '丢弃';
 
   @override
@@ -339,8 +342,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String nav_recordingBandSpoken(int minutes, int seconds) {
-    return '录音中，$minutes 分 $seconds 秒。返回录音';
+  String nav_recordingBandSpoken(int hours, int minutes, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours 小时 ',
+      zero: '',
+    );
+    return '录音中，$_temp0$minutes 分 $seconds 秒。返回录音';
   }
 
   @override

@@ -170,6 +170,12 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get common_undo;
 
+  /// No description provided for @common_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get common_back;
+
   /// No description provided for @common_discard.
   ///
   /// In en, this message translates to:
@@ -755,8 +761,8 @@ abstract class AppLocalizations {
   /// No description provided for @nav_recordingBandSpoken.
   ///
   /// In en, this message translates to:
-  /// **'Recording, {minutes, plural, =1{1 minute} other{{minutes} minutes}} and {seconds, plural, =1{1 second} other{{seconds} seconds}}. Back to the recording'**
-  String nav_recordingBandSpoken(int minutes, int seconds);
+  /// **'Recording, {hours, plural, =0{} =1{1 hour, } other{{hours} hours, }}{minutes, plural, =1{1 minute} other{{minutes} minutes}} and {seconds, plural, =1{1 second} other{{seconds} seconds}}. Back to the recording'**
+  String nav_recordingBandSpoken(int hours, int minutes, int seconds);
 
   /// No description provided for @nav_recordingDiscSpoken.
   ///

@@ -19,7 +19,8 @@ class RecordingBand extends StatelessWidget {
     const size = HandCutButtonSize.band;
     return Semantics(
       label: l10n.nav_recordingBandSpoken(
-        elapsed.inMinutes,
+        elapsed.inHours,
+        elapsed.inMinutes.remainder(60),
         elapsed.inSeconds.remainder(60),
       ),
       button: true,
@@ -48,7 +49,7 @@ class RecordingBand extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Text(l10n.recording_finalizationErrorBack),
+              Text(l10n.common_back),
             ],
           ),
         ),
