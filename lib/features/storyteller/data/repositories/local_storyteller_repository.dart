@@ -42,25 +42,41 @@ class LocalStorytellerRepository {
     });
   }
 
-  Future<List<Storyteller>> getByProject(String projectId) async {
+  Future<List<Storyteller>> getByProject(
+    String projectId,
+    String? userId,
+  ) async {
     final rows =
         await (_db.select(_db.localStorytellers)
-              ..where((tbl) => tbl.projectId.equals(projectId))
+              ..where((tbl) => _visibleTo(tbl, projectId, userId))
               ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
             .get();
     return rows.map(_fromRow).toList();
   }
 
-  Future<Map<String, String>> namesByProject(String projectId) async {
+  Future<Map<String, String>> namesByProject(
+    String projectId,
+    String? userId,
+  ) async {
     final rows = await (_db.select(
       _db.localStorytellers,
-    )..where((tbl) => tbl.projectId.equals(projectId))).get();
+    )..where((tbl) => _visibleTo(tbl, projectId, userId))).get();
     return {
       for (final row in rows) ...{
         row.id: row.name,
         if (row.serverId case final serverId?) serverId: row.name,
       },
     };
+  }
+
+  Expression<bool> _visibleTo(
+    $LocalStorytellersTable tbl,
+    String projectId,
+    String? userId,
+  ) {
+    final sent = tbl.syncStatus.isNotIn(_pendingStatuses);
+    return tbl.projectId.equals(projectId) &
+        (userId == null ? sent : sent | tbl.createdByUserId.equals(userId));
   }
 
   Future<Storyteller?> getById(String id) async {
@@ -157,6 +173,7 @@ class LocalStorytellerRepository {
       externalAcceptanceConfirmed: Value(s.externalAcceptanceConfirmed),
       createdAt: Value(s.createdAt),
       updatedAt: Value(s.updatedAt),
+      createdByUserId: Value(s.createdByUserId),
     );
   }
 

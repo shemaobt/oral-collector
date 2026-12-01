@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
@@ -20,6 +21,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   StorytellerRepository get _api => ref.read(storytellerApiRepositoryProvider);
   LocalStorytellerRepository get _local =>
       ref.read(localStorytellerRepositoryProvider);
+  String? get _userId => ref.read(authNotifierProvider).currentUser?.id;
 
   // Dedupe concurrent fetch() calls for the same project — when both
   // StorytellersListScreen and StorytellerPicker are mounted, both register
@@ -28,7 +30,10 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   String? _inflightProjectId;
 
   @override
-  ProjectStorytellersState build() => const ProjectStorytellersState();
+  ProjectStorytellersState build() {
+    ref.watch(authNotifierProvider.select((s) => s.currentUser?.id));
+    return const ProjectStorytellersState();
+  }
 
   Future<void> fetch(String projectId) async {
     if (_inflightProjectId == projectId) return;
@@ -40,7 +45,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
         clearError: true,
       );
 
-      final cached = await _local.getByProject(projectId);
+      final cached = await _local.getByProject(projectId, _userId);
       state = state.copyWith(storytellers: cached);
 
       if (!ref.read(syncNotifierProvider).isOnline) {
@@ -51,7 +56,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       try {
         final items = await _api.listByProject(projectId);
         await _local.upsertAll(items, projectId);
-        final merged = await _local.getByProject(projectId);
+        final merged = await _local.getByProject(projectId, _userId);
         state = state.copyWith(storytellers: merged, isLoading: false);
       } on Exception catch (e, st) {
         _reportUnexpected(e, st);
@@ -84,6 +89,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
         dialect: dialect,
         externalAcceptanceConfirmed: externalAcceptanceConfirmed,
         createdAt: DateTime.now(),
+        createdByUserId: _userId,
       );
       await _local.insertLocal(local, syncStatus: 'local');
       final next = [...state.storytellers, local]

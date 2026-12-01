@@ -64,6 +64,7 @@ void main() {
         sex: StorytellerSex.male,
         externalAcceptanceConfirmed: true,
         createdAt: DateTime(2026, 1, 1),
+        createdByUserId: 'user-a',
       ),
       syncStatus: 'local',
     );
@@ -108,6 +109,7 @@ void main() {
       connectivity: mockConnectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: () => 'user-a',
     );
   }
 

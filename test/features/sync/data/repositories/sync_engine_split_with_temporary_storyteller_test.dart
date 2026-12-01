@@ -69,6 +69,7 @@ void main() {
     age: 41,
     externalAcceptanceConfirmed: true,
     createdAt: DateTime(2026, 11, 18),
+    createdByUserId: 'user-a',
   );
 
   Future<void> storytellerCreatedOnThePhoneAndSynced() async {
@@ -167,6 +168,7 @@ void main() {
       connectivity: connectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: () => 'user-a',
     );
   }
 

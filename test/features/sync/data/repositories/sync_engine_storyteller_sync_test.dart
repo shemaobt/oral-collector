@@ -24,6 +24,8 @@ class MockConnectivity extends Mock implements ConnectivityService {}
 
 class MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
+String? _signedInAsA() => 'user-a';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -59,6 +61,7 @@ void main() {
     String id = 'stl_local_1',
     String projectId = 'proj-1',
     String name = 'João',
+    String? createdByUserId = 'user-a',
   }) {
     return Storyteller(
       id: id,
@@ -67,10 +70,14 @@ void main() {
       sex: StorytellerSex.male,
       externalAcceptanceConfirmed: true,
       createdAt: DateTime(2026, 1, 1),
+      createdByUserId: createdByUserId,
     );
   }
 
-  SyncEngineImpl buildEngine(MockClient httpClient) {
+  SyncEngineImpl buildEngine(
+    MockClient httpClient, {
+    String? Function() signedInUserId = _signedInAsA,
+  }) {
     final authClient = AuthenticatedClient(
       client: httpClient,
       storage: mockStorage,
@@ -81,6 +88,7 @@ void main() {
       connectivity: mockConnectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: signedInUserId,
     );
   }
 
@@ -124,7 +132,7 @@ void main() {
         final pendingAfter = await storytellerRepo.getPendingSyncs();
         expect(pendingAfter, isEmpty);
 
-        final all = await storytellerRepo.getByProject('proj-1');
+        final all = await storytellerRepo.getByProject('proj-1', 'user-a');
         expect(all.length, 1);
 
         httpClient.close();
@@ -291,5 +299,70 @@ void main() {
         httpClient.close();
       },
     );
+
+    group('with storytellers of two people waiting', () {
+      late List<String> postedNames;
+      late MockClient httpClient;
+
+      setUp(() async {
+        await storytellerRepo.insertLocal(
+          makeStoryteller(id: 'stl_a', name: 'Of A', createdByUserId: 'user-a'),
+          syncStatus: 'local',
+        );
+        await storytellerRepo.insertLocal(
+          makeStoryteller(id: 'stl_b', name: 'Of B', createdByUserId: 'user-b'),
+          syncStatus: 'local',
+        );
+        postedNames = [];
+        httpClient = MockClient((request) async {
+          if (request.method == 'POST' &&
+              request.url.path == '/api/oc/projects/proj-1/storytellers') {
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            postedNames.add(body['name'] as String);
+            return http.Response(
+              jsonEncode({'id': 'srv-${body['name']}'}),
+              201,
+            );
+          }
+          return http.Response('Not Found', 404);
+        });
+      });
+
+      tearDown(() => httpClient.close());
+
+      test('a pass sends only the signed-in person\'s storyteller', () async {
+        await buildEngine(httpClient).processQueue();
+
+        expect(postedNames, ['Of A']);
+        final ofB = await storytellerRepo.getRowById('stl_b');
+        expect((ofB!.syncStatus, ofB.retryCount), ('local', 0));
+      });
+
+      test(
+        'with nobody signed in a pass sends nothing and spends no retry',
+        () async {
+          await storytellerRepo.insertLocal(
+            makeStoryteller(id: 'stl_nobody', createdByUserId: null),
+            syncStatus: 'local',
+          );
+
+          await buildEngine(
+            httpClient,
+            signedInUserId: () => null,
+          ).processQueue();
+
+          expect(postedNames, isEmpty);
+          final rows = await storytellerRepo.getPendingSyncs();
+          expect(
+            {for (final r in rows) r.id: (r.syncStatus, r.retryCount)},
+            {
+              'stl_a': ('local', 0),
+              'stl_b': ('local', 0),
+              'stl_nobody': ('local', 0),
+            },
+          );
+        },
+      );
+    });
   });
 }
