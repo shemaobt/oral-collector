@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,10 +23,13 @@ import 'package:oral_collector/features/project/presentation/project_settings_sc
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_row.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
@@ -162,6 +166,11 @@ class _Admin extends FakeAuthNotifier {
 
 final _asAdmin = authNotifierProvider.overrideWith(_Admin.new);
 
+class _Recording extends RecordingSessionNotifier {
+  @override
+  RecordingState build() => const RecordingState(isRecording: true);
+}
+
 void main() {
   testWidgets('opening a recording from the list sets its address', (
     tester,
@@ -237,6 +246,56 @@ void main() {
 
     expect(addressOf(app), '/recording/r1');
     expect(find.byType(RecordingDetailScreen), findsOneWidget);
+  });
+
+  for (final (from, to, opened) in [
+    ('/recordings', '/import-file', FileImportScreen),
+    ('/recording/r1', '/recording/r1/trim', TrimEditorScreen),
+  ]) {
+    testWidgets('while recording, $to from $from stays on $from and says to '
+        'finish first', (tester) async {
+      final app = await _pumpWeb(
+        tester,
+        at: from,
+        overrides: [
+          recordingSessionNotifierProvider.overrideWith(_Recording.new),
+        ],
+      );
+
+      app.read(routerProvider).go(to);
+      await settle(tester);
+
+      expect(addressOf(app), from);
+      expect(find.byType(opened), findsNothing);
+      expect(find.text("You're recording. Finish first."), findsOneWidget);
+    });
+  }
+
+  testWidgets('while recording, a file dropped on the empty list stays on '
+      'Recordings and says to finish first', (tester) async {
+    final app = await _pumpWeb(
+      tester,
+      at: '/recordings',
+      overrides: [
+        recordingSessionNotifierProvider.overrideWith(_Recording.new),
+        recordingApiRepositoryProvider.overrideWithValue(
+          _Api()..deleted = true,
+        ),
+      ],
+    );
+
+    tester.widget<ImportDropZone>(find.byType(ImportDropZone)).onFilesDropped([
+      XFile('/story.m4a'),
+    ]);
+    await settle(tester);
+
+    expect(addressOf(app), '/recordings');
+    expect(find.byType(FileImportScreen), findsNothing);
+    expect(
+      find.byType(RecordingsListScreen, skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(find.text("You're recording. Finish first."), findsOneWidget);
   });
 
   testWidgets('import without an active project goes home', (tester) async {
