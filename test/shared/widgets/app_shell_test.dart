@@ -168,6 +168,21 @@ const _roomy = StorageCheck(
   estimatedSeconds: 1 << 20,
 );
 
+const _tight = StorageCheck(
+  severity: PreStartSeverity.warn,
+  freeBytes: 100 << 20,
+  estimatedSeconds: 240,
+);
+
+const _full = StorageCheck(
+  severity: PreStartSeverity.refuse,
+  freeBytes: 10 << 20,
+  estimatedSeconds: 0,
+);
+
+_Storage _answering(StorageCheck<PreStartSeverity> check) =>
+    _Storage(Completer()..complete(check));
+
 class _Storage extends StorageGuard {
   _Storage([Completer<StorageCheck<PreStartSeverity>>? held])
     : answer = held ?? (Completer()..complete(_roomy));
@@ -865,6 +880,7 @@ void main() {
       Project? activeProject = _project,
       _Storage? storage,
       bool afterKept = false,
+      List<Override> alsoOverride = const [],
     }) async {
       final app = await pumpApp(
         tester,
@@ -878,6 +894,7 @@ void main() {
           webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
           storageGuardProvider.overrideWithValue(storage ?? _Storage()),
           inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+          ...alsoOverride,
         ],
       );
       addTearDown(db.close);
@@ -934,6 +951,102 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(app.read(recordingSessionNotifierProvider).isRecording, isFalse);
       expect(await sessions(), isEmpty);
+    });
+
+    group('the storage guard answers the disc', () {
+      testWidgets('with no space a tap starts no session and says so', (
+        tester,
+      ) async {
+        final app = await tapDisc(tester, storage: _answering(_full));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text('No room to record'), findsOneWidget);
+        expect(
+          find.text('Delete from the device what was already sent.'),
+          findsOneWidget,
+        );
+        expect(await sessions(), isEmpty);
+        expect(app.read(recordingSessionNotifierProvider).isRecording, isFalse);
+        await leave(tester, app);
+      });
+
+      testWidgets('with no space «Free up space» opens Profile', (
+        tester,
+      ) async {
+        final app = await tapDisc(
+          tester,
+          storage: _answering(_full),
+          alsoOverride: [
+            syncNotifierProvider.overrideWith(_CountingSync.new),
+            localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
+          ],
+        );
+        await tester.pump(const Duration(seconds: 1));
+
+        await tester.tap(find.text('Free up space'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+
+        final router = app.read(routerProvider);
+        expect(
+          router.routerDelegate.currentConfiguration.uri.path,
+          '/profile',
+        );
+        expect(await sessions(), isEmpty);
+        await leave(tester, app);
+      });
+
+      testWidgets('with no space «Not now» stays and starts nothing', (
+        tester,
+      ) async {
+        final app = await tapDisc(tester, storage: _answering(_full));
+        await tester.pump(const Duration(seconds: 1));
+
+        await tester.tap(find.text('Not now'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text('No room to record'), findsNothing);
+        expect(find.byType(RecordingStep), findsOneWidget);
+        expect(await sessions(), isEmpty);
+        await leave(tester, app);
+      });
+
+      testWidgets('with little space nothing records until «Record»', (
+        tester,
+      ) async {
+        final app = await tapDisc(tester, storage: _answering(_tight));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text('Low space'), findsOneWidget);
+        expect(
+          find.text('About 4 minutes of recording fit.'),
+          findsOneWidget,
+        );
+        expect(await sessions(), isEmpty);
+
+        await tester.tap(find.text('Record'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
+        expect(await sessions(), hasLength(1));
+        await leave(tester, app);
+      });
+
+      testWidgets('with little space «Not now» starts nothing', (tester) async {
+        final app = await tapDisc(tester, storage: _answering(_tight));
+        await tester.pump(const Duration(seconds: 1));
+
+        await tester.tap(find.text('Not now'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text('Low space'), findsNothing);
+        expect(app.read(recordingSessionNotifierProvider).isRecording, isFalse);
+        expect(await sessions(), isEmpty);
+        await leave(tester, app);
+      });
     });
 
     testWidgets('a tap on the record button while the disc is still starting '

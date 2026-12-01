@@ -704,8 +704,8 @@
   "recording_micPermissionDenied": "Izin mikrofon ditolak. Aktifkan di pengaturan browser atau sistem.",
   "recording_micPermissionTitle": "Akses mikrofon diperlukan",
   "recording_noDevicesFound": "Tidak ada mikrofon ditemukan",
-  "recording_storageLowWarnTitle": "Penyimpanan rendah",
-  "recording_storageLowWarnBody": "Sekitar {minutes} menit perekaman tersedia. Lanjutkan?",
+  "recording_storageLowWarnTitle": "Ruang sedikit",
+  "recording_storageLowWarnBody": "Cukup untuk sekitar {minutes} menit rekaman.",
   "@recording_storageLowWarnBody": {
     "placeholders": {
       "minutes": {
@@ -713,8 +713,11 @@
       }
     }
   },
-  "recording_storageRefuseTitle": "Penyimpanan tidak cukup",
-  "recording_storageRefuseBody": "Bebaskan ruang di perangkat ini sebelum merekam.",
+  "recording_storageRefuseTitle": "Tidak ada ruang untuk merekam",
+  "recording_storageRefuseBody": "Hapus dari perangkat apa yang sudah terkirim.",
+  "recording_storageNotNow": "Nanti saja",
+  "recording_storageFree": "Kosongkan ruang",
+  "recording_storageRecord": "Rekam",
   "recording_storageCriticalBanner": "Penyimpanan kritis — sekitar {minutes} menit tersisa. Pertimbangkan untuk berhenti.",
   "@recording_storageCriticalBanner": {
     "placeholders": {
@@ -733,7 +736,6 @@
     }
   },
   "recording_continuedInBackground": "Rekaman berlanjut di latar belakang.",
-  "recording_continue": "Lanjutkan",
   "recording_cancel": "Batal",
   "recording_recoverTitle": "Pulihkan rekaman yang terputus?",
   "recording_recoverBody": "Kami menemukan sekitar {minutes} menit audio dari sesi sebelumnya.",

@@ -2318,19 +2318,28 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_noDevicesFound => 'Tidak ada mikrofon ditemukan';
 
   @override
-  String get recording_storageLowWarnTitle => 'Penyimpanan rendah';
+  String get recording_storageLowWarnTitle => 'Ruang sedikit';
 
   @override
   String recording_storageLowWarnBody(int minutes) {
-    return 'Sekitar $minutes menit perekaman tersedia. Lanjutkan?';
+    return 'Cukup untuk sekitar $minutes menit rekaman.';
   }
 
   @override
-  String get recording_storageRefuseTitle => 'Penyimpanan tidak cukup';
+  String get recording_storageRefuseTitle => 'Tidak ada ruang untuk merekam';
 
   @override
   String get recording_storageRefuseBody =>
-      'Bebaskan ruang di perangkat ini sebelum merekam.';
+      'Hapus dari perangkat apa yang sudah terkirim.';
+
+  @override
+  String get recording_storageNotNow => 'Nanti saja';
+
+  @override
+  String get recording_storageFree => 'Kosongkan ruang';
+
+  @override
+  String get recording_storageRecord => 'Rekam';
 
   @override
   String recording_storageCriticalBanner(int minutes) {
@@ -2349,9 +2358,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_continuedInBackground =>
       'Rekaman berlanjut di latar belakang.';
-
-  @override
-  String get recording_continue => 'Lanjutkan';
 
   @override
   String get recording_cancel => 'Batal';

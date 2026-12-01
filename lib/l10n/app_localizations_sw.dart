@@ -2328,19 +2328,28 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_noDevicesFound => 'Hakuna maikrofoni iliyopatikana';
 
   @override
-  String get recording_storageLowWarnTitle => 'Hifadhi imepungua';
+  String get recording_storageLowWarnTitle => 'Nafasi ni ndogo';
 
   @override
   String recording_storageLowWarnBody(int minutes) {
-    return 'Takriban dakika $minutes za kurekodi zinapatikana. Endelea?';
+    return 'Inatosha kurekodi takriban dakika $minutes.';
   }
 
   @override
-  String get recording_storageRefuseTitle => 'Hifadhi haitoshi';
+  String get recording_storageRefuseTitle => 'Hakuna nafasi ya kurekodi';
 
   @override
   String get recording_storageRefuseBody =>
-      'Toa nafasi kwenye kifaa hiki kabla ya kurekodi.';
+      'Futa kwenye kifaa kilichokwisha tumwa.';
+
+  @override
+  String get recording_storageNotNow => 'Si sasa';
+
+  @override
+  String get recording_storageFree => 'Pata nafasi';
+
+  @override
+  String get recording_storageRecord => 'Rekodi';
 
   @override
   String recording_storageCriticalBanner(int minutes) {
@@ -2359,9 +2368,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_continuedInBackground =>
       'Rekodi iliendelea nyuma ya pazia.';
-
-  @override
-  String get recording_continue => 'Endelea';
 
   @override
   String get recording_cancel => 'Ghairi';

@@ -2309,19 +2309,28 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_noDevicesFound => 'I no gat maikrofon';
 
   @override
-  String get recording_storageLowWarnTitle => 'Spes i sot';
+  String get recording_storageLowWarnTitle => 'Spes i liklik';
 
   @override
   String recording_storageLowWarnBody(int minutes) {
-    return 'Klostu $minutes minit bilong rekodim i stap. Yu laik kontiniu?';
+    return 'Inap long rekodim klostu $minutes minit.';
   }
 
   @override
-  String get recording_storageRefuseTitle => 'Spes i no inap';
+  String get recording_storageRefuseTitle => 'Nogat spes bilong rekodim';
 
   @override
   String get recording_storageRefuseBody =>
-      'Klinim sampela samting long divais bipo long rekodim.';
+      'Rausim long apparatus ol samting yu bin salim pinis.';
+
+  @override
+  String get recording_storageNotNow => 'Nogat nau';
+
+  @override
+  String get recording_storageFree => 'Mekim spes';
+
+  @override
+  String get recording_storageRecord => 'Rekodim';
 
   @override
   String recording_storageCriticalBanner(int minutes) {
@@ -2339,9 +2348,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground => 'Rekod i go het long baksait.';
-
-  @override
-  String get recording_continue => 'Kontiniu';
 
   @override
   String get recording_cancel => 'Kanselim';
