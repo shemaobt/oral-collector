@@ -5383,6 +5383,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'marked for cleaning'**
   String get recordings_filterCleaning;
+
+  /// No description provided for @recordings_missingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing: {list}'**
+  String recordings_missingLine(String list);
+
+  /// No description provided for @recordings_missingGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'genre'**
+  String get recordings_missingGenre;
+
+  /// No description provided for @recordings_missingRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'how it was spoken'**
+  String get recordings_missingRegister;
+
+  /// No description provided for @recordings_missingStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'storyteller'**
+  String get recordings_missingStoryteller;
+
+  /// No description provided for @recordings_missingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'description'**
+  String get recordings_missingDescription;
+
+  /// No description provided for @recordings_missingOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You need internet to see what is missing.'**
+  String get recordings_missingOffline;
+
+  /// No description provided for @recordings_missingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t see what is missing right now.'**
+  String get recordings_missingFailed;
+
+  /// No description provided for @recordings_seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get recordings_seeAll;
+
+  /// No description provided for @recordings_missingRest.
+  ///
+  /// In en, this message translates to:
+  /// **'You need internet to see the rest.'**
+  String get recordings_missingRest;
+
+  /// No description provided for @recordings_missingFailedRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t see the rest right now.'**
+  String get recordings_missingFailedRest;
 }
 
 class _AppLocalizationsDelegate

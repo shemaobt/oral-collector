@@ -1079,5 +1079,15 @@
   "recordings_retryAll": "Coba semua lagi",
   "recordings_shownOfTotal": "{total, plural, other{{shown} dari {total} rekaman}}",
   "recordings_activeFilter": "Filter aktif: {list}. Ubah",
-  "recordings_filterCleaning": "ditandai untuk dibersihkan"
+  "recordings_filterCleaning": "ditandai untuk dibersihkan",
+  "recordings_missingLine": "Kurang: {list}",
+  "recordings_missingGenre": "jenis",
+  "recordings_missingRegister": "cara berbicara",
+  "recordings_missingStoryteller": "pencerita",
+  "recordings_missingDescription": "deskripsi",
+  "recordings_missingOffline": "Perlu internet untuk melihat yang kurang.",
+  "recordings_missingFailed": "Belum bisa melihat yang kurang sekarang.",
+  "recordings_seeAll": "Lihat semua",
+  "recordings_missingRest": "Perlu internet untuk melihat sisanya.",
+  "recordings_missingFailedRest": "Belum bisa melihat sisanya sekarang."
 }

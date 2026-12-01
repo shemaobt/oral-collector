@@ -3157,4 +3157,39 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recordings_filterCleaning => 'ditandai untuk dibersihkan';
+
+  @override
+  String recordings_missingLine(String list) {
+    return 'Kurang: $list';
+  }
+
+  @override
+  String get recordings_missingGenre => 'jenis';
+
+  @override
+  String get recordings_missingRegister => 'cara berbicara';
+
+  @override
+  String get recordings_missingStoryteller => 'pencerita';
+
+  @override
+  String get recordings_missingDescription => 'deskripsi';
+
+  @override
+  String get recordings_missingOffline =>
+      'Perlu internet untuk melihat yang kurang.';
+
+  @override
+  String get recordings_missingFailed =>
+      'Belum bisa melihat yang kurang sekarang.';
+
+  @override
+  String get recordings_seeAll => 'Lihat semua';
+
+  @override
+  String get recordings_missingRest => 'Perlu internet untuk melihat sisanya.';
+
+  @override
+  String get recordings_missingFailedRest =>
+      'Belum bisa melihat sisanya sekarang.';
 }

@@ -1079,5 +1079,15 @@
   "recordings_retryAll": "모두 다시 시도",
   "recordings_shownOfTotal": "{total, plural, other{녹음 {total}개 중 {shown}개}}",
   "recordings_activeFilter": "필터 켜짐: {list}. 변경",
-  "recordings_filterCleaning": "정리 표시됨"
+  "recordings_filterCleaning": "정리 표시됨",
+  "recordings_missingLine": "빠진 것: {list}",
+  "recordings_missingGenre": "장르",
+  "recordings_missingRegister": "말한 방식",
+  "recordings_missingStoryteller": "이야기꾼",
+  "recordings_missingDescription": "설명",
+  "recordings_missingOffline": "빠진 것을 보려면 인터넷이 필요해요.",
+  "recordings_missingFailed": "지금은 빠진 것을 볼 수 없어요.",
+  "recordings_seeAll": "모두 보기",
+  "recordings_missingRest": "나머지를 보려면 인터넷이 필요해요.",
+  "recordings_missingFailedRest": "지금은 나머지를 볼 수 없어요."
 }

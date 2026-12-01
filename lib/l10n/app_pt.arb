@@ -1030,5 +1030,15 @@
   "recordings_retryAll": "Tentar todos de novo",
   "recordings_shownOfTotal": "{total, plural, =1{{shown} de 1 gravação} other{{shown} de {total} gravações}}",
   "recordings_activeFilter": "Filtro ligado: {list}. Mudar",
-  "recordings_filterCleaning": "marcadas para limpeza"
+  "recordings_filterCleaning": "marcadas para limpeza",
+  "recordings_missingLine": "Falta: {list}",
+  "recordings_missingGenre": "gênero",
+  "recordings_missingRegister": "como foi a fala",
+  "recordings_missingStoryteller": "narrador",
+  "recordings_missingDescription": "descrição",
+  "recordings_missingOffline": "Precisa de internet para ver o que falta.",
+  "recordings_missingFailed": "Não deu para ver o que falta agora.",
+  "recordings_seeAll": "Ver tudo",
+  "recordings_missingRest": "Precisa de internet para ver o resto.",
+  "recordings_missingFailedRest": "Não deu para ver o resto agora."
 }

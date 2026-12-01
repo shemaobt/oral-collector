@@ -3046,4 +3046,36 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recordings_filterCleaning => '정리 표시됨';
+
+  @override
+  String recordings_missingLine(String list) {
+    return '빠진 것: $list';
+  }
+
+  @override
+  String get recordings_missingGenre => '장르';
+
+  @override
+  String get recordings_missingRegister => '말한 방식';
+
+  @override
+  String get recordings_missingStoryteller => '이야기꾼';
+
+  @override
+  String get recordings_missingDescription => '설명';
+
+  @override
+  String get recordings_missingOffline => '빠진 것을 보려면 인터넷이 필요해요.';
+
+  @override
+  String get recordings_missingFailed => '지금은 빠진 것을 볼 수 없어요.';
+
+  @override
+  String get recordings_seeAll => '모두 보기';
+
+  @override
+  String get recordings_missingRest => '나머지를 보려면 인터넷이 필요해요.';
+
+  @override
+  String get recordings_missingFailedRest => '지금은 나머지를 볼 수 없어요.';
 }

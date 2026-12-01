@@ -1079,5 +1079,15 @@
   "recordings_retryAll": "Jaribu zote tena",
   "recordings_shownOfTotal": "{total, plural, =1{{shown} kati ya rekodi 1} other{{shown} kati ya rekodi {total}}}",
   "recordings_activeFilter": "Kichujio kimewashwa: {list}. Badilisha",
-  "recordings_filterCleaning": "zilizowekwa alama ya kusafishwa"
+  "recordings_filterCleaning": "zilizowekwa alama ya kusafishwa",
+  "recordings_missingLine": "Kinakosekana: {list}",
+  "recordings_missingGenre": "aina",
+  "recordings_missingRegister": "jinsi ilivyosemwa",
+  "recordings_missingStoryteller": "msimulizi",
+  "recordings_missingDescription": "maelezo",
+  "recordings_missingOffline": "Unahitaji intaneti kuona kinachokosekana.",
+  "recordings_missingFailed": "Haikuwezekana kuona kinachokosekana sasa.",
+  "recordings_seeAll": "Ona zote",
+  "recordings_missingRest": "Unahitaji intaneti kuona vilivyobaki.",
+  "recordings_missingFailedRest": "Haikuwezekana kuona vilivyobaki sasa."
 }

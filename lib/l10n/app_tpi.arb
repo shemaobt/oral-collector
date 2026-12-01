@@ -1079,5 +1079,15 @@
   "recordings_retryAll": "Traim olgeta gen",
   "recordings_shownOfTotal": "{total, plural, other{{shown} long {total} rekoding}}",
   "recordings_activeFilter": "Filta i op: {list}. Senisim",
-  "recordings_filterCleaning": "ol i gat mak bilong klinim"
+  "recordings_filterCleaning": "ol i gat mak bilong klinim",
+  "recordings_missingLine": "I sot: {list}",
+  "recordings_missingGenre": "kain stori",
+  "recordings_missingRegister": "pasin bilong toktok",
+  "recordings_missingStoryteller": "man i stori",
+  "recordings_missingDescription": "tok save",
+  "recordings_missingOffline": "Yu mas gat intanet long lukim wanem i sot.",
+  "recordings_missingFailed": "Nau i no inap lukim wanem i sot.",
+  "recordings_seeAll": "Lukim olgeta",
+  "recordings_missingRest": "Yu mas gat intanet long lukim ol narapela.",
+  "recordings_missingFailedRest": "Nau i no inap lukim ol narapela."
 }
