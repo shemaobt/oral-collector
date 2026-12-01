@@ -62,6 +62,14 @@ Path: @/lib/features/sync/data/services
   server holds (`uploaded` / `verified`) keeps its author. Nobody signed in
   writes nothing. `main.dart` keeps it alive with `listenManual` and reports a
   failed claim.
+- The same step then hands the signed-in person's `failed_exhausted`
+  recordings back to the queue with a fresh retry budget (ENG-3301). Before
+  ENG-3300 a pass with nobody, or somebody else, signed in parked pending
+  recordings there, and the app stores no cause that tells those apart. It
+  runs once per sign-in or opening, never per pass, so a recording that
+  spends its budget again stays parked until the next sign-in. Refusals with
+  a known cause (`failed_conflict`, `failed_refused_*`, `failed_description`)
+  are left alone: resending would be refused the same way.
 - `UploadForegroundService.start` calls `FlutterForegroundTask.init` before
   every start because recording and upload use different notification
   channels (`upload_foreground` vs `recording_foreground`); the active

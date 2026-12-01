@@ -9,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_repository.dart';
 import 'package:oral_collector/core/auth/providers.dart';
+import 'package:oral_collector/core/config/upload_retry_policy.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
@@ -215,5 +216,25 @@ void main() {
     await signIn(container, 'C');
 
     expect(await owners(), {...givenTo('B'), 'rec-left-later': 'C'});
+  });
+
+  test('A signing out and in again hands A\'s final failure back to the '
+      'queue with its whole retry budget', () async {
+    await addRecording('rec-parked', userId: 'A');
+    deviceSignedInAs('A');
+    final container = await openApp();
+    await (db.update(db.localRecordings)).write(
+      const LocalRecordingsCompanion(
+        uploadStatus: Value('failed_exhausted'),
+        retryCount: Value(kMaxUploadRetries),
+      ),
+    );
+    when(() => authRepo.logout(any())).thenAnswer((_) async {});
+
+    await container.read(authNotifierProvider.notifier).logout();
+    await signIn(container, 'A');
+
+    final row = await db.select(db.localRecordings).getSingle();
+    expect((row.uploadStatus, row.retryCount), ('local', 0));
   });
 }

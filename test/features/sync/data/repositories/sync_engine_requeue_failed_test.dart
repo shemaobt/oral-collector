@@ -69,6 +69,7 @@ void main() {
     required String uploadStatus,
     required int retryCount,
     DateTime? lastRetryAt,
+    String userId = 'user-a',
   }) async {
     await db
         .into(db.localRecordings)
@@ -76,7 +77,7 @@ void main() {
           LocalRecordingsCompanion.insert(
             id: id,
             projectId: 'proj-1',
-            userId: const Value('user-a'),
+            userId: Value(userId),
             genreId: 'genre-1',
             localFilePath: localFilePath,
             title: const Value('A recording'),
@@ -151,6 +152,64 @@ void main() {
       reason: 'the row survives the action that used to delete it',
     );
     expect(file.existsSync(), isTrue, reason: 'and so does its audio');
+    probe.client.close();
+  });
+
+  test('A signing in hands back only A\'s generic final failures', () async {
+    final path = '${tempDir.path}/any.m4a';
+    for (final (id, status, owner) in [
+      ('a-exhausted', 'failed_exhausted', 'user-a'),
+      ('a-conflict', 'failed_conflict', 'user-a'),
+      ('a-size', 'failed_refused_size_mismatch', 'user-a'),
+      ('b-exhausted', 'failed_exhausted', 'user-b'),
+    ]) {
+      await insertUploadable(
+        id,
+        path,
+        uploadStatus: status,
+        retryCount: kMaxUploadRetries,
+        userId: owner,
+      );
+    }
+
+    await repo.requeueExhaustedOf('user-a');
+
+    final rows = {
+      for (final r in await db.select(db.localRecordings).get())
+        r.id: (r.uploadStatus, r.retryCount),
+    };
+    expect(rows, {
+      'a-exhausted': ('local', 0),
+      'a-conflict': ('failed_conflict', kMaxUploadRetries),
+      'a-size': ('failed_refused_size_mismatch', kMaxUploadRetries),
+      'b-exhausted': ('failed_exhausted', kMaxUploadRetries),
+    });
+  });
+
+  test('a final failure handed back at sign-in is posted at the next pass, '
+      'and not again once its budget is spent again', () async {
+    final file = File('${tempDir.path}/parked.m4a')..writeAsBytesSync([0]);
+    await insertUploadable(
+      'rec-1',
+      file.path,
+      uploadStatus: 'failed_exhausted',
+      retryCount: kMaxUploadRetries,
+    );
+    final probe = countingClient();
+    final engine = buildEngine(probe.client);
+
+    await repo.requeueExhaustedOf('user-a');
+    await engine.processQueue();
+    expect(probe.creates(), 1);
+    expect(
+      (await repo.getRecordingById('rec-1'))!.uploadStatus,
+      'failed_exhausted',
+    );
+
+    await engine.processQueue();
+    await engine.processQueue();
+
+    expect(probe.creates(), 1);
     probe.client.close();
   });
 
