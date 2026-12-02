@@ -1511,7 +1511,7 @@ void main() {
       sync = _CountingSync();
       final app = await minimisedAt(
         tester,
-        '/profile',
+        '/home',
         overrides: [
           syncNotifierProvider.overrideWith(() => sync),
           localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
@@ -1521,6 +1521,9 @@ void main() {
         ],
         settled: false,
       );
+      await tester.pump(const Duration(seconds: 1));
+      unawaited(app.read(routerProvider).push('/profile'));
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.ensureVisible(find.text(door));
       await tester.tap(find.text(door));

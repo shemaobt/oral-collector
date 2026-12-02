@@ -201,7 +201,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         ),
       ],
     );
-    if (freeSpace == true && mounted) context.go('/profile');
+    if (freeSpace == true && mounted) {
+      unawaited(openScreen(context, ref, '/profile'));
+    }
   }
 
   Future<bool?> _showWarnDialog(int estimatedSeconds) {
