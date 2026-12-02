@@ -115,7 +115,7 @@ void main() {
       () => mockConnectivity.onConnectivityChanged,
     ).thenAnswer((_) => const Stream.empty());
     when(
-      () => mockRecordingRepo.getPendingUploads(),
+      () => mockRecordingRepo.getPendingUploadsOf(any()),
     ).thenAnswer((_) async => []);
     when(
       () => mockRecordingRepo.getPendingMetadataSyncs(),
@@ -233,7 +233,7 @@ void main() {
 
         final pending = [makeRecording()];
         when(
-          () => mockRecordingRepo.getPendingUploads(),
+          () => mockRecordingRepo.getPendingUploadsOf(any()),
         ).thenAnswer((_) async => pending);
         when(
           () => mockSyncEngine.processQueue(
@@ -503,7 +503,7 @@ void main() {
           'service', () async {
         final fakeFgs = _FakeUploadForegroundService();
         when(
-          () => mockRecordingRepo.getPendingUploads(),
+          () => mockRecordingRepo.getPendingUploadsOf(any()),
         ).thenAnswer((_) async => [makeRecording()]);
         final c = ProviderContainer(
           overrides: [
@@ -534,7 +534,7 @@ void main() {
       final engineGate = Completer<void>();
 
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [makeRecording()]);
       when(
         () => mockSyncEngine.processQueue(
@@ -601,7 +601,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(container.read(syncNotifierProvider).pendingCount, 0);
 
-      when(() => mockRecordingRepo.getPendingUploads()).thenAnswer(
+      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer(
         (_) async => [
           makeRecording(id: 'r-1', fileSizeBytes: 100),
           makeRecording(id: 'r-2', fileSizeBytes: 200),
@@ -624,7 +624,7 @@ void main() {
     test('delegates to engine even when no recordings are pending '
         '(storytellers may need sync)', () async {
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => []);
 
       container.read(syncNotifierProvider);
@@ -649,7 +649,7 @@ void main() {
       ];
 
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => recordings);
 
       late SyncState capturedState;
@@ -680,7 +680,9 @@ void main() {
     test('uses concurrency 3 on WiFi', () async {
       final recordings = [makeRecording()];
       int callCount = 0;
-      when(() => mockRecordingRepo.getPendingUploads()).thenAnswer((_) async {
+      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer((
+        _,
+      ) async {
         callCount++;
         if (callCount <= 2) return recordings;
         return [];
@@ -713,7 +715,9 @@ void main() {
     test('uses concurrency 1 when not on WiFi', () async {
       final recordings = [makeRecording()];
       int callCount = 0;
-      when(() => mockRecordingRepo.getPendingUploads()).thenAnswer((_) async {
+      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer((
+        _,
+      ) async {
         callCount++;
         if (callCount <= 2) return recordings;
         return [];
@@ -758,7 +762,9 @@ void main() {
     test('passes settings to processQueue', () async {
       final recordings = [makeRecording()];
       int callCount = 0;
-      when(() => mockRecordingRepo.getPendingUploads()).thenAnswer((_) async {
+      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer((
+        _,
+      ) async {
         callCount++;
         if (callCount <= 2) return recordings;
         return [];
@@ -799,7 +805,9 @@ void main() {
     test('sets lastSyncAt and progress 100 after completion', () async {
       final recordings = [makeRecording(fileSizeBytes: 500)];
       int callCount = 0;
-      when(() => mockRecordingRepo.getPendingUploads()).thenAnswer((_) async {
+      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer((
+        _,
+      ) async {
         callCount++;
         if (callCount <= 2) return recordings;
         return [];
@@ -833,7 +841,7 @@ void main() {
       final engineGate = Completer<void>();
 
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [makeRecording()]);
       when(
         () => mockSyncEngine.processQueue(
@@ -899,7 +907,7 @@ void main() {
         ),
       ).thenAnswer((_) => uploadGate.future);
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [makeRecording()]);
 
       final c = ProviderContainer(
@@ -1037,7 +1045,7 @@ void main() {
         () => mockRecordingRepo.getRecordingById('rec-5'),
       ).thenAnswer((_) async => recording);
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [recording]);
       when(
         () => mockRecordingRepo.getPendingUploadsOf(any()),
@@ -1169,7 +1177,7 @@ void main() {
     setUp(() {
       when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => false);
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [makeRecording()]);
       when(
         () => mockRecordingRepo.getPendingUploadsOf(any()),
@@ -1368,7 +1376,7 @@ void main() {
     test('wifi-only stays off after a relaunch', () async {
       when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => false);
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [makeRecording()]);
 
       await container

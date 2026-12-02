@@ -315,6 +315,52 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(pendingCount(), 1);
+
+      (container.read(authNotifierProvider.notifier) as _FakeAuthNotifier)
+          .signInAs(null);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(pendingCount(), 0);
+    });
+
+    test('a run reports the bytes of the signed-in person only', () async {
+      final n = await notifier();
+      when(
+        () => engine.processQueue(
+          deleteAfterUpload: any(named: 'deleteAfterUpload'),
+          wifiOnly: any(named: 'wifiOnly'),
+          maxConcurrency: any(named: 'maxConcurrency'),
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).thenAnswer((_) async {
+        expect(container.read(syncNotifierProvider).totalQueueSizeBytes, 2048);
+      });
+
+      await n.processQueue();
+    });
+
+    test('an edit counts for who made it, not for who recorded', () async {
+      await seed(
+        'a-recorded-b-edited',
+        uploadStatus: 'verified',
+        serverId: 'srv-ab',
+        metadataSyncStatus: MetadataSyncStatus.pending,
+        owes: {PendingMetadataField.title},
+      );
+      await repo.updateRecording(
+        'a-recorded-b-edited',
+        const LocalRecordingsCompanion(metadataEditedByUserId: Value('b')),
+      );
+
+      container.dispose();
+      container = containerFor('a');
+      await notifier();
+      expect(pendingCount(), 3);
+
+      container.dispose();
+      container = containerFor('b');
+      await notifier();
+      expect(pendingCount(), 2);
     });
   });
 }

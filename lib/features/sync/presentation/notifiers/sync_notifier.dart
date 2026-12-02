@@ -384,7 +384,9 @@ class SyncNotifier extends Notifier<SyncState> {
     }
     state = state.copyWith(clearBlockReason: true);
 
-    final pending = await _recordingRepo.getPendingUploads();
+    final pending = await _recordingRepo.getPendingUploadsOf(
+      ref.read(authNotifierProvider).currentUser?.id,
+    );
     final totalBytes = pending.fold(0, (sum, r) => sum + r.fileSizeBytes);
 
     _fileProgress.clear();
@@ -471,7 +473,7 @@ class SyncNotifier extends Notifier<SyncState> {
   ///
   /// Only `pending` edits count, which is exactly what the drain will pick up.
   /// A terminal edit needs the user, not another pass, and the upload queue
-  /// already draws that line the same way: `getPendingUploads` leaves its own
+  /// already draws that line the same way: `getPendingUploadsOf` leaves its own
   /// terminal states out so the badge never counts work no drain can move
   /// (ENG-377). The card's metadata mark is what surfaces those.
   ///
@@ -491,6 +493,7 @@ class SyncNotifier extends Notifier<SyncState> {
       _recordingRepo.getPendingUploadsOf(userId),
       _recordingRepo.getPendingMetadataSyncsOf(userId),
     ).wait;
+    if (ref.read(authNotifierProvider).currentUser?.id != userId) return;
     final totalBytes = pending.fold(0, (sum, r) => sum + r.fileSizeBytes);
     final owing = {...pending.map((r) => r.id), ...owingEdits.map((r) => r.id)};
     state = state.copyWith(
