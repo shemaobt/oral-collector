@@ -144,4 +144,18 @@ void main() {
     );
     expect(rows[1].sublist(1, 4), [tricky, tricky, tricky]);
   });
+
+  test('@key metadata entries are not listed as phrases', () {
+    final rows = _parse(
+      _sheet(
+        nowEn: {
+          'fresh': 'Fresh',
+          '@fresh': {'description': 'd'},
+        },
+        nowPt: {'fresh': 'Novo'},
+        nowLocale: {'fresh': 'x'},
+      ),
+    );
+    expect(rows.skip(1).map((r) => r.first), ['fresh']);
+  });
 }

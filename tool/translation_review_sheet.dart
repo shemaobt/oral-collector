@@ -24,10 +24,9 @@ String buildReviewSheet({
   required Map<String, Object?> nowPt,
   required Map<String, Object?> nowLocale,
 }) {
-  final out = StringBuffer('﻿')..write(_line(_header));
-  for (final key in nowEn.keys.where((k) => !k.startsWith('@'))) {
+  final out = StringBuffer('\uFEFF')..write(_line(_header));
+  for (final key in nowEn.keys) {
     final touched =
-        !startEn.containsKey(key) ||
         startEn[key] != nowEn[key] ||
         startLocale[key] != nowLocale[key];
     if (!touched) continue;

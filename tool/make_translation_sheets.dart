@@ -1,4 +1,4 @@
-// Uso: dart run tool/make_translation_sheets.dart <commit-inicial> <pasta-de-saída>
+// Usage: dart run tool/make_translation_sheets.dart <start-commit> <out-dir>
 import 'dart:convert';
 import 'dart:io';
 
