@@ -15,7 +15,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
@@ -33,6 +36,20 @@ import '../../support/text_scale.dart';
 class _MockConnectivity extends Mock implements ConnectivityService {}
 
 class _MockSyncEngine extends Mock implements SyncEngine {}
+
+class _SignedInAs extends AuthNotifier {
+  _SignedInAs(this._id);
+  final String _id;
+
+  @override
+  AuthState build() => AuthState(
+    currentUser: User(
+      id: _id,
+      email: '$_id@example.com',
+      isPlatformAdmin: false,
+    ),
+  );
+}
 
 class _NoopForegroundService implements UploadForegroundService {
   @override
@@ -85,6 +102,7 @@ void main() {
     when(() => engine.processPendingMetadata()).thenAnswer((_) async {});
 
     overrides = [
+      authNotifierProvider.overrideWith(() => _SignedInAs('a')),
       connectivityServiceProvider.overrideWithValue(connectivity),
       syncEngineProvider.overrideWithValue(engine),
       localRecordingRepositoryProvider.overrideWithValue(repo),
@@ -104,6 +122,7 @@ void main() {
     String? serverId,
     String metadataSyncStatus = MetadataSyncStatus.synced,
     Set<PendingMetadataField> owes = const {},
+    String owner = 'a',
   }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
@@ -118,6 +137,8 @@ void main() {
         recordedAt: Value(DateTime.utc(2026, 8, 1)),
         metadataSyncStatus: Value(metadataSyncStatus),
         pendingMetadataJson: Value(encodePendingMetadataFields(owes)),
+        userId: Value(owner),
+        metadataEditedByUserId: Value(owes.isEmpty ? null : owner),
       ),
     );
   }

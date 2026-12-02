@@ -13,7 +13,10 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
@@ -27,6 +30,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _MockConnectivity extends Mock implements ConnectivityService {}
 
 class _MockSyncEngine extends Mock implements SyncEngine {}
+
+User _person(String id) =>
+    User(id: id, email: '$id@example.com', isPlatformAdmin: false);
+
+class _FakeAuthNotifier extends AuthNotifier {
+  _FakeAuthNotifier(this._initial);
+  final String? _initial;
+
+  @override
+  AuthState build() =>
+      AuthState(currentUser: _initial == null ? null : _person(_initial));
+
+  void signInAs(String? id) {
+    state = id == null
+        ? const AuthState()
+        : AuthState(currentUser: _person(id));
+  }
+}
 
 class _NoopForegroundService implements UploadForegroundService {
   @override
@@ -54,20 +75,34 @@ void main() {
   late AppDatabase db;
   late LocalRecordingRepository repo;
   late ProviderContainer container;
+  late _MockConnectivity connectivity;
+  late _MockSyncEngine engine;
+
+  ProviderContainer containerFor(String? signedIn) => ProviderContainer(
+    overrides: [
+      authNotifierProvider.overrideWith(() => _FakeAuthNotifier(signedIn)),
+      connectivityServiceProvider.overrideWithValue(connectivity),
+      syncEngineProvider.overrideWithValue(engine),
+      localRecordingRepositoryProvider.overrideWithValue(repo),
+      uploadForegroundServiceProvider.overrideWithValue(
+        _NoopForegroundService(),
+      ),
+    ],
+  );
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     repo = LocalRecordingRepository(db);
 
-    final connectivity = _MockConnectivity();
+    connectivity = _MockConnectivity();
     when(() => connectivity.isOnline).thenAnswer((_) async => true);
     when(() => connectivity.isOnWifi).thenAnswer((_) async => true);
     when(
       () => connectivity.onConnectivityChanged,
     ).thenAnswer((_) => const Stream.empty());
 
-    final engine = _MockSyncEngine();
+    engine = _MockSyncEngine();
     when(
       () => engine.processQueue(
         deleteAfterUpload: any(named: 'deleteAfterUpload'),
@@ -78,16 +113,7 @@ void main() {
     ).thenAnswer((_) async {});
     when(() => engine.processPendingMetadata()).thenAnswer((_) async {});
 
-    container = ProviderContainer(
-      overrides: [
-        connectivityServiceProvider.overrideWithValue(connectivity),
-        syncEngineProvider.overrideWithValue(engine),
-        localRecordingRepositoryProvider.overrideWithValue(repo),
-        uploadForegroundServiceProvider.overrideWithValue(
-          _NoopForegroundService(),
-        ),
-      ],
-    );
+    container = containerFor('a');
   });
 
   tearDown(() async {
@@ -102,6 +128,7 @@ void main() {
     int fileSizeBytes = 1024,
     String metadataSyncStatus = MetadataSyncStatus.synced,
     Set<PendingMetadataField> owes = const {},
+    String owner = 'a',
   }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
@@ -116,6 +143,8 @@ void main() {
         recordedAt: Value(DateTime.utc(2026, 8, 1)),
         metadataSyncStatus: Value(metadataSyncStatus),
         pendingMetadataJson: Value(encodePendingMetadataFields(owes)),
+        userId: Value(owner),
+        metadataEditedByUserId: Value(owes.isEmpty ? null : owner),
       ),
     );
     return id;
@@ -206,26 +235,11 @@ void main() {
       metadataSyncStatus: MetadataSyncStatus.pending,
       owes: {PendingMetadataField.title},
     );
-    final connectivity = _MockConnectivity();
-    when(() => connectivity.isOnline).thenAnswer((_) async => true);
     when(() => connectivity.isOnWifi).thenAnswer((_) async => false);
-    when(
-      () => connectivity.onConnectivityChanged,
-    ).thenAnswer((_) => const Stream.empty());
-    final engine = _MockSyncEngine();
     when(() => engine.processPendingMetadata()).thenAnswer((_) async {
       await repo.clearPendingMetadataFields(id, {PendingMetadataField.title});
     });
-    final cellular = ProviderContainer(
-      overrides: [
-        connectivityServiceProvider.overrideWithValue(connectivity),
-        syncEngineProvider.overrideWithValue(engine),
-        localRecordingRepositoryProvider.overrideWithValue(repo),
-        uploadForegroundServiceProvider.overrideWithValue(
-          _NoopForegroundService(),
-        ),
-      ],
-    );
+    final cellular = containerFor('a');
     addTearDown(cellular.dispose);
 
     final n = cellular.read(syncNotifierProvider.notifier);
@@ -259,5 +273,89 @@ void main() {
 
     expect(pendingCount(), 2);
     expect(totalQueueSizeBytes(), 1024);
+  });
+
+  group('a device holding two people\'s pending work', () {
+    setUp(() async {
+      await seed('a-up-1', uploadStatus: 'local');
+      await seed('a-up-2', uploadStatus: 'failed');
+      await seed(
+        'a-edit',
+        uploadStatus: 'verified',
+        serverId: 'srv-a',
+        metadataSyncStatus: MetadataSyncStatus.pending,
+        owes: {PendingMetadataField.title},
+      );
+      await seed('b-up', uploadStatus: 'local', owner: 'b');
+    });
+
+    test('counts only the signed-in person\'s recordings and edits', () async {
+      container.dispose();
+      container = containerFor('b');
+      await notifier();
+      expect(pendingCount(), 1);
+
+      container.dispose();
+      container = containerFor('a');
+      await notifier();
+      expect(pendingCount(), 3);
+
+      container.dispose();
+      container = containerFor(null);
+      await notifier();
+      expect(pendingCount(), 0);
+    });
+
+    test('follows a change of person without a restart', () async {
+      await notifier();
+      expect(pendingCount(), 3);
+
+      (container.read(authNotifierProvider.notifier) as _FakeAuthNotifier)
+          .signInAs('b');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(pendingCount(), 1);
+
+      (container.read(authNotifierProvider.notifier) as _FakeAuthNotifier)
+          .signInAs(null);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(pendingCount(), 0);
+    });
+
+    test('a run reports the bytes of the signed-in person only', () async {
+      final n = await notifier();
+      when(
+        () => engine.processQueue(
+          deleteAfterUpload: any(named: 'deleteAfterUpload'),
+          wifiOnly: any(named: 'wifiOnly'),
+          maxConcurrency: any(named: 'maxConcurrency'),
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).thenAnswer((_) async {
+        expect(container.read(syncNotifierProvider).totalQueueSizeBytes, 2048);
+      });
+
+      await n.processQueue();
+    });
+
+    test('an edit counts for who made it, not for who recorded', () async {
+      await seed(
+        'a-recorded-b-edited',
+        uploadStatus: 'verified',
+        serverId: 'srv-ab',
+        metadataSyncStatus: MetadataSyncStatus.pending,
+        owes: {PendingMetadataField.title},
+      );
+      await repo.updateRecording(
+        'a-recorded-b-edited',
+        const LocalRecordingsCompanion(metadataEditedByUserId: Value('b')),
+      );
+
+      container.dispose();
+      container = containerFor('b');
+      await notifier();
+      expect(pendingCount(), 2);
+    });
   });
 }
