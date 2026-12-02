@@ -441,6 +441,9 @@ void main() {
       await recording.resumeRecording();
 
       expect(recording.isMicrophoneBlocked(), isTrue);
+      final state = app.read(recordingSessionNotifierProvider);
+      expect(state.isInProgress, isFalse);
+      expect(state.sessionId, isNull);
       expect(listed(), containsAll(['today', 'yesterday']));
       expect(audioOf('today'), audio['today']);
       expect(

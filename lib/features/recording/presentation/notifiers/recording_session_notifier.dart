@@ -551,7 +551,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
 
     if (!kIsWeb && _segRecorder == null && _pendingResumeSessionId != null) {
       final ok = await _startRecorderForResume();
-      if (!ok) return;
+      if (!ok) {
+        await cancelPendingResume();
+        return;
+      }
       state = state.copyWith(isPaused: false);
       _pushPlatformUpdate();
       return;
