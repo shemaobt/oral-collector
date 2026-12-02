@@ -2374,8 +2374,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_storageRecord => 'Gravar';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return 'Armazenamento crítico — cerca de $minutes min restantes. Considere parar em breve.';
+  String get recording_storageBandTitle => 'Pouco espaço.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Cabem cerca de $minutes minutos.',
+      one: 'Cabe cerca de 1 minuto.',
+      zero: 'Cabe menos de 1 minuto.',
+    );
+    return '$_temp0';
   }
 
   @override

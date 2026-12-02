@@ -720,8 +720,9 @@
   "recording_storageNotNow": "ليس الآن",
   "recording_storageFree": "تحرير المساحة",
   "recording_storageRecord": "تسجيل",
-  "recording_storageCriticalBanner": "التخزين حرج — يتبقى حوالي {minutes} دقيقة. فكر في التوقف قريبًا.",
-  "@recording_storageCriticalBanner": {
+  "recording_storageBandTitle": "المساحة قليلة.",
+  "recording_storageBandBody": "{minutes, plural, =0{تتسع لأقل من دقيقة.} other{تتسع لنحو {minutes} دقيقة.}}",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"

@@ -2271,8 +2271,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_storageRecord => '녹음';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return '저장 공간이 위험합니다 — 약 $minutes분 남았습니다. 곧 중지하세요.';
+  String get recording_storageBandTitle => '공간이 부족합니다.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '약 $minutes분 가능합니다.',
+      zero: '1분 미만 가능합니다.',
+    );
+    return '$_temp0';
   }
 
   @override

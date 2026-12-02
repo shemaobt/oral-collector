@@ -720,8 +720,9 @@
   "recording_storageNotNow": "Si sasa",
   "recording_storageFree": "Pata nafasi",
   "recording_storageRecord": "Rekodi",
-  "recording_storageCriticalBanner": "Hifadhi muhimu — takriban dakika {minutes} zimebaki. Fikiria kusimamisha hivi karibuni.",
-  "@recording_storageCriticalBanner": {
+  "recording_storageBandTitle": "Nafasi ni ndogo.",
+  "recording_storageBandBody": "{minutes, plural, =0{Chini ya dakika 1 inatosha.} other{Inatosha takriban dakika {minutes}.}}",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"

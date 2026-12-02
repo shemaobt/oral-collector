@@ -4094,11 +4094,17 @@ abstract class AppLocalizations {
   /// **'Record'**
   String get recording_storageRecord;
 
-  /// No description provided for @recording_storageCriticalBanner.
+  /// No description provided for @recording_storageBandTitle.
   ///
   /// In en, this message translates to:
-  /// **'Storage critical — about {minutes} min remaining. Consider stopping soon.'**
-  String recording_storageCriticalBanner(int minutes);
+  /// **'Low space.'**
+  String get recording_storageBandTitle;
+
+  /// No description provided for @recording_storageBandBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =0{Less than 1 minute fits.} =1{About 1 minute fits.} other{About {minutes} minutes fit.}}'**
+  String recording_storageBandBody(int minutes);
 
   /// No description provided for @recording_storageForceStopped.
   ///

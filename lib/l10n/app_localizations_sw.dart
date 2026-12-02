@@ -2358,8 +2358,17 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_storageRecord => 'Rekodi';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return 'Hifadhi muhimu — takriban dakika $minutes zimebaki. Fikiria kusimamisha hivi karibuni.';
+  String get recording_storageBandTitle => 'Nafasi ni ndogo.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Inatosha takriban dakika $minutes.',
+      zero: 'Chini ya dakika 1 inatosha.',
+    );
+    return '$_temp0';
   }
 
   @override

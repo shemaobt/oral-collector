@@ -2339,8 +2339,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_storageRecord => 'Rekodim';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return 'Spes i klostu pinis — klostu $minutes minit i stap. Tingim long stop sotpela taim.';
+  String get recording_storageBandTitle => 'Spes i liklik.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Inap klostu $minutes minit.',
+      zero: 'Les long wanpela minit tasol.',
+    );
+    return '$_temp0';
   }
 
   @override

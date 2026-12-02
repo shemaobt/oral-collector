@@ -720,8 +720,9 @@
   "recording_storageNotNow": "Nanti saja",
   "recording_storageFree": "Kosongkan ruang",
   "recording_storageRecord": "Rekam",
-  "recording_storageCriticalBanner": "Penyimpanan kritis — sekitar {minutes} menit tersisa. Pertimbangkan untuk berhenti.",
-  "@recording_storageCriticalBanner": {
+  "recording_storageBandTitle": "Ruang sedikit.",
+  "recording_storageBandBody": "{minutes, plural, =0{Kurang dari 1 menit.} other{Cukup untuk sekitar {minutes} menit.}}",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"

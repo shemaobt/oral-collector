@@ -720,8 +720,9 @@
   "recording_storageNotNow": "अभी नहीं",
   "recording_storageFree": "जगह खाली करें",
   "recording_storageRecord": "रिकॉर्ड करें",
-  "recording_storageCriticalBanner": "स्टोरेज गंभीर — लगभग {minutes} मिनट शेष। जल्द रोकने पर विचार करें।",
-  "@recording_storageCriticalBanner": {
+  "recording_storageBandTitle": "जगह कम है।",
+  "recording_storageBandBody": "{minutes, plural, =0{1 मिनट से कम आ सकता है।} other{लगभग {minutes} मिनट आ सकते हैं।}}",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"

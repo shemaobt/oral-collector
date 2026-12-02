@@ -21,7 +21,9 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
+import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/shared/utils/format.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -80,6 +82,7 @@ void main() {
   late ProviderContainer container;
   late StreamController<Uint8List> pcm;
   late StreamController<RecordState> recorderState;
+  var freeBytes = 1 << 30;
   late RecordPlatform realPlatform;
   final stubbed = <MethodChannel>[];
   final messenger =
@@ -115,6 +118,9 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         isWebPlatformProvider.overrideWithValue(false),
+        storageGuardProvider.overrideWithValue(
+          StorageGuard(freeBytes: () async => freeBytes),
+        ),
       ],
     );
   });
@@ -140,6 +146,9 @@ void main() {
 
   Duration elapsed() =>
       container.read(recordingSessionNotifierProvider).elapsed;
+
+  StorageBand band() =>
+      container.read(recordingSessionNotifierProvider).storageBand;
 
   String shown() => formatElapsed(elapsed());
 
@@ -229,5 +238,23 @@ void main() {
 
     await feed(1);
     expect(shown(), '00:01:01');
+  });
+
+  test('a segment closing on 60 MB free puts the minutes that fit on the '
+      'band', () async {
+    freeBytes = 60 << 20;
+    await startNative();
+
+    await feed(60);
+    for (
+      var i = 0;
+      i < 50 && band().severity == StorageBannerSeverity.none;
+      i++
+    ) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+
+    expect(band().severity, StorageBannerSeverity.critical);
+    expect(band().minutesLeft, 21);
   });
 }

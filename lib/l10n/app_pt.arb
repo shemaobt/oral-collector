@@ -746,8 +746,9 @@
   "recording_storageNotNow": "Agora não",
   "recording_storageFree": "Liberar espaço",
   "recording_storageRecord": "Gravar",
-  "recording_storageCriticalBanner": "Armazenamento crítico — cerca de {minutes} min restantes. Considere parar em breve.",
-  "@recording_storageCriticalBanner": {
+  "recording_storageBandTitle": "Pouco espaço.",
+  "recording_storageBandBody": "{minutes, plural, =0{Cabe menos de 1 minuto.} =1{Cabe cerca de 1 minuto.} other{Cabem cerca de {minutes} minutos.}}",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"

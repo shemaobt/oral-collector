@@ -2357,8 +2357,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_storageRecord => 'रिकॉर्ड करें';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return 'स्टोरेज गंभीर — लगभग $minutes मिनट शेष। जल्द रोकने पर विचार करें।';
+  String get recording_storageBandTitle => 'जगह कम है।';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'लगभग $minutes मिनट आ सकते हैं।',
+      zero: '1 मिनट से कम आ सकता है।',
+    );
+    return '$_temp0';
   }
 
   @override
