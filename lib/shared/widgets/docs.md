@@ -110,7 +110,7 @@ Path: @/lib/shared/widgets
   stacks [app_row.dart](app_row.dart) and [app_data_row.dart](app_data_row.dart) in it.
   `RowGroup.padding` changes the card's inner padding (a list of choices uses
   18 by 2). `AppRowKind.choice` is a row to tap that leads somewhere: at least
-  56 high, its detail 2 below the title.
+  56 high, its detail 2 below the title and up to two lines long.
 - Stateless composition is the norm; stateful widgets exist only to own an
   animation (`LeavingRow`'s fade and height). Nothing spins: the upload state
   is a sign or a word.
