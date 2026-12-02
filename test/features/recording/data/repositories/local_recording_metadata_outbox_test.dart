@@ -63,16 +63,18 @@ void main() {
       expect(outbox.keys, unorderedEquals(['a', 's-a']));
     });
 
-    test('an unsettled upload shows only to its owner', () async {
+    test('an unsettled upload shows only to who made the change', () async {
       await seed(id: 'a', serverId: 's-a', userId: 'A');
       await seed(id: 'b', serverId: 's-b', userId: 'B');
-      for (final id in ['a', 'b']) {
+      await seed(id: 'c', serverId: 's-c', userId: 'B');
+      await markPending('c', {PendingMetadataField.audio}, editedBy: 'A');
+      for (final id in ['a', 'b', 'c']) {
         await repo.resetRetryCount(id);
       }
 
       final unsettled = await repo.watchUnsettledUploads('A').first;
 
-      expect(unsettled.keys, unorderedEquals(['a', 's-a']));
+      expect(unsettled.keys, unorderedEquals(['a', 's-a', 'c', 's-c']));
     });
   });
 

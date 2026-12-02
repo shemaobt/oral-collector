@@ -718,7 +718,9 @@ class LocalRecordingRepository {
     if (userId == null) return Stream.value(const {});
     return (_db.select(_db.localRecordings)..where(
           (t) =>
-              t.userId.equals(userId) &
+              (t.metadataEditedByUserId.equals(userId) |
+                  (t.metadataEditedByUserId.isNull() &
+                      t.userId.equals(userId))) &
               t.serverId.isNotNull() &
               t.uploadStatus.isIn(const ['uploaded', 'verified']).not(),
         ))
@@ -1057,10 +1059,11 @@ class LocalRecordingRepository {
   Future<List<String>> splitRecordingReplacingParent({
     required LocalRecordingEntity parent,
     required List<SplitSegmentSpec> segments,
+    required String? owner,
   }) async {
     _assertNoSecondaryCollision(parent, segments);
     return _db.transaction(() async {
-      final ids = await _insertSplitChildren(parent, segments);
+      final ids = await _insertSplitChildren(parent, segments, owner);
       await (_db.delete(
         _db.localRecordings,
       )..where((t) => t.id.equals(parent.id))).go();
@@ -1073,7 +1076,9 @@ class LocalRecordingRepository {
     required SplitSegmentSpec recording,
   }) async {
     _assertNoSecondaryCollision(parent, [recording]);
-    await _db.transaction(() => _insertSplitChildren(parent, [recording]));
+    await _db.transaction(
+      () => _insertSplitChildren(parent, [recording], parent.userId),
+    );
   }
 
   /// Inserts one child row per segment, propagating parent metadata per the
@@ -1082,6 +1087,7 @@ class LocalRecordingRepository {
   Future<List<String>> _insertSplitChildren(
     LocalRecordingEntity parent,
     List<SplitSegmentSpec> segments,
+    String? owner,
   ) async {
     final ids = <String>[];
     for (final seg in segments) {
@@ -1110,7 +1116,7 @@ class LocalRecordingRepository {
               secondarySubcategoryId: Value(parent.secondarySubcategoryId),
               secondaryRegisterId: Value(parent.secondaryRegisterId),
               storytellerId: Value(parent.storytellerId),
-              userId: Value(parent.userId),
+              userId: Value(owner),
               title: Value(seg.title),
               description: Value(parent.description),
               durationSeconds: Value(seg.durationSeconds),

@@ -2732,6 +2732,8 @@ void main() {
       String owner, {
       String? serverId,
       String? editedBy,
+      String? status,
+      String? gcsUrl,
     }) => device.insertRecording(
       LocalRecordingsCompanion.insert(
         id: id,
@@ -2741,7 +2743,10 @@ void main() {
         recordedAt: DateTime(2026, 1, 1),
         userId: Value(owner),
         serverId: Value(serverId),
-        uploadStatus: Value(serverId == null ? 'local' : 'uploaded'),
+        uploadStatus: Value(
+          status ?? (serverId == null ? 'local' : 'uploaded'),
+        ),
+        gcsUrl: Value(gcsUrl),
         metadataSyncStatus: Value(
           editedBy == null
               ? MetadataSyncStatus.synced
@@ -2784,6 +2789,35 @@ void main() {
         );
       },
     );
+
+    test('a server id alone never shows another person\'s recording', () async {
+      for (final status in ['local', 'failed', 'uploading']) {
+        await recorded('b-$status', 'B', serverId: 's-$status', status: status);
+      }
+
+      expect((await listOf('A')).keys, isEmpty);
+    });
+
+    test('a new audio waiting keeps the recording for all and its mark for '
+        'who made it', () async {
+      for (final maker in ['A', 'B']) {
+        await recorded(
+          'by-$maker',
+          'B',
+          serverId: 's-$maker',
+          status: 'local',
+          gcsUrl: 'gs://bucket/s-$maker.m4a',
+          editedBy: maker,
+        );
+      }
+
+      Future<Map<String, String>> statusesFor(String person) async => {
+        for (final r in (await listOf(person)).values) r.id: r.uploadStatus,
+      };
+
+      expect(await statusesFor('A'), {'by-A': 'local', 'by-B': 'uploaded'});
+      expect(await statusesFor('B'), {'by-A': 'uploaded', 'by-B': 'local'});
+    });
 
     test('an edit waiting is marked only for who made it', () async {
       await recorded('b-sent', 'B', serverId: 'srv-b', editedBy: 'B');

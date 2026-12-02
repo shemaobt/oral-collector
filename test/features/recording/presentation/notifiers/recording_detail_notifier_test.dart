@@ -360,6 +360,28 @@ void main() {
       expect(stateOf(c).isLoading, isFalse);
     });
 
+    test('another person\'s recording whose first send never finished opens as '
+        'not found', () async {
+      await seed(userId: 'B', serverId: 'srv-1', gcsUrl: null);
+      final c = makeContainer(signedIn: 'A');
+
+      await notifierOf(c).load();
+
+      expect(stateOf(c).recording, isNull);
+    });
+
+    test(
+      'another person\'s recording waiting to send a new audio opens',
+      () async {
+        await seed(userId: 'B', serverId: 'srv-1');
+        final c = makeContainer(signedIn: 'A');
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.id, recordingId);
+      },
+    );
+
     test('another person\'s uploaded recording opens', () async {
       await seed(userId: 'B', serverId: 'srv-1', uploadStatus: 'uploaded');
       final c = makeContainer(signedIn: 'A');

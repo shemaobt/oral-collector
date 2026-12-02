@@ -69,9 +69,16 @@ Path: @/lib/features/recording/data
 
 - **What was not sent shows only to who made it (ENG-3308).** `shownTo`
   (`shown_to.dart`) says whether a device row shows to the signed-in person:
-  their own, or one the server has (`serverHasRecording`). `entityShownTo` is
-  the entity the list, Home's latest and a recording's page show, with another
-  person's waiting edit left off. With nobody signed in only sent rows show.
+  their own, or one the server accepted an audio for at least once (settled,
+  or a server id with a `gcsUrl`, which only the server's confirmation
+  writes). A server id alone is not enough: it is given at create, before any
+  audio. A resend (trim, boost) stays visible to all; its marks (edit waiting,
+  upload not settled) show only to who made the change (`changedBy`). A resend
+  of a recording confirmed without a `gcsUrl` cannot be told from a first send
+  and stays hidden from the others until sent. `entityShownTo` is the entity
+  the list, Home's latest and a recording's page (its live stream too) show.
+  With nobody signed in only sent rows show. The pieces of a cut belong to
+  who cut them; «salvar como novo» still gives the original's author.
   The title checks still read every row: a title taken by another person's
   unsent recording would still clash on the server.
 
