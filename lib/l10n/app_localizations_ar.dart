@@ -866,6 +866,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'انقر على الميكروفون لتسجيل أول قصة لك، أو استورد ملفاً صوتياً.';
 
   @override
+  String get recordings_import => 'استيراد';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'لا توجد تسجيلات في هذا المشروع بعد.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'سجّل أو اسحب ملفًا صوتيًا إلى هذه الشاشة.';
+
+  @override
   String get recordings_offlineFilterTitle => 'غير متاح دون اتصال';
 
   @override

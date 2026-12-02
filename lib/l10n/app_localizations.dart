@@ -1622,6 +1622,24 @@ abstract class AppLocalizations {
   /// **'Tap the microphone to record your first story, or import an audio file.'**
   String get recordings_noRecordingsSubtitle;
 
+  /// No description provided for @recordings_import.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get recordings_import;
+
+  /// No description provided for @recordings_emptyProjectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings in this project yet.'**
+  String get recordings_emptyProjectTitle;
+
+  /// No description provided for @recordings_emptyProjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record or drag an audio file onto this screen.'**
+  String get recordings_emptyProjectHint;
+
   /// Empty-state title when a review-flag filter is applied but the device is offline; the filter is server-computed and has no local equivalent (ENG-381).
   ///
   /// In en, this message translates to:

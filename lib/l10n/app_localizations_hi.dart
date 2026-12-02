@@ -867,6 +867,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'अपनी पहली कहानी रिकॉर्ड करने के लिए माइक्रोफ़ोन पर टैप करें, या एक ऑडियो फ़ाइल आयात करें।';
 
   @override
+  String get recordings_import => 'आयात करें';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'इस प्रोजेक्ट में अभी कोई रिकॉर्डिंग नहीं है।';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'रिकॉर्ड करें या कोई ऑडियो इस स्क्रीन पर खींचें।';
+
+  @override
   String get recordings_offlineFilterTitle => 'ऑफ़लाइन उपलब्ध नहीं';
 
   @override

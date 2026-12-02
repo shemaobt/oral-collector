@@ -833,6 +833,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordings_noRecordingsSubtitle => '点击麦克风录制您的第一个故事，或导入音频文件。';
 
   @override
+  String get recordings_import => '导入';
+
+  @override
+  String get recordings_emptyProjectTitle => '此项目中还没有录音。';
+
+  @override
+  String get recordings_emptyProjectHint => '录音，或将音频拖到此屏幕。';
+
+  @override
   String get recordings_offlineFilterTitle => '离线时不可用';
 
   @override

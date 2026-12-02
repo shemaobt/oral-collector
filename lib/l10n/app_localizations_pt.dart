@@ -879,6 +879,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'Toque no microfone para gravar sua primeira história, ou importe um arquivo de áudio.';
 
   @override
+  String get recordings_import => 'Importar';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'Ainda não tem gravações neste projeto.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Grave ou arraste um áudio para esta tela.';
+
+  @override
   String get recordings_offlineFilterTitle => 'Indisponível offline';
 
   @override
