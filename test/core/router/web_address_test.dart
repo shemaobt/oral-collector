@@ -453,10 +453,11 @@ void main() {
       at: '/project/p1/storytellers',
       overrides: [
         projectStorytellersNotifierProvider.overrideWith(_Server.new),
+        projectRepositoryProvider.overrideWithValue(_LoadedProject()),
       ],
     );
 
-    await tester.tap(find.byIcon(LucideIcons.plus));
+    await tester.tap(find.text('New storyteller'));
     await settle(tester);
     expect(addressOf(app), '/project/p1/storytellers/new');
     expect(find.byType(StorytellerFormScreen), findsOneWidget);
@@ -471,9 +472,9 @@ void main() {
 
     await tester.tap(find.byIcon(LucideIcons.arrowLeft));
     await settle(tester);
-    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.tap(find.bySemanticsLabel('Back'));
     await settle(tester);
-    expect(addressOf(app), '/home');
+    expect(addressOf(app), '/project/p1/settings');
   });
 
   testWidgets('a saved storyteller is in the list, with no refresh', (
