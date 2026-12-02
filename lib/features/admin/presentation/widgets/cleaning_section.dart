@@ -236,7 +236,14 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
                 DataCell(
                   Text(formatDurationCompact(recording.durationSeconds)),
                 ),
-                DataCell(Text(formatFileSize(recording.fileSizeBytes))),
+                DataCell(
+                  Text(
+                    formatFileSize(
+                      recording.fileSizeBytes,
+                      locale: l10n.localeName,
+                    ),
+                  ),
+                ),
                 DataCell(Text(recording.format.toUpperCase())),
                 DataCell(Text(formatDateISO(recording.createdAt))),
                 DataCell(
@@ -321,7 +328,10 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
                             const SizedBox(width: SpacingScale.s12),
                             AdminMiniStat(
                               icon: LucideIcons.hardDrive,
-                              value: formatFileSize(recording.fileSizeBytes),
+                              value: formatFileSize(
+                                recording.fileSizeBytes,
+                                locale: l10n.localeName,
+                              ),
                             ),
                           ],
                         ),

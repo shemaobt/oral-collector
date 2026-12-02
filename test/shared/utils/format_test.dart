@@ -15,6 +15,22 @@ void main() {
   // Local, not UTC: formatUntitledRecordingTime renders what it is handed.
   final afternoon = DateTime(2026, 3, 10, 16, 20, 8);
 
+  group('formatFileSize, the decimal mark of the language', () {
+    const gb = 1024 * 1024 * 1024;
+    test('Portuguese writes a comma', () {
+      expect(formatFileSize((1.2 * gb).round(), locale: 'pt'), '1,2 GB');
+    });
+    test('English writes a dot', () {
+      expect(formatFileSize((1.2 * gb).round()), '1.2 GB');
+    });
+    test('a language without number data falls back to a dot', () {
+      expect(formatFileSize((1.2 * gb).round(), locale: 'tpi'), '1.2 GB');
+    });
+    test('under 1 KB keeps bytes', () {
+      expect(formatFileSize(512, locale: 'pt'), '512 B');
+    });
+  });
+
   group('formatUntitledRecordingTime', () {
     test('en gets the 12-hour clock its locale asks for', () {
       final formatted = formatUntitledRecordingTime(afternoon, 'en');
