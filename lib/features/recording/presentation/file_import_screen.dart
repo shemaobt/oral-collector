@@ -71,6 +71,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   bool _isAnalyzing = false;
   bool _isSaving = false;
   int _readingCount = 0;
+  bool _picking = false;
   int _saveProgress = 0;
   int _currentFileBytesSent = 0;
   int _currentFileBytesTotal = 0;
@@ -90,6 +91,9 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   @override
   void initState() {
     super.initState();
+    final dropped = widget.initialFiles?.length ?? 0;
+    _isAnalyzing = dropped > 0;
+    _readingCount = dropped;
     Future.microtask(() {
       if (!mounted) return;
       if (ref.read(syncNotifierProvider).isOnline) {
@@ -114,6 +118,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   }
 
   Future<void> _pickFile() async {
+    if (_picking) return;
+    _picking = true;
     try {
       final candidates = <_Candidate>[];
 
@@ -128,7 +134,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           }
           return;
         }
-        setState(() => _readingCount = sources.length);
         for (final s in sources) {
           candidates.add(_Candidate(source: s));
         }
@@ -140,7 +145,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           withData: false,
         );
         if (result == null || result.files.isEmpty) return;
-        setState(() => _readingCount = result.files.length);
         for (final f in result.files) {
           final path = f.path;
           if (path == null) continue;
@@ -163,6 +167,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           popOrGo(context, '/recordings');
         }
       }
+    } finally {
+      _picking = false;
     }
   }
 
@@ -170,7 +176,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     if (!mounted || files.isEmpty) return;
     setState(() => _isAnalyzing = true);
     try {
-      setState(() => _readingCount = files.length);
       final candidates = <_Candidate>[];
       for (final f in files) {
         final source = await FileSource.fromXFile(f);
@@ -192,7 +197,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   Future<void> _analyzeCandidates(List<_Candidate> candidates) async {
     if (!mounted || candidates.isEmpty) return;
-    setState(() => _isAnalyzing = true);
+    setState(() {
+      _isAnalyzing = true;
+      _readingCount = candidates.length;
+    });
 
     final newEntries = <FileImportEntry>[];
     final rejected = <RejectedFile>[];
@@ -697,28 +705,36 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final l10n = AppLocalizations.of(context);
     final reading = _isAnalyzing || _isSaving;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 90),
+      padding: const EdgeInsets.fromLTRB(
+        SpacingScale.s12,
+        0,
+        SpacingScale.s12,
+        90,
+      ),
       child: Center(
         child: SingleChildScrollView(
           child: reading
               ? AppTile(
                   padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        l10n.import_reading(_readingCount),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontSize: 15,
-                          color: AppColors.of(context).foreground,
+                  child: Semantics(
+                    image: true,
+                    label: l10n.import_readingLabel,
+                    excludeSemantics: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l10n.import_reading(_readingCount),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                fontSize: 15,
+                                color: AppColors.of(context).foreground,
+                              ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      StillRows(
-                        count: _readingCount,
-                        label: l10n.import_readingLabel,
-                      ),
-                    ],
+                        const SizedBox(height: SpacingScale.s16),
+                        StillRows(count: _readingCount),
+                      ],
+                    ),
                   ),
                 )
               : _ImportIntro(onChoose: _pickFile),
@@ -768,10 +784,13 @@ class _ImportIntro extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 22),
-        AppButton(
-          label: l10n.import_chooseFiles,
-          sign: Sign.folder,
-          onPressed: onChoose,
+        SizedBox(
+          width: double.infinity,
+          child: AppButton(
+            label: l10n.import_chooseFiles,
+            sign: Sign.folder,
+            onPressed: onChoose,
+          ),
         ),
         const SizedBox(height: 14),
         Text(

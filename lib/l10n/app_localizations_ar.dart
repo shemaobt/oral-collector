@@ -1157,7 +1157,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'جارٍ قراءة $count ملفات صوتية…',
+      other: 'جارٍ قراءة $count ملف صوتي…',
+      many: 'جارٍ قراءة $count ملفًا صوتيًا…',
+      few: 'جارٍ قراءة $count ملفات صوتية…',
+      two: 'جارٍ قراءة ملفين صوتيين…',
       one: 'جارٍ قراءة ملف صوتي…',
     );
     return '$_temp0';

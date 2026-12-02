@@ -343,7 +343,7 @@
   "import_introNote": "تكمل البطاقة لاحقًا.",
   "import_chooseFiles": "اختيار الملفات",
   "import_formatsLine": "MP3 أو WAV أو M4A أو OGG · حتى 2 GB لكل ملف",
-  "import_reading": "{count, plural, =1{جارٍ قراءة ملف صوتي…} other{جارٍ قراءة {count} ملفات صوتية…}}",
+  "import_reading": "{count, plural, =1{جارٍ قراءة ملف صوتي…} =2{جارٍ قراءة ملفين صوتيين…} few{جارٍ قراءة {count} ملفات صوتية…} many{جارٍ قراءة {count} ملفًا صوتيًا…} other{جارٍ قراءة {count} ملف صوتي…}}",
   "@import_reading": {
     "placeholders": {
       "count": {
