@@ -14,9 +14,9 @@ Future<T?> openScreen<T>(BuildContext context, WidgetRef ref, String location) {
   return context.push<T>(location);
 }
 
-void popOrGo(BuildContext context, String fallback) {
+void popOrGo(BuildContext context, String fallback, [Object? result]) {
   if (context.canPop()) {
-    unawaited(Navigator.of(context).maybePop());
+    unawaited(Navigator.of(context).maybePop(result));
   } else {
     context.go(fallback);
   }
