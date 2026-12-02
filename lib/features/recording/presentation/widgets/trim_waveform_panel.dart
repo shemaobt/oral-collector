@@ -162,8 +162,6 @@ class TrimWaveformPanel extends StatelessWidget {
                     draft: excludeEditing!.draft,
                     totalDuration: totalDuration,
                     snapPoints: boundaryPointsOf(splitPoints, excludedRanges),
-                    zoom: 1,
-                    panFraction: 0,
                     onChanged: excludeEditing!.onChanged,
                   ),
                 ),
