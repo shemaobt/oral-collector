@@ -12,6 +12,7 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
@@ -40,9 +41,34 @@ import 'input_device_notifier.dart';
 import 'recording_session_state.dart';
 import 'single_flight_runner.dart';
 
-final noiseSensitivityProvider = StateProvider<NoiseSensitivity>(
-  (ref) => NoiseSensitivity.medium,
-);
+const _kNoiseSensitivityKey = 'noise_sensitivity';
+
+final noiseSensitivityProvider =
+    NotifierProvider<NoiseSensitivityNotifier, NoiseSensitivity>(
+      NoiseSensitivityNotifier.new,
+    );
+
+class NoiseSensitivityNotifier extends Notifier<NoiseSensitivity> {
+  @override
+  NoiseSensitivity build() {
+    _loadChosen();
+    return NoiseSensitivity.medium;
+  }
+
+  Future<void> _loadChosen() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_kNoiseSensitivityKey);
+    for (final value in NoiseSensitivity.values) {
+      if (value.name == saved) state = value;
+    }
+  }
+
+  Future<void> choose(NoiseSensitivity value) async {
+    state = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kNoiseSensitivityKey, value.name);
+  }
+}
 
 final storageGuardProvider = Provider<StorageGuard>((_) => StorageGuard());
 
