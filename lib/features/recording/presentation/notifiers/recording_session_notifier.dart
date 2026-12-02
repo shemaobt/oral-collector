@@ -44,27 +44,23 @@ import 'single_flight_runner.dart';
 const _kNoiseSensitivityKey = 'noise_sensitivity';
 
 final noiseSensitivityProvider =
-    NotifierProvider<NoiseSensitivityNotifier, NoiseSensitivity>(
+    AsyncNotifierProvider<NoiseSensitivityNotifier, NoiseSensitivity>(
       NoiseSensitivityNotifier.new,
     );
 
-class NoiseSensitivityNotifier extends Notifier<NoiseSensitivity> {
+class NoiseSensitivityNotifier extends AsyncNotifier<NoiseSensitivity> {
   @override
-  NoiseSensitivity build() {
-    _loadChosen();
-    return NoiseSensitivity.medium;
-  }
-
-  Future<void> _loadChosen() async {
+  Future<NoiseSensitivity> build() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_kNoiseSensitivityKey);
-    for (final value in NoiseSensitivity.values) {
-      if (value.name == saved) state = value;
-    }
+    return NoiseSensitivity.values.firstWhere(
+      (value) => value.name == saved,
+      orElse: () => NoiseSensitivity.medium,
+    );
   }
 
   Future<void> choose(NoiseSensitivity value) async {
-    state = value;
+    state = AsyncData(value);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kNoiseSensitivityKey, value.name);
   }
@@ -358,7 +354,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     String? genreName,
     String? subcategoryName,
   }) async {
-    final mapper = _amplitudeMapperFor(ref.read(noiseSensitivityProvider));
+    final mapper = _amplitudeMapperFor(await ref.read(noiseSensitivityProvider.future));
 
     if (ref.read(isWebPlatformProvider)) {
       return _startWeb(genreId, subcategoryId, projectId, mapper);
@@ -577,7 +573,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     _segRecorder = recorder;
     _attachRecorderCallbacks(recorder);
 
-    final mapper = _amplitudeMapperFor(ref.read(noiseSensitivityProvider));
+    final mapper = _amplitudeMapperFor(await ref.read(noiseSensitivityProvider.future));
     final ok = await recorder.startSession(
       sessionId: sessionId,
       amplitudeMapper: mapper,
