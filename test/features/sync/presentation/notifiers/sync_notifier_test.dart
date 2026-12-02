@@ -118,12 +118,6 @@ void main() {
       () => mockRecordingRepo.getPendingUploadsOf(any()),
     ).thenAnswer((_) async => []);
     when(
-      () => mockRecordingRepo.getPendingMetadataSyncs(),
-    ).thenAnswer((_) async => []);
-    when(
-      () => mockRecordingRepo.getPendingUploadsOf(any()),
-    ).thenAnswer((_) async => []);
-    when(
       () => mockRecordingRepo.getPendingMetadataSyncsOf(any()),
     ).thenAnswer((_) async => []);
     when(
@@ -620,12 +614,6 @@ void main() {
           makeRecording(id: 'r-2', fileSizeBytes: 200),
         ],
       );
-      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer(
-        (_) async => [
-          makeRecording(id: 'r-1', fileSizeBytes: 100),
-          makeRecording(id: 'r-2', fileSizeBytes: 200),
-        ],
-      );
 
       await container.read(syncNotifierProvider.notifier).processQueue();
 
@@ -1061,9 +1049,6 @@ void main() {
         () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [recording]);
       when(
-        () => mockRecordingRepo.getPendingUploadsOf(any()),
-      ).thenAnswer((_) async => [recording]);
-      when(
         () => mockSyncEngine.uploadSingle(
           any(),
           deleteAfterUpload: any(named: 'deleteAfterUpload'),
@@ -1189,9 +1174,6 @@ void main() {
   group('wifi-only gate', () {
     setUp(() {
       when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => false);
-      when(
-        () => mockRecordingRepo.getPendingUploadsOf(any()),
-      ).thenAnswer((_) async => [makeRecording()]);
       when(
         () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [makeRecording()]);

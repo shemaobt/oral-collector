@@ -19,10 +19,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:oral_collector/core/auth/auth_notifier.dart';
-import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
-import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
@@ -46,6 +43,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../support/signed_in.dart';
 
 const _projectId = 'proj-1';
 
@@ -182,17 +180,6 @@ const _result = RecordingResult(
   format: 'm4a',
 );
 
-class _SignedInAsU1 extends AuthNotifier {
-  @override
-  AuthState build() => const AuthState(
-    currentUser: User(
-      id: 'u1',
-      email: 'u1@example.com',
-      isPlatformAdmin: false,
-    ),
-  );
-}
-
 ProviderContainer _container({
   required LocalRecordingRepository repo,
   required _TitleLookupApiRepo api,
@@ -202,7 +189,7 @@ ProviderContainer _container({
 }) {
   return ProviderContainer(
     overrides: [
-      authNotifierProvider.overrideWith(() => _SignedInAsU1()),
+      signedInAs('u1'),
       if (realSync)
         connectivityServiceProvider.overrideWithValue(_Offline())
       else
