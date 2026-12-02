@@ -199,8 +199,8 @@ void main() {
     },
   );
 
-  test('a classification written while the create is in flight still reaches '
-      'the server, which created it unclassified', () async {
+  test('a classification written while the create is in flight reaches the '
+      'server in the same pass', () async {
     await seedUnclassified();
     final creating = Completer<void>();
     final answer = Completer<void>();
@@ -223,7 +223,6 @@ void main() {
     );
     answer.complete();
     await pass;
-    await engine.processQueue();
 
     expect(patches.single, {
       'genre_id': 'g-narrative',

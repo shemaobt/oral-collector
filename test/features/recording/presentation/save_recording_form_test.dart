@@ -649,14 +649,16 @@ void main() {
       expect(find.text('Gravações'), findsOneWidget);
     });
 
-    testWidgets('while a genre is being written, Depois and back wait for it, '
-        'so the phone and the server agree', (tester) async {
+    testWidgets('while a genre is being written, another choice, Depois and '
+        'back wait for it, so the phone and the server agree', (tester) async {
       _slowClassify = Completer<void>();
       addTearDown(() => _slowClassify = null);
       await openForm(tester);
       await saveThroughStepTwo(tester);
       await tap(tester, 'Discurso Oral');
 
+      await tap(tester, 'Narrativa');
+      expect(find.text('Que tipo de narrativa é?'), findsNothing);
       await tap(tester, 'Depois');
       await back(tester);
 

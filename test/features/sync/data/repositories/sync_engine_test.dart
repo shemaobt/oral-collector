@@ -164,7 +164,7 @@ void main() {
     ).thenAnswer((_) async => null);
     when(
       () => mockRepo.oweEditsSince(any(), editedBy: any(named: 'editedBy')),
-    ).thenAnswer((_) async {});
+    ).thenAnswer((_) async => false);
   });
 
   tearDown(() {

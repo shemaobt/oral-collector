@@ -169,26 +169,26 @@ class SaveRecordingNotifier
     String? subcategoryId,
   }) async {
     final id = _savedId;
-    final recording = id == null
-        ? null
-        : await ref
-              .read(localRecordingRepositoryProvider)
-              .getRecordingEntityById(id);
-    if (recording == null || state.classifying) {
-      return RecordingMutationResult.failed;
-    }
-    final detail = recordingDetailProvider(recording.id);
-    final kept = ref.listen(detail, (_, _) {});
+    if (id == null || state.classifying) return RecordingMutationResult.failed;
     state = state.copyWith(classifying: true);
     try {
-      return await ref
-          .read(detail.notifier)
-          .classify(
-            recording,
-            ClassifyResult(genreId: genreId, subcategoryId: subcategoryId),
-          );
+      final recording = await ref
+          .read(localRecordingRepositoryProvider)
+          .getRecordingEntityById(id);
+      if (recording == null) return RecordingMutationResult.failed;
+      final detail = recordingDetailProvider(recording.id);
+      final kept = ref.listen(detail, (_, _) {});
+      try {
+        return await ref
+            .read(detail.notifier)
+            .classify(
+              recording,
+              ClassifyResult(genreId: genreId, subcategoryId: subcategoryId),
+            );
+      } finally {
+        kept.close();
+      }
     } finally {
-      kept.close();
       state = state.copyWith(classifying: false);
     }
   }

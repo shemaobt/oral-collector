@@ -569,22 +569,20 @@ class LocalRecordingRepository {
     });
   }
 
-  /// Drops [fields] from what the row owes — the server just took them. Leaves
-  /// the row queued when something else is still outstanding, so a partial push
-  /// never looks complete.
-  Future<void> oweEditsSince(
+  Future<bool> oweEditsSince(
     LocalRecording sent, {
     required String? editedBy,
   }) async {
     final now = await getRecordingById(sent.id);
-    if (now == null) return;
-    await markMetadataPending(
-      sent.id,
-      _editedBetween(sent, now),
-      editedBy: editedBy,
-    );
+    if (now == null) return false;
+    final edited = _editedBetween(sent, now);
+    await markMetadataPending(sent.id, edited, editedBy: editedBy);
+    return edited.isNotEmpty;
   }
 
+  /// Drops [fields] from what the row owes — the server just took them. Leaves
+  /// the row queued when something else is still outstanding, so a partial push
+  /// never looks complete.
   Future<void> clearPendingMetadataFields(
     String id,
     Set<PendingMetadataField> fields,

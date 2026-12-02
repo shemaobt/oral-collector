@@ -80,6 +80,7 @@ class SyncEngineImpl implements SyncEngine {
 
   final Random _random = Random();
   bool _isProcessing = false;
+  bool _createLeftEditsOwed = false;
 
   SyncEngineImpl({
     required LocalRecordingRepository recordingRepo,
@@ -125,6 +126,7 @@ class SyncEngineImpl implements SyncEngine {
     // flag, doubling the work and racing the coordinator's resume.
     if (_isProcessing) return;
     _isProcessing = true;
+    _createLeftEditsOwed = false;
     try {
       final online = await _connectivity.isOnline;
       if (!online) return;
@@ -179,6 +181,12 @@ class SyncEngineImpl implements SyncEngine {
           wifiOnly: wifiOnly,
           deleteAfterUpload: deleteAfterUpload,
           onProgress: onProgress,
+        );
+      }
+      if (_createLeftEditsOwed) {
+        await _processPendingMetadata(
+          audioAllowed: audioAllowed,
+          deleteAfterUpload: deleteAfterUpload,
         );
       }
     } finally {
@@ -435,7 +443,10 @@ class SyncEngineImpl implements SyncEngine {
                 : Value(encodeReviewFlags(createdFlags)),
           ),
         );
-        await _recordingRepo.oweEditsSince(recording, editedBy: sender);
+        _createLeftEditsOwed |= await _recordingRepo.oweEditsSince(
+          recording,
+          editedBy: sender,
+        );
       }
 
       if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
