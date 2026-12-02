@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart' show Theme;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_question.dart';
+import '../../../../shared/widgets/app_sheet.dart';
+import '../../../../shared/widgets/app_window.dart';
+import '../../../../shared/widgets/app_word_button.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/round_button.dart';
+import '../../data/services/recovery_coordinator.dart';
+import '../notifiers/interrupted_sessions_notifier.dart';
+import '../notifiers/recording_session_notifier.dart';
+import 'para_salvar_row.dart';
+
+class ParaSalvarSheet extends ConsumerStatefulWidget {
+  const ParaSalvarSheet({super.key, this.onSessionResumed});
+
+  final VoidCallback? onSessionResumed;
+
+  static Future<void> show(
+    BuildContext context, {
+    VoidCallback? onSessionResumed,
+  }) => showAppSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    scrollable: false,
+    builder: (_) => ParaSalvarSheet(onSessionResumed: onSessionResumed),
+  );
+
+  @override
+  ConsumerState<ParaSalvarSheet> createState() => _ParaSalvarSheetState();
+}
+
+class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
+  InterruptedSessionsNotifier get _sessions =>
+      ref.read(interruptedSessionsNotifierProvider.notifier);
+
+  Future<void> _resume(InterruptedSession session) async {
+    final recording = ref.read(recordingSessionNotifierProvider.notifier);
+    final ok = await recording.loadInterruptedSession(session.sessionId);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    if (ok) widget.onSessionResumed?.call();
+  }
+
+  Future<void> _save(InterruptedSession session) async {
+    final result = await _sessions.save(session.sessionId);
+    if (!mounted || result == null) return;
+    ref.read(pendingRecoveryProvider.notifier).state = PendingRecovery(
+      result: result,
+      sessionId: session.sessionId,
+      genreId: session.genreId,
+      subcategoryId: session.subcategoryId,
+    );
+    final router = GoRouter.of(context);
+    Navigator.of(context).pop();
+    router.go('/recovery-confirm');
+  }
+
+  Future<void> _discard(InterruptedSession session) async {
+    final id = session.sessionId;
+    final l10n = AppLocalizations.of(context);
+    final yes = await _ask(
+      l10n.recovery_confirmDiscardTitle,
+      l10n.recovery_confirmDiscardBody(
+        formatDurationCompactWithSeconds(session.totalDuration),
+      ),
+      l10n.recovery_discard,
+    );
+    if (yes) await _sessions.discard(id);
+  }
+
+  Future<void> _discardAll(int count) async {
+    final l10n = AppLocalizations.of(context);
+    final sessions = _sessions;
+    if (await _ask(
+      l10n.paraSalvar_discardAllTitle(count),
+      l10n.paraSalvar_cannotUndo,
+      l10n.recovery_discardAll,
+    )) {
+      await sessions.discardAll();
+    }
+  }
+
+  Future<bool> _ask(String title, String message, String danger) async {
+    final l10n = AppLocalizations.of(context);
+    final yes = await showAppQuestion<bool>(
+      context: context,
+      title: title,
+      message: message,
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.recording_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: danger,
+          tone: HandCutButtonTone.danger,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    );
+    return yes ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final live = ref.watch(interruptedSessionsProvider);
+    if (live.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
+      });
+    }
+    final l10n = AppLocalizations.of(context);
+    final window = AppWindow.contains(context);
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: window
+            ? EdgeInsets.zero
+            : const EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                SpacingScale.s24,
+                SpacingScale.s20,
+                SpacingScale.s16,
+              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.paraSalvar_title,
+                      style: Theme.of(context).textTheme.displayMedium
+                          ?.copyWith(fontSize: 32, height: 1.1),
+                    ),
+                  ),
+                  RoundButton.sign(
+                    sign: Sign.plus,
+                    size: RoundButtonSize.small,
+                    turns: 0.125,
+                    tone: RoundButtonTone.onCard,
+                    semanticLabel: l10n.common_close,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              l10n.paraSalvar_sentence,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontSize: 15,
+                color: AppColors.of(context).secondary,
+              ),
+            ),
+            for (final (index, session) in live.indexed)
+              ParaSalvarRow(
+                key: ValueKey(session.sessionId),
+                session: session,
+                mostRecent: index == 0,
+                onSave: () => _save(session),
+                onContinue: () => _resume(session),
+                onDiscard: () => _discard(session),
+              ),
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 48,
+              child: AppWordButton(
+                label: l10n.recovery_discardAll,
+                sign: Sign.trash,
+                onPressed: () => _discardAll(live.length),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
