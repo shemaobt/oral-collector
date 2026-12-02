@@ -560,6 +560,55 @@ void main() {
       await tester.pump();
     });
 
+    Future<LocalRecording> saveAndReadBack(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await tester.tap(find.byType(ElevatedButton));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pump();
+      final stored = await tester.runAsync(
+        () => repo.getAllRecordings(_projectId),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      return stored!.singleWhere((r) => !r.id.startsWith('local-'));
+    }
+
+    testWidgets('an untouched name is saved as automatic', (tester) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await pumpReady(tester, result: started);
+
+      final saved = await saveAndReadBack(tester);
+
+      expect(saved.title, '23 Nov, 14:32');
+      expect(saved.automaticTitle, '23 Nov, 14:32');
+    });
+
+    testWidgets('a name the device gave the seconds is still automatic', (
+      tester,
+    ) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await seed('23 Nov, 14:32');
+      await pumpReady(tester, result: started);
+
+      final saved = await saveAndReadBack(tester);
+
+      expect(saved.title, '23 Nov, 14:32:07');
+      expect(saved.automaticTitle, '23 Nov, 14:32');
+    });
+
+    testWidgets('a typed name is not automatic', (tester) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await pumpReady(tester, result: started);
+      await tester.enterText(_titleField, 'Grandma story');
+      await tester.pump();
+
+      final saved = await saveAndReadBack(tester);
+
+      expect(saved.title, 'Grandma story');
+      expect(saved.automaticTitle, isNull);
+    });
+
     testWidgets('blocks the save while the typed title is already used', (
       tester,
     ) async {
