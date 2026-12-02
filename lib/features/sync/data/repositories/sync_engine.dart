@@ -21,6 +21,7 @@ import '../../../../core/network/response_decoder.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/serialization/safe_read.dart';
 import '../../../../shared/utils/recording_description.dart';
+import '../../../../shared/utils/recording_title.dart';
 import '../../../recording/data/repositories/local_recording_repository.dart';
 import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/entities/review_flag.dart';
@@ -69,6 +70,7 @@ class SyncEngineImpl implements SyncEngine {
   final ConnectivityService _connectivity;
   final AuthenticatedClient _client;
   final String? Function() _signedInUserId;
+  final DateTime Function() _now;
 
   /// The metadata drain goes through the API repository rather than [_client]
   /// so it inherits the one place that knows what `PATCH /recordings/{id}`
@@ -78,6 +80,7 @@ class SyncEngineImpl implements SyncEngine {
   late final ResumableUploadService _uploadService;
 
   static const Duration _apiTimeout = Duration(seconds: 30);
+  static const int _automaticTitleRefusals = 3;
 
   final Random _random = Random();
   bool _isProcessing = false;
@@ -91,7 +94,9 @@ class SyncEngineImpl implements SyncEngine {
     required RecordingApiRepository recordingApi,
     required String? Function() signedInUserId,
     UploadDownloader? uploadDownloader,
+    DateTime Function() now = DateTime.now,
   }) : _recordingRepo = recordingRepo,
+       _now = now,
        _signedInUserId = signedInUserId,
        _storytellerRepo = storytellerRepo,
        _connectivity = connectivity,
@@ -404,39 +409,15 @@ class SyncEngineImpl implements SyncEngine {
           }
           createBody['storyteller_id'] = resolvedStorytellerId;
         }
-        final createResponse = await _client
-            .post('/api/oc/recordings', body: createBody)
-            .timeout(_apiTimeout);
-
         // Only *this* call deduplicates on (project_id, title), so only a 409
         // here is a name clash. Handled inline rather than in a catch arm: a
         // 409 raised anywhere else below (confirm-upload) has no rename that
         // could clear it, and parking those rows in failed_conflict would offer
         // the user an exit that leads straight back here.
-        final List<ReviewFlag>? createdFlags;
-        if (createResponse.statusCode == 409) {
-          final own = await findOwnServerRecording(
-            _recordingApi,
-            OwnRecordingClaim(
-              projectId: recording.projectId,
-              title: recording.title,
-              userId: sender,
-              recordedAt: recording.recordedAt,
-              fileSizeBytes: recording.fileSizeBytes,
-            ),
-          );
-          if (own == null) {
-            _log.warning('title conflict for $id');
-            await _markPermanentlyFailed(id, status: 'failed_conflict');
-            return _UploadOutcome.failed;
-          }
-          serverId = own.id;
-          createdFlags = own.reviewFlags;
-        } else {
-          final createData = decodeObject(createResponse);
-          serverId = readString(createData, 'id');
-          createdFlags = readReviewFlagsOrNull(createData);
-        }
+        final created = await _createOnServer(recording, createBody, sender);
+        if (created == null) return _UploadOutcome.failed;
+        serverId = created.id;
+        final createdFlags = created.flags;
 
         // The create response, or the server's own copy adopted after a lost
         // answer (ENG-3288), is the first time the server states what this
@@ -459,7 +440,7 @@ class SyncEngineImpl implements SyncEngine {
           ),
         );
         _createLeftEditsOwed |= await _recordingRepo.oweEditsSince(
-          recording,
+          recording.copyWith(title: Value(created.title)),
           editedBy: sender,
         );
       }
@@ -548,6 +529,61 @@ class SyncEngineImpl implements SyncEngine {
       await _recordingRepo.markAsFailed(id);
     }
     return _UploadOutcome.failed;
+  }
+
+  /// Each new automatic name is stored before it is sent, so a lost answer is
+  /// still found as this device's own recording.
+  Future<({String id, List<ReviewFlag>? flags, String? title})?>
+  _createOnServer(
+    LocalRecording recording,
+    Map<String, dynamic> body,
+    String sender,
+  ) async {
+    var title = recording.title;
+    for (var refusals = 1; ; refusals++) {
+      body['title'] = title;
+      final response = await _client
+          .post('/api/oc/recordings', body: body)
+          .timeout(_apiTimeout);
+      if (response.statusCode != 409) {
+        final data = decodeObject(response);
+        return (
+          id: readString(data, 'id'),
+          flags: readReviewFlagsOrNull(data),
+          title: title,
+        );
+      }
+      final own = await findOwnServerRecording(
+        _recordingApi,
+        OwnRecordingClaim(
+          projectId: recording.projectId,
+          title: title,
+          userId: sender,
+          recordedAt: recording.recordedAt,
+          fileSizeBytes: recording.fileSizeBytes,
+        ),
+      );
+      if (own != null) {
+        return (id: own.id, flags: own.reviewFlags, title: title);
+      }
+      final automatic = recording.automaticTitle;
+      if (automatic == null) {
+        _log.warning('title conflict for ${recording.id}');
+        await _markPermanentlyFailed(recording.id, status: 'failed_conflict');
+        return null;
+      }
+      final renamed = recordingTitleWithSeconds(
+        automatic,
+        title == automatic ? recording.recordedAt : _now(),
+      );
+      if (refusals == _automaticTitleRefusals ||
+          !await _recordingRepo.renameAutomaticTitle(recording.id, renamed)) {
+        _log.warning('automatic title not resent for ${recording.id}');
+        await _recordingRepo.markAsFailed(recording.id);
+        return null;
+      }
+      title = renamed;
+    }
   }
 
   Value<String> _storedFlags(List<ReviewFlag>? flags) =>

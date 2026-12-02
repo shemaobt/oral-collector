@@ -1145,6 +1145,14 @@ class LocalRecordingRepository {
     return ids;
   }
 
+  Future<bool> renameAutomaticTitle(String id, String title) async {
+    final renamed =
+        await (_db.update(_db.localRecordings)
+              ..where((t) => t.id.equals(id) & t.automaticTitle.isNotNull()))
+            .write(LocalRecordingsCompanion(title: Value(title)));
+    return renamed > 0;
+  }
+
   /// Spends one retry, and retires the row when that was the last one.
   ///
   /// The ceiling is decided here rather than by the caller because this is

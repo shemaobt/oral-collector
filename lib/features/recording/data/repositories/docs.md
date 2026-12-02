@@ -390,6 +390,11 @@ Path: @/lib/features/recording/data/repositories
   one level up instead: the caller passes only the ids whose *file* it managed
   to delete, so a row whose file survived survives with it rather than being
   orphaned.
+- `renameAutomaticTitle(id, title)` (ENG-3289) is the send queue's only write
+  of a name: it writes `title` only while `automaticTitle` is still set, and
+  returns whether it did. A rename by hand clears the mark, so a rename that
+  lands while a send is in flight is never overwritten by the next automatic
+  name.
 - Lifecycle helpers: `markAsUploading`, `markAsUploaded(id, serverId,
   gcsUrl)`, `markAsFailed`, `resetRetryCount`, `resetStuckUploading`, and
   `normalizeExhaustedUploads`. These mutate only upload-state columns; they
