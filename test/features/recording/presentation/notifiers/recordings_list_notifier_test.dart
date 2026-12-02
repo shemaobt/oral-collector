@@ -31,6 +31,8 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 class _MockApi extends Mock implements RecordingApiRepository {}
 
 class _MockLocal extends Mock implements LocalRecordingRepository {}
@@ -345,7 +347,10 @@ void main() {
   });
 
   group('RecordingsListNotifier.retryFailedUploads', () {
-    ProviderContainer makeRetryContainer(_FakeSyncNotifier sync) {
+    ProviderContainer makeRetryContainer(
+      _FakeSyncNotifier sync, {
+      LocalRecordingRepository? device,
+    }) {
       when(
         () => local.getAllRecordings('proj-1'),
       ).thenAnswer((_) async => const []);
@@ -360,7 +365,7 @@ void main() {
       return ProviderContainer(
         overrides: [
           recordingApiRepositoryProvider.overrideWithValue(api),
-          localRecordingRepositoryProvider.overrideWithValue(local),
+          localRecordingRepositoryProvider.overrideWithValue(device ?? local),
           projectNotifierProvider.overrideWith(
             () => _FakeProjectNotifier(
               ProjectState(activeProject: activeProject),
@@ -368,6 +373,7 @@ void main() {
           ),
           syncNotifierProvider.overrideWith(() => sync),
           errorReporterProvider.overrideWithValue(reporter),
+          signedInAs('A'),
         ],
       );
     }
@@ -375,25 +381,44 @@ void main() {
     test('requeues the whole batch with a single drain', () async {
       // resetAndRetry-per-row would be N drains fighting SyncNotifier's
       // _isProcessing guard, so all but the first would be dropped.
-      when(
-        () => local.requeueFailedUploads('proj-1'),
-      ).thenAnswer((_) async => 3);
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final device = LocalRecordingRepository(db);
+      for (final (id, owner) in [('a1', 'A'), ('a2', 'A'), ('b1', 'B')]) {
+        await device.insertRecording(
+          LocalRecordingsCompanion(
+            id: Value(id),
+            projectId: const Value('proj-1'),
+            genreId: const Value('genre-1'),
+            localFilePath: Value('/tmp/$id.m4a'),
+            uploadStatus: const Value('failed'),
+            userId: Value(owner),
+            recordedAt: Value(DateTime(2026, 1, 1)),
+          ),
+        );
+      }
       final sync = _FakeSyncNotifier(initialOnline: true);
-      final container = makeRetryContainer(sync);
+      final container = makeRetryContainer(sync, device: device);
       addTearDown(container.dispose);
 
       final requeued = await container
           .read(recordingsListNotifierProvider.notifier)
           .retryFailedUploads();
 
-      expect(requeued, 3);
-      verify(() => local.requeueFailedUploads('proj-1')).called(1);
+      expect(requeued, 2);
+      expect(
+        [
+          for (final id in ['a1', 'a2', 'b1'])
+            (await device.getRecordingById(id))!.uploadStatus,
+        ],
+        ['local', 'local', 'failed'],
+      );
       expect(sync.processQueueCallCount(), 1);
     });
 
     test('deletes nothing, locally or on the server', () async {
       when(
-        () => local.requeueFailedUploads('proj-1'),
+        () => local.requeueFailedUploads('proj-1', 'A'),
       ).thenAnswer((_) async => 2);
       final container = makeRetryContainer(
         _FakeSyncNotifier(initialOnline: true),

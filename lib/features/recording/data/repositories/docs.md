@@ -331,9 +331,10 @@ Path: @/lib/features/recording/data/repositories
   metadata-heal 404 branch call to erase a row the server hard-deleted
   (ENG-45, gated by `serverHasRecording` — see
   [../../domain/docs.md](../../domain/docs.md)).
-  `requeueFailedUploads(projectId)` (ENG-404) is the separate user-triggered
-  bulk retry over the same project: one `UPDATE` that writes `uploadStatus`,
-  `retryCount`, and `lastRetryAt` for every `failed`/`failed_exhausted` row —
+  `requeueFailedUploads(projectId, userId)` (ENG-404) is the separate
+  user-triggered bulk retry over the same project: one `UPDATE` that writes
+  `uploadStatus`, `retryCount`, and `lastRetryAt` for every
+  `failed`/`failed_exhausted` row the signed-in person made (ENG-3308) —
   see Things to Know for why those two statuses and why all three columns. It
   replaced a hard delete of the same idea (ENG-46's `deleteStaleRecordings`,
   removed by ENG-404): the rows it touches are never deleted, only requeued.
@@ -926,8 +927,8 @@ Path: @/lib/features/recording/data/repositories
   arrives first wins the guard and every other call returns immediately, so
   calling `resetAndRetry` in a loop over N failed rows would fan out N passes
   against a guard built to admit exactly one, and silently drop the rest.
-  `requeueFailedUploads` instead writes every matching row in the project
-  with a single `UPDATE`; the caller
+  `requeueFailedUploads` instead writes every matching row of that person in
+  the project with a single `UPDATE`; the caller
   (`RecordingsListNotifier.retryFailedUploads`, see
   [../../presentation/notifiers/docs.md](../../presentation/notifiers/docs.md))
   then calls `processQueue()` once for the batch rather than N times. One

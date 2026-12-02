@@ -413,7 +413,8 @@ Path: @/lib/features/recording/presentation/notifiers
   picks the snackbar without re-deriving it from an exception. See Things
   to Know for the web-orphan fix and the remote-failure semantics.
 - `retryFailedUploads()` (ENG-404) is the bulk counterpart the recordings
-  list offers over `failed`/`failed_exhausted` rows. It replaced a hard
+  list offers over the signed-in person's `failed`/`failed_exhausted` rows;
+  another person's failures stay as they are (ENG-3308). It replaced a hard
   delete of the same set (the former `clearStaleRecordings`), which
   destroyed the only copy of audio the server had never received. It calls
   `LocalRecordingRepository.requeueFailedUploads` (one `UPDATE`; see
