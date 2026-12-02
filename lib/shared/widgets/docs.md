@@ -210,7 +210,8 @@ Path: @/lib/shared/widgets
   digits in brush, the rest as small text, and one semantic label (the value and
   the word, or the screen's own `semanticLabel`). It can end in the `next` sign
   (`opens`) and take an `onTap`: the whole tile is then one button with the
-  press of `Pressable`, and the screen reader hears the same label as an action. The value scales down to fit a narrow tile, never cut or
+  press of `Pressable`, and the screen reader hears the same label as an
+  action. The value scales down to fit a narrow tile, never cut or
   wrapped; the word wraps. The theme's `dataTableTheme` gives every `DataTable` the kit's
   quiet heading, 46-high rows and 1 px `border` lines.
   **`AppTable`** ([app_table.dart](app_table.dart)) is the wide window's table
