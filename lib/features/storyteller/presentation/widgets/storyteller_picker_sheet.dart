@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/person_row.dart';
 import '../../../../shared/widgets/round_button.dart';
@@ -29,6 +30,10 @@ bool _matches(Storyteller s, String query) =>
     s.name.toLowerCase().contains(query) ||
     (s.location ?? '').toLowerCase().contains(query) ||
     (s.dialect ?? '').toLowerCase().contains(query);
+
+class NewStorytellerRequest {
+  const NewStorytellerRequest();
+}
 
 class StorytellerPickerSheet extends ConsumerStatefulWidget {
   const StorytellerPickerSheet({
@@ -65,6 +70,10 @@ class _StorytellerPickerSheetState
   }
 
   Future<void> _addNew() async {
+    if (AppWindow.contains(context)) {
+      Navigator.of(context).pop(const NewStorytellerRequest());
+      return;
+    }
     final created = await context.push<Storyteller>(
       '/project/${widget.projectId}/storytellers/new',
     );
@@ -72,6 +81,7 @@ class _StorytellerPickerSheetState
   }
 
   PersonRow _row(Storyteller s) => PersonRow(
+    key: ValueKey(s.id),
     name: s.name,
     initials: _initials(s.name),
     place: s.location,
@@ -85,10 +95,10 @@ class _StorytellerPickerSheetState
     final colors = AppColors.of(context);
     final state = ref.watch(projectStorytellersNotifierProvider);
     final isOnline = ref.watch(syncNotifierProvider).isOnline;
-    final recentIds = {
+    final recentIds = [
       for (final s in ref.watch(recentStorytellersProvider).valueOrNull ?? [])
         s.id,
-    };
+    ];
 
     ref.listen<bool>(syncNotifierProvider.select((s) => s.isOnline), (
       prev,
@@ -110,8 +120,7 @@ class _StorytellerPickerSheetState
         if (_matches(s, query)) s,
     ];
     final recent = [
-      for (final s in scoped)
-        if (recentIds.contains(s.id)) s,
+      for (final id in recentIds) ...scoped.where((s) => s.id == id),
     ];
     final others = [
       for (final s in scoped)
@@ -121,12 +130,14 @@ class _StorytellerPickerSheetState
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          SpacingScale.s20,
-          SpacingScale.s24,
-          SpacingScale.s20,
-          SpacingScale.s16,
-        ),
+        padding: AppWindow.contains(context)
+            ? EdgeInsets.zero
+            : const EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                SpacingScale.s24,
+                SpacingScale.s20,
+                SpacingScale.s16,
+              ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -153,6 +164,7 @@ class _StorytellerPickerSheetState
               ),
             ),
             AppField(
+              onCard: true,
               hint: l10n.storyteller_searchByNameOrPlace,
               prefixIcon: Center(
                 widthFactor: 1,
