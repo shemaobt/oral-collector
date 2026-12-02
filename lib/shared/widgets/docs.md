@@ -111,6 +111,10 @@ Path: @/lib/shared/widgets
   `RowGroup.padding` changes the card's inner padding (a list of choices uses
   18 by 2). `AppRowKind.choice` is a row to tap that leads somewhere: at least
   56 high, its detail 2 below the title and up to two lines long.
+- [person_row.dart](person_row.dart) is a person to pick: initials (15, weight 600) in a hand-cut disc of
+  44 (pale in a sheet or window, `card` elsewhere; never sand, no shadow), the name at 17 and, 1 below it, the place at 13 in the muted colour (no
+  place, no second line); at least 62 high. The one `chosen` has its name at
+  weight 600 and the `check` sign at its end.
 - Stateless composition is the norm; stateful widgets exist only to own an
   animation (`LeavingRow`'s fade and height). Nothing spins: the upload state
   is a sign or a word.
