@@ -12,7 +12,7 @@ const double _disc = 44;
 const double _gap = 14;
 const double _nameSize = 17;
 const double _placeSize = 13;
-const double _initialsSize = 17;
+const double _initialsSize = 15;
 const double _checkSize = 18;
 
 class PersonRow extends StatelessWidget {
