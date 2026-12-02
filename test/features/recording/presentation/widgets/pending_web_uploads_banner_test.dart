@@ -199,7 +199,12 @@ void main() {
   }
 
   testWidgets('shows only the signed-in person\'s uploads', (tester) async {
-    await pendingRow(id: 'a', localFilePath: '', fileSizeBytes: 1, title: 'Ana');
+    await pendingRow(
+      id: 'a',
+      localFilePath: '',
+      fileSizeBytes: 1,
+      title: 'Ana',
+    );
     await pendingRow(
       id: 'b',
       localFilePath: '',
