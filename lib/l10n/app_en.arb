@@ -409,10 +409,7 @@
       }
     }
   },
-  "recording_statusUploaded": "Uploaded",
   "recording_statusUploading": "Uploading",
-  "recording_statusFailed": "Failed",
-  "recording_statusLocal": "Local",
   "sendState_onDevice": "On the device",
   "sendState_sending": "Sending",
   "sendState_sent": "Sent",
@@ -452,7 +449,6 @@
   "recording_statusNameConflict": "Name conflict",
   "recording_statusDescriptionTooShort": "Description too short",
   "recording_descriptionGapMessage": "This recording can't be uploaded until you add a longer description.",
-  "recording_statusRetriesExhausted": "Attempts used up",
   "recording_statusFileMissing": "Audio file missing",
   "recording_metadataSyncPending": "Edit waiting to be sent",
   "@recording_metadataSyncPending": {
@@ -574,6 +570,19 @@
     }
   },
   "import_title": "Import Audio",
+  "import_introTitle": "Bring audio from this device",
+  "import_introNote": "You fill in the details later.",
+  "import_chooseFiles": "Choose files",
+  "import_formatsLine": "MP3, WAV, M4A or OGG · up to 2 GB each",
+  "import_reading": "{count, plural, =1{Reading 1 audio…} other{Reading {count} audios…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "Reading the audios",
   "import_selectGenre": "Select Genre",
   "import_selectSubcategory": "Select Subcategory",
   "import_selectRegister": "Select Register",
@@ -1092,7 +1101,6 @@
   "filter_needsCleaning": "Needs Cleaning",
   "filter_unclassified": "Unclassified",
   "filter_missingDescription": "Missing description",
-  "filter_allGenres": "All genres",
   "detail_duration": "Duration",
   "detail_size": "Size",
   "detail_format": "Format",
@@ -1176,7 +1184,6 @@
   "classify_secondaryRegister": "Secondary register",
   "classify_clearAlternative": "Clear alternative",
   "recording_alsoClassifiedAs": "Also classified as",
-  "recording_alsoClassifiedAsTooltip": "Has alternative classification",
   "recording_addAlternative": "Add alternative classification",
   "recording_removeSecondary": "Remove alternative classification",
   "recording_secondaryRemoved": "Alternative classification removed",
@@ -1186,14 +1193,12 @@
   "recording_unclassified": "Unclassified",
   "recording_unclassifiedDesc": "Recordings pending classification",
   "recording_unclassifiedSubcategoryDesc": "Holds recordings still waiting to be classified",
-  "recording_inputSource": "Input",
-  "recording_selectMicrophone": "Select microphone",
-  "recording_builtInMicrophone": "System default",
-  "recording_micPermissionNeeded": "Allow microphone access to see device names",
-  "recording_micPermissionButton": "Grant permission",
-  "recording_micPermissionDenied": "Microphone permission denied. Enable it in your browser or system settings.",
-  "recording_micPermissionTitle": "Microphone access needed",
-  "recording_noDevicesFound": "No microphones found",
+  "recording_selectMicrophone": "Microphone",
+  "recording_builtInMicrophone": "Device default",
+  "recording_micPermissionNeeded": "Allow the microphone to see the list.",
+  "recording_micPermissionButton": "Allow",
+  "recording_micPermissionDenied": "The microphone is blocked in the device settings.",
+  "recording_noDevicesFound": "No microphone found. The device default stays.",
   "recording_storageLowWarnTitle": "Low space",
   "recording_storageLowWarnBody": "About {minutes} minutes of recording fit.",
   "@recording_storageLowWarnBody": {
@@ -1354,7 +1359,11 @@
   "storyteller_searchPlaceholder": "Search storytellers",
   "storyteller_empty": "No storytellers yet",
   "storyteller_emptyDescription": "Create a storyteller for the project to assign to recordings.",
-  "storyteller_offlineNoCache": "Storytellers haven't been synced yet. Connect to the internet to load them.",
+  "storyteller_offlineNoCache": "No internet. Storytellers appear when you connect.",
+  "storyteller_searchByNameOrPlace": "Search by name or place",
+  "storyteller_recent": "Recent",
+  "storyteller_all": "Everyone",
+  "storyteller_newOne": "New storyteller",
   "storyteller_assign": "Assign",
   "storyteller_reassign": "Reassign",
   "storyteller_ageValidator": "Enter an age between 1 and 120",
@@ -1366,7 +1375,6 @@
       }
     }
   },
-  "filters_buttonLabel": "Filters",
   "filters_sheetTitle": "Filter",
   "filters_removeFilter": "Remove the filter {name}",
   "@filters_removeFilter": {
@@ -1408,6 +1416,15 @@
     }
   },
   "filter_userAll": "Any user",
+  "filter_userSearchHint": "Search by name or email",
+  "filter_userYou": "You · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "Any storyteller",
   "filter_genreAll": "Any genre",
   "filter_pendencyAll": "Any field",
@@ -1467,6 +1484,8 @@
   },
   "profile_adminBadge": "Admin",
   "profile_setYourName": "Set your name",
+  "profile_changePhoto": "Change photo",
+  "profile_edit": "Edit",
   "profile_inviteAcceptFailed": "Failed to accept invite",
   "profile_inviteDeclineFailed": "Failed to decline invite",
   "profile_typeDeleteWord": "DELETE",
@@ -1630,10 +1649,6 @@
   },
   "format_yesterday": "Yesterday",
   "recovery_backToList": "Not now",
-  "upload_pausedWhileRecording": "Upload paused while recording",
-  "@upload_pausedWhileRecording": {
-    "description": "Hint shown on a recording card when the upload is paused because a recording is currently active (ENG-48 §1 mutex)."
-  },
   "upload_inProgressNotificationTitle": "Uploading recording",
   "upload_inProgressNotificationBody": "Sending audio in the background",
   "upload_completeNotificationTitle": "Upload complete",
@@ -1694,15 +1709,6 @@
   "recording_pendencyStorytellerContext": "Who tells this story.",
   "@recording_pendencyStorytellerContext": {
     "description": "Step context line explaining what the storyteller field is for."
-  },
-  "recording_pendencyCount": "{count, plural, other{{count} fields to fill}}",
-  "@recording_pendencyCount": {
-    "description": "List card chip when a recording owes more than one field. Counts the gap instead of naming each one, so the card keeps a single chip.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "trim_excludeRange": "Exclude stretch",
   "recording_uploadRefusedEditMessage": "The server refused the edited audio ({reason}). The earlier audio is still published.",

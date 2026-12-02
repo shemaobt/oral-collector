@@ -272,10 +272,7 @@
   "recordings_noRecordings": "अभी कोई रिकॉर्डिंग नहीं",
   "recordings_noRecordingsSubtitle": "अपनी पहली कहानी रिकॉर्ड करने के लिए माइक्रोफ़ोन पर टैप करें, या एक ऑडियो फ़ाइल आयात करें।",
   "recordings_count": "{count, plural, =0{कोई रिकॉर्डिंग नहीं} =1{1 रिकॉर्डिंग} other{{count} रिकॉर्डिंग्स}}",
-  "recording_statusUploaded": "अपलोड हो गया",
   "recording_statusUploading": "अपलोड हो रहा है",
-  "recording_statusFailed": "विफल",
-  "recording_statusLocal": "स्थानीय",
   "sendState_onDevice": "डिवाइस पर",
   "sendState_sending": "भेजा जा रहा है",
   "sendState_sent": "भेजी गई",
@@ -294,7 +291,6 @@
   "recording_statusNameConflict": "नाम विरोध",
   "recording_statusDescriptionTooShort": "विवरण बहुत छोटा है",
   "recording_descriptionGapMessage": "इस रिकॉर्डिंग को अपलोड नहीं किया जा सकता जब तक आप एक लंबा विवरण नहीं जोड़ते।",
-  "recording_statusRetriesExhausted": "प्रयास समाप्त",
   "recording_statusFileMissing": "ऑडियो फ़ाइल नहीं मिली",
   "recording_metadataSyncPending": "संपादन भेजे जाने की प्रतीक्षा में",
   "recording_metadataSyncForbidden": "संपादन अस्वीकृत: आप इस रिकॉर्डिंग को नहीं बदल सकते",
@@ -345,6 +341,19 @@
   "trim_recordedOn": "{date} को रिकॉर्ड की गई",
   "trim_zoomLevel": "{level}×",
   "import_title": "ऑडियो आयात",
+  "import_introTitle": "डिवाइस से ऑडियो लाएँ",
+  "import_introNote": "विवरण आप बाद में भरेंगे।",
+  "import_chooseFiles": "फ़ाइलें चुनें",
+  "import_formatsLine": "MP3, WAV, M4A या OGG · प्रत्येक 2 GB तक",
+  "import_reading": "{count, plural, =1{1 ऑडियो पढ़ा जा रहा है…} other{{count} ऑडियो पढ़े जा रहे हैं…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "ऑडियो पढ़े जा रहे हैं",
   "import_selectGenre": "विधा चुनें",
   "import_selectSubcategory": "उपश्रेणी चुनें",
   "import_selectRegister": "भाषा शैली चुनें",
@@ -632,7 +641,6 @@
   "filter_pending": "लंबित",
   "filter_uploaded": "अपलोड हो गया",
   "filter_needsCleaning": "सफ़ाई आवश्यक",
-  "filter_allGenres": "सभी विधाएँ",
   "detail_duration": "अवधि",
   "detail_size": "आकार",
   "detail_format": "प्रारूप",
@@ -698,7 +706,6 @@
   "classify_secondaryRegister": "द्वितीयक रजिस्टर",
   "classify_clearAlternative": "वैकल्पिक साफ़ करें",
   "recording_alsoClassifiedAs": "के रूप में भी वर्गीकृत",
-  "recording_alsoClassifiedAsTooltip": "वैकल्पिक वर्गीकरण है",
   "recording_addAlternative": "वैकल्पिक वर्गीकरण जोड़ें",
   "recording_removeSecondary": "वैकल्पिक वर्गीकरण हटाएँ",
   "recording_secondaryRemoved": "वैकल्पिक वर्गीकरण हटा दिया गया",
@@ -708,14 +715,12 @@
   "recording_unclassified": "अवर्गीकृत",
   "recording_unclassifiedDesc": "वर्गीकरण की प्रतीक्षा में रिकॉर्डिंग्स",
   "recording_unclassifiedSubcategoryDesc": "उन रिकॉर्डिंग्स को रखता है जो अब भी वर्गीकरण की प्रतीक्षा में हैं",
-  "recording_inputSource": "इनपुट",
-  "recording_selectMicrophone": "माइक्रोफ़ोन चुनें",
-  "recording_builtInMicrophone": "सिस्टम डिफ़ॉल्ट",
-  "recording_micPermissionNeeded": "डिवाइस के नाम देखने के लिए माइक्रोफ़ोन एक्सेस की अनुमति दें",
+  "recording_selectMicrophone": "माइक्रोफ़ोन",
+  "recording_builtInMicrophone": "डिवाइस डिफ़ॉल्ट",
+  "recording_micPermissionNeeded": "सूची देखने के लिए माइक्रोफ़ोन की अनुमति दें।",
   "recording_micPermissionButton": "अनुमति दें",
-  "recording_micPermissionDenied": "माइक्रोफ़ोन की अनुमति अस्वीकृत है। ब्राउज़र या सिस्टम सेटिंग्स में सक्षम करें।",
-  "recording_micPermissionTitle": "माइक्रोफ़ोन एक्सेस आवश्यक",
-  "recording_noDevicesFound": "कोई माइक्रोफ़ोन नहीं मिला",
+  "recording_micPermissionDenied": "माइक्रोफ़ोन डिवाइस की सेटिंग्स में अवरुद्ध है।",
+  "recording_noDevicesFound": "कोई माइक्रोफ़ोन नहीं मिला। डिवाइस का डिफ़ॉल्ट ही रहेगा।",
   "recording_storageLowWarnTitle": "जगह कम है",
   "recording_storageLowWarnBody": "लगभग {minutes} मिनट की रिकॉर्डिंग आ सकती है।",
   "@recording_storageLowWarnBody": {
@@ -842,7 +847,11 @@
   "storyteller_searchPlaceholder": "कथाकार खोजें",
   "storyteller_empty": "अभी तक कोई कथाकार नहीं",
   "storyteller_emptyDescription": "रिकॉर्डिंग को सौंपने के लिए प्रोजेक्ट हेतु एक कथाकार बनाएं।",
-  "storyteller_offlineNoCache": "कथाकार अभी तक सिंक नहीं हुए हैं। इन्हें लोड करने के लिए इंटरनेट से कनेक्ट करें।",
+  "storyteller_offlineNoCache": "इंटरनेट नहीं है। जुड़ने पर कथावाचक दिखेंगे।",
+  "storyteller_searchByNameOrPlace": "नाम या जगह से खोजें",
+  "storyteller_recent": "हाल के",
+  "storyteller_all": "सभी",
+  "storyteller_newOne": "नया कथावाचक",
   "storyteller_assign": "असाइन करें",
   "storyteller_reassign": "पुनः असाइन करें",
   "storyteller_ageValidator": "1 और 120 के बीच आयु दर्ज करें",
@@ -854,7 +863,6 @@
       }
     }
   },
-  "filters_buttonLabel": "फ़िल्टर",
   "filters_sheetTitle": "फ़िल्टर",
   "filters_removeFilter": "फ़िल्टर {name} हटाएं",
   "@filters_removeFilter": {
@@ -884,6 +892,15 @@
     }
   },
   "filter_userAll": "कोई भी उपयोगकर्ता",
+  "filter_userSearchHint": "नाम या ईमेल से खोजें",
+  "filter_userYou": "आप · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "कोई भी कथाकार",
   "filter_genreAll": "कोई भी शैली",
   "filter_pendencyAll": "कोई भी विवरण",
@@ -921,6 +938,8 @@
   "a11y_tabLabel": "{label} टैब",
   "profile_adminBadge": "व्यवस्थापक",
   "profile_setYourName": "अपना नाम दर्ज करें",
+  "profile_changePhoto": "फ़ोटो बदलें",
+  "profile_edit": "संपादित करें",
   "profile_inviteAcceptFailed": "आमंत्रण स्वीकार करने में विफल",
   "profile_inviteDeclineFailed": "आमंत्रण अस्वीकार करने में विफल",
   "profile_typeDeleteWord": "हटाएं",
@@ -1068,7 +1087,6 @@
   "upload_failedNotificationTitle": "अपलोड विफल",
   "upload_inProgressNotificationBody": "पृष्ठभूमि में ऑडियो भेजा जा रहा है",
   "upload_inProgressNotificationTitle": "रिकॉर्डिंग अपलोड हो रही है",
-  "upload_pausedWhileRecording": "रिकॉर्डिंग के दौरान अपलोड रोका गया",
   "liveActivity_recordingStatus": "रिकॉर्डिंग",
   "liveActivity_uploadingStatus": "अपलोड हो रहा है",
   "recording_completeFicha": "विवरण पूरा करें",
@@ -1082,7 +1100,6 @@
   "recording_pendencyDescriptionContext": "रिकॉर्डिंग में क्या होता है, इस बारे में कुछ शब्द।",
   "recording_pendencyStoryteller": "कोई कथाकार नहीं",
   "recording_pendencyStorytellerContext": "यह कहानी कौन सुनाता है।",
-  "recording_pendencyCount": "{count, plural, other{{count} फ़ील्ड भरने हैं}}",
   "trim_excludeRange": "अंश बाहर करें",
   "recording_uploadRefusedEditMessage": "सर्वर ने संपादित ऑडियो अस्वीकार कर दिया ({reason})। पहले वाला ऑडियो अब भी प्रकाशित है।",
   "recording_uploadRefusedEditNoReasonMessage": "सर्वर ने संपादित ऑडियो अस्वीकार कर दिया। पहले वाला ऑडियो अब भी प्रकाशित है।",
