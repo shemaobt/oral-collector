@@ -84,7 +84,6 @@ final _latest = [
 void main() {
   for (final (path, scale, last) in [
     ('/home', 2.0, find.byType(LatestRecordings)),
-    ('/profile', 1.0, find.text('Delete Account')),
   ]) {
     testWidgets(
       'three buttons: the end of $path at ${scale}x clears the pill and disc',

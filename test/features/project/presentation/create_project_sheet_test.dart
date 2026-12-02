@@ -19,7 +19,9 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/notice_fill.dart';
@@ -219,5 +221,110 @@ void main() {
 
     expect(closed, [true]);
     expect(find.text(_l10n.project_created), findsOneWidget);
+  });
+
+  Future<void> openLanguages(WidgetTester tester) async {
+    await tester.tap(find.text(_l10n.project_selectLanguage));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> search(WidgetTester tester, String text) async {
+    await tester.enterText(find.byType(TextFormField).last, text);
+    await tester.pumpAndSettle();
+  }
+
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('no match on a small phone with the keyboard up, text $scale: '
+        'the add button stays above the keyboard', (tester) async {
+      await openSheet(tester);
+      tester.view.physicalSize = const Size(375, 667) * 3;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await openLanguages(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260 * 3);
+      addTearDown(tester.view.resetViewInsets);
+      await search(tester, 'zzz');
+
+      final button = find.text(_l10n.project_addAsNewLanguage('zzz'));
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getBottomLeft(button).dy, lessThanOrEqualTo(667 - 260));
+    });
+  }
+
+  testWidgets('the languages arriving after the sheet opened replace the '
+      'still rows', (tester) async {
+    await openSheet(tester);
+    container.read(projectNotifierProvider.notifier).setLanguages([]);
+    await openLanguages(tester);
+
+    container.read(projectNotifierProvider.notifier).setLanguages([_terena]);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StillRows), findsNothing);
+    expect(find.text('Terena'), findsWidgets);
+    await search(tester, 'zzz');
+    expect(find.text(_l10n.project_addAsNewLanguage('zzz')), findsOneWidget);
+  });
+
+  testWidgets('stray spaces in the search do not hide a language or offer a '
+      'blank one', (tester) async {
+    await openSheet(tester);
+    await openLanguages(tester);
+
+    await search(tester, 'Terena ');
+    expect(find.text(_l10n.project_addAsNewLanguage('Terena')), findsNothing);
+    expect(find.text('ter'), findsOneWidget);
+
+    await search(tester, '   ');
+    expect(find.text(_l10n.project_addAsNewLanguage('')), findsNothing);
+    expect(find.text('ter'), findsOneWidget);
+  });
+
+  testWidgets('closing the sheet while a language is created still keeps it '
+      'in the languages held', (tester) async {
+    final held = Completer<Language>();
+    when(
+      () => repo.createLanguage(
+        name: any(named: 'name'),
+        code: any(named: 'code'),
+      ),
+    ).thenAnswer((_) => held.future);
+    await openSheet(tester);
+    await openLanguages(tester);
+    await tester.tap(find.text(_l10n.project_addNewLanguage));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(fields.evaluate().length - 2), 'Kosraean');
+    await tester.enterText(fields.last, 'kos');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Add Language'));
+    await tester.pump();
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    const kosraean = Language(id: 'kos', name: 'Kosraean', code: 'kos');
+    held.complete(kosraean);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(container.read(projectNotifierProvider).languages, [
+      _terena,
+      kosraean,
+    ]);
+  });
+
+  testWidgets('the search sign is 18 across, not stretched by the field', (
+    tester,
+  ) async {
+    await openSheet(tester);
+    await openLanguages(tester);
+
+    final sign = find.byWidgetPredicate(
+      (w) => w is BrushSign && w.sign == Sign.search,
+    );
+
+    expect(tester.getSize(sign), const Size.square(18));
   });
 }

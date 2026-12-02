@@ -46,6 +46,8 @@ class WhoToldStep extends ConsumerWidget {
       final picked = await showStorytellerPickerSheet(
         context,
         projectId: projectId,
+        showAddNew: true,
+        chosenId: chosen,
       );
       if (picked != null) choose(picked);
     }

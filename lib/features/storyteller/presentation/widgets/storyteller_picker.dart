@@ -8,24 +8,35 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_sheet.dart';
-import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../domain/entities/storyteller.dart';
-import '../notifiers/project_storytellers_notifier.dart';
-import 'storyteller_tile.dart';
+import 'storyteller_picker_sheet.dart';
 
 Future<Storyteller?> showStorytellerPickerSheet(
   BuildContext context, {
   required String projectId,
   bool showAddNew = false,
-}) {
-  return showAppSheet<Storyteller?>(
-    context: context,
-    isScrollControlled: true,
-    scrollable: false,
-    useSafeArea: true,
-    builder: (_) =>
-        _StorytellerPickerSheet(projectId: projectId, showAddNew: showAddNew),
-  );
+  String? chosenId,
+}) async {
+  while (true) {
+    final result = await showAppSheet<Object?>(
+      context: context,
+      isScrollControlled: true,
+      scrollable: false,
+      useSafeArea: true,
+      builder: (_) => StorytellerPickerSheet(
+        projectId: projectId,
+        showAddNew: showAddNew,
+        chosenId: chosenId,
+      ),
+    );
+    if (result is! NewStorytellerRequest || !context.mounted) {
+      return result as Storyteller?;
+    }
+    final created = await context.push<Storyteller>(
+      '/project/$projectId/storytellers/new',
+    );
+    if (created != null || !context.mounted) return created;
+  }
 }
 
 class StorytellerPicker extends ConsumerWidget {
@@ -47,6 +58,7 @@ class StorytellerPicker extends ConsumerWidget {
       context,
       projectId: projectId,
       showAddNew: showAddNew,
+      chosenId: selected?.id,
     );
     if (result != null) {
       onChanged(result);
@@ -104,160 +116,6 @@ class StorytellerPicker extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _StorytellerPickerSheet extends ConsumerStatefulWidget {
-  const _StorytellerPickerSheet({
-    required this.projectId,
-    required this.showAddNew,
-  });
-
-  final String projectId;
-  final bool showAddNew;
-
-  @override
-  ConsumerState<_StorytellerPickerSheet> createState() =>
-      _StorytellerPickerSheetState();
-}
-
-class _StorytellerPickerSheetState
-    extends ConsumerState<_StorytellerPickerSheet> {
-  String _query = '';
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      final state = ref.read(projectStorytellersNotifierProvider);
-      if (state.projectId != widget.projectId || state.storytellers.isEmpty) {
-        ref
-            .read(projectStorytellersNotifierProvider.notifier)
-            .fetch(widget.projectId);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final state = ref.watch(projectStorytellersNotifierProvider);
-    final isOnline = ref.watch(syncNotifierProvider).isOnline;
-    final colors = AppColors.of(context);
-
-    ref.listen<bool>(syncNotifierProvider.select((s) => s.isOnline), (
-      prev,
-      next,
-    ) {
-      if (next && prev == false) {
-        ref
-            .read(projectStorytellersNotifierProvider.notifier)
-            .fetch(widget.projectId);
-      }
-    });
-
-    final scoped = state.storytellers
-        .where((s) => s.projectId == widget.projectId)
-        .toList();
-    final q = _query.toLowerCase().trim();
-    final list = q.isEmpty
-        ? scoped
-        : scoped.where((s) {
-            return s.name.toLowerCase().contains(q) ||
-                (s.location ?? '').toLowerCase().contains(q) ||
-                (s.dialect ?? '').toLowerCase().contains(q);
-          }).toList();
-
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.6,
-      minChildSize: 0.4,
-      maxChildSize: 0.9,
-      builder: (context, controller) {
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                SpacingScale.s20,
-                SpacingScale.s16,
-                SpacingScale.s20,
-                SpacingScale.s8,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.storyteller_title,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(LucideIcons.x),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s20),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: l10n.storyteller_searchPlaceholder,
-                  prefixIcon: const Icon(LucideIcons.search, size: 18),
-                ),
-                onChanged: (v) => setState(() => _query = v),
-              ),
-            ),
-            if (state.storytellers.isEmpty && !isOnline)
-              Padding(
-                padding: const EdgeInsets.all(SpacingScale.s16),
-                child: Text(
-                  l10n.storyteller_offlineNoCache,
-                  style: TextStyle(color: colors.error),
-                ),
-              ),
-            Expanded(
-              child: ListView(
-                controller: controller,
-                padding: EdgeInsets.zero,
-                children: [
-                  if (widget.showAddNew)
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: SpacingScale.s24,
-                      ),
-                      leading: CircleAvatar(
-                        radius: 20,
-                        backgroundColor: colors.accent.withValues(alpha: 0.15),
-                        foregroundColor: colors.accent,
-                        child: const Icon(LucideIcons.plus, size: 18),
-                      ),
-                      title: Text(l10n.storyteller_addNew),
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        context.push(
-                          '/project/${widget.projectId}/storytellers/new',
-                        );
-                      },
-                    ),
-                  if (state.isLoading && list.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(SpacingScale.s32),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                  ...list.map(
-                    (s) => StorytellerTile(
-                      storyteller: s,
-                      onTap: () => Navigator.of(context).pop(s),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

@@ -139,7 +139,7 @@ Path: @/lib/features/recording/presentation
   (see [./notifiers/docs.md](notifiers/docs.md)). The widget retains
   only the device-bound pieces: it owns the `AudioPlayer` (built from
   `audioPlayerFactoryProvider`), the transport playback/seek listeners,
-  and the waveform viewport (zoom/pan). The load is split deliberately —
+  and the playhead. The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the
   player, runs the `fileExistsProvider` availability check, loads the
@@ -257,12 +257,9 @@ Path: @/lib/features/recording/presentation
   so the row stays `failed_conflict` and the banner keeps offering another
   rename. The inline "already used" warning compares
   `resolveRecordingTitle(text)` — the string the save actually persists — so a
-  trailing space cannot slip a duplicate past it. `RecordingCard` and
-  `RecordingStatusSection` give `failed_conflict` its own label
-  (`recording_statusNameConflict`) instead of the generic failure label — on
-  `RecordingCard` that label now lives in the status icon's
-  `Tooltip`/`semanticLabel` behind its own glyph (`LucideIcons.copy`) rather
-  than painted text (see [./widgets/docs.md](widgets/docs.md)) — and
+  trailing space cannot slip a duplicate past it. `RecordingStatusSection`
+  gives `failed_conflict` its own label (`recording_statusNameConflict`)
+  instead of the generic failure label, and
   `RecordingsListState`'s *pending* filter includes it so a conflicted
   recording stays visible and actionable.
 - **A recording the create rule refuses for its description gets the same
@@ -274,11 +271,9 @@ Path: @/lib/features/recording/presentation
   `RecordingActionBanner` with `recording_descriptionGapMessage` whose action
   opens the edit-details sheet — which validates with the same predicate — and
   `RecordingDetailNotifier.saveDetails` calls `resetAndRetry` after the
-  description write so the row rejoins the queue. `RecordingCard` and
-  `RecordingStatusSection` give it its own label
-  (`recording_statusDescriptionTooShort`) — on `RecordingCard` behind the
-  `LucideIcons.fileText` glyph rather than painted text — and the *pending*
-  filter includes it. The status section's plain retry affordance
+  description write so the row rejoins the queue. `RecordingStatusSection`
+  gives it its own label (`recording_statusDescriptionTooShort`), and the
+  *pending* filter includes it. The status section's plain retry affordance
   deliberately does **not**, since a bare retry would hit the same
   pre-flight.
 - **The two terminal statuses from ENG-377 follow the same pattern, with
@@ -296,9 +291,9 @@ Path: @/lib/features/recording/presentation
   so the screen answers "who may delete this" the same way in all three places.
   Retry is gated nowhere, on the same screen, because requeueing an upload the
   device already owns is not an edit of the recording.
-  Both get their own label on `RecordingCard` and `RecordingStatusSection`
-  (`recording_statusRetriesExhausted`, `recording_statusFileMissing`) and both
-  are matched by the *pending* filter. All five banners
+  The missing-file status gets its own label on `RecordingStatusSection`
+  (`recording_statusFileMissing`), and both statuses are matched by the
+  *pending* filter. All five banners
   (title conflict, description gap, the two ENG-377 additions, and secondary
   collision) live in `RecordingUploadBanners`
   ([./widgets/recording_upload_banners.dart](widgets/recording_upload_banners.dart)),
@@ -371,16 +366,10 @@ Path: @/lib/features/recording/presentation
 - **The recordings list and its leaf cards are end-to-end entity-typed
   (ENG-196).** `recordings_list_screen.dart` reads
   `RecordingsListState.recordings` as `List<LocalRecordingEntity>` and passes
-  each entity straight into `RecordingCard`
-  ([./widgets/recording_card.dart](widgets/recording_card.dart)), whose
-  `recording` prop is now a `LocalRecordingEntity`. ENG-196 deleted the
-  temporary `_entityToCardRow` shim that ENG-197 used to re-hydrate a Drift row
-  for the card, and dropped the screen's orphaned `app_database.dart` import.
-  The card body itself was unchanged at the time (the entity carries the same
-  field names) — ENG-374 later redesigned it into "card V3" and dropped the
-  `formattedDuration` prop this screen used to compute (see
-  [./widgets/docs.md](widgets/docs.md)). Its
-  `isUnclassified` / `hasSecondary` reads now resolve through the entity's
+  each entity straight into its row. ENG-196 deleted the
+  temporary `_entityToCardRow` shim that ENG-197 used to re-hydrate a Drift row,
+  and dropped the screen's orphaned `app_database.dart` import. The
+  `isUnclassified` / `hasSecondary` reads resolve through the entity's
   classification extension (see [../domain/docs.md](../domain/docs.md)) instead
   of the row's. As of ENG-199/ENG-200 the **detail tree is migrated too**: the
   detail-screen section widgets (status / info-grid / quick-actions / hero player
@@ -394,6 +383,10 @@ Path: @/lib/features/recording/presentation
   end to end except where the data layer still needs a row (the heal/server
   resolution inside `RecordingDetailNotifier.load`, the split child-companion
   build).
+- **`/recordings?view=missing` opens the list in «Falta algo» (ENG-3204).**
+  The route reads `view` into `initialMissing`; the older
+  `?reviewFlag=<code>` links keep opening the same view. Any other value
+  opens «Tudo».
 - **«Falta algo» opens on a different empty state when the server could not
   answer (ENG-381, ENG-3146).** `recordings_list_screen.dart` computes
   `pendencyUnanswered` (the view is «Falta algo», it holds no row of its own,
@@ -658,10 +651,8 @@ Path: @/lib/features/recording/presentation
   take a `totalDuration` parameter — fed from `TrimEditorState.totalDuration`
   in `trim_editor_screen.dart` — purely to convert the floor into fraction
   space at the point of use; the panel's existing `*Label` fields are
-  pre-formatted strings and cannot serve this. The four consumers are
-  `TrimWaveform._addSplitAt`/`_moveSplit` (create/drag a marker) and the
-  screen's `_addSplitAtPlayhead`/`_canSplitAtPlayhead` (the "cut at
-  playhead" button). Dragging a handle guards against the floor varying with
+  pre-formatted strings and cannot serve this. The consumers are
+  `TrimWaveform._addSplitAt`/`_moveSplit` (create/drag a marker). Dragging a handle guards against the floor varying with
   `totalDuration`: on a recording shorter than two floors there is no legal
   position at all, so the handle holds still instead of letting `clamp` throw
   on inverted bounds. `minSplitGapFraction` is deliberately uncapped for the
@@ -682,15 +673,10 @@ Path: @/lib/features/recording/presentation
   24 = 36 logical px in `TrimWaveform._hitTestMarker`) is checked before a
   long-press is treated as "create a split" — a long-press inside that
   radius of an existing marker removes it instead of adding a new one. In
-  pixels-per-second terms (width × zoom ÷ duration), placing a cut half a
-  second from a marker needs width×zoom > 72×duration; on a 3-minute
-  recording that requires a zoom above `maxZoom` (16), so it is unreachable
-  at any allowed zoom, and at 1× zoom half a second is under 2px so the two
-  handles would be visually stacked anyway. A short cut at the edge of the
-  recording, or away from other markers, is unaffected — but only after
-  zooming in: at 1× on a 3-minute file one second spans about 2 px, so the
-  whole sub-floor region is under a pixel wide and the new precision is not
-  reachable by finger until the viewport is magnified. This floor was
+  pixels-per-second terms (width ÷ duration), half a second is under 2 px
+  on a 3-minute recording, so the two handles would be visually stacked
+  anyway; the wave has no zoom, so a short cut next to a marker is not
+  reachable by finger. This floor was
   deliberately left alone by ENG-66: shrinking the hit-slop would make the
   long-press-to-remove gesture harder to land, trading one usability problem
   for another, and belongs to its own slice.

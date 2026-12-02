@@ -118,6 +118,7 @@ void main() {
     await recordingRepo.splitRecordingReplacingParent(
       parent: localRecordingToEntity(parent!),
       segments: [part(1), part(2)],
+      owner: 'user-a',
     );
   }
 

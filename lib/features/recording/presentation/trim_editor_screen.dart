@@ -28,11 +28,12 @@ import '../domain/entities/classification.dart';
 import '../domain/entities/register.dart';
 import '../domain/volume_step.dart';
 import 'exclude_range_draft.dart';
-import 'excluded_range.dart';
 import 'notifiers/recording_player_notifier.dart';
+import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
 import 'trim_edit_decision.dart';
+import 'widgets/cut_phone_body.dart';
 import 'widgets/edit_transport_bar.dart';
 import 'widgets/exclude_range_handles.dart';
 import 'widgets/playback_key_handler.dart';
@@ -71,8 +72,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
 
   ExcludeRangeDraft? _excludeDraft;
 
-  double _zoom = 1.0;
-  double _panFraction = 0.0;
   bool _saving = false;
 
   TrimEditorNotifier get _notifier =>
@@ -366,42 +365,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     }
   }
 
-  void _addSplitAtPlayhead() {
-    if (!_canSplitAtPlayhead) return;
-    final fraction =
-        _transportPosition.inMilliseconds / _state.totalDuration.inMilliseconds;
-    HapticFeedback.lightImpact();
-    _notifier.setSplitPoints([..._state.splitPoints, fraction]);
-  }
-
-  bool get _canSplitAtPlayhead {
-    final totalMs = _state.totalDuration.inMilliseconds;
-    if (totalMs <= 0) return false;
-    final fraction = _transportPosition.inMilliseconds / totalMs;
-    final minGap = minSplitGapFraction(_state.totalDuration);
-    if (fraction <= minGap || fraction >= 1.0 - minGap) return false;
-    if (isNearRangeEdge(fraction, _state.excludedRanges, minGap)) return false;
-    for (final p in _state.splitPoints) {
-      if ((fraction - p).abs() < minGap) return false;
-    }
-    return true;
-  }
-
-  void _startExcludeRange() {
-    final total = _state.totalDuration;
-    if (total <= Duration.zero) return;
-    setState(
-      () => _excludeDraft = initialExcludeDraft(
-        playhead: _transportPosition,
-        total: total,
-        boundaryPoints: boundaryPointsOf(
-          _state.splitPoints,
-          _state.excludedRanges,
-        ),
-      ),
-    );
-  }
-
   void _leave() => popOrGo(context, '/recording/${widget.recordingId}');
 
   void _confirmExcludeRange() {
@@ -639,6 +602,32 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         ? (_transportPosition.inMilliseconds / totalMs).clamp(0.0, 1.0)
         : null;
 
+    if (!ref.watch(isWebPlatformProvider)) {
+      return Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: PlaybackKeyHandler(
+            onSpace: _toggleTransport,
+            child: CutPhoneBody(
+              recording: state.recording!,
+              total: state.totalDuration,
+              position: _transportPosition,
+              playing: _isTransportPlaying,
+              bars: _waveformBars,
+              playheadFraction: playheadFraction ?? 0,
+              volume: _volumeSection(state),
+              onLeave: _leave,
+              onToggle: _toggleTransport,
+              onSeek: _seekPlayheadTo,
+              onSave: state.isSaving || !state.decision.canSave
+                  ? null
+                  : _saveSplit,
+            ),
+          ),
+        ),
+      );
+    }
+
     final hasExclusion = state.decision.hasExclusion;
     final restoreAll = Pressable(
       onTap: () {
@@ -862,6 +851,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     );
   }
 
+  Widget _volumeSection(TrimEditorState state) => VolumeSection(
+    step: VolumeStep.values.firstWhere((step) => step.gainDb == state.gainDb),
+    onChanged: (step) {
+      _notifier.setGain(step);
+      _applyPreviewVolume();
+    },
+  );
+
   Widget _buildWaveformPanel(
     AppLocalizations l10n,
     TrimEditorState state,
@@ -886,15 +883,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
               constraints: const BoxConstraints(
                 maxWidth: kIsWeb ? 440 : double.infinity,
               ),
-              child: VolumeSection(
-                step: VolumeStep.values.firstWhere(
-                  (step) => step.gainDb == state.gainDb,
-                ),
-                onChanged: (step) {
-                  _notifier.setGain(step);
-                  _applyPreviewVolume();
-                },
-              ),
+              child: _volumeSection(state),
             ),
           ),
         ),
@@ -907,17 +896,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           excludedSegments: state.excludedSegments,
           excludedRanges: state.excludedRanges,
           excludeEditing: _excludeEditing,
-          playheadPosition: _transportPosition,
-          canSplitAtPosition:
-              _canSplitAtPlayhead &&
-              !_isTransportPlaying &&
-              !state.isSaving &&
-              _excludeDraft == null,
-          onSplitAtPosition: _addSplitAtPlayhead,
-          isWeb: kIsWeb,
-          onExcludeRange: _excludeDraft == null && !state.isSaving
-              ? _startExcludeRange
-              : null,
           hasSplits: hasSplits,
           keptCount: state.keptCount,
           segmentCount: state.totalPartCount,
@@ -926,16 +904,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           playheadFraction: playheadFraction,
           onPlayheadSeek: _seekPlayheadTo,
           onSeekAndPlay: _seekAndPlay,
-          zoom: _zoom,
-          panFraction: _panFraction,
-          onZoomPanChanged: (v) => setState(() {
-            _zoom = v.zoom;
-            _panFraction = v.panFraction;
-          }),
-          onResetZoom: () => setState(() {
-            _zoom = 1.0;
-            _panFraction = 0.0;
-          }),
           onClearAll: () => _notifier.clearAllSplits(),
         ),
       ],

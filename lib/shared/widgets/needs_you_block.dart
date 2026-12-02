@@ -13,12 +13,12 @@ class NeedsYouBlock extends StatelessWidget {
     super.key,
     required this.title,
     required this.text,
-    required this.action,
+    this.action,
   });
 
   final String title;
   final String text;
-  final Widget action;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -53,14 +53,16 @@ class NeedsYouBlock extends StatelessWidget {
                 color: colors.noteInk,
               ),
             ),
-            const SizedBox(height: SpacingScale.s12),
-            ConstrainedBox(
-              constraints: const BoxConstraints(
-                minWidth: double.infinity,
-                minHeight: _buttonHeight,
+            if (action != null) ...[
+              const SizedBox(height: SpacingScale.s12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: double.infinity,
+                  minHeight: _buttonHeight,
+                ),
+                child: action,
               ),
-              child: action,
-            ),
+            ],
           ],
         ),
       ),

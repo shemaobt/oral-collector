@@ -16,13 +16,13 @@ import '../../../project/presentation/notifiers/stats_notifier.dart';
 import '../../../storyteller/data/providers.dart' as storyteller_providers;
 import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
-import '../../data/local_recording_to_entity.dart';
 import '../../data/providers.dart';
 import '../../data/recording_heal_companion.dart';
 import '../../data/repositories/local_recording_repository.dart';
 import '../../data/server_to_local_recording.dart';
 import '../../data/services/audio_downloader.dart';
 import '../../data/services/recording_file_importer.dart';
+import '../../data/shown_to.dart';
 import '../../data/use_cases/save_recording_description.dart';
 import '../../data/use_cases/save_recording_title.dart';
 import '../../domain/entities/local_recording_entity.dart';
@@ -112,15 +112,18 @@ class RecordingDetailNotifier
       LocalRecording? recording;
       var deletedOnServer = false;
       final isOnline = ref.read(syncNotifierProvider).isOnline;
+      final viewer = ref.read(authNotifierProvider).currentUser?.id;
 
       if (kIsWeb) {
         final server = await _apiRepo.getRecording(arg);
         if (_disposed) return;
         recording = serverRecordingToLocal(server);
       } else {
-        recording = await _localRepo.getRecordingById(arg);
+        LocalRecording? seen(LocalRecording? row) =>
+            row != null && shownTo(row, viewer) ? row : null;
+        recording = seen(await _localRepo.getRecordingById(arg));
         if (_disposed) return;
-        recording ??= await _localRepo.getRecordingByServerId(arg);
+        recording ??= seen(await _localRepo.getRecordingByServerId(arg));
         if (_disposed) return;
 
         final current = recording;
@@ -145,7 +148,7 @@ class RecordingDetailNotifier
 
       final entity = recording == null
           ? null
-          : localRecordingToEntity(recording);
+          : entityShownTo(recording, viewer);
       state = state.copyWith(
         recording: entity,
         clearRecording: entity == null,

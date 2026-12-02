@@ -12,6 +12,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
+import 'generated/schema_v15.dart' as v15;
 import 'generated/schema_v6.dart' as v6;
 
 void main() {
@@ -21,18 +22,18 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  group('migrating a database at each historical version up to v15', () {
+  group('migrating a database at each historical version up to v16', () {
     // A user who skipped builds upgrades straight from their on-disk version to
-    // the current schema. drift runs onUpgrade(from, 15) once. The resulting
-    // schema must match the official v15 reference for every starting point —
+    // the current schema. drift runs onUpgrade(from, 16) once. The resulting
+    // schema must match the official v16 reference for every starting point —
     // indexes included, so a forgotten createIndex in onUpgrade fails here
     // (migrateAndValidate diffs indexes, not just tables and columns).
-    for (var from = 1; from < 15; from++) {
-      test('v$from -> v15 yields the expected v15 schema', () async {
+    for (var from = 1; from < 16; from++) {
+      test('v$from -> v16 yields the expected v16 schema', () async {
         final connection = await verifier.startAt(from);
         final db = AppDatabase.forTesting(connection);
         try {
-          await verifier.migrateAndValidate(db, 15);
+          await verifier.migrateAndValidate(db, 16);
         } finally {
           await db.close();
         }
@@ -45,7 +46,7 @@ void main() {
     // exactly on the next version's schema instead of running through to the
     // latest. migrateAndValidate diffs tables, columns and indexes, so every
     // single step is validated against its own snapshot in isolation.
-    for (var from = 1; from < 15; from++) {
+    for (var from = 1; from < 16; from++) {
       test(
         'v$from -> v${from + 1} yields the expected v${from + 1} schema',
         () async {
@@ -62,7 +63,7 @@ void main() {
   });
 
   test(
-    'preserves an un-uploaded recording across the full v1 -> v15 upgrade',
+    'preserves an un-uploaded recording across the full v1 -> v16 upgrade',
     () async {
       final schema = await verifier.schemaAt(1);
 
@@ -89,10 +90,10 @@ void main() {
           );
       await oldDb.close();
 
-      // Run the real migration to v15 on the app's database class.
+      // Run the real migration to v16 on the app's database class.
       final db = AppDatabase.forTesting(schema.newConnection());
       try {
-        await verifier.migrateAndValidate(db, 15);
+        await verifier.migrateAndValidate(db, 16);
 
         final rows = await db.select(db.localRecordings).get();
         expect(rows, hasLength(1));
@@ -120,7 +121,7 @@ void main() {
     },
   );
 
-  test('preserves a storyteller across the v6 -> v15 upgrade', () async {
+  test('preserves a storyteller across the v6 -> v16 upgrade', () async {
     final schema = await verifier.schemaAt(6);
 
     // Seed a storyteller at v6 — the version where local_storytellers exists
@@ -144,7 +145,7 @@ void main() {
 
     final db = AppDatabase.forTesting(schema.newConnection());
     try {
-      await verifier.migrateAndValidate(db, 15);
+      await verifier.migrateAndValidate(db, 16);
 
       final rows = await db.select(db.localStorytellers).get();
       expect(rows, hasLength(1));
@@ -350,4 +351,54 @@ void main() {
       }
     },
   );
+
+  test('marks no name as automatic across the v15 -> v16 upgrade', () async {
+    final schema = await verifier.schemaAt(15);
+    final recordedAt = DateTime.fromMillisecondsSinceEpoch(1700000000 * 1000);
+    const rows = {
+      'rec-typed': ('Grandma story', 'local'),
+      'rec-minute': ('23 Nov, 14:32', 'failed'),
+      'rec-conflict': ('23 Nov, 14:32:07', 'failed_conflict'),
+    };
+
+    final oldDb = v15.DatabaseAtV15(schema.newConnection());
+    for (final MapEntry(key: id, value: (title, status)) in rows.entries) {
+      await oldDb
+          .into(oldDb.localRecordings)
+          .insert(
+            v15.LocalRecordingsCompanion.insert(
+              id: id,
+              projectId: 'proj-1',
+              genreId: 'genre-1',
+              localFilePath: '/audio/$id.m4a',
+              recordedAt: recordedAt,
+              title: Value(title),
+              userId: const Value('author-1'),
+              uploadStatus: Value(status),
+              retryCount: const Value(2),
+            ),
+          );
+    }
+    await oldDb.close();
+
+    final db = AppDatabase.forTesting(schema.newConnection());
+    try {
+      await verifier.migrateAndValidate(db, 16);
+
+      final recordings = await db.select(db.localRecordings).get();
+      expect(recordings, hasLength(rows.length));
+      for (final MapEntry(key: id, value: (title, status)) in rows.entries) {
+        final row = recordings.singleWhere((r) => r.id == id);
+        expect(row.title, title);
+        expect(row.uploadStatus, status);
+        expect(row.retryCount, 2);
+        expect(row.userId, 'author-1');
+        expect(row.localFilePath, '/audio/$id.m4a');
+        expect(row.recordedAt, recordedAt);
+        expect(row.automaticTitle, isNull);
+      }
+    } finally {
+      await db.close();
+    }
+  });
 }
