@@ -394,6 +394,10 @@ Path: @/lib/features/recording/presentation
   end to end except where the data layer still needs a row (the heal/server
   resolution inside `RecordingDetailNotifier.load`, the split child-companion
   build).
+- **`/recordings?view=missing` opens the list in «Falta algo» (ENG-3204).**
+  The route reads `view` into `initialMissing`; the older
+  `?reviewFlag=<code>` links keep opening the same view. Any other value
+  opens «Tudo».
 - **«Falta algo» opens on a different empty state when the server could not
   answer (ENG-381, ENG-3146).** `recordings_list_screen.dart` computes
   `pendencyUnanswered` (the view is «Falta algo», it holds no row of its own,

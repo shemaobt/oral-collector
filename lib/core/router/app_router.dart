@@ -290,6 +290,7 @@ List<RouteBase> _recordingsRoutes(Ref ref, {required bool isWeb}) => [
       // Resolved here, not passed on as a raw string: an unknown code
       // answers null and the list simply opens unfiltered, rather than
       // sending the server something it would refuse with a 422.
+      initialMissing: state.uri.queryParameters['view'] == 'missing',
       initialReviewFlag: pendencyKindForCode(
         state.uri.queryParameters['reviewFlag'] ?? '',
       ),
