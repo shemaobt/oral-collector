@@ -562,6 +562,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
           storytellerId: _selectedStoryteller!.id,
           userId: currentUserId,
           title: resolvedTitle,
+          automaticTitle: _automaticTitle(localeTag),
           description: _descriptionController.text.trim(),
           durationSeconds: widget.result.durationSeconds,
           fileSizeBytes: fileSize,
@@ -597,6 +598,12 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
         setState(() => _isSaving = false);
       }
     }
+  }
+
+  String? _automaticTitle(String locale) {
+    final text = _titleController.text;
+    if (text != _generatedTitle && text.trim().isNotEmpty) return null;
+    return defaultRecordingTitle(locale: locale, now: _startedAt);
   }
 
   Future<void> _saveWebDirect(

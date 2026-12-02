@@ -303,6 +303,44 @@ void main() {
       },
     );
 
+    test('on mobile, a renamed automatic name becomes the person\'s', () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final realLocalRepo = LocalRecordingRepository(db);
+      await realLocalRepo.insertRecording(
+        LocalRecordingsCompanion(
+          id: const Value('rec-1'),
+          projectId: const Value('proj-1'),
+          genreId: const Value('genre-1'),
+          title: const Value('23 Nov, 14:32'),
+          automaticTitle: const Value('23 Nov, 14:32'),
+          localFilePath: const Value('/tmp/rec-1.m4a'),
+          recordedAt: Value(DateTime.utc(2026, 11, 23, 14, 32)),
+        ),
+      );
+
+      await saveRecordingTitle(
+        recordingId: 'rec-1',
+        currentTitle: '23 Nov, 14:32',
+        serverId: null,
+        newTitle: 'Grandma story',
+        isWeb: false,
+        isOnline: true,
+        apiRepo: apiRepo,
+        localRepo: realLocalRepo,
+      );
+
+      final renamed = await realLocalRepo.renameAutomaticTitle(
+        'rec-1',
+        '23 Nov, 14:32:07',
+      );
+
+      final row = (await realLocalRepo.getRecordingById('rec-1'))!;
+      expect(renamed, isFalse);
+      expect(row.title, 'Grandma story');
+      expect(row.automaticTitle, isNull);
+    });
+
     test(
       'on mobile, writes the trimmed title into the local DB companion',
       () async {

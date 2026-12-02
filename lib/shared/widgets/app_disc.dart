@@ -10,6 +10,7 @@ import 'printed_shadow_scope.dart';
 enum DiscSize {
   small(32),
   medium(44),
+  player(52),
   large(56),
   big(68),
   sign(72),

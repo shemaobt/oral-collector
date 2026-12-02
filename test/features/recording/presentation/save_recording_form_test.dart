@@ -238,6 +238,7 @@ void main() {
     await notifier.save(locale: 'pt');
 
     await expectSavedAs(result, '23 nov, 14:32');
+    expect((await savedRows()).single.automaticTitle, '23 nov, 14:32');
     expect((await sessions.getById('sess-1'))!.status, 'completed');
   });
 

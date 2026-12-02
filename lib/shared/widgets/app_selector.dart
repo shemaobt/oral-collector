@@ -8,6 +8,7 @@ import 'printed_shadow_scope.dart';
 
 const int _maxParts = 3;
 const double _minHeight = 48;
+const double _compactHeight = 40;
 const double _trackPad = 4;
 const double _trackRadius = 14;
 const double _partRadius = 10;
@@ -19,6 +20,7 @@ class AppSelector extends StatelessWidget {
     required this.labels,
     required this.selectedIndex,
     required this.onChanged,
+    this.compact = false,
   }) : assert(
          labels.isNotEmpty && labels.length <= _maxParts,
          'The selector takes one to three parts.',
@@ -28,6 +30,7 @@ class AppSelector extends StatelessWidget {
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onChanged;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -107,8 +110,8 @@ class AppSelector extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(_trackPad),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: _minHeight - 2 * _trackPad,
+          constraints: BoxConstraints(
+            minHeight: (compact ? _compactHeight : _minHeight) - 2 * _trackPad,
           ),
           child: IntrinsicHeight(
             child: Row(

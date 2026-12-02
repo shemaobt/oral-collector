@@ -24,6 +24,7 @@ LocalRecordingsCompanion localRecordingEntityToCompanion(
     genreId: Value(e.genreId),
     storytellerId: Value(e.storytellerId),
     title: Value(e.title),
+    automaticTitle: Value(e.automaticTitle),
     durationSeconds: Value(e.durationSeconds),
     fileSizeBytes: Value(e.fileSizeBytes),
     format: Value(e.format),

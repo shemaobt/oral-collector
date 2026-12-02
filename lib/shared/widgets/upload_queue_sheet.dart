@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import '../../core/auth/auth_notifier.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../features/recording/data/providers.dart';
@@ -170,12 +171,15 @@ class _PendingFilesList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(localRecordingRepositoryProvider);
     final syncState = ref.watch(syncNotifierProvider);
+    final userId = ref.watch(
+      authNotifierProvider.select((s) => s.currentUser?.id),
+    );
     final colors = AppColors.of(context);
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
     return FutureBuilder(
-      future: repo.getPendingUploads(),
+      future: repo.getPendingUploadsOf(userId),
       builder: (context, snapshot) {
         final recordings = snapshot.data ?? [];
 

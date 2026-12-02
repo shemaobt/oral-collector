@@ -16,6 +16,7 @@ import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/project/presentation/project_settings_screen.dart';
 import '../../features/recording/domain/entities/review_pendency.dart';
 import '../../features/recording/presentation/file_import_screen.dart';
+import '../../features/recording/presentation/microphone_blocked_screen.dart';
 import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_state.dart';
@@ -30,6 +31,7 @@ import '../../features/storyteller/presentation/storyteller_form_screen.dart';
 import '../../features/storyteller/presentation/storytellers_list_screen.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../../shared/widgets/app_shell/tab_fade.dart';
+import '../../shared/widgets/back_to_origin.dart';
 import '../auth/auth_notifier.dart';
 import '../config/recording_config.dart';
 import 'tab_visits.dart';
@@ -134,6 +136,10 @@ List<RouteBase> _routesFor(
 
   if (!isWeb) ...[
     GoRoute(
+      path: '/microphone-blocked',
+      builder: (context, state) => const MicrophoneBlockedScreen(),
+    ),
+    GoRoute(
       path: '/quick-record',
       redirect: _requireActiveProject(ref),
       builder: (context, state) => const QuickRecordingScreen(),
@@ -197,16 +203,17 @@ List<RouteBase> _routesFor(
       redirect: (context, state) => '/profile',
       builder: (context, state) => const AdminDashboardScreen(),
     ),
+    ..._profileRoutes(),
   ],
 
   StatefulShellRoute(
     builder: (context, state, navigationShell) =>
-        AppShell(navigationShell: navigationShell),
+        BackToOrigin(child: AppShell(navigationShell: navigationShell)),
     navigatorContainerBuilder: (context, navigationShell, children) =>
         TabFade(currentIndex: navigationShell.currentIndex, children: children),
     branches: [
       for (final tab in ShellTab.values)
-        if (isWeb || tab != ShellTab.admin)
+        if (isWeb || (tab != ShellTab.profile && tab != ShellTab.admin))
           StatefulShellBranch(
             routes: switch (tab) {
               ShellTab.home => _homeRoutes(isWeb: isWeb),
@@ -290,6 +297,7 @@ List<RouteBase> _recordingsRoutes(Ref ref, {required bool isWeb}) => [
       // Resolved here, not passed on as a raw string: an unknown code
       // answers null and the list simply opens unfiltered, rather than
       // sending the server something it would refuse with a 422.
+      initialMissing: state.uri.queryParameters['view'] == 'missing',
       initialReviewFlag: pendencyKindForCode(
         state.uri.queryParameters['reviewFlag'] ?? '',
       ),

@@ -19,7 +19,11 @@ const _project = Project(
 Future<void> _pump(WidgetTester tester, int? withoutRecord) => pumpAtTextScale(
   tester,
   child: Scaffold(
-    body: ProjectNumbers(project: _project, withoutRecord: withoutRecord),
+    body: ProjectNumbers(
+      project: _project,
+      withoutRecord: withoutRecord,
+      onIncomplete: () {},
+    ),
   ),
 );
 
@@ -35,7 +39,7 @@ void main() {
     await _pump(tester, 1);
 
     expect(
-      find.bySemanticsLabel('1 recording without a complete record'),
+      find.bySemanticsLabel('1 recording without a complete record. See which'),
       findsOneWidget,
     );
     semantics.dispose();
