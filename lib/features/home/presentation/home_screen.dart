@@ -27,7 +27,7 @@ import '../../recording/data/services/recovery_coordinator.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
 import '../../recording/presentation/notifiers/recordings_list_state.dart';
-import '../../recording/presentation/widgets/unsaved_recordings_sheet.dart';
+import '../../recording/presentation/widgets/para_salvar_sheet.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/home_notifier.dart';
 import 'notifiers/home_state.dart';
@@ -204,10 +204,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     notSentCount: homeState.notSentCount,
     notFinishedCount: homeState.notFinishedCount,
     incompleteCount: homeState.incompleteCount,
-    onSave: () => UnsavedRecordingsSheet.show(
+    onSave: () => ParaSalvarSheet.show(
       context,
-      onSessionResumed: () =>
-          unawaited(openScreen<void>(context, ref, '/quick-record')),
+      onSessionResumed: () => unawaited(
+        openScreen<void>(
+          context,
+          ref,
+          ref.read(isWebPlatformProvider) ? '/record' : '/record-flow',
+        ),
+      ),
     ),
     onResolve: () async {
       if (homeState.notSentCount > 1) {

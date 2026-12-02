@@ -18,7 +18,6 @@ import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/recording_clock.dart';
 import '../../../../shared/widgets/status_banner.dart';
-import '../../data/services/recovery_coordinator.dart';
 import '../../data/services/storage_guard.dart';
 import '../notifiers/input_device_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
@@ -30,8 +29,6 @@ import 'finalizing_status_card.dart';
 import 'finalizing_waveform.dart';
 import 'saving_recording_label.dart';
 import 'scrolling_waveform.dart';
-import 'unsaved_recordings_banner.dart';
-import 'unsaved_recordings_sheet.dart';
 
 class RecordingStep extends ConsumerStatefulWidget {
   const RecordingStep({
@@ -241,10 +238,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     await notifier.cancelPendingResume();
   }
 
-  void _openRecoverySheet() {
-    UnsavedRecordingsSheet.show(context);
-  }
-
   void _onAutoStopped(RecordingState? prev, RecordingState next) {
     final result = next.autoStoppedResult;
     if (result == null) return;
@@ -292,8 +285,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final isReady =
         !recState.isRecording && !recState.isPaused && !isFinalizingOrError;
     final isActive = recState.isRecording && !isFinalizing;
-    final interrupted = ref.watch(interruptedSessionsProvider);
-    final hasInterruptedAndReady = isReady && interrupted.isNotEmpty;
 
     final nothingBeneath = !Navigator.of(context).canPop();
 
@@ -339,40 +330,25 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                             ),
                           ),
                         ),
-                      if (hasInterruptedAndReady)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            SpacingScale.s16,
-                            SpacingScale.s16,
-                            SpacingScale.s16,
-                            0,
-                          ),
-                          child: UnsavedRecordingsBanner(
-                            sessions: interrupted,
-                            onReview: () => _openRecoverySheet(),
-                          ),
-                        )
-                      else ...[
-                        Padding(
-                          padding: const EdgeInsets.only(top: SpacingScale.s24),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.center,
-                              child: RecordingClock(
-                                elapsed: recState.elapsed,
-                                paused: recState.isPaused,
-                              ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: SpacingScale.s24),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.center,
+                            child: RecordingClock(
+                              elapsed: recState.elapsed,
+                              paused: recState.isPaused,
                             ),
                           ),
                         ),
-                        if (isFinalizing)
-                          const Padding(
-                            padding: EdgeInsets.only(top: SpacingScale.s8),
-                            child: SavingRecordingLabel(),
-                          ),
-                      ],
+                      ),
+                      if (isFinalizing)
+                        const Padding(
+                          padding: EdgeInsets.only(top: SpacingScale.s8),
+                          child: SavingRecordingLabel(),
+                        ),
                       Expanded(
                         child: isReady
                             ? _buildReadyContent(colors, notifier, recState)

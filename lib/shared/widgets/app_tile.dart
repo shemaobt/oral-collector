@@ -7,9 +7,14 @@ class AppTile extends StatelessWidget {
   const AppTile({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+    this.padding = defaultPadding,
     this.radius = 22,
   });
+
+  static const defaultPadding = EdgeInsets.symmetric(
+    horizontal: 18,
+    vertical: 4,
+  );
 
   final Widget child;
   final EdgeInsetsGeometry padding;

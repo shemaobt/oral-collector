@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import 'brush_sign.dart';
 import 'pressable.dart';
 
 class AppWordButton extends StatelessWidget {
@@ -8,10 +9,14 @@ class AppWordButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.sign,
+    this.small = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
+  final Sign? sign;
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
@@ -21,15 +26,26 @@ class AppWordButton extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: c.error,
         disabledForegroundColor: c.secondary,
-        minimumSize: const Size(0, 52),
+        minimumSize: Size(0, small ? 44 : 52),
+        padding: small ? const EdgeInsets.symmetric(horizontal: 2) : null,
         overlayColor: AppColors.transparent,
         backgroundBuilder: pressLookBackground,
         textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-          fontSize: 17,
+          fontSize: small ? 15 : 17,
           fontWeight: FontWeight.w600,
         ),
       ),
-      child: Text(label),
+      child: switch (sign) {
+        null => Text(label),
+        final sign => Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            BrushSign(sign, size: 14, color: c.error),
+            Flexible(child: Text(label)),
+          ],
+        ),
+      },
     );
   }
 }

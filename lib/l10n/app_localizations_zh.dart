@@ -3152,4 +3152,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => '仍然退出登录';
+
+  @override
+  String get paraSalvar_mostRecent => '最新';
+
+  @override
+  String get paraSalvar_continue => '继续录音';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day $time';
+  }
+
+  @override
+  String get paraSalvar_title => '待保存';
+
+  @override
+  String get paraSalvar_sentence => '在你说明是谁讲述之前，它们会留在这台设备上。';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '丢弃这 $count 条录音？',
+      one: '丢弃这条录音？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => '此操作无法撤销。';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已丢弃 $count 条录音',
+      one: '录音已丢弃',
+    );
+    return '$_temp0';
+  }
 }

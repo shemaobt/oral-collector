@@ -278,6 +278,28 @@ void main() {
       });
     });
 
+    test('a recording whose create lands while it is classified owes the '
+        'classification', () async {
+      final seen = await seed(serverId: null, uploadStatus: 'local');
+      await repo.updateRecording(
+        recordingId,
+        const LocalRecordingsCompanion(serverId: Value('srv-1')),
+      );
+      final c = makeContainer();
+
+      await notifierOf(c).classify(
+        seen,
+        const ClassifyResult(genreId: 'genre-2', subcategoryId: 'sub-2'),
+      );
+
+      expect(await owed(), {
+        PendingMetadataField.genre,
+        PendingMetadataField.subcategory,
+        PendingMetadataField.register,
+        PendingMetadataField.secondary,
+      });
+    });
+
     test('saveSecondary owes the secondary classification alone', () async {
       final recording = await seed();
       final c = makeContainer();

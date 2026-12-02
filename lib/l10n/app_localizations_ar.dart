@@ -3310,4 +3310,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'تسجيل الخروج على أي حال';
+
+  @override
+  String get paraSalvar_mostRecent => 'الأحدث';
+
+  @override
+  String get paraSalvar_continue => 'متابعة التسجيل';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day، $time';
+  }
+
+  @override
+  String get paraSalvar_title => 'للحفظ';
+
+  @override
+  String get paraSalvar_sentence => 'تبقى على هذا الجهاز حتى تقول من رواها.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تجاهل التسجيلات الـ $count؟',
+      one: 'تجاهل التسجيل؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'لا يمكن التراجع عن ذلك.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تجاهل $count تسجيلات',
+      one: 'تم تجاهل التسجيل',
+    );
+    return '$_temp0';
+  }
 }
