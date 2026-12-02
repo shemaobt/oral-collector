@@ -93,7 +93,10 @@ void main() {
     tempDir.deleteSync(recursive: true);
   });
 
-  Future<void> seedUnclassified() => repo.insertRecording(
+  Future<void> seedUnclassified({
+    String title = 'Story',
+    String? automaticTitle,
+  }) => repo.insertRecording(
     LocalRecordingsCompanion(
       id: const Value('rec-1'),
       projectId: const Value('proj-1'),
@@ -101,7 +104,8 @@ void main() {
       genreId: const Value('unclassified'),
       subcategoryId: const Value('unclassified'),
       registerId: const Value(null),
-      title: const Value('Story'),
+      title: Value(title),
+      automaticTitle: Value(automaticTitle),
       // Long enough to clear the create-time description rule (ENG-354).
       description: const Value(
         'A description with enough substance to be accepted',
@@ -120,9 +124,20 @@ void main() {
     List<Map<String, String>> createFlags, {
     Future<void> Function()? whileCreating,
     List<Map<String, dynamic>>? patches,
+    int refusals = 0,
   }) {
+    var creates = 0;
     final client = MockClient((request) async {
       final path = request.url.path;
+
+      if (request.method == 'GET' && path == '/api/oc/recordings') {
+        return http.Response('[]', 200);
+      }
+      if (request.method == 'POST' &&
+          path == '/api/oc/recordings' &&
+          ++creates <= refusals) {
+        return http.Response('{}', 409);
+      }
 
       if (request.method == 'PATCH' && path == '/api/oc/recordings/srv-1') {
         patches?.add(jsonDecode(request.body) as Map<String, dynamic>);
@@ -228,5 +243,25 @@ void main() {
       'genre_id': 'g-narrative',
       'subcategory_id': 's-origin',
     });
+  });
+
+  test('an automatic name renamed after a refusal is not owed back as an '
+      'edit', () async {
+    await seedUnclassified(
+      title: '23 Nov, 14:32',
+      automaticTitle: '23 Nov, 14:32',
+    );
+    final patches = <Map<String, dynamic>>[];
+    final engine = buildEngine(const [], patches: patches, refusals: 1);
+
+    await engine.processQueue();
+    await engine.processQueue();
+
+    final row = (await repo.getRecordingById('rec-1'))!;
+    expect(row.uploadStatus, 'uploaded');
+    expect(row.title, '23 Nov, 14:32:00');
+    expect(row.pendingMetadataJson, '[]');
+    expect(row.metadataEditedByUserId, isNull);
+    expect(patches, isEmpty);
   });
 }

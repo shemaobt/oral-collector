@@ -435,7 +435,7 @@ class SyncEngineImpl implements SyncEngine {
           ),
         );
         _createLeftEditsOwed |= await _recordingRepo.oweEditsSince(
-          recording,
+          recording.copyWith(title: Value(created.title)),
           editedBy: sender,
         );
       }
@@ -531,10 +531,9 @@ class SyncEngineImpl implements SyncEngine {
   /// anywhere else (confirm-upload) has no rename that could clear it, and
   /// parking those rows in failed_conflict would offer the user an exit that
   /// leads straight back here. Each new automatic name is stored before it is
-  /// sent, so a lost answer is still found as this device's own recording, and
-  /// only while the row is still unrenamed, so a rename made during the send
-  /// wins.
-  Future<({String id, List<ReviewFlag>? flags})?> _createOnServer(
+  /// sent, so a lost answer is still found as this device's own recording.
+  Future<({String id, List<ReviewFlag>? flags, String? title})?>
+  _createOnServer(
     LocalRecording recording,
     Map<String, dynamic> body,
     String sender,
@@ -547,7 +546,11 @@ class SyncEngineImpl implements SyncEngine {
           .timeout(_apiTimeout);
       if (response.statusCode != 409) {
         final data = decodeObject(response);
-        return (id: readString(data, 'id'), flags: readReviewFlagsOrNull(data));
+        return (
+          id: readString(data, 'id'),
+          flags: readReviewFlagsOrNull(data),
+          title: title,
+        );
       }
       final own = await findOwnServerRecording(
         _recordingApi,
@@ -559,23 +562,23 @@ class SyncEngineImpl implements SyncEngine {
           fileSizeBytes: recording.fileSizeBytes,
         ),
       );
-      if (own != null) return (id: own.id, flags: own.reviewFlags);
-      final automatic = recording.automaticTitle;
-      if (automatic != null && refusals == _automaticTitleRefusals) {
-        _log.warning('automatic title refused for ${recording.id}');
-        await _recordingRepo.markAsFailed(recording.id);
-        return null;
+      if (own != null) {
+        return (id: own.id, flags: own.reviewFlags, title: title);
       }
-      final renamed = automatic == null
-          ? null
-          : recordingTitleWithSeconds(
-              automatic,
-              title == automatic ? recording.recordedAt : _now(),
-            );
-      if (renamed == null ||
-          !await _recordingRepo.renameAutomaticTitle(recording.id, renamed)) {
+      final automatic = recording.automaticTitle;
+      if (automatic == null) {
         _log.warning('title conflict for ${recording.id}');
         await _markPermanentlyFailed(recording.id, status: 'failed_conflict');
+        return null;
+      }
+      final renamed = recordingTitleWithSeconds(
+        automatic,
+        title == automatic ? recording.recordedAt : _now(),
+      );
+      if (refusals == _automaticTitleRefusals ||
+          !await _recordingRepo.renameAutomaticTitle(recording.id, renamed)) {
+        _log.warning('automatic title not resent for ${recording.id}');
+        await _recordingRepo.markAsFailed(recording.id);
         return null;
       }
       title = renamed;

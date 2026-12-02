@@ -921,6 +921,7 @@ void main() {
         List<int> creates, {
         String title = '23 Nov, 14:32',
         bool renamedByHand = false,
+        Map<String, dynamic>? holder,
       }) async {
         final testFile = File('${tempDir.path}/automatic.m4a');
         testFile.writeAsBytesSync(Uint8List(1024));
@@ -943,7 +944,9 @@ void main() {
           if (request.url.path != '/api/oc/recordings') {
             return answerSuccess(request);
           }
-          if (request.method == 'GET') return http.Response('[]', 200);
+          if (request.method == 'GET') {
+            return http.Response(jsonEncode([?holder]), 200);
+          }
           sent.add((jsonDecode(request.body) as Map)['title'] as String);
           final status = creates[sent.length - 1];
           if (status == 409) return http.Response('{}', 409);
@@ -1002,8 +1005,38 @@ void main() {
         final sent = await sendAnswering([409, 201], renamedByHand: true);
 
         expect(sent, ['23 Nov, 14:32']);
-        expect(capturedStatusesForRec1(), contains('failed_conflict'));
+        expect(capturedStatusesForRec1(), isNot(contains('failed_conflict')));
+        verify(() => mockRepo.markAsFailed('rec-1')).called(1);
       });
+
+      test(
+        'its own recording holding the name is adopted, not renamed',
+        () async {
+          final sent = await sendAnswering(
+            [409],
+            holder: {
+              'id': 'srv-own',
+              'project_id': 'proj-1',
+              'genre_id': 'genre-1',
+              'user_id': 'user-a',
+              'title': '23 Nov, 14:32',
+              'duration_seconds': 60.0,
+              'file_size_bytes': 1024,
+              'format': 'm4a',
+              'gcs_url': null,
+              'upload_status': 'local',
+              'cleaning_status': 'none',
+              'recorded_at': recordedAt.toUtc().toIso8601String(),
+            },
+          );
+
+          expect(sent, ['23 Nov, 14:32']);
+          expect(renamedTitles, isEmpty);
+          verify(
+            () => mockRepo.markAsUploaded('rec-1', 'srv-own', any()),
+          ).called(1);
+        },
+      );
     });
 
     group('409 de um pedido cuja resposta se perdeu', () {

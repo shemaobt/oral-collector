@@ -1127,14 +1127,6 @@ class LocalRecordingRepository {
     return ids;
   }
 
-  /// Spends one retry, and retires the row when that was the last one.
-  ///
-  /// The ceiling is decided here rather than by the caller because this is
-  /// where the count is read: an attempt that failed before it could read the
-  /// row would otherwise start counting from zero and leave the row at `failed`
-  /// with a spent budget — queued by [getPendingUploads], refused by the drain,
-  /// forever (ENG-377). `failed` therefore always means a retry is still
-  /// coming, whatever threw and wherever.
   Future<bool> renameAutomaticTitle(String id, String title) async {
     final renamed =
         await (_db.update(_db.localRecordings)
@@ -1143,6 +1135,14 @@ class LocalRecordingRepository {
     return renamed > 0;
   }
 
+  /// Spends one retry, and retires the row when that was the last one.
+  ///
+  /// The ceiling is decided here rather than by the caller because this is
+  /// where the count is read: an attempt that failed before it could read the
+  /// row would otherwise start counting from zero and leave the row at `failed`
+  /// with a spent budget — queued by [getPendingUploads], refused by the drain,
+  /// forever (ENG-377). `failed` therefore always means a retry is still
+  /// coming, whatever threw and wherever.
   Future<bool> markAsFailed(String id) async {
     final recording = await getRecordingById(id);
     if (recording == null) return false;
