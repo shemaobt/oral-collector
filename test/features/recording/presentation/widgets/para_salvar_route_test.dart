@@ -7,12 +7,12 @@ import 'package:oral_collector/features/home/presentation/notifiers/home_notifie
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/presentation/microphone_blocked_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
-import 'package:oral_collector/features/recording/presentation/microphone_blocked_screen.dart';
 import 'package:oral_collector/features/recording/presentation/recording_flow_screen.dart';
 
 import '../../../../support/router_app.dart';
