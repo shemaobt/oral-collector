@@ -984,6 +984,9 @@ void main() {
         'outro nome': holder(title: 'test recording'),
         'outra pessoa': holder(userId: 'user-b'),
         'outro instante': holder(recordedAt: DateTime(2024, 1, 1, 0, 0, 1)),
+        'outro milissegundo': holder(
+          recordedAt: DateTime(2024, 1, 1, 0, 0, 0, 5),
+        ),
         'outro tamanho': holder(fileSizeBytes: 2048),
         'áudio já enviado': holder(
           gcsUrl: 'https://storage.googleapis.com/b/x',
