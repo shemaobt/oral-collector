@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
@@ -13,17 +11,11 @@ void main() {
   Future<List<double>> pumpCard(
     WidgetTester tester, {
     double playhead = 0,
-    Locale locale = const Locale('en'),
-    double scale = 1.0,
-    Size size = kPhoneSize,
   }) async {
     final seeks = <double>[];
     await pumpAtTextScale(
       tester,
       theme: AppTheme.lightTheme,
-      locale: locale,
-      scale: scale,
-      size: size,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: CutWaveCard(
@@ -93,60 +85,5 @@ void main() {
     final playheadX = 0.9 * position.viewportDimension * 4;
     expect(playheadX, greaterThan(position.pixels));
     expect(playheadX, lessThan(position.pixels + position.viewportDimension));
-  });
-
-  testWidgets('in Arabic a tap seeks from the right end', (tester) async {
-    final seeks = await pumpCard(tester, locale: const Locale('ar'));
-    final wave = tester.getRect(find.byType(SingleChildScrollView));
-
-    await tester.tapAt(Offset(wave.right - wave.width / 4, wave.center.dy));
-
-    expect(seeks.single, closeTo(0.25, 0.01));
-  });
-
-  testWidgets('in Arabic at 4× the playhead is drawn inside the band', (
-    tester,
-  ) async {
-    await pumpCard(tester, playhead: 0.9, locale: const Locale('ar'));
-    await tester.tap(find.text('4×'));
-    await tester.pump();
-    await tester.pump();
-
-    final band = tester.getRect(find.byType(SingleChildScrollView));
-    expect(scrollPosition(tester).maxScrollExtent, greaterThan(0));
-    final playhead = tester
-        .widgetList<ColoredBox>(find.byType(ColoredBox))
-        .map((w) => tester.getRect(find.byWidget(w)))
-        .singleWhere((r) => r.width == 2);
-    expect(playhead.center.dx, greaterThan(band.left));
-    expect(playhead.center.dx, lessThan(band.right));
-  });
-
-  testWidgets('a screen reader moves the playhead with increase and decrease', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    final seeks = await pumpCard(tester, playhead: 0.5);
-    final band = find.semantics.byValue('50%');
-
-    tester.semantics.performAction(band, SemanticsAction.increase);
-    tester.semantics.performAction(band, SemanticsAction.decrease);
-
-    expect(seeks, [closeTo(0.55, 0.001), closeTo(0.45, 0.001)]);
-    handle.dispose();
-  });
-
-  testWidgets('at text scale 2.0 «Ver de perto» and the selector fit', (
-    tester,
-  ) async {
-    await pumpCard(
-      tester,
-      scale: 2.0,
-      size: const Size(360, 800),
-      locale: const Locale('pt'),
-    );
-
-    expect(tester.takeException(), isNull);
-    expect(find.text('4×'), findsOneWidget);
   });
 }

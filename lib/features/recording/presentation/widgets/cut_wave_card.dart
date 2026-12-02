@@ -16,9 +16,8 @@ const _waveOpacity = 0.75;
 const _playheadWidth = 2.0;
 const _playheadReach = 4.0;
 const _barPitch = 6.0;
-const _seekStep = 0.05;
 
-List<double> _peaksForWidth(List<double> bars, double width) {
+List<double> peaksForWidth(List<double> bars, double width) {
   final count = math.min(bars.length, (width / _barPitch).floor());
   if (count <= 0) return const [];
   return [
@@ -28,8 +27,6 @@ List<double> _peaksForWidth(List<double> bars, double width) {
           .reduce(math.max),
   ];
 }
-
-String _percent(double f) => '${(f.clamp(0.0, 1.0) * 100).round()}%';
 
 class CutWaveCard extends StatefulWidget {
   const CutWaveCard({
@@ -65,33 +62,13 @@ class _CutWaveCardState extends State<CutWaveCard> {
     _scroll.jumpTo((x - viewport / 2).clamp(0.0, content - viewport));
   }
 
-  void _seekBy(double step) =>
-      widget.onSeek((widget.playheadFraction + step).clamp(0.0, 1.0));
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     final meta = Theme.of(
       context,
-    ).textTheme.bodyMedium!.copyWith(color: colors.secondary);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final lookCloser = Row(
-      spacing: 8,
-      children: [
-        BrushSign(Sign.search, size: 15, color: colors.secondary),
-        Flexible(child: Text(l10n.trim_lookCloser, style: meta)),
-      ],
-    );
-    final selector = Semantics(
-      container: true,
-      label: l10n.trim_lookCloserGroup,
-      child: AppSelector(
-        labels: [for (final z in _zooms) l10n.trim_zoomLevel(z)],
-        selectedIndex: _zoomIndex,
-        onChanged: (index) => setState(() => _zoomIndex = index),
-      ),
-    );
+    ).textTheme.bodyMedium!.copyWith(fontSize: 15, color: colors.secondary);
 
     return AppTile(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
@@ -99,82 +76,77 @@ class _CutWaveCardState extends State<CutWaveCard> {
         spacing: 14,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            container: true,
-            slider: true,
-            value: _percent(widget.playheadFraction),
-            increasedValue: _percent(widget.playheadFraction + _seekStep),
-            decreasedValue: _percent(widget.playheadFraction - _seekStep),
-            onIncrease: () => _seekBy(_seekStep),
-            onDecrease: () => _seekBy(-_seekStep),
-            excludeSemantics: true,
-            child: SizedBox(
-              height: _bandHeight,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final viewport = constraints.maxWidth;
-                  final content = viewport * _zooms[_zoomIndex];
-                  final peaks = _peaksForWidth(widget.bars, content);
-                  final shown = rtl ? peaks.reversed.toList() : peaks;
-                  WidgetsBinding.instance.addPostFrameCallback(
-                    (_) => _keepPlayheadInView(viewport),
-                  );
-                  return SingleChildScrollView(
-                    controller: _scroll,
-                    scrollDirection: Axis.horizontal,
-                    physics: const NeverScrollableScrollPhysics(),
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapUp: (details) {
-                        final fromStart = details.localPosition.dx / content;
-                        widget.onSeek(rtl ? 1 - fromStart : fromStart);
-                      },
-                      child: SizedBox(
-                        width: content,
-                        height: _bandHeight,
-                        child: Stack(
-                          children: [
-                            Positioned(
-                              top: (_bandHeight - _waveHeight) / 2,
-                              left: 0,
-                              right: 0,
-                              child: Opacity(
-                                opacity: _waveOpacity,
-                                child: WaveformVisualizer(
-                                  amplitudes: shown,
-                                  fillWidth: true,
-                                  height: _waveHeight,
-                                  barColor: colors.primary,
-                                ),
+          SizedBox(
+            height: _bandHeight,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final viewport = constraints.maxWidth;
+                final content = viewport * _zooms[_zoomIndex];
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _keepPlayheadInView(viewport),
+                );
+                return SingleChildScrollView(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  physics: const NeverScrollableScrollPhysics(),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (details) =>
+                        widget.onSeek(details.localPosition.dx / content),
+                    child: SizedBox(
+                      width: content,
+                      height: _bandHeight,
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: (_bandHeight - _waveHeight) / 2,
+                            left: 0,
+                            right: 0,
+                            child: Opacity(
+                              opacity: _waveOpacity,
+                              child: WaveformVisualizer(
+                                amplitudes: peaksForWidth(widget.bars, content),
+                                fillWidth: true,
+                                height: _waveHeight,
+                                barColor: colors.primary,
                               ),
                             ),
-                            PositionedDirectional(
-                              start:
-                                  widget.playheadFraction * content -
-                                  _playheadWidth / 2,
-                              top:
-                                  (_bandHeight - _waveHeight) / 2 -
-                                  _playheadReach,
-                              bottom:
-                                  (_bandHeight - _waveHeight) / 2 -
-                                  _playheadReach,
-                              width: _playheadWidth,
-                              child: ColoredBox(color: colors.primary),
-                            ),
-                          ],
-                        ),
+                          ),
+                          Positioned(
+                            left:
+                                widget.playheadFraction * content -
+                                _playheadWidth / 2,
+                            top: (_bandHeight - _waveHeight) / 2 - _playheadReach,
+                            bottom:
+                                (_bandHeight - _waveHeight) / 2 - _playheadReach,
+                            width: _playheadWidth,
+                            child: ColoredBox(color: colors.primary),
+                          ),
+                        ],
                       ),
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             ),
           ),
           Row(
             spacing: 8,
             children: [
-              Flexible(child: lookCloser),
-              Expanded(child: selector),
+              BrushSign(Sign.search, size: 15, color: colors.secondary),
+              Text(l10n.trim_lookCloser, style: meta),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  label: l10n.trim_lookCloserGroup,
+                  child: AppSelector(
+                    labels: [for (final z in _zooms) l10n.trim_zoomLevel(z)],
+                    selectedIndex: _zoomIndex,
+                    onChanged: (index) => setState(() => _zoomIndex = index),
+                  ),
+                ),
+              ),
             ],
           ),
         ],
