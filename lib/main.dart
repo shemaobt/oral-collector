@@ -104,6 +104,7 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
     super.initState();
 
     ref.read(appDatabaseProvider);
+    ref.read(noiseSensitivityProvider);
 
     Future.microtask(() async {
       // Local session restore is gated by appStartupProvider (the splash waits

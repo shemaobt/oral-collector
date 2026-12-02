@@ -51,6 +51,37 @@ void main() {
     );
   }
 
+  group('whose marks show (ENG-3308)', () {
+    test('the outbox holds only the edits the person made', () async {
+      await seed(id: 'a', serverId: 's-a');
+      await seed(id: 'b', serverId: 's-b');
+      await markPending('a', {PendingMetadataField.title}, editedBy: 'A');
+      await markPending('b', {PendingMetadataField.title}, editedBy: 'B');
+      await seed(id: 'c', serverId: 's-c', userId: 'A');
+      await repo.markMetadataPending('c', {
+        PendingMetadataField.title,
+      }, editedBy: null);
+
+      final outbox = await repo.watchMetadataOutbox('A').first;
+
+      expect(outbox.keys, unorderedEquals(['a', 's-a', 'c', 's-c']));
+    });
+
+    test('an unsettled upload shows only to who made the change', () async {
+      await seed(id: 'a', serverId: 's-a', userId: 'A');
+      await seed(id: 'b', serverId: 's-b', userId: 'B');
+      await seed(id: 'c', serverId: 's-c', userId: 'B');
+      await markPending('c', {PendingMetadataField.audio}, editedBy: 'A');
+      for (final id in ['a', 'b', 'c']) {
+        await repo.resetRetryCount(id);
+      }
+
+      final unsettled = await repo.watchUnsettledUploads('A').first;
+
+      expect(unsettled.keys, unorderedEquals(['a', 's-a', 'c', 's-c']));
+    });
+  });
+
   group('marking an edit as owed', () {
     test('names the fields and queues the row', () async {
       await seed();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,7 @@ import 'package:oral_collector/features/home/presentation/home_screen.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
+import 'package:oral_collector/features/profile/presentation/profile_screen.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
@@ -19,6 +22,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_row.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 
 import '../../support/router_app.dart';
 
@@ -257,32 +261,65 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
-  testWidgets('coming back to Profile reads the storage used again', (
+  testWidgets('Home\'s initials open Profile and its back disc returns Home', (
     tester,
   ) async {
-    var bytes = 0;
     final app = await pumpApp(
       tester,
-      at: '/profile',
+      at: '/home',
+      settled: false,
+      overrides: [
+        homeNotifierProvider.overrideWith(_QuietHome.new),
+        syncNotifierProvider.overrideWith(() => _GrowingStorage(() => 0)),
+      ],
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.bySemanticsLabel(RegExp('^Profile of')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.byType(FloatingNavBar), findsNothing);
+    expect(app.read(routerProvider).canPop(), isTrue);
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(ProfileScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('opening Profile again reads the storage used again', (
+    tester,
+  ) async {
+    var bytes = 2048;
+    final app = await pumpApp(
+      tester,
+      at: '/home',
       settled: false,
       overrides: [
         homeNotifierProvider.overrideWith(_QuietHome.new),
         syncNotifierProvider.overrideWith(() => _GrowingStorage(() => bytes)),
       ],
     );
-    Future<void> tapTab(String label) async {
-      await tester.tap(find.bySemanticsLabel(RegExp('^$label tab')));
-      await tester.pump();
-      await tester.pump();
-    }
+    final router = app.read(routerProvider);
 
-    await tapTab('Home');
-    bytes = 2048;
-    app.read(routerProvider).go('/profile');
+    unawaited(router.push('/profile'));
     await tester.pump();
     await tester.pump();
-
     expect(find.text('2.0 KB'), findsOneWidget);
+
+    router.pop();
+    await tester.pump();
+    await tester.pump();
+    bytes = 4096;
+    unawaited(router.push('/profile'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('4.0 KB'), findsOneWidget);
   });
 
   testWidgets('a second recovery opens on its own recording', (tester) async {

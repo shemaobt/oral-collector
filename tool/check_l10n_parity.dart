@@ -158,10 +158,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
         '"OK" é interjeição internacional; es/sw/tpi traduziram, o que '
         'não torna "OK" errado nestas três.',
   ),
-  'recording_statusLocal': (
-    locales: ['es', 'fr', 'pt'],
-    reason: '"Local" é palavra destas três línguas.',
-  ),
   'trim_volume': (
     locales: ['fr', 'id', 'pt'],
     reason: '"Volume" é palavra destas três línguas.',
@@ -199,10 +195,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     reason:
         'Ambígua: o KBBI registra "register" como termo de linguística '
         '(ragam bahasa). Alternativa nativa: "Ragam".',
-  ),
-  'recording_inputSource': (
-    locales: ['id'],
-    reason: 'Ambígua: "input" está no KBBI. Alternativa nativa: "Masukan".',
   ),
   'action_split': (
     locales: ['id'],
