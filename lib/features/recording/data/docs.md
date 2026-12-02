@@ -67,6 +67,15 @@ Path: @/lib/features/recording/data
 
 ### Core Implementation
 
+- **What was not sent shows only to who made it (ENG-3308).** `shownTo`
+  (`shown_to.dart`): a device row shows to its owner, and to all once the
+  server accepted an audio for it (settled, or a server id with a `gcsUrl`,
+  which only the confirmation writes; a server id alone comes at create). A
+  resend stays visible to all, its marks only to who made it (hidden if no
+  `gcsUrl`). The deletion sweep reads the stored row, never the shown one.
+  The title checks still read every row: a title taken by another person's
+  unsent recording would still clash on the server.
+
 - `providers.dart` registers all data-layer providers and stays free of
   business logic. `localRecordingStreamProvider` is a family stream keyed
   by recording id; as of ENG-199/ENG-200 it is a
@@ -76,7 +85,8 @@ Path: @/lib/features/recording/data
   `metadataOutboxProvider` (ENG-405) is the second stream here: a
   non-family `StreamProvider<Map<String, MetadataOutboxEntry>>` over
   `LocalRecordingRepository.watchMetadataOutbox`, carrying every recording that
-  still owes the server a metadata write, keyed by **both** the local id and
+  still owes the server a metadata write the signed-in person made (ENG-3308;
+  `unsettledUploadsProvider` likewise carries only that person's resends), keyed by **both** the local id and
   the server id so a caller can look one up whichever it holds. One stream for
   the whole list rather than one per card — the answer is almost always an
   empty map, and a subscription per row would pay a Drift query each. The entry
