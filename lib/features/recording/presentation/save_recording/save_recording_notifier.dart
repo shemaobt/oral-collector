@@ -155,13 +155,14 @@ class SaveRecordingNotifier
         ? null
         : await sessions.getById(sessionId);
     final existing = await recordings.getAllRecordings(projectId);
+    final startedAt = session?.startedAt ?? DateTime.now();
     return (
       title: defaultRecordingTitle(
         locale: locale,
-        now: session?.startedAt,
+        now: startedAt,
         existing: existing.map((r) => r.title),
       ),
-      startedAt: session?.startedAt,
+      startedAt: startedAt,
       kept: session?.status == 'crashed',
     );
   }

@@ -16,9 +16,8 @@ class LocalRecordingEntity {
   final String? subcategoryId;
   final String? title;
 
-  /// The name the app made, without seconds; null once the name is the
-  /// person's. Written on save only, never read back, so a copy of a row is
-  /// never automatic.
+  /// Written on save only, never read back, so a copy of a row is never
+  /// automatic.
   final String? automaticTitle;
   final String? description;
   final double durationSeconds;
