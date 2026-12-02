@@ -14,11 +14,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:oral_collector/core/auth/auth_notifier.dart';
-import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/platform/file_ops.dart' as file_ops;
-import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
@@ -27,17 +24,7 @@ import 'package:oral_collector/features/sync/domain/repositories/connectivity_se
 import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-class _SignedInAsU1 extends AuthNotifier {
-  @override
-  AuthState build() => const AuthState(
-    currentUser: User(
-      id: 'u1',
-      email: 'u1@example.com',
-      isPlatformAdmin: false,
-    ),
-  );
-}
+import '../../../../support/signed_in.dart';
 
 class _MockConnectivity extends Mock implements ConnectivityService {}
 
@@ -69,7 +56,7 @@ void main() {
     ).thenAnswer((_) => const Stream.empty());
 
     baseOverrides = [
-      authNotifierProvider.overrideWith(() => _SignedInAsU1()),
+      signedInAs('u1'),
       connectivityServiceProvider.overrideWithValue(connectivity),
       syncEngineProvider.overrideWithValue(_MockSyncEngine()),
       localRecordingRepositoryProvider.overrideWithValue(repo),

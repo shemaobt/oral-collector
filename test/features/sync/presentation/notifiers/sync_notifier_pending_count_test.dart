@@ -14,9 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
-import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
-import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
@@ -27,27 +25,11 @@ import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dar
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 class _MockConnectivity extends Mock implements ConnectivityService {}
 
 class _MockSyncEngine extends Mock implements SyncEngine {}
-
-User _person(String id) =>
-    User(id: id, email: '$id@example.com', isPlatformAdmin: false);
-
-class _FakeAuthNotifier extends AuthNotifier {
-  _FakeAuthNotifier(this._initial);
-  final String? _initial;
-
-  @override
-  AuthState build() =>
-      AuthState(currentUser: _initial == null ? null : _person(_initial));
-
-  void signInAs(String? id) {
-    state = id == null
-        ? const AuthState()
-        : AuthState(currentUser: _person(id));
-  }
-}
 
 class _NoopForegroundService implements UploadForegroundService {
   @override
@@ -78,9 +60,9 @@ void main() {
   late _MockConnectivity connectivity;
   late _MockSyncEngine engine;
 
-  ProviderContainer containerFor(String? signedIn) => ProviderContainer(
+  ProviderContainer containerFor(String signedIn) => ProviderContainer(
     overrides: [
-      authNotifierProvider.overrideWith(() => _FakeAuthNotifier(signedIn)),
+      signedInAs(signedIn),
       connectivityServiceProvider.overrideWithValue(connectivity),
       syncEngineProvider.overrideWithValue(engine),
       localRecordingRepositoryProvider.overrideWithValue(repo),
@@ -289,6 +271,9 @@ void main() {
       await seed('b-up', uploadStatus: 'local', owner: 'b');
     });
 
+    SignedInAs auth() =>
+        container.read(authNotifierProvider.notifier) as SignedInAs;
+
     test('counts only the signed-in person\'s recordings and edits', () async {
       container.dispose();
       container = containerFor('b');
@@ -299,25 +284,26 @@ void main() {
       container = containerFor('a');
       await notifier();
       expect(pendingCount(), 3);
-
-      container.dispose();
-      container = containerFor(null);
-      await notifier();
-      expect(pendingCount(), 0);
     });
 
-    test('follows a change of person without a restart', () async {
+    test('follows a person through sign-out to the next one', () async {
       await notifier();
       expect(pendingCount(), 3);
 
-      (container.read(authNotifierProvider.notifier) as _FakeAuthNotifier)
-          .signInAs('b');
+      auth().signOut();
       await Future<void>.delayed(Duration.zero);
+      expect(pendingCount(), 0);
 
+      auth().switchTo('b');
+      await Future<void>.delayed(Duration.zero);
       expect(pendingCount(), 1);
+    });
 
-      (container.read(authNotifierProvider.notifier) as _FakeAuthNotifier)
-          .signInAs(null);
+    test('a person who left before a count landed is not counted', () async {
+      await notifier();
+
+      auth().switchTo('b');
+      auth().signOut();
       await Future<void>.delayed(Duration.zero);
 
       expect(pendingCount(), 0);
@@ -325,6 +311,7 @@ void main() {
 
     test('a run reports the bytes of the signed-in person only', () async {
       final n = await notifier();
+      int? bytesDuringRun;
       when(
         () => engine.processQueue(
           deleteAfterUpload: any(named: 'deleteAfterUpload'),
@@ -333,10 +320,14 @@ void main() {
           onProgress: any(named: 'onProgress'),
         ),
       ).thenAnswer((_) async {
-        expect(container.read(syncNotifierProvider).totalQueueSizeBytes, 2048);
+        bytesDuringRun = container
+            .read(syncNotifierProvider)
+            .totalQueueSizeBytes;
       });
 
       await n.processQueue();
+
+      expect(bytesDuringRun, 2048);
     });
 
     test('an edit counts for who made it, not for who recorded', () async {
