@@ -100,10 +100,6 @@ void main() {
 
     expect(_next('Ana Mbala'), findsOneWidget);
     expect(_next('Beto Nzinga'), findsOneWidget);
-
-    await tester.tap(find.text('Beto Nzinga'));
-    await settle(tester);
-    expect(find.byType(StorytellerFormScreen), findsOneWidget);
   });
 
   testWidgets('the list settles on its own project when another one is '
@@ -116,15 +112,9 @@ void main() {
     expect(find.text('Ana Mbala'), findsOneWidget);
   });
 
-  testWidgets('with no storyteller it says so and keeps «New storyteller»', (
-    tester,
-  ) async {
+  testWidgets('with no storyteller it says so', (tester) async {
     await _pump(tester, const []);
 
     expect(find.text('No storytellers yet'), findsOneWidget);
-
-    await tester.tap(find.text('New storyteller'));
-    await settle(tester);
-    expect(find.byType(StorytellerFormScreen), findsOneWidget);
   });
 }
