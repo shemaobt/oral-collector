@@ -84,6 +84,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
 
   final _scrollController = ScrollController();
   bool _arriving = false;
+  bool _answeredEmpty = false;
   final _searchController = TextEditingController();
 
   @override
@@ -338,7 +339,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         listState.viewIsEmpty &&
         (isOffline || listState.fetchFailed);
     final waiting = listState.view == RecordingsView.waiting;
-    final projectIsEmpty = listState.projectIsEmpty && !isOffline;
+    if (!listState.loading) _answeredEmpty = listState.projectIsEmpty;
+    final projectIsEmpty =
+        listState.projectIsEmpty && _answeredEmpty && !isOffline;
     final activeProject = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject),
     );

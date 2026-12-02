@@ -104,6 +104,8 @@ class _SettledListNotifier extends RecordingsListNotifier {
   @override
   RecordingsListState build() => _initial;
 
+  void show(RecordingsListState next) => state = next;
+
   @override
   Future<void> fetchRecordings() async {}
 }
@@ -183,6 +185,39 @@ void main() {
       RecordingsListState state, {
       bool online = true,
     }) => pumpList(tester, flag: null, online: online, listState: state);
+
+    Future<void> reload(WidgetTester tester) async {
+      ProviderScope.containerOf(
+              tester.element(find.byType(RecordingsListScreen)),
+            ).read(recordingsListNotifierProvider.notifier)
+            as _SettledListNotifier
+        ..show(const RecordingsListState());
+      await tester.pump();
+    }
+
+    testWidgets('a project with recordings keeps search and selector while '
+        'the list reloads', (tester) async {
+      await openEmpty(
+        tester,
+        _settledEmpty.copyWith(recordings: [_entity('r1')]),
+      );
+      expect(find.byType(AppSelector), findsOneWidget);
+
+      await reload(tester);
+
+      expect(find.byType(AppSelector), findsOneWidget);
+    });
+
+    testWidgets('an empty project keeps them hidden while the list reloads', (
+      tester,
+    ) async {
+      await openEmpty(tester, _settledEmpty);
+      expect(find.byType(AppSelector), findsNothing);
+
+      await reload(tester);
+
+      expect(find.byType(AppSelector), findsNothing);
+    });
 
     testWidgets('a project with no recordings offers «Gravar», no search', (
       tester,
