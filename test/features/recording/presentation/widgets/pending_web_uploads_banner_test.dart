@@ -199,18 +199,20 @@ void main() {
   }
 
   testWidgets('shows only the signed-in person\'s uploads', (tester) async {
-    await pendingRow(id: 'a', localFilePath: '', fileSizeBytes: 1);
+    await pendingRow(id: 'a', localFilePath: '', fileSizeBytes: 1, title: 'Ana');
     await pendingRow(
       id: 'b',
       localFilePath: '',
       fileSizeBytes: 1,
       serverId: 'srv-2',
+      title: 'Bia',
       owner: 'B',
     );
 
     await pumpBanner(tester);
 
     expect(cardCount(tester), 1);
+    expect(find.textContaining('Ana'), findsOneWidget);
   });
 
   testWidgets('resumes from the stored audio without asking for the file', (
