@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart' show Theme;
@@ -7,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
@@ -25,6 +23,8 @@ import '../../data/services/recovery_coordinator.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import 'para_salvar_row.dart';
+
+final _discardedLately = StateProvider<List<String>>((_) => const []);
 
 class ParaSalvarSheet extends ConsumerStatefulWidget {
   const ParaSalvarSheet({super.key, this.onSessionResumed});
@@ -48,15 +48,7 @@ class ParaSalvarSheet extends ConsumerStatefulWidget {
 
 class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
   final _gone = <String>{};
-  final _window = <String>[];
-  Timer? _windowEnds;
   List<InterruptedSession> _shown = const [];
-
-  @override
-  void dispose() {
-    _windowEnds?.cancel();
-    super.dispose();
-  }
 
   InterruptedSessionsNotifier get _sessions =>
       ref.read(interruptedSessionsNotifierProvider.notifier);
@@ -120,15 +112,16 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
       showErrorNotice(context, e);
       return;
     }
-    _window.add(id);
-    _windowEnds?.cancel();
-    _windowEnds = Timer(MotionScale.noticeStayAction, _window.clear);
-    final discarded = [..._window];
+    final lately = ref.read(_discardedLately.notifier);
+    final discarded = [...lately.state, id];
     notice.show(
       l10n.paraSalvar_discarded(discarded.length),
+      sign: Sign.trash,
+      onGone: () {
+        if (identical(lately.state, discarded)) lately.state = const [];
+      },
       action: QuickNoticeAction.undo(() async {
-        _windowEnds?.cancel();
-        _window.clear();
+        lately.state = const [];
         for (final id in discarded) {
           if (await sessions.giveBack(id) && mounted) {
             setState(() => _gone.remove(id));
@@ -136,6 +129,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
         }
       }),
     );
+    lately.state = discarded;
   }
 
   Future<void> _discardAll(List<String> ids) async {
