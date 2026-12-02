@@ -201,6 +201,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
       MaterialPageRoute<void>(
         builder: (route) => Scaffold(
           body: SubcategoryStep(
+            target: widget.target,
             genre: genre,
             genreName: name,
             recording: _row('${_storytellerName()} · $name', saved: true),

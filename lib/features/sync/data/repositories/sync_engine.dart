@@ -435,6 +435,7 @@ class SyncEngineImpl implements SyncEngine {
                 : Value(encodeReviewFlags(createdFlags)),
           ),
         );
+        await _recordingRepo.oweEditsSince(recording, editedBy: sender);
       }
 
       if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -8,11 +9,13 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/row_group.dart';
 import '../../../genre/domain/entities/genre.dart';
+import 'save_recording_notifier.dart';
 import 'save_step_frame.dart';
 
-class SubcategoryStep extends StatelessWidget {
+class SubcategoryStep extends ConsumerWidget {
   const SubcategoryStep({
     super.key,
+    required this.target,
     required this.genre,
     required this.genreName,
     required this.recording,
@@ -21,6 +24,7 @@ class SubcategoryStep extends StatelessWidget {
     required this.later,
   });
 
+  final SaveRecordingTarget target;
   final Genre genre;
   final String genreName;
   final Widget recording;
@@ -29,8 +33,11 @@ class SubcategoryStep extends StatelessWidget {
   final Widget later;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final busy = ref.watch(
+      saveRecordingProvider(target).select((s) => s.classifying),
+    );
     return SaveStepFrame(
       step: 4,
       onBack: onBack,
@@ -51,7 +58,7 @@ class SubcategoryStep extends StatelessWidget {
                 l10n,
                 subcategory.name,
               ),
-              onTap: () => onChosen(subcategory),
+              onTap: busy ? null : () => onChosen(subcategory),
             ),
         ],
       ),
@@ -68,12 +75,13 @@ class _SubcategoryRow extends StatelessWidget {
 
   final String name;
   final String? explanation;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      enabled: onTap != null,
       label: [name, ?explanation].join('. '),
       excludeSemantics: true,
       onTap: onTap,

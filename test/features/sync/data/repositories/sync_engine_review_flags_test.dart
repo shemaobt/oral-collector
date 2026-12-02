@@ -8,6 +8,7 @@
 /// fake that echoes its argument back cannot show.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -115,11 +116,20 @@ void main() {
     ),
   );
 
-  SyncEngineImpl buildEngine(List<Map<String, String>> createFlags) {
+  SyncEngineImpl buildEngine(
+    List<Map<String, String>> createFlags, {
+    Future<void> Function()? whileCreating,
+    List<Map<String, dynamic>>? patches,
+  }) {
     final client = MockClient((request) async {
       final path = request.url.path;
 
+      if (request.method == 'PATCH' && path == '/api/oc/recordings/srv-1') {
+        patches?.add(jsonDecode(request.body) as Map<String, dynamic>);
+        return http.Response('{}', 200);
+      }
       if (request.method == 'POST' && path == '/api/oc/recordings') {
+        await whileCreating?.call();
         return http.Response(
           jsonEncode({'id': 'srv-1', 'review_flags': createFlags}),
           201,
@@ -188,4 +198,36 @@ void main() {
       expect(recordingPendencies(saved), isEmpty);
     },
   );
+
+  test('a classification written while the create is in flight still reaches '
+      'the server, which created it unclassified', () async {
+    await seedUnclassified();
+    final creating = Completer<void>();
+    final answer = Completer<void>();
+    final patches = <Map<String, dynamic>>[];
+    final engine = buildEngine(
+      const [],
+      patches: patches,
+      whileCreating: () async {
+        creating.complete();
+        await answer.future;
+      },
+    );
+
+    final pass = engine.processQueue();
+    await creating.future;
+    await repo.classify(
+      'rec-1',
+      genreId: 'g-narrative',
+      subcategoryId: 's-origin',
+    );
+    answer.complete();
+    await pass;
+    await engine.processQueue();
+
+    expect(patches.single, {
+      'genre_id': 'g-narrative',
+      'subcategory_id': 's-origin',
+    });
+  });
 }

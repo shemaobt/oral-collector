@@ -572,6 +572,19 @@ class LocalRecordingRepository {
   /// Drops [fields] from what the row owes — the server just took them. Leaves
   /// the row queued when something else is still outstanding, so a partial push
   /// never looks complete.
+  Future<void> oweEditsSince(
+    LocalRecording sent, {
+    required String? editedBy,
+  }) async {
+    final now = await getRecordingById(sent.id);
+    if (now == null) return;
+    await markMetadataPending(
+      sent.id,
+      _editedBetween(sent, now),
+      editedBy: editedBy,
+    );
+  }
+
   Future<void> clearPendingMetadataFields(
     String id,
     Set<PendingMetadataField> fields,
@@ -1173,3 +1186,19 @@ class SplitSegmentSpec {
     this.format,
   });
 }
+
+Set<PendingMetadataField> _editedBetween(
+  LocalRecording sent,
+  LocalRecording now,
+) => {
+  if (now.title != sent.title) PendingMetadataField.title,
+  if (now.description != sent.description) PendingMetadataField.description,
+  if (now.genreId != sent.genreId) PendingMetadataField.genre,
+  if (now.subcategoryId != sent.subcategoryId) PendingMetadataField.subcategory,
+  if (now.registerId != sent.registerId) PendingMetadataField.register,
+  if (now.secondaryGenreId != sent.secondaryGenreId ||
+      now.secondarySubcategoryId != sent.secondarySubcategoryId ||
+      now.secondaryRegisterId != sent.secondaryRegisterId)
+    PendingMetadataField.secondary,
+  if (now.storytellerId != sent.storytellerId) PendingMetadataField.storyteller,
+};
