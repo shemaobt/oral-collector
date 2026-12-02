@@ -271,7 +271,9 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         clearAllOnServer: !sameProject,
       );
       final sameFilters =
-          answered == null || answered.filter == question.filter;
+          answered == null ||
+          (answered.filter == question.filter &&
+              answered.search == question.search);
       if (online && sameFilters) {
         unawaited(_showDevice(question, gen));
       }
@@ -820,6 +822,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     state = state.copyWith(searchQuery: query);
     _searchWait?.cancel();
     if (state.view == RecordingsView.waiting) return;
+    if (state.searchQuery == _asked) return;
     if (state.searchQuery.isEmpty) {
       unawaited(fetchRecordings());
     } else {

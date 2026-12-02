@@ -357,7 +357,9 @@ Path: @/lib/features/recording/presentation/notifiers
   `search`, 300 ms after the typing pauses or at once when emptied, outside
   «Esperando»; offline the pass re-reads the device. A searched pass is a
   filtered one (no sweep). Every pass carries the text and drops the pending
-  wait, so the newest text wins. `patchRecordingTitle` rerenders after an
+  wait, so the newest text wins; a text equal to the one asked asks nothing.
+  A new text shows the still shapes, never the device's unsearched rows.
+  `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`
   rather than Drift's `Value(...)` wrapper.
 - `setView(RecordingsView)` (ENG-3146) picks «Tudo», «Falta algo» or

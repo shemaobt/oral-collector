@@ -3612,6 +3612,38 @@ void main() {
       expect(shown(container), ['s137']);
     });
 
+    test('asks with the filters that are on', () async {
+      final (container, notifier) = await listed();
+      await notifier.applyFilter(_by(userId: 'user-1'));
+
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+
+      expect(asked.last, 'hunter');
+      expect(askedWith.last, _by(userId: 'user-1'));
+    });
+
+    test('a text that ends where it began asks nothing more', () async {
+      final (container, notifier) = await listed();
+
+      notifier
+        ..setSearchQuery('h')
+        ..setSearchQuery('');
+      await settle(container);
+
+      expect(asked, ['']);
+    });
+
+    test('«Esperando» never asks the server', () async {
+      final (container, notifier) = await listed();
+
+      notifier.setSearchQuery('hunter');
+      await notifier.setView(RecordingsView.waiting);
+      await settle(container);
+
+      expect(asked, ['']);
+    });
+
     test('«h», «hu», «hun» typed within 300 ms ask once, with «hun»', () async {
       final (container, notifier) = await listed();
 
@@ -3747,6 +3779,36 @@ void main() {
       await settle(container);
 
       expect(shown(container), ['mine']);
+    });
+
+    test('past 50 matches, page 2 is searched too', () async {
+      final (container, notifier) = await listed();
+      notifier.setSearchQuery('story');
+      await settle(container);
+
+      await notifier.loadMore();
+
+      expect(asked.last, 'story');
+      expect(shown(container), idsMatching('story').take(100));
+    });
+
+    test('no empty list while the server is still answering', () async {
+      gates['hunter'] = Completer<void>();
+      when(
+        () => local.getAllRecordings('proj-1'),
+      ).thenAnswer((_) async => [_makeRecording('r1')]);
+      final (container, notifier) = await listed();
+
+      notifier.setSearchQuery('hunter');
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      final waiting = container.read(recordingsListNotifierProvider);
+      gates['hunter']!.complete();
+      await settle(container);
+
+      expect(
+        (waiting.isLoading, waiting.isRefreshing, waiting.recordings.length),
+        (true, false, 0),
+      );
     });
   });
 
