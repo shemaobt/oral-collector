@@ -298,7 +298,8 @@ Path: @/lib/shared/widgets
   clip. A count is part of the label the caller passes. Each part not chosen
   takes the press of `Pressable`; the chosen one has nothing to do and does not
   press, but stays in the Tab order. Focus keeps the part's rounded corner. The
-  choice changes at once, with no slide.
+  choice changes at once, with no slide. `compact` draws the track 40 high
+  instead of 48, for a selector that sits inline beside a label.
 
 - **`AppField`** ([app_field.dart](app_field.dart)) is the one text field a screen
   may use. It wraps `TextFormField` and takes its whole look from the theme; it

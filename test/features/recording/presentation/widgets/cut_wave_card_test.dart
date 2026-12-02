@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_card.dart';
+import 'package:oral_collector/shared/widgets/app_selector.dart';
 
 import '../../../../support/text_scale.dart';
 
@@ -134,6 +135,16 @@ void main() {
 
     expect(seeks, [closeTo(0.55, 0.001), closeTo(0.45, 0.001)]);
     handle.dispose();
+  });
+
+  testWidgets('the selector is 40 high and keeps its own width', (
+    tester,
+  ) async {
+    await pumpCard(tester);
+
+    final selector = tester.getSize(find.byType(AppSelector));
+    expect(selector.height, 40);
+    expect(selector.width, lessThanOrEqualTo(200));
   });
 
   testWidgets('at text scale 2.0 «Ver de perto» and the selector fit', (
