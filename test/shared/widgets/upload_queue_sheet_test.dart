@@ -226,4 +226,26 @@ void main() {
     expect(find.text('b-up'), findsOneWidget);
     expect(find.text('a-up'), findsNothing);
   });
+
+  testWidgets('the sheet leaves out a resend another person\'s edit owns', (
+    tester,
+  ) async {
+    await seed('a-up', uploadStatus: 'local');
+    await seed(
+      'a-recorded-b-boosted',
+      uploadStatus: 'local',
+      serverId: 'srv-ab',
+      metadataSyncStatus: MetadataSyncStatus.pending,
+      owes: {PendingMetadataField.audio},
+    );
+    await repo.updateRecording(
+      'a-recorded-b-boosted',
+      const LocalRecordingsCompanion(metadataEditedByUserId: Value('b')),
+    );
+
+    await openSheet(tester);
+
+    expect(find.text('a-up'), findsOneWidget);
+    expect(find.text('a-recorded-b-boosted'), findsNothing);
+  });
 }
