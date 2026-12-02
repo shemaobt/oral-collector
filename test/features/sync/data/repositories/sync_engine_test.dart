@@ -65,6 +65,7 @@ LocalRecording makeRecording({
   String genreId = 'genre-1',
   String? subcategoryId,
   String? title = 'Test Recording',
+  String? automaticTitle,
   // Long enough to satisfy the create-time description rule (ENG-354), which is
   // what every recording the app saves carries.
   String? description = 'A description with enough substance to be accepted',
@@ -97,6 +98,7 @@ LocalRecording makeRecording({
     genreId: genreId,
     subcategoryId: subcategoryId,
     title: title,
+    automaticTitle: automaticTitle,
     description: description,
     durationSeconds: durationSeconds,
     fileSizeBytes: fileSizeBytes,
@@ -174,6 +176,7 @@ void main() {
   SyncEngineImpl buildEngine(
     MockClient httpClient, {
     UploadDownloader? downloader,
+    DateTime Function() now = DateTime.now,
   }) {
     final authClient = AuthenticatedClient(
       client: httpClient,
@@ -187,6 +190,7 @@ void main() {
       recordingApi: apiRepoFor(authClient),
       signedInUserId: () => 'user-a',
       uploadDownloader: downloader ?? const _AlwaysOkDownloader(),
+      now: now,
     );
   }
 
@@ -239,12 +243,15 @@ void main() {
     String filePath, {
     String id = 'rec-1',
     String? description = 'A description with enough substance to be accepted',
+    LocalRecording? row,
   }) {
-    final rec = makeRecording(
-      id: id,
-      localFilePath: filePath,
-      description: description,
-    );
+    final rec =
+        row ??
+        makeRecording(
+          id: id,
+          localFilePath: filePath,
+          description: description,
+        );
 
     when(() => mockRepo.getRecordingById(id)).thenAnswer((_) async => rec);
     when(() => mockRepo.markAsUploading(id)).thenAnswer((_) async => true);
@@ -892,6 +899,90 @@ void main() {
       );
       expect(conflict.retryCount.value, kMaxUploadRetries);
       httpClient.close();
+    });
+
+    group('409 num nome automático', () {
+      final recordedAt = DateTime(2026, 11, 23, 14, 32, 7);
+      final clock = DateTime(2026, 11, 25, 9, 10, 41);
+
+      Future<List<String>> sendAnswering(
+        List<int> creates, {
+        String title = '23 Nov, 14:32',
+      }) async {
+        final testFile = File('${tempDir.path}/automatic.m4a');
+        testFile.writeAsBytesSync(Uint8List(1024));
+        final row = makeRecording(
+          localFilePath: testFile.path,
+          title: title,
+          automaticTitle: '23 Nov, 14:32',
+          recordedAt: recordedAt,
+        );
+        when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
+        stubQueue([row]);
+        stubRepoForUpload(testFile.path, row: row);
+        final sent = <String>[];
+        final httpClient = MockClient((request) async {
+          if (request.url.path != '/api/oc/recordings') {
+            return answerSuccess(request);
+          }
+          if (request.method == 'GET') return http.Response('[]', 200);
+          sent.add((jsonDecode(request.body) as Map)['title'] as String);
+          final status = creates[sent.length - 1];
+          if (status == 409) return http.Response('{}', 409);
+          return answerSuccess(request);
+        });
+        await buildEngine(httpClient, now: () => clock).processQueue();
+        httpClient.close();
+        return sent;
+      }
+
+      String? storedTitle() => recordedUpdates['rec-1']!
+          .where((c) => c.title.present)
+          .lastOrNull
+          ?.title
+          .value;
+
+      test(
+        'recusado uma vez, leva os segundos do instante da gravação',
+        () async {
+          final sent = await sendAnswering([409, 201]);
+
+          expect(sent, ['23 Nov, 14:32', '23 Nov, 14:32:07']);
+          expect(storedTitle(), '23 Nov, 14:32:07');
+          verify(
+            () => mockRepo.markAsUploaded('rec-1', 'srv-1', any()),
+          ).called(1);
+        },
+      );
+
+      test('recusado de novo, leva o segundo do relógio', () async {
+        final sent = await sendAnswering([409, 409, 201]);
+
+        expect(sent, ['23 Nov, 14:32', '23 Nov, 14:32:07', '23 Nov, 14:32:41']);
+        expect(storedTitle(), '23 Nov, 14:32:41');
+        verify(
+          () => mockRepo.markAsUploaded('rec-1', 'srv-1', any()),
+        ).called(1);
+      });
+
+      test(
+        'três recusas devolvem a gravação à fila com as tentativas',
+        () async {
+          final sent = await sendAnswering([409, 409, 409]);
+
+          expect(sent, hasLength(3));
+          expect(capturedStatusesForRec1(), isNot(contains('failed_conflict')));
+          verify(() => mockRepo.markAsFailed('rec-1')).called(1);
+          verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+        },
+      );
+
+      test('o envio seguinte continua com o segundo do relógio', () async {
+        final sent = await sendAnswering([409, 201], title: '23 Nov, 14:32:07');
+
+        expect(sent, ['23 Nov, 14:32:07', '23 Nov, 14:32:41']);
+        expect(storedTitle(), '23 Nov, 14:32:41');
+      });
     });
 
     group('409 de um pedido cuja resposta se perdeu', () {
