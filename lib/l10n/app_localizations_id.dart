@@ -890,16 +890,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => 'Diunggah';
-
-  @override
   String get recording_statusUploading => 'Mengunggah';
-
-  @override
-  String get recording_statusFailed => 'Gagal';
-
-  @override
-  String get recording_statusLocal => 'Lokal';
 
   @override
   String get sendState_onDevice => 'Di perangkat';
@@ -961,9 +952,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_descriptionGapMessage =>
       'Rekaman ini tidak dapat diunggah sampai Anda menambahkan deskripsi yang lebih panjang.';
-
-  @override
-  String get recording_statusRetriesExhausted => 'Percobaan habis';
 
   @override
   String get recording_statusFileMissing => 'Berkas audio hilang';
@@ -2075,9 +2063,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get filter_missingDescription => 'Tanpa deskripsi';
 
   @override
-  String get filter_allGenres => 'Semua genre';
-
-  @override
   String get detail_duration => 'Durasi';
 
   @override
@@ -2278,10 +2263,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_alsoClassifiedAs => 'Juga diklasifikasikan sebagai';
-
-  @override
-  String get recording_alsoClassifiedAsTooltip =>
-      'Memiliki klasifikasi alternatif';
 
   @override
   String get recording_addAlternative => 'Tambah klasifikasi alternatif';
@@ -2670,9 +2651,6 @@ class AppLocalizationsId extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return '$age thn';
   }
-
-  @override
-  String get filters_buttonLabel => 'Filter';
 
   @override
   String get filters_sheetTitle => 'Saring';
@@ -3066,9 +3044,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recovery_backToList => 'Nanti saja';
 
   @override
-  String get upload_pausedWhileRecording => 'Unggahan dijeda saat merekam';
-
-  @override
   String get upload_inProgressNotificationTitle => 'Mengunggah rekaman';
 
   @override
@@ -3130,16 +3105,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Siapa yang menceritakan kisah ini.';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count bidang perlu diisi',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => 'Kecualikan bagian';

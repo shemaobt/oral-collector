@@ -409,10 +409,7 @@
       }
     }
   },
-  "recording_statusUploaded": "Uploaded",
   "recording_statusUploading": "Uploading",
-  "recording_statusFailed": "Failed",
-  "recording_statusLocal": "Local",
   "sendState_onDevice": "On the device",
   "sendState_sending": "Sending",
   "sendState_sent": "Sent",
@@ -452,7 +449,6 @@
   "recording_statusNameConflict": "Name conflict",
   "recording_statusDescriptionTooShort": "Description too short",
   "recording_descriptionGapMessage": "This recording can't be uploaded until you add a longer description.",
-  "recording_statusRetriesExhausted": "Attempts used up",
   "recording_statusFileMissing": "Audio file missing",
   "recording_metadataSyncPending": "Edit waiting to be sent",
   "@recording_metadataSyncPending": {
@@ -1072,7 +1068,6 @@
   "filter_needsCleaning": "Needs Cleaning",
   "filter_unclassified": "Unclassified",
   "filter_missingDescription": "Missing description",
-  "filter_allGenres": "All genres",
   "detail_duration": "Duration",
   "detail_size": "Size",
   "detail_format": "Format",
@@ -1156,7 +1151,6 @@
   "classify_secondaryRegister": "Secondary register",
   "classify_clearAlternative": "Clear alternative",
   "recording_alsoClassifiedAs": "Also classified as",
-  "recording_alsoClassifiedAsTooltip": "Has alternative classification",
   "recording_addAlternative": "Add alternative classification",
   "recording_removeSecondary": "Remove alternative classification",
   "recording_secondaryRemoved": "Alternative classification removed",
@@ -1346,7 +1340,6 @@
       }
     }
   },
-  "filters_buttonLabel": "Filters",
   "filters_sheetTitle": "Filter",
   "filters_removeFilter": "Remove the filter {name}",
   "@filters_removeFilter": {
@@ -1610,10 +1603,6 @@
   },
   "format_yesterday": "Yesterday",
   "recovery_backToList": "Not now",
-  "upload_pausedWhileRecording": "Upload paused while recording",
-  "@upload_pausedWhileRecording": {
-    "description": "Hint shown on a recording card when the upload is paused because a recording is currently active (ENG-48 §1 mutex)."
-  },
   "upload_inProgressNotificationTitle": "Uploading recording",
   "upload_inProgressNotificationBody": "Sending audio in the background",
   "upload_completeNotificationTitle": "Upload complete",
@@ -1674,15 +1663,6 @@
   "recording_pendencyStorytellerContext": "Who tells this story.",
   "@recording_pendencyStorytellerContext": {
     "description": "Step context line explaining what the storyteller field is for."
-  },
-  "recording_pendencyCount": "{count, plural, other{{count} fields to fill}}",
-  "@recording_pendencyCount": {
-    "description": "List card chip when a recording owes more than one field. Counts the gap instead of naming each one, so the card keeps a single chip.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "trim_excludeRange": "Exclude stretch",
   "recording_uploadRefusedEditMessage": "The server refused the edited audio ({reason}). The earlier audio is still published.",

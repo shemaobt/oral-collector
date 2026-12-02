@@ -861,16 +861,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => '已上传';
-
-  @override
   String get recording_statusUploading => '上传中';
-
-  @override
-  String get recording_statusFailed => '失败';
-
-  @override
-  String get recording_statusLocal => '本地';
 
   @override
   String get sendState_onDevice => '在设备上';
@@ -931,9 +922,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_descriptionGapMessage => '补充更长的描述后才能上传这段录音。';
-
-  @override
-  String get recording_statusRetriesExhausted => '重试次数已用完';
 
   @override
   String get recording_statusFileMissing => '音频文件丢失';
@@ -1991,9 +1979,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filter_missingDescription => '缺少描述';
 
   @override
-  String get filter_allGenres => '所有体裁';
-
-  @override
   String get detail_duration => '时长';
 
   @override
@@ -2191,9 +2176,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_alsoClassifiedAs => '也归类为';
-
-  @override
-  String get recording_alsoClassifiedAsTooltip => '有替代分类';
 
   @override
   String get recording_addAlternative => '添加替代分类';
@@ -2549,9 +2531,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return '$age岁';
   }
-
-  @override
-  String get filters_buttonLabel => '筛选条件';
 
   @override
   String get filters_sheetTitle => '筛选';
@@ -2935,9 +2914,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recovery_backToList => '暂不';
 
   @override
-  String get upload_pausedWhileRecording => '录音时暂停上传';
-
-  @override
   String get upload_inProgressNotificationTitle => '正在上传录音';
 
   @override
@@ -2995,16 +2971,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_pendencyStorytellerContext => '谁讲述了这个故事。';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个字段待填写',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => '排除片段';

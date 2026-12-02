@@ -895,16 +895,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => 'تم الرفع';
-
-  @override
   String get recording_statusUploading => 'جارٍ الرفع';
-
-  @override
-  String get recording_statusFailed => 'فشل';
-
-  @override
-  String get recording_statusLocal => 'محلي';
 
   @override
   String get sendState_onDevice => 'على الجهاز';
@@ -966,9 +957,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recording_descriptionGapMessage =>
       'لا يمكن رفع هذا التسجيل حتى تضيف وصفًا أطول.';
-
-  @override
-  String get recording_statusRetriesExhausted => 'نفدت المحاولات';
 
   @override
   String get recording_statusFileMissing => 'ملف الصوت مفقود';
@@ -2072,9 +2060,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filter_missingDescription => 'بدون وصف';
 
   @override
-  String get filter_allGenres => 'جميع الأنواع';
-
-  @override
   String get detail_duration => 'المدة';
 
   @override
@@ -2278,9 +2263,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_alsoClassifiedAs => 'صُنّف أيضًا كـ';
-
-  @override
-  String get recording_alsoClassifiedAsTooltip => 'يوجد تصنيف بديل';
 
   @override
   String get recording_addAlternative => 'إضافة تصنيف بديل';
@@ -2663,9 +2645,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return '$age سنة';
   }
-
-  @override
-  String get filters_buttonLabel => 'عوامل التصفية';
 
   @override
   String get filters_sheetTitle => 'تصفية';
@@ -3080,10 +3059,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recovery_backToList => 'ليس الآن';
 
   @override
-  String get upload_pausedWhileRecording =>
-      'تم إيقاف الرفع مؤقتًا أثناء التسجيل';
-
-  @override
   String get upload_inProgressNotificationTitle => 'جاري رفع التسجيل';
 
   @override
@@ -3143,19 +3118,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_pendencyStorytellerContext => 'من يروي هذه القصة.';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count حقل بحاجة إلى تعبئة',
-      many: '$count حقلاً بحاجة إلى تعبئة',
-      few: '$count حقول بحاجة إلى تعبئة',
-      two: 'حقلان بحاجة إلى تعبئة',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => 'استبعاد مقطع';

@@ -867,16 +867,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => '업로드됨';
-
-  @override
   String get recording_statusUploading => '업로드 중';
-
-  @override
-  String get recording_statusFailed => '실패';
-
-  @override
-  String get recording_statusLocal => '로컬';
 
   @override
   String get sendState_onDevice => '기기에 있음';
@@ -938,9 +929,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get recording_descriptionGapMessage =>
       '설명을 더 길게 작성해야 이 녹음을 업로드할 수 있습니다.';
-
-  @override
-  String get recording_statusRetriesExhausted => '재시도 횟수 소진';
 
   @override
   String get recording_statusFileMissing => '오디오 파일 없음';
@@ -2004,9 +1992,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filter_missingDescription => '설명 없음';
 
   @override
-  String get filter_allGenres => '모든 장르';
-
-  @override
   String get detail_duration => '길이';
 
   @override
@@ -2204,9 +2189,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_alsoClassifiedAs => '다음으로도 분류됨';
-
-  @override
-  String get recording_alsoClassifiedAsTooltip => '대체 분류 있음';
 
   @override
   String get recording_addAlternative => '대체 분류 추가';
@@ -2570,9 +2552,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return '$age살';
   }
-
-  @override
-  String get filters_buttonLabel => '필터';
 
   @override
   String get filters_sheetTitle => '필터';
@@ -2959,9 +2938,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recovery_backToList => '나중에';
 
   @override
-  String get upload_pausedWhileRecording => '녹음 중 업로드 일시 중지됨';
-
-  @override
   String get upload_inProgressNotificationTitle => '녹음 업로드 중';
 
   @override
@@ -3021,16 +2997,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_pendencyStorytellerContext => '이 이야기를 들려주는 사람입니다.';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '입력할 항목 $count개',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => '구간 제외';

@@ -277,10 +277,7 @@
   "recordings_filterErrorDescription": "O servidor não respondeu, então não dá para dizer quais gravações ainda precisam de detalhes. Tente de novo ou remova o filtro para ver tudo o que está neste aparelho.",
   "recordings_dropToImport": "Dica: arraste arquivos de áudio para esta janela para importar.",
   "recordings_count": "{count, plural, =0{Nenhuma gravação} =1{1 gravação} other{{count} gravações}}",
-  "recording_statusUploaded": "Enviado",
   "recording_statusUploading": "Enviando",
-  "recording_statusFailed": "Falha",
-  "recording_statusLocal": "Local",
   "sendState_onDevice": "No aparelho",
   "sendState_sending": "Enviando",
   "sendState_sent": "Enviada",
@@ -299,7 +296,6 @@
   "recording_statusNameConflict": "Conflito de nome",
   "recording_statusDescriptionTooShort": "Descrição muito curta",
   "recording_descriptionGapMessage": "Esta gravação não pode ser enviada até você adicionar uma descrição mais longa.",
-  "recording_statusRetriesExhausted": "Tentativas esgotadas",
   "recording_statusFileMissing": "Arquivo de áudio ausente",
   "recording_metadataSyncPending": "Edição aguardando envio",
   "recording_metadataSyncForbidden": "Edição recusada: você não pode alterar esta gravação",
@@ -654,7 +650,6 @@
   "filter_needsCleaning": "Precisa de Limpeza",
   "filter_unclassified": "Não Classificado",
   "filter_missingDescription": "Sem descrição",
-  "filter_allGenres": "Todos os gêneros",
   "detail_duration": "Duração",
   "detail_size": "Tamanho",
   "detail_format": "Formato",
@@ -718,7 +713,6 @@
   "classify_secondaryRegister": "Registro secundário",
   "classify_clearAlternative": "Limpar alternativa",
   "recording_alsoClassifiedAs": "Também classificado como",
-  "recording_alsoClassifiedAsTooltip": "Tem classificação alternativa",
   "recording_addAlternative": "Adicionar classificação alternativa",
   "recording_removeSecondary": "Remover classificação alternativa",
   "recording_secondaryRemoved": "Classificação alternativa removida",
@@ -874,7 +868,6 @@
       }
     }
   },
-  "filters_buttonLabel": "Filtros",
   "filters_sheetTitle": "Filtrar",
   "filters_removeFilter": "Tirar o filtro {name}",
   "@filters_removeFilter": {
@@ -1006,10 +999,6 @@
   "recovery_recordingNumbered": "Gravação {number}",
   "format_yesterday": "Ontem",
   "recovery_backToList": "Agora não",
-  "upload_pausedWhileRecording": "Upload pausado durante a gravação",
-  "@upload_pausedWhileRecording": {
-    "description": "Hint shown on a recording card when the upload is paused because a recording is currently active (ENG-48 §1 mutex)."
-  },
   "upload_inProgressNotificationTitle": "Enviando gravação",
   "upload_inProgressNotificationBody": "Enviando áudio em segundo plano",
   "upload_completeNotificationTitle": "Envio concluído",
@@ -1027,7 +1016,6 @@
   "recording_pendencyDescriptionContext": "Algumas palavras sobre o que acontece na gravação.",
   "recording_pendencyStoryteller": "Sem narrador",
   "recording_pendencyStorytellerContext": "Quem conta esta história.",
-  "recording_pendencyCount": "{count, plural, other{{count} campos a preencher}}",
   "trim_excludeRange": "Excluir trecho",
   "recording_uploadRefusedEditMessage": "O servidor recusou o áudio editado ({reason}). O áudio anterior continua publicado.",
   "recording_uploadRefusedEditNoReasonMessage": "O servidor recusou o áudio editado. O áudio anterior continua publicado.",

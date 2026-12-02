@@ -912,16 +912,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => 'Subido';
-
-  @override
   String get recording_statusUploading => 'Subiendo';
-
-  @override
-  String get recording_statusFailed => 'Fallido';
-
-  @override
-  String get recording_statusLocal => 'Local';
 
   @override
   String get sendState_onDevice => 'En el dispositivo';
@@ -984,9 +975,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recording_descriptionGapMessage =>
       'Esta grabación no se puede subir hasta que añadas una descripción más larga.';
-
-  @override
-  String get recording_statusRetriesExhausted => 'Intentos agotados';
 
   @override
   String get recording_statusFileMissing => 'Falta el archivo de audio';
@@ -2103,9 +2091,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filter_missingDescription => 'Sin descripción';
 
   @override
-  String get filter_allGenres => 'Todos los géneros';
-
-  @override
   String get detail_duration => 'Duración';
 
   @override
@@ -2306,10 +2291,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_alsoClassifiedAs => 'También clasificado como';
-
-  @override
-  String get recording_alsoClassifiedAsTooltip =>
-      'Tiene clasificación alternativa';
 
   @override
   String get recording_addAlternative => 'Añadir clasificación alternativa';
@@ -2705,9 +2686,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get filters_buttonLabel => 'Filtros';
-
-  @override
   String get filters_sheetTitle => 'Filtrar';
 
   @override
@@ -3101,10 +3079,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recovery_backToList => 'Ahora no';
 
   @override
-  String get upload_pausedWhileRecording =>
-      'Subida pausada durante la grabación';
-
-  @override
   String get upload_inProgressNotificationTitle => 'Subiendo grabación';
 
   @override
@@ -3168,16 +3142,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Quién cuenta esta historia.';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count campos por completar',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => 'Excluir tramo';
