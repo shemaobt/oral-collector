@@ -485,14 +485,14 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
             spacing: 4,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (recState.storageBannerSeverity ==
+              if (recState.storageBand.severity ==
                   StorageBannerSeverity.critical)
                 StatusBanner(
                   sign: Sign.device,
                   tone: StatusBannerTone.attention,
                   title: l10n.recording_storageBandTitle,
                   text: l10n.recording_storageBandBody(
-                    recState.storageMinutesLeft,
+                    recState.storageBand.minutesLeft,
                   ),
                   margin: EdgeInsets.zero,
                 ),

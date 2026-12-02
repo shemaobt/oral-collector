@@ -65,8 +65,7 @@ void main() {
       tester,
       const RecordingState(
         isRecording: true,
-        storageBannerSeverity: StorageBannerSeverity.critical,
-        storageMinutesLeft: 4,
+        storageBand: StorageBand(StorageBannerSeverity.critical, 4),
         lastCheckpointAt: Duration(minutes: 9),
       ),
     );

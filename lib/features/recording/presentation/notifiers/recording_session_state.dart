@@ -1,5 +1,12 @@
 enum StorageBannerSeverity { none, critical, forceStopped }
 
+class StorageBand {
+  const StorageBand(this.severity, [this.minutesLeft = 0]);
+
+  final StorageBannerSeverity severity;
+  final int minutesLeft;
+}
+
 enum FinalizationStage { idle, finalizing, combiningSegments, compressingAudio }
 
 enum FinalizationErrorKind {
@@ -48,8 +55,7 @@ class RecordingState {
   final String? sessionId;
   final Duration? lastCheckpointAt;
   final bool showCheckpointToast;
-  final StorageBannerSeverity storageBannerSeverity;
-  final int storageMinutesLeft;
+  final StorageBand storageBand;
   final RecordingResult? autoStoppedResult;
   final FinalizationStage finalizationStage;
   final FinalizationErrorKind? finalizationErrorKind;
@@ -72,8 +78,7 @@ class RecordingState {
     this.sessionId,
     this.lastCheckpointAt,
     this.showCheckpointToast = false,
-    this.storageBannerSeverity = StorageBannerSeverity.none,
-    this.storageMinutesLeft = 0,
+    this.storageBand = const StorageBand(StorageBannerSeverity.none),
     this.autoStoppedResult,
     this.finalizationStage = FinalizationStage.idle,
     this.finalizationErrorKind,
@@ -98,8 +103,7 @@ class RecordingState {
     String? sessionId,
     Duration? lastCheckpointAt,
     bool? showCheckpointToast,
-    StorageBannerSeverity? storageBannerSeverity,
-    int? storageMinutesLeft,
+    StorageBand? storageBand,
     RecordingResult? autoStoppedResult,
     FinalizationStage? finalizationStage,
     FinalizationErrorKind? finalizationErrorKind,
@@ -136,9 +140,7 @@ class RecordingState {
           ? null
           : (lastCheckpointAt ?? this.lastCheckpointAt),
       showCheckpointToast: showCheckpointToast ?? this.showCheckpointToast,
-      storageBannerSeverity:
-          storageBannerSeverity ?? this.storageBannerSeverity,
-      storageMinutesLeft: storageMinutesLeft ?? this.storageMinutesLeft,
+      storageBand: storageBand ?? this.storageBand,
       autoStoppedResult: clearAutoStoppedResult
           ? null
           : (autoStoppedResult ?? this.autoStoppedResult),
