@@ -1771,5 +1771,37 @@
   "profile_leaveAnyway": "Log out anyway",
   "@profile_leaveAnyway": {
     "description": "Button that signs out and keeps the recordings on this device"
+  },
+  "paraSalvar_mostRecent": "most recent",
+  "paraSalvar_continue": "Continue recording",
+  "paraSalvar_when": "{day}, {time}",
+  "@paraSalvar_when": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paraSalvar_title": "To save",
+  "paraSalvar_sentence": "They stay on this device until you say who told them.",
+  "paraSalvar_discardAllTitle": "{count, plural, =1{Discard the recording?} other{Discard the {count} recordings?}}",
+  "@paraSalvar_discardAllTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paraSalvar_cannotUndo": "This can't be undone.",
+  "paraSalvar_discarded": "{count, plural, =1{Recording discarded} other{{count} recordings discarded}}",
+  "@paraSalvar_discarded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

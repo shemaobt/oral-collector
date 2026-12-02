@@ -12,6 +12,7 @@ import '../../../../core/observability/error_reporter.dart';
 import '../../data/providers.dart';
 import '../../data/services/audio_path_resolver.dart';
 import '../../data/services/recording_finalization_service.dart';
+import '../../data/services/recording_trash.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../../data/services/segment_paths.dart';
 import '../../data/services/session_audio.dart';
@@ -74,6 +75,8 @@ class InterruptedSessionsNotifier extends Notifier<void> {
       final finalized = session.finalizedAudioPath;
       final resolved = finalized == null
           ? null
+          : ref.read(isWebPlatformProvider)
+          ? finalized
           : await resolveRecordingPath(finalized);
       if (resolved != null) await _deleteFileSafe(resolved);
       await _cleanupOrphanedSegments(session.id, const <String>{});
@@ -87,6 +90,40 @@ class InterruptedSessionsNotifier extends Notifier<void> {
       }
     }
     await ref.read(recoveryCoordinatorProvider).refresh();
+  }
+
+  Future<void> putInTrash(String sessionId) async {
+    await RecordingTrash.putRecordingInTrash(
+      ref.read(recordingSessionRepositoryProvider),
+      sessionId,
+    );
+    await ref.read(recoveryCoordinatorProvider).refresh();
+  }
+
+  Future<bool> giveBack(String sessionId) async {
+    final given = await RecordingTrash.giveBackRecording(
+      ref.read(recordingSessionRepositoryProvider),
+      sessionId,
+    );
+    await ref.read(recoveryCoordinatorProvider).refresh();
+    return given;
+  }
+
+  Future<List<String>> audioOf(String sessionId) async {
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    final session = await sessions.getById(sessionId);
+    if (session == null) return const [];
+    final finished = await resolveRecordingPath(
+      session.finalizedAudioPath ?? '',
+    );
+    if (finished != null) return [finished];
+    return resolveSegmentPaths(sessions.decodeSegmentPaths(session));
+  }
+
+  Future<void> discardAll(List<String> sessionIds) async {
+    for (final id in sessionIds) {
+      await discard(id);
+    }
   }
 
   /// Parks a finished recording the person walked away from without saving,

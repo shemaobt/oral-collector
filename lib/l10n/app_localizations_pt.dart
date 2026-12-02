@@ -3331,4 +3331,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'Sair mesmo assim';
+
+  @override
+  String get paraSalvar_mostRecent => 'a mais recente';
+
+  @override
+  String get paraSalvar_continue => 'Continuar gravando';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get paraSalvar_title => 'Para salvar';
+
+  @override
+  String get paraSalvar_sentence =>
+      'Ficam guardadas neste aparelho até você dizer quem contou.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Descartar as $count gravações?',
+      one: 'Descartar a gravação?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'Não dá para desfazer.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gravações descartadas',
+      one: 'Gravação descartada',
+    );
+    return '$_temp0';
+  }
 }

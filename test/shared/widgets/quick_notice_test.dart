@@ -64,6 +64,7 @@ Future<void> _pump(
   String? word,
   QuickNoticeTone tone = QuickNoticeTone.calm,
   Brightness? brightness,
+  ValueChanged<int>? onGone,
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: still);
@@ -80,6 +81,7 @@ Future<void> _pump(
               context,
               'Saved $n',
               tone: tone,
+              onGone: onGone == null ? null : () => onGone(n),
               action: switch ((onUndo, word)) {
                 (null, _) => null,
                 (final f?, null) => QuickNoticeAction.undo(() => f(n)),
@@ -209,6 +211,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Saved 1'), findsNothing);
     expect(undone, isEmpty);
+  });
+
+  testWidgets('onGone runs when a new notice replaces it, and when it '
+      'leaves', (tester) async {
+    final gone = <int>[];
+    await _pump(tester, onGone: gone.add);
+    await _show(tester);
+    await _show(tester);
+    expect(gone, [1]);
+
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved 2'), findsNothing);
+    expect(gone, [1, 2]);
   });
 
   testWidgets('the undo of a replaced notice can no longer be called', (

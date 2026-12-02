@@ -138,6 +138,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(FakeLocalRecordingsCompanion());
+    registerFallbackValue(makeRecording(id: 'fallback', localFilePath: ''));
     registerFallbackValue('');
   });
 
@@ -165,6 +166,9 @@ void main() {
     when(
       () => mockStorytellerRepo.getRowById(any()),
     ).thenAnswer((_) async => null);
+    when(
+      () => mockRepo.oweEditsSince(any(), editedBy: any(named: 'editedBy')),
+    ).thenAnswer((_) async => false);
   });
 
   tearDown(() {

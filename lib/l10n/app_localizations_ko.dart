@@ -3179,4 +3179,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => '그래도 로그아웃';
+
+  @override
+  String get paraSalvar_mostRecent => '가장 최근';
+
+  @override
+  String get paraSalvar_continue => '녹음 계속';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day $time';
+  }
+
+  @override
+  String get paraSalvar_title => '저장할 녹음';
+
+  @override
+  String get paraSalvar_sentence => '누가 이야기했는지 알려 줄 때까지 이 기기에 남아 있어요.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개를 삭제할까요?',
+      one: '녹음을 삭제할까요?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => '되돌릴 수 없어요.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개를 버렸어요',
+      one: '녹음을 버렸어요',
+    );
+    return '$_temp0';
+  }
 }

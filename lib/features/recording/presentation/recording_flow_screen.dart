@@ -46,7 +46,7 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
       return Scaffold(
         body: SaveRecordingForm(
           target: result,
-          onSaved: () => context.go('/home'),
+          onSaved: () => context.go('/recordings'),
           onLater: () => context.go('/home'),
           onDiscarded: () => router.go('/home'),
           onGivenBack: () => router.go('/recovery-confirm'),

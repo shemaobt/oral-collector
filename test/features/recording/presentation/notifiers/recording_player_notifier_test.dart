@@ -59,6 +59,7 @@ void _stubBasicPlayerStubs(_MockAudioPlayer mockPlayer) {
 void main() {
   setUpAll(() {
     registerFallbackValue(Duration.zero);
+    registerFallbackValue(AudioSource.uri(Uri()));
   });
 
   group('RecordingPlayerNotifier.load', () {
@@ -338,5 +339,28 @@ void main() {
       expect(observer.disposedProviders, isNotEmpty);
       expect(observer.lateUpdates, isEmpty);
     });
+  });
+  test('the segments of an interrupted recording play in order, as one '
+      'recording', () async {
+    final mockPlayer = _MockAudioPlayer();
+    _stubBasicPlayerStubs(mockPlayer);
+    when(() => mockPlayer.setAudioSource(any())).thenAnswer((_) async => null);
+    final container = _container(mockPlayer: mockPlayer);
+
+    await container
+        .read(recordingPlayerProvider(_recordingId).notifier)
+        .loadFiles(['/docs/s_0.wav', '/docs/s_1.wav', '/docs/s_2.wav']);
+
+    final played =
+        verify(() => mockPlayer.setAudioSource(captureAny())).captured.single
+            as ConcatenatingAudioSource;
+    expect(
+      [for (final c in played.children) (c as UriAudioSource).uri.path],
+      ['/docs/s_0.wav', '/docs/s_1.wav', '/docs/s_2.wav'],
+    );
+    expect(
+      container.read(recordingPlayerProvider(_recordingId)).hasAudio,
+      true,
+    );
   });
 }

@@ -23,6 +23,7 @@ class InterruptedSession {
     required this.totalDuration,
     required this.startedAt,
     required this.segmentCount,
+    this.finished = false,
   });
 
   final String sessionId;
@@ -31,6 +32,7 @@ class InterruptedSession {
   final Duration totalDuration;
   final DateTime startedAt;
   final int segmentCount;
+  final bool finished;
 }
 
 final interruptedSessionsProvider = StateProvider<List<InterruptedSession>>(
@@ -248,10 +250,15 @@ class RecoveryCoordinator {
           genreId: session.genreId,
           subcategoryId: session.subcategoryId,
           totalDuration: Duration(
-            milliseconds: (session.totalDurationSeconds * 1000).round(),
+            milliseconds:
+                ((session.finalizedDurationSeconds ??
+                            session.totalDurationSeconds) *
+                        1000)
+                    .round(),
           ),
           startedAt: session.startedAt,
           segmentCount: segments.length,
+          finished: session.finalizedAudioPath != null,
         ),
       );
     }
