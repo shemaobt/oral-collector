@@ -30,7 +30,6 @@ class ParaSalvarSheet extends ConsumerStatefulWidget {
   }) => showAppSheet<void>(
     context: context,
     isScrollControlled: true,
-    useSafeArea: true,
     scrollable: false,
     builder: (_) => ParaSalvarSheet(onSessionResumed: onSessionResumed),
   );
