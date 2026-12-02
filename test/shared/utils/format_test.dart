@@ -185,4 +185,11 @@ void main() {
       });
     }
   });
+
+  test('the page date reads day, short month and year, as on the board', () {
+    final date = DateTime(2026, 11, 23);
+
+    expect(formatDayMonthYear(date, 'pt'), '23 nov 2026');
+    expect(formatDayMonthYear(date, 'en'), '23 Nov 2026');
+  });
 }
