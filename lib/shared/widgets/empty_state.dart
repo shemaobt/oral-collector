@@ -16,10 +16,12 @@ class EmptyState extends StatelessWidget {
     this.action,
     this.tone = EmptyTone.calm,
     this.padding = _padding,
-  }) : sign = null;
+  }) : sign = null,
+       signColor = null;
   const EmptyState.sign({
     super.key,
     required Sign this.sign,
+    this.signColor,
     required this.title,
     this.description,
     this.action,
@@ -29,6 +31,7 @@ class EmptyState extends StatelessWidget {
 
   final IconData? icon;
   final Sign? sign;
+  final Color? signColor;
   final String title;
   final String? description;
   final Widget? action;
@@ -57,7 +60,9 @@ class EmptyState extends StatelessWidget {
                     tone: tone == EmptyTone.failed
                         ? DiscTone.failed
                         : DiscTone.onCard,
-                    child: sign == null ? Icon(icon) : BrushSign(sign!),
+                    child: sign == null
+                        ? Icon(icon)
+                        : BrushSign(sign!, color: signColor),
                   ),
                   const SizedBox(height: _gap),
                   Text(

@@ -1610,6 +1610,12 @@ abstract class AppLocalizations {
   /// **'Choose a project to view its recordings'**
   String get recordings_selectProjectSubtitle;
 
+  /// No description provided for @recordings_chooseProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose project'**
+  String get recordings_chooseProject;
+
   /// No description provided for @recordings_noRecordings.
   ///
   /// In en, this message translates to:

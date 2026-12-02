@@ -865,18 +865,21 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get recordings_selectProject => 'Selecione um projeto';
+  String get recordings_selectProject => 'Você ainda não está em um projeto';
 
   @override
   String get recordings_selectProjectSubtitle =>
-      'Escolha um projeto para ver suas gravações';
+      'Escolha um projeto para ver as gravações.';
 
   @override
-  String get recordings_noRecordings => 'Nenhuma gravação ainda';
+  String get recordings_chooseProject => 'Escolher projeto';
+
+  @override
+  String get recordings_noRecordings => 'Ainda não tem gravações';
 
   @override
   String get recordings_noRecordingsSubtitle =>
-      'Toque no microfone para gravar sua primeira história, ou importe um arquivo de áudio.';
+      'Toque no microfone para gravar a primeira história, ou importe um áudio.';
 
   @override
   String get recordings_offlineFilterTitle => 'Indisponível offline';

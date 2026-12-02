@@ -269,6 +269,7 @@
   "recordings_filterOn": "{count, plural, =1{Saring, 1 filter aktif} other{Saring, {count} filter aktif}}",
   "recordings_selectProject": "Pilih proyek",
   "recordings_selectProjectSubtitle": "Pilih proyek untuk melihat rekamannya",
+  "recordings_chooseProject": "Pilih proyek",
   "recordings_noRecordings": "Belum ada rekaman",
   "recordings_noRecordingsSubtitle": "Ketuk mikrofon untuk merekam cerita pertama Anda, atau impor file audio.",
   "recordings_count": "{count, plural, =1{1 rekaman} other{{count} rekaman}}",

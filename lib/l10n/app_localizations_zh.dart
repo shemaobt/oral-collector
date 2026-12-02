@@ -827,6 +827,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordings_selectProjectSubtitle => '选择一个项目以查看其录音';
 
   @override
+  String get recordings_chooseProject => '选择项目';
+
+  @override
   String get recordings_noRecordings => '暂无录音';
 
   @override

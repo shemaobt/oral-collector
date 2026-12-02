@@ -36,6 +36,7 @@ import '../../../shared/widgets/status_banner.dart';
 import '../../../shared/widgets/still_rows.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../home/presentation/widgets/project_switcher_sheet.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
@@ -256,6 +257,14 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     }
   }
 
+  void _startRecording(BuildContext context) {
+    if (ref.read(isWebPlatformProvider)) {
+      context.go('/record');
+    } else {
+      unawaited(context.push('/record-flow'));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Re-fetch when connectivity is restored
@@ -308,6 +317,12 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         listState.viewIsEmpty &&
         (isOffline || listState.fetchFailed);
     final waiting = listState.view == RecordingsView.waiting;
+    final projectIsEmpty =
+        !listState.loading &&
+        listState.recordings.isEmpty &&
+        !filterOn &&
+        listState.searchQuery.isEmpty &&
+        listState.view == RecordingsView.all;
     final activeProject = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject),
     );
@@ -315,15 +330,18 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     return UpdatingLine(
       checking: listState.checking,
       child: Scaffold(
+        appBar: activeProject == null
+            ? ScreenHeader(title: l10n.recordings_title)
+            : null,
         body: activeProject == null
-            ? EmptyState(
-                icon: LucideIcons.folderOpen,
+            ? EmptyState.sign(
+                sign: Sign.folder,
+                padding: _emptyPadding(context),
                 title: l10n.recordings_selectProject,
                 description: l10n.recordings_selectProjectSubtitle,
-                action: FilledButton.icon(
-                  onPressed: () => context.go('/home'),
-                  icon: const Icon(LucideIcons.folderOpen, size: 18),
-                  label: Text(l10n.home_browseProjects),
+                action: AppButton(
+                  label: l10n.recordings_chooseProject,
+                  onPressed: () => showProjectSwitcher(context, ref),
                 ),
               )
             : CustomScrollView(
@@ -339,23 +357,25 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
 
                   const SliverToBoxAdapter(child: PendingWebUploadsBanner()),
 
-                  SliverToBoxAdapter(
-                    child: _SearchField(
-                      controller: _searchController,
-                      hasQuery: listState.searchQuery.isNotEmpty,
-                      onChanged: (value) => ref
-                          .read(recordingsListNotifierProvider.notifier)
-                          .setSearchQuery(value),
-                      onClear: () {
-                        _searchController.clear();
-                        ref
+                  if (!projectIsEmpty)
+                    SliverToBoxAdapter(
+                      child: _SearchField(
+                        controller: _searchController,
+                        hasQuery: listState.searchQuery.isNotEmpty,
+                        onChanged: (value) => ref
                             .read(recordingsListNotifierProvider.notifier)
-                            .setSearchQuery('');
-                      },
+                            .setSearchQuery(value),
+                        onClear: () {
+                          _searchController.clear();
+                          ref
+                              .read(recordingsListNotifierProvider.notifier)
+                              .setSearchQuery('');
+                        },
+                      ),
                     ),
-                  ),
 
-                  SliverToBoxAdapter(child: _ViewSelector(state: listState)),
+                  if (!projectIsEmpty)
+                    SliverToBoxAdapter(child: _ViewSelector(state: listState)),
 
                   if (filterOn)
                     SliverToBoxAdapter(
@@ -460,13 +480,18 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                     );
                                   },
                                   hoverLabel: l10n.import_dropHint,
-                                  child: EmptyState(
-                                    icon: LucideIcons.mic,
+                                  child: EmptyState.sign(
+                                    sign: Sign.mic,
+                                    signColor: colors.mic,
+                                    padding: _emptyPadding(context),
                                     title: l10n.recordings_noRecordings,
                                     description:
-                                        ImportDropZone.isSupportedPlatform
-                                        ? '${l10n.recordings_noRecordingsSubtitle}\n\n${l10n.recordings_dropToImport}'
-                                        : l10n.recordings_noRecordingsSubtitle,
+                                        l10n.recordings_noRecordingsSubtitle,
+                                    action: AppButton(
+                                      label: l10n.nav_record,
+                                      sign: Sign.mic,
+                                      onPressed: () => _startRecording(context),
+                                    ),
                                   ),
                                 ),
                         )
@@ -773,6 +798,9 @@ class _SearchField extends StatelessWidget {
   }
 }
 
+EdgeInsets _emptyPadding(BuildContext context) =>
+    EdgeInsets.fromLTRB(26, 0, 26, 60 + AppShell.scrollPaddingFor(context));
+
 class _MissingUnanswered extends ConsumerWidget {
   const _MissingUnanswered({required this.offline});
 
@@ -785,12 +813,7 @@ class _MissingUnanswered extends ConsumerWidget {
     return EmptyState.sign(
       sign: offline ? Sign.offline : Sign.info,
       tone: EmptyTone.failed,
-      padding: EdgeInsets.fromLTRB(
-        26,
-        0,
-        26,
-        60 + AppShell.scrollPaddingFor(context),
-      ),
+      padding: _emptyPadding(context),
       title: offline
           ? l10n.recordings_missingOffline
           : l10n.recordings_missingFailed,

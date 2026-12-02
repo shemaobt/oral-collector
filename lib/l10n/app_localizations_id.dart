@@ -854,6 +854,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Pilih proyek untuk melihat rekamannya';
 
   @override
+  String get recordings_chooseProject => 'Pilih proyek';
+
+  @override
   String get recordings_noRecordings => 'Belum ada rekaman';
 
   @override

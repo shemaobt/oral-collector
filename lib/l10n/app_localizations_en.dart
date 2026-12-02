@@ -868,6 +868,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose a project to view its recordings';
 
   @override
+  String get recordings_chooseProject => 'Choose project';
+
+  @override
   String get recordings_noRecordings => 'No recordings yet';
 
   @override

@@ -832,6 +832,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recordings_selectProjectSubtitle => '녹음을 보려면 프로젝트를 선택하세요';
 
   @override
+  String get recordings_chooseProject => '프로젝트 선택';
+
+  @override
   String get recordings_noRecordings => '녹음이 아직 없습니다';
 
   @override

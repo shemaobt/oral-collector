@@ -183,16 +183,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     }
   }
 
-  void _showProjectSwitcher(BuildContext context) {
-    showAppSheet(
-      context: context,
-      scrollable: false,
-      constraints: const BoxConstraints(maxWidth: 600),
-      builder: (_) =>
-          ProjectSwitcherSheet(onNewProject: () => _createProject(context)),
-    );
-  }
-
   FaltaFazer _falta(
     BuildContext context,
     WidgetRef ref,
@@ -363,7 +353,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   displayName: user?.displayName,
                   email: user?.email,
                   avatarUrl: user?.avatarUrl,
-                  onSwitchProject: () => _showProjectSwitcher(context),
+                  onSwitchProject: () => showProjectSwitcher(context, ref),
                   onOpenProfile: () => context.go('/profile'),
                   standIn: waiting
                       ? const Align(

@@ -269,6 +269,7 @@
   "recordings_filterOn": "{count, plural, zero{تصفية، لا مرشحات مفعّلة} one{تصفية، مرشح واحد مفعّل} two{تصفية، مرشحان مفعّلان} few{تصفية، {count} مرشحات مفعّلة} many{تصفية، {count} مرشحًا مفعّلًا} other{تصفية، {count} مرشح مفعّل}}",
   "recordings_selectProject": "اختر مشروعاً",
   "recordings_selectProjectSubtitle": "اختر مشروعاً لعرض تسجيلاته",
+  "recordings_chooseProject": "اختيار مشروع",
   "recordings_noRecordings": "لا توجد تسجيلات بعد",
   "recordings_noRecordingsSubtitle": "انقر على الميكروفون لتسجيل أول قصة لك، أو استورد ملفاً صوتياً.",
   "recordings_count": "{count, plural, =1{تسجيل واحد} other{{count} تسجيلات}}",
