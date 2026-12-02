@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 
+final recordingsBackToProvider = StateProvider<String?>((_) => null);
+
 Future<T?> openScreen<T>(BuildContext context, WidgetRef ref, String location) {
   if (ref.read(isWebPlatformProvider)) {
     context.go(location);
@@ -14,9 +16,9 @@ Future<T?> openScreen<T>(BuildContext context, WidgetRef ref, String location) {
   return context.push<T>(location);
 }
 
-void popOrGo(BuildContext context, String fallback) {
+void popOrGo(BuildContext context, String fallback, [Object? result]) {
   if (context.canPop()) {
-    unawaited(Navigator.of(context).maybePop());
+    unawaited(Navigator.of(context).maybePop(result));
   } else {
     context.go(fallback);
   }

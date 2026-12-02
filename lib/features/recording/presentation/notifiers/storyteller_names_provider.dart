@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../storyteller/data/providers.dart';
+import '../../../storyteller/domain/entities/storyteller.dart';
+import '../../domain/entities/local_recording_entity.dart';
 import 'recordings_list_notifier.dart';
 
 final storytellerNamesProvider =
@@ -19,3 +21,12 @@ final storytellerNamesProvider =
           .read(localStorytellerRepositoryProvider)
           .namesByProject(projectId, userId);
     });
+
+String? storytellerNameOf(
+  LocalRecordingEntity recording, {
+  required Storyteller? resolved,
+  required Map<String, String>? names,
+}) =>
+    resolved?.name ??
+    recording.storytellerName ??
+    names?[recording.storytellerId];

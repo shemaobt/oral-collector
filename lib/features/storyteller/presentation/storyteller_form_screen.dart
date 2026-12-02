@@ -111,6 +111,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
     final dia = _dialectCtrl.text.trim();
 
     try {
+      Storyteller? created;
       if (widget.isEdit) {
         await notifier.update(
           widget.storytellerId!,
@@ -121,7 +122,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
           dialect: dia.isEmpty ? '' : dia,
         );
       } else {
-        await notifier.create(
+        created = await notifier.create(
           projectId: widget.projectId,
           name: name,
           sex: _sex!,
@@ -136,7 +137,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
       if (error != null) {
         showErrorNotice(context, error);
       } else {
-        popOrGo(context, '/project/${widget.projectId}/storytellers');
+        popOrGo(context, '/project/${widget.projectId}/storytellers', created);
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);

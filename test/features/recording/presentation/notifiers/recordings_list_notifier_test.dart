@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
@@ -19,6 +20,7 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_api_repository_impl.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
@@ -135,6 +137,7 @@ class _SwitchableProjectNotifier extends ProjectNotifier {
 
 LocalRecording _makeRecording(String id) => LocalRecording(
   id: id,
+  userId: 'A',
   reviewFlagsJson: '[]',
   // The metadata outbox defaults (ENG-403): this row owes the server no edit.
   metadataSyncStatus: 'synced',
@@ -204,6 +207,7 @@ void main() {
     ProjectNotifier? projects,
     LocalRecordingRepository? device,
     bool web = false,
+    String signedIn = 'A',
   }) => ProviderContainer(
     overrides: [
       isWebPlatformProvider.overrideWithValue(web),
@@ -218,6 +222,7 @@ void main() {
         () => _FakeSyncNotifier(initialOnline: online),
       ),
       errorReporterProvider.overrideWithValue(reporter),
+      signedInAs(signedIn),
     ],
   );
 
@@ -230,7 +235,7 @@ void main() {
     // these fixtures — none of them owes an edit — and stubbing it keeps the
     // provider out of an error state that would only be swallowed.
     when(
-      () => local.watchMetadataOutbox(),
+      () => local.watchMetadataOutbox(any()),
     ).thenAnswer((_) => Stream.value(const {}));
     when(
       () => api.countRecordings(any(), anyReviewFlag: true),
@@ -895,6 +900,7 @@ void main() {
                 ),
               ),
               syncNotifierProvider.overrideWith(() => fakeSync),
+              signedInAs('A'),
             ],
           );
           addTearDown(container.dispose);
@@ -1210,6 +1216,7 @@ void main() {
           () => _FakeSyncNotifier(initialOnline: true),
         ),
         errorReporterProvider.overrideWithValue(reporter),
+        signedInAs('A'),
       ],
     );
 
@@ -1228,6 +1235,7 @@ void main() {
           genreId: 'genre-1',
           localFilePath: localFilePath,
           recordedAt: DateTime(2026, 1, 1),
+          userId: const Value('A'),
           serverId: Value(serverId),
           uploadStatus: Value(serverId == null ? 'local' : 'uploaded'),
         ),
@@ -1682,10 +1690,12 @@ void main() {
             localFilePath: seedFile('waiting.m4a').path,
             recordedAt: DateTime(2026, 1, 1),
             serverId: Value(serverId),
+            userId: const Value('u1'),
           ),
         );
         final container = ProviderContainer(
           overrides: [
+            signedInAs('u1'),
             recordingApiRepositoryProvider.overrideWithValue(api),
             localRecordingRepositoryProvider.overrideWithValue(realLocal),
             connectivityServiceProvider.overrideWithValue(_Offline()),
@@ -1766,6 +1776,7 @@ void main() {
           () => _FakeSyncNotifier(initialOnline: true),
         ),
         errorReporterProvider.overrideWithValue(reporter),
+        signedInAs('A'),
       ],
     );
 
@@ -1773,6 +1784,8 @@ void main() {
       required String id,
       required String? serverId,
       required String uploadStatus,
+      String owner = 'A',
+      String? gcsUrl,
     }) async {
       final file = File('${tmpDir.path}/$id.m4a')
         ..writeAsStringSync('audio-bytes');
@@ -1783,6 +1796,8 @@ void main() {
           genreId: 'genre-1',
           localFilePath: file.path,
           recordedAt: DateTime(2026, 1, 1),
+          userId: Value(owner),
+          gcsUrl: Value(gcsUrl),
           serverId: Value(serverId),
           uploadStatus: Value(uploadStatus),
         ),
@@ -1845,6 +1860,28 @@ void main() {
         expect(file.existsSync(), isFalse);
       },
     );
+
+    test('another person\'s new audio waiting to resend survives the sweep '
+        'of a recording the server deleted', () async {
+      final file = await insertRow(
+        id: 'resend-of-b',
+        serverId: 'srv-gone',
+        uploadStatus: 'local',
+        owner: 'B',
+        gcsUrl: 'gs://bucket/srv-gone.m4a',
+      );
+      stubServerPage([_makeServerRecording('srv-live')]);
+      stubServerDropped('srv-gone');
+
+      final container = realContainer();
+      addTearDown(container.dispose);
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      expect(await realLocal.getRecordingById('resend-of-b'), isNotNull);
+      expect(file.existsSync(), isTrue);
+    });
 
     test(
       'a row that never finished uploading survives the same sweep',
@@ -2038,6 +2075,7 @@ void main() {
           () => _FakeSyncNotifier(initialOnline: true),
         ),
         errorReporterProvider.overrideWithValue(reporter),
+        signedInAs('A'),
       ],
     );
 
@@ -2056,6 +2094,7 @@ void main() {
           genreId: 'genre-1',
           localFilePath: file.path,
           recordedAt: DateTime(2026, 1, 1),
+          userId: const Value('A'),
           serverId: Value(serverId),
           uploadStatus: Value(uploadStatus),
         ),
@@ -2728,6 +2767,149 @@ void main() {
     });
   });
 
+  group('whose recordings show (ENG-3308)', () {
+    late AppDatabase db;
+    late LocalRecordingRepository device;
+
+    setUp(() {
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      device = LocalRecordingRepository(db);
+    });
+
+    tearDown(() => db.close());
+
+    Future<void> recorded(
+      String id,
+      String owner, {
+      String? serverId,
+      String? editedBy,
+      String? status,
+      String? gcsUrl,
+    }) => device.insertRecording(
+      LocalRecordingsCompanion.insert(
+        id: id,
+        projectId: 'proj-1',
+        genreId: 'genre-1',
+        localFilePath: '/tmp/$id.m4a',
+        recordedAt: DateTime(2026, 1, 1),
+        userId: Value(owner),
+        serverId: Value(serverId),
+        uploadStatus: Value(
+          status ?? (serverId == null ? 'local' : 'uploaded'),
+        ),
+        gcsUrl: Value(gcsUrl),
+        metadataSyncStatus: Value(
+          editedBy == null
+              ? MetadataSyncStatus.synced
+              : MetadataSyncStatus.pending,
+        ),
+        pendingMetadataJson: Value(
+          encodePendingMetadataFields({
+            if (editedBy != null) PendingMetadataField.title,
+          }),
+        ),
+        metadataEditedByUserId: Value(editedBy),
+      ),
+    );
+
+    Future<Map<String, LocalRecordingEntity>> listOf(String person) async {
+      final c = makeContainer(online: false, device: device, signedIn: person);
+      addTearDown(c.dispose);
+      await c.read(metadataOutboxProvider.future);
+      await c.read(recordingsListNotifierProvider.notifier).fetchRecordings();
+      return {
+        for (final r in c.read(recordingsListNotifierProvider).recordings)
+          r.id: r,
+      };
+    }
+
+    test(
+      'another person\'s recording shows only once the server has it',
+      () async {
+        await recorded('a-unsent', 'A');
+        await recorded('b-unsent', 'B');
+        await recorded('b-sent', 'B', serverId: 'srv-b');
+
+        expect(
+          (await listOf('A')).keys,
+          unorderedEquals(['a-unsent', 'b-sent']),
+        );
+        expect(
+          (await listOf('B')).keys,
+          unorderedEquals(['b-unsent', 'b-sent']),
+        );
+      },
+    );
+
+    test('a server id alone never shows another person\'s recording', () async {
+      for (final status in ['local', 'failed', 'uploading']) {
+        await recorded('b-$status', 'B', serverId: 's-$status', status: status);
+      }
+
+      expect((await listOf('A')).keys, isEmpty);
+    });
+
+    test('a new audio waiting keeps the recording for all and its mark for '
+        'who made it', () async {
+      for (final maker in ['A', 'B']) {
+        await recorded(
+          'by-$maker',
+          'B',
+          serverId: 's-$maker',
+          status: 'local',
+          gcsUrl: 'gs://bucket/s-$maker.m4a',
+          editedBy: maker,
+        );
+      }
+
+      Future<Map<String, String>> statusesFor(String person) async => {
+        for (final r in (await listOf(person)).values) r.id: r.uploadStatus,
+      };
+
+      expect(await statusesFor('A'), {'by-A': 'local', 'by-B': 'uploaded'});
+      expect(await statusesFor('B'), {'by-A': 'uploaded', 'by-B': 'local'});
+    });
+
+    test('an edit waiting is marked only for who made it', () async {
+      await recorded('b-sent', 'B', serverId: 'srv-b', editedBy: 'B');
+
+      expect(
+        (await listOf('B'))['b-sent']!.metadataSyncStatus,
+        MetadataSyncStatus.pending,
+      );
+      expect(
+        (await listOf('A'))['b-sent']!.metadataSyncStatus,
+        MetadataSyncStatus.synced,
+      );
+    });
+
+    test(
+      'the next person never sees the last one\'s unsent recordings',
+      () async {
+        await recorded('a-unsent', 'A');
+        await recorded('a-sent', 'A', serverId: 'srv-a');
+        final c = makeContainer(online: false, device: device, signedIn: 'A');
+        addTearDown(c.dispose);
+        final list = c.read(recordingsListNotifierProvider.notifier);
+        await list.fetchRecordings();
+        final shown = <String>{};
+        c.listen(
+          recordingsListNotifierProvider,
+          (_, s) => shown.addAll(s.recordings.map((r) => r.id)),
+        );
+
+        (c.read(authNotifierProvider.notifier) as SignedInAs).switchTo('B');
+        await list.fetchRecordings();
+
+        expect(shown, isNot(contains('a-unsent')));
+        expect(
+          c.read(recordingsListNotifierProvider).recordings.map((r) => r.id),
+          ['a-sent'],
+        );
+      },
+    );
+  });
+
   group('views', () {
     late AppDatabase db;
     late LocalRecordingRepository realLocal;
@@ -2758,6 +2940,7 @@ void main() {
         storytellerId: Value(storytellerId),
         localFilePath: '/nowhere/$id.m4a',
         recordedAt: DateTime(2026, 1, 1),
+        userId: const Value('A'),
         serverId: Value(serverId),
         uploadStatus: Value(uploadStatus),
         reviewFlagsJson: Value(reviewFlagsJson),
@@ -3755,6 +3938,7 @@ void main() {
             title: Value('$id hunter'),
             localFilePath: '',
             recordedAt: DateTime(2026, 1, 1),
+            userId: const Value('A'),
             serverId: Value(serverId),
             uploadStatus: Value(status),
           ),

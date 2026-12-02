@@ -33,6 +33,7 @@ import 'package:oral_collector/features/recording/data/services/storage_guard.da
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
+import 'package:oral_collector/features/recording/presentation/microphone_blocked_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -56,6 +57,7 @@ import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/notice_fill.dart';
+import '../../support/refused_microphone.dart';
 import '../../support/router_app.dart';
 
 class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
@@ -145,6 +147,11 @@ class _Projects extends ProjectNotifier {
 }
 
 class _Recorder extends Mock implements AudioRecorder {}
+
+class _Medium extends NoiseSensitivityNotifier {
+  @override
+  Future<NoiseSensitivity> build() async => NoiseSensitivity.medium;
+}
 
 class _NoDevices extends InputDeviceNotifier {
   @override
@@ -925,6 +932,7 @@ void main() {
           webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
           storageGuardProvider.overrideWithValue(storage ?? _Storage()),
           inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+          noiseSensitivityProvider.overrideWith(_Medium.new),
           ...alsoOverride,
         ],
       );
@@ -972,6 +980,60 @@ void main() {
 
       expect(find.byType(RecordingStep), findsOneWidget);
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
+      await leave(tester, app);
+    });
+
+    testWidgets('with the microphone refused a tap opens the blocked screen '
+        'and starts no session', (tester) async {
+      refuseMicrophone(addTearDown);
+      final app = await tapDisc(
+        tester,
+        alsoOverride: [isWebPlatformProvider.overrideWithValue(false)],
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(MicrophoneBlockedScreen), findsOneWidget);
+      expect(app.read(recordingSessionNotifierProvider).sessionId, isNull);
+      expect(
+        (await sessions()).map((s) => s.status),
+        everyElement('discarded'),
+      );
+      await leave(tester, app);
+    });
+
+    testWidgets('on the web a refused microphone opens no blocked screen', (
+      tester,
+    ) async {
+      when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+      final app = await tapDisc(tester);
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(MicrophoneBlockedScreen), findsNothing);
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expect(app.read(recordingSessionNotifierProvider).sessionId, isNull);
+      await leave(tester, app);
+    });
+
+    testWidgets('on the blocked screen, Abrir ajustes opens the phone '
+        'settings and close goes Home', (tester) async {
+      refuseMicrophone(addTearDown);
+      var opened = 0;
+      final app = await tapDisc(
+        tester,
+        alsoOverride: [
+          isWebPlatformProvider.overrideWithValue(false),
+          openAppSettingsProvider.overrideWithValue(() async => opened++),
+        ],
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.byType(AppButton));
+      await tester.pump();
+      expect(opened, 1);
+
+      await tester.tap(find.byType(RoundButton));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(HomeScreen), findsOneWidget);
       await leave(tester, app);
     });
 
@@ -1542,7 +1604,7 @@ void main() {
       sync = _CountingSync();
       final app = await minimisedAt(
         tester,
-        '/profile',
+        '/home',
         overrides: [
           syncNotifierProvider.overrideWith(() => sync),
           localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
@@ -1552,6 +1614,9 @@ void main() {
         ],
         settled: false,
       );
+      await tester.pump(const Duration(seconds: 1));
+      unawaited(app.read(routerProvider).push('/profile'));
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.ensureVisible(find.text(door));
       await tester.tap(find.text(door));

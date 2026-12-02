@@ -346,7 +346,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   email: user?.email,
                   avatarUrl: user?.avatarUrl,
                   onSwitchProject: () => showProjectSwitcher(context, ref),
-                  onOpenProfile: () => context.go('/profile'),
+                  onOpenProfile: () => openScreen(context, ref, '/profile'),
                   standIn: waiting
                       ? const Align(
                           alignment: AlignmentDirectional.centerStart,

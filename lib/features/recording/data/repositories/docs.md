@@ -96,9 +96,11 @@ Path: @/lib/features/recording/data/repositories
   [the sync engine](../../../sync/data/repositories/sync_engine.dart) drains
   the list `getPendingUploadsOf` returns for the signed-in person in that
   order (FIFO). `getPendingUploadsOf` is `getPendingUploads` narrowed to one
-  owner (`userId`); for nobody (null) it returns none (ENG-3300). The plain
-  `getPendingUploads` still holds every person's rows, for the pending count
-  and the queue sheet. `createdAt` is the row-insertion
+  owner (`userId`) that leaves out a resend owed by another person's edit
+  (the row belongs to the editor's queue); for nobody (null) it returns none
+  (ENG-3300, ENG-3305). The plain
+  `getPendingUploads` still holds every person's rows; the pending count and
+  the queue sheet no longer read it (ENG-3305). `createdAt` is the row-insertion
   timestamp (true enqueue order); `id` is a stable tiebreaker. This is a
   load-bearing ordering invariant — see Things to Know.
 - `getPendingUploads` matches `uploadStatus IN ('local', 'failed',
@@ -250,10 +252,11 @@ Path: @/lib/features/recording/data/repositories
   uploaded — which already has a local row and so always takes the update
   branch — keeps the `'[]'` default no matter what the server later reports.
   That write path is a follow-up (see Things to Know).
-- `splitRecordingReplacingParent({parent, segments})` is the **atomic**
+- `splitRecordingReplacingParent({parent, segments, owner})` is the **atomic**
   replace used by the trim/split save (ENG-125): it inserts one child row per
   segment and deletes the parent row in **one** Drift transaction, so a partial
-  failure can never strand orphaned children beside a surviving parent. As of
+  failure can never strand orphaned children beside a surviving parent. The
+  children belong to `owner`, who made the cut (ENG-3308). As of
   ENG-198 `parent` is a `LocalRecordingEntity`
   ([../../domain/entities/local_recording_entity.dart](../../domain/entities/local_recording_entity.dart)),
   not the Drift `LocalRecording` row — so the entity's reach now extends past
@@ -358,12 +361,9 @@ Path: @/lib/features/recording/data/repositories
   `serverId` — the `serverId` clause is a correctness condition, not a
   defence, because a recording with no server copy has nothing to PATCH; its
   metadata rides along on the eventual create call instead. Since ENG-418
-  `getPendingMetadataSyncs`, every person's edits, has one caller,
-  `SyncNotifier._refreshPendingCount`
-  ([../../../sync/docs.md](../../../sync/docs.md)), which unions it with
-  `getPendingUploads` for Profile's pending count. Both queries share one
-  condition, so that count is every edit some person's drain will pick up;
-  narrowing it to the signed-in person is ENG-3305's.
+  `getPendingMetadataSyncs` holds every person's edits; the pending count reads
+  `getPendingMetadataSyncsOf` instead, unioned with `getPendingUploadsOf`
+  ([../../../sync/docs.md](../../../sync/docs.md)).
   `markMetadataSyncFailed` spends one retry and owns the ceiling
   (`kMaxUploadRetries`, the same constant `markAsFailed` reads), mirroring
   that method's shape; `markMetadataSyncTerminal` parks the row outside the
@@ -389,6 +389,11 @@ Path: @/lib/features/recording/data/repositories
   one level up instead: the caller passes only the ids whose *file* it managed
   to delete, so a row whose file survived survives with it rather than being
   orphaned.
+- `renameAutomaticTitle(id, title)` (ENG-3289) is the send queue's only write
+  of a name: it writes `title` only while `automaticTitle` is still set, and
+  returns whether it did. A rename by hand clears the mark, so a rename that
+  lands while a send is in flight is never overwritten by the next automatic
+  name.
 - Lifecycle helpers: `markAsUploading`, `markAsUploaded(id, serverId,
   gcsUrl)`, `markAsFailed`, `resetRetryCount`, `resetStuckUploading`, and
   `normalizeExhaustedUploads`. These mutate only upload-state columns; they
