@@ -2326,25 +2326,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Holds recordings still waiting to be classified';
 
   @override
-  String get recording_selectMicrophone => 'Microphone';
+  String get recording_inputSource => 'Input';
 
   @override
-  String get recording_builtInMicrophone => 'Device default';
+  String get recording_selectMicrophone => 'Select microphone';
+
+  @override
+  String get recording_builtInMicrophone => 'System default';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Allow the microphone to see the list.';
+      'Allow microphone access to see device names';
 
   @override
-  String get recording_micPermissionButton => 'Allow';
+  String get recording_micPermissionButton => 'Grant permission';
 
   @override
   String get recording_micPermissionDenied =>
-      'The microphone is blocked in the device settings.';
+      'Microphone permission denied. Enable it in your browser or system settings.';
 
   @override
-  String get recording_noDevicesFound =>
-      'No microphone found. The device default stays.';
+  String get recording_micPermissionTitle => 'Microphone access needed';
+
+  @override
+  String get recording_noDevicesFound => 'No microphones found';
 
   @override
   String get recording_storageLowWarnTitle => 'Low space';
