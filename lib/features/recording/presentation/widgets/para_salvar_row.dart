@@ -133,7 +133,10 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
                   label: l10n.recovery_discard,
                   sign: Sign.trash,
                   small: true,
-                  onPressed: widget.onDiscard,
+                  onPressed: () {
+                    unawaited(player.audioPlayer().pause());
+                    widget.onDiscard();
+                  },
                 ),
               ],
             ),

@@ -3305,4 +3305,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paraSalvar_cannotUndo => 'لا يمكن التراجع عن ذلك.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تجاهل $count تسجيلات',
+      one: 'تم تجاهل التسجيل',
+    );
+    return '$_temp0';
+  }
 }

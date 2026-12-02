@@ -3313,4 +3313,15 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get paraSalvar_cannotUndo => 'Huwezi kutendua hili.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rekodi $count zimefutwa',
+      one: 'Rekodi imefutwa',
+    );
+    return '$_temp0';
+  }
 }

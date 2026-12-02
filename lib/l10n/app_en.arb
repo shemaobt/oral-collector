@@ -1779,5 +1779,13 @@
       }
     }
   },
-  "paraSalvar_cannotUndo": "This can't be undone."
+  "paraSalvar_cannotUndo": "This can't be undone.",
+  "paraSalvar_discarded": "{count, plural, =1{Recording discarded} other{{count} recordings discarded}}",
+  "@paraSalvar_discarded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

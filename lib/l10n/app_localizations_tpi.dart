@@ -3278,4 +3278,15 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get paraSalvar_cannotUndo => 'Yu no inap senisim bek.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekoding i go pinis',
+      one: 'Rekoding i go pinis',
+    );
+    return '$_temp0';
+  }
 }

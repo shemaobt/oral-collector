@@ -3361,4 +3361,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paraSalvar_cannotUndo => 'C\'est irréversible.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements supprimés',
+      one: 'Enregistrement supprimé',
+    );
+    return '$_temp0';
+  }
 }

@@ -1106,5 +1106,6 @@
   "paraSalvar_title": "저장할 녹음",
   "paraSalvar_sentence": "누가 이야기했는지 알려 줄 때까지 이 기기에 남아 있어요.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{녹음을 삭제할까요?} other{녹음 {count}개를 삭제할까요?}}",
-  "paraSalvar_cannotUndo": "되돌릴 수 없어요."
+  "paraSalvar_cannotUndo": "되돌릴 수 없어요.",
+  "paraSalvar_discarded": "{count, plural, =1{녹음을 버렸어요} other{녹음 {count}개를 버렸어요}}"
 }

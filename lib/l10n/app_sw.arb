@@ -1106,5 +1106,6 @@
   "paraSalvar_title": "Za kuhifadhi",
   "paraSalvar_sentence": "Zinabaki kwenye kifaa hiki hadi useme nani alizisimulia.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Tupa rekodi hii?} other{Tupa rekodi {count}?}}",
-  "paraSalvar_cannotUndo": "Huwezi kutendua hili."
+  "paraSalvar_cannotUndo": "Huwezi kutendua hili.",
+  "paraSalvar_discarded": "{count, plural, =1{Rekodi imefutwa} other{Rekodi {count} zimefutwa}}"
 }

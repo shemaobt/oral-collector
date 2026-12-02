@@ -3292,4 +3292,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get paraSalvar_cannotUndo => 'Ini tidak bisa dibatalkan.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekaman dibuang',
+      one: 'Rekaman dibuang',
+    );
+    return '$_temp0';
+  }
 }

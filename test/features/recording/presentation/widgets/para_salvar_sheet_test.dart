@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,8 @@ import 'package:oral_collector/features/recording/data/services/recovery_coordin
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_row.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 
@@ -14,8 +18,16 @@ import '../../../../support/text_scale.dart';
 
 class _Player extends Mock implements AudioPlayer {}
 
+final _saving = Completer<void>();
+
 class _Phone extends InterruptedSessionsNotifier {
   final _trash = <InterruptedSession>[];
+
+  @override
+  Future<RecordingResult?> save(String sessionId) async {
+    await _saving.future;
+    return RecordingResult(filePath: sessionId, durationSeconds: 1);
+  }
 
   List<InterruptedSession> get _kept => ref.read(interruptedSessionsProvider);
   set _kept(List<InterruptedSession> kept) =>
@@ -51,7 +63,7 @@ InterruptedSession _kept(String id, int seconds, DateTime startedAt) =>
       segmentCount: 1,
     );
 
-Future<void> _open(
+Future<_Player> _open(
   WidgetTester tester, {
   bool web = false,
   double scale = 1,
@@ -60,6 +72,7 @@ Future<void> _open(
   when(() => player.playerStateStream).thenAnswer((_) => const Stream.empty());
   when(() => player.setAudioSource(any())).thenAnswer((_) async => null);
   when(player.dispose).thenAnswer((_) async {});
+  when(player.pause).thenAnswer((_) async {});
   final now = DateTime.now();
   tester.view.physicalSize =
       (scale > 1 ? const Size(320, 640) : kPhoneSize) * 3;
@@ -104,6 +117,21 @@ Future<void> _open(
     ),
   );
   await tester.tap(find.text('abrir'));
+  await tester.pumpAndSettle();
+  return player;
+}
+
+ProviderContainer _app(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.text('abrir')));
+
+Future<void> _discard(WidgetTester tester, String length) async {
+  final row = find.ancestor(
+    of: find.text(length),
+    matching: find.byType(ParaSalvarRow),
+  );
+  await tester.tap(
+    find.descendant(of: row.first, matching: find.text('Descartar')),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -162,6 +190,62 @@ void main() {
 
     expect(find.text('0:45'), findsOneWidget);
     expect(find.text('Cancelar'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Descartar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('0:45'), findsNothing);
+  });
+
+  testWidgets('a second «Descartar» within 6 s joins the notice, and '
+      '«Desfazer» brings both back', (tester) async {
+    await _open(tester);
+
+    await _discard(tester, '0:45');
+    await _discard(tester, '3:12');
+    expect(find.text('2 gravações descartadas'), findsOneWidget);
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+
+    expect([
+      for (final s in _app(tester).read(interruptedSessionsProvider))
+        s.sessionId,
+    ], unorderedEquals(['today', 'yesterday']));
+  });
+
+  testWidgets('after the notice leaves, the count starts again at one', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    await _discard(tester, '0:45');
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    await _discard(tester, '3:12');
+
+    expect(find.text('Gravação descartada'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a discarded row stops playing', (tester) async {
+    final player = await _open(tester);
+
+    await _discard(tester, '0:45');
+
+    verify(player.pause).called(1);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a recording discarded while «Salvar» works does not open the '
+      'form', (tester) async {
+    await _open(tester);
+
+    await tester.tap(find.text('Salvar').last);
+    await tester.pump();
+    await _discard(tester, '0:45');
+    _saving.complete();
+    await tester.pumpAndSettle();
+
+    expect(_app(tester).read(pendingRecoveryProvider), isNull);
+    await tester.pump(const Duration(seconds: 10));
   });
 
   testWidgets('at 320 dp and text scale 2.0 nothing overflows', (tester) async {

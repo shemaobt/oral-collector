@@ -3311,4 +3311,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get paraSalvar_cannotUndo => 'इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग्स हटाई गईं',
+      one: 'रिकॉर्डिंग हटाई गई',
+    );
+    return '$_temp0';
+  }
 }

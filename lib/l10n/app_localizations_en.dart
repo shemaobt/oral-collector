@@ -3314,4 +3314,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paraSalvar_cannotUndo => 'This can\'t be undone.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recordings discarded',
+      one: 'Recording discarded',
+    );
+    return '$_temp0';
+  }
 }

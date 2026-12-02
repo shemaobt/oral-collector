@@ -1106,5 +1106,6 @@
   "paraSalvar_title": "À enregistrer",
   "paraSalvar_sentence": "Elles restent sur cet appareil jusqu'à ce que vous disiez qui les a racontées.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Supprimer l'enregistrement ?} other{Supprimer les {count} enregistrements ?}}",
-  "paraSalvar_cannotUndo": "C'est irréversible."
+  "paraSalvar_cannotUndo": "C'est irréversible.",
+  "paraSalvar_discarded": "{count, plural, =1{Enregistrement supprimé} other{{count} enregistrements supprimés}}"
 }

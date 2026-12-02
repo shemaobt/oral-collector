@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart' show Theme;
@@ -6,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
@@ -45,7 +47,15 @@ class ParaSalvarSheet extends ConsumerStatefulWidget {
 
 class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
   final _gone = <String>{};
+  final _window = <String>[];
+  Timer? _windowEnds;
   List<InterruptedSession> _shown = const [];
+
+  @override
+  void dispose() {
+    _windowEnds?.cancel();
+    super.dispose();
+  }
 
   InterruptedSessionsNotifier get _sessions =>
       ref.read(interruptedSessionsNotifierProvider.notifier);
@@ -70,7 +80,9 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
 
   Future<void> _save(InterruptedSession session) async {
     final result = await _sessions.save(session.sessionId);
-    if (!mounted || result == null) return;
+    if (!mounted || result == null || _gone.contains(session.sessionId)) {
+      return;
+    }
     ref.read(pendingRecoveryProvider.notifier).state = PendingRecovery(
       result: result,
       sessionId: session.sessionId,
@@ -107,11 +119,20 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
       showErrorNotice(context, e);
       return;
     }
+    _window.add(id);
+    _windowEnds?.cancel();
+    _windowEnds = Timer(MotionScale.noticeStayAction, _window.clear);
+    final discarded = [..._window];
     notice.show(
-      l10n.saveForm_discarded,
+      l10n.paraSalvar_discarded(discarded.length),
       action: QuickNoticeAction.undo(() async {
-        if (!await sessions.giveBack(id) || !mounted) return;
-        setState(() => _gone.remove(id));
+        _windowEnds?.cancel();
+        _window.clear();
+        for (final id in discarded) {
+          if (await sessions.giveBack(id) && mounted) {
+            setState(() => _gone.remove(id));
+          }
+        }
       }),
     );
   }
