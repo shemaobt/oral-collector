@@ -99,11 +99,12 @@ Future<_Player> _open(
   bool web = false,
   double scale = 1,
   bool onlyOne = false,
+  Size? screen,
 }) async {
   final player = _Player();
   final now = DateTime.now();
   tester.view.physicalSize =
-      (scale > 1 ? const Size(320, 640) : kPhoneSize) * 3;
+      (screen ?? (scale > 1 ? const Size(320, 640) : kPhoneSize)) * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -361,13 +362,9 @@ void main() {
     tester,
   ) async {
     const statusBar = 47.0;
-    tester.view
-      ..physicalSize = const Size(390, 360)
-      ..devicePixelRatio = 1
-      ..padding = const FakeViewPadding(top: statusBar);
-    addTearDown(tester.view.reset);
+    tester.view.padding = const FakeViewPadding(top: statusBar * 3);
 
-    await _open(tester);
+    await _open(tester, screen: const Size(390, 360));
 
     expect(
       tester.getTopLeft(find.text('Para salvar')).dy,
