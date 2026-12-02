@@ -1334,6 +1334,30 @@ abstract class AppLocalizations {
   /// **'What is it about?'**
   String get saveForm_whatAbout;
 
+  /// No description provided for @saveForm_whatGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'What genre is it?'**
+  String get saveForm_whatGenre;
+
+  /// No description provided for @saveForm_whatKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of {genre} is it?'**
+  String saveForm_whatKind(String genre);
+
+  /// No description provided for @saveForm_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saveForm_saved;
+
+  /// No description provided for @saveForm_laterSavedSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Later. The recording is already saved and waits in «Missing something»'**
+  String get saveForm_laterSavedSpoken;
+
   /// No description provided for @saveForm_atLeastLetters.
   ///
   /// In en, this message translates to:
@@ -5533,6 +5557,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log out anyway'**
   String get profile_leaveAnyway;
+
+  /// No description provided for @paraSalvar_mostRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'most recent'**
+  String get paraSalvar_mostRecent;
+
+  /// No description provided for @paraSalvar_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue recording'**
+  String get paraSalvar_continue;
+
+  /// No description provided for @paraSalvar_when.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {time}'**
+  String paraSalvar_when(String day, String time);
 }
 
 class _AppLocalizationsDelegate

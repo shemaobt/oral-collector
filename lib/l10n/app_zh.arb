@@ -220,6 +220,10 @@
   "saveForm_recordedNow": "刚刚录制",
   "saveForm_keptWhen": "{when}保留",
   "saveForm_whatAbout": "讲的是什么？",
+  "saveForm_whatGenre": "是什么体裁？",
+  "saveForm_whatKind": "是哪种{genre}？",
+  "saveForm_saved": "已保存",
+  "saveForm_laterSavedSpoken": "稍后。录音已保存，在「缺少信息」中等待",
   "saveForm_atLeastLetters": "至少 {count} 个字。",
   "saveForm_lettersMissing": "{count, plural, other{还差 {count} 个字}}",
   "recording_uploading": "正在上传录音…",
@@ -1288,5 +1292,8 @@
   "profile_leavePendingUnsent": "{count, plural, other{{count} 条录音尚未发送。它们保存在这里，只有你在此设备上重新登录后才会继续。}}",
   "profile_leavePendingUnsaved": "{count, plural, other{{count} 条录音尚未保存。它们保存在这里，只有你在此设备上重新登录后才会继续。}}",
   "profile_leavePendingBoth": "{unsent, plural, other{{unsent} 条录音尚未发送}}，{unsaved, plural, other{{unsaved} 条尚未保存}}。它们保存在这里，只有你在此设备上重新登录后才会继续。",
-  "profile_leaveAnyway": "仍然退出登录"
+  "profile_leaveAnyway": "仍然退出登录",
+  "paraSalvar_mostRecent": "最新",
+  "paraSalvar_continue": "继续录音",
+  "paraSalvar_when": "{day} {time}"
 }

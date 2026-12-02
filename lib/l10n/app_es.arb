@@ -206,6 +206,10 @@
   "saveForm_recordedNow": "grabada ahora",
   "saveForm_keptWhen": "guardada {when}",
   "saveForm_whatAbout": "¿De qué trata?",
+  "saveForm_whatGenre": "¿Qué género es?",
+  "saveForm_whatKind": "¿Qué tipo de {genre} es?",
+  "saveForm_saved": "Guardada",
+  "saveForm_laterSavedSpoken": "Después. La grabación ya está guardada y espera en «Falta algo»",
   "saveForm_atLeastLetters": "Al menos {count} letras.",
   "saveForm_lettersMissing": "{count, plural, =1{falta 1 letra} other{faltan {count} letras}}",
   "recording_uploading": "Subiendo grabación…",
@@ -1104,5 +1108,8 @@
   "profile_leavePendingUnsent": "{count, plural, =1{1 grabación aún no se ha enviado. Se queda guardada aquí y solo sigue cuando vuelvas a entrar en este dispositivo.} other{{count} grabaciones aún no se han enviado. Se quedan guardadas aquí y solo siguen cuando vuelvas a entrar en este dispositivo.}}",
   "profile_leavePendingUnsaved": "{count, plural, =1{1 grabación aún no se ha guardado. Se queda aquí y solo sigue cuando vuelvas a entrar en este dispositivo.} other{{count} grabaciones aún no se han guardado. Se quedan aquí y solo siguen cuando vuelvas a entrar en este dispositivo.}}",
   "profile_leavePendingBoth": "{unsent, plural, =1{1 grabación aún no se ha enviado} other{{unsent} grabaciones aún no se han enviado}} y {unsaved, plural, =1{1 no se ha guardado} other{{unsaved} no se han guardado}}. Se quedan aquí y solo siguen cuando vuelvas a entrar en este dispositivo.",
-  "profile_leaveAnyway": "Salir de todos modos"
+  "profile_leaveAnyway": "Salir de todos modos",
+  "paraSalvar_mostRecent": "la más reciente",
+  "paraSalvar_continue": "Continuar grabando",
+  "paraSalvar_when": "{day}, {time}"
 }

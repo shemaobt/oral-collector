@@ -679,6 +679,21 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get saveForm_whatAbout => 'Em i toktok long wanem?';
 
   @override
+  String get saveForm_whatGenre => 'Em i wanem kain?';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return 'Em i wanem kain $genre?';
+  }
+
+  @override
+  String get saveForm_saved => 'Sevim pinis';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'Bihain. Rekoding i sevim pinis na i wet long «I no pinis»';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return 'Liklik $count leta.';
   }
@@ -3267,4 +3282,15 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'Go aut tasol';
+
+  @override
+  String get paraSalvar_mostRecent => 'nupela tru';
+
+  @override
+  String get paraSalvar_continue => 'Go het long rekodim';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
 }

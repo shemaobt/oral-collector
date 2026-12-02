@@ -206,6 +206,12 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
         'Ambígua: "edit" está no KBBI e é o rótulo padrão nas UIs '
         'indonésias. Alternativa nativa: "Sunting".',
   ),
+  'paraSalvar_when': (
+    locales: ['es', 'fr', 'hi', 'id', 'pt', 'sw', 'tpi'],
+    reason:
+        'Só os marcadores do dia e da hora, separados pela vírgula que '
+        'essas línguas usam; não há palavra a traduzir.',
+  ),
 };
 
 const _arbDir = 'lib/l10n';

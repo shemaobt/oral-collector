@@ -108,6 +108,9 @@ Path: @/lib/shared/widgets
   an image for screen readers; with none it is skipped.
 - [app_tile.dart](app_tile.dart) is the flat card, [row_group.dart](row_group.dart)
   stacks [app_row.dart](app_row.dart) and [app_data_row.dart](app_data_row.dart) in it.
+  `RowGroup.padding` changes the card's inner padding (a list of choices uses
+  18 by 2). `AppRowKind.choice` is a row to tap that leads somewhere: at least
+  56 high, its detail 2 below the title and up to two lines long.
 - Stateless composition is the norm; stateful widgets exist only to own an
   animation (`LeavingRow`'s fade and height). Nothing spins: the upload state
   is a sign or a word.
@@ -401,7 +404,8 @@ Path: @/lib/shared/widgets
   it 44 high; `danger` is the terracotta button, for inside the question that
   confirms and nowhere else.
 - **`AppWordButton`** ([app_word_button.dart](app_word_button.dart)) is a
-  word in `error` («Descartar») with no fill and no printed shadow.
+  word in `error` («Descartar») with no fill and no printed shadow. An optional
+  `sign` sits before the word at 14; `small` draws it 15 in a target 44 high.
 - **`AppLink`** ([app_link.dart](app_link.dart)) is an underlined word
   («Ver todas») with no fill. The underline sits flush with the word: Flutter
   has no offset for it, so the kit's 4px gap is not drawn. An optional `sign`

@@ -206,6 +206,10 @@
   "saveForm_recordedNow": "baru direkam",
   "saveForm_keptWhen": "disimpan {when}",
   "saveForm_whatAbout": "Tentang apa?",
+  "saveForm_whatGenre": "Genre apa?",
+  "saveForm_whatKind": "Jenis {genre} apa?",
+  "saveForm_saved": "Tersimpan",
+  "saveForm_laterSavedSpoken": "Nanti. Rekaman sudah tersimpan dan menunggu di «Belum lengkap»",
   "saveForm_atLeastLetters": "Minimal {count} huruf.",
   "saveForm_lettersMissing": "{count, plural, other{kurang {count} huruf}}",
   "recording_uploading": "Mengunggah rekaman…",
@@ -1104,5 +1108,8 @@
   "profile_leavePendingUnsent": "{count, plural, other{{count} rekaman belum dikirim. Rekaman itu tetap disimpan di sini dan baru dilanjutkan saat Anda masuk lagi di perangkat ini.}}",
   "profile_leavePendingUnsaved": "{count, plural, other{{count} rekaman belum disimpan. Rekaman itu tetap di sini dan baru dilanjutkan saat Anda masuk lagi di perangkat ini.}}",
   "profile_leavePendingBoth": "{unsent, plural, other{{unsent} rekaman belum dikirim}} dan {unsaved, plural, other{{unsaved} belum disimpan}}. Rekaman itu tetap di sini dan baru dilanjutkan saat Anda masuk lagi di perangkat ini.",
-  "profile_leaveAnyway": "Tetap keluar"
+  "profile_leaveAnyway": "Tetap keluar",
+  "paraSalvar_mostRecent": "terbaru",
+  "paraSalvar_continue": "Lanjutkan merekam",
+  "paraSalvar_when": "{day}, {time}"
 }

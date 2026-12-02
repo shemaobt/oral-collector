@@ -4,14 +4,20 @@ import '../../core/theme/app_colors.dart';
 import 'app_tile.dart';
 
 class RowGroup extends StatelessWidget {
-  const RowGroup({super.key, required this.children});
+  const RowGroup({
+    super.key,
+    required this.children,
+    this.padding = AppTile.defaultPadding,
+  });
 
   final List<Widget> children;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final line = AppColors.of(context).border;
     return AppTile(
+      padding: padding,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
