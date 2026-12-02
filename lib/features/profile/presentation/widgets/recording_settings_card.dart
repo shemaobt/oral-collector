@@ -61,6 +61,7 @@ class _RecordingSettingsCardState extends ConsumerState<RecordingSettingsCard> {
         onTap: () {
           showAppSheet<void>(
             context: context,
+            useRootNavigator: true,
             builder: (_) => const InputDevicePickerSheet(),
           );
         },

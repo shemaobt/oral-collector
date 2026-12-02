@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -125,7 +126,7 @@ class _InputDevicePickerSheetState
                 l10n.recording_sensitivity,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.of(context).secondary,
                 ),
               ),
             ),
