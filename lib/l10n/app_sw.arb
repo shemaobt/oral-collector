@@ -277,6 +277,8 @@
   "sendState_sent": "Imetumwa",
   "sendState_missingDetails": "Taarifa hazijakamilika",
   "sendState_paused": "Imesimama",
+  "sendState_pausedWhileRecording": "Imesimama wakati unarekodi",
+  "common_moreActions": "Vitendo zaidi",
   "recordings_noStoryteller": "Hakuna msimulizi",
   "when_now": "sasa",
   "when_minutesAgo": "{count, plural, =1{dakika 1 iliyopita} other{dakika {count} zilizopita}}",

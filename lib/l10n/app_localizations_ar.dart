@@ -907,6 +907,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sendState_paused => 'متوقف';
 
   @override
+  String get sendState_pausedWhileRecording => 'متوقف أثناء التسجيل';
+
+  @override
+  String get common_moreActions => 'المزيد من الإجراءات';
+
+  @override
   String get recordings_noStoryteller => 'بلا راوٍ';
 
   @override
