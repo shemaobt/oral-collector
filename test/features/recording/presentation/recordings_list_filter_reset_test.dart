@@ -84,6 +84,7 @@ class _FakeLocal implements LocalRecordingRepository {
   Future<List<LocalRecording>> getAllRecordings(String projectId) async => [
     LocalRecording(
       id: 'r1',
+      serverId: 'srv1',
       reviewFlagsJson: '[]',
       projectId: projectId,
       genreId: 'g1',
