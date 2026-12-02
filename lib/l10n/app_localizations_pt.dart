@@ -2339,25 +2339,30 @@ class AppLocalizationsPt extends AppLocalizations {
       'Guarda gravações ainda aguardando classificação';
 
   @override
-  String get recording_selectMicrophone => 'Microfone';
+  String get recording_inputSource => 'Entrada';
 
   @override
-  String get recording_builtInMicrophone => 'Padrão do aparelho';
+  String get recording_selectMicrophone => 'Selecionar microfone';
+
+  @override
+  String get recording_builtInMicrophone => 'Padrão do sistema';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Permita o microfone para ver a lista.';
+      'Conceda acesso ao microfone para ver os nomes dos dispositivos';
 
   @override
-  String get recording_micPermissionButton => 'Permitir';
+  String get recording_micPermissionButton => 'Conceder permissão';
 
   @override
   String get recording_micPermissionDenied =>
-      'O microfone está bloqueado nos ajustes do aparelho.';
+      'Permissão de microfone negada. Ative-a nas configurações do navegador ou do sistema.';
 
   @override
-  String get recording_noDevicesFound =>
-      'Nenhum microfone encontrado. Fica o padrão do aparelho.';
+  String get recording_micPermissionTitle => 'Acesso ao microfone necessário';
+
+  @override
+  String get recording_noDevicesFound => 'Nenhum microfone encontrado';
 
   @override
   String get recording_storageLowWarnTitle => 'Pouco espaço';
