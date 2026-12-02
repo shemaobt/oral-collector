@@ -458,7 +458,6 @@ void main() {
           offset: any(named: 'offset'),
           limit: any(named: 'limit'),
           filter: any(named: 'filter'),
-          reviewFlag: any(named: 'reviewFlag'),
         ),
       ).thenAnswer((_) {
         asked = true;
@@ -767,7 +766,6 @@ void main() {
           offset: 50,
           limit: any(named: 'limit'),
           filter: any(named: 'filter'),
-          reviewFlag: any(named: 'reviewFlag'),
         ),
       );
       gate.complete(const []);
@@ -1750,7 +1748,6 @@ void main() {
           offset: 0,
           limit: any(named: 'limit'),
           filter: any(named: 'filter'),
-          reviewFlag: any(named: 'reviewFlag'),
         ),
       ).thenAnswer((_) async => page);
     }
@@ -1903,7 +1900,6 @@ void main() {
           offset: 0,
           limit: any(named: 'limit'),
           filter: _by(storytellerId: 'st-1'),
-          reviewFlag: any(named: 'reviewFlag'),
         ),
       ).thenAnswer((_) => filteredGate.future);
       when(
@@ -1912,7 +1908,6 @@ void main() {
           offset: 0,
           limit: any(named: 'limit'),
           filter: noRecordingFilter,
-          reviewFlag: any(named: 'reviewFlag'),
         ),
       ).thenAnswer((_) async => [_makeServerRecording('srv-gone')]);
       stubServerStillHas('srv-gone');
@@ -2033,7 +2028,6 @@ void main() {
           offset: offset,
           limit: any(named: 'limit'),
           filter: any(named: 'filter'),
-          reviewFlag: any(named: 'reviewFlag'),
         ),
       ).thenAnswer((_) => answer());
     }
@@ -2136,7 +2130,6 @@ void main() {
             offset: 0,
             limit: any(named: 'limit'),
             filter: noRecordingFilter,
-            reviewFlag: any(named: 'reviewFlag'),
           ),
         ).thenAnswer((_) async => fullPage('s'));
         when(
@@ -2145,7 +2138,6 @@ void main() {
             offset: 0,
             limit: any(named: 'limit'),
             filter: _by(storytellerId: 'st-1'),
-            reviewFlag: any(named: 'reviewFlag'),
           ),
         ).thenAnswer((_) async => fullPage('f'));
         stubPage(
@@ -2734,7 +2726,6 @@ void main() {
         offset: 0,
         limit: any(named: 'limit'),
         filter: any(named: 'filter'),
-        reviewFlag: any(named: 'reviewFlag'),
         anyReviewFlag: anyMissing,
       ),
     ).thenAnswer((_) => answer());
@@ -2963,7 +2954,6 @@ void main() {
           offset: any(named: 'offset'),
           limit: any(named: 'limit'),
           filter: any(named: 'filter'),
-          reviewFlag: any(named: 'reviewFlag'),
           anyReviewFlag: any(named: 'anyReviewFlag'),
         ),
       );
@@ -2989,7 +2979,6 @@ void main() {
           offset: any(named: 'offset'),
           limit: any(named: 'limit'),
           filter: any(named: 'filter'),
-          reviewFlag: any(named: 'reviewFlag'),
           anyReviewFlag: any(named: 'anyReviewFlag'),
         ),
       );
@@ -3042,7 +3031,6 @@ void main() {
           offset: 50,
           limit: any(named: 'limit'),
           filter: any(named: 'filter'),
-          reviewFlag: any(named: 'reviewFlag'),
           anyReviewFlag: any(named: 'anyReviewFlag'),
         ),
       );

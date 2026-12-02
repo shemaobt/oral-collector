@@ -189,7 +189,6 @@ void main() {
         offset: any(named: 'offset'),
         limit: any(named: 'limit'),
         filter: any(named: 'filter'),
-        reviewFlag: any(named: 'reviewFlag'),
       ),
     ).thenAnswer((_) async => [_serverCopy()]);
     when(
@@ -287,7 +286,6 @@ void main() {
         offset: 0,
         limit: any(named: 'limit'),
         filter: any(named: 'filter'),
-        reviewFlag: any(named: 'reviewFlag'),
       ),
     ).thenAnswer((_) async => firstPage);
     when(
@@ -296,7 +294,6 @@ void main() {
         offset: 50,
         limit: any(named: 'limit'),
         filter: any(named: 'filter'),
-        reviewFlag: any(named: 'reviewFlag'),
       ),
     ).thenAnswer((_) async => [_serverCopy()]);
 

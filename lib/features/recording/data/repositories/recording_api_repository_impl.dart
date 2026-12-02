@@ -46,7 +46,6 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
     int limit = 50,
     String? title,
     String? uploadStatus,
-    String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
     String search = '',
@@ -57,8 +56,6 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
       'limit': '$limit',
       if (title != null && title.isNotEmpty) 'title': title,
       'upload_status': ?uploadStatus,
-      if (reviewFlag != null && reviewFlag.isNotEmpty)
-        'review_flag': reviewFlag,
       if (anyReviewFlag) 'any_review_flag': 'true',
       'genre_id': ?filter.genreId,
       'subcategory_id': ?filter.subcategoryId,
