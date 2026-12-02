@@ -81,6 +81,7 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
     int offset = 0,
     int limit = 50,
     String? title,
+    String? uploadStatus,
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,

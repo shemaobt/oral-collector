@@ -430,9 +430,9 @@ class SyncEngineImpl implements SyncEngine {
           createdFlags = readReviewFlagsOrNull(createData);
         }
 
-        // The create response is the first and only time the server states what
-        // this recording still owes, and it recomputes before answering
-        // (ENG-373). Stored in the same write as the `serverId` on purpose: the
+        // The create response, or the server's own copy adopted after a lost
+        // answer (ENG-3288), is the first time the server states what this
+        // recording still owes, and it recomputes before answering (ENG-373). Stored in the same write as the `serverId` on purpose: the
         // two facts arrive together, and from the moment the `serverId` lands
         // the flags are what the pendency rule reads (ENG-379) — a second,
         // later write would leave a window where an uploaded recording reads as
