@@ -10,7 +10,6 @@ import '../../domain/entities/storyteller.dart';
 const double _minHeight = 64;
 const double _air = 8;
 const double _gap = 14;
-const double _nameSize = 17;
 const double _signSize = 14;
 
 String storytellerInitials(String name) => name
@@ -50,7 +49,7 @@ class StorytellerRow extends StatelessWidget {
               tone: DiscTone.onCard,
               child: Text(
                 storytellerInitials(storyteller.name),
-                style: text.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+                style: text.labelLarge,
               ),
             ),
             Expanded(
@@ -62,7 +61,7 @@ class StorytellerRow extends StatelessWidget {
                     storyteller.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.bodyLarge?.copyWith(fontSize: _nameSize),
+                    style: text.bodyLarge,
                   ),
                   if (meta.isNotEmpty)
                     Text(
@@ -80,9 +79,6 @@ class StorytellerRow extends StatelessWidget {
         ),
       ),
     );
-    return KeyedSubtree(
-      key: ValueKey('storyteller-${storyteller.id}'),
-      child: onTap == null ? row : Pressable(onTap: onTap, child: row),
-    );
+    return onTap == null ? row : Pressable(onTap: onTap, child: row);
   }
 }
