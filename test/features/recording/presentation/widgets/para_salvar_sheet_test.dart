@@ -1,0 +1,374 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_row.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
+import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
+
+import '../../../../support/text_scale.dart';
+
+class _Player extends Fake implements AudioPlayer {
+  bool _playing = false;
+
+  @override
+  PlayerState get playerState => PlayerState(_playing, ProcessingState.ready);
+
+  @override
+  Stream<PlayerState> get playerStateStream => const Stream.empty();
+
+  @override
+  Future<Duration?> setAudioSource(
+    AudioSource source, {
+    bool preload = true,
+    int? initialIndex,
+    Duration? initialPosition,
+  }) async => null;
+
+  @override
+  Future<void> play() async => _playing = true;
+
+  @override
+  Future<void> pause() async => _playing = false;
+
+  @override
+  Future<void> dispose() async {}
+}
+
+final _saving = Completer<void>();
+
+class _Phone extends InterruptedSessionsNotifier {
+  final _trash = <InterruptedSession>[];
+
+  @override
+  Future<RecordingResult?> save(String sessionId) async {
+    await _saving.future;
+    return RecordingResult(filePath: sessionId, durationSeconds: 1);
+  }
+
+  List<InterruptedSession> get _kept => ref.read(interruptedSessionsProvider);
+  set _kept(List<InterruptedSession> kept) =>
+      ref.read(interruptedSessionsProvider.notifier).state = kept;
+
+  @override
+  Future<List<String>> audioOf(String sessionId) async => const [];
+
+  @override
+  Future<void> putInTrash(String sessionId) async {
+    _trash.addAll(_kept.where((s) => s.sessionId == sessionId));
+    await discard(sessionId);
+  }
+
+  @override
+  Future<bool> giveBack(String sessionId) async {
+    _kept = [..._kept, ..._trash.where((s) => s.sessionId == sessionId)];
+    return true;
+  }
+
+  @override
+  Future<void> discard(String sessionId) async =>
+      _kept = [..._kept.where((s) => s.sessionId != sessionId)];
+}
+
+InterruptedSession _kept(
+  String id,
+  int seconds,
+  DateTime startedAt, {
+  bool finished = false,
+}) => InterruptedSession(
+  sessionId: id,
+  genreId: 'g',
+  subcategoryId: null,
+  totalDuration: Duration(seconds: seconds),
+  startedAt: startedAt,
+  segmentCount: 1,
+  finished: finished,
+);
+
+Future<_Player> _open(
+  WidgetTester tester, {
+  bool web = false,
+  double scale = 1,
+  bool onlyOne = false,
+  Size? screen,
+}) async {
+  final player = _Player();
+  final now = DateTime.now();
+  tester.view.physicalSize =
+      (screen ?? (scale > 1 ? const Size(320, 640) : kPhoneSize)) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        audioPlayerFactoryProvider.overrideWithValue(() => player),
+        interruptedSessionsNotifierProvider.overrideWith(_Phone.new),
+        isWebPlatformProvider.overrideWithValue(web),
+        interruptedSessionsProvider.overrideWith(
+          (_) => [
+            _kept('today', 192, DateTime(now.year, now.month, now.day, 14, 32)),
+            if (!onlyOne)
+              _kept(
+                'yesterday',
+                45,
+                DateTime(now.year, now.month, now.day - 1, 9, 10),
+                finished: true,
+              ),
+          ],
+        ),
+      ],
+      child: MaterialApp(
+        locale: const Locale('pt'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => ParaSalvarSheet.show(context),
+              child: const Text('abrir'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('abrir'));
+  await tester.pumpAndSettle();
+  return player;
+}
+
+ProviderContainer _app(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.text('abrir')));
+
+Future<void> _discard(WidgetTester tester, String length) async {
+  final row = find.ancestor(
+    of: find.text(length),
+    matching: find.byType(ParaSalvarRow),
+  );
+  await tester.tap(
+    find.descendant(of: row.first, matching: find.text('Descartar')),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(() => registerFallbackValue(AudioSource.uri(Uri())));
+
+  testWidgets('each row says when it was kept, the first the most recent', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    expect(find.text('hoje, 14:32 · a mais recente'), findsOneWidget);
+    expect(find.text('ontem, 09:10'), findsOneWidget);
+  });
+
+  testWidgets('«Descartar todas» asks first; «Cancelar» keeps both', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    await tester.tap(find.text('Descartar todas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar as 2 gravações?'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.text('3:12'), findsOneWidget);
+    expect(find.text('0:45'), findsOneWidget);
+
+    await tester.tap(find.text('Descartar todas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Descartar todas').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(ParaSalvarSheet), findsNothing);
+  });
+
+  testWidgets('«Descartar» asks nothing, and «Desfazer» brings the row '
+      'back', (tester) async {
+    await _open(tester);
+
+    await tester.tap(find.text('Descartar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('0:45').hitTestable(), findsNothing);
+    expect(find.text('3:12').hitTestable(), findsOneWidget);
+
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+    expect(find.text('0:45').hitTestable(), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('on the web a row\'s «Descartar» asks first', (tester) async {
+    await _open(tester, web: true);
+
+    await tester.tap(find.text('Descartar').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('0:45'), findsOneWidget);
+    expect(find.text('Cancelar'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Descartar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('0:45'), findsNothing);
+  });
+
+  testWidgets('a second «Descartar» within 6 s joins the notice, and '
+      '«Desfazer» brings both back', (tester) async {
+    await _open(tester);
+
+    await _discard(tester, '0:45');
+    await _discard(tester, '3:12');
+    expect(find.text('2 gravações descartadas'), findsOneWidget);
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+
+    expect([
+      for (final s in _app(tester).read(interruptedSessionsProvider))
+        s.sessionId,
+    ], unorderedEquals(['today', 'yesterday']));
+  });
+
+  testWidgets('a «Descartar» after closing and reopening the sheet within 6 s '
+      'joins the same notice', (tester) async {
+    await _open(tester);
+
+    await _discard(tester, '0:45');
+    await tester.tap(find.bySemanticsLabel('Fechar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    await _discard(tester, '3:12');
+
+    expect(find.text('2 gravações descartadas'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a «Descartar» while the undone notice is still leaving counts '
+      'only itself', (tester) async {
+    await _open(tester);
+
+    await _discard(tester, '0:45');
+    await tester.tap(find.text('Desfazer'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('3:12'),
+          matching: find.byType(ParaSalvarRow),
+        ),
+        matching: find.text('Descartar'),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Gravação descartada'), findsOneWidget);
+    expect(find.text('2 gravações descartadas'), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('after the notice leaves, the count starts again at one', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    await _discard(tester, '0:45');
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    await _discard(tester, '3:12');
+
+    expect(find.text('Gravação descartada'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a discarded row stops playing', (tester) async {
+    final player = await _open(tester);
+    await tester.tap(find.bySemanticsLabel('Reproduzir áudio').last);
+    await tester.pump();
+    expect(player.playerState.playing, isTrue);
+
+    await _discard(tester, '0:45');
+
+    expect(player.playerState.playing, isFalse);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a recording discarded while «Salvar» works does not open the '
+      'form', (tester) async {
+    await _open(tester);
+
+    await tester.tap(find.text('Salvar').last);
+    await tester.pump();
+    await _discard(tester, '0:45');
+    _saving.complete();
+    await tester.pumpAndSettle();
+
+    expect(_app(tester).read(pendingRecoveryProvider), isNull);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('at 320 dp and text scale 2.0 nothing overflows', (tester) async {
+    await _open(tester, scale: 2);
+
+    expectNoOverflow(tester);
+    await tester.scrollUntilVisible(find.text('Descartar todas'), 100);
+    expect(find.text('Descartar todas').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('«Continuar gravando» shows only on the interrupted 3:12, '
+      'not on the finished 0:45', (tester) async {
+    await _open(tester);
+
+    final link = find.text('Continuar gravando');
+    expect(link, findsOneWidget);
+    final row = find.ancestor(of: link, matching: find.byType(ParaSalvarRow));
+    expect(tester.widget<ParaSalvarRow>(row).session.sessionId, 'today');
+  });
+
+  testWidgets('on the web no row offers «Continuar gravando»', (tester) async {
+    await _open(tester, web: true);
+
+    expect(find.text('Continuar gravando'), findsNothing);
+    expect(find.text('Salvar'), findsNWidgets(2));
+  });
+
+  testWidgets('«Descartar todas» with one recording asks in the singular', (
+    tester,
+  ) async {
+    await _open(tester, onlyOne: true);
+
+    await tester.tap(find.text('Descartar todas'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Descartar a gravação?'), findsOneWidget);
+    expect(find.text('Descartar todas'), findsOneWidget);
+    expect(find.widgetWithText(AppButton, 'Descartar'), findsOneWidget);
+  });
+
+  testWidgets('on a short screen the title sits below the status bar', (
+    tester,
+  ) async {
+    const statusBar = 47.0;
+    tester.view.padding = const FakeViewPadding(top: statusBar * 3);
+
+    await _open(tester, screen: const Size(390, 360));
+
+    expect(
+      tester.getTopLeft(find.text('Para salvar')).dy,
+      greaterThanOrEqualTo(statusBar),
+    );
+  });
+}

@@ -3379,4 +3379,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String paraSalvar_when(String day, String time) {
     return '$day, $time';
   }
+
+  @override
+  String get paraSalvar_title => 'À enregistrer';
+
+  @override
+  String get paraSalvar_sentence =>
+      'Elles restent sur cet appareil jusqu\'à ce que vous disiez qui les a racontées.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Supprimer les $count enregistrements ?',
+      one: 'Supprimer l\'enregistrement ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'C\'est irréversible.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements supprimés',
+      one: 'Enregistrement supprimé',
+    );
+    return '$_temp0';
+  }
 }

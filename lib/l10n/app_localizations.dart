@@ -5575,6 +5575,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{day}, {time}'**
   String paraSalvar_when(String day, String time);
+
+  /// No description provided for @paraSalvar_title.
+  ///
+  /// In en, this message translates to:
+  /// **'To save'**
+  String get paraSalvar_title;
+
+  /// No description provided for @paraSalvar_sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay on this device until you say who told them.'**
+  String get paraSalvar_sentence;
+
+  /// No description provided for @paraSalvar_discardAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Discard the recording?} other{Discard the {count} recordings?}}'**
+  String paraSalvar_discardAllTitle(int count);
+
+  /// No description provided for @paraSalvar_cannotUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone.'**
+  String get paraSalvar_cannotUndo;
+
+  /// No description provided for @paraSalvar_discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Recording discarded} other{{count} recordings discarded}}'**
+  String paraSalvar_discarded(int count);
 }
 
 class _AppLocalizationsDelegate

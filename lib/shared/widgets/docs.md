@@ -275,6 +275,7 @@ Path: @/lib/shared/widgets
   `noticeStay` even under less motion, leaves in `fast`; a live region. An
   `action` (word and callback; `.undo` says «Desfazer») at its end keeps it
   `noticeStayAction` and runs once, on a tap. A downward swipe sends it away.
+  `onGone` runs once it is off screen, whether it left or a new one replaced it.
   It stands 10 above the safe area, the keyboard and the bar of a visible
   `QuickNoticeFloor` (the shell's body), read live; `quickNoticeOf(context)`
   takes a handle before an `await` to show one after the caller is gone;
@@ -409,7 +410,8 @@ Path: @/lib/shared/widgets
 - **`AppLink`** ([app_link.dart](app_link.dart)) is an underlined word
   («Ver todas») with no fill. The underline sits flush with the word: Flutter
   has no offset for it, so the kit's 4px gap is not drawn. An optional `sign`
-  sits before the word, inside the link and its 44 target.
+  sits before the word, inside the link and its 44 target. `flush` trims the
+  side padding to `flushInset`, so the word lines up with text above it.
 - **`AppSignButton`** ([app_sign_button.dart](app_sign_button.dart)) is a lone
   sign with no ring and a touch area of 44 by 44. `semanticLabel` names it for
   the screen reader, which can press it.

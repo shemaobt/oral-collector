@@ -11,19 +11,22 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/round_button.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_player_notifier.dart';
+import '../notifiers/recording_session_notifier.dart';
 import 'recording_player_controls.dart';
 
-const double _disc = 44;
-const double _discGap = 14;
+final double _discGap =
+    14 - (RoundButton.minTouchTarget - RoundButtonSize.small.diameter) / 2;
 
 class ParaSalvarRow extends ConsumerStatefulWidget {
   const ParaSalvarRow({
     super.key,
     required this.session,
     required this.mostRecent,
+    this.divided = false,
     required this.onSave,
     required this.onContinue,
     required this.onDiscard,
@@ -31,6 +34,7 @@ class ParaSalvarRow extends ConsumerStatefulWidget {
 
   final InterruptedSession session;
   final bool mostRecent;
+  final bool divided;
   final VoidCallback onSave;
   final VoidCallback onContinue;
   final VoidCallback onDiscard;
@@ -75,63 +79,84 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
     final locale = Localizations.localeOf(context).toString();
     final player = ref.watch(recordingPlayerProvider(_playerKey).notifier);
     final seconds = widget.session.totalDuration.inMilliseconds / 1000;
-    return Padding(
+    final canContinue =
+        !ref.watch(isWebPlatformProvider) && !widget.session.finished;
+    return Container(
+      decoration: BoxDecoration(
+        border: widget.divided
+            ? Border(top: BorderSide(color: AppColors.of(context).border))
+            : null,
+      ),
       padding: const EdgeInsets.only(top: 14, bottom: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
         children: [
-          Row(
-            spacing: _discGap,
-            children: [
-              PlayPauseDisc(
-                player: player.audioPlayer(),
-                onTap: player.togglePlay,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 1,
-                  children: [
-                    Text(
-                      formatLength(seconds),
-                      style: text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      _when(l10n, locale),
-                      style: text.bodySmall?.copyWith(
-                        color: AppColors.of(context).secondary,
-                      ),
-                    ),
-                  ],
+          LayoutBuilder(
+            builder: (context, box) => Row(
+              spacing: _discGap,
+              children: [
+                PlayPauseDisc(
+                  player: player.audioPlayer(),
+                  onTap: player.togglePlay,
                 ),
-              ),
-              AppButton(
-                label: l10n.recovery_save,
-                tone: HandCutButtonTone.quiet,
-                size: HandCutButtonSize.small,
-                onPressed: widget.onSave,
-              ),
-            ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 1,
+                    children: [
+                      Text(
+                        formatLength(seconds),
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        _when(l10n, locale),
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.of(context).secondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+                  child: AppButton(
+                    label: l10n.recovery_save,
+                    tone: HandCutButtonTone.quietOnCard,
+                    size: HandCutButtonSize.small,
+                    onPressed: widget.onSave,
+                  ),
+                ),
+              ],
+            ),
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: _disc + _discGap),
+            padding: EdgeInsetsDirectional.only(
+              start: RoundButton.minTouchTarget + _discGap - AppLink.flushInset,
+            ),
             child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
+              alignment: canContinue
+                  ? WrapAlignment.spaceBetween
+                  : WrapAlignment.end,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                AppLink(
-                  label: l10n.paraSalvar_continue,
-                  sign: Sign.mic,
-                  onPressed: widget.onContinue,
-                ),
+                if (canContinue)
+                  AppLink(
+                    label: l10n.paraSalvar_continue,
+                    sign: Sign.mic,
+                    flush: true,
+                    onPressed: widget.onContinue,
+                  ),
                 AppWordButton(
                   label: l10n.recovery_discard,
                   sign: Sign.trash,
                   small: true,
-                  onPressed: widget.onDiscard,
+                  onPressed: () {
+                    unawaited(player.audioPlayer().pause());
+                    widget.onDiscard();
+                  },
                 ),
               ],
             ),
