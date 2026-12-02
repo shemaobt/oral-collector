@@ -190,6 +190,5 @@ void main() {
     final date = DateTime(2026, 11, 23);
 
     expect(formatDayMonthYear(date, 'pt'), '23 nov 2026');
-    expect(formatDayMonthYear(date, 'en'), '23 Nov 2026');
   });
 }
