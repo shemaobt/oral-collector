@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -134,6 +136,40 @@ void main() {
       expect(state.isLoading, isFalse);
       verify(() => api.listByProject('proj-1')).called(1);
     });
+  });
+
+  group('ProjectStorytellersNotifier.fetch — another project meanwhile', () {
+    test(
+      'a slow answer for the first project does not replace the second',
+      () async {
+        final slow = Completer<List<Storyteller>>();
+        when(() => local.getByProject(any(), null)).thenAnswer((_) async => []);
+        when(() => local.upsertAll(any(), any())).thenAnswer((_) async {});
+        when(() => api.listByProject('proj-1')).thenAnswer((_) => slow.future);
+        when(
+          () => api.listByProject('proj-2'),
+        ).thenAnswer((_) async => [_makeStoryteller('s9', 'Zed')]);
+        when(
+          () => local.getByProject('proj-2', null),
+        ).thenAnswer((_) async => [_makeStoryteller('s9', 'Zed')]);
+
+        final container = makeContainer(online: true);
+        addTearDown(container.dispose);
+        final notifier = container.read(
+          projectStorytellersNotifierProvider.notifier,
+        );
+
+        final first = notifier.fetch('proj-1');
+        await Future<void>.delayed(Duration.zero);
+        await notifier.fetch('proj-2');
+        slow.complete([_makeStoryteller('s1', 'Alice')]);
+        await first;
+
+        final state = container.read(projectStorytellersNotifierProvider);
+        expect(state.projectId, 'proj-2');
+        expect(state.storytellers.map((s) => s.id), ['s9']);
+      },
+    );
   });
 
   group('ProjectStorytellersNotifier.fetch — concurrent call dedupe', () {

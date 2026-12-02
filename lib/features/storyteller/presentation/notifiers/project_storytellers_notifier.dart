@@ -46,6 +46,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       );
 
       final cached = await _local.getByProject(projectId, _userId);
+      if (state.projectId != projectId) return;
       state = state.copyWith(storytellers: cached);
 
       if (!ref.read(syncNotifierProvider).isOnline) {
@@ -57,9 +58,11 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
         final items = await _api.listByProject(projectId);
         await _local.upsertAll(items, projectId);
         final merged = await _local.getByProject(projectId, _userId);
+        if (state.projectId != projectId) return;
         state = state.copyWith(storytellers: merged, isLoading: false);
       } on Exception catch (e, st) {
         _reportUnexpected(e, st);
+        if (state.projectId != projectId) return;
         state = state.copyWith(isLoading: false, error: e);
       }
     } finally {
