@@ -51,12 +51,16 @@ final noiseSensitivityProvider =
 class NoiseSensitivityNotifier extends AsyncNotifier<NoiseSensitivity> {
   @override
   Future<NoiseSensitivity> build() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_kNoiseSensitivityKey);
-    return NoiseSensitivity.values.firstWhere(
-      (value) => value.name == saved,
-      orElse: () => NoiseSensitivity.medium,
-    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_kNoiseSensitivityKey);
+      return NoiseSensitivity.values.firstWhere(
+        (value) => value.name == saved,
+        orElse: () => NoiseSensitivity.medium,
+      );
+    } on Exception {
+      return NoiseSensitivity.medium;
+    }
   }
 
   Future<void> choose(NoiseSensitivity value) async {
