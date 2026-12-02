@@ -227,19 +227,131 @@ void main() {
     expect(gone, [1, 2]);
   });
 
-  testWidgets('the undo of a replaced notice can no longer be called', (
-    tester,
-  ) async {
-    final undone = <int>[];
-    await _pump(tester, onUndo: undone.add);
-    await _show(tester);
-    await _show(tester);
+  group('a notice with an action is never cut short', () {
+    Future<void> tapShow(WidgetTester tester) async {
+      await tester.tap(find.text('show'));
+      await tester.pump();
+    }
 
-    expect(find.text('Desfazer'), findsOneWidget);
-    await tester.tap(find.text('Desfazer'));
-    await tester.pumpAndSettle();
-    expect(undone, [2]);
-    expect(find.text('Saved 2'), findsNothing);
+    testWidgets('a plain notice asked meanwhile waits, and undo still works at '
+        '5 s', (tester) async {
+      final undone = <int>[];
+      await _pump(tester, onUndo: undone.add);
+      await _show(tester);
+      showQuickNotice(tester.element(find.text('show')), 'Plain');
+      await tester.pump(const Duration(seconds: 5));
+
+      expect(find.text('Saved 1'), findsOneWidget);
+      expect(find.text('Plain'), findsNothing);
+      await tester.tap(find.text('Desfazer'));
+      await tester.pumpAndSettle();
+      expect(undone, [1]);
+      expect(find.text('Plain'), findsOneWidget);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('two with an action: the second shows when the first leaves, '
+        'for its own 6 s; each leaves once', (tester) async {
+      final gone = <int>[];
+      await _pump(tester, onUndo: (_) {}, onGone: gone.add);
+      await _show(tester);
+      await tapShow(tester);
+      expect(find.text('Saved 2'), findsNothing);
+
+      await tester.pump(MotionScale.noticeStayAction);
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+      expect(find.text('Saved 1'), findsNothing);
+      expect(find.text('Saved 2'), findsOneWidget);
+      expect(gone, [1]);
+
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('Saved 2'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved 2'), findsNothing);
+      expect(gone, [1, 2]);
+    });
+
+    testWidgets('a tap on «Desfazer» sends the first away at once and the next '
+        'shows', (tester) async {
+      await _pump(tester, onUndo: (_) {});
+      await _show(tester);
+      await tapShow(tester);
+
+      await tester.tap(find.text('Desfazer'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+
+      expect(find.text('Saved 1'), findsNothing);
+      expect(find.text('Saved 2'), findsOneWidget);
+      await tester.pump(MotionScale.noticeStayAction);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('plain over plain replaces at once', (tester) async {
+      await _pump(tester);
+      await _show(tester);
+      await _show(tester);
+
+      expect(find.text('Saved 1'), findsNothing);
+      expect(find.text('Saved 2'), findsOneWidget);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('two plain asked behind one with an action: only the later '
+        'shows after it', (tester) async {
+      await _pump(tester, onUndo: (_) {});
+      await _show(tester);
+      final context = tester.element(find.text('show'));
+      showQuickNotice(context, 'First plain');
+      showQuickNotice(context, 'Second plain');
+
+      await tester.pump(MotionScale.noticeStayAction);
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+
+      expect(find.text('First plain'), findsNothing);
+      expect(find.text('Second plain'), findsOneWidget);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+      expect(find.text('Second plain'), findsNothing);
+    });
+
+    testWidgets('a notice with the same key updates the showing one at once', (
+      tester,
+    ) async {
+      await _pump(tester, onUndo: (_) {});
+      await _show(tester);
+      final context = tester.element(find.text('show'));
+      showQuickNotice(context, 'Count 1', key: #count);
+      await tester.pump(MotionScale.noticeStayAction);
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+      showQuickNotice(context, 'Count 2', key: #count);
+      await tester.pump();
+
+      expect(find.text('Count 1'), findsNothing);
+      expect(find.text('Count 2'), findsOneWidget);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a notice with the key of a waiting one takes its place', (
+      tester,
+    ) async {
+      await _pump(tester, onUndo: (_) {});
+      await _show(tester);
+      final context = tester.element(find.text('show'));
+      showQuickNotice(context, 'Count 1', key: #count);
+      showQuickNotice(context, 'Count 2', key: #count);
+
+      await tester.pump(MotionScale.noticeStayAction);
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+
+      expect(find.text('Count 1'), findsNothing);
+      expect(find.text('Count 2'), findsOneWidget);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
   });
 
   testWidgets('a handle taken before an await shows after its screen is gone', (

@@ -41,6 +41,7 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/recen
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/quick_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/system_back.dart';
@@ -543,6 +544,21 @@ void main() {
         result.filePath,
         reason: 'step 1 is up again, so the phone bar stays hidden',
       );
+    });
+
+    testWidgets('4a — a notice from elsewhere after Descartar gravação '
+        'waits, and Desfazer still gives the recording back', (tester) async {
+      final result = await openForm(tester);
+      await tap(tester, 'Descartar gravação');
+
+      showQuickNotice(tester.element(find.byType(Scaffold).first), 'Enviado');
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('Enviado'), findsNothing);
+      await tap(tester, 'Desfazer');
+
+      expect(File(result.filePath).existsSync(), isTrue);
+      expect(givenBack, 1);
+      expect(find.text('Quem contou?'), findsOneWidget);
     });
 
     testWidgets('4b — a kept recording discarded leaves para salvar', (
