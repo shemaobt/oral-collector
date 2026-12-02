@@ -333,4 +333,22 @@ void main() {
     expect(find.text('Descartar todas'), findsOneWidget);
     expect(find.widgetWithText(AppButton, 'Descartar'), findsOneWidget);
   });
+
+  testWidgets('on a short screen the title sits below the status bar', (
+    tester,
+  ) async {
+    const statusBar = 47.0;
+    tester.view
+      ..physicalSize = const Size(390, 360)
+      ..devicePixelRatio = 1
+      ..padding = const FakeViewPadding(top: statusBar);
+    addTearDown(tester.view.reset);
+
+    await _open(tester);
+
+    expect(
+      tester.getTopLeft(find.text('Para salvar')).dy,
+      greaterThanOrEqualTo(statusBar),
+    );
+  });
 }
