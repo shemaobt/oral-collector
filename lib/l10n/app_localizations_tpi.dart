@@ -1132,6 +1132,28 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_volumeLouder => 'Antap liklik';
 
   @override
+  String get trim_cutTitle => 'Katim';
+
+  @override
+  String get trim_listen => 'Harim';
+
+  @override
+  String get trim_lookCloser => 'Lukim klostu';
+
+  @override
+  String get trim_lookCloserGroup => 'Lukim wev klostu';
+
+  @override
+  String trim_recordedOn(String date) {
+    return 'i rekodim long $date';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => 'Importim Audio';
 
   @override

@@ -1152,6 +1152,28 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_volumeLouder => 'Juu zaidi';
 
   @override
+  String get trim_cutTitle => 'Kata';
+
+  @override
+  String get trim_listen => 'Sikiliza';
+
+  @override
+  String get trim_lookCloser => 'Tazama kwa karibu';
+
+  @override
+  String get trim_lookCloserGroup => 'Tazama wimbi kwa karibu';
+
+  @override
+  String trim_recordedOn(String date) {
+    return 'ilirekodiwa $date';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => 'Ingiza Sauti';
 
   @override

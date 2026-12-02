@@ -1130,6 +1130,28 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_volumeLouder => 'Lebih keras';
 
   @override
+  String get trim_cutTitle => 'Potong';
+
+  @override
+  String get trim_listen => 'Dengarkan';
+
+  @override
+  String get trim_lookCloser => 'Lihat dari dekat';
+
+  @override
+  String get trim_lookCloserGroup => 'Lihat gelombang dari dekat';
+
+  @override
+  String trim_recordedOn(String date) {
+    return 'direkam pada $date';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => 'Impor Audio';
 
   @override

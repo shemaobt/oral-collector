@@ -1137,6 +1137,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_volumeLouder => 'أعلى';
 
   @override
+  String get trim_cutTitle => 'قص';
+
+  @override
+  String get trim_listen => 'استمع';
+
+  @override
+  String get trim_lookCloser => 'عرض عن قرب';
+
+  @override
+  String get trim_lookCloserGroup => 'عرض الموجة عن قرب';
+
+  @override
+  String trim_recordedOn(String date) {
+    return 'سُجّل في $date';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => 'استيراد الصوت';
 
   @override

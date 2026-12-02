@@ -1159,6 +1159,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_volumeLouder => 'Más alto';
 
   @override
+  String get trim_cutTitle => 'Cortar';
+
+  @override
+  String get trim_listen => 'Escuchar';
+
+  @override
+  String get trim_lookCloser => 'Ver de cerca';
+
+  @override
+  String get trim_lookCloserGroup => 'Ver la onda de cerca';
+
+  @override
+  String trim_recordedOn(String date) {
+    return 'grabada el $date';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => 'Importar Audio';
 
   @override

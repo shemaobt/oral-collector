@@ -166,6 +166,10 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr', 'id', 'pt'],
     reason: '"Volume" é palavra destas três línguas.',
   ),
+  'trim_zoomLevel': (
+    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
+    reason: 'Só o sinal de vezes e o número; não há palavra a traduzir.',
+  ),
   'trim_volumeNormal': (
     locales: ['es', 'fr', 'pt'],
     reason: '"Normal" é palavra destas três línguas.',

@@ -553,6 +553,26 @@
   "trim_volumeQuieter": "Quieter",
   "trim_volumeNormal": "Normal",
   "trim_volumeLouder": "Louder",
+  "trim_cutTitle": "Cut",
+  "trim_listen": "Listen",
+  "trim_lookCloser": "Look closer",
+  "trim_lookCloserGroup": "Look at the wave closer",
+  "trim_recordedOn": "recorded on {date}",
+  "@trim_recordedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trim_zoomLevel": "{level}×",
+  "@trim_zoomLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "import_title": "Import Audio",
   "import_selectGenre": "Select Genre",
   "import_selectSubcategory": "Select Subcategory",

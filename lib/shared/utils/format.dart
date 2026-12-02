@@ -221,6 +221,9 @@ String formatPositionMS(Duration d) {
   return '$m:$s';
 }
 
+String formatDayAndMonth(DateTime date, String locale) =>
+    recordingDayAndMonth(locale, date).replaceAll(RegExp(r'[,،]?\s*$'), '');
+
 String formatDayAndTime(DateTime date, String locale) =>
     '${recordingDayAndMonth(locale, date)}'
     '${intl.DateFormat.jm(locale).format(date)}';
