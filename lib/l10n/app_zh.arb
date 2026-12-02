@@ -1295,5 +1295,9 @@
   "profile_leaveAnyway": "仍然退出登录",
   "paraSalvar_mostRecent": "最新",
   "paraSalvar_continue": "继续录音",
-  "paraSalvar_when": "{day} {time}"
+  "paraSalvar_when": "{day} {time}",
+  "paraSalvar_title": "待保存",
+  "paraSalvar_sentence": "在你说明是谁讲述之前，它们会留在这台设备上。",
+  "paraSalvar_discardAllTitle": "{count, plural, =1{丢弃这条录音？} other{丢弃这 {count} 条录音？}}",
+  "paraSalvar_cannotUndo": "此操作无法撤销。"
 }

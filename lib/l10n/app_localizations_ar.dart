@@ -3321,4 +3321,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String paraSalvar_when(String day, String time) {
     return '$day، $time';
   }
+
+  @override
+  String get paraSalvar_title => 'للحفظ';
+
+  @override
+  String get paraSalvar_sentence => 'تبقى على هذا الجهاز حتى تقول من رواها.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تجاهل التسجيلات الـ $count؟',
+      one: 'تجاهل التسجيل؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'لا يمكن التراجع عن ذلك.';
 }

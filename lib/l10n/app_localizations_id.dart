@@ -3307,4 +3307,25 @@ class AppLocalizationsId extends AppLocalizations {
   String paraSalvar_when(String day, String time) {
     return '$day, $time';
   }
+
+  @override
+  String get paraSalvar_title => 'Untuk disimpan';
+
+  @override
+  String get paraSalvar_sentence =>
+      'Rekaman tetap di perangkat ini sampai Anda menyebutkan siapa yang menceritakannya.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Buang $count rekaman?',
+      one: 'Buang rekaman ini?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'Ini tidak bisa dibatalkan.';
 }

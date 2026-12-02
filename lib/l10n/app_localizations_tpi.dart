@@ -3293,4 +3293,25 @@ class AppLocalizationsTpi extends AppLocalizations {
   String paraSalvar_when(String day, String time) {
     return '$day, $time';
   }
+
+  @override
+  String get paraSalvar_title => 'Long seivim';
+
+  @override
+  String get paraSalvar_sentence =>
+      'Ol i stap long dispela masin inap yu tok husat i stori.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rausim $count rekoding?',
+      one: 'Rausim dispela rekoding?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'Yu no inap senisim bek.';
 }
