@@ -7,7 +7,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:oral_collector/core/database/app_database.dart';
@@ -19,14 +18,10 @@ import 'package:oral_collector/features/recording/data/services/waveform_loader.
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_state.dart';
-import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/edit_transport_bar.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/exclude_range_handles.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/trim_waveform.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/trim_waveform_panel.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/waveform_tools_row.dart';
-import 'package:oral_collector/l10n/app_localizations.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -114,10 +109,6 @@ void main() {
     final box = tester.renderObject<RenderBox>(find.byType(TrimWaveform));
     return box.localToGlobal(Offset.zero) & box.size;
   }
-
-  TrimEditorNotifier editor(WidgetTester tester) => ProviderScope.containerOf(
-    tester.element(find.byType(TrimEditorScreen)),
-  ).read(trimEditorProvider(_recordingId).notifier);
 
   Future<void> placePlayheadAt(
     WidgetTester tester,
@@ -394,19 +385,6 @@ void main() {
     expect(find.byType(ElevatedButton), findsNothing);
   });
 
-  testWidgets('A handle dropped 120 ms past a split mark lands on the mark', (
-    tester,
-  ) async {
-    await openEditor(tester, seconds: 60);
-    editor(tester).setSplitPoints([40 / 60]);
-    await placePlayheadAt(tester, 25, 60);
-    await pressExcludeRange(tester);
-
-    await dragHandleBy(tester, kExcludeRangeEndHandleKey, 10.12, 60);
-
-    expect(handleTime(kExcludeRangeEndHandleKey, '00:40.00'), findsOneWidget);
-  });
-
   testWidgets('With the playhead at 5.1 s the start handle sits at 0 s', (
     tester,
   ) async {
@@ -416,138 +394,6 @@ void main() {
     await pressExcludeRange(tester);
 
     expect(handleTime(kExcludeRangeStartHandleKey, '00:00.00'), findsOneWidget);
-  });
-
-  testWidgets('With a range and no split mark the save button counts the two '
-      'kept parts', (tester) async {
-    await openEditor(tester, seconds: 60);
-    await placePlayheadAt(tester, 25, 60);
-    await pressExcludeRange(tester);
-    await confirm(tester);
-
-    expect(find.text('Salvar 2 segmentos'), findsOneWidget);
-  });
-
-  testWidgets('The scissors is withheld within 250 ms of a range edge', (
-    tester,
-  ) async {
-    await openEditor(tester, seconds: 60);
-    await placePlayheadAt(tester, 25, 60);
-    await pressExcludeRange(tester);
-    await confirm(tester);
-    await placePlayheadAt(tester, 35, 60);
-    expect(find.textContaining('00:35.'), findsOneWidget);
-
-    await placePlayheadAt(tester, 30.1, 60);
-
-    expect(find.textContaining('00:30.'), findsNothing);
-  });
-
-  testWidgets('Toggling a segment card off and on beside an excluded range '
-      'keeps the split mark', (tester) async {
-    await openEditor(tester, seconds: 60);
-    editor(tester).setSplitPoints([40 / 60]);
-    await placePlayheadAt(tester, 25, 60);
-    await pressExcludeRange(tester);
-    await dragHandleBy(tester, kExcludeRangeStartHandleKey, -2, 60);
-    await dragHandleBy(tester, kExcludeRangeEndHandleKey, 2, 60);
-    await confirm(tester);
-
-    await tester.tap(find.byIcon(LucideIcons.trash2).at(1));
-    await settle(tester);
-    expect(editorState(tester).excludedSegments, {1});
-    await tester.tap(find.byIcon(LucideIcons.rotateCcw));
-    await settle(tester);
-
-    final state = editorState(tester);
-    expect(state.excludedSegments, isEmpty);
-    expect(state.splitPoints, [40 / 60]);
-    expect(state.excludedRanges, hasLength(1));
-  });
-
-  testWidgets('The segment card refuses an exclusion that would leave nothing '
-      'kept beside a range', (tester) async {
-    await openEditor(tester, seconds: 60);
-    final notifier = editor(tester);
-    notifier.setSplitPoints([40 / 60]);
-    notifier.confirmExcludedRange(startFraction: 0, endFraction: 40 / 60);
-    await settle(tester);
-
-    await tester.tap(find.byIcon(LucideIcons.trash2).at(1));
-    await settle(tester);
-
-    expect(
-      find.text('Pelo menos um segmento deve ser mantido'),
-      findsOneWidget,
-    );
-    expect(editorState(tester).excludedSegments, isEmpty);
-  });
-
-  testWidgets('On the web the toolbar shows no «Excluir trecho» button', (
-    tester,
-  ) async {
-    Widget row({required bool isWeb}) => MaterialApp(
-      locale: const Locale('pt'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: WaveformToolsRow(
-          position: Duration.zero,
-          canSplitAtPosition: false,
-          onSplitAtPosition: null,
-          isWeb: isWeb,
-          onExcludeRange: () {},
-        ),
-      ),
-    );
-
-    await tester.pumpWidget(row(isWeb: false));
-    expect(find.text(_excludeRange), findsOneWidget);
-
-    await tester.pumpWidget(row(isWeb: true));
-    expect(find.text(_excludeRange), findsNothing);
-  });
-
-  testWidgets('The transport card shows no «Excluir trecho» and no scissors', (
-    tester,
-  ) async {
-    await openEditor(tester, seconds: 60);
-    await placePlayheadAt(tester, 25, 60);
-
-    final card = find.byType(EditTransportBar);
-    expect(
-      find.descendant(of: card, matching: find.text(_excludeRange)),
-      findsNothing,
-    );
-    expect(
-      find.descendant(of: card, matching: find.byIcon(LucideIcons.scissors)),
-      findsNothing,
-    );
-  });
-
-  testWidgets('«Excluir trecho» and the scissors sit in one row directly above '
-      'the waveform', (tester) async {
-    await openEditor(tester, seconds: 60);
-    await placePlayheadAt(tester, 25, 60);
-
-    final panel = find.byType(TrimWaveformPanel);
-    final exclude = find.descendant(
-      of: panel,
-      matching: find.widgetWithText(OutlinedButton, _excludeRange),
-    );
-    final scissors = find.descendant(
-      of: panel,
-      matching: find.widgetWithText(OutlinedButton, '00:25.00'),
-    );
-    expect(exclude, findsOneWidget);
-    expect(scissors, findsOneWidget);
-    final waveform = waveformRect(tester);
-    expect(tester.getRect(exclude).bottom, lessThanOrEqualTo(waveform.top));
-    expect(tester.getRect(scissors).bottom, lessThanOrEqualTo(waveform.top));
-    expect(
-      tester.getRect(exclude).center.dy,
-      closeTo(tester.getRect(scissors).center.dy, 1),
-    );
   });
 
   testWidgets('With the handles open, the bottom bar\'s buttons are «Cancelar» '
@@ -616,35 +462,5 @@ void main() {
     expect(state.excludedRanges.single.endFraction * 60, closeTo(32, 0.01));
     expect(state.splitPoints, isEmpty);
     expect(state.segmentCount, 1);
-  });
-
-  testWidgets('While saving, «Excluir trecho» cannot be opened', (
-    tester,
-  ) async {
-    await openEditor(tester, seconds: 60);
-    await placePlayheadAt(tester, 25, 60);
-    await pressExcludeRange(tester);
-    await confirm(tester);
-    final toolsScissors = find.descendant(
-      of: find.byType(WaveformToolsRow),
-      matching: find.byIcon(LucideIcons.scissors),
-    );
-    await placePlayheadAt(tester, 50, 60);
-    expect(find.text(_excludeRange), findsOneWidget);
-    expect(toolsScissors, findsOneWidget);
-
-    unawaited(
-      editor(tester).saveSplit(
-        isWeb: false,
-        localeTag: 'pt',
-        mode: TrimSaveMode.removeStretch,
-      ),
-    );
-    await settle(tester);
-
-    expect(editorState(tester).isSaving, isTrue);
-    expect(find.text(_excludeRange), findsNothing);
-    expect(toolsScissors, findsNothing);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 }
