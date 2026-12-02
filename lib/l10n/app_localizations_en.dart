@@ -691,6 +691,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveForm_whatAbout => 'What is it about?';
 
   @override
+  String get saveForm_whatGenre => 'What genre is it?';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return 'What kind of $genre is it?';
+  }
+
+  @override
+  String get saveForm_saved => 'Saved';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'Later. The recording is already saved and waits in «Missing something»';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return 'At least $count letters.';
   }
@@ -3304,4 +3319,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'Log out anyway';
+
+  @override
+  String get paraSalvar_mostRecent => 'most recent';
+
+  @override
+  String get paraSalvar_continue => 'Continue recording';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get paraSalvar_title => 'To save';
+
+  @override
+  String get paraSalvar_sentence =>
+      'They stay on this device until you say who told them.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Discard the $count recordings?',
+      one: 'Discard the recording?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'This can\'t be undone.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recordings discarded',
+      one: 'Recording discarded',
+    );
+    return '$_temp0';
+  }
 }

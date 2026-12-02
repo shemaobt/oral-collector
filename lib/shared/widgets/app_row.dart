@@ -6,17 +6,22 @@ import 'name_and_state.dart';
 enum AppRowKind {
   recording(height: 44, leadWidth: 44, pad: 11),
   setting(height: 40, leadWidth: 28, pad: 9),
-  compact(height: 38, leadWidth: 28, pad: 8);
+  compact(height: 38, leadWidth: 28, pad: 8),
+  choice(height: 56, leadWidth: 28, pad: 8, detailGap: 2, detailLines: 2);
 
   const AppRowKind({
     required this.height,
     required this.leadWidth,
     required this.pad,
+    this.detailGap = 0,
+    this.detailLines = 1,
   });
 
   final double height;
   final double leadWidth;
   final double pad;
+  final double detailGap;
+  final int detailLines;
 }
 
 const double _gap = 14;
@@ -66,6 +71,7 @@ class AppRow extends StatelessWidget {
             name: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
+              spacing: kind.detailGap,
               children: [
                 Text(
                   title,
@@ -78,6 +84,7 @@ class AppRow extends StatelessWidget {
                 if (detail != null || detailLead != null)
                   DefaultTextStyle.merge(
                     style: text.bodySmall?.copyWith(color: colors.secondary),
+                    maxLines: kind.detailLines,
                     child: _Detail(lead: detailLead, rest: detail),
                   ),
               ],

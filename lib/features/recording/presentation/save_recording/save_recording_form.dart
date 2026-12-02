@@ -5,12 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/error_notice.dart';
 import '../../../../shared/widgets/quick_notice.dart';
+import '../../../genre/domain/entities/genre.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../data/providers.dart';
@@ -18,10 +20,13 @@ import '../../data/services/recording_trash.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../../domain/entities/classification.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
+import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
+import 'genre_step.dart';
 import 'save_recording_notifier.dart';
 import 'save_step_frame.dart';
+import 'subcategory_step.dart';
 import 'what_about_step.dart';
 import 'who_told_step.dart';
 
@@ -92,11 +97,25 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     super.dispose();
   }
 
-  Widget _row(String meta) => SaveRecordingRow(
+  Widget _row(String meta, {bool saved = false}) => SaveRecordingRow(
     filePath: _result.filePath,
     name: _recording?.title ?? '',
     meta: '${formatLength(_result.durationSeconds)} · $meta',
+    saved: saved,
   );
+
+  String _storytellerName() {
+    final storytellerId = ref
+        .read(saveRecordingProvider(widget.target))
+        .storytellerId;
+    return ref
+            .read(projectStorytellersNotifierProvider)
+            .storytellers
+            .where((s) => s.id == storytellerId)
+            .firstOrNull
+            ?.name ??
+        '';
+  }
 
   String _whenKept(AppLocalizations l10n) {
     final startedAt = _recording?.startedAt;
@@ -113,22 +132,13 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   void _toStepTwo() {
-    final storytellerId = ref
-        .read(saveRecordingProvider(widget.target))
-        .storytellerId;
-    final name = ref
-        .read(projectStorytellersNotifierProvider)
-        .storytellers
-        .where((s) => s.id == storytellerId)
-        .firstOrNull
-        ?.name;
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (route) => Scaffold(
             body: WhatAboutStep(
               target: widget.target,
-              recording: _row(name ?? ''),
+              recording: _row(_storytellerName()),
               onBack: () => Navigator.of(route).pop(),
               onSave: () => _save(route),
               later: _laterButton(route),
@@ -154,7 +164,87 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     unawaited(HapticFeedback.mediumImpact());
     if (!route.mounted) return;
     showQuickNotice(route, l10n.recording_saved);
-    Navigator.of(route).pop();
+    unawaited(
+      Navigator.of(route).push(
+        MaterialPageRoute<void>(
+          builder: (step) => Scaffold(
+            body: PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) _leaveSaved();
+              },
+              child: GenreStep(
+                target: widget.target,
+                recording: _row(_storytellerName(), saved: true),
+                onChosen: (genre) => _chooseGenre(step, genre),
+                later: _laterSavedButton(step),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _chooseGenre(BuildContext step, Genre genre) async {
+    if (genre.subcategories.isEmpty) {
+      await _classify(step, genreId: genre.id);
+      return;
+    }
+    ref.read(saveRecordingProvider(widget.target).notifier).pickGenre(genre.id);
+    final name = localizedGenreName(
+      AppLocalizations.of(step),
+      genre.name,
+      id: genre.id,
+    );
+    await Navigator.of(step).push(
+      MaterialPageRoute<void>(
+        builder: (route) => Scaffold(
+          body: SubcategoryStep(
+            target: widget.target,
+            genre: genre,
+            genreName: name,
+            recording: _row('${_storytellerName()} · $name', saved: true),
+            onBack: () => Navigator.of(route).pop(),
+            onChosen: (subcategory) => _classify(
+              route,
+              genreId: genre.id,
+              subcategoryId: subcategory.id,
+            ),
+            later: _laterSavedButton(route),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _classify(
+    BuildContext step, {
+    required String genreId,
+    String? subcategoryId,
+  }) async {
+    final failed = AppLocalizations.of(step).recording_updateFailed;
+    final outcome = await ref
+        .read(saveRecordingProvider(widget.target).notifier)
+        .classify(genreId: genreId, subcategoryId: subcategoryId);
+    switch (outcome) {
+      case RecordingMutationResult.success ||
+          RecordingMutationResult.savedLocallyOnly:
+        _leaveSaved();
+      case RecordingMutationResult.failed ||
+          RecordingMutationResult.forbidden ||
+          RecordingMutationResult.titleConflict:
+        if (step.mounted) {
+          showQuickNotice(step, failed, tone: QuickNoticeTone.failed);
+        }
+    }
+  }
+
+  void _leaveSaved() {
+    if (!mounted) return;
+    if (ref.read(saveRecordingProvider(widget.target)).classifying) return;
+    final stepOne = ModalRoute.of(context);
+    Navigator.of(context).popUntil((route) => route == stepOne);
     widget.onSaved();
   }
 
@@ -225,6 +315,33 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
         size: HandCutButtonSize.small,
         onPressed: _later,
       ),
+    );
+  }
+
+  Widget _laterSavedButton(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Consumer(
+      builder: (context, ref, _) {
+        final leave =
+            ref.watch(
+              saveRecordingProvider(widget.target).select((s) => s.classifying),
+            )
+            ? null
+            : _leaveSaved;
+        return Semantics(
+          button: true,
+          enabled: leave != null,
+          label: l10n.saveForm_laterSavedSpoken,
+          excludeSemantics: true,
+          onTap: leave,
+          child: AppButton(
+            label: l10n.saveForm_later,
+            tone: HandCutButtonTone.quiet,
+            size: HandCutButtonSize.small,
+            onPressed: leave,
+          ),
+        );
+      },
     );
   }
 

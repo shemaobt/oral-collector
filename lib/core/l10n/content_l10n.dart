@@ -55,6 +55,10 @@ String localizedSubcategoryName(
   return titleCase;
 }
 
+String? localizedSubcategoryDescription(AppLocalizations l10n, String name) =>
+    _subcategoryDescriptions[name]?.call(l10n) ??
+    _subcategoryDescriptions[_slugToTitleCase(name)]?.call(l10n);
+
 String localizedRegisterName(AppLocalizations l10n, String fallback) {
   return _registerNames[fallback]?.call(l10n) ?? fallback;
 }
@@ -109,6 +113,40 @@ final _subcategoryNames = <String, String Function(AppLocalizations)>{
   'Apocalyptic Discourse': (l10n) => l10n.sub_apocalypticDiscourse,
   'Ceremonial Speech': (l10n) => l10n.sub_ceremonialSpeech,
   'Community Memory': (l10n) => l10n.sub_communityMemory,
+};
+
+final _subcategoryDescriptions = <String, String Function(AppLocalizations)>{
+  'Historical Narrative': (l10n) => l10n.sub_historicalNarrativeDesc,
+  'Personal Account / Testimony': (l10n) => l10n.sub_personalAccountDesc,
+  'Parable / Illustrative Story': (l10n) => l10n.sub_parableDesc,
+  'Origin / Creation Story': (l10n) => l10n.sub_originStoryDesc,
+  'Legend / Hero Story': (l10n) => l10n.sub_legendDesc,
+  'Vision or Dream Narrative': (l10n) => l10n.sub_visionNarrativeDesc,
+  'Genealogy': (l10n) => l10n.sub_genealogyDesc,
+  'Recent Event Report': (l10n) => l10n.sub_eventReportDesc,
+  'Hymn / Worship Song': (l10n) => l10n.sub_hymnDesc,
+  'Lament': (l10n) => l10n.sub_lamentDesc,
+  'Funeral Dirge': (l10n) => l10n.sub_funeralDirgeDesc,
+  'Victory / Celebration Song': (l10n) => l10n.sub_victorySongDesc,
+  'Love Song': (l10n) => l10n.sub_loveSongDesc,
+  'Mocking / Taunt Song': (l10n) => l10n.sub_tauntSongDesc,
+  'Blessing': (l10n) => l10n.sub_blessingDesc,
+  'Curse': (l10n) => l10n.sub_curseDesc,
+  'Wisdom Poem / Proverb': (l10n) => l10n.sub_wisdomPoemDesc,
+  'Didactic Poetry': (l10n) => l10n.sub_didacticPoetryDesc,
+  'Law / Legal Code': (l10n) => l10n.sub_legalCodeDesc,
+  'Ritual / Liturgy': (l10n) => l10n.sub_ritualDesc,
+  'Procedure / Instruction': (l10n) => l10n.sub_procedureDesc,
+  'List / Inventory': (l10n) => l10n.sub_listInventoryDesc,
+  'Prophetic Oracle / Speech': (l10n) => l10n.sub_propheticOracleDesc,
+  'Exhortation / Sermon': (l10n) => l10n.sub_exhortationDesc,
+  'Wisdom Teaching': (l10n) => l10n.sub_wisdomTeachingDesc,
+  'Prayer': (l10n) => l10n.sub_prayerDesc,
+  'Dialogue': (l10n) => l10n.sub_dialogueDesc,
+  'Epistle / Letter': (l10n) => l10n.sub_epistleDesc,
+  'Apocalyptic Discourse': (l10n) => l10n.sub_apocalypticDiscourseDesc,
+  'Ceremonial Speech': (l10n) => l10n.sub_ceremonialSpeechDesc,
+  'Community Memory': (l10n) => l10n.sub_communityMemoryDesc,
 };
 
 final _registerNames = <String, String Function(AppLocalizations)>{

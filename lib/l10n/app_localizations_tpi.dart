@@ -679,6 +679,21 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get saveForm_whatAbout => 'Em i toktok long wanem?';
 
   @override
+  String get saveForm_whatGenre => 'Em i wanem kain?';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return 'Em i wanem kain $genre?';
+  }
+
+  @override
+  String get saveForm_saved => 'Sevim pinis';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'Bihain. Rekoding i sevim pinis na i wet long «I no pinis»';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return 'Liklik $count leta.';
   }
@@ -3267,4 +3282,47 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'Go aut tasol';
+
+  @override
+  String get paraSalvar_mostRecent => 'nupela tru';
+
+  @override
+  String get paraSalvar_continue => 'Go het long rekodim';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get paraSalvar_title => 'Long seivim';
+
+  @override
+  String get paraSalvar_sentence =>
+      'Ol i stap long dispela masin inap yu tok husat i stori.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rausim $count rekoding?',
+      one: 'Rausim dispela rekoding?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'Yu no inap senisim bek.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekoding i go pinis',
+      one: 'Rekoding i go pinis',
+    );
+    return '$_temp0';
+  }
 }

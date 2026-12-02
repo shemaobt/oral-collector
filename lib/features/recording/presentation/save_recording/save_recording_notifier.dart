@@ -13,15 +13,36 @@ import '../../data/services/confirmation_draft_store.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
+import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_state.dart';
+import '../widgets/classify_recording_dialog.dart' show ClassifyResult;
 
 typedef SaveRecordingTarget = RecordingResult;
 
 class SaveRecordingState {
-  const SaveRecordingState({this.storytellerId, this.description = ''});
+  const SaveRecordingState({
+    this.storytellerId,
+    this.description = '',
+    this.genreId,
+    this.classifying = false,
+  });
 
   final String? storytellerId;
   final String description;
+  final String? genreId;
+  final bool classifying;
+
+  SaveRecordingState copyWith({
+    String? storytellerId,
+    String? description,
+    String? genreId,
+    bool? classifying,
+  }) => SaveRecordingState(
+    storytellerId: storytellerId ?? this.storytellerId,
+    description: description ?? this.description,
+    genreId: genreId ?? this.genreId,
+    classifying: classifying ?? this.classifying,
+  );
 
   bool get canSave =>
       storytellerId != null && isDescriptionSufficient(description);
@@ -39,6 +60,7 @@ class SaveRecordingNotifier
   bool _busy = false;
   bool _touched = false;
   String? _owner;
+  String? _savedId;
 
   @override
   SaveRecordingState build(SaveRecordingTarget arg) {
@@ -58,16 +80,12 @@ class SaveRecordingNotifier
     );
   }
 
-  void choose(String storytellerId) => _change(
-    SaveRecordingState(
-      storytellerId: storytellerId,
-      description: state.description,
-    ),
-  );
+  void choose(String storytellerId) =>
+      _change(state.copyWith(storytellerId: storytellerId));
 
-  void describe(String text) => _change(
-    SaveRecordingState(storytellerId: state.storytellerId, description: text),
-  );
+  void describe(String text) => _change(state.copyWith(description: text));
+
+  void pickGenre(String genreId) => state = state.copyWith(genreId: genreId);
 
   void _change(SaveRecordingState next) {
     _touched = true;
@@ -108,10 +126,12 @@ class SaveRecordingNotifier
     final sessionId = result.sessionId;
     final (:title, startedAt: _, :kept) = await recording(locale);
     final savedAt = DateTime.now();
+    final id =
+        '${savedAt.millisecondsSinceEpoch}_${kUnclassifiedGenreId.hashCode}';
 
     await repo.saveRecording(
       LocalRecordingEntity(
-        id: '${savedAt.millisecondsSinceEpoch}_${kUnclassifiedGenreId.hashCode}',
+        id: id,
         projectId: projectId,
         genreId: kUnclassifiedGenreId,
         subcategoryId: kUnclassifiedSubcategoryId,
@@ -140,7 +160,37 @@ class SaveRecordingNotifier
     }
     final owner = _owner;
     if (owner != null) await _drafts.clear(owner, result.filePath);
+    _savedId = id;
     unawaited(sync.processQueue());
+  }
+
+  Future<RecordingMutationResult> classify({
+    required String genreId,
+    String? subcategoryId,
+  }) async {
+    final id = _savedId;
+    if (id == null || state.classifying) return RecordingMutationResult.failed;
+    state = state.copyWith(classifying: true);
+    try {
+      final recording = await ref
+          .read(localRecordingRepositoryProvider)
+          .getRecordingEntityById(id);
+      if (recording == null) return RecordingMutationResult.failed;
+      final detail = recordingDetailProvider(recording.id);
+      final kept = ref.listen(detail, (_, _) {});
+      try {
+        return await ref
+            .read(detail.notifier)
+            .classify(
+              recording,
+              ClassifyResult(genreId: genreId, subcategoryId: subcategoryId),
+            );
+      } finally {
+        kept.close();
+      }
+    } finally {
+      state = state.copyWith(classifying: false);
+    }
   }
 
   Future<({String title, DateTime? startedAt, bool kept})> recording(
