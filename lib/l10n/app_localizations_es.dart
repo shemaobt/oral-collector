@@ -924,6 +924,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sendState_paused => 'Parado';
 
   @override
+  String get sendState_pausedWhileRecording => 'En pausa mientras grabas';
+
+  @override
+  String get common_moreActions => 'Más acciones';
+
+  @override
   String get recordings_noStoryteller => 'Sin narrador';
 
   @override

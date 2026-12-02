@@ -63,6 +63,17 @@ class _RecordingRepositorySpy implements LocalRecordingRepository {
       throw UnimplementedError('${invocation.memberName} not expected in test');
 }
 
+class _LostFirstAnswerSpy extends _RecordingRepositorySpy {
+  final attempts = <LocalRecordingEntity>[];
+
+  @override
+  Future<void> saveRecording(LocalRecordingEntity entity) async {
+    attempts.add(entity);
+    if (attempts.length == 1) throw Exception('answer lost');
+    saved.add(entity);
+  }
+}
+
 /// Stands in for the dedup-aware backend: echoes the queried title back as an
 /// existing recording when [taken], or fails the lookup when [failure] is set.
 class _TitleLookupApiRepo implements RecordingApiRepository {
@@ -81,6 +92,7 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
     int offset = 0,
     int limit = 50,
     String? title,
+    String? uploadStatus,
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
@@ -313,6 +325,31 @@ void main() {
       find.byType(ElevatedButton),
     );
     expect(saveButton.onPressed, isNotNull);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
+  testWidgets('every save of one recording sends the same recording instant', (
+    tester,
+  ) async {
+    final repo = _LostFirstAnswerSpy();
+    final container = _container(repo: repo, api: _TitleLookupApiRepo());
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(_harness(container));
+    await tester.pump();
+    await _pickStorytellerAndSave(tester);
+    final first = repo.attempts.single;
+
+    await tester.runAsync(() async {
+      await tester.tap(find.byType(ElevatedButton));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+    await tester.pump();
+
+    expect(repo.saved.single.recordedAt, first.recordedAt);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump();

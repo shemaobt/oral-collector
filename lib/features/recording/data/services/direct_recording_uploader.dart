@@ -12,6 +12,8 @@ import '../../../../core/serialization/safe_read.dart';
 import '../../../../core/util/crc32c.dart';
 import '../../../../core/util/crc32c_async.dart';
 import '../../../sync/data/services/resumable_upload_service.dart';
+import '../../domain/own_server_recording.dart';
+import '../../domain/repositories/recording_api_repository.dart';
 import '../repositories/local_recording_repository.dart';
 
 const int _smallFileThreshold = 5 * 1024 * 1024;
@@ -63,13 +65,16 @@ class DirectUploadMetadata {
 class DirectRecordingUploader {
   DirectRecordingUploader({
     required AuthenticatedClient client,
+    required RecordingApiRepository recordingApi,
     required ResumableUploadService resumableUploadService,
     required LocalRecordingRepository recordingRepo,
   }) : _client = client,
+       _recordingApi = recordingApi,
        _resumableUploadService = resumableUploadService,
        _recordingRepo = recordingRepo;
 
   final AuthenticatedClient _client;
+  final RecordingApiRepository _recordingApi;
   final ResumableUploadService _resumableUploadService;
   final LocalRecordingRepository _recordingRepo;
 
@@ -121,7 +126,20 @@ class DirectRecordingUploader {
     // Tagged inline at this one call site, like SyncEngine: only the create
     // call dedupes on (project_id, title), so only its 409 is a taken title.
     if (createResponse.statusCode == 409) {
-      throw const ConflictException(code: kDuplicateRecordingTitleCode);
+      final own = await findOwnServerRecording(
+        _recordingApi,
+        OwnRecordingClaim(
+          projectId: meta.projectId,
+          title: meta.title,
+          userId: meta.userId,
+          recordedAt: meta.recordedAt,
+          fileSizeBytes: meta.fileSizeBytes,
+        ),
+      );
+      if (own == null) {
+        throw const ConflictException(code: kDuplicateRecordingTitleCode);
+      }
+      return own.id;
     }
     // Shared status table: 4xx (validation 422) -> non-retryable typed
     // failure, 5xx -> retryable ServerException.

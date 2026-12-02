@@ -105,6 +105,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   List<String?> _existingTitles = const [];
   bool _titleConflict = false;
   DateTime _startedAt = DateTime.now();
+  DateTime? _recordedAt;
   String? _generatedTitle;
   String? _descriptionError;
 
@@ -550,7 +551,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
 
     final id =
         '${DateTime.now().millisecondsSinceEpoch}_${widget.genreId.hashCode}';
-    final recordedAt = DateTime.now();
+    final recordedAt = _recordedAt ??= DateTime.now();
 
     try {
       await repo.saveRecording(
@@ -625,7 +626,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
       final description = _descriptionController.text.trim().isEmpty
           ? null
           : _descriptionController.text.trim();
-      final recordedAt = DateTime.now();
+      final recordedAt = _recordedAt ??= DateTime.now();
 
       final source = FileSource.fromBytes(
         bytes,

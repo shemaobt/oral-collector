@@ -65,7 +65,10 @@ class PendingWebUploadCard extends StatelessWidget {
               _body(
                 l10n,
                 recording.title ?? _filenameFromPath(recording.localFilePath),
-                formatFileSize(recording.fileSizeBytes),
+                formatFileSize(
+                  recording.fileSizeBytes,
+                  locale: l10n.localeName,
+                ),
               ),
               style: theme.textTheme.bodySmall,
             ),
@@ -77,7 +80,7 @@ class PendingWebUploadCard extends StatelessWidget {
               ),
               const SizedBox(height: SpacingScale.s4),
               Text(
-                '${formatFileSize(recording.uploadedBytes)} / ${formatFileSize(recording.fileSizeBytes)}',
+                '${formatFileSize(recording.uploadedBytes, locale: l10n.localeName)} / ${formatFileSize(recording.fileSizeBytes, locale: l10n.localeName)}',
                 style: theme.textTheme.labelSmall,
               ),
             ],

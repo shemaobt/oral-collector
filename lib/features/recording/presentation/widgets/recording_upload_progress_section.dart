@@ -75,7 +75,7 @@ class RecordingUploadProgressSection extends ConsumerWidget {
             runSpacing: 4,
             children: [
               Text(
-                '${formatFileSize(syncState.totalUploadedBytes)} / ${formatFileSize(syncState.totalQueueSizeBytes)}',
+                '${formatFileSize(syncState.totalUploadedBytes, locale: l10n.localeName)} / ${formatFileSize(syncState.totalQueueSizeBytes, locale: l10n.localeName)}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.foreground.withValues(alpha: 0.7),
                 ),
@@ -83,7 +83,10 @@ class RecordingUploadProgressSection extends ConsumerWidget {
               if (syncState.uploadSpeedBps > 0)
                 Text(
                   l10n.recording_uploadSpeed(
-                    formatFileSize(syncState.uploadSpeedBps.round()),
+                    formatFileSize(
+                      syncState.uploadSpeedBps.round(),
+                      locale: l10n.localeName,
+                    ),
                   ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.foreground.withValues(alpha: 0.7),

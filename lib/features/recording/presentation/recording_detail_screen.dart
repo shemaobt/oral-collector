@@ -51,11 +51,11 @@ import 'widgets/recording_action_menu.dart';
 import 'widgets/recording_classification_section.dart';
 import 'widgets/recording_hero_player.dart';
 import 'widgets/recording_info_grid.dart';
+import 'widgets/recording_page_header.dart';
 import 'widgets/recording_quick_actions.dart';
 import 'widgets/recording_status_section.dart';
 import 'widgets/recording_storyteller_section.dart';
 import 'widgets/recording_upload_banners.dart';
-import 'widgets/recording_upload_progress_section.dart';
 import 'widgets/replace_audio_dialog.dart';
 import 'widgets/secondary_classification_fields.dart';
 
@@ -917,7 +917,10 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       theme: theme,
       formattedDuration: formatDurationLong(recording.durationSeconds),
       formattedDate: formatDateFull(recording.recordedAt),
-      formattedSize: formatFileSize(recording.fileSizeBytes),
+      formattedSize: formatFileSize(
+        recording.fileSizeBytes,
+        locale: l10n.localeName,
+      ),
     );
 
     final statusSection = RecordingStatusSection(
@@ -963,7 +966,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     final detailContent = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        RecordingUploadProgressSection(recordingId: recording.id),
         banners,
         titleAndGenre,
         const SizedBox(height: SpacingScale.s20),
@@ -991,131 +993,48 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         : null;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth >= 700) {
-                return Column(
-                  children: [
-                    AppBar(
-                      leading: BackButton(
-                        onPressed: () => popOrGo(context, '/recordings'),
-                      ),
-                      actions: [?menuButton],
-                    ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(SpacingScale.s24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            titleAndGenre,
-                            const SizedBox(height: SpacingScale.s24),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      infoGrid,
-                                      const SizedBox(height: SpacingScale.s24),
-                                      quickActions,
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: SpacingScale.s24),
-                                Expanded(child: statusSection),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    Container(
-                      padding: EdgeInsets.only(
-                        bottom: MediaQuery.paddingOf(context).bottom,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.card,
-                        border: Border(
-                          top: BorderSide(
-                            color: colors.border.withValues(alpha: 0.15),
-                          ),
-                        ),
-                      ),
-                      child: RecordingHeroPlayer(
-                        recording: recording,
-                        colors: colors,
-                        theme: theme,
-                      ),
-                    ),
-                  ],
-                );
-              }
-
-              return CustomScrollView(
-                slivers: [
-                  SliverAppBar(
-                    expandedHeight: 260,
-                    pinned: true,
-                    leading: Padding(
-                      padding: const EdgeInsets.all(SpacingScale.s8),
-                      child: Material(
-                        color: colors.card.withValues(alpha: 0.6),
-                        shape: const CircleBorder(),
-                        clipBehavior: Clip.antiAlias,
-                        child: BackButton(
-                          color: colors.foreground,
-                          onPressed: () => popOrGo(context, '/recordings'),
-                        ),
-                      ),
-                    ),
-                    actions: [
-                      if (menuButton != null)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            right: SpacingScale.s8,
-                          ),
-                          child: Material(
-                            color: colors.card.withValues(alpha: 0.6),
-                            shape: const CircleBorder(),
-                            clipBehavior: Clip.antiAlias,
-                            child: menuButton,
-                          ),
-                        ),
-                    ],
-                    flexibleSpace: FlexibleSpaceBar(
-                      background: RecordingHeroPlayer(
-                        recording: recording,
-                        colors: colors,
-                        theme: theme,
-                      ),
+      body: SafeArea(
+        bottom: false,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                6,
+                16,
+                // Clears the floating "complete details" pill: it lives
+                // outside this scrollable.
+                CompleteFichaOverlay.scrollReserve(context),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 18,
+                children: [
+                  RecordingPageHeader(
+                    recording: recording,
+                    resolvedStoryteller: state.resolvedStoryteller,
+                    genreName: genreName,
+                    subcategoryName: subcategoryName,
+                    registerName: registerName,
+                    onBack: () => popOrGo(context, '/recordings'),
+                    menu: menuButton,
+                  ),
+                  SizedBox(
+                    height: 260,
+                    child: RecordingHeroPlayer(
+                      recording: recording,
+                      colors: colors,
+                      theme: theme,
                     ),
                   ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        SpacingScale.s20,
-                        SpacingScale.s20,
-                        SpacingScale.s20,
-                        // Clears the floating "complete details" pill: it
-                        // lives outside this scrollable, so without the
-                        // reserve it covers the last card.
-                        CompleteFichaOverlay.scrollReserve(context),
-                      ),
-                      child: detailContent,
-                    ),
-                  ),
+                  detailContent,
                 ],
-              );
-            },
-          ),
-          if (_canEditRecording) _completeFichaOverlay(recording),
-        ],
+              ),
+            ),
+            if (_canEditRecording) _completeFichaOverlay(recording),
+          ],
+        ),
       ),
     );
   }
