@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart' show Locale, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/disk_space.dart' as disk_space;
@@ -93,6 +94,10 @@ class SyncNotifier extends Notifier<SyncState> {
     _initConnectivity();
     _recordingsSub = _recordingRepo.watchChanges().listen(
       (_) => _refreshPendingCount(),
+    );
+    ref.listen(
+      authNotifierProvider.select((s) => s.currentUser?.id),
+      (_, _) => _refreshPendingCount(),
     );
     return const SyncState();
   }
@@ -481,9 +486,10 @@ class SyncNotifier extends Notifier<SyncState> {
   /// one, so the number and the rows cannot disagree about what a pending
   /// upload is.
   Future<void> _refreshPendingCount() async {
+    final userId = ref.read(authNotifierProvider).currentUser?.id;
     final (pending, owingEdits) = await (
-      _recordingRepo.getPendingUploads(),
-      _recordingRepo.getPendingMetadataSyncs(),
+      _recordingRepo.getPendingUploadsOf(userId),
+      _recordingRepo.getPendingMetadataSyncsOf(userId),
     ).wait;
     final totalBytes = pending.fold(0, (sum, r) => sum + r.fileSizeBytes);
     final owing = {...pending.map((r) => r.id), ...owingEdits.map((r) => r.id)};

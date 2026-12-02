@@ -8,10 +8,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
@@ -30,6 +33,17 @@ import 'package:oral_collector/features/sync/domain/repositories/connectivity_se
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _SignedInAsU1 extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(
+      id: 'u1',
+      email: 'u1@example.com',
+      isPlatformAdmin: false,
+    ),
+  );
+}
 
 class _MockApi extends Mock implements RecordingApiRepository {}
 
@@ -1633,10 +1647,12 @@ void main() {
             localFilePath: seedFile('waiting.m4a').path,
             recordedAt: DateTime(2026, 1, 1),
             serverId: Value(serverId),
+            userId: const Value('u1'),
           ),
         );
         final container = ProviderContainer(
           overrides: [
+            authNotifierProvider.overrideWith(() => _SignedInAsU1()),
             recordingApiRepositoryProvider.overrideWithValue(api),
             localRecordingRepositoryProvider.overrideWithValue(realLocal),
             connectivityServiceProvider.overrideWithValue(_Offline()),
