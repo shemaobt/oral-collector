@@ -257,12 +257,9 @@ Path: @/lib/features/recording/presentation
   so the row stays `failed_conflict` and the banner keeps offering another
   rename. The inline "already used" warning compares
   `resolveRecordingTitle(text)` — the string the save actually persists — so a
-  trailing space cannot slip a duplicate past it. `RecordingCard` and
-  `RecordingStatusSection` give `failed_conflict` its own label
-  (`recording_statusNameConflict`) instead of the generic failure label — on
-  `RecordingCard` that label now lives in the status icon's
-  `Tooltip`/`semanticLabel` behind its own glyph (`LucideIcons.copy`) rather
-  than painted text (see [./widgets/docs.md](widgets/docs.md)) — and
+  trailing space cannot slip a duplicate past it. `RecordingStatusSection`
+  gives `failed_conflict` its own label (`recording_statusNameConflict`)
+  instead of the generic failure label, and
   `RecordingsListState`'s *pending* filter includes it so a conflicted
   recording stays visible and actionable.
 - **A recording the create rule refuses for its description gets the same
@@ -274,11 +271,9 @@ Path: @/lib/features/recording/presentation
   `RecordingActionBanner` with `recording_descriptionGapMessage` whose action
   opens the edit-details sheet — which validates with the same predicate — and
   `RecordingDetailNotifier.saveDetails` calls `resetAndRetry` after the
-  description write so the row rejoins the queue. `RecordingCard` and
-  `RecordingStatusSection` give it its own label
-  (`recording_statusDescriptionTooShort`) — on `RecordingCard` behind the
-  `LucideIcons.fileText` glyph rather than painted text — and the *pending*
-  filter includes it. The status section's plain retry affordance
+  description write so the row rejoins the queue. `RecordingStatusSection`
+  gives it its own label (`recording_statusDescriptionTooShort`), and the
+  *pending* filter includes it. The status section's plain retry affordance
   deliberately does **not**, since a bare retry would hit the same
   pre-flight.
 - **The two terminal statuses from ENG-377 follow the same pattern, with
@@ -296,9 +291,9 @@ Path: @/lib/features/recording/presentation
   so the screen answers "who may delete this" the same way in all three places.
   Retry is gated nowhere, on the same screen, because requeueing an upload the
   device already owns is not an edit of the recording.
-  Both get their own label on `RecordingCard` and `RecordingStatusSection`
-  (`recording_statusRetriesExhausted`, `recording_statusFileMissing`) and both
-  are matched by the *pending* filter. All five banners
+  The missing-file status gets its own label on `RecordingStatusSection`
+  (`recording_statusFileMissing`), and both statuses are matched by the
+  *pending* filter. All five banners
   (title conflict, description gap, the two ENG-377 additions, and secondary
   collision) live in `RecordingUploadBanners`
   ([./widgets/recording_upload_banners.dart](widgets/recording_upload_banners.dart)),
@@ -371,16 +366,10 @@ Path: @/lib/features/recording/presentation
 - **The recordings list and its leaf cards are end-to-end entity-typed
   (ENG-196).** `recordings_list_screen.dart` reads
   `RecordingsListState.recordings` as `List<LocalRecordingEntity>` and passes
-  each entity straight into `RecordingCard`
-  ([./widgets/recording_card.dart](widgets/recording_card.dart)), whose
-  `recording` prop is now a `LocalRecordingEntity`. ENG-196 deleted the
-  temporary `_entityToCardRow` shim that ENG-197 used to re-hydrate a Drift row
-  for the card, and dropped the screen's orphaned `app_database.dart` import.
-  The card body itself was unchanged at the time (the entity carries the same
-  field names) — ENG-374 later redesigned it into "card V3" and dropped the
-  `formattedDuration` prop this screen used to compute (see
-  [./widgets/docs.md](widgets/docs.md)). Its
-  `isUnclassified` / `hasSecondary` reads now resolve through the entity's
+  each entity straight into its row. ENG-196 deleted the
+  temporary `_entityToCardRow` shim that ENG-197 used to re-hydrate a Drift row,
+  and dropped the screen's orphaned `app_database.dart` import. The
+  `isUnclassified` / `hasSecondary` reads resolve through the entity's
   classification extension (see [../domain/docs.md](../domain/docs.md)) instead
   of the row's. As of ENG-199/ENG-200 the **detail tree is migrated too**: the
   detail-screen section widgets (status / info-grid / quick-actions / hero player
