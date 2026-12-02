@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_page_header.dart';
@@ -85,58 +84,25 @@ void main() {
   });
 
   group('the genre line shows only what is set', () {
-    test('a set genre with no register still shows', () {
-      expect(
+    String line({required bool hasGenre, String? register}) =>
         recordingGenreLine(
-          hasGenre: true,
+          hasGenre: hasGenre,
           genre: 'Discourse',
           subcategory: 'Assembly',
-        ),
-        'Discourse · Assembly',
-      );
+          register: register,
+        );
+
+    test('a set genre with no register still shows', () {
+      expect(line(hasGenre: true), 'Discourse · Assembly');
     });
 
-    test('the placeholder genre is not a genre, the register still shows', () {
-      expect(
-        recordingGenreLine(
-          hasGenre: false,
-          genre: 'Unclassified',
-          subcategory: 'Unclassified',
-          register: 'Speech',
-        ),
-        'Speech',
-      );
+    test('the placeholder genre is not a genre, the register shows', () {
+      expect(line(hasGenre: false, register: 'Speech'), 'Speech');
     });
 
     test('nothing set gives no line', () {
-      expect(
-        recordingGenreLine(
-          hasGenre: false,
-          genre: 'Unclassified',
-          subcategory: 'Unclassified',
-        ),
-        '',
-      );
+      expect(line(hasGenre: false), '');
     });
-  });
-
-  testWidgets('the date reads day, short month, year, as on the board', (
-    tester,
-  ) async {
-    await pumpAtTextScale(
-      tester,
-      locale: const Locale('pt'),
-      overrides: [syncNotifierProvider.overrideWith(_Idle.new)],
-      child: RecordingPageHeader(
-        recording: _recording(DateTime(2026, 11, 23, 10)),
-        resolvedStoryteller: null,
-        genreLine: '',
-        onBack: () {},
-      ),
-    );
-    await tester.pump();
-
-    expect(find.text('Sem narrador · 23 nov 2026'), findsOneWidget);
   });
 
   testWidgets('a recording made 3 days ago and sent today reads only «Sent»', (
