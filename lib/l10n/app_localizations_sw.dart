@@ -2665,7 +2665,19 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'Wasimulizi hawajasawazishwa bado. Unganisha kwa intaneti ili kuwapakia.';
+      'Hakuna intaneti. Wasimulizi wataonekana ukiunganishwa.';
+
+  @override
+  String get storyteller_searchByNameOrPlace => 'Tafuta kwa jina au mahali';
+
+  @override
+  String get storyteller_recent => 'Wa hivi karibuni';
+
+  @override
+  String get storyteller_all => 'Wote';
+
+  @override
+  String get storyteller_newOne => 'Msimulizi mpya';
 
   @override
   String get storyteller_assign => 'Mpangie';

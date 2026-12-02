@@ -4613,8 +4613,32 @@ abstract class AppLocalizations {
   /// No description provided for @storyteller_offlineNoCache.
   ///
   /// In en, this message translates to:
-  /// **'Storytellers haven\'t been synced yet. Connect to the internet to load them.'**
+  /// **'No internet. Storytellers appear when you connect.'**
   String get storyteller_offlineNoCache;
+
+  /// No description provided for @storyteller_searchByNameOrPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or place'**
+  String get storyteller_searchByNameOrPlace;
+
+  /// No description provided for @storyteller_recent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get storyteller_recent;
+
+  /// No description provided for @storyteller_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get storyteller_all;
+
+  /// No description provided for @storyteller_newOne.
+  ///
+  /// In en, this message translates to:
+  /// **'New storyteller'**
+  String get storyteller_newOne;
 
   /// No description provided for @storyteller_assign.
   ///

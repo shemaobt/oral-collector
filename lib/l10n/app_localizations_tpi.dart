@@ -2643,7 +2643,19 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'Ol stori man i no bin sinkim yet. Yu mas konek long intenet bai ol i kam.';
+      'Nogat intanet. Ol man bilong stori bai kamap taim yu konek.';
+
+  @override
+  String get storyteller_searchByNameOrPlace => 'Painim long nem o ples';
+
+  @override
+  String get storyteller_recent => 'Nupela';
+
+  @override
+  String get storyteller_all => 'Olgeta';
+
+  @override
+  String get storyteller_newOne => 'Nupela man bilong stori';
 
   @override
   String get storyteller_assign => 'Makim';

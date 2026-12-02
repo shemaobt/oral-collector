@@ -2648,7 +2648,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'لم تتم مزامنة الرواة بعد. اتصل بالإنترنت لتحميلهم.';
+      'لا يوجد إنترنت. يظهر الرواة عند اتصالك.';
+
+  @override
+  String get storyteller_searchByNameOrPlace => 'ابحث بالاسم أو المكان';
+
+  @override
+  String get storyteller_recent => 'الأخيرون';
+
+  @override
+  String get storyteller_all => 'الجميع';
+
+  @override
+  String get storyteller_newOne => 'راوٍ جديد';
 
   @override
   String get storyteller_assign => 'تعيين';

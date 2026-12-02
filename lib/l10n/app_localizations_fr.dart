@@ -2708,7 +2708,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'Les narrateurs n’ont pas encore été synchronisés. Connectez-vous à Internet pour les charger.';
+      'Pas d’internet. Les narrateurs apparaissent dès que vous êtes connecté.';
+
+  @override
+  String get storyteller_searchByNameOrPlace => 'Rechercher par nom ou lieu';
+
+  @override
+  String get storyteller_recent => 'Récents';
+
+  @override
+  String get storyteller_all => 'Tous';
+
+  @override
+  String get storyteller_newOne => 'Nouveau narrateur';
 
   @override
   String get storyteller_assign => 'Attribuer';

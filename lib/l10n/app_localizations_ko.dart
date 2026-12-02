@@ -2554,8 +2554,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_emptyDescription => '프로젝트에 화자를 생성하여 녹음에 할당하세요.';
 
   @override
-  String get storyteller_offlineNoCache =>
-      '화자가 아직 동기화되지 않았습니다. 인터넷에 연결하여 불러오세요.';
+  String get storyteller_offlineNoCache => '인터넷이 없습니다. 연결하면 화자가 나타납니다.';
+
+  @override
+  String get storyteller_searchByNameOrPlace => '이름이나 장소로 검색';
+
+  @override
+  String get storyteller_recent => '최근';
+
+  @override
+  String get storyteller_all => '모두';
+
+  @override
+  String get storyteller_newOne => '새 화자';
 
   @override
   String get storyteller_assign => '지정';
