@@ -2350,23 +2350,42 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_noDevicesFound => 'Nenhum microfone encontrado';
 
   @override
-  String get recording_storageLowWarnTitle => 'Pouco armazenamento';
+  String get recording_storageLowWarnTitle => 'Pouco espaço';
 
   @override
   String recording_storageLowWarnBody(int minutes) {
-    return 'Cerca de $minutes min de gravação disponíveis. Continuar?';
+    return 'Cabem cerca de $minutes minutos de gravação.';
   }
 
   @override
-  String get recording_storageRefuseTitle => 'Sem armazenamento suficiente';
+  String get recording_storageRefuseTitle => 'Sem espaço para gravar';
 
   @override
   String get recording_storageRefuseBody =>
-      'Libere espaço neste dispositivo antes de gravar.';
+      'Apague do aparelho o que já foi enviado.';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return 'Armazenamento crítico — cerca de $minutes min restantes. Considere parar em breve.';
+  String get recording_storageNotNow => 'Agora não';
+
+  @override
+  String get recording_storageFree => 'Liberar espaço';
+
+  @override
+  String get recording_storageRecord => 'Gravar';
+
+  @override
+  String get recording_storageBandTitle => 'Pouco espaço.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Cabem cerca de $minutes minutos.',
+      one: 'Cabe cerca de 1 minuto.',
+      zero: 'Cabe menos de 1 minuto.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2381,9 +2400,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get recording_continuedInBackground =>
       'A gravação continuou em segundo plano.';
-
-  @override
-  String get recording_continue => 'Continuar';
 
   @override
   String get recording_cancel => 'Cancelar';

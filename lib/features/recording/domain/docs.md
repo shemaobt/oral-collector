@@ -117,15 +117,8 @@ Path: @/lib/features/recording/domain
   ([/lib/shared/utils/recording_description.dart](../../../shared/utils/recording_description.dart))
   already expose answer instead — otherwise a recording captured minutes ago
   would read as complete while its maker is still there to finish it.
-  `pendencyKindForCode` and its inverse `reviewFlagCodeFor` (ENG-381) both
-  derive from `_knownCodes` — one forward, one built by inverting the same
-  map — so a code and a kind can never disagree about which one names the
-  other. `reviewFlagCodeFor` is what the recordings-list notifier
-  ([../presentation/notifiers/docs.md](../presentation/notifiers/docs.md))
-  sends as the `review_flag` query parameter when the list is opened narrowed to
-  one pendency: the enum stays total over the server's closed
-  code set, so a code the server would 422 on is unreachable from this path by
-  construction. What this file deliberately does **not** own is the *label*:
+  `pendencyKindForCode` resolves a code from `_knownCodes`, the one table, so
+  a code reads as exactly one kind everywhere. What this file deliberately does **not** own is the *label*:
   `pendencyLabel(AppLocalizations, PendencyKind)` lives on the presentation
   side, at
   [../presentation/pendency_label.dart](../presentation/pendency_label.dart),
