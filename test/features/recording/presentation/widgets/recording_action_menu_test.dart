@@ -106,4 +106,18 @@ void main() {
 
     expect(picked, 'trim');
   });
+
+  testWidgets('the disc is announced only as «More actions»', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _wrap(_menu(isUnclassified: false, onPick: (_) {})),
+    );
+
+    final node = tester.getSemantics(find.byType(PopupMenuButton<String>));
+
+    expect(node.label, isNot(contains('Show menu')));
+    expect(node.tooltip, isEmpty);
+    expect(find.bySemanticsLabel(l10n.common_moreActions), findsOneWidget);
+    handle.dispose();
+  });
 }

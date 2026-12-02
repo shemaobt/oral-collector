@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -10,6 +9,7 @@ import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
+import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/recording_row_state.dart';
 import '../notifiers/recording_session_notifier.dart';
@@ -23,14 +23,18 @@ class RecordingPageHeader extends ConsumerWidget {
     super.key,
     required this.recording,
     required this.resolvedStoryteller,
-    required this.genreLine,
+    this.genreName,
+    this.subcategoryName,
+    this.registerName,
     required this.onBack,
     this.menu,
   });
 
   final LocalRecordingEntity recording;
   final Storyteller? resolvedStoryteller;
-  final String genreLine;
+  final String? genreName;
+  final String? subcategoryName;
+  final String? registerName;
   final VoidCallback onBack;
   final Widget? menu;
 
@@ -58,6 +62,12 @@ class RecordingPageHeader extends ConsumerWidget {
         r.storytellerName ??
         ref.watch(storytellerNamesProvider).valueOrNull?[r.storytellerId];
     final title = r.title?.trim() ?? '';
+    final hasGenre = recordingHasGenre(r.genreId);
+    final genreLine = [
+      if (hasGenre) ?genreName,
+      if (hasGenre) ?subcategoryName,
+      ?registerName,
+    ].join(' · ');
     final muted = text.bodyMedium!.copyWith(
       fontSize: _word,
       color: colors.secondary,
@@ -99,7 +109,7 @@ class RecordingPageHeader extends ConsumerWidget {
               ),
               Text(
                 '${storyteller ?? l10n.recordings_noStoryteller}'
-                ' · ${DateFormat.yMMMd(locale).format(r.recordedAt)}',
+                ' · ${formatDayMonthYear(r.recordedAt, locale)}',
                 style: muted,
               ),
               if (genreLine.isNotEmpty) Text(genreLine, style: muted),
