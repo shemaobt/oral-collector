@@ -71,8 +71,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
 
   ExcludeRangeDraft? _excludeDraft;
 
-  double _zoom = 1.0;
-  double _panFraction = 0.0;
   bool _saving = false;
 
   TrimEditorNotifier get _notifier =>
@@ -926,16 +924,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           playheadFraction: playheadFraction,
           onPlayheadSeek: _seekPlayheadTo,
           onSeekAndPlay: _seekAndPlay,
-          zoom: _zoom,
-          panFraction: _panFraction,
-          onZoomPanChanged: (v) => setState(() {
-            _zoom = v.zoom;
-            _panFraction = v.panFraction;
-          }),
-          onResetZoom: () => setState(() {
-            _zoom = 1.0;
-            _panFraction = 0.0;
-          }),
           onClearAll: () => _notifier.clearAllSplits(),
         ),
       ],
