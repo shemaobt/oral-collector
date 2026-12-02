@@ -861,8 +861,9 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final locale = Localizations.localeOf(context).languageCode;
     final storyteller =
         recording.storytellerName ??
-        ref.watch(storytellerNamesProvider).valueOrNull?[recording
-            .storytellerId];
+        ref
+            .watch(storytellerNamesProvider)
+            .valueOrNull?[recording.storytellerId];
     final name = recording.title?.trim() ?? '';
     final total = formatClock(state.totalDuration);
     final muted = text.bodyMedium!.copyWith(
@@ -935,19 +936,21 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
                       onPressed: _toggleTransport,
                       size: RoundButtonSize.player,
                     ),
-                    Text.rich(
-                      TextSpan(
-                        text: formatClock(_transportPosition),
-                        style: time,
-                        children: [
-                          TextSpan(
-                            text: ' / $total',
-                            style: time.copyWith(
-                              fontWeight: FontWeight.w500,
-                              color: colors.secondary,
+                    Flexible(
+                      child: Text.rich(
+                        TextSpan(
+                          text: formatClock(_transportPosition),
+                          style: time,
+                          children: [
+                            TextSpan(
+                              text: ' / $total',
+                              style: time.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: colors.secondary,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],

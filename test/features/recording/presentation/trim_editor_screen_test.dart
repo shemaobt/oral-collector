@@ -227,6 +227,27 @@ void main() {
     expect(find.byIcon(LucideIcons.downloadCloud), findsNothing);
   });
 
+  testWidgets('a recording of an hour fits the time row at text scale 2.0', (
+    tester,
+  ) async {
+    const hour = Duration(hours: 1, minutes: 5);
+    when(() => player.duration).thenReturn(hour);
+    when(() => player.setFilePath(any())).thenAnswer((_) async => hour);
+    await seed(localFilePath: '/audio/present.m4a');
+    final api = _FakeApiRepo((_) async => throw StateError('not expected'));
+    await pumpAtTextScale(
+      tester,
+      scale: 2.0,
+      size: const Size(360, 800),
+      overrides: overrides(api: api),
+      child: const TrimEditorScreen(recordingId: recordingId),
+    );
+    await settleLoad(tester);
+
+    expect(find.textContaining('1:05:00'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a legacy row whose secondary equals its primary cannot be '
       'split, and says why instead of opening the editor (ENG-72)', (
     tester,
