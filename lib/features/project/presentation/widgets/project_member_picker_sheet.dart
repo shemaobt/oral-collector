@@ -92,7 +92,7 @@ class _ProjectMemberPickerSheetState
             return (m.displayName ?? '').toLowerCase().contains(q) ||
                 m.email.toLowerCase().contains(q);
           }).toList();
-    final showAll = widget.includeAll;
+    final showAll = widget.includeAll && q.isEmpty;
 
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return SafeArea(
@@ -145,9 +145,7 @@ class _ProjectMemberPickerSheetState
                     for (final (i, m) in members.indexed)
                       _MemberRow(
                         last: i == members.length - 1,
-                        title: m.userId == myId && m.displayName == null
-                            ? l10n.filter_userYou(m.email)
-                            : m.displayName ?? m.email,
+                        title: m.displayName ?? m.email,
                         detail: m.displayName == null
                             ? null
                             : m.userId == myId
