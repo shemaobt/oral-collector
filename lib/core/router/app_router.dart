@@ -133,12 +133,11 @@ List<RouteBase> _routesFor(
       builder: (context, state) => const KitCatalogueScreen(),
     ),
 
-  GoRoute(
-    path: '/microphone-blocked',
-    builder: (context, state) => const MicrophoneBlockedScreen(),
-  ),
-
   if (!isWeb) ...[
+    GoRoute(
+      path: '/microphone-blocked',
+      builder: (context, state) => const MicrophoneBlockedScreen(),
+    ),
     GoRoute(
       path: '/quick-record',
       redirect: _requireActiveProject(ref),

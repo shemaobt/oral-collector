@@ -464,7 +464,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final hasPermission = await recorder.hasPermission();
     if (!hasPermission) {
       await recorder.dispose();
-      _microphoneBlocked = true;
       return false;
     }
 

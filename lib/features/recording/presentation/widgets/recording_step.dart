@@ -193,8 +193,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   }
 
   void _openBlockedScreenIfRefused(RecordingSessionNotifier notifier) {
-    if (!mounted || ref.read(isWebPlatformProvider)) return;
-    if (notifier.isMicrophoneBlocked()) {
+    if (mounted && notifier.isMicrophoneBlocked()) {
       unawaited(context.push('/microphone-blocked'));
     }
   }
