@@ -1,10 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/observability/error_reporter.dart';
+import '../../../core/router/navigation.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../recording/presentation/widgets/finish_recording_first.dart';
@@ -34,10 +33,8 @@ Future<void> openWithProjectActive(
   }
   if (!context.mounted) return;
   beforeOpen?.call();
-  if (ref.read(isWebPlatformProvider)) {
-    context.go(location);
-    return;
+  if (!ref.read(isWebPlatformProvider)) {
+    ref.read(recordingsBackToProvider.notifier).state = backTo;
   }
-  context.go(backTo);
-  unawaited(context.push<void>(location));
+  context.go(location);
 }

@@ -30,6 +30,7 @@ import '../../features/storyteller/presentation/storyteller_form_screen.dart';
 import '../../features/storyteller/presentation/storytellers_list_screen.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../../shared/widgets/app_shell/tab_fade.dart';
+import '../../shared/widgets/back_to_origin.dart';
 import '../auth/auth_notifier.dart';
 import '../config/recording_config.dart';
 import 'tab_visits.dart';
@@ -201,7 +202,7 @@ List<RouteBase> _routesFor(
 
   StatefulShellRoute(
     builder: (context, state, navigationShell) =>
-        AppShell(navigationShell: navigationShell),
+        BackToOrigin(child: AppShell(navigationShell: navigationShell)),
     navigatorContainerBuilder: (context, navigationShell, children) =>
         TabFade(currentIndex: navigationShell.currentIndex, children: children),
     branches: [

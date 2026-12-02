@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 
+final recordingsBackToProvider = StateProvider<String?>((_) => null);
+
 Future<T?> openScreen<T>(BuildContext context, WidgetRef ref, String location) {
   if (ref.read(isWebPlatformProvider)) {
     context.go(location);
