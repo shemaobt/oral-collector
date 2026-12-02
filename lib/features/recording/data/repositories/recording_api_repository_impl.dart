@@ -40,6 +40,7 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
     int offset = 0,
     int limit = 50,
     String? title,
+    String? uploadStatus,
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
@@ -49,6 +50,7 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
       'offset': '$offset',
       'limit': '$limit',
       if (title != null && title.isNotEmpty) 'title': title,
+      'upload_status': ?uploadStatus,
       if (reviewFlag != null && reviewFlag.isNotEmpty)
         'review_flag': reviewFlag,
       if (anyReviewFlag) 'any_review_flag': 'true',
