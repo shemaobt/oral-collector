@@ -256,6 +256,29 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
+  testWidgets('a «Descartar» while the undone notice is still leaving counts '
+      'only itself', (tester) async {
+    await _open(tester);
+
+    await _discard(tester, '0:45');
+    await tester.tap(find.text('Desfazer'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('3:12'),
+          matching: find.byType(ParaSalvarRow),
+        ),
+        matching: find.text('Descartar'),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Gravação descartada'), findsOneWidget);
+    expect(find.text('2 gravações descartadas'), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('after the notice leaves, the count starts again at one', (
     tester,
   ) async {
