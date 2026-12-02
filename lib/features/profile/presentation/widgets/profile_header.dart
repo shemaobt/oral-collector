@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
@@ -12,6 +13,8 @@ import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/domain/entities/user.dart';
 
 const double _photo = 88;
+const double _overhangEnd = 4;
+const double _overhangBottom = 2;
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
@@ -39,7 +42,7 @@ class ProfileHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 0),
       child: Row(
-        spacing: SpacingScale.s20,
+        spacing: SpacingScale.s16,
         children: [
           Semantics(
             label: l10n.profile_changePhoto,
@@ -48,46 +51,56 @@ class ProfileHeader extends StatelessWidget {
             onTap: isUploadingAvatar ? null : onPickAvatar,
             child: Pressable(
               onTap: isUploadingAvatar ? null : onPickAvatar,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  UserAvatar(
-                    radius: _photo / 2,
-                    avatarUrl: user?.avatarUrl,
-                    displayName: name,
-                    email: user?.email,
-                  ),
-                  if (isUploadingAvatar)
-                    Container(
-                      width: _photo,
-                      height: _photo,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.black.withValues(alpha: 0.5),
-                      ),
-                      child: const Center(
-                        child: SizedBox(
-                          width: SpacingScale.s28,
-                          height: SpacingScale.s28,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    const PositionedDirectional(
-                      end: -4,
-                      bottom: -2,
-                      child: AppDisc(
-                        size: DiscSize.small,
-                        tone: DiscTone.action,
-                        child: BrushSign(Sign.camera),
+              child: SizedBox(
+                width: _photo + _overhangEnd,
+                height: _photo + _overhangBottom,
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      start: 0,
+                      top: 0,
+                      child: UserAvatar(
+                        radius: _photo / 2,
+                        avatarUrl: user?.avatarUrl,
+                        displayName: name,
+                        email: user?.email,
                       ),
                     ),
-                ],
+                    if (isUploadingAvatar)
+                      PositionedDirectional(
+                        start: 0,
+                        top: 0,
+                        child: Container(
+                          width: _photo,
+                          height: _photo,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.black.withValues(alpha: 0.5),
+                          ),
+                          child: const Center(
+                            child: SizedBox(
+                              width: SpacingScale.s28,
+                              height: SpacingScale.s28,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: AppColors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      const PositionedDirectional(
+                        end: 0,
+                        bottom: 0,
+                        child: AppDisc(
+                          size: DiscSize.small,
+                          tone: DiscTone.action,
+                          child: BrushSign(Sign.camera),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -100,17 +113,14 @@ class ProfileHeader extends StatelessWidget {
                   name ?? l10n.profile_setYourName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.016 * 24,
-                    color: name != null ? null : colors.secondary,
+                  style: AppTheme.innerTitle(
+                    name != null ? colors.foreground : colors.secondary,
                   ),
                 ),
                 if (user?.email != null)
                   Text(
                     user!.email,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontSize: 15,
                       color: colors.secondary,
                     ),
                   ),
