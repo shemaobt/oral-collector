@@ -108,11 +108,13 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
                   ],
                 ),
               ),
-              AppButton(
-                label: l10n.recovery_save,
-                tone: HandCutButtonTone.quiet,
-                size: HandCutButtonSize.small,
-                onPressed: widget.onSave,
+              Flexible(
+                child: AppButton(
+                  label: l10n.recovery_save,
+                  tone: HandCutButtonTone.quiet,
+                  size: HandCutButtonSize.small,
+                  onPressed: widget.onSave,
+                ),
               ),
             ],
           ),
