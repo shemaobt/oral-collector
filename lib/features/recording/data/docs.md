@@ -38,7 +38,7 @@ Path: @/lib/features/recording/data
 - The sync feature
   ([/lib/features/sync/](../../sync/)) reads
   `localRecordingRepositoryProvider` to enumerate pending uploads
-  (`getPendingUploads`, `getPendingWebUploads`) and to mark rows as
+  (`getPendingUploadsOf`, `getPendingWebUploads`) and to mark rows as
   `uploading` / `uploaded` / `failed`. Those two queries also define the
   **order the upload queue is drained in** (`createdAt ASC, id ASC`, FIFO by
   enqueue time); the sync engine consumes the list in that order (applying its

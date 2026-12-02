@@ -128,7 +128,7 @@ Enforcement points on the client:
 
 ## Upload trigger after split (client)
 
-The upload pipeline is pull-based: `SyncNotifier.processQueue` reads `getPendingUploads()` via `.get()`, not `.watch()`, so inserting rows with `uploadStatus='local'` does not by itself wake the sync engine. Every call site that creates local recordings is responsible for kicking the queue explicitly afterwards (`unawaited(syncNotifier.processQueue())`) — see `confirmation_step.dart`, `file_import_screen.dart`, and the trim editor.
+The upload pipeline is pull-based: `SyncNotifier.processQueue` reads `getPendingUploadsOf()` via `.get()`, not `.watch()`, so inserting rows with `uploadStatus='local'` does not by itself wake the sync engine. Every call site that creates local recordings is responsible for kicking the queue explicitly afterwards (`unawaited(syncNotifier.processQueue())`) — see `confirmation_step.dart`, `file_import_screen.dart`, and the trim editor.
 
 A `boostOnly` save is in the same position and kicks the queue the same way, from `RecordingBoostPersister` — its row goes back to `uploadStatus='local'` rather than being inserted, but the queue is just as pull-based about it.
 

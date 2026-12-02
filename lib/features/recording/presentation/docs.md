@@ -279,7 +279,7 @@ Path: @/lib/features/recording/presentation
 - **The two terminal statuses from ENG-377 follow the same pattern, with
   different exits.** `failed_exhausted` (the upload spent its retry budget)
   and `failed_missing_file` (the audio is no longer on the device) leave
-  `getPendingUploads`, so the detail screen and the list are where the user
+  `getPendingUploadsOf`, so the detail screen and the list are where the user
   meets them. The exhausted banner offers `detail_retry` wired to
   `resetAndRetry` — and unlike the two statuses above, `failed_exhausted` *is*
   included in the status section's plain retry affordance, because a retry is
@@ -495,7 +495,7 @@ Path: @/lib/features/recording/presentation
   maps any thrown exception to `rejected` under `kIsWeb`), not a
   `savedLocallyOnly`.
   **A `savedLocallyOnly` edit resends itself as of ENG-403 — the user no
-  longer has to repeat it online.** `getPendingUploads` (the upload queue's
+  longer has to repeat it online.** `getPendingUploadsOf` (the upload queue's
   source, see [../data/repositories/docs.md](../data/repositories/docs.md))
   only selects `uploadStatus` in `{'local', 'failed', 'uploading'}`, and none
   of the metadata mutations touch `uploadStatus`, so the edit was never going
