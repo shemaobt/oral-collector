@@ -867,16 +867,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => '업로드됨';
-
-  @override
   String get recording_statusUploading => '업로드 중';
-
-  @override
-  String get recording_statusFailed => '실패';
-
-  @override
-  String get recording_statusLocal => '로컬';
 
   @override
   String get sendState_onDevice => '기기에 있음';
@@ -938,9 +929,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get recording_descriptionGapMessage =>
       '설명을 더 길게 작성해야 이 녹음을 업로드할 수 있습니다.';
-
-  @override
-  String get recording_statusRetriesExhausted => '재시도 횟수 소진';
 
   @override
   String get recording_statusFileMissing => '오디오 파일 없음';
@@ -1122,6 +1110,32 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get import_title => '오디오 가져오기';
+
+  @override
+  String get import_introTitle => '기기에서 오디오 가져오기';
+
+  @override
+  String get import_introNote => '정보는 나중에 채우면 됩니다.';
+
+  @override
+  String get import_chooseFiles => '파일 선택';
+
+  @override
+  String get import_formatsLine => 'MP3, WAV, M4A 또는 OGG · 파일당 최대 2GB';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개 읽는 중…',
+      one: '오디오 1개 읽는 중…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => '오디오를 읽는 중';
 
   @override
   String get import_selectGenre => '장르 선택';
@@ -2026,9 +2040,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filter_missingDescription => '설명 없음';
 
   @override
-  String get filter_allGenres => '모든 장르';
-
-  @override
   String get detail_duration => '길이';
 
   @override
@@ -2228,9 +2239,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_alsoClassifiedAs => '다음으로도 분류됨';
 
   @override
-  String get recording_alsoClassifiedAsTooltip => '대체 분류 있음';
-
-  @override
   String get recording_addAlternative => '대체 분류 추가';
 
   @override
@@ -2259,29 +2267,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_unclassifiedSubcategoryDesc => '아직 분류를 기다리는 녹음을 담고 있습니다';
 
   @override
-  String get recording_inputSource => '입력';
+  String get recording_selectMicrophone => '마이크';
 
   @override
-  String get recording_selectMicrophone => '마이크 선택';
+  String get recording_builtInMicrophone => '기기 기본값';
 
   @override
-  String get recording_builtInMicrophone => '시스템 기본값';
+  String get recording_micPermissionNeeded => '목록을 보려면 마이크를 허용하세요.';
 
   @override
-  String get recording_micPermissionNeeded => '장치 이름을 보려면 마이크 액세스를 허용하세요';
+  String get recording_micPermissionButton => '허용';
 
   @override
-  String get recording_micPermissionButton => '권한 부여';
+  String get recording_micPermissionDenied => '마이크가 기기 설정에서 차단되어 있습니다.';
 
   @override
-  String get recording_micPermissionDenied =>
-      '마이크 권한이 거부되었습니다. 브라우저 또는 시스템 설정에서 활성화하세요.';
-
-  @override
-  String get recording_micPermissionTitle => '마이크 액세스 필요';
-
-  @override
-  String get recording_noDevicesFound => '마이크를 찾을 수 없습니다';
+  String get recording_noDevicesFound => '마이크를 찾을 수 없습니다. 기기 기본값을 사용합니다.';
 
   @override
   String get recording_storageLowWarnTitle => '공간이 부족합니다';
@@ -2576,8 +2577,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_emptyDescription => '프로젝트에 화자를 생성하여 녹음에 할당하세요.';
 
   @override
-  String get storyteller_offlineNoCache =>
-      '화자가 아직 동기화되지 않았습니다. 인터넷에 연결하여 불러오세요.';
+  String get storyteller_offlineNoCache => '인터넷이 없습니다. 연결하면 화자가 나타납니다.';
+
+  @override
+  String get storyteller_searchByNameOrPlace => '이름이나 장소로 검색';
+
+  @override
+  String get storyteller_recent => '최근';
+
+  @override
+  String get storyteller_all => '모두';
+
+  @override
+  String get storyteller_newOne => '새 화자';
 
   @override
   String get storyteller_assign => '지정';
@@ -2592,9 +2604,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return '$age살';
   }
-
-  @override
-  String get filters_buttonLabel => '필터';
 
   @override
   String get filters_sheetTitle => '필터';
@@ -2652,6 +2661,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get filter_userAll => '모든 사용자';
+
+  @override
+  String get filter_userSearchHint => '이름 또는 이메일로 검색';
+
+  @override
+  String filter_userYou(String email) {
+    return '나 · $email';
+  }
 
   @override
   String get filter_storytellerAll => '모든 화자';
@@ -2780,6 +2797,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_setYourName => '이름 설정';
+
+  @override
+  String get profile_changePhoto => '사진 바꾸기';
+
+  @override
+  String get profile_edit => '편집';
 
   @override
   String get profile_inviteAcceptFailed => '초대 수락 실패';
@@ -2981,9 +3004,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recovery_backToList => '나중에';
 
   @override
-  String get upload_pausedWhileRecording => '녹음 중 업로드 일시 중지됨';
-
-  @override
   String get upload_inProgressNotificationTitle => '녹음 업로드 중';
 
   @override
@@ -3043,16 +3063,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_pendencyStorytellerContext => '이 이야기를 들려주는 사람입니다.';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '입력할 항목 $count개',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => '구간 제외';

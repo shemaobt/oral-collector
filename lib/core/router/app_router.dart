@@ -197,6 +197,7 @@ List<RouteBase> _routesFor(
       redirect: (context, state) => '/profile',
       builder: (context, state) => const AdminDashboardScreen(),
     ),
+    ..._profileRoutes(),
   ],
 
   StatefulShellRoute(
@@ -206,7 +207,7 @@ List<RouteBase> _routesFor(
         TabFade(currentIndex: navigationShell.currentIndex, children: children),
     branches: [
       for (final tab in ShellTab.values)
-        if (isWeb || tab != ShellTab.admin)
+        if (isWeb || (tab != ShellTab.profile && tab != ShellTab.admin))
           StatefulShellBranch(
             routes: switch (tab) {
               ShellTab.home => _homeRoutes(isWeb: isWeb),
