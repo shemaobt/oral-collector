@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_page_header.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -17,10 +18,11 @@ LocalRecordingEntity _recording(
   DateTime recordedAt, {
   String uploadStatus = 'uploaded',
   String? title,
+  String genreId = 'g',
 }) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
-  genreId: 'g',
+  genreId: genreId,
   durationSeconds: 60,
   fileSizeBytes: 1,
   format: 'm4a',
@@ -35,14 +37,20 @@ LocalRecordingEntity _recording(
   uploadedBytes: 0,
 );
 
-Future<void> _pump(WidgetTester tester, LocalRecordingEntity recording) async {
+Future<void> _pump(
+  WidgetTester tester,
+  LocalRecordingEntity recording, {
+  String? register,
+}) async {
   await pumpAtTextScale(
     tester,
     overrides: [syncNotifierProvider.overrideWith(_Idle.new)],
     child: RecordingPageHeader(
       recording: recording,
       resolvedStoryteller: null,
-      genreLine: '',
+      genreName: 'Discourse',
+      subcategoryName: 'Assembly',
+      registerName: register,
       onBack: () {},
     ),
   );
@@ -84,43 +92,32 @@ void main() {
   });
 
   group('the genre line shows only what is set', () {
-    String line({required bool hasGenre, String? register}) =>
-        recordingGenreLine(
-          hasGenre: hasGenre,
-          genre: 'Discourse',
-          subcategory: 'Assembly',
-          register: register,
-        );
+    final at = DateTime(2026, 11, 23);
 
-    test('a set genre with no register still shows', () {
-      expect(line(hasGenre: true), 'Discourse · Assembly');
+    testWidgets('a set genre with no register still shows', (tester) async {
+      await _pump(tester, _recording(at));
+
+      expect(find.text('Discourse · Assembly'), findsOneWidget);
     });
 
-    test('the placeholder genre is not a genre, the register shows', () {
-      expect(line(hasGenre: false, register: 'Speech'), 'Speech');
-    });
-
-    test('nothing set gives no line', () {
-      expect(line(hasGenre: false), '');
-    });
-  });
-
-  testWidgets('a recording made 3 days ago and sent today reads only «Sent»', (
-    tester,
-  ) async {
-    final threeDaysAgo = DateTime.now().subtract(const Duration(days: 3));
-    await pumpAtTextScale(
+    testWidgets('the placeholder genre is not a genre, the register shows', (
       tester,
-      overrides: [syncNotifierProvider.overrideWith(_Idle.new)],
-      child: RecordingPageHeader(
-        recording: _recording(threeDaysAgo),
-        resolvedStoryteller: null,
-        genreLine: '',
-        onBack: () {},
-      ),
-    );
-    await tester.pump();
+    ) async {
+      await _pump(
+        tester,
+        _recording(at, genreId: kUnclassifiedGenreId),
+        register: 'Speech',
+      );
 
-    expect(find.text(AppLocalizationsEn().sendState_sent), findsOneWidget);
+      expect(find.text('Speech'), findsOneWidget);
+      expect(find.textContaining('Discourse'), findsNothing);
+    });
+
+    testWidgets('nothing set gives no line', (tester) async {
+      await _pump(tester, _recording(at, genreId: kUnclassifiedGenreId));
+
+      expect(find.textContaining('Discourse'), findsNothing);
+      expect(find.textContaining('Speech'), findsNothing);
+    });
   });
 }

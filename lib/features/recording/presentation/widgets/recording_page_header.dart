@@ -9,6 +9,7 @@ import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
+import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/recording_row_state.dart';
 import '../notifiers/recording_session_notifier.dart';
@@ -17,26 +18,23 @@ import '../notifiers/storyteller_names_provider.dart';
 const double _rowHeight = 48;
 const double _word = 15;
 
-String recordingGenreLine({
-  required bool hasGenre,
-  String? genre,
-  String? subcategory,
-  String? register,
-}) => [if (hasGenre) ?genre, if (hasGenre) ?subcategory, ?register].join(' · ');
-
 class RecordingPageHeader extends ConsumerWidget {
   const RecordingPageHeader({
     super.key,
     required this.recording,
     required this.resolvedStoryteller,
-    required this.genreLine,
+    this.genreName,
+    this.subcategoryName,
+    this.registerName,
     required this.onBack,
     this.menu,
   });
 
   final LocalRecordingEntity recording;
   final Storyteller? resolvedStoryteller;
-  final String genreLine;
+  final String? genreName;
+  final String? subcategoryName;
+  final String? registerName;
   final VoidCallback onBack;
   final Widget? menu;
 
@@ -64,6 +62,12 @@ class RecordingPageHeader extends ConsumerWidget {
         r.storytellerName ??
         ref.watch(storytellerNamesProvider).valueOrNull?[r.storytellerId];
     final title = r.title?.trim() ?? '';
+    final hasGenre = recordingHasGenre(r.genreId);
+    final genreLine = [
+      if (hasGenre) ?genreName,
+      if (hasGenre) ?subcategoryName,
+      ?registerName,
+    ].join(' · ');
     final muted = text.bodyMedium!.copyWith(
       fontSize: _word,
       color: colors.secondary,

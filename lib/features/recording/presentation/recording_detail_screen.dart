@@ -1011,12 +1011,9 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
                   RecordingPageHeader(
                     recording: recording,
                     resolvedStoryteller: state.resolvedStoryteller,
-                    genreLine: recordingGenreLine(
-                      hasGenre: recordingHasGenre(recording.genreId),
-                      genre: genreName,
-                      subcategory: subcategoryName,
-                      register: registerName,
-                    ),
+                    genreName: genreName,
+                    subcategoryName: subcategoryName,
+                    registerName: registerName,
                     onBack: () => popOrGo(context, '/recordings'),
                     menu: menuButton,
                   ),
