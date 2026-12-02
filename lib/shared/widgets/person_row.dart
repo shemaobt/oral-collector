@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import 'app_disc.dart';
+import 'app_sheet.dart';
+import 'app_window.dart';
 import 'brush_sign.dart';
+import 'hand_cut_disc.dart';
 import 'pressable.dart';
 
 const double _minHeight = 62;
+const double _disc = 44;
 const double _gap = 14;
 const double _nameSize = 17;
 const double _placeSize = 13;
@@ -31,6 +34,9 @@ class PersonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final fill = AppSheet.contains(context) || AppWindow.contains(context)
+        ? colors.pale
+        : colors.card;
     final place = this.place?.trim();
     return Semantics(
       button: true,
@@ -46,14 +52,19 @@ class PersonRow extends StatelessWidget {
           child: Row(
             spacing: _gap,
             children: [
-              AppDisc(
-                tone: DiscTone.onCard,
-                child: Text(
-                  initials,
-                  style: TextStyle(
-                    fontSize: _initialsSize,
-                    fontWeight: FontWeight.w600,
-                    color: colors.foreground,
+              SizedBox.square(
+                dimension: _disc,
+                child: CustomPaint(
+                  painter: HandCutDiscPainter(fill: fill),
+                  child: Center(
+                    child: Text(
+                      initials,
+                      style: TextStyle(
+                        fontSize: _initialsSize,
+                        fontWeight: FontWeight.w600,
+                        color: colors.foreground,
+                      ),
+                    ),
                   ),
                 ),
               ),
