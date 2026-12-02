@@ -941,7 +941,9 @@ void main() {
             return http.Response(jsonEncode({'code': 'CONFLICT'}), 409);
           }
           if (listStatus != 200) return http.Response('error', listStatus);
-          return http.Response(jsonEncode([held]), 200);
+          final unsent =
+              request.url.queryParameters['upload_status'] == 'local';
+          return http.Response(jsonEncode(unsent ? [held] : []), 200);
         });
         await buildEngine(httpClient).processQueue();
         httpClient.close();

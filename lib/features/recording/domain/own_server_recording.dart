@@ -1,3 +1,5 @@
+import '../../../core/errors/app_exception.dart';
+import '../../../core/network/error_boundary.dart';
 import 'entities/server_recording.dart';
 import 'repositories/recording_api_repository.dart';
 
@@ -25,13 +27,9 @@ bool isOwnServerRecording(ServerRecording server, OwnRecordingClaim claim) =>
     server.projectId == claim.projectId &&
     server.title == claim.title &&
     server.userId == claim.userId &&
-    _wholeSeconds(server.recordedAt) == _wholeSeconds(claim.recordedAt) &&
+    server.recordedAt.isAtSameMomentAs(claim.recordedAt) &&
     server.fileSizeBytes == claim.fileSizeBytes &&
     server.gcsUrl == null;
-
-// The device stores the instant to the second, so finer digits the server kept
-// from a first attempt would make the same recording look like another.
-int _wholeSeconds(DateTime at) => at.millisecondsSinceEpoch ~/ 1000;
 
 /// Null on any doubt: a recording is never taken over on a failed lookup.
 Future<ServerRecording?> findOwnServerRecording(
@@ -39,11 +37,18 @@ Future<ServerRecording?> findOwnServerRecording(
   OwnRecordingClaim claim,
 ) async {
   try {
-    final holders = await api
-        .listRecordings(claim.projectId, title: claim.title, limit: 1)
-        .timeout(_lookupTimeout);
+    final holders = await guard(
+      () => api
+          .listRecordings(
+            claim.projectId,
+            title: claim.title,
+            uploadStatus: 'local',
+            limit: 1,
+          )
+          .timeout(_lookupTimeout),
+    );
     return holders.where((r) => isOwnServerRecording(r, claim)).firstOrNull;
-  } catch (_) {
+  } on AppException {
     return null;
   }
 }
