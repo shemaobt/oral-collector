@@ -265,6 +265,30 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     }
   }
 
+  Widget _emptyList(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ImportDropZone(
+      onFilesDropped: (files) {
+        if (!mounted) return;
+        if (refusedWhileRecording(context, ref)) return;
+        context.push<void>('/import-file', extra: files);
+      },
+      hoverLabel: l10n.import_dropHint,
+      child: EmptyState.sign(
+        sign: Sign.mic,
+        signColor: AppColors.of(context).mic,
+        padding: _emptyPadding(context),
+        title: l10n.recordings_noRecordings,
+        description: l10n.recordings_noRecordingsSubtitle,
+        action: AppButton(
+          label: l10n.nav_record,
+          sign: Sign.mic,
+          onPressed: () => _startRecording(context),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Re-fetch when connectivity is restored
@@ -317,12 +341,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         listState.viewIsEmpty &&
         (isOffline || listState.fetchFailed);
     final waiting = listState.view == RecordingsView.waiting;
-    final projectIsEmpty =
-        !listState.loading &&
-        listState.recordings.isEmpty &&
-        !filterOn &&
-        listState.searchQuery.isEmpty &&
-        listState.view == RecordingsView.all;
+    final projectIsEmpty = listState.projectIsEmpty;
     final activeProject = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject),
     );
@@ -468,32 +487,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       ? SliverFillRemaining(
                           child: pendencyUnanswered
                               ? _MissingUnanswered(offline: isOffline)
-                              : ImportDropZone(
-                                  onFilesDropped: (files) {
-                                    if (!mounted) return;
-                                    if (refusedWhileRecording(context, ref)) {
-                                      return;
-                                    }
-                                    context.push<void>(
-                                      '/import-file',
-                                      extra: files,
-                                    );
-                                  },
-                                  hoverLabel: l10n.import_dropHint,
-                                  child: EmptyState.sign(
-                                    sign: Sign.mic,
-                                    signColor: colors.mic,
-                                    padding: _emptyPadding(context),
-                                    title: l10n.recordings_noRecordings,
-                                    description:
-                                        l10n.recordings_noRecordingsSubtitle,
-                                    action: AppButton(
-                                      label: l10n.nav_record,
-                                      sign: Sign.mic,
-                                      onPressed: () => _startRecording(context),
-                                    ),
-                                  ),
-                                ),
+                              : _emptyList(context),
                         )
                       : SliverPadding(
                           padding: const EdgeInsets.symmetric(

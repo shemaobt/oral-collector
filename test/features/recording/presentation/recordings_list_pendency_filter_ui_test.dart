@@ -271,7 +271,12 @@ void main() {
   for (final web in [true, false]) {
     testWidgets('the selector has ${web ? 'two' : 'three'} views '
         '(web: $web)', (tester) async {
-      await pumpList(tester, flag: null, web: web, listState: _settledEmpty);
+      await pumpList(
+        tester,
+        flag: null,
+        web: web,
+        listState: _settledEmpty.copyWith(recordings: [_entity('r1')]),
+      );
 
       expect(tester.widget<AppSelector>(find.byType(AppSelector)).labels, [
         _l10n.recordings_viewAll,
