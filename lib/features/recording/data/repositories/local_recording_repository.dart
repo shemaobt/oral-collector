@@ -691,9 +691,12 @@ class LocalRecordingRepository {
   /// `watch` over this table re-runs on every unrelated write — an upload's
   /// byte counter among them — and each of those would otherwise rebuild the
   /// whole list.
-  Stream<Map<String, MetadataOutboxEntry>> watchMetadataOutbox() {
+  Stream<Map<String, MetadataOutboxEntry>> watchMetadataOutbox(String? userId) {
+    if (userId == null) return Stream.value(const {});
     return (_db.select(_db.localRecordings)..where(
-          (t) => t.metadataSyncStatus.equals(MetadataSyncStatus.synced).not(),
+          (t) =>
+              t.metadataEditedByUserId.equals(userId) &
+              t.metadataSyncStatus.equals(MetadataSyncStatus.synced).not(),
         ))
         .watch()
         .map((rows) => _keyedByBothIds(rows, _outboxEntry))
@@ -706,9 +709,11 @@ class LocalRecordingRepository {
   /// here that matches a listed copy is a resend; a first upload in flight
   /// matches none. The list shows the server's copy, and a refused, queued or
   /// failed resend leaves that copy untouched.
-  Stream<Map<String, UnsettledUpload>> watchUnsettledUploads() {
+  Stream<Map<String, UnsettledUpload>> watchUnsettledUploads(String? userId) {
+    if (userId == null) return Stream.value(const {});
     return (_db.select(_db.localRecordings)..where(
           (t) =>
+              t.userId.equals(userId) &
               t.serverId.isNotNull() &
               t.uploadStatus.isIn(const ['uploaded', 'verified']).not(),
         ))

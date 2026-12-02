@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/auth_notifier.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/network/authenticated_client.dart';
 import '../../../core/observability/error_reporter.dart';
@@ -64,13 +65,21 @@ final directRecordingUploaderProvider = Provider<DirectRecordingUploader>((
 /// almost always an empty map, and a subscription per row would pay a Drift
 /// query each for it.
 final metadataOutboxProvider = StreamProvider<Map<String, MetadataOutboxEntry>>(
-  (ref) => ref.watch(localRecordingRepositoryProvider).watchMetadataOutbox(),
+  (ref) => ref
+      .watch(localRecordingRepositoryProvider)
+      .watchMetadataOutbox(
+        ref.watch(authNotifierProvider.select((s) => s.currentUser?.id)),
+      ),
 );
 
 /// The device's resend of every recording whose new audio the server has not
 /// confirmed, keyed by local id and by server id.
 final unsettledUploadsProvider = StreamProvider<Map<String, UnsettledUpload>>(
-  (ref) => ref.watch(localRecordingRepositoryProvider).watchUnsettledUploads(),
+  (ref) => ref
+      .watch(localRecordingRepositoryProvider)
+      .watchUnsettledUploads(
+        ref.watch(authNotifierProvider.select((s) => s.currentUser?.id)),
+      ),
 );
 
 final localRecordingStreamProvider =

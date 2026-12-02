@@ -13,6 +13,7 @@ import '../../data/local_recording_to_entity.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/local_recording_repository.dart';
 import '../../data/server_to_local_recording.dart';
+import '../../data/shown_to.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/pending_metadata_field.dart';
 import '../../domain/entities/recording_filter.dart';
@@ -42,6 +43,7 @@ final recordingsListNotifierProvider =
 
 typedef _Question = ({
   String projectId,
+  String? viewer,
   RecordingFilter filter,
   bool anyMissing,
   String search,
@@ -63,7 +65,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   // Bumped on each fetchRecordings; a fetch/loadMore whose generation no longer
   // matches discards its result instead of clobbering a newer fetch.
   int _fetchGeneration = 0;
-  String? _numbersProject;
+  (String, String?)? _numbersAsked;
   // Every server id the current sweep has seen, stamped with the project it
   // was collected under. Null while there is no sweep worth finishing.
   ({String projectId, Set<String> serverIds})? _sweep;
@@ -119,6 +121,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   /// same reason an unrecognised status renders nothing.
   Map<String, MetadataOutboxEntry>? get _outbox =>
       ref.read(metadataOutboxProvider).valueOrNull;
+
+  String? get _viewer => ref.read(authNotifierProvider).currentUser?.id;
 
   Map<String, UnsettledUpload> get _unsettled =>
       ref.read(unsettledUploadsProvider).valueOrNull ?? const {};
@@ -236,13 +240,14 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final online = ref.read(syncNotifierProvider).isOnline;
     final question = (
       projectId: projectId,
+      viewer: _viewer,
       filter: state.filter,
       anyMissing: state.view == RecordingsView.missing,
       search: state.searchQuery,
     );
     final answered = _answered;
-    final sameProject = _numbersProject == projectId;
-    _numbersProject = projectId;
+    final sameProject = _numbersAsked == (projectId, _viewer);
+    _numbersAsked = (projectId, _viewer);
     if (state.view == RecordingsView.waiting) {
       state = state.copyWith(
         device: sameProject ? null : const [],
@@ -483,6 +488,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         held.question !=
             (
               projectId: question.projectId,
+              viewer: question.viewer,
               filter: question.filter,
               anyMissing: question.anyMissing,
               search: '',
@@ -816,8 +822,9 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
 
   Future<List<LocalRecordingEntity>?> _loadLocal(String projectId) async {
     try {
+      final viewer = _viewer;
       final rows = await _localRepo.getAllRecordings(projectId);
-      return rows.map(localRecordingToEntity).toList();
+      return [for (final row in rows) ?entityShownTo(row, viewer)];
     } catch (e, st) {
       _reportUnexpected(e, st);
       return null;
