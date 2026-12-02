@@ -353,8 +353,11 @@ Path: @/lib/features/recording/presentation/notifiers
   `RecordingsListState.filteredRecordings` applies them on the device too,
   for the unsent rows, «Esperando» and an offline list. A filtered pass joins
   only the device rows the server cannot answer for: a sent row's stale local
-  values would otherwise keep it listed. Only the search stays
-  client-side and never refetches. `patchRecordingTitle` rerenders after an
+  values would otherwise keep it listed. «Buscar» (ENG-3311) is sent too, as
+  `search`, 300 ms after the typing pauses or at once when emptied, outside
+  «Esperando»; offline the pass re-reads the device. A searched pass is a
+  filtered one (no sweep). Every pass carries the text and drops the pending
+  wait, so the newest text wins. `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`
   rather than Drift's `Value(...)` wrapper.
 - `setView(RecordingsView)` (ENG-3146) picks «Tudo», «Falta algo» or

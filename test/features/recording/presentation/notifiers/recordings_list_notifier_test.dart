@@ -3505,6 +3505,239 @@ void main() {
     });
   });
 
+  group('a search asks the server', () {
+    String titleOf(int i) => switch (i) {
+      137 => 'The hunter',
+      3 || 180 => 'By the river',
+      _ => 'Story $i',
+    };
+
+    final held = [
+      for (var i = 0; i < 200; i++)
+        ServerRecording(
+          id: 's$i',
+          projectId: 'proj-1',
+          genreId: 'genre-1',
+          title: titleOf(i),
+          durationSeconds: 30,
+          fileSizeBytes: 2048,
+          format: 'm4a',
+          uploadStatus: 'uploaded',
+          cleaningStatus: 'none',
+          recordedAt: DateTime(2026, 2, 1).subtract(Duration(minutes: i)),
+        ),
+    ];
+
+    List<String> idsMatching(String search) => [
+      for (final r in held)
+        if (r.title!.toLowerCase().contains(search.toLowerCase())) r.id,
+    ];
+
+    late List<String> asked;
+    late List<RecordingFilter> askedWith;
+    late Map<String, Completer<void>> gates;
+
+    setUp(() {
+      asked = [];
+      askedWith = [];
+      gates = {};
+      when(() => local.getAllRecordings('proj-1')).thenAnswer((_) async => []);
+      when(
+        () => api.listRecordings(
+          'proj-1',
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          anyReviewFlag: any(named: 'anyReviewFlag'),
+          filter: any(named: 'filter'),
+          search: any(named: 'search'),
+        ),
+      ).thenAnswer((call) async {
+        final named = call.namedArguments;
+        final search = named[#search] as String;
+        asked.add(search);
+        askedWith.add(named[#filter] as RecordingFilter);
+        await gates[search]?.future;
+        final ids = idsMatching(search).toSet();
+        return held
+            .where((r) => ids.contains(r.id))
+            .skip(named[#offset] as int)
+            .take(named[#limit] as int)
+            .toList();
+      });
+    });
+
+    List<String> shown(ProviderContainer c) => [
+      for (final r in c.read(recordingsListNotifierProvider).shownRecordings)
+        r.id,
+    ];
+
+    Future<(ProviderContainer, RecordingsListNotifier)> listed({
+      bool online = true,
+      LocalRecordingRepository? device,
+    }) async {
+      final container = makeContainer(online: online, device: device);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.fetchRecordings();
+      return (container, notifier);
+    }
+
+    Future<void> settle(ProviderContainer c) async {
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await pumpUntil(() {
+        final state = c.read(recordingsListNotifierProvider);
+        return !state.isLoading && !state.isRefreshing;
+      });
+    }
+
+    test('«hunter» finds the one past the first page, 300 ms on', () async {
+      final (container, notifier) = await listed();
+
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+
+      expect(asked, ['', 'hunter']);
+      expect(shown(container), ['s137']);
+    });
+
+    test('«h», «hu», «hun» typed within 300 ms ask once, with «hun»', () async {
+      final (container, notifier) = await listed();
+
+      notifier.setSearchQuery('h');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      notifier.setSearchQuery('hu');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      notifier.setSearchQuery('hun');
+      await settle(container);
+
+      expect(asked, ['', 'hun']);
+    });
+
+    test('a slower answer for «hunter» never replaces «river»', () async {
+      gates['hunter'] = Completer<void>();
+      final (container, notifier) = await listed();
+
+      notifier.setSearchQuery('hunter');
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      notifier.setSearchQuery('river');
+      await settle(container);
+      gates['hunter']!.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(asked, ['', 'hunter', 'river']);
+      expect(shown(container), idsMatching('river'));
+    });
+
+    test('offline, the device rows matching the text, as today', () async {
+      when(() => local.getAllRecordings('proj-1')).thenAnswer(
+        (_) async => [
+          _makeRecording('r1'),
+          _makeRecording('r2').copyWith(title: const Value('hunter at dawn')),
+        ],
+      );
+      final (container, notifier) = await listed(online: false);
+
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+
+      expect(shown(container), ['r2']);
+      expect(asked, isEmpty);
+    });
+
+    test('emptied, the list of before, asked again without text', () async {
+      final (container, notifier) = await listed();
+      final before = shown(container);
+
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+      notifier.setSearchQuery('');
+      await settle(container);
+
+      expect(asked, ['', 'hunter', '']);
+      expect(shown(container), before);
+    });
+
+    test('joins the unsent rows and erases none it did not list', () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final device = LocalRecordingRepository(db);
+      for (final (id, serverId, status) in [
+        ('unsent', null, 'local'),
+        ('sent', 'gone', 'uploaded'),
+      ]) {
+        await device.insertRecording(
+          LocalRecordingsCompanion.insert(
+            id: id,
+            projectId: 'proj-1',
+            genreId: 'genre-1',
+            title: Value('$id hunter'),
+            localFilePath: '',
+            recordedAt: DateTime(2026, 1, 1),
+            serverId: Value(serverId),
+            uploadStatus: Value(status),
+          ),
+        );
+      }
+      when(
+        () => api.getRecording('gone'),
+      ).thenThrow(const ValidationException(statusCode: 404));
+      final (container, notifier) = await listed(device: device);
+
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+
+      expect(shown(container), ['s137', 'unsent']);
+      expect((await device.getRecordingById('sent'))?.serverId, 'gone');
+    });
+
+    test('emptied while «hunter» is awaited: the list of before', () async {
+      gates['hunter'] = Completer<void>();
+      final (container, notifier) = await listed();
+      final before = shown(container);
+
+      notifier.setSearchQuery('hunter');
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      notifier.setSearchQuery('');
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      gates['hunter']!.complete();
+      await settle(container);
+
+      expect(shown(container), before);
+    });
+
+    test('back to the answered text while another is awaited', () async {
+      gates['hunter'] = Completer<void>();
+      final (container, notifier) = await listed();
+      notifier.setSearchQuery('river');
+      await settle(container);
+
+      notifier.setSearchQuery('hunter');
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      notifier.setSearchQuery('river');
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      gates['hunter']!.complete();
+      await settle(container);
+
+      expect(shown(container), idsMatching('river'));
+    });
+
+    test('the connection drops, then emptied: the device rows', () async {
+      when(
+        () => local.getAllRecordings('proj-1'),
+      ).thenAnswer((_) async => [_makeRecording('mine')]);
+      final (container, notifier) = await listed();
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+
+      (container.read(syncNotifierProvider.notifier) as _FakeSyncNotifier)
+          .setOnline(false);
+      notifier.setSearchQuery('');
+      await settle(container);
+
+      expect(shown(container), ['mine']);
+    });
+  });
+
   group('filter preview', () {
     const narrativa = (
       genreId: 'genre-1',
