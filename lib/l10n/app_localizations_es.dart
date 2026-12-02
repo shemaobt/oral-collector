@@ -2188,8 +2188,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count grabaciones sin ficha completa',
-      one: '1 grabación sin ficha completa',
+      other: '$count grabaciones sin ficha completa. Ver cuáles',
+      one: '1 grabación sin ficha completa. Ver cuáles',
     );
     return '$_temp0';
   }

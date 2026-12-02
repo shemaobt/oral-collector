@@ -2173,8 +2173,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count recordings without a complete record',
-      one: '1 recording without a complete record',
+      other: '$count recordings without a complete record. See which',
+      one: '1 recording without a complete record. See which',
     );
     return '$_temp0';
   }
