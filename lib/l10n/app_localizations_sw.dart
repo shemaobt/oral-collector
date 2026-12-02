@@ -2866,6 +2866,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_setYourName => 'Weka jina lako';
 
   @override
+  String get profile_changePhoto => 'Badilisha picha';
+
+  @override
+  String get profile_edit => 'Hariri';
+
+  @override
   String get profile_inviteAcceptFailed => 'Imeshindwa kukubali mwaliko';
 
   @override

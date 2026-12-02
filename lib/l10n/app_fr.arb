@@ -913,6 +913,8 @@
   "a11y_tabLabel": "Onglet {label}",
   "profile_adminBadge": "Admin",
   "profile_setYourName": "Définissez votre nom",
+  "profile_changePhoto": "Changer la photo",
+  "profile_edit": "Modifier",
   "profile_inviteAcceptFailed": "Échec de l'acceptation de l'invitation",
   "profile_inviteDeclineFailed": "Échec du refus de l'invitation",
   "profile_typeDeleteWord": "SUPPRIMER",

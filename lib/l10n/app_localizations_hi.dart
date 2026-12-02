@@ -2866,6 +2866,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_setYourName => 'अपना नाम दर्ज करें';
 
   @override
+  String get profile_changePhoto => 'फ़ोटो बदलें';
+
+  @override
+  String get profile_edit => 'संपादित करें';
+
+  @override
   String get profile_inviteAcceptFailed => 'आमंत्रण स्वीकार करने में विफल';
 
   @override

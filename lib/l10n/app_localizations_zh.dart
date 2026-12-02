@@ -2731,6 +2731,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_setYourName => '设置您的姓名';
 
   @override
+  String get profile_changePhoto => '更换照片';
+
+  @override
+  String get profile_edit => '编辑';
+
+  @override
   String get profile_inviteAcceptFailed => '接受邀请失败';
 
   @override

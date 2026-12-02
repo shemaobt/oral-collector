@@ -913,6 +913,8 @@
   "a11y_tabLabel": "{label} टैब",
   "profile_adminBadge": "व्यवस्थापक",
   "profile_setYourName": "अपना नाम दर्ज करें",
+  "profile_changePhoto": "फ़ोटो बदलें",
+  "profile_edit": "संपादित करें",
   "profile_inviteAcceptFailed": "आमंत्रण स्वीकार करने में विफल",
   "profile_inviteDeclineFailed": "आमंत्रण अस्वीकार करने में विफल",
   "profile_typeDeleteWord": "हटाएं",

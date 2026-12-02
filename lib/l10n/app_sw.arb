@@ -913,6 +913,8 @@
   "a11y_tabLabel": "Kichupo cha {label}",
   "profile_adminBadge": "Msimamizi",
   "profile_setYourName": "Weka jina lako",
+  "profile_changePhoto": "Badilisha picha",
+  "profile_edit": "Hariri",
   "profile_inviteAcceptFailed": "Imeshindwa kukubali mwaliko",
   "profile_inviteDeclineFailed": "Imeshindwa kukataa mwaliko",
   "profile_typeDeleteWord": "FUTA",

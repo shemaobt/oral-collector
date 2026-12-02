@@ -2869,6 +2869,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_setYourName => 'Set your name';
 
   @override
+  String get profile_changePhoto => 'Change photo';
+
+  @override
+  String get profile_edit => 'Edit';
+
+  @override
   String get profile_inviteAcceptFailed => 'Failed to accept invite';
 
   @override

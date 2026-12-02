@@ -2883,6 +2883,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_setYourName => 'Defina seu nome';
 
   @override
+  String get profile_changePhoto => 'Trocar a foto';
+
+  @override
+  String get profile_edit => 'Editar';
+
+  @override
   String get profile_inviteAcceptFailed => 'Falha ao aceitar convite';
 
   @override

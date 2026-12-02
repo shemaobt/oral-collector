@@ -913,6 +913,8 @@
   "a11y_tabLabel": "{label} 탭",
   "profile_adminBadge": "관리자",
   "profile_setYourName": "이름 설정",
+  "profile_changePhoto": "사진 바꾸기",
+  "profile_edit": "편집",
   "profile_inviteAcceptFailed": "초대 수락 실패",
   "profile_inviteDeclineFailed": "초대 거절 실패",
   "profile_typeDeleteWord": "삭제",

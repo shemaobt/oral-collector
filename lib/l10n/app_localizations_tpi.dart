@@ -2844,6 +2844,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_setYourName => 'Raitim nem bilong yu';
 
   @override
+  String get profile_changePhoto => 'Senisim piksa';
+
+  @override
+  String get profile_edit => 'Editim';
+
+  @override
   String get profile_inviteAcceptFailed => 'I no inap tok yes long singaut';
 
   @override

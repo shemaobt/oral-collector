@@ -939,6 +939,8 @@
   "a11y_tabLabel": "Guia {label}",
   "profile_adminBadge": "Admin",
   "profile_setYourName": "Defina seu nome",
+  "profile_changePhoto": "Trocar a foto",
+  "profile_edit": "Editar",
   "profile_inviteAcceptFailed": "Falha ao aceitar convite",
   "profile_inviteDeclineFailed": "Falha ao recusar convite",
   "profile_typeDeleteWord": "EXCLUIR",

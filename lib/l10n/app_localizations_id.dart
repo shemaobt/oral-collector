@@ -2858,6 +2858,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_setYourName => 'Tetapkan nama Anda';
 
   @override
+  String get profile_changePhoto => 'Ganti foto';
+
+  @override
+  String get profile_edit => 'Ubah';
+
+  @override
   String get profile_inviteAcceptFailed => 'Gagal menerima undangan';
 
   @override

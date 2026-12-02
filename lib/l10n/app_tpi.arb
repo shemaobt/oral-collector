@@ -913,6 +913,8 @@
   "a11y_tabLabel": "Tab {label}",
   "profile_adminBadge": "Admin",
   "profile_setYourName": "Raitim nem bilong yu",
+  "profile_changePhoto": "Senisim piksa",
+  "profile_edit": "Editim",
   "profile_inviteAcceptFailed": "I no inap tok yes long singaut",
   "profile_inviteDeclineFailed": "I no inap tok nogat long singaut",
   "profile_typeDeleteWord": "REMOVIM",

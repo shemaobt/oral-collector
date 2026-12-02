@@ -1445,6 +1445,8 @@
   },
   "profile_adminBadge": "Admin",
   "profile_setYourName": "Set your name",
+  "profile_changePhoto": "Change photo",
+  "profile_edit": "Edit",
   "profile_inviteAcceptFailed": "Failed to accept invite",
   "profile_inviteDeclineFailed": "Failed to decline invite",
   "profile_typeDeleteWord": "DELETE",

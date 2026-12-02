@@ -913,6 +913,8 @@
   "a11y_tabLabel": "Tab {label}",
   "profile_adminBadge": "Admin",
   "profile_setYourName": "Tetapkan nama Anda",
+  "profile_changePhoto": "Ganti foto",
+  "profile_edit": "Ubah",
   "profile_inviteAcceptFailed": "Gagal menerima undangan",
   "profile_inviteDeclineFailed": "Gagal menolak undangan",
   "profile_typeDeleteWord": "HAPUS",
