@@ -2658,7 +2658,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'कथाकार अभी तक सिंक नहीं हुए हैं। इन्हें लोड करने के लिए इंटरनेट से कनेक्ट करें।';
+      'इंटरनेट नहीं है। जुड़ने पर कथावाचक दिखेंगे।';
+
+  @override
+  String get storyteller_searchByNameOrPlace => 'नाम या जगह से खोजें';
+
+  @override
+  String get storyteller_recent => 'हाल के';
+
+  @override
+  String get storyteller_all => 'सभी';
+
+  @override
+  String get storyteller_newOne => 'नया कथावाचक';
 
   @override
   String get storyteller_assign => 'असाइन करें';

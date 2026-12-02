@@ -2650,7 +2650,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'Pencerita belum disinkronkan. Sambungkan ke internet untuk memuatnya.';
+      'Tidak ada internet. Para narator muncul saat Anda terhubung.';
+
+  @override
+  String get storyteller_searchByNameOrPlace =>
+      'Cari berdasarkan nama atau tempat';
+
+  @override
+  String get storyteller_recent => 'Terbaru';
+
+  @override
+  String get storyteller_all => 'Semua';
+
+  @override
+  String get storyteller_newOne => 'Narator baru';
 
   @override
   String get storyteller_assign => 'Tetapkan';

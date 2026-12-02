@@ -2528,7 +2528,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_emptyDescription => '为项目创建讲述者以分配到录音。';
 
   @override
-  String get storyteller_offlineNoCache => '讲述者尚未同步。请联网以加载。';
+  String get storyteller_offlineNoCache => '没有网络。连接后会显示讲述人。';
+
+  @override
+  String get storyteller_searchByNameOrPlace => '按姓名或地点搜索';
+
+  @override
+  String get storyteller_recent => '最近';
+
+  @override
+  String get storyteller_all => '所有人';
+
+  @override
+  String get storyteller_newOne => '新讲述人';
 
   @override
   String get storyteller_assign => '分配';

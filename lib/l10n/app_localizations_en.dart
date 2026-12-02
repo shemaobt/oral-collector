@@ -2662,7 +2662,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'Storytellers haven\'t been synced yet. Connect to the internet to load them.';
+      'No internet. Storytellers appear when you connect.';
+
+  @override
+  String get storyteller_searchByNameOrPlace => 'Search by name or place';
+
+  @override
+  String get storyteller_recent => 'Recent';
+
+  @override
+  String get storyteller_all => 'Everyone';
+
+  @override
+  String get storyteller_newOne => 'New storyteller';
 
   @override
   String get storyteller_assign => 'Assign';
