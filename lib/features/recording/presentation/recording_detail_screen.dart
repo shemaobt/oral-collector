@@ -917,7 +917,10 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       theme: theme,
       formattedDuration: formatDurationLong(recording.durationSeconds),
       formattedDate: formatDateFull(recording.recordedAt),
-      formattedSize: formatFileSize(recording.fileSizeBytes),
+      formattedSize: formatFileSize(
+        recording.fileSizeBytes,
+        locale: l10n.localeName,
+      ),
     );
 
     final statusSection = RecordingStatusSection(
