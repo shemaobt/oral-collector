@@ -25,6 +25,13 @@ const _requeueCompanion = LocalRecordingsCompanion(
   lastRetryAt: Value(null),
 );
 
+bool owesAudio(LocalRecording row) => decodePendingMetadataFields(
+  row.pendingMetadataJson,
+).contains(PendingMetadataField.audio);
+
+String? uploadSenderOf(LocalRecording row) =>
+    owesAudio(row) ? null : row.userId;
+
 class LocalRecordingRepository {
   final AppDatabase _db;
 
@@ -241,7 +248,10 @@ class LocalRecordingRepository {
 
   Future<List<LocalRecording>> getPendingUploadsOf(String? userId) async {
     if (userId == null) return [];
-    return _pendingUploadsWhere(_db.localRecordings.userId.equals(userId));
+    final rows = await _pendingUploadsWhere(
+      _db.localRecordings.userId.equals(userId),
+    );
+    return rows.where((r) => uploadSenderOf(r) == userId).toList();
   }
 
   Future<List<LocalRecording>> _pendingUploadsWhere(Expression<bool> owner) {
