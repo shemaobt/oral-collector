@@ -19,6 +19,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -312,5 +313,18 @@ void main() {
       _terena,
       kosraean,
     ]);
+  });
+
+  testWidgets('the search sign is 18 across, not stretched by the field', (
+    tester,
+  ) async {
+    await openSheet(tester);
+    await openLanguages(tester);
+
+    final sign = find.byWidgetPredicate(
+      (w) => w is BrushSign && w.sign == Sign.search,
+    );
+
+    expect(tester.getSize(sign), const Size.square(18));
   });
 }

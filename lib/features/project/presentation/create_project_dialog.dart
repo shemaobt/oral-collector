@@ -360,10 +360,13 @@ class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
               AppField(
                 controller: _searchController,
                 hint: l10n.project_searchLanguages,
-                prefixIcon: BrushSign(
-                  Sign.search,
-                  size: 18,
-                  color: AppColors.of(context).secondary,
+                prefixIcon: Center(
+                  widthFactor: 1,
+                  child: BrushSign(
+                    Sign.search,
+                    size: 18,
+                    color: AppColors.of(context).secondary,
+                  ),
                 ),
                 onChanged: (v) => setState(() => _query = v),
                 onCard: true,
