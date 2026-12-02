@@ -116,9 +116,12 @@ class _CutWaveCardState extends State<CutWaveCard> {
                             left:
                                 widget.playheadFraction * content -
                                 _playheadWidth / 2,
-                            top: (_bandHeight - _waveHeight) / 2 - _playheadReach,
+                            top:
+                                (_bandHeight - _waveHeight) / 2 -
+                                _playheadReach,
                             bottom:
-                                (_bandHeight - _waveHeight) / 2 - _playheadReach,
+                                (_bandHeight - _waveHeight) / 2 -
+                                _playheadReach,
                             width: _playheadWidth,
                             child: ColoredBox(color: colors.primary),
                           ),
