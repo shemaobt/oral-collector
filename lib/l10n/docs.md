@@ -29,6 +29,7 @@ Path: @/lib/l10n
 - **An entry is accepted per key *and per locale*, with the reason in one line.** `nav_admin` is accepted in es/fr/id/pt/tpi; the same value appearing in Korean is a violation and the gate says so. Write why that word is that language's word — "it is just a label" is how an audit turns into a silencing list. When the call is genuinely arguable, say so in the reason and name the native alternative (three Indonesian entries do). The completeness test deliberately has no allowlist, and this one has to earn its: a missing key can never be legitimate, whereas "Français" in the Portuguese file always is.
 - The gate also prints, without failing, entries whose locales no longer coincide — someone translated them since, and the entry can go.
 - What it cannot see: whether a translation is *good*, or whether it still describes current behaviour. Those stay human review.
+- To hand phrases to a human reader: `dart run tool/make_translation_sheets.dart <start-commit> <out-dir>` writes one CSV per hard-to-read language (ar, hi, id, ko, sw, tpi, zh) with every key new or changed since that commit, and an empty `correction` column.
 
 ### Things to Know
 
