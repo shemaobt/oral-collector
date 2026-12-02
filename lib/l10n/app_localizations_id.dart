@@ -2358,6 +2358,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_storageRecord => 'Rekam';
 
   @override
+  String get recording_micBlockedTitle => 'Mikrofon diblokir';
+
+  @override
+  String get recording_micBlockedBody =>
+      'Izinkan mikrofon di pengaturan perangkat untuk merekam.';
+
+  @override
+  String get recording_micBlockedOpenSettings => 'Buka pengaturan';
+
+  @override
   String get recording_storageBandTitle => 'Ruang sedikit.';
 
   @override

@@ -184,6 +184,10 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           TickerMode.getValuesNotifier(context).value.enabled &&
           ModalRoute.of(context)?.isActive != false,
     );
+    if (mounted &&
+        ref.read(recordingSessionNotifierProvider).microphoneBlocked) {
+      unawaited(context.push('/microphone-blocked'));
+    }
   }
 
   Future<void> _showRefuseDialog() async {

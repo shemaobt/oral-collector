@@ -722,6 +722,9 @@
   "recording_storageNotNow": "Nogat nau",
   "recording_storageFree": "Mekim spes",
   "recording_storageRecord": "Rekodim",
+  "recording_micBlockedTitle": "Maikrofon i pas",
+  "recording_micBlockedBody": "Larim maikrofon long ol seting bilong foun bilong rekodim.",
+  "recording_micBlockedOpenSettings": "Opim ol seting",
   "recording_storageBandTitle": "Spes i liklik.",
   "recording_storageBandBody": "{minutes, plural, =0{Les long wanpela minit tasol.} other{Inap klostu {minutes} minit.}}",
   "@recording_storageBandBody": {

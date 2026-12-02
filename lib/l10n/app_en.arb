@@ -1186,6 +1186,9 @@
   "recording_storageNotNow": "Not now",
   "recording_storageFree": "Free up space",
   "recording_storageRecord": "Record",
+  "recording_micBlockedTitle": "The microphone is blocked",
+  "recording_micBlockedBody": "Allow the microphone in your device settings to record.",
+  "recording_micBlockedOpenSettings": "Open settings",
   "recording_storageBandTitle": "Low space.",
   "recording_storageBandBody": "{minutes, plural, =0{Less than 1 minute fits.} =1{About 1 minute fits.} other{About {minutes} minutes fit.}}",
   "@recording_storageBandBody": {

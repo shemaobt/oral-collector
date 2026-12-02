@@ -33,6 +33,7 @@ import 'package:oral_collector/features/recording/data/services/storage_guard.da
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
+import 'package:oral_collector/features/recording/presentation/microphone_blocked_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -947,6 +948,40 @@ void main() {
 
       expect(find.byType(RecordingStep), findsOneWidget);
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
+      await leave(tester, app);
+    });
+
+    testWidgets('with the microphone refused a tap opens the blocked screen '
+        'and starts no session', (tester) async {
+      when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+      final app = await tapDisc(tester);
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(MicrophoneBlockedScreen), findsOneWidget);
+      expect(app.read(recordingSessionNotifierProvider).sessionId, isNull);
+      expect(await sessions(), isEmpty);
+      await leave(tester, app);
+    });
+
+    testWidgets('on the blocked screen, Abrir ajustes opens the phone '
+        'settings and close goes Home', (tester) async {
+      when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+      var opened = 0;
+      final app = await tapDisc(
+        tester,
+        alsoOverride: [
+          openAppSettingsProvider.overrideWithValue(() async => opened++),
+        ],
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.byType(AppButton));
+      await tester.pump();
+      expect(opened, 1);
+
+      await tester.tap(find.byType(RoundButton));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(HomeScreen), findsOneWidget);
       await leave(tester, app);
     });
 
