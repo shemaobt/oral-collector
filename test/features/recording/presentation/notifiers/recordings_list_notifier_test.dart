@@ -1666,10 +1666,12 @@ void main() {
             localFilePath: seedFile('waiting.m4a').path,
             recordedAt: DateTime(2026, 1, 1),
             serverId: Value(serverId),
+            userId: const Value('u1'),
           ),
         );
         final container = ProviderContainer(
           overrides: [
+            signedInAs('u1'),
             recordingApiRepositoryProvider.overrideWithValue(api),
             localRecordingRepositoryProvider.overrideWithValue(realLocal),
             connectivityServiceProvider.overrideWithValue(_Offline()),

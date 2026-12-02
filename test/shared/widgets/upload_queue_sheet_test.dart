@@ -28,6 +28,7 @@ import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/upload_queue_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/signed_in.dart';
 import '../../support/text_scale.dart';
 
 class _MockConnectivity extends Mock implements ConnectivityService {}
@@ -85,6 +86,7 @@ void main() {
     when(() => engine.processPendingMetadata()).thenAnswer((_) async {});
 
     overrides = [
+      signedInAs('a'),
       connectivityServiceProvider.overrideWithValue(connectivity),
       syncEngineProvider.overrideWithValue(engine),
       localRecordingRepositoryProvider.overrideWithValue(repo),
@@ -104,6 +106,7 @@ void main() {
     String? serverId,
     String metadataSyncStatus = MetadataSyncStatus.synced,
     Set<PendingMetadataField> owes = const {},
+    String owner = 'a',
   }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
@@ -118,6 +121,8 @@ void main() {
         recordedAt: Value(DateTime.utc(2026, 8, 1)),
         metadataSyncStatus: Value(metadataSyncStatus),
         pendingMetadataJson: Value(encodePendingMetadataFields(owes)),
+        userId: Value(owner),
+        metadataEditedByUserId: Value(owes.isEmpty ? null : owner),
       ),
     );
   }

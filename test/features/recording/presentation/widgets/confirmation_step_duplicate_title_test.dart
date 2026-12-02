@@ -42,6 +42,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/person_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../support/signed_in.dart';
 
 const _projectId = 'proj-1';
 
@@ -187,6 +188,7 @@ ProviderContainer _container({
 }) {
   return ProviderContainer(
     overrides: [
+      signedInAs('u1'),
       if (realSync)
         connectivityServiceProvider.overrideWithValue(_Offline())
       else
