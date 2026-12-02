@@ -59,11 +59,13 @@ class RecordingsListScreen extends ConsumerStatefulWidget {
     this.initialGenreId,
     this.initialSubcategoryId,
     this.initialReviewFlag,
+    this.initialMissing = false,
   });
 
   final String? initialGenreId;
   final String? initialSubcategoryId;
   final PendencyKind? initialReviewFlag;
+  final bool initialMissing;
 
   @override
   ConsumerState<RecordingsListScreen> createState() =>
@@ -85,19 +87,22 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   bool _arriving = false;
   final _searchController = TextEditingController();
 
+  static bool _opensMissing(RecordingsListScreen screen) =>
+      screen.initialMissing || screen.initialReviewFlag != null;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
-    final flag = widget.initialReviewFlag;
+    final missing = _opensMissing(widget);
     Future.microtask(() {
       if (!mounted) return;
       final notifier = ref.read(recordingsListNotifierProvider.notifier);
       _applyGenreFromAddress();
       // refresh: false — _refreshAll fetches on the next line, and the pendency
       // filter is a server-side one, so letting it fetch too would ask twice.
-      if (flag != null) {
+      if (missing) {
         unawaited(notifier.setView(RecordingsView.missing, refresh: false));
       }
       _refreshAll();
@@ -116,16 +121,14 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         if (mounted) _applyGenreFromAddress(refresh: true);
       });
     }
-    if (widget.initialReviewFlag == oldWidget.initialReviewFlag) return;
-    final flag = widget.initialReviewFlag;
+    if (_opensMissing(widget) == _opensMissing(oldWidget)) return;
+    final missing = _opensMissing(widget);
     Future.microtask(() {
       if (!mounted) return;
       unawaited(
         ref
             .read(recordingsListNotifierProvider.notifier)
-            .setView(
-              flag == null ? RecordingsView.all : RecordingsView.missing,
-            ),
+            .setView(missing ? RecordingsView.missing : RecordingsView.all),
       );
     });
   }
