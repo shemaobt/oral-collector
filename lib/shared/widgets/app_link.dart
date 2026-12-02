@@ -10,11 +10,15 @@ class AppLink extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.sign,
+    this.flush = false,
   });
+
+  static const double flushInset = 2;
 
   final String label;
   final VoidCallback? onPressed;
   final Sign? sign;
+  final bool flush;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +36,9 @@ class AppLink extends StatelessWidget {
             foregroundColor: c.foreground,
             disabledForegroundColor: c.secondary,
             minimumSize: const Size(0, 44),
+            padding: flush
+                ? const EdgeInsets.symmetric(horizontal: flushInset)
+                : null,
             overlayColor: AppColors.transparent,
             backgroundBuilder: pressLookBackground,
           ).copyWith(

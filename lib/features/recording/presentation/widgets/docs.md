@@ -356,6 +356,14 @@ Path: @/lib/features/recording/presentation/widgets
 
 ### Things to Know
 
+- **«Para salvar» is `ParaSalvarSheet` with one `ParaSalvarRow` per kept
+  recording (ENG-3134).** Home's «Falta fazer» opens it. A row's disc plays the
+  finished audio, else the segments in order, as one source. «Continuar
+  gravando» shows only where it can work: on a phone, on a recording that was
+  interrupted, never on one with finished audio (kept by «Depois»). It
+  pushes `/record-flow`, like every other phone entry to the recording screen. «Descartar todas» asks first and deletes exactly the
+  recordings the question counted.
+
 - **The resume banner's tests run on the live binding, and that is not a
   stylistic choice (ENG-427).** `PendingWebUploadsBanner` waits on browser
   storage, which under test is `idb_shim`'s in-memory IndexedDB — the same

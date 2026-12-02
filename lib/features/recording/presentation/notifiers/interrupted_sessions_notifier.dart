@@ -75,6 +75,8 @@ class InterruptedSessionsNotifier extends Notifier<void> {
       final finalized = session.finalizedAudioPath;
       final resolved = finalized == null
           ? null
+          : ref.read(isWebPlatformProvider)
+          ? finalized
           : await resolveRecordingPath(finalized);
       if (resolved != null) await _deleteFileSafe(resolved);
       await _cleanupOrphanedSegments(session.id, const <String>{});
@@ -118,9 +120,9 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     return resolveSegmentPaths(sessions.decodeSegmentPaths(session));
   }
 
-  Future<void> discardAll() async {
-    for (final session in ref.read(interruptedSessionsProvider)) {
-      await discard(session.sessionId);
+  Future<void> discardAll(List<String> sessionIds) async {
+    for (final id in sessionIds) {
+      await discard(id);
     }
   }
 

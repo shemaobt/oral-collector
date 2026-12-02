@@ -201,6 +201,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
       MaterialPageRoute<void>(
         builder: (route) => Scaffold(
           body: SubcategoryStep(
+            target: widget.target,
             genre: genre,
             genreName: name,
             recording: _row('${_storytellerName()} · $name', saved: true),
@@ -230,7 +231,9 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
       case RecordingMutationResult.success ||
           RecordingMutationResult.savedLocallyOnly:
         _leaveSaved();
-      case _:
+      case RecordingMutationResult.failed ||
+          RecordingMutationResult.forbidden ||
+          RecordingMutationResult.titleConflict:
         if (step.mounted) {
           showQuickNotice(step, failed, tone: QuickNoticeTone.failed);
         }
@@ -239,6 +242,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
 
   void _leaveSaved() {
     if (!mounted) return;
+    if (ref.read(saveRecordingProvider(widget.target)).classifying) return;
     final stepOne = ModalRoute.of(context);
     Navigator.of(context).popUntil((route) => route == stepOne);
     widget.onSaved();
@@ -316,17 +320,28 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
 
   Widget _laterSavedButton(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Semantics(
-      button: true,
-      label: l10n.saveForm_laterSavedSpoken,
-      excludeSemantics: true,
-      onTap: _leaveSaved,
-      child: AppButton(
-        label: l10n.saveForm_later,
-        tone: HandCutButtonTone.quiet,
-        size: HandCutButtonSize.small,
-        onPressed: _leaveSaved,
-      ),
+    return Consumer(
+      builder: (context, ref, _) {
+        final leave =
+            ref.watch(
+              saveRecordingProvider(widget.target).select((s) => s.classifying),
+            )
+            ? null
+            : _leaveSaved;
+        return Semantics(
+          button: true,
+          enabled: leave != null,
+          label: l10n.saveForm_laterSavedSpoken,
+          excludeSemantics: true,
+          onTap: leave,
+          child: AppButton(
+            label: l10n.saveForm_later,
+            tone: HandCutButtonTone.quiet,
+            size: HandCutButtonSize.small,
+            onPressed: leave,
+          ),
+        );
+      },
     );
   }
 

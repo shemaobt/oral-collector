@@ -28,6 +28,7 @@ class QuickNoticeAction {
 }
 
 final _live = Expando<OverlayEntry>('quickNotice');
+final _goneOf = Expando<VoidCallback>('quickNoticeGone');
 final _floors = Expando<ValueNotifier<double>>('quickNoticeFloor');
 
 ValueNotifier<double> _floorOf(OverlayState overlay) =>
@@ -39,9 +40,10 @@ void showQuickNotice(
   QuickNoticeTone tone = QuickNoticeTone.calm,
   Sign? sign,
   QuickNoticeAction? action,
+  VoidCallback? onGone,
 }) => quickNoticeOf(
   context,
-).show(sentence, tone: tone, sign: sign, action: action);
+).show(sentence, tone: tone, sign: sign, action: action, onGone: onGone);
 
 QuickNotice quickNoticeOf(BuildContext context) =>
     QuickNotice._(Overlay.of(context, rootOverlay: true));
@@ -58,7 +60,8 @@ class QuickNotice {
     QuickNoticeTone tone = QuickNoticeTone.calm,
     Sign? sign,
     QuickNoticeAction? action,
-  }) => _show(_overlay, sentence, tone, sign, action);
+    VoidCallback? onGone,
+  }) => _show(_overlay, sentence, tone, sign, action, onGone);
 }
 
 void _show(
@@ -67,6 +70,7 @@ void _show(
   QuickNoticeTone tone,
   Sign? sign,
   QuickNoticeAction? action,
+  VoidCallback? onGone,
 ) {
   final context = overlay.context;
   final colors = AppColors.of(context);
@@ -98,12 +102,18 @@ void _show(
         _live[overlay] = null;
         entry.remove();
         entry.dispose();
+        onGone?.call();
       },
     ),
   );
-  _live[overlay]
-    ?..remove()
-    ..dispose();
+  final previous = _live[overlay];
+  if (previous != null) {
+    previous
+      ..remove()
+      ..dispose();
+    _goneOf[previous]?.call();
+  }
+  _goneOf[entry] = onGone;
   _live[overlay] = entry;
   overlay.insert(entry);
 }
