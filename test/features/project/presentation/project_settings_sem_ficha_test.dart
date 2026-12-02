@@ -11,12 +11,16 @@ import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/router/app_router.dart';
+import 'package:oral_collector/core/router/navigation.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
+import 'package:oral_collector/features/project/domain/entities/language.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/domain/entities/project_stats.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
@@ -64,6 +68,14 @@ const _stats = ProjectStats(
 final _setActiveCalls = <String>[];
 final _fetches = <(String, bool)>[];
 
+class _QuietHome extends HomeNotifier {
+  @override
+  HomeState build() => const HomeState();
+
+  @override
+  Future<void> refreshAll() async {}
+}
+
 class _Recording extends RecordingSessionNotifier {
   @override
   RecordingState build() => const RecordingState(isRecording: true);
@@ -75,6 +87,15 @@ class _FakeProjectRepository implements ProjectRepository {
 
   @override
   Future<ProjectStats> getProjectStats(String projectId) async => _stats;
+
+  @override
+  Future<List<Language>> listLanguages() async => const [];
+
+  @override
+  Future<List<Project>> listProjects() async => const [
+    _thisProject,
+    _otherProject,
+  ];
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -237,6 +258,7 @@ Future<ProviderContainer> pumpSettings(
       if (reporter != null) errorReporterProvider.overrideWithValue(reporter),
       roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
       memberNotifierProvider.overrideWith(_FakeMemberNotifier.new),
+      homeNotifierProvider.overrideWith(_QuietHome.new),
       isWebPlatformProvider.overrideWithValue(web),
       if (recording)
         recordingSessionNotifierProvider.overrideWith(_Recording.new),
@@ -280,7 +302,7 @@ String _location(WidgetTester tester) => GoRouterState.of(
 ).uri.toString();
 
 Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 5; i++) {
+  for (var i = 0; i < 20; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
@@ -303,7 +325,6 @@ void main() {
     expect(_setActiveCalls, ['p1']);
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p1');
     expect(_location(tester), '/recordings?view=missing');
-    await tester.pump(const Duration(seconds: 1));
     expect(find.byType(ProjectSettingsScreen), findsNothing);
     expect(_fetches.toSet(), {('p1', true)});
     expect(
@@ -362,7 +383,6 @@ void main() {
     final list = container.read(recordingsListNotifierProvider.notifier);
     await list.setStorytellerFilter('st-of-p2');
     list.setSearchQuery('abc');
-    await tester.pump(const Duration(seconds: 1));
 
     await tester.tap(_semFicha());
     await _settle(tester);
@@ -414,6 +434,33 @@ void main() {
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p2');
     expect(find.byType(ProjectSettingsScreen), findsOneWidget);
     expect(find.text(_l10n.recording_finishFirst), findsOneWidget);
+  });
+
+  testWidgets('the system back from «Falta algo» returns to the project page, '
+      'still the active project', (tester) async {
+    final container = await pumpSettings(tester, activeProject: _otherProject);
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+    expect(find.byType(RecordingsListScreen), findsNothing);
+    expect(container.read(projectNotifierProvider).activeProject?.id, 'p1');
+  });
+
+  testWidgets('leaving «Falta algo» by a tab forgets the project page', (
+    tester,
+  ) async {
+    final container = await pumpSettings(tester, activeProject: _thisProject);
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    container.read(routerProvider).go('/home');
+    await _settle(tester);
+
+    expect(container.read(recordingsBackToProvider), isNull);
   });
 
   group('the address of «Falta algo»', () {

@@ -90,6 +90,22 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   static bool _opensMissing(RecordingsListScreen screen) =>
       screen.initialMissing || screen.initialReviewFlag != null;
 
+  int? _otherVisits;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final others = ShellTab.values
+        .where((tab) => tab != ShellTab.recordings)
+        .fold(0, (sum, tab) => sum + TabVisits.of(context, tab));
+    if (_otherVisits != null && others != _otherVisits) {
+      Future.microtask(
+        () => ref.read(recordingsBackToProvider.notifier).state = null,
+      );
+    }
+    _otherVisits = others;
+  }
+
   @override
   void initState() {
     super.initState();
