@@ -206,6 +206,10 @@
   "saveForm_recordedNow": "अभी रिकॉर्ड की गई",
   "saveForm_keptWhen": "{when} रखी गई",
   "saveForm_whatAbout": "यह किस बारे में है?",
+  "saveForm_whatGenre": "कौन सी विधा है?",
+  "saveForm_whatKind": "{genre} का प्रकार कौन सा है?",
+  "saveForm_saved": "सहेजी गई",
+  "saveForm_laterSavedSpoken": "बाद में। रिकॉर्डिंग पहले ही सहेजी जा चुकी है और «कुछ बाकी» में प्रतीक्षा कर रही है",
   "saveForm_atLeastLetters": "कम से कम {count} अक्षर।",
   "saveForm_lettersMissing": "{count, plural, =1{1 अक्षर बाकी} other{{count} अक्षर बाकी}}",
   "recording_uploading": "रिकॉर्डिंग अपलोड की जा रही है…",
@@ -1104,5 +1108,8 @@
   "profile_leavePendingUnsent": "{count, plural, =1{1 रिकॉर्डिंग अभी तक भेजी नहीं गई है। वह यहीं रखी रहती है और इस डिवाइस पर दोबारा लॉग इन करने पर ही आगे बढ़ती है।} other{{count} रिकॉर्डिंग अभी तक भेजी नहीं गई हैं। वे यहीं रखी रहती हैं और इस डिवाइस पर दोबारा लॉग इन करने पर ही आगे बढ़ती हैं।}}",
   "profile_leavePendingUnsaved": "{count, plural, =1{1 रिकॉर्डिंग अभी तक सहेजी नहीं गई है। वह यहीं रखी रहती है और इस डिवाइस पर दोबारा लॉग इन करने पर ही आगे बढ़ती है।} other{{count} रिकॉर्डिंग अभी तक सहेजी नहीं गई हैं। वे यहीं रखी रहती हैं और इस डिवाइस पर दोबारा लॉग इन करने पर ही आगे बढ़ती हैं।}}",
   "profile_leavePendingBoth": "{unsent, plural, =1{1 रिकॉर्डिंग अभी तक भेजी नहीं गई है} other{{unsent} रिकॉर्डिंग अभी तक भेजी नहीं गई हैं}} और {unsaved, plural, =1{1 सहेजी नहीं गई है} other{{unsaved} सहेजी नहीं गई हैं}}। वे यहीं रखी रहती हैं और इस डिवाइस पर दोबारा लॉग इन करने पर ही आगे बढ़ती हैं।",
-  "profile_leaveAnyway": "फिर भी लॉग आउट करें"
+  "profile_leaveAnyway": "फिर भी लॉग आउट करें",
+  "paraSalvar_mostRecent": "सबसे नई",
+  "paraSalvar_continue": "रिकॉर्डिंग जारी रखें",
+  "paraSalvar_when": "{day}, {time}"
 }

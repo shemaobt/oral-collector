@@ -683,6 +683,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveForm_whatAbout => 'عمّ تتحدث؟';
 
   @override
+  String get saveForm_whatGenre => 'ما النوع الأدبي؟';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return 'ما نوع $genre؟';
+  }
+
+  @override
+  String get saveForm_saved => 'محفوظ';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'لاحقًا. التسجيل محفوظ بالفعل وينتظر في «ينقصه شيء»';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return '$count حرفًا على الأقل.';
   }
@@ -3295,4 +3310,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'تسجيل الخروج على أي حال';
+
+  @override
+  String get paraSalvar_mostRecent => 'الأحدث';
+
+  @override
+  String get paraSalvar_continue => 'متابعة التسجيل';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day، $time';
+  }
 }

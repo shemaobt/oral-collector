@@ -206,6 +206,10 @@
   "saveForm_recordedNow": "enregistrée à l'instant",
   "saveForm_keptWhen": "gardée {when}",
   "saveForm_whatAbout": "De quoi ça parle ?",
+  "saveForm_whatGenre": "Quel genre ?",
+  "saveForm_whatKind": "Quel type de {genre} ?",
+  "saveForm_saved": "Enregistrée",
+  "saveForm_laterSavedSpoken": "Plus tard. L'enregistrement est déjà sauvegardé et attend dans «À compléter»",
   "saveForm_atLeastLetters": "Au moins {count} lettres.",
   "saveForm_lettersMissing": "{count, plural, =1{encore 1 lettre} other{encore {count} lettres}}",
   "recording_uploading": "Envoi de l'enregistrement…",
@@ -1104,5 +1108,8 @@
   "profile_leavePendingUnsent": "{count, plural, =1{1 enregistrement n'a pas encore été envoyé. Il reste ici et ne repart que lorsque vous vous reconnectez sur cet appareil.} other{{count} enregistrements n'ont pas encore été envoyés. Ils restent ici et ne repartent que lorsque vous vous reconnectez sur cet appareil.}}",
   "profile_leavePendingUnsaved": "{count, plural, =1{1 enregistrement n'a pas encore été sauvegardé. Il reste ici et ne repart que lorsque vous vous reconnectez sur cet appareil.} other{{count} enregistrements n'ont pas encore été sauvegardés. Ils restent ici et ne repartent que lorsque vous vous reconnectez sur cet appareil.}}",
   "profile_leavePendingBoth": "{unsent, plural, =1{1 enregistrement n'a pas encore été envoyé} other{{unsent} enregistrements n'ont pas encore été envoyés}} et {unsaved, plural, =1{1 n'a pas été sauvegardé} other{{unsaved} n'ont pas été sauvegardés}}. Ils restent ici et ne repartent que lorsque vous vous reconnectez sur cet appareil.",
-  "profile_leaveAnyway": "Se déconnecter quand même"
+  "profile_leaveAnyway": "Se déconnecter quand même",
+  "paraSalvar_mostRecent": "la plus récente",
+  "paraSalvar_continue": "Continuer l'enregistrement",
+  "paraSalvar_when": "{day}, {time}"
 }

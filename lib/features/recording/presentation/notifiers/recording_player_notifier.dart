@@ -111,6 +111,30 @@ class RecordingPlayerNotifier
     }
   }
 
+  Future<void> loadFiles(List<String> paths) async {
+    state = const RecordingPlayerState(isLoading: true);
+    try {
+      await _player.setAudioSource(
+        ConcatenatingAudioSource(
+          children: [for (final path in paths) AudioSource.file(path)],
+        ),
+      );
+      if (_disposed) return;
+      state = RecordingPlayerState(
+        isLoading: false,
+        hasAudio: paths.isNotEmpty,
+      );
+    } on Object catch (e, st) {
+      if (_disposed) return;
+      _log.warning('load failed', e, st);
+      state = const RecordingPlayerState(
+        isLoading: false,
+        hasAudio: false,
+        errorKind: RecordingPlayerError.loadFailed,
+      );
+    }
+  }
+
   Future<void> togglePlay() async {
     final current = _player.playerState;
     if (current.processingState == ProcessingState.completed) {
