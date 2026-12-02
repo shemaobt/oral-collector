@@ -13,16 +13,15 @@ const double _secondBar = 10;
 const List<(double, double)> _rows = [(0.62, 0.40), (0.48, 0.36), (0.70, 0.44)];
 
 class StillRows extends StatelessWidget {
-  const StillRows({super.key, this.count = 3, this.label});
+  const StillRows({super.key, this.count = 3});
 
   final int count;
-  final String? label;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       image: true,
-      label: label ?? AppLocalizations.of(context).common_loading,
+      label: AppLocalizations.of(context).common_loading,
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
