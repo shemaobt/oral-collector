@@ -2342,10 +2342,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_inputSource => 'Entrada';
 
   @override
-  String get recording_selectMicrophone => 'Selecionar microfone';
+  String get recording_selectMicrophone => 'Microfone';
 
   @override
-  String get recording_builtInMicrophone => 'Padrão do sistema';
+  String get recording_builtInMicrophone => 'Padrão do aparelho';
 
   @override
   String get recording_micPermissionNeeded =>

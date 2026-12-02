@@ -2306,10 +2306,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_inputSource => 'Insait';
 
   @override
-  String get recording_selectMicrophone => 'Makim maikrofon';
+  String get recording_selectMicrophone => 'Maikrofon';
 
   @override
-  String get recording_builtInMicrophone => 'Defolt bilong sistem';
+  String get recording_builtInMicrophone => 'Defolt bilong divais';
 
   @override
   String get recording_micPermissionNeeded =>

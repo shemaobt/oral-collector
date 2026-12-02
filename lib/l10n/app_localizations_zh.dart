@@ -2227,10 +2227,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_inputSource => '输入';
 
   @override
-  String get recording_selectMicrophone => '选择麦克风';
+  String get recording_selectMicrophone => '麦克风';
 
   @override
-  String get recording_builtInMicrophone => '系统默认';
+  String get recording_builtInMicrophone => '设备默认';
 
   @override
   String get recording_micPermissionNeeded => '请允许访问麦克风以查看设备名称';

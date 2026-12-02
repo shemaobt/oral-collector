@@ -2329,10 +2329,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_inputSource => 'Input';
 
   @override
-  String get recording_selectMicrophone => 'Select microphone';
+  String get recording_selectMicrophone => 'Microphone';
 
   @override
-  String get recording_builtInMicrophone => 'System default';
+  String get recording_builtInMicrophone => 'Device default';
 
   @override
   String get recording_micPermissionNeeded =>

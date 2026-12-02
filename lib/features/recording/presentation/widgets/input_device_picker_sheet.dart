@@ -1,11 +1,17 @@
 // ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_choice.dart';
+import '../../../../shared/widgets/app_rule.dart';
+import '../../../../shared/widgets/app_window.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/pressable.dart';
+import '../../../../shared/widgets/round_button.dart';
 import '../notifiers/input_device_notifier.dart';
 
 class InputDevicePickerSheet extends ConsumerStatefulWidget {
@@ -26,6 +32,11 @@ class _InputDevicePickerSheetState
     );
   }
 
+  Future<void> _choose(String? id) async {
+    await ref.read(inputDeviceNotifierProvider.notifier).setSelected(id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -33,132 +44,148 @@ class _InputDevicePickerSheetState
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(inputDeviceNotifierProvider);
 
+    final window = AppWindow.contains(context);
+    final devices = [
+      for (final device in state.availableDevices)
+        if (device.label.isNotEmpty) device,
+    ];
+
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: SpacingScale.s24),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              SpacingScale.s24,
-              SpacingScale.s4,
-              SpacingScale.s24,
-              SpacingScale.s16,
-            ),
-            child: Row(
-              children: [
-                Icon(LucideIcons.mic, size: 20, color: colors.foreground),
-                const SizedBox(width: SpacingScale.s8),
-                Expanded(
-                  child: Text(
-                    l10n.recording_selectMicrophone,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (state.isEnumerating)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: SpacingScale.s16),
-              child: CircularProgressIndicator(),
-            )
-          else ...[
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                children: [
-                  _DeviceRow(
-                    label: l10n.recording_builtInMicrophone,
-                    isSelected: state.selectedDeviceId == null,
-                    onTap: () async {
-                      await ref
-                          .read(inputDeviceNotifierProvider.notifier)
-                          .setSelected(null);
-                      if (!mounted) return;
-                      if (context.mounted) Navigator.of(context).pop();
-                    },
-                    colors: colors,
-                    theme: theme,
-                  ),
-                  for (final device in state.availableDevices)
-                    if (device.label.isNotEmpty)
+      top: false,
+      minimum: EdgeInsets.only(bottom: window ? 0 : 54),
+      child: Padding(
+        padding: window
+            ? EdgeInsets.zero
+            : const EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                SpacingScale.s24,
+                SpacingScale.s20,
+                0,
+              ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            const _Title(),
+            if (state.isEnumerating)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: SpacingScale.s16),
+                child: CircularProgressIndicator(),
+              )
+            else ...[
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  children: [
+                    _DeviceRow(
+                      label: l10n.recording_builtInMicrophone,
+                      chosen: state.selectedDeviceId == null,
+                      last: devices.isEmpty,
+                      onTap: () => _choose(null),
+                    ),
+                    for (final (index, device) in devices.indexed)
                       _DeviceRow(
                         label: device.label,
-                        isSelected: device.id == state.selectedDeviceId,
-                        onTap: () async {
-                          await ref
-                              .read(inputDeviceNotifierProvider.notifier)
-                              .setSelected(device.id);
-                          if (!mounted) return;
-                          if (context.mounted) Navigator.of(context).pop();
-                        },
-                        colors: colors,
-                        theme: theme,
+                        chosen: device.id == state.selectedDeviceId,
+                        last: index == devices.length - 1,
+                        onTap: () => _choose(device.id),
                       ),
-                  if (state.permissionNotYetGranted)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        SpacingScale.s24,
-                        SpacingScale.s12,
-                        SpacingScale.s24,
-                        SpacingScale.s8,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.recording_micPermissionNeeded,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.secondary,
+                    if (state.permissionNotYetGranted)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          SpacingScale.s24,
+                          SpacingScale.s12,
+                          SpacingScale.s24,
+                          SpacingScale.s8,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.recording_micPermissionNeeded,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.secondary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: SpacingScale.s8),
-                          FilledButton(
-                            onPressed: () {
-                              ref
-                                  .read(inputDeviceNotifierProvider.notifier)
-                                  .requestPermissionThenRefresh();
-                            },
-                            child: Text(l10n.recording_micPermissionButton),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (state.permissionDenied)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        SpacingScale.s24,
-                        SpacingScale.s12,
-                        SpacingScale.s24,
-                        SpacingScale.s8,
-                      ),
-                      child: Text(
-                        l10n.recording_micPermissionDenied,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.error,
+                            const SizedBox(height: SpacingScale.s8),
+                            FilledButton(
+                              onPressed: () {
+                                ref
+                                    .read(inputDeviceNotifierProvider.notifier)
+                                    .requestPermissionThenRefresh();
+                              },
+                              child: Text(l10n.recording_micPermissionButton),
+                            ),
+                          ],
                         ),
                       ),
-                    )
-                  else if (state.availableDevices
-                          .where((d) => d.label.isNotEmpty)
-                          .isEmpty &&
-                      !state.permissionNotYetGranted)
-                    Padding(
-                      padding: const EdgeInsets.all(SpacingScale.s24),
-                      child: Text(
-                        l10n.recording_noDevicesFound,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.secondary,
+                    if (state.permissionDenied)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          SpacingScale.s24,
+                          SpacingScale.s12,
+                          SpacingScale.s24,
+                          SpacingScale.s8,
+                        ),
+                        child: Text(
+                          l10n.recording_micPermissionDenied,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.error,
+                          ),
+                        ),
+                      )
+                    else if (state.availableDevices
+                            .where((d) => d.label.isNotEmpty)
+                            .isEmpty &&
+                        !state.permissionNotYetGranted)
+                      Padding(
+                        padding: const EdgeInsets.all(SpacingScale.s24),
+                        child: Text(
+                          l10n.recording_noDevicesFound,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.secondary,
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: SpacingScale.s16),
+            ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Title extends StatelessWidget {
+  const _Title();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.recording_selectMicrophone,
+              style: Theme.of(
+                context,
+              ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
+            ),
+          ),
+          RoundButton.sign(
+            sign: Sign.plus,
+            size: RoundButtonSize.small,
+            turns: 0.125,
+            tone: RoundButtonTone.onCard,
+            semanticLabel: l10n.common_close,
+            onPressed: () => Navigator.pop(context),
+          ),
         ],
       ),
     );
@@ -168,43 +195,52 @@ class _InputDevicePickerSheetState
 class _DeviceRow extends StatelessWidget {
   const _DeviceRow({
     required this.label,
-    required this.isSelected,
+    required this.chosen,
+    required this.last,
     required this.onTap,
-    required this.colors,
-    required this.theme,
   });
 
   final String label;
-  final bool isSelected;
+  final bool chosen;
+  final bool last;
   final VoidCallback onTap;
-  final AppColorSet colors;
-  final ThemeData theme;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.transparent,
-      child: InkWell(
+    return Semantics(
+      container: true,
+      button: true,
+      selected: chosen,
+      inMutuallyExclusiveGroup: true,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Pressable(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SpacingScale.s24,
-            vertical: SpacingScale.s16,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+        child: Column(
+          children: [
+            Container(
+              constraints: const BoxConstraints(minHeight: 54),
+              padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
+              child: Row(
+                spacing: 14,
+                children: [
+                  AppChoice(chosen: chosen, onChosen: onTap),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontSize: 17,
+                        height: 1.25,
+                        fontWeight: chosen ? FontWeight.w600 : FontWeight.w500,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-              if (isSelected)
-                Icon(LucideIcons.check, size: 18, color: colors.accent),
-            ],
-          ),
+            ),
+            if (!last) const AppRule(),
+          ],
         ),
       ),
     );

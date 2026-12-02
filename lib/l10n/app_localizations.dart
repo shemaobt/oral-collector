@@ -4037,13 +4037,13 @@ abstract class AppLocalizations {
   /// No description provided for @recording_selectMicrophone.
   ///
   /// In en, this message translates to:
-  /// **'Select microphone'**
+  /// **'Microphone'**
   String get recording_selectMicrophone;
 
   /// No description provided for @recording_builtInMicrophone.
   ///
   /// In en, this message translates to:
-  /// **'System default'**
+  /// **'Device default'**
   String get recording_builtInMicrophone;
 
   /// No description provided for @recording_micPermissionNeeded.
