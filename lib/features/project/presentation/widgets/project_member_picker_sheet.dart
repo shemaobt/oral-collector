@@ -92,25 +92,29 @@ class _ProjectMemberPickerSheetState
             return (m.displayName ?? '').toLowerCase().contains(q) ||
                 m.email.toLowerCase().contains(q);
           }).toList();
-    final showAll = widget.includeAll && q.isEmpty;
+    final showAll = widget.includeAll;
 
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return SafeArea(
       top: false,
+      minimum: EdgeInsets.only(bottom: window ? 0 : 54),
       child: Padding(
         padding: window
             ? EdgeInsets.zero
-            : const EdgeInsets.fromLTRB(
+            : EdgeInsets.fromLTRB(
                 SpacingScale.s20,
                 SpacingScale.s24,
                 SpacingScale.s20,
-                0,
+                keyboard,
               ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const _Title(),
             const SizedBox(height: 14),
             AppField(
+              onCard: true,
               hint: l10n.filter_userSearchHint,
               prefixIcon: Center(
                 widthFactor: 1,
@@ -122,7 +126,7 @@ class _ProjectMemberPickerSheetState
               ),
               onChanged: (v) => setState(() => _query = v),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 20),
             if (state.isLoading && state.members.isEmpty)
               const StillRows()
             else
@@ -133,13 +137,17 @@ class _ProjectMemberPickerSheetState
                   children: [
                     if (showAll)
                       _MemberRow(
+                        last: members.isEmpty,
                         title: l10n.filter_userAll,
                         chosen: widget.selectedUserId == null,
                         onTap: () => Navigator.of(context).pop(selectAllMember),
                       ),
-                    for (final m in members)
+                    for (final (i, m) in members.indexed)
                       _MemberRow(
-                        title: m.displayName ?? m.email,
+                        last: i == members.length - 1,
+                        title: m.userId == myId && m.displayName == null
+                            ? l10n.filter_userYou(m.email)
+                            : m.displayName ?? m.email,
                         detail: m.displayName == null
                             ? null
                             : m.userId == myId
@@ -195,12 +203,14 @@ class _MemberRow extends StatelessWidget {
     required this.title,
     required this.chosen,
     required this.onTap,
+    required this.last,
     this.detail,
   });
 
   final String title;
   final String? detail;
   final bool chosen;
+  final bool last;
   final VoidCallback onTap;
 
   @override
@@ -254,7 +264,7 @@ class _MemberRow extends StatelessWidget {
                 ],
               ),
             ),
-            const AppRule(),
+            if (!last) const AppRule(),
           ],
         ),
       ),
