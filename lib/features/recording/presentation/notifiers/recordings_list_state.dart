@@ -39,6 +39,7 @@ class RecordingsListState {
   final int? allOnServer;
   final List<LocalRecordingEntity> device;
   final int? previewCount;
+  final bool searchPending;
 
   const RecordingsListState({
     this.recordings = const [],
@@ -59,6 +60,7 @@ class RecordingsListState {
     this.allOnServer,
     this.device = const [],
     this.previewCount,
+    this.searchPending = false,
   });
 
   RecordingsListState copyWith({
@@ -87,6 +89,7 @@ class RecordingsListState {
     bool clearSubcategoryId = false,
     bool clearStorytellerId = false,
     bool clearUserId = false,
+    bool? searchPending,
   }) {
     return RecordingsListState(
       recordings: recordings ?? this.recordings,
@@ -119,6 +122,7 @@ class RecordingsListState {
       previewCount: clearPreviewCount
           ? null
           : (previewCount ?? this.previewCount),
+      searchPending: searchPending ?? this.searchPending,
     );
   }
 
@@ -187,7 +191,8 @@ class RecordingsListState {
 
   bool get viewIsEmpty => !_source.any(_inView);
 
-  bool get loading => isLoading && view != RecordingsView.waiting;
+  bool get loading =>
+      (isLoading || searchPending) && view != RecordingsView.waiting;
 
   bool get checking => isRefreshing && view != RecordingsView.waiting;
 

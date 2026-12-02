@@ -71,6 +71,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   int _previewAsk = 0;
   Timer? _searchWait;
   String _asked = '';
+  ({_Question question, List<LocalRecordingEntity> pages})? _unsearched;
 
   @override
   RecordingsListState build() {
@@ -223,6 +224,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
 
   Future<void> fetchRecordings() async {
     _searchWait?.cancel();
+    if (state.searchPending) state = state.copyWith(searchPending: false);
     final gen = ++_fetchGeneration;
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
     if (projectId == null) {
@@ -249,7 +251,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _askNumbers(projectId, gen, online: online);
       return;
     }
-    _asked = question.search;
+    _asked = online ? question.search : '';
     final held = answered == question && state.recordings.isNotEmpty;
 
     // Reset isLoadingMore here so a superseded in-flight loadMore that bails on
@@ -287,7 +289,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _serverOffset = 0;
       _answered = question;
       state = state.copyWith(
-        recordings: _withoutDeleted(local ?? state.recordings, gen),
+        recordings: _withoutDeleted(
+          _withPagesHeld(question, local) ?? state.recordings,
+          gen,
+        ),
         isLoading: false,
         hasMore: false,
         // Offline is its own story, and the screen tells it differently.
@@ -310,6 +315,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         hasMore: result.hasMore,
         fetchFailed: false,
       );
+      _keepUnsearched(question);
     } catch (e, st) {
       _reportUnexpected(e, st);
       final local = await _loadLocal(projectId);
@@ -447,11 +453,44 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         isLoadingMore: false,
         hasMore: hasMore,
       );
+      if (_answered case final question?) _keepUnsearched(question);
     } catch (e, st) {
       _reportUnexpected(e, st);
       if (gen != _fetchGeneration) return;
       state = state.copyWith(isLoadingMore: false);
     }
+  }
+
+  void _keepUnsearched(_Question question) {
+    if (question.search.isNotEmpty) return;
+    _unsearched = (
+      question: question,
+      pages: [
+        for (final r in state.recordings)
+          if (r.serverUploadStatus != null) r,
+      ],
+    );
+  }
+
+  List<LocalRecordingEntity>? _withPagesHeld(
+    _Question question,
+    List<LocalRecordingEntity>? local,
+  ) {
+    final held = _unsearched;
+    if (local == null ||
+        held == null ||
+        held.question !=
+            (
+              projectId: question.projectId,
+              filter: question.filter,
+              anyMissing: question.anyMissing,
+              search: '',
+            )) {
+      return local;
+    }
+    final served = {for (final r in held.pages) r.id};
+    return [...local.where((r) => !served.contains(r.serverId)), ...held.pages]
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
   }
 
   void patchRecordingTitle(String recordingId, String title) {
@@ -819,11 +858,16 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   }
 
   void setSearchQuery(String query) {
-    state = state.copyWith(searchQuery: query);
     _searchWait?.cancel();
+    final asking = ref.read(syncNotifierProvider).isOnline ? query : '';
+    final pending =
+        state.view != RecordingsView.waiting &&
+        asking != _asked &&
+        asking.isNotEmpty;
+    state = state.copyWith(searchQuery: query, searchPending: pending);
     if (state.view == RecordingsView.waiting) return;
-    if (state.searchQuery == _asked) return;
-    if (state.searchQuery.isEmpty) {
+    if (asking == _asked) return;
+    if (asking.isEmpty) {
       unawaited(fetchRecordings());
     } else {
       _searchWait = Timer(_searchPause, fetchRecordings);

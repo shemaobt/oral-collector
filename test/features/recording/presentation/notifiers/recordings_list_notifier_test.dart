@@ -3598,7 +3598,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       await pumpUntil(() {
         final state = c.read(recordingsListNotifierProvider);
-        return !state.isLoading && !state.isRefreshing;
+        return !state.loading && !state.isRefreshing;
       });
     }
 
@@ -3632,6 +3632,7 @@ void main() {
       await settle(container);
 
       expect(asked, ['']);
+      expect(container.read(recordingsListNotifierProvider).loading, isFalse);
     });
 
     test('«Esperando» never asks the server', () async {
@@ -3765,20 +3766,64 @@ void main() {
       expect(shown(container), idsMatching('river'));
     });
 
-    test('the connection drops, then emptied: the device rows', () async {
+    Future<(ProviderContainer, RecordingsListNotifier, List<String>)>
+    searchedThenOffline() async {
       when(
         () => local.getAllRecordings('proj-1'),
       ).thenAnswer((_) async => [_makeRecording('mine')]);
       final (container, notifier) = await listed();
+      final before = shown(container);
       notifier.setSearchQuery('hunter');
       await settle(container);
-
       (container.read(syncNotifierProvider.notifier) as _FakeSyncNotifier)
           .setOnline(false);
+      return (container, notifier, before);
+    }
+
+    test('offline, the text filters the list had without a search', () async {
+      final (container, notifier, _) = await searchedThenOffline();
+
+      notifier.setSearchQuery('river');
+      await settle(container);
+      expect(shown(container), ['s3']);
+
+      notifier.setSearchQuery('rive');
+      expect(container.read(recordingsListNotifierProvider).loading, isFalse);
+      expect(shown(container), ['s3']);
+    });
+
+    test('offline, emptying brings back the list without a search', () async {
+      final (container, notifier, before) = await searchedThenOffline();
+
       notifier.setSearchQuery('');
       await settle(container);
 
-      expect(shown(container), ['mine']);
+      expect(shown(container), before);
+    });
+
+    test('offline, the base holds every page already loaded', () async {
+      final (container, notifier) = await listed();
+      await notifier.loadMore();
+      final before = shown(container);
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+      (container.read(syncNotifierProvider.notifier) as _FakeSyncNotifier)
+          .setOnline(false);
+
+      notifier.setSearchQuery('');
+      await settle(container);
+
+      expect(shown(container), before);
+    });
+
+    test('offline, the list a search narrowed is never the base', () async {
+      final (container, notifier, before) = await searchedThenOffline();
+
+      notifier.setSearchQuery('hunte');
+      await settle(container);
+
+      final state = container.read(recordingsListNotifierProvider);
+      expect(state.recordings.map((r) => r.id), unorderedEquals(before));
     });
 
     test('past 50 matches, page 2 is searched too', () async {
@@ -3790,6 +3835,31 @@ void main() {
 
       expect(asked.last, 'story');
       expect(shown(container), idsMatching('story').take(100));
+    });
+
+    test(
+      'no empty list while the wait runs, the server not yet asked',
+      () async {
+        final (container, notifier) = await listed();
+
+        notifier.setSearchQuery('zzz');
+
+        expect(container.read(recordingsListNotifierProvider).loading, isTrue);
+        expect(asked, ['']);
+        await settle(container);
+      },
+    );
+
+    test('emptying asks at once, without the wait', () async {
+      final (container, notifier) = await listed();
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+
+      notifier.setSearchQuery('');
+      await pumpUntil(() => asked.length == 3);
+
+      expect(asked.last, '');
+      await settle(container);
     });
 
     test('no empty list while the server is still answering', () async {

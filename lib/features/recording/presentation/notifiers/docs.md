@@ -358,7 +358,10 @@ Path: @/lib/features/recording/presentation/notifiers
   «Esperando»; offline the pass re-reads the device. A searched pass is a
   filtered one (no sweep). Every pass carries the text and drops the pending
   wait, so the newest text wins; a text equal to the one asked asks nothing.
-  A new text shows the still shapes, never the device's unsearched rows.
+  From the keystroke until the answer the list shows the still shapes.
+  Offline the text sieves the list as it was without a search (the pages the
+  server answered unsearched plus the device's rows); a list a search
+  narrowed is never that base. Opened offline, the device's rows.
   `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`
   rather than Drift's `Value(...)` wrapper.
