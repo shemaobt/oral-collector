@@ -2636,6 +2636,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filter_userAll => '모든 사용자';
 
   @override
+  String get filter_userSearchHint => '이름 또는 이메일로 검색';
+
+  @override
+  String filter_userYou(String email) {
+    return '나 · $email';
+  }
+
+  @override
   String get filter_storytellerAll => '모든 화자';
 
   @override

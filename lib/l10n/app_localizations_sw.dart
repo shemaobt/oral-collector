@@ -2749,6 +2749,14 @@ class AppLocalizationsSw extends AppLocalizations {
   String get filter_userAll => 'Mtumiaji yeyote';
 
   @override
+  String get filter_userSearchHint => 'Tafuta kwa jina au barua pepe';
+
+  @override
+  String filter_userYou(String email) {
+    return 'Wewe · $email';
+  }
+
+  @override
   String get filter_storytellerAll => 'Msimulizi yeyote';
 
   @override

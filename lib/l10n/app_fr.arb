@@ -880,6 +880,15 @@
     }
   },
   "filter_userAll": "N'importe quel utilisateur",
+  "filter_userSearchHint": "Rechercher par nom ou e-mail",
+  "filter_userYou": "Vous · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "N'importe quel narrateur",
   "filter_genreAll": "N'importe quel genre",
   "filter_pendencyAll": "N'importe quel champ",

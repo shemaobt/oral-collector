@@ -880,6 +880,15 @@
     }
   },
   "filter_userAll": "Wanem yusa",
+  "filter_userSearchHint": "Painim long nem o imel",
+  "filter_userYou": "Yu · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "Wanem stori man",
   "filter_genreAll": "Wanem kain stori",
   "filter_pendencyAll": "Wanem samting",

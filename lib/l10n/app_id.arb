@@ -880,6 +880,15 @@
     }
   },
   "filter_userAll": "Semua pengguna",
+  "filter_userSearchHint": "Cari berdasarkan nama atau email",
+  "filter_userYou": "Anda · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "Semua pencerita",
   "filter_genreAll": "Semua genre",
   "filter_pendencyAll": "Semua bidang",

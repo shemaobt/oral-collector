@@ -880,6 +880,15 @@
     }
   },
   "filter_userAll": "कोई भी उपयोगकर्ता",
+  "filter_userSearchHint": "नाम या ईमेल से खोजें",
+  "filter_userYou": "आप · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "कोई भी कथाकार",
   "filter_genreAll": "कोई भी शैली",
   "filter_pendencyAll": "कोई भी विवरण",

@@ -2727,6 +2727,14 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get filter_userAll => 'Wanem yusa';
 
   @override
+  String get filter_userSearchHint => 'Painim long nem o imel';
+
+  @override
+  String filter_userYou(String email) {
+    return 'Yu · $email';
+  }
+
+  @override
   String get filter_storytellerAll => 'Wanem stori man';
 
   @override

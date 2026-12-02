@@ -905,7 +905,16 @@
       }
     }
   },
-  "filter_userAll": "Qualquer usuário",
+  "filter_userAll": "Qualquer pessoa",
+  "filter_userSearchHint": "Buscar por nome ou e-mail",
+  "filter_userYou": "Você · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "Qualquer narrador",
   "filter_genreAll": "Qualquer gênero",
   "filter_pendencyAll": "Qualquer campo",

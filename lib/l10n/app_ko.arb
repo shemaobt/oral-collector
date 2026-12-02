@@ -880,6 +880,15 @@
     }
   },
   "filter_userAll": "모든 사용자",
+  "filter_userSearchHint": "이름 또는 이메일로 검색",
+  "filter_userYou": "나 · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "모든 화자",
   "filter_genreAll": "모든 장르",
   "filter_pendencyAll": "모든 항목",

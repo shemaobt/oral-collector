@@ -2752,6 +2752,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filter_userAll => 'Any user';
 
   @override
+  String get filter_userSearchHint => 'Search by name or email';
+
+  @override
+  String filter_userYou(String email) {
+    return 'You · $email';
+  }
+
+  @override
   String get filter_storytellerAll => 'Any storyteller';
 
   @override
