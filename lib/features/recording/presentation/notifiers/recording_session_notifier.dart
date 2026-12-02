@@ -606,17 +606,20 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       state = state.copyWith(elapsed: audioWritten);
     };
 
-    recorder.onStorageCritical = (_) {
-      if (state.storageBannerSeverity != StorageBannerSeverity.forceStopped) {
+    recorder.onStorageCritical = (secondsLeft) {
+      if (state.storageBand.severity != StorageBannerSeverity.forceStopped) {
         state = state.copyWith(
-          storageBannerSeverity: StorageBannerSeverity.critical,
+          storageBand: StorageBand(
+            StorageBannerSeverity.critical,
+            secondsLeft ~/ 60,
+          ),
         );
       }
     };
 
     recorder.onStorageForceStop = () {
       state = state.copyWith(
-        storageBannerSeverity: StorageBannerSeverity.forceStopped,
+        storageBand: const StorageBand(StorageBannerSeverity.forceStopped),
       );
       scheduleMicrotask(() async {
         final result = await stopRecording();

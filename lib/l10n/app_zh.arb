@@ -890,8 +890,8 @@
   "recording_micPermissionDenied": "麦克风权限被拒绝。请在浏览器或系统设置中启用。",
   "recording_micPermissionTitle": "需要麦克风访问权限",
   "recording_noDevicesFound": "未找到麦克风",
-  "recording_storageLowWarnTitle": "存储空间不足",
-  "recording_storageLowWarnBody": "约可录制 {minutes} 分钟。是否继续？",
+  "recording_storageLowWarnTitle": "空间不足",
+  "recording_storageLowWarnBody": "大约可录 {minutes} 分钟。",
   "@recording_storageLowWarnBody": {
     "placeholders": {
       "minutes": {
@@ -899,10 +899,14 @@
       }
     }
   },
-  "recording_storageRefuseTitle": "存储空间不足",
-  "recording_storageRefuseBody": "录音前请释放此设备上的空间。",
-  "recording_storageCriticalBanner": "存储空间紧张 — 约剩 {minutes} 分钟。请尽快停止。",
-  "@recording_storageCriticalBanner": {
+  "recording_storageRefuseTitle": "没有空间可录音",
+  "recording_storageRefuseBody": "请从设备上删除已发送的内容。",
+  "recording_storageNotNow": "暂不",
+  "recording_storageFree": "释放空间",
+  "recording_storageRecord": "录音",
+  "recording_storageBandTitle": "空间不足。",
+  "recording_storageBandBody": "{minutes, plural, =0{不足 1 分钟。} other{大约还能录 {minutes} 分钟。}}",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"
@@ -919,7 +923,6 @@
     }
   },
   "recording_continuedInBackground": "录音已在后台继续。",
-  "recording_continue": "继续",
   "recording_cancel": "取消",
   "recording_recoverTitle": "恢复中断的录音？",
   "recording_recoverBody": "我们发现了上次会话中约 {minutes} 分钟的音频。",

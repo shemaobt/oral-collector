@@ -1163,8 +1163,8 @@
   "recording_micPermissionDenied": "Microphone permission denied. Enable it in your browser or system settings.",
   "recording_micPermissionTitle": "Microphone access needed",
   "recording_noDevicesFound": "No microphones found",
-  "recording_storageLowWarnTitle": "Low storage",
-  "recording_storageLowWarnBody": "About {minutes} min of recording available. Continue?",
+  "recording_storageLowWarnTitle": "Low space",
+  "recording_storageLowWarnBody": "About {minutes} minutes of recording fit.",
   "@recording_storageLowWarnBody": {
     "placeholders": {
       "minutes": {
@@ -1172,10 +1172,14 @@
       }
     }
   },
-  "recording_storageRefuseTitle": "Not enough storage",
-  "recording_storageRefuseBody": "Free up space on this device before recording.",
-  "recording_storageCriticalBanner": "Storage critical — about {minutes} min remaining. Consider stopping soon.",
-  "@recording_storageCriticalBanner": {
+  "recording_storageRefuseTitle": "No room to record",
+  "recording_storageRefuseBody": "Delete from the device what was already sent.",
+  "recording_storageNotNow": "Not now",
+  "recording_storageFree": "Free up space",
+  "recording_storageRecord": "Record",
+  "recording_storageBandTitle": "Low space.",
+  "recording_storageBandBody": "{minutes, plural, =0{Less than 1 minute fits.} =1{About 1 minute fits.} other{About {minutes} minutes fit.}}",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"
@@ -1192,7 +1196,6 @@
     }
   },
   "recording_continuedInBackground": "The recording continued in the background.",
-  "recording_continue": "Continue",
   "recording_cancel": "Cancel",
   "recording_recoverTitle": "Recover interrupted recording?",
   "recording_recoverBody": "We found about {minutes} min of audio from an earlier session.",

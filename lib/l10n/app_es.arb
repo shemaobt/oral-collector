@@ -706,8 +706,8 @@
   "recording_micPermissionDenied": "Permiso de micrófono denegado. Actívalo en los ajustes del navegador o del sistema.",
   "recording_micPermissionTitle": "Acceso al micrófono necesario",
   "recording_noDevicesFound": "No se encontraron micrófonos",
-  "recording_storageLowWarnTitle": "Poco almacenamiento",
-  "recording_storageLowWarnBody": "Aproximadamente {minutes} min de grabación disponibles. ¿Continuar?",
+  "recording_storageLowWarnTitle": "Poco espacio",
+  "recording_storageLowWarnBody": "Caben unos {minutes} minutos de grabación.",
   "@recording_storageLowWarnBody": {
     "placeholders": {
       "minutes": {
@@ -715,10 +715,14 @@
       }
     }
   },
-  "recording_storageRefuseTitle": "No hay suficiente almacenamiento",
-  "recording_storageRefuseBody": "Libera espacio en este dispositivo antes de grabar.",
-  "recording_storageCriticalBanner": "Almacenamiento crítico — alrededor de {minutes} min restantes. Considera detener pronto.",
-  "@recording_storageCriticalBanner": {
+  "recording_storageRefuseTitle": "No hay espacio para grabar",
+  "recording_storageRefuseBody": "Borra del dispositivo lo que ya se envió.",
+  "recording_storageNotNow": "Ahora no",
+  "recording_storageFree": "Liberar espacio",
+  "recording_storageRecord": "Grabar",
+  "recording_storageBandTitle": "Poco espacio.",
+  "recording_storageBandBody": "{minutes, plural, =0{Cabe menos de 1 minuto.} =1{Cabe aproximadamente 1 minuto.} other{Caben unos {minutes} minutos.}}",
+  "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {
         "type": "int"
@@ -735,7 +739,6 @@
     }
   },
   "recording_continuedInBackground": "La grabación continuó en segundo plano.",
-  "recording_continue": "Continuar",
   "recording_cancel": "Cancelar",
   "recording_recoverTitle": "¿Recuperar grabación interrumpida?",
   "recording_recoverBody": "Encontramos alrededor de {minutes} min de audio de una sesión anterior.",

@@ -2234,22 +2234,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_noDevicesFound => '未找到麦克风';
 
   @override
-  String get recording_storageLowWarnTitle => '存储空间不足';
+  String get recording_storageLowWarnTitle => '空间不足';
 
   @override
   String recording_storageLowWarnBody(int minutes) {
-    return '约可录制 $minutes 分钟。是否继续？';
+    return '大约可录 $minutes 分钟。';
   }
 
   @override
-  String get recording_storageRefuseTitle => '存储空间不足';
+  String get recording_storageRefuseTitle => '没有空间可录音';
 
   @override
-  String get recording_storageRefuseBody => '录音前请释放此设备上的空间。';
+  String get recording_storageRefuseBody => '请从设备上删除已发送的内容。';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return '存储空间紧张 — 约剩 $minutes 分钟。请尽快停止。';
+  String get recording_storageNotNow => '暂不';
+
+  @override
+  String get recording_storageFree => '释放空间';
+
+  @override
+  String get recording_storageRecord => '录音';
+
+  @override
+  String get recording_storageBandTitle => '空间不足。';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '大约还能录 $minutes 分钟。',
+      zero: '不足 1 分钟。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2262,9 +2280,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground => '录音已在后台继续。';
-
-  @override
-  String get recording_continue => '继续';
 
   @override
   String get recording_cancel => '取消';
