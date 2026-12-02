@@ -4,29 +4,33 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<NoiseSensitivity> _opened() async {
+Future<NoiseSensitivity> _firstRead() async {
   final container = ProviderContainer();
   addTearDown(container.dispose);
-  container.listen(noiseSensitivityProvider, (_, _) {});
-  await Future<void>.delayed(Duration.zero);
-  return container.read(noiseSensitivityProvider);
+  return container.read(noiseSensitivityProvider.future);
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
-
   test('reads Média when nothing was chosen', () async {
-    expect(await _opened(), NoiseSensitivity.medium);
+    SharedPreferences.setMockInitialValues({});
+
+    expect(await _firstRead(), NoiseSensitivity.medium);
+  });
+
+  test('the first read of a fresh container reads the stored Alta', () async {
+    SharedPreferences.setMockInitialValues({'noise_sensitivity': 'high'});
+
+    expect(await _firstRead(), NoiseSensitivity.high);
   });
 
   test('reads Alta after it was chosen and the app restarted', () async {
+    SharedPreferences.setMockInitialValues({});
     final first = ProviderContainer();
     addTearDown(first.dispose);
     await first
         .read(noiseSensitivityProvider.notifier)
         .choose(NoiseSensitivity.high);
-    expect(first.read(noiseSensitivityProvider), NoiseSensitivity.high);
 
-    expect(await _opened(), NoiseSensitivity.high);
+    expect(await _firstRead(), NoiseSensitivity.high);
   });
 }
