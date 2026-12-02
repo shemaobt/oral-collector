@@ -4055,32 +4055,56 @@ abstract class AppLocalizations {
   /// No description provided for @recording_storageLowWarnTitle.
   ///
   /// In en, this message translates to:
-  /// **'Low storage'**
+  /// **'Low space'**
   String get recording_storageLowWarnTitle;
 
   /// No description provided for @recording_storageLowWarnBody.
   ///
   /// In en, this message translates to:
-  /// **'About {minutes} min of recording available. Continue?'**
+  /// **'About {minutes} minutes of recording fit.'**
   String recording_storageLowWarnBody(int minutes);
 
   /// No description provided for @recording_storageRefuseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Not enough storage'**
+  /// **'No room to record'**
   String get recording_storageRefuseTitle;
 
   /// No description provided for @recording_storageRefuseBody.
   ///
   /// In en, this message translates to:
-  /// **'Free up space on this device before recording.'**
+  /// **'Delete from the device what was already sent.'**
   String get recording_storageRefuseBody;
 
-  /// No description provided for @recording_storageCriticalBanner.
+  /// No description provided for @recording_storageNotNow.
   ///
   /// In en, this message translates to:
-  /// **'Storage critical — about {minutes} min remaining. Consider stopping soon.'**
-  String recording_storageCriticalBanner(int minutes);
+  /// **'Not now'**
+  String get recording_storageNotNow;
+
+  /// No description provided for @recording_storageFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free up space'**
+  String get recording_storageFree;
+
+  /// No description provided for @recording_storageRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get recording_storageRecord;
+
+  /// No description provided for @recording_storageBandTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low space.'**
+  String get recording_storageBandTitle;
+
+  /// No description provided for @recording_storageBandBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =0{Less than 1 minute fits.} =1{About 1 minute fits.} other{About {minutes} minutes fit.}}'**
+  String recording_storageBandBody(int minutes);
 
   /// No description provided for @recording_storageForceStopped.
   ///
@@ -4099,12 +4123,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The recording continued in the background.'**
   String get recording_continuedInBackground;
-
-  /// No description provided for @recording_continue.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get recording_continue;
 
   /// No description provided for @recording_cancel.
   ///

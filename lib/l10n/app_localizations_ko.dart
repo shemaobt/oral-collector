@@ -2248,22 +2248,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_noDevicesFound => '마이크를 찾을 수 없습니다';
 
   @override
-  String get recording_storageLowWarnTitle => '저장 공간 부족';
+  String get recording_storageLowWarnTitle => '공간이 부족합니다';
 
   @override
   String recording_storageLowWarnBody(int minutes) {
-    return '약 $minutes분의 녹음이 가능합니다. 계속하시겠습니까?';
+    return '약 $minutes분 분량의 녹음이 가능합니다.';
   }
 
   @override
-  String get recording_storageRefuseTitle => '저장 공간이 충분하지 않습니다';
+  String get recording_storageRefuseTitle => '녹음할 공간이 없습니다';
 
   @override
-  String get recording_storageRefuseBody => '녹음 전에 이 기기의 공간을 확보하세요.';
+  String get recording_storageRefuseBody => '이미 보낸 항목을 기기에서 삭제하세요.';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return '저장 공간이 위험합니다 — 약 $minutes분 남았습니다. 곧 중지하세요.';
+  String get recording_storageNotNow => '나중에';
+
+  @override
+  String get recording_storageFree => '공간 확보';
+
+  @override
+  String get recording_storageRecord => '녹음';
+
+  @override
+  String get recording_storageBandTitle => '공간이 부족합니다.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '약 $minutes분 가능합니다.',
+      zero: '1분 미만 가능합니다.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2277,9 +2295,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground => '녹음이 백그라운드에서 계속되었습니다.';
-
-  @override
-  String get recording_continue => '계속';
 
   @override
   String get recording_cancel => '취소';

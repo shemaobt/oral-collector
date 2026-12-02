@@ -2323,23 +2323,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_noDevicesFound => 'لم يتم العثور على ميكروفونات';
 
   @override
-  String get recording_storageLowWarnTitle => 'مساحة تخزين منخفضة';
+  String get recording_storageLowWarnTitle => 'المساحة قليلة';
 
   @override
   String recording_storageLowWarnBody(int minutes) {
-    return 'يتوفر حوالي $minutes دقيقة من التسجيل. هل تريد المتابعة؟';
+    return 'تتسع لنحو $minutes دقيقة من التسجيل.';
   }
 
   @override
-  String get recording_storageRefuseTitle => 'مساحة التخزين غير كافية';
+  String get recording_storageRefuseTitle => 'لا توجد مساحة للتسجيل';
 
   @override
   String get recording_storageRefuseBody =>
-      'حرر مساحة على هذا الجهاز قبل التسجيل.';
+      'احذف من الجهاز ما تم إرساله بالفعل.';
 
   @override
-  String recording_storageCriticalBanner(int minutes) {
-    return 'التخزين حرج — يتبقى حوالي $minutes دقيقة. فكر في التوقف قريبًا.';
+  String get recording_storageNotNow => 'ليس الآن';
+
+  @override
+  String get recording_storageFree => 'تحرير المساحة';
+
+  @override
+  String get recording_storageRecord => 'تسجيل';
+
+  @override
+  String get recording_storageBandTitle => 'المساحة قليلة.';
+
+  @override
+  String recording_storageBandBody(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'تتسع لنحو $minutes دقيقة.',
+      zero: 'تتسع لأقل من دقيقة.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2353,9 +2371,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_continuedInBackground => 'استمر التسجيل في الخلفية.';
-
-  @override
-  String get recording_continue => 'متابعة';
 
   @override
   String get recording_cancel => 'إلغاء';
