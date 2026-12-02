@@ -25,6 +25,7 @@ import '../domain/entities/project_stats.dart';
 import '../domain/entities/project_update.dart';
 import 'notifiers/member_notifier.dart';
 import 'notifiers/project_notifier.dart';
+import 'open_with_project_active.dart';
 import 'widgets/member_list.dart';
 import 'widgets/project_doors.dart';
 import 'widgets/project_numbers.dart';
@@ -434,6 +435,14 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
               ProjectNumbers(
                 project: project,
                 withoutRecord: _stats?.recordingsWithReviewFlags,
+                onIncomplete: () => unawaited(
+                  openWithProjectActive(
+                    context,
+                    ref,
+                    project,
+                    '/recordings?view=missing',
+                  ),
+                ),
               ),
               const SizedBox(height: 18),
               ProjectDoors(

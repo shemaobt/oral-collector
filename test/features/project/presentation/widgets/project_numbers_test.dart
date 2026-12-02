@@ -19,7 +19,11 @@ const _project = Project(
 Future<void> _pump(WidgetTester tester, int? withoutRecord) => pumpAtTextScale(
   tester,
   child: Scaffold(
-    body: ProjectNumbers(project: _project, withoutRecord: withoutRecord),
+    body: ProjectNumbers(
+      project: _project,
+      withoutRecord: withoutRecord,
+      onIncomplete: () {},
+    ),
   ),
 );
 

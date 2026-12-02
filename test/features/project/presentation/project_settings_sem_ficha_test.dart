@@ -1,4 +1,5 @@
-/// The address that opens the recordings in «Falta algo» (ENG-3204).
+/// The number «sem ficha» on the project's page is the door to «Falta algo»
+/// (ENG-3204).
 ///
 /// Driven through the real router and the real screens on purpose: a tappable
 /// tile, a route that reads a query parameter and a notifier that filters can
@@ -14,7 +15,9 @@ import 'package:go_router/go_router.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/router/app_router.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
@@ -27,6 +30,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/member_no
 import 'package:oral_collector/features/project/presentation/notifiers/member_state.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
@@ -34,11 +38,17 @@ import 'package:oral_collector/features/recording/domain/entities/server_recordi
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
+import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/utils/error_helpers.dart';
 
+import '../../../support/notice_fill.dart';
 import '../../../support/text_scale.dart';
+
+final _l10n = AppLocalizationsEn();
 
 const _thisProject = Project(
   id: 'p1',
@@ -53,6 +63,10 @@ const _stats = ProjectStats(
   reviewFlagCounts: {'missing_classification': 3, 'missing_storyteller': 2},
 );
 
+/// Records what the fake notifiers were asked to do. Kept out of the notifiers
+/// themselves: a public field on a Notifier trips `avoid_public_notifier_properties`.
+final _setActiveCalls = <String>[];
+
 class _FakeProjectRepository implements ProjectRepository {
   @override
   Future<Project> getProject(String id) async => _thisProject;
@@ -66,17 +80,44 @@ class _FakeProjectRepository implements ProjectRepository {
 }
 
 class _FakeProjectNotifier extends ProjectNotifier {
-  _FakeProjectNotifier(this._initial);
+  _FakeProjectNotifier(this._initial, this._error);
 
   final ProjectState _initial;
+
+  /// Thrown instead of switching, standing in for the `SharedPreferences`
+  /// write the real notifier awaits before it assigns state.
+  final Object? _error;
 
   @override
   ProjectState build() => _initial;
 
   @override
   Future<void> setActiveProject(Project project) async {
+    _setActiveCalls.add(project.id);
+    final error = _error;
+    if (error != null) throw error;
     state = state.copyWith(activeProject: project);
   }
+}
+
+class _RecordingReporter implements ErrorReporter {
+  final List<Object> reported = [];
+  final List<StackTrace?> stacks = [];
+
+  @override
+  void reportError(
+    Object error,
+    StackTrace? stackTrace, {
+    Map<String, String>? tags,
+    Map<String, Object?>? context,
+    ErrorLevel level = ErrorLevel.error,
+  }) {
+    reported.add(error);
+    stacks.add(stackTrace);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {}
 }
 
 class _FakeRoleNotifier extends RoleNotifier {
@@ -164,6 +205,8 @@ class _FakeLocalRepository implements LocalRecordingRepository {
 Future<ProviderContainer> pumpSettings(
   WidgetTester tester, {
   required Project? activeProject,
+  Object? setActiveError,
+  ErrorReporter? reporter,
 }) async {
   tester.view.physicalSize = kPhoneSize * 3.0;
   tester.view.devicePixelRatio = 3.0;
@@ -184,8 +227,10 @@ Future<ProviderContainer> pumpSettings(
             projects: const [_thisProject, _otherProject],
             activeProject: activeProject,
           ),
+          setActiveError,
         ),
       ),
+      if (reporter != null) errorReporterProvider.overrideWithValue(reporter),
       roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
       memberNotifierProvider.overrideWith(_FakeMemberNotifier.new),
       recordingApiRepositoryProvider.overrideWithValue(_FakeRecordingApi()),
@@ -226,7 +271,96 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+Finder _semFicha() => find.text(_l10n.projectPage_incomplete);
+
 void main() {
+  setUp(_setActiveCalls.clear);
+
+  testWidgets('a tap on «sem ficha» of a project that is not the active one '
+      'switches to it, then opens «Falta algo»', (tester) async {
+    final container = await pumpSettings(tester, activeProject: _otherProject);
+
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    expect(_setActiveCalls, ['p1']);
+    expect(container.read(projectNotifierProvider).activeProject?.id, 'p1');
+    expect(find.byType(RecordingsListScreen), findsOneWidget);
+    expect(
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.missing,
+    );
+  });
+
+  testWidgets('a switch that fails stops there: the page stays, nothing is '
+      'narrowed, the error is reported once and the notice says it', (
+    tester,
+  ) async {
+    final reporter = _RecordingReporter();
+    final container = await pumpSettings(
+      tester,
+      activeProject: _otherProject,
+      setActiveError: Exception('prefs unavailable'),
+      reporter: reporter,
+    );
+
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    expect(find.byType(RecordingsListScreen), findsNothing);
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+    expect(
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.all,
+    );
+    expect(find.byType(SnackBar), findsNothing);
+    expect(
+      noticeFill(
+        tester,
+        friendlyErrorFor(Exception('prefs unavailable'), _l10n),
+      ),
+      AppColors.light.error,
+    );
+    expect(reporter.reported, hasLength(1));
+    expect(reporter.stacks.single, isNotNull);
+  });
+
+  testWidgets('the page of the active project opens «Falta algo» and asks no '
+      'switch', (tester) async {
+    final container = await pumpSettings(tester, activeProject: _thisProject);
+
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    expect(_setActiveCalls, isEmpty);
+    expect(find.byType(RecordingsListScreen), findsOneWidget);
+    expect(
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.missing,
+    );
+  });
+
+  testWidgets('a screen reader hears the number and can act on it', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final container = await pumpSettings(tester, activeProject: _thisProject);
+    final label = _l10n.projectPage_incompleteSpoken(3);
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(label)),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    tester.semantics.tap(find.semantics.byLabel(label));
+    await _settle(tester);
+
+    expect(
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.missing,
+    );
+    handle.dispose();
+  });
+
   group('the address of «Falta algo»', () {
     for (final address in [
       '/recordings?view=missing',
