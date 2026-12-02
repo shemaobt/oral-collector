@@ -383,13 +383,14 @@ class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
                             setState(() => _isAddingNew = true);
                           },
                         ),
-                      for (final (index, lang) in filtered.indexed)
+                      for (final (index, lang) in filtered.indexed) ...[
+                        if (index > 0) const AppRule(),
                         _LanguageRow(
                           language: lang,
                           chosen: widget.selected?.id == lang.id,
-                          last: index == filtered.length - 1,
                           onTap: () => Navigator.of(context).pop(lang),
                         ),
+                      ],
                       if (filtered.isNotEmpty || state.languages.isEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 18),
@@ -538,13 +539,11 @@ class _LanguageRow extends StatelessWidget {
   const _LanguageRow({
     required this.language,
     required this.chosen,
-    required this.last,
     required this.onTap,
   });
 
   final Language language;
   final bool chosen;
-  final bool last;
   final VoidCallback onTap;
 
   @override
@@ -560,45 +559,38 @@ class _LanguageRow extends StatelessWidget {
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
-        child: Column(
-          children: [
-            Container(
-              constraints: const BoxConstraints(minHeight: 54),
-              padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
-              child: Row(
-                spacing: 14,
-                children: [
-                  AppChoice(chosen: chosen, onChosen: onTap),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 1,
-                      children: [
-                        Text(
-                          language.name,
-                          style: text.bodyLarge?.copyWith(
-                            fontSize: 17,
-                            height: 1.25,
-                            fontWeight: chosen
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                          ),
-                        ),
-                        Text(
-                          language.code.toLowerCase(),
-                          style: text.bodySmall?.copyWith(
-                            fontSize: 13,
-                            color: AppColors.of(context).secondary,
-                          ),
-                        ),
-                      ],
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 54),
+          padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
+          child: Row(
+            spacing: 14,
+            children: [
+              AppChoice(chosen: chosen, onChosen: onTap),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 1,
+                  children: [
+                    Text(
+                      language.name,
+                      style: text.bodyLarge?.copyWith(
+                        fontSize: 17,
+                        height: 1.25,
+                        fontWeight: chosen ? FontWeight.w600 : FontWeight.w500,
+                      ),
                     ),
-                  ),
-                ],
+                    Text(
+                      language.code.toLowerCase(),
+                      style: text.bodySmall?.copyWith(
+                        fontSize: 13,
+                        color: AppColors.of(context).secondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (!last) const AppRule(),
-          ],
+            ],
+          ),
         ),
       ),
     );
