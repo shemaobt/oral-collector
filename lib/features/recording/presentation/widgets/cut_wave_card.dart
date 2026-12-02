@@ -17,6 +17,7 @@ const _playheadWidth = 2.0;
 const _playheadReach = 4.0;
 const _barPitch = 6.0;
 const _seekStep = 0.05;
+const _selectorWidth = 200.0;
 
 List<double> _peaksForWidth(List<double> bars, double width) {
   final count = math.min(bars.length, (width / _barPitch).floor());
@@ -87,6 +88,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
       container: true,
       label: l10n.trim_lookCloserGroup,
       child: AppSelector(
+        compact: true,
         labels: [for (final z in _zooms) l10n.trim_zoomLevel(z)],
         selectedIndex: _zoomIndex,
         onChanged: (index) => setState(() => _zoomIndex = index),
@@ -174,7 +176,15 @@ class _CutWaveCardState extends State<CutWaveCard> {
             spacing: 8,
             children: [
               Flexible(child: lookCloser),
-              Expanded(child: selector),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: _selectorWidth),
+                    child: selector,
+                  ),
+                ),
+              ),
             ],
           ),
         ],
