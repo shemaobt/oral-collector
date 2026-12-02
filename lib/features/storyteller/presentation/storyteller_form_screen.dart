@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/router/navigation.dart';
@@ -138,11 +137,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
       if (error != null) {
         showErrorNotice(context, error);
       } else {
-        if (context.canPop()) {
-          context.pop(created);
-        } else {
-          context.go('/project/${widget.projectId}/storytellers');
-        }
+        popOrGo(context, '/project/${widget.projectId}/storytellers', created);
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);

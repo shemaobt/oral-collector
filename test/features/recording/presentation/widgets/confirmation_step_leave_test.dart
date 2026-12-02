@@ -49,11 +49,11 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_picker.dart';
-import 'package:oral_collector/shared/widgets/person_row.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
+import 'package:oral_collector/shared/widgets/person_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _projectId = 'proj-1';

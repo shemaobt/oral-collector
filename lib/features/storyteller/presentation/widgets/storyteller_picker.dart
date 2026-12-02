@@ -1,6 +1,7 @@
 // ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -15,18 +16,27 @@ Future<Storyteller?> showStorytellerPickerSheet(
   required String projectId,
   bool showAddNew = false,
   String? chosenId,
-}) {
-  return showAppSheet<Storyteller?>(
-    context: context,
-    isScrollControlled: true,
-    scrollable: false,
-    useSafeArea: true,
-    builder: (_) => StorytellerPickerSheet(
-      projectId: projectId,
-      showAddNew: showAddNew,
-      chosenId: chosenId,
-    ),
-  );
+}) async {
+  while (true) {
+    final result = await showAppSheet<Object?>(
+      context: context,
+      isScrollControlled: true,
+      scrollable: false,
+      useSafeArea: true,
+      builder: (_) => StorytellerPickerSheet(
+        projectId: projectId,
+        showAddNew: showAddNew,
+        chosenId: chosenId,
+      ),
+    );
+    if (result is! NewStorytellerRequest || !context.mounted) {
+      return result as Storyteller?;
+    }
+    final created = await context.push<Storyteller>(
+      '/project/$projectId/storytellers/new',
+    );
+    if (created != null || !context.mounted) return created;
+  }
 }
 
 class StorytellerPicker extends ConsumerWidget {
