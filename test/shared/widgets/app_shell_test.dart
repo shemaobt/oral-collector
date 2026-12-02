@@ -146,6 +146,11 @@ class _Projects extends ProjectNotifier {
 
 class _Recorder extends Mock implements AudioRecorder {}
 
+class _Medium extends NoiseSensitivityNotifier {
+  @override
+  Future<NoiseSensitivity> build() async => NoiseSensitivity.medium;
+}
+
 class _NoDevices extends InputDeviceNotifier {
   @override
   InputDeviceState build() => const InputDeviceState();
@@ -894,6 +899,7 @@ void main() {
           webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
           storageGuardProvider.overrideWithValue(storage ?? _Storage()),
           inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+          noiseSensitivityProvider.overrideWith(_Medium.new),
           ...alsoOverride,
         ],
       );
@@ -1511,7 +1517,7 @@ void main() {
       sync = _CountingSync();
       final app = await minimisedAt(
         tester,
-        '/profile',
+        '/home',
         overrides: [
           syncNotifierProvider.overrideWith(() => sync),
           localRecordingRepositoryProvider.overrideWithValue(_NothingKept()),
@@ -1521,6 +1527,9 @@ void main() {
         ],
         settled: false,
       );
+      await tester.pump(const Duration(seconds: 1));
+      unawaited(app.read(routerProvider).push('/profile'));
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.ensureVisible(find.text(door));
       await tester.tap(find.text(door));

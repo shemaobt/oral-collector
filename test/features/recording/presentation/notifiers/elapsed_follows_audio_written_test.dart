@@ -227,6 +227,40 @@ void main() {
     expect(shown(), '00:00:12');
   });
 
+  for (final (stored, level) in [('high', 0.625), ('low', 0.25)]) {
+    test('a resumed session maps the sound by the stored sensitivity '
+        '($stored)', () async {
+      SharedPreferences.setMockInitialValues({'noise_sensitivity': stored});
+      const sessionId = 'sess-resume';
+      final segment = SegmentPaths.forSegment(docs.path, sessionId, 0);
+      await File(segment).writeAsString('segment 0');
+      await container
+          .read(recordingSessionRepositoryProvider)
+          .insertSession(
+            RecordingSessionsCompanion.insert(
+              id: sessionId,
+              projectId: 'proj-1',
+              genreId: 'gen_narrative',
+              subcategoryId: const Value('sub_genealogy'),
+              startedAt: DateTime(2026, 10, 8),
+              segmentPathsJson: Value(jsonEncode([segment])),
+              totalDurationSeconds: const Value(10),
+              lastSegmentIndex: const Value(0),
+            ),
+          );
+
+      expect(await notifier().loadInterruptedSession(sessionId), isTrue);
+      await notifier().resumeRecording();
+
+      final heard = await container
+          .read(recordingSessionNotifierProvider)
+          .amplitudeStream!
+          .first
+          .timeout(const Duration(seconds: 5));
+      expect(heard, closeTo(level, 0.001));
+    });
+  }
+
   test('the screen\'s time does not dip when a segment closes', () async {
     await startNative();
 

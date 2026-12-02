@@ -272,10 +272,7 @@
   "recordings_noRecordings": "Aucun enregistrement pour le moment",
   "recordings_noRecordingsSubtitle": "Appuyez sur le micro pour enregistrer votre première histoire, ou importez un fichier audio.",
   "recordings_count": "{count, plural, =0{Aucun enregistrement} =1{1 enregistrement} other{{count} enregistrements}}",
-  "recording_statusUploaded": "Téléversé",
   "recording_statusUploading": "Téléversement",
-  "recording_statusFailed": "Échoué",
-  "recording_statusLocal": "Local",
   "sendState_onDevice": "Sur l'appareil",
   "sendState_sending": "Envoi en cours",
   "sendState_sent": "Envoyée",
@@ -294,7 +291,6 @@
   "recording_statusNameConflict": "Conflit de nom",
   "recording_statusDescriptionTooShort": "Description trop courte",
   "recording_descriptionGapMessage": "Cet enregistrement ne peut pas être envoyé tant que vous n'ajoutez pas une description plus longue.",
-  "recording_statusRetriesExhausted": "Tentatives épuisées",
   "recording_statusFileMissing": "Fichier audio introuvable",
   "recording_metadataSyncPending": "Modification en attente d'envoi",
   "recording_metadataSyncForbidden": "Modification refusée : vous ne pouvez pas modifier cet enregistrement",
@@ -345,6 +341,19 @@
   "trim_recordedOn": "enregistrée le {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "Importer l'Audio",
+  "import_introTitle": "Apporter des audios de l'appareil",
+  "import_introNote": "Vous complétez la fiche ensuite.",
+  "import_chooseFiles": "Choisir des fichiers",
+  "import_formatsLine": "MP3, WAV, M4A ou OGG · jusqu'à 2 Go chacun",
+  "import_reading": "{count, plural, =1{Lecture de 1 audio…} other{Lecture de {count} audios…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "Lecture des audios",
   "import_selectGenre": "Sélectionner le Genre",
   "import_selectSubcategory": "Sélectionner la Sous-catégorie",
   "import_selectRegister": "Sélectionner le Registre",
@@ -632,7 +641,6 @@
   "filter_pending": "En attente",
   "filter_uploaded": "Téléversés",
   "filter_needsCleaning": "Nécessite un Nettoyage",
-  "filter_allGenres": "Tous les genres",
   "detail_duration": "Durée",
   "detail_size": "Taille",
   "detail_format": "Format",
@@ -698,7 +706,6 @@
   "classify_secondaryRegister": "Registre secondaire",
   "classify_clearAlternative": "Effacer l'alternative",
   "recording_alsoClassifiedAs": "Également classé comme",
-  "recording_alsoClassifiedAsTooltip": "A une classification alternative",
   "recording_addAlternative": "Ajouter une classification alternative",
   "recording_removeSecondary": "Supprimer la classification alternative",
   "recording_secondaryRemoved": "Classification alternative supprimée",
@@ -708,14 +715,12 @@
   "recording_unclassified": "Non classifié",
   "recording_unclassifiedDesc": "Enregistrements en attente de classification",
   "recording_unclassifiedSubcategoryDesc": "Contient les enregistrements encore en attente de classification",
-  "recording_inputSource": "Entrée",
-  "recording_selectMicrophone": "Sélectionner le microphone",
-  "recording_builtInMicrophone": "Par défaut du système",
-  "recording_micPermissionNeeded": "Autorisez l'accès au microphone pour voir le nom des appareils",
-  "recording_micPermissionButton": "Accorder l'autorisation",
-  "recording_micPermissionDenied": "Autorisation du microphone refusée. Activez-la dans les paramètres du navigateur ou du système.",
-  "recording_micPermissionTitle": "Accès au microphone requis",
-  "recording_noDevicesFound": "Aucun microphone trouvé",
+  "recording_selectMicrophone": "Micro",
+  "recording_builtInMicrophone": "Par défaut de l'appareil",
+  "recording_micPermissionNeeded": "Autorisez le micro pour voir la liste.",
+  "recording_micPermissionButton": "Autoriser",
+  "recording_micPermissionDenied": "Le micro est bloqué dans les réglages de l'appareil.",
+  "recording_noDevicesFound": "Aucun micro trouvé. L'appareil garde son réglage par défaut.",
   "recording_storageLowWarnTitle": "Peu d'espace",
   "recording_storageLowWarnBody": "Il reste de la place pour environ {minutes} minutes d'enregistrement.",
   "@recording_storageLowWarnBody": {
@@ -842,7 +847,11 @@
   "storyteller_searchPlaceholder": "Rechercher des narrateurs",
   "storyteller_empty": "Aucun narrateur pour le moment",
   "storyteller_emptyDescription": "Créez un narrateur pour ce projet afin de l’attribuer à des enregistrements.",
-  "storyteller_offlineNoCache": "Les narrateurs n’ont pas encore été synchronisés. Connectez-vous à Internet pour les charger.",
+  "storyteller_offlineNoCache": "Pas d’internet. Les narrateurs apparaissent dès que vous êtes connecté.",
+  "storyteller_searchByNameOrPlace": "Rechercher par nom ou lieu",
+  "storyteller_recent": "Récents",
+  "storyteller_all": "Tous",
+  "storyteller_newOne": "Nouveau narrateur",
   "storyteller_assign": "Attribuer",
   "storyteller_reassign": "Réattribuer",
   "storyteller_ageValidator": "Entrez un âge entre 1 et 120",
@@ -854,7 +863,6 @@
       }
     }
   },
-  "filters_buttonLabel": "Filtres",
   "filters_sheetTitle": "Filtrer",
   "filters_removeFilter": "Retirer le filtre {name}",
   "@filters_removeFilter": {
@@ -884,6 +892,15 @@
     }
   },
   "filter_userAll": "N'importe quel utilisateur",
+  "filter_userSearchHint": "Rechercher par nom ou e-mail",
+  "filter_userYou": "Vous · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "N'importe quel narrateur",
   "filter_genreAll": "N'importe quel genre",
   "filter_pendencyAll": "N'importe quel champ",
@@ -921,6 +938,8 @@
   "a11y_tabLabel": "Onglet {label}",
   "profile_adminBadge": "Admin",
   "profile_setYourName": "Définissez votre nom",
+  "profile_changePhoto": "Changer la photo",
+  "profile_edit": "Modifier",
   "profile_inviteAcceptFailed": "Échec de l'acceptation de l'invitation",
   "profile_inviteDeclineFailed": "Échec du refus de l'invitation",
   "profile_typeDeleteWord": "SUPPRIMER",
@@ -1068,7 +1087,6 @@
   "upload_failedNotificationTitle": "Échec du téléversement",
   "upload_inProgressNotificationBody": "Envoi de l'audio en arrière-plan",
   "upload_inProgressNotificationTitle": "Téléversement de l'enregistrement",
-  "upload_pausedWhileRecording": "Téléversement en pause pendant l'enregistrement",
   "liveActivity_recordingStatus": "Enregistrement",
   "liveActivity_uploadingStatus": "Téléversement",
   "recording_completeFicha": "Compléter la fiche",
@@ -1082,7 +1100,6 @@
   "recording_pendencyDescriptionContext": "Quelques mots sur ce qui se passe dans l'enregistrement.",
   "recording_pendencyStoryteller": "Pas de narrateur",
   "recording_pendencyStorytellerContext": "Qui raconte cette histoire.",
-  "recording_pendencyCount": "{count, plural, other{{count} champs à compléter}}",
   "trim_excludeRange": "Exclure l'extrait",
   "recording_uploadRefusedEditMessage": "Le serveur a refusé l'audio modifié ({reason}). L'audio précédent reste publié.",
   "recording_uploadRefusedEditNoReasonMessage": "Le serveur a refusé l'audio modifié. L'audio précédent reste publié.",
