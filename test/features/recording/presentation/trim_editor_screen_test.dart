@@ -34,6 +34,7 @@ import 'package:oral_collector/features/recording/data/services/waveform_loader.
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
@@ -125,6 +126,7 @@ void main() {
     bool fileExists = true,
   }) => [
     audioPlayerFactoryProvider.overrideWithValue(() => player),
+    storytellerNamesProvider.overrideWith((ref) => const {}),
     localRecordingRepositoryProvider.overrideWithValue(repo),
     recordingApiRepositoryProvider.overrideWithValue(api),
     fileExistsProvider.overrideWithValue((_) async => fileExists),
@@ -218,9 +220,8 @@ void main() {
     await pumpScreen(tester, api: api, fileExists: true);
     await settleLoad(tester);
 
-    // Out of every non-loaded "problem" state and into the editor: the empty
-    // segment-list instructions are the editor's no-splits affordance.
-    expect(find.text(l10n.trim_instructions), findsOneWidget);
+    expect(find.text(l10n.trim_cutTitle), findsOneWidget);
+    expect(find.text(l10n.common_save), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text(l10n.trim_notFound), findsNothing);
     expect(find.byIcon(LucideIcons.downloadCloud), findsNothing);
