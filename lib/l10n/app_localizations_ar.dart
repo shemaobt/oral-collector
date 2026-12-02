@@ -683,7 +683,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveForm_whatAbout => 'عمّ تتحدث؟';
 
   @override
-  String get saveForm_whatGenre => 'ما النوع؟';
+  String get saveForm_whatGenre => 'ما النوع الأدبي؟';
 
   @override
   String saveForm_whatKind(String genre) {

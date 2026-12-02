@@ -687,7 +687,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String saveForm_whatKind(String genre) {
-    return 'किस तरह की $genre है?';
+    return '$genre का प्रकार कौन सा है?';
   }
 
   @override

@@ -206,7 +206,7 @@
   "saveForm_recordedNow": "سُجّلت الآن",
   "saveForm_keptWhen": "حُفظت {when}",
   "saveForm_whatAbout": "عمّ تتحدث؟",
-  "saveForm_whatGenre": "ما النوع؟",
+  "saveForm_whatGenre": "ما النوع الأدبي؟",
   "saveForm_whatKind": "ما نوع {genre}؟",
   "saveForm_saved": "محفوظ",
   "saveForm_laterSavedSpoken": "لاحقًا. التسجيل محفوظ بالفعل وينتظر في «ينقصه شيء»",
