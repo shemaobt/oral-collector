@@ -2400,6 +2400,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_storageRecord => 'Record';
 
   @override
+  String get recording_micBlockedTitle => 'The microphone is blocked';
+
+  @override
+  String get recording_micBlockedBody =>
+      'Allow the microphone in your device settings to record.';
+
+  @override
+  String get recording_micBlockedOpenSettings => 'Open settings';
+
+  @override
   String get recording_storageBandTitle => 'Low space.';
 
   @override

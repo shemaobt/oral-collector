@@ -4142,6 +4142,24 @@ abstract class AppLocalizations {
   /// **'Record'**
   String get recording_storageRecord;
 
+  /// No description provided for @recording_micBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is blocked'**
+  String get recording_micBlockedTitle;
+
+  /// No description provided for @recording_micBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone in your device settings to record.'**
+  String get recording_micBlockedBody;
+
+  /// No description provided for @recording_micBlockedOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get recording_micBlockedOpenSettings;
+
   /// No description provided for @recording_storageBandTitle.
   ///
   /// In en, this message translates to:

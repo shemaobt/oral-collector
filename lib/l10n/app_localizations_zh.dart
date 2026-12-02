@@ -2295,6 +2295,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_storageRecord => '录音';
 
   @override
+  String get recording_micBlockedTitle => '麦克风已被禁用';
+
+  @override
+  String get recording_micBlockedBody => '请在设备设置中允许使用麦克风以便录音。';
+
+  @override
+  String get recording_micBlockedOpenSettings => '打开设置';
+
+  @override
   String get recording_storageBandTitle => '空间不足。';
 
   @override

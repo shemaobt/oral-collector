@@ -735,6 +735,9 @@
   "recording_storageNotNow": "ليس الآن",
   "recording_storageFree": "تحرير المساحة",
   "recording_storageRecord": "تسجيل",
+  "recording_micBlockedTitle": "الميكروفون محظور",
+  "recording_micBlockedBody": "اسمح بالميكروفون في إعدادات الجهاز لكي تسجّل.",
+  "recording_micBlockedOpenSettings": "فتح الإعدادات",
   "recording_storageBandTitle": "المساحة قليلة.",
   "recording_storageBandBody": "{minutes, plural, =0{تتسع لأقل من دقيقة.} other{تتسع لنحو {minutes} دقيقة.}}",
   "@recording_storageBandBody": {

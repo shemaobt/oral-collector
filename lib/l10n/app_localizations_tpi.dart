@@ -2380,6 +2380,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_storageRecord => 'Rekodim';
 
   @override
+  String get recording_micBlockedTitle => 'Maikrofon i pas';
+
+  @override
+  String get recording_micBlockedBody =>
+      'Larim maikrofon long ol seting bilong foun bilong rekodim.';
+
+  @override
+  String get recording_micBlockedOpenSettings => 'Opim ol seting';
+
+  @override
   String get recording_storageBandTitle => 'Spes i liklik.';
 
   @override

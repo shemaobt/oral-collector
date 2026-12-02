@@ -2390,6 +2390,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_storageRecord => 'تسجيل';
 
   @override
+  String get recording_micBlockedTitle => 'الميكروفون محظور';
+
+  @override
+  String get recording_micBlockedBody =>
+      'اسمح بالميكروفون في إعدادات الجهاز لكي تسجّل.';
+
+  @override
+  String get recording_micBlockedOpenSettings => 'فتح الإعدادات';
+
+  @override
   String get recording_storageBandTitle => 'المساحة قليلة.';
 
   @override

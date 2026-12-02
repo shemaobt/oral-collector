@@ -2308,6 +2308,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_storageRecord => '녹음';
 
   @override
+  String get recording_micBlockedTitle => '마이크가 차단되어 있어요';
+
+  @override
+  String get recording_micBlockedBody => '녹음하려면 기기 설정에서 마이크를 허용해 주세요.';
+
+  @override
+  String get recording_micBlockedOpenSettings => '설정 열기';
+
+  @override
   String get recording_storageBandTitle => '공간이 부족합니다.';
 
   @override

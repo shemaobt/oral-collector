@@ -919,6 +919,9 @@
   "recording_storageNotNow": "暂不",
   "recording_storageFree": "释放空间",
   "recording_storageRecord": "录音",
+  "recording_micBlockedTitle": "麦克风已被禁用",
+  "recording_micBlockedBody": "请在设备设置中允许使用麦克风以便录音。",
+  "recording_micBlockedOpenSettings": "打开设置",
   "recording_storageBandTitle": "空间不足。",
   "recording_storageBandBody": "{minutes, plural, =0{不足 1 分钟。} other{大约还能录 {minutes} 分钟。}}",
   "@recording_storageBandBody": {

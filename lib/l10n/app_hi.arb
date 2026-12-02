@@ -735,6 +735,9 @@
   "recording_storageNotNow": "अभी नहीं",
   "recording_storageFree": "जगह खाली करें",
   "recording_storageRecord": "रिकॉर्ड करें",
+  "recording_micBlockedTitle": "माइक्रोफ़ोन बंद है",
+  "recording_micBlockedBody": "रिकॉर्ड करने के लिए डिवाइस की सेटिंग में माइक्रोफ़ोन की अनुमति दें।",
+  "recording_micBlockedOpenSettings": "सेटिंग खोलें",
   "recording_storageBandTitle": "जगह कम है।",
   "recording_storageBandBody": "{minutes, plural, =0{1 मिनट से कम आ सकता है।} other{लगभग {minutes} मिनट आ सकते हैं।}}",
   "@recording_storageBandBody": {

@@ -735,6 +735,9 @@
   "recording_storageNotNow": "Pas maintenant",
   "recording_storageFree": "Libérer de l'espace",
   "recording_storageRecord": "Enregistrer",
+  "recording_micBlockedTitle": "Le micro est bloqué",
+  "recording_micBlockedBody": "Autorisez le micro dans les réglages de l'appareil pour enregistrer.",
+  "recording_micBlockedOpenSettings": "Ouvrir les réglages",
   "recording_storageBandTitle": "Peu d'espace.",
   "recording_storageBandBody": "{minutes, plural, =0{Il reste moins de 1 minute.} =1{Il reste environ 1 minute.} other{Environ {minutes} minutes tiennent encore.}}",
   "@recording_storageBandBody": {

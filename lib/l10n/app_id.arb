@@ -735,6 +735,9 @@
   "recording_storageNotNow": "Nanti saja",
   "recording_storageFree": "Kosongkan ruang",
   "recording_storageRecord": "Rekam",
+  "recording_micBlockedTitle": "Mikrofon diblokir",
+  "recording_micBlockedBody": "Izinkan mikrofon di pengaturan perangkat untuk merekam.",
+  "recording_micBlockedOpenSettings": "Buka pengaturan",
   "recording_storageBandTitle": "Ruang sedikit.",
   "recording_storageBandBody": "{minutes, plural, =0{Kurang dari 1 menit.} other{Cukup untuk sekitar {minutes} menit.}}",
   "@recording_storageBandBody": {

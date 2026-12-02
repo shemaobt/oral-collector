@@ -16,6 +16,7 @@ import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/project/presentation/project_settings_screen.dart';
 import '../../features/recording/domain/entities/review_pendency.dart';
 import '../../features/recording/presentation/file_import_screen.dart';
+import '../../features/recording/presentation/microphone_blocked_screen.dart';
 import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_state.dart';
@@ -133,6 +134,10 @@ List<RouteBase> _routesFor(
     ),
 
   if (!isWeb) ...[
+    GoRoute(
+      path: '/microphone-blocked',
+      builder: (context, state) => const MicrophoneBlockedScreen(),
+    ),
     GoRoute(
       path: '/quick-record',
       redirect: _requireActiveProject(ref),

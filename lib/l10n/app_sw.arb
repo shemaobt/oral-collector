@@ -735,6 +735,9 @@
   "recording_storageNotNow": "Si sasa",
   "recording_storageFree": "Pata nafasi",
   "recording_storageRecord": "Rekodi",
+  "recording_micBlockedTitle": "Maikrofoni imezuiwa",
+  "recording_micBlockedBody": "Ruhusu maikrofoni katika mipangilio ya kifaa ili kurekodi.",
+  "recording_micBlockedOpenSettings": "Fungua mipangilio",
   "recording_storageBandTitle": "Nafasi ni ndogo.",
   "recording_storageBandBody": "{minutes, plural, =0{Chini ya dakika 1 inatosha.} other{Inatosha takriban dakika {minutes}.}}",
   "@recording_storageBandBody": {

@@ -2397,6 +2397,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_storageRecord => 'Rekodi';
 
   @override
+  String get recording_micBlockedTitle => 'Maikrofoni imezuiwa';
+
+  @override
+  String get recording_micBlockedBody =>
+      'Ruhusu maikrofoni katika mipangilio ya kifaa ili kurekodi.';
+
+  @override
+  String get recording_micBlockedOpenSettings => 'Fungua mipangilio';
+
+  @override
   String get recording_storageBandTitle => 'Nafasi ni ndogo.';
 
   @override

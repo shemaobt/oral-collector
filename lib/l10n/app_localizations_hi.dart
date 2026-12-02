@@ -2397,6 +2397,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_storageRecord => 'रिकॉर्ड करें';
 
   @override
+  String get recording_micBlockedTitle => 'माइक्रोफ़ोन बंद है';
+
+  @override
+  String get recording_micBlockedBody =>
+      'रिकॉर्ड करने के लिए डिवाइस की सेटिंग में माइक्रोफ़ोन की अनुमति दें।';
+
+  @override
+  String get recording_micBlockedOpenSettings => 'सेटिंग खोलें';
+
+  @override
   String get recording_storageBandTitle => 'जगह कम है।';
 
   @override

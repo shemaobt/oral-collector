@@ -319,6 +319,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     } catch (_) {}
   }
 
+  bool _microphoneBlocked = false;
+
+  bool isMicrophoneBlocked() => _microphoneBlocked;
+
   Future<bool> startRecording(
     String genreId,
     String subcategoryId, {
@@ -328,6 +332,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     bool Function()? stillWanted,
   }) {
     if (state.isRecording) return Future.value(true);
+    _microphoneBlocked = false;
     _startStillWanted.add(stillWanted ?? () => true);
     return _startInFlight ??=
         _keepIfStillWanted(
@@ -421,6 +426,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     if (!ok) {
       await sessionRepo.markDiscarded(sessionId);
       _segRecorder = null;
+      _microphoneBlocked = true;
       return false;
     }
 
@@ -541,10 +547,14 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
 
   Future<void> resumeRecording() async {
     if (!state.isRecording || !state.isPaused) return;
+    _microphoneBlocked = false;
 
     if (!kIsWeb && _segRecorder == null && _pendingResumeSessionId != null) {
       final ok = await _startRecorderForResume();
-      if (!ok) return;
+      if (!ok) {
+        await cancelPendingResume();
+        return;
+      }
       state = state.copyWith(isPaused: false);
       _pushPlatformUpdate();
       return;
@@ -571,6 +581,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
     final storageGuard = ref.read(storageGuardProvider);
 
+    final keptStatus = (await sessionRepo.getById(sessionId))?.status;
     await sessionRepo.markActive(sessionId);
 
     await _segRecorder?.dispose();
@@ -591,6 +602,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     );
     if (!ok) {
       _segRecorder = null;
+      _microphoneBlocked = true;
+      if (keptStatus != null) {
+        await sessionRepo.restoreStatus(sessionId, keptStatus);
+      }
       return false;
     }
 
