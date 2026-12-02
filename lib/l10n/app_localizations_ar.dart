@@ -2306,21 +2306,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_builtInMicrophone => 'الافتراضي للجهاز';
 
   @override
-  String get recording_micPermissionNeeded =>
-      'اسمح بالوصول إلى الميكروفون لرؤية أسماء الأجهزة';
+  String get recording_micPermissionNeeded => 'اسمح بالميكروفون لرؤية القائمة.';
 
   @override
-  String get recording_micPermissionButton => 'منح الإذن';
+  String get recording_micPermissionButton => 'السماح';
 
   @override
   String get recording_micPermissionDenied =>
-      'تم رفض إذن الميكروفون. قم بتفعيله من إعدادات المتصفح أو النظام.';
+      'الميكروفون محظور في إعدادات الجهاز.';
 
   @override
   String get recording_micPermissionTitle => 'مطلوب الوصول إلى الميكروفون';
 
   @override
-  String get recording_noDevicesFound => 'لم يتم العثور على ميكروفونات';
+  String get recording_noDevicesFound =>
+      'لم يتم العثور على ميكروفون. يبقى الافتراضي للجهاز.';
 
   @override
   String get recording_storageLowWarnTitle => 'المساحة قليلة';

@@ -2317,21 +2317,22 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_micPermissionNeeded =>
-      'Ruhusu ufikiaji wa maikrofoni ili kuona majina ya vifaa';
+      'Ruhusu maikrofoni ili kuona orodha.';
 
   @override
-  String get recording_micPermissionButton => 'Toa ruhusa';
+  String get recording_micPermissionButton => 'Ruhusu';
 
   @override
   String get recording_micPermissionDenied =>
-      'Ruhusa ya maikrofoni imekataliwa. Iwashe katika mipangilio ya kivinjari au mfumo.';
+      'Maikrofoni imezuiwa katika mipangilio ya kifaa.';
 
   @override
   String get recording_micPermissionTitle =>
       'Ufikiaji wa maikrofoni unahitajika';
 
   @override
-  String get recording_noDevicesFound => 'Hakuna maikrofoni iliyopatikana';
+  String get recording_noDevicesFound =>
+      'Hakuna maikrofoni iliyopatikana. Kinabaki chaguomsingi cha kifaa.';
 
   @override
   String get recording_storageLowWarnTitle => 'Nafasi ni ndogo';
