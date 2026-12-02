@@ -249,20 +249,19 @@ class LocalRecordingRepository {
 
   Future<List<LocalRecording>> getPendingUploadsOf(String? userId) async {
     if (userId == null) return [];
-    final rows = await _pendingUploadsWhere(
-      _db.localRecordings.userId.equals(userId),
-    );
+    final rows =
+        await (_db.select(_db.localRecordings)
+              ..where(
+                (t) =>
+                    t.uploadStatus.isIn(willSendStatuses) &
+                    t.userId.equals(userId),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.createdAt),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
     return rows.where((r) => uploadSenderOf(r) == userId).toList();
-  }
-
-  Future<List<LocalRecording>> _pendingUploadsWhere(Expression<bool> owner) {
-    return (_db.select(_db.localRecordings)
-          ..where((t) => t.uploadStatus.isIn(willSendStatuses) & owner)
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.id),
-          ]))
-        .get();
   }
 
   Future<int> countUnsentOf(String userId) async {
@@ -311,7 +310,7 @@ class LocalRecordingRepository {
   /// Recordings of [projectId] owned by [userId] that the server does not have
   /// yet, counted once each.
   ///
-  /// The home total used to add `getPendingUploadsOf` to
+  /// The home total used to add the upload queue to
   /// [getLocalUnclassifiedStats]; those sets overlap (a `local` unclassified row
   /// is in both) and together still miss the terminal `failed_*` states, which
   /// are neither retryable nor unclassified. See ENG-355.
@@ -788,21 +787,13 @@ class LocalRecordingRepository {
   /// [getPendingUploadsOf] — `createdAt` is enqueue time, `id` the tiebreaker.
   Future<List<LocalRecording>> getPendingMetadataSyncsOf(String? userId) async {
     if (userId == null) return [];
-    return _pendingMetadataSyncsWhere(
-      _db.localRecordings.metadataEditedByUserId.equals(userId),
-    );
-  }
-
-  Future<List<LocalRecording>> _pendingMetadataSyncsWhere(
-    Expression<bool> editedBy,
-  ) {
     return (_db.select(_db.localRecordings)
           ..where(
             (t) =>
                 t.metadataSyncStatus.equals(MetadataSyncStatus.pending) &
                 t.serverId.isNotNull() &
                 t.serverId.equals('').not() &
-                editedBy,
+                t.metadataEditedByUserId.equals(userId),
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.createdAt),
