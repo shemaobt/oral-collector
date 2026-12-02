@@ -878,6 +878,15 @@
     }
   },
   "filter_userAll": "Mtumiaji yeyote",
+  "filter_userSearchHint": "Tafuta kwa jina au barua pepe",
+  "filter_userYou": "Wewe · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "Msimulizi yeyote",
   "filter_genreAll": "Aina yoyote",
   "filter_pendencyAll": "Sehemu yoyote",

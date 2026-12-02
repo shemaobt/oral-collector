@@ -2610,6 +2610,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filter_userAll => '任意用户';
 
   @override
+  String get filter_userSearchHint => '按姓名或邮箱搜索';
+
+  @override
+  String filter_userYou(String email) {
+    return '你 · $email';
+  }
+
+  @override
   String get filter_storytellerAll => '任意讲述者';
 
   @override

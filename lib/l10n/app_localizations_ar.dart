@@ -2726,6 +2726,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filter_userAll => 'أي مستخدم';
 
   @override
+  String get filter_userSearchHint => 'ابحث بالاسم أو البريد الإلكتروني';
+
+  @override
+  String filter_userYou(String email) {
+    return 'أنت · $email';
+  }
+
+  @override
   String get filter_storytellerAll => 'أي راوٍ';
 
   @override

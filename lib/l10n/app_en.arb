@@ -1388,6 +1388,15 @@
     }
   },
   "filter_userAll": "Any user",
+  "filter_userSearchHint": "Search by name or email",
+  "filter_userYou": "You · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "Any storyteller",
   "filter_genreAll": "Any genre",
   "filter_pendencyAll": "Any field",

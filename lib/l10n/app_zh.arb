@@ -1062,6 +1062,15 @@
     }
   },
   "filter_userAll": "任意用户",
+  "filter_userSearchHint": "按姓名或邮箱搜索",
+  "filter_userYou": "你 · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "任意讲述者",
   "filter_genreAll": "任意类型",
   "filter_pendencyAll": "任意字段",

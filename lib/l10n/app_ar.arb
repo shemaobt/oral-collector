@@ -878,6 +878,15 @@
     }
   },
   "filter_userAll": "أي مستخدم",
+  "filter_userSearchHint": "ابحث بالاسم أو البريد الإلكتروني",
+  "filter_userYou": "أنت · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "أي راوٍ",
   "filter_genreAll": "أي نوع",
   "filter_pendencyAll": "أي حقل",

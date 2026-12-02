@@ -2741,6 +2741,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get filter_userAll => 'कोई भी उपयोगकर्ता';
 
   @override
+  String get filter_userSearchHint => 'नाम या ईमेल से खोजें';
+
+  @override
+  String filter_userYou(String email) {
+    return 'आप · $email';
+  }
+
+  @override
   String get filter_storytellerAll => 'कोई भी कथाकार';
 
   @override

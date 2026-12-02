@@ -2733,6 +2733,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get filter_userAll => 'Semua pengguna';
 
   @override
+  String get filter_userSearchHint => 'Cari berdasarkan nama atau email';
+
+  @override
+  String filter_userYou(String email) {
+    return 'Anda · $email';
+  }
+
+  @override
   String get filter_storytellerAll => 'Semua pencerita';
 
   @override

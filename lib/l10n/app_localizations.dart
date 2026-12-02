@@ -4730,6 +4730,18 @@ abstract class AppLocalizations {
   /// **'Any user'**
   String get filter_userAll;
 
+  /// No description provided for @filter_userSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or email'**
+  String get filter_userSearchHint;
+
+  /// No description provided for @filter_userYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You · {email}'**
+  String filter_userYou(String email);
+
   /// No description provided for @filter_storytellerAll.
   ///
   /// In en, this message translates to:
