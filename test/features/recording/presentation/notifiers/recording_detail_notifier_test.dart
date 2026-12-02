@@ -47,6 +47,8 @@ import 'package:oral_collector/features/storyteller/domain/repositories/storytel
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 
+import '../../../../support/signed_in.dart';
+
 const recordingId = 'rec-1';
 
 /// Keeps `load()`'s storyteller lookup off the network; the notifier already
@@ -293,9 +295,11 @@ void main() {
     _CacheDownloaderSpy? cacheDownloader,
     _ExportDownloaderSpy? exportDownloader,
     _ImporterSpy? importer,
+    String signedIn = 'u1',
   }) {
     final container = ProviderContainer(
       overrides: [
+        signedInAs(signedIn),
         appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         // Avoid the Drift watch stream's pending Timer under flutter_test.
@@ -341,6 +345,25 @@ void main() {
 
       expect(stateOf(c).recording?.id, recordingId);
       expect(stateOf(c).isLoading, isFalse);
+    });
+
+    test('another person\'s unsent recording opens as not found', () async {
+      await seed(userId: 'B');
+      final c = makeContainer(signedIn: 'A');
+
+      await notifierOf(c).load();
+
+      expect(stateOf(c).recording, isNull);
+      expect(stateOf(c).isLoading, isFalse);
+    });
+
+    test('another person\'s uploaded recording opens', () async {
+      await seed(userId: 'B', serverId: 'srv-1', uploadStatus: 'uploaded');
+      final c = makeContainer(signedIn: 'A');
+
+      await notifierOf(c).load();
+
+      expect(stateOf(c).recording?.id, recordingId);
     });
 
     test('leaves recording null and stops loading when absent', () async {
@@ -475,7 +498,7 @@ void main() {
           statusCode: 404,
         ),
       );
-      final c = makeContainer(isOnline: true, api: api);
+      final c = makeContainer(isOnline: true, api: api, signedIn: '');
 
       await notifierOf(c).load();
 
