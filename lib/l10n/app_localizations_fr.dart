@@ -2370,7 +2370,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String recording_storageLowWarnBody(int minutes) {
-    return 'Environ $minutes minutes d\'enregistrement tiennent encore.';
+    return 'Il reste de la place pour environ $minutes minutes d\'enregistrement.';
   }
 
   @override

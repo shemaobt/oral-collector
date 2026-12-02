@@ -2340,7 +2340,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_storageRefuseBody =>
-      'Futa kwenye kifaa kilichokwisha tumwa.';
+      'Futa kwenye kifaa vitu ambavyo tayari vimetumwa.';
 
   @override
   String get recording_storageNotNow => 'Si sasa';
