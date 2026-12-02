@@ -17,6 +17,8 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/sync/data/services/resumable_upload_service.dart';
 
+import '../../../../support/sync_engine_api.dart';
+
 class MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
 class MockResumableUploadService extends Mock
@@ -126,6 +128,7 @@ void main() {
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -156,6 +159,7 @@ void main() {
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -166,17 +170,82 @@ void main() {
     );
   });
 
+  Map<String, dynamic> holder({String userId = 'user-1'}) => {
+    'id': 'srv-own',
+    'project_id': 'proj-1',
+    'genre_id': 'unclassified',
+    'user_id': userId,
+    'title': 'Web recording',
+    'duration_seconds': 12.3,
+    'file_size_bytes': 10,
+    'format': 'm4a',
+    'gcs_url': null,
+    'upload_status': 'local',
+    'cleaning_status': 'none',
+    'recorded_at': '2026-04-15T10:00:00.000Z',
+  };
+
+  MockClient conflictHeldBy(Map<String, dynamic> held, List<String> calls) =>
+      MockClient((request) async {
+        final path = request.url.path;
+        calls.add('${request.method} $path');
+        if (path == '/api/oc/recordings') {
+          return request.method == 'POST'
+              ? http.Response('title already used', 409)
+              : http.Response(
+                  jsonEncode(
+                    request.url.queryParameters['upload_status'] == 'local'
+                        ? [held]
+                        : [],
+                  ),
+                  200,
+                );
+        }
+        if (path == '/api/oc/recordings/upload-url') {
+          return http.Response(
+            jsonEncode({
+              'upload_url': 'https://storage.googleapis.com/bucket/object',
+            }),
+            200,
+          );
+        }
+        if (request.method == 'PUT') return http.Response('', 200);
+        if (path == '/api/oc/recordings/srv-own/confirm-upload') {
+          return http.Response('{}', 200);
+        }
+        return http.Response('unexpected', 500);
+      });
+
+  test('a 409 held by this same recording continues into it', () async {
+    final calls = <String>[];
+    final auth = AuthenticatedClient(
+      client: conflictHeldBy(holder(), calls),
+      storage: storage,
+    );
+    final uploader = DirectRecordingUploader(
+      client: auth,
+      recordingApi: apiRepoFor(auth),
+      resumableUploadService: resumable,
+      recordingRepo: repo,
+    );
+
+    final serverId = await uploader.upload(
+      source: sampleSource(Uint8List(10)),
+      meta: sampleMeta(),
+    );
+
+    expect(serverId, 'srv-own');
+    expect(calls, contains('POST /api/oc/recordings/srv-own/confirm-upload'));
+    expect(calls.where((c) => c == 'POST /api/oc/recordings'), hasLength(1));
+  });
+
   test('a 409 from create is reported as a taken title', () async {
     final bytes = Uint8List(10);
-    final httpClient = MockClient((request) async {
-      if (request.url.path == '/api/oc/recordings') {
-        return http.Response('title already used', 409);
-      }
-      return http.Response('unexpected', 500);
-    });
+    final httpClient = conflictHeldBy(holder(userId: 'user-2'), []);
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -219,6 +288,7 @@ void main() {
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -245,6 +315,7 @@ void main() {
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -272,6 +343,7 @@ void main() {
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -297,6 +369,7 @@ void main() {
       final auth = AuthenticatedClient(client: httpClient, storage: storage);
       final uploader = DirectRecordingUploader(
         client: auth,
+        recordingApi: apiRepoFor(auth),
         resumableUploadService: resumable,
         recordingRepo: repo,
       );
@@ -331,6 +404,7 @@ void main() {
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -363,6 +437,7 @@ void main() {
     final fakeResumable = FakeResumableUploadService();
     final uploader = DirectRecordingUploader(
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: fakeResumable,
       recordingRepo: realRepo,
     );
@@ -422,6 +497,7 @@ void main() {
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );

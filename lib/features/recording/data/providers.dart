@@ -51,6 +51,7 @@ final directRecordingUploaderProvider = Provider<DirectRecordingUploader>((
 ) {
   return DirectRecordingUploader(
     client: ref.watch(authenticatedClientProvider),
+    recordingApi: ref.watch(recordingApiRepositoryProvider),
     resumableUploadService: ref.watch(resumableUploadServiceProvider),
     recordingRepo: ref.watch(localRecordingRepositoryProvider),
   );
