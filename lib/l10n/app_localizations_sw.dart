@@ -900,16 +900,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => 'Imepakiwa';
-
-  @override
   String get recording_statusUploading => 'Inapakia';
-
-  @override
-  String get recording_statusFailed => 'Imeshindwa';
-
-  @override
-  String get recording_statusLocal => 'Ya Ndani';
 
   @override
   String get sendState_onDevice => 'Kwenye kifaa';
@@ -983,9 +974,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_descriptionGapMessage =>
       'Rekodi hii haiwezi kupakiwa hadi uongeze maelezo marefu zaidi.';
-
-  @override
-  String get recording_statusRetriesExhausted => 'Majaribio yamekwisha';
 
   @override
   String get recording_statusFileMissing => 'Faili ya sauti haipatikani';
@@ -1175,6 +1163,32 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get import_title => 'Ingiza Sauti';
+
+  @override
+  String get import_introTitle => 'Leta sauti kutoka kifaa';
+
+  @override
+  String get import_introNote => 'Utakamilisha maelezo baadaye.';
+
+  @override
+  String get import_chooseFiles => 'Chagua faili';
+
+  @override
+  String get import_formatsLine => 'MP3, WAV, M4A au OGG · hadi GB 2 kila moja';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Inasoma sauti $count…',
+      one: 'Inasoma sauti 1…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'Inasoma sauti';
 
   @override
   String get import_selectGenre => 'Chagua Aina';
@@ -2108,9 +2122,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get filter_missingDescription => 'Hakuna maelezo';
 
   @override
-  String get filter_allGenres => 'Aina zote';
-
-  @override
   String get detail_duration => 'Muda';
 
   @override
@@ -2312,9 +2323,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_alsoClassifiedAs => 'Pia imeainishwa kama';
 
   @override
-  String get recording_alsoClassifiedAsTooltip => 'Ina ainisho mbadala';
-
-  @override
   String get recording_addAlternative => 'Ongeza ainisho mbadala';
 
   @override
@@ -2344,31 +2352,25 @@ class AppLocalizationsSw extends AppLocalizations {
       'Huhifadhi rekodi ambazo bado zinasubiri kuainishwa';
 
   @override
-  String get recording_inputSource => 'Ingizo';
+  String get recording_selectMicrophone => 'Maikrofoni';
 
   @override
-  String get recording_selectMicrophone => 'Chagua maikrofoni';
-
-  @override
-  String get recording_builtInMicrophone => 'Chaguomsingi cha mfumo';
+  String get recording_builtInMicrophone => 'Chaguomsingi cha kifaa';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Ruhusu ufikiaji wa maikrofoni ili kuona majina ya vifaa';
+      'Ruhusu maikrofoni ili kuona orodha.';
 
   @override
-  String get recording_micPermissionButton => 'Toa ruhusa';
+  String get recording_micPermissionButton => 'Ruhusu';
 
   @override
   String get recording_micPermissionDenied =>
-      'Ruhusa ya maikrofoni imekataliwa. Iwashe katika mipangilio ya kivinjari au mfumo.';
+      'Maikrofoni imezuiwa katika mipangilio ya kifaa.';
 
   @override
-  String get recording_micPermissionTitle =>
-      'Ufikiaji wa maikrofoni unahitajika';
-
-  @override
-  String get recording_noDevicesFound => 'Hakuna maikrofoni iliyopatikana';
+  String get recording_noDevicesFound =>
+      'Hakuna maikrofoni iliyopatikana. Kinabaki chaguomsingi cha kifaa.';
 
   @override
   String get recording_storageLowWarnTitle => 'Nafasi ni ndogo';
@@ -2687,7 +2689,19 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'Wasimulizi hawajasawazishwa bado. Unganisha kwa intaneti ili kuwapakia.';
+      'Hakuna intaneti. Wasimulizi wataonekana ukiunganishwa.';
+
+  @override
+  String get storyteller_searchByNameOrPlace => 'Tafuta kwa jina au mahali';
+
+  @override
+  String get storyteller_recent => 'Wa hivi karibuni';
+
+  @override
+  String get storyteller_all => 'Wote';
+
+  @override
+  String get storyteller_newOne => 'Msimulizi mpya';
 
   @override
   String get storyteller_assign => 'Mpangie';
@@ -2702,9 +2716,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return 'miaka $age';
   }
-
-  @override
-  String get filters_buttonLabel => 'Vichujio';
 
   @override
   String get filters_sheetTitle => 'Chuja';
@@ -2763,6 +2774,14 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get filter_userAll => 'Mtumiaji yeyote';
+
+  @override
+  String get filter_userSearchHint => 'Tafuta kwa jina au barua pepe';
+
+  @override
+  String filter_userYou(String email) {
+    return 'Wewe · $email';
+  }
 
   @override
   String get filter_storytellerAll => 'Msimulizi yeyote';
@@ -2892,6 +2911,12 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'Weka jina lako';
+
+  @override
+  String get profile_changePhoto => 'Badilisha picha';
+
+  @override
+  String get profile_edit => 'Hariri';
 
   @override
   String get profile_inviteAcceptFailed => 'Imeshindwa kukubali mwaliko';
@@ -3101,10 +3126,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recovery_backToList => 'Si sasa';
 
   @override
-  String get upload_pausedWhileRecording =>
-      'Upakiaji umesitishwa wakati wa kurekodi';
-
-  @override
   String get upload_inProgressNotificationTitle => 'Inapakia rekodi';
 
   @override
@@ -3165,16 +3186,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Ni nani anayesimulia hadithi hii.';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Sehemu $count za kujaza',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => 'Ondoa sehemu';

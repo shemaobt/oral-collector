@@ -272,10 +272,7 @@
   "recordings_noRecordings": "Hakuna rekodi bado",
   "recordings_noRecordingsSubtitle": "Gusa maikrofoni ili kurekodi hadithi yako ya kwanza, au ingiza faili ya sauti.",
   "recordings_count": "{count, plural, =1{rekodi 1} other{rekodi {count}}}",
-  "recording_statusUploaded": "Imepakiwa",
   "recording_statusUploading": "Inapakia",
-  "recording_statusFailed": "Imeshindwa",
-  "recording_statusLocal": "Ya Ndani",
   "sendState_onDevice": "Kwenye kifaa",
   "sendState_sending": "Inatumwa",
   "sendState_sent": "Imetumwa",
@@ -294,7 +291,6 @@
   "recording_statusNameConflict": "Mgongano wa jina",
   "recording_statusDescriptionTooShort": "Maelezo ni mafupi sana",
   "recording_descriptionGapMessage": "Rekodi hii haiwezi kupakiwa hadi uongeze maelezo marefu zaidi.",
-  "recording_statusRetriesExhausted": "Majaribio yamekwisha",
   "recording_statusFileMissing": "Faili ya sauti haipatikani",
   "recording_metadataSyncPending": "Uhariri unasubiri kutumwa",
   "recording_metadataSyncForbidden": "Uhariri umekataliwa: huwezi kubadilisha rekodi hii",
@@ -345,6 +341,19 @@
   "trim_recordedOn": "ilirekodiwa {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "Ingiza Sauti",
+  "import_introTitle": "Leta sauti kutoka kifaa",
+  "import_introNote": "Utakamilisha maelezo baadaye.",
+  "import_chooseFiles": "Chagua faili",
+  "import_formatsLine": "MP3, WAV, M4A au OGG · hadi GB 2 kila moja",
+  "import_reading": "{count, plural, =1{Inasoma sauti 1…} other{Inasoma sauti {count}…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "Inasoma sauti",
   "import_selectGenre": "Chagua Aina",
   "import_selectSubcategory": "Chagua Aina Ndogo",
   "import_selectRegister": "Chagua Rejista",
@@ -632,7 +641,6 @@
   "filter_pending": "Zinasubiri",
   "filter_uploaded": "Zimepakiwa",
   "filter_needsCleaning": "Zinahitaji Usafishaji",
-  "filter_allGenres": "Aina zote",
   "detail_duration": "Muda",
   "detail_size": "Ukubwa",
   "detail_format": "Muundo",
@@ -698,7 +706,6 @@
   "classify_secondaryRegister": "Rejista ya pili",
   "classify_clearAlternative": "Futa mbadala",
   "recording_alsoClassifiedAs": "Pia imeainishwa kama",
-  "recording_alsoClassifiedAsTooltip": "Ina ainisho mbadala",
   "recording_addAlternative": "Ongeza ainisho mbadala",
   "recording_removeSecondary": "Ondoa ainisho mbadala",
   "recording_secondaryRemoved": "Ainisho mbadala imeondolewa",
@@ -708,14 +715,12 @@
   "recording_unclassified": "Haijainishwa",
   "recording_unclassifiedDesc": "Rekodi zinazosubiri kuainishwa",
   "recording_unclassifiedSubcategoryDesc": "Huhifadhi rekodi ambazo bado zinasubiri kuainishwa",
-  "recording_inputSource": "Ingizo",
-  "recording_selectMicrophone": "Chagua maikrofoni",
-  "recording_builtInMicrophone": "Chaguomsingi cha mfumo",
-  "recording_micPermissionNeeded": "Ruhusu ufikiaji wa maikrofoni ili kuona majina ya vifaa",
-  "recording_micPermissionButton": "Toa ruhusa",
-  "recording_micPermissionDenied": "Ruhusa ya maikrofoni imekataliwa. Iwashe katika mipangilio ya kivinjari au mfumo.",
-  "recording_micPermissionTitle": "Ufikiaji wa maikrofoni unahitajika",
-  "recording_noDevicesFound": "Hakuna maikrofoni iliyopatikana",
+  "recording_selectMicrophone": "Maikrofoni",
+  "recording_builtInMicrophone": "Chaguomsingi cha kifaa",
+  "recording_micPermissionNeeded": "Ruhusu maikrofoni ili kuona orodha.",
+  "recording_micPermissionButton": "Ruhusu",
+  "recording_micPermissionDenied": "Maikrofoni imezuiwa katika mipangilio ya kifaa.",
+  "recording_noDevicesFound": "Hakuna maikrofoni iliyopatikana. Kinabaki chaguomsingi cha kifaa.",
   "recording_storageLowWarnTitle": "Nafasi ni ndogo",
   "recording_storageLowWarnBody": "Inatosha kurekodi takriban dakika {minutes}.",
   "@recording_storageLowWarnBody": {
@@ -842,7 +847,11 @@
   "storyteller_searchPlaceholder": "Tafuta wasimulizi",
   "storyteller_empty": "Hakuna wasimulizi bado",
   "storyteller_emptyDescription": "Unda msimulizi kwa mradi ili kumpangia rekodi.",
-  "storyteller_offlineNoCache": "Wasimulizi hawajasawazishwa bado. Unganisha kwa intaneti ili kuwapakia.",
+  "storyteller_offlineNoCache": "Hakuna intaneti. Wasimulizi wataonekana ukiunganishwa.",
+  "storyteller_searchByNameOrPlace": "Tafuta kwa jina au mahali",
+  "storyteller_recent": "Wa hivi karibuni",
+  "storyteller_all": "Wote",
+  "storyteller_newOne": "Msimulizi mpya",
   "storyteller_assign": "Mpangie",
   "storyteller_reassign": "Mpangie upya",
   "storyteller_ageValidator": "Weka umri kati ya 1 na 120",
@@ -854,7 +863,6 @@
       }
     }
   },
-  "filters_buttonLabel": "Vichujio",
   "filters_sheetTitle": "Chuja",
   "filters_removeFilter": "Ondoa kichujio {name}",
   "@filters_removeFilter": {
@@ -884,6 +892,15 @@
     }
   },
   "filter_userAll": "Mtumiaji yeyote",
+  "filter_userSearchHint": "Tafuta kwa jina au barua pepe",
+  "filter_userYou": "Wewe · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "Msimulizi yeyote",
   "filter_genreAll": "Aina yoyote",
   "filter_pendencyAll": "Sehemu yoyote",
@@ -921,6 +938,8 @@
   "a11y_tabLabel": "Kichupo cha {label}",
   "profile_adminBadge": "Msimamizi",
   "profile_setYourName": "Weka jina lako",
+  "profile_changePhoto": "Badilisha picha",
+  "profile_edit": "Hariri",
   "profile_inviteAcceptFailed": "Imeshindwa kukubali mwaliko",
   "profile_inviteDeclineFailed": "Imeshindwa kukataa mwaliko",
   "profile_typeDeleteWord": "FUTA",
@@ -1068,7 +1087,6 @@
   "upload_failedNotificationTitle": "Upakiaji umeshindwa",
   "upload_inProgressNotificationBody": "Inatuma sauti chinichini",
   "upload_inProgressNotificationTitle": "Inapakia rekodi",
-  "upload_pausedWhileRecording": "Upakiaji umesitishwa wakati wa kurekodi",
   "liveActivity_recordingStatus": "Inarekodi",
   "liveActivity_uploadingStatus": "Inapakia",
   "recording_completeFicha": "Kamilisha maelezo",
@@ -1082,7 +1100,6 @@
   "recording_pendencyDescriptionContext": "Maneno machache kuhusu kinachotokea katika rekodi.",
   "recording_pendencyStoryteller": "Hakuna msimulizi",
   "recording_pendencyStorytellerContext": "Ni nani anayesimulia hadithi hii.",
-  "recording_pendencyCount": "{count, plural, other{Sehemu {count} za kujaza}}",
   "trim_excludeRange": "Ondoa sehemu",
   "recording_uploadRefusedEditMessage": "Seva imekataa sauti iliyohaririwa ({reason}). Sauti ya awali bado imechapishwa.",
   "recording_uploadRefusedEditNoReasonMessage": "Seva imekataa sauti iliyohaririwa. Sauti ya awali bado imechapishwa.",

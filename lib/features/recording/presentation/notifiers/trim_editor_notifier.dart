@@ -478,7 +478,7 @@ class _LocalSave {
           sourcePath: parent.localFilePath,
           metadata: _trashMetadata(parent),
         ),
-      ).persist(parent: recording, segments: segments);
+      ).persist(parent: recording, segments: segments, maker: editedBy);
 
   Future<void> addAsNewRecording(EditedAudio audio) =>
       saveAsNewPersisterFactory(

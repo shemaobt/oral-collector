@@ -272,10 +272,7 @@
   "recordings_noRecordings": "Belum ada rekaman",
   "recordings_noRecordingsSubtitle": "Ketuk mikrofon untuk merekam cerita pertama Anda, atau impor file audio.",
   "recordings_count": "{count, plural, =1{1 rekaman} other{{count} rekaman}}",
-  "recording_statusUploaded": "Diunggah",
   "recording_statusUploading": "Mengunggah",
-  "recording_statusFailed": "Gagal",
-  "recording_statusLocal": "Lokal",
   "sendState_onDevice": "Di perangkat",
   "sendState_sending": "Mengirim",
   "sendState_sent": "Terkirim",
@@ -294,7 +291,6 @@
   "recording_statusNameConflict": "Konflik nama",
   "recording_statusDescriptionTooShort": "Deskripsi terlalu pendek",
   "recording_descriptionGapMessage": "Rekaman ini tidak dapat diunggah sampai Anda menambahkan deskripsi yang lebih panjang.",
-  "recording_statusRetriesExhausted": "Percobaan habis",
   "recording_statusFileMissing": "Berkas audio hilang",
   "recording_metadataSyncPending": "Suntingan menunggu dikirim",
   "recording_metadataSyncForbidden": "Suntingan ditolak: Anda tidak dapat mengubah rekaman ini",
@@ -345,6 +341,19 @@
   "trim_recordedOn": "direkam pada {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "Impor Audio",
+  "import_introTitle": "Bawa audio dari perangkat",
+  "import_introNote": "Anda melengkapi data nanti.",
+  "import_chooseFiles": "Pilih berkas",
+  "import_formatsLine": "MP3, WAV, M4A atau OGG · hingga 2 GB per berkas",
+  "import_reading": "{count, plural, =1{Membaca 1 audio…} other{Membaca {count} audio…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "Membaca audio",
   "import_selectGenre": "Pilih Genre",
   "import_selectSubcategory": "Pilih Subkategori",
   "import_selectRegister": "Pilih Register",
@@ -632,7 +641,6 @@
   "filter_pending": "Tertunda",
   "filter_uploaded": "Diunggah",
   "filter_needsCleaning": "Perlu Pembersihan",
-  "filter_allGenres": "Semua genre",
   "detail_duration": "Durasi",
   "detail_size": "Ukuran",
   "detail_format": "Format",
@@ -698,7 +706,6 @@
   "classify_secondaryRegister": "Register sekunder",
   "classify_clearAlternative": "Bersihkan alternatif",
   "recording_alsoClassifiedAs": "Juga diklasifikasikan sebagai",
-  "recording_alsoClassifiedAsTooltip": "Memiliki klasifikasi alternatif",
   "recording_addAlternative": "Tambah klasifikasi alternatif",
   "recording_removeSecondary": "Hapus klasifikasi alternatif",
   "recording_secondaryRemoved": "Klasifikasi alternatif dihapus",
@@ -708,14 +715,12 @@
   "recording_unclassified": "Belum diklasifikasi",
   "recording_unclassifiedDesc": "Rekaman yang menunggu klasifikasi",
   "recording_unclassifiedSubcategoryDesc": "Menyimpan rekaman yang masih menunggu klasifikasi",
-  "recording_inputSource": "Input",
-  "recording_selectMicrophone": "Pilih mikrofon",
-  "recording_builtInMicrophone": "Default sistem",
-  "recording_micPermissionNeeded": "Izinkan akses mikrofon untuk melihat nama perangkat",
-  "recording_micPermissionButton": "Berikan izin",
-  "recording_micPermissionDenied": "Izin mikrofon ditolak. Aktifkan di pengaturan browser atau sistem.",
-  "recording_micPermissionTitle": "Akses mikrofon diperlukan",
-  "recording_noDevicesFound": "Tidak ada mikrofon ditemukan",
+  "recording_selectMicrophone": "Mikrofon",
+  "recording_builtInMicrophone": "Default perangkat",
+  "recording_micPermissionNeeded": "Izinkan mikrofon untuk melihat daftar.",
+  "recording_micPermissionButton": "Izinkan",
+  "recording_micPermissionDenied": "Mikrofon diblokir di pengaturan perangkat.",
+  "recording_noDevicesFound": "Tidak ada mikrofon ditemukan. Tetap memakai default perangkat.",
   "recording_storageLowWarnTitle": "Ruang sedikit",
   "recording_storageLowWarnBody": "Cukup untuk sekitar {minutes} menit rekaman.",
   "@recording_storageLowWarnBody": {
@@ -842,7 +847,11 @@
   "storyteller_searchPlaceholder": "Cari pencerita",
   "storyteller_empty": "Belum ada pencerita",
   "storyteller_emptyDescription": "Buat pencerita untuk proyek agar dapat ditetapkan ke rekaman.",
-  "storyteller_offlineNoCache": "Pencerita belum disinkronkan. Sambungkan ke internet untuk memuatnya.",
+  "storyteller_offlineNoCache": "Tidak ada internet. Para narator muncul saat Anda terhubung.",
+  "storyteller_searchByNameOrPlace": "Cari berdasarkan nama atau tempat",
+  "storyteller_recent": "Terbaru",
+  "storyteller_all": "Semua",
+  "storyteller_newOne": "Narator baru",
   "storyteller_assign": "Tetapkan",
   "storyteller_reassign": "Tetapkan ulang",
   "storyteller_ageValidator": "Masukkan usia antara 1 dan 120",
@@ -854,7 +863,6 @@
       }
     }
   },
-  "filters_buttonLabel": "Filter",
   "filters_sheetTitle": "Saring",
   "filters_removeFilter": "Hapus filter {name}",
   "@filters_removeFilter": {
@@ -884,6 +892,15 @@
     }
   },
   "filter_userAll": "Semua pengguna",
+  "filter_userSearchHint": "Cari berdasarkan nama atau email",
+  "filter_userYou": "Anda · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "Semua pencerita",
   "filter_genreAll": "Semua genre",
   "filter_pendencyAll": "Semua bidang",
@@ -921,6 +938,8 @@
   "a11y_tabLabel": "Tab {label}",
   "profile_adminBadge": "Admin",
   "profile_setYourName": "Tetapkan nama Anda",
+  "profile_changePhoto": "Ganti foto",
+  "profile_edit": "Ubah",
   "profile_inviteAcceptFailed": "Gagal menerima undangan",
   "profile_inviteDeclineFailed": "Gagal menolak undangan",
   "profile_typeDeleteWord": "HAPUS",
@@ -1068,7 +1087,6 @@
   "upload_failedNotificationTitle": "Unggahan gagal",
   "upload_inProgressNotificationBody": "Mengirim audio di latar belakang",
   "upload_inProgressNotificationTitle": "Mengunggah rekaman",
-  "upload_pausedWhileRecording": "Unggahan dijeda saat merekam",
   "liveActivity_recordingStatus": "Merekam",
   "liveActivity_uploadingStatus": "Mengunggah",
   "recording_completeFicha": "Lengkapi detail",
@@ -1082,7 +1100,6 @@
   "recording_pendencyDescriptionContext": "Beberapa kata tentang apa yang terjadi dalam rekaman.",
   "recording_pendencyStoryteller": "Belum ada pencerita",
   "recording_pendencyStorytellerContext": "Siapa yang menceritakan kisah ini.",
-  "recording_pendencyCount": "{count, plural, other{{count} bidang perlu diisi}}",
   "trim_excludeRange": "Kecualikan bagian",
   "recording_uploadRefusedEditMessage": "Server menolak audio yang diedit ({reason}). Audio sebelumnya tetap dipublikasikan.",
   "recording_uploadRefusedEditNoReasonMessage": "Server menolak audio yang diedit. Audio sebelumnya tetap dipublikasikan.",
