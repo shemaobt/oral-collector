@@ -3804,6 +3804,27 @@ void main() {
       expect(shown(container), before);
     });
 
+    test('offline, another project never gets these pages', () async {
+      when(() => local.getAllRecordings('proj-2')).thenAnswer((_) async => []);
+      final projects = _SwitchableProjectNotifier(
+        ProjectState(activeProject: activeProject),
+      );
+      final container = makeContainer(online: true, projects: projects);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+      await notifier.fetchRecordings();
+      expect(shown(container), isNotEmpty);
+      (container.read(syncNotifierProvider.notifier) as _FakeSyncNotifier)
+          .setOnline(false);
+
+      projects.switchTo(
+        const Project(id: 'proj-2', name: 'Other', languageId: 'en'),
+      );
+      await notifier.fetchRecordings();
+
+      expect(shown(container), isEmpty);
+    });
+
     test('offline, the list a search narrowed is never the base', () async {
       final (container, notifier, before) = await searchedThenOffline();
 
