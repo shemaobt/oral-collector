@@ -769,6 +769,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       if (gen != _fetchGeneration) break;
       if (!confirmation.gone) continue;
       final recording = confirmation.recording;
+      if (!await _storedAsSent(recording.id)) continue;
       await _localRepo.deleteRecording(recording.id);
       erased.add(recording.id);
       if (recording.localFilePath.isNotEmpty) {
@@ -781,6 +782,15 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       }
     }
     return erased;
+  }
+
+  Future<bool> _storedAsSent(String id) async {
+    final row = await _localRepo.getRecordingById(id);
+    return row != null &&
+        serverHasRecording(
+          serverId: row.serverId,
+          uploadStatus: row.uploadStatus,
+        );
   }
 
   /// Asks the server about this one recording. Only a 404 confirms the delete;

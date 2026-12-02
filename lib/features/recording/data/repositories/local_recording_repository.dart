@@ -105,7 +105,6 @@ class LocalRecordingRepository {
   /// Watches a single recording as the row-decoupled domain entity. Maps before
   /// `.distinct()` so dedup runs on [LocalRecordingEntity]'s value equality —
   /// the detail watch stream consumes this (ENG-199/ENG-200). See ENG-195.
-  /// Shown to [viewerId] as `entityShownTo` says (ENG-3308).
   Stream<LocalRecordingEntity?> watchRecordingEntityById(
     String id,
     String? viewerId,
@@ -711,7 +710,7 @@ class LocalRecordingRepository {
     if (userId == null) return Stream.value(const {});
     return (_db.select(_db.localRecordings)..where(
           (t) =>
-              t.metadataEditedByUserId.equals(userId) &
+              _changedBy(t, userId) &
               t.metadataSyncStatus.equals(MetadataSyncStatus.synced).not(),
         ))
         .watch()
@@ -729,9 +728,7 @@ class LocalRecordingRepository {
     if (userId == null) return Stream.value(const {});
     return (_db.select(_db.localRecordings)..where(
           (t) =>
-              (t.metadataEditedByUserId.equals(userId) |
-                  (t.metadataEditedByUserId.isNull() &
-                      t.userId.equals(userId))) &
+              _changedBy(t, userId) &
               t.serverId.isNotNull() &
               t.uploadStatus.isIn(const ['uploaded', 'verified']).not(),
         ))
@@ -739,6 +736,10 @@ class LocalRecordingRepository {
         .map((rows) => _keyedByBothIds(rows, _unsettledUpload))
         .distinct(_sameEntries);
   }
+
+  static Expression<bool> _changedBy($LocalRecordingsTable t, String userId) =>
+      t.metadataEditedByUserId.equals(userId) |
+      (t.metadataEditedByUserId.isNull() & t.userId.equals(userId));
 
   static Map<String, V> _keyedByBothIds<V>(
     List<LocalRecording> rows,

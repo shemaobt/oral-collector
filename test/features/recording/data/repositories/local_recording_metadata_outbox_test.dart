@@ -57,10 +57,14 @@ void main() {
       await seed(id: 'b', serverId: 's-b');
       await markPending('a', {PendingMetadataField.title}, editedBy: 'A');
       await markPending('b', {PendingMetadataField.title}, editedBy: 'B');
+      await seed(id: 'c', serverId: 's-c', userId: 'A');
+      await repo.markMetadataPending('c', {
+        PendingMetadataField.title,
+      }, editedBy: null);
 
       final outbox = await repo.watchMetadataOutbox('A').first;
 
-      expect(outbox.keys, unorderedEquals(['a', 's-a']));
+      expect(outbox.keys, unorderedEquals(['a', 's-a', 'c', 's-c']));
     });
 
     test('an unsettled upload shows only to who made the change', () async {

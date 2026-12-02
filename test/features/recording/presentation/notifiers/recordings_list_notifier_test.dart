@@ -1758,6 +1758,8 @@ void main() {
       required String id,
       required String? serverId,
       required String uploadStatus,
+      String owner = 'A',
+      String? gcsUrl,
     }) async {
       final file = File('${tmpDir.path}/$id.m4a')
         ..writeAsStringSync('audio-bytes');
@@ -1768,7 +1770,8 @@ void main() {
           genreId: 'genre-1',
           localFilePath: file.path,
           recordedAt: DateTime(2026, 1, 1),
-          userId: const Value('A'),
+          userId: Value(owner),
+          gcsUrl: Value(gcsUrl),
           serverId: Value(serverId),
           uploadStatus: Value(uploadStatus),
         ),
@@ -1831,6 +1834,28 @@ void main() {
         expect(file.existsSync(), isFalse);
       },
     );
+
+    test('another person\'s new audio waiting to resend survives the sweep '
+        'of a recording the server deleted', () async {
+      final file = await insertRow(
+        id: 'resend-of-b',
+        serverId: 'srv-gone',
+        uploadStatus: 'local',
+        owner: 'B',
+        gcsUrl: 'gs://bucket/srv-gone.m4a',
+      );
+      stubServerPage([_makeServerRecording('srv-live')]);
+      stubServerDropped('srv-gone');
+
+      final container = realContainer();
+      addTearDown(container.dispose);
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      expect(await realLocal.getRecordingById('resend-of-b'), isNotNull);
+      expect(file.existsSync(), isTrue);
+    });
 
     test(
       'a row that never finished uploading survives the same sweep',
