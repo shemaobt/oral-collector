@@ -2307,9 +2307,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Huhifadhi rekodi ambazo bado zinasubiri kuainishwa';
 
   @override
-  String get recording_inputSource => 'Ingizo';
-
-  @override
   String get recording_selectMicrophone => 'Maikrofoni';
 
   @override
@@ -2325,10 +2322,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_micPermissionDenied =>
       'Ruhusa ya maikrofoni imekataliwa. Iwashe katika mipangilio ya kivinjari au mfumo.';
-
-  @override
-  String get recording_micPermissionTitle =>
-      'Ufikiaji wa maikrofoni unahitajika';
 
   @override
   String get recording_noDevicesFound => 'Hakuna maikrofoni iliyopatikana';

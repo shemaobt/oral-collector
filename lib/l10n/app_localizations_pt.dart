@@ -2324,9 +2324,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Guarda gravações ainda aguardando classificação';
 
   @override
-  String get recording_inputSource => 'Entrada';
-
-  @override
   String get recording_selectMicrophone => 'Microfone';
 
   @override
@@ -2342,9 +2339,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get recording_micPermissionDenied =>
       'Permissão de microfone negada. Ative-a nas configurações do navegador ou do sistema.';
-
-  @override
-  String get recording_micPermissionTitle => 'Acesso ao microfone necessário';
 
   @override
   String get recording_noDevicesFound => 'Nenhum microfone encontrado';
