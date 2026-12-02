@@ -978,6 +978,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.byType(MicrophoneBlockedScreen), findsNothing);
+      expect(find.byType(RecordingStep), findsOneWidget);
       expect(app.read(recordingSessionNotifierProvider).sessionId, isNull);
       await leave(tester, app);
     });

@@ -12,6 +12,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/interru
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/microphone_blocked_screen.dart';
 import 'package:oral_collector/features/recording/presentation/recording_flow_screen.dart';
 
 import '../../../../support/router_app.dart';
@@ -64,7 +65,18 @@ class _NoDevices extends InputDeviceNotifier {
   Future<void> refresh() async {}
 }
 
-Future<ProviderContainer> _home(WidgetTester tester) {
+class _RefusedOnResume extends _Recorder {
+  @override
+  Future<void> resumeRecording() async {}
+
+  @override
+  bool isMicrophoneBlocked() => true;
+}
+
+Future<ProviderContainer> _home(
+  WidgetTester tester, {
+  RecordingSessionNotifier Function() recorder = _Recorder.new,
+}) {
   final player = _Player();
   when(() => player.playerStateStream).thenAnswer((_) => const Stream.empty());
   when(() => player.setAudioSource(any())).thenAnswer((_) async => null);
@@ -77,7 +89,7 @@ Future<ProviderContainer> _home(WidgetTester tester) {
       latestRecordingsProvider.overrideWith((ref) => const AsyncData([])),
       audioPlayerFactoryProvider.overrideWithValue(() => player),
       interruptedSessionsNotifierProvider.overrideWith(_Kept.new),
-      recordingSessionNotifierProvider.overrideWith(_Recorder.new),
+      recordingSessionNotifierProvider.overrideWith(recorder),
       inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
       interruptedSessionsProvider.overrideWith(
         (_) => [
@@ -125,6 +137,22 @@ void main() {
       '/record-flow',
     );
   });
+
+  testWidgets(
+    '«Continuar gravando» then «Continue» with the microphone blocked '
+    'opens the blocked screen',
+    (tester) async {
+      await _home(tester, recorder: _RefusedOnResume.new);
+      await _openSheet(tester);
+      await tester.tap(find.text('Continue recording'));
+      await settle(tester);
+
+      await tester.tap(find.text('Continue'));
+      await settle(tester);
+
+      expect(find.byType(MicrophoneBlockedScreen), findsOneWidget);
+    },
+  );
 
   testWidgets('Home › Salvar › «Salvar» opens the form with that '
       'recording', (tester) async {
