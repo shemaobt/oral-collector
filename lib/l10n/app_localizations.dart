@@ -4028,12 +4028,6 @@ abstract class AppLocalizations {
   /// **'Holds recordings still waiting to be classified'**
   String get recording_unclassifiedSubcategoryDesc;
 
-  /// No description provided for @recording_inputSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Input'**
-  String get recording_inputSource;
-
   /// No description provided for @recording_selectMicrophone.
   ///
   /// In en, this message translates to:
@@ -4063,12 +4057,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Microphone permission denied. Enable it in your browser or system settings.'**
   String get recording_micPermissionDenied;
-
-  /// No description provided for @recording_micPermissionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Microphone access needed'**
-  String get recording_micPermissionTitle;
 
   /// No description provided for @recording_noDevicesFound.
   ///

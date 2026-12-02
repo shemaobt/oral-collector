@@ -2313,9 +2313,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Menyimpan rekaman yang masih menunggu klasifikasi';
 
   @override
-  String get recording_inputSource => 'Input';
-
-  @override
   String get recording_selectMicrophone => 'Mikrofon';
 
   @override
@@ -2331,9 +2328,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_micPermissionDenied =>
       'Izin mikrofon ditolak. Aktifkan di pengaturan browser atau sistem.';
-
-  @override
-  String get recording_micPermissionTitle => 'Akses mikrofon diperlukan';
 
   @override
   String get recording_noDevicesFound => 'Tidak ada mikrofon ditemukan';
