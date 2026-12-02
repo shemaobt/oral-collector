@@ -47,6 +47,8 @@ import 'package:oral_collector/features/recording/presentation/widgets/pending_w
 import 'package:oral_collector/features/sync/data/services/resumable_upload_service.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 
+import '../../../../support/signed_in.dart';
+
 /// Records what it was handed to upload and answers success or failure on
 /// command. It never reads the source, so a test can tell "the upload happened"
 /// apart from "the bytes were readable" only through what it kept.
@@ -129,6 +131,7 @@ void main() {
     String? serverId = 'srv-1',
     String title = 'Uma gravação longa',
     DateTime? createdAt,
+    String owner = 'A',
   }) => db
       .into(db.localRecordings)
       .insert(
@@ -142,6 +145,7 @@ void main() {
           localFilePath: localFilePath,
           uploadStatus: const Value('web_uploading'),
           serverId: Value(serverId),
+          userId: Value(owner),
           recordedAt: DateTime.utc(2026, 8, 19, 10),
           createdAt: Value(createdAt ?? DateTime.utc(2026, 8, 19, 10)),
         ),
@@ -164,6 +168,7 @@ void main() {
             return pickedFile;
           }),
           recordingsListNotifierProvider.overrideWith(_StubRecordingsList.new),
+          signedInAs('A'),
         ],
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -192,6 +197,21 @@ void main() {
       () => find.byType(CircularProgressIndicator).evaluate().isEmpty,
     );
   }
+
+  testWidgets('shows only the signed-in person\'s uploads', (tester) async {
+    await pendingRow(id: 'a', localFilePath: '', fileSizeBytes: 1);
+    await pendingRow(
+      id: 'b',
+      localFilePath: '',
+      fileSizeBytes: 1,
+      serverId: 'srv-2',
+      owner: 'B',
+    );
+
+    await pumpBanner(tester);
+
+    expect(cardCount(tester), 1);
+  });
 
   testWidgets('resumes from the stored audio without asking for the file', (
     tester,
