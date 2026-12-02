@@ -207,7 +207,7 @@
   "saveForm_keptWhen": "{when} रखी गई",
   "saveForm_whatAbout": "यह किस बारे में है?",
   "saveForm_whatGenre": "कौन सी विधा है?",
-  "saveForm_whatKind": "किस तरह की {genre} है?",
+  "saveForm_whatKind": "{genre} का प्रकार कौन सा है?",
   "saveForm_saved": "सहेजी गई",
   "saveForm_laterSavedSpoken": "बाद में। रिकॉर्डिंग पहले ही सहेजी जा चुकी है और «कुछ बाकी» में प्रतीक्षा कर रही है",
   "saveForm_atLeastLetters": "कम से कम {count} अक्षर।",
