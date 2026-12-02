@@ -25,10 +25,6 @@ class TrimWaveform extends StatefulWidget {
     this.playheadFraction,
     this.onPlayheadSeek,
     this.onSeekAndPlay,
-    this.zoom = 1.0,
-    this.panFraction = 0.0,
-    this.onZoomPanChanged,
-    this.maxZoom = 16.0,
     this.stretch,
   });
 
@@ -46,10 +42,6 @@ class TrimWaveform extends StatefulWidget {
   final double? playheadFraction;
   final ValueChanged<double>? onPlayheadSeek;
   final ValueChanged<double>? onSeekAndPlay;
-  final double zoom;
-  final double panFraction;
-  final ValueChanged<({double zoom, double panFraction})>? onZoomPanChanged;
-  final double maxZoom;
   final ({double start, double end})? stretch;
 
   @override
@@ -65,18 +57,15 @@ class _TrimWaveformState extends State<TrimWaveform> {
 
   int? _draggingIndex;
   bool _draggingPlayhead = false;
-  double? _dragFocalStartX;
-  double _initialPanFraction = 0.0;
-  double _initialZoom = 1.0;
 
   List<double> get _sorted => [...widget.splitPoints]..sort();
 
   double _localToFull(double localX, double width) {
-    return widget.panFraction + (localX / width) / widget.zoom;
+    return localX / width;
   }
 
   double _fullToLocal(double fullFraction, double width) {
-    return (fullFraction - widget.panFraction) * widget.zoom * width;
+    return fullFraction * width;
   }
 
   int? _hitTestMarker(double localX, double width) {
@@ -146,12 +135,6 @@ class _TrimWaveformState extends State<TrimWaveform> {
     widget.onSplitPointsChanged(updated);
   }
 
-  void _emitZoomPan(double zoom, double panFraction) {
-    final maxPan = (1.0 - 1.0 / zoom).clamp(0.0, 1.0);
-    final clampedPan = panFraction.clamp(0.0, maxPan);
-    widget.onZoomPanChanged?.call((zoom: zoom, panFraction: clampedPan));
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
@@ -187,9 +170,6 @@ class _TrimWaveformState extends State<TrimWaveform> {
               }
             },
             onScaleStart: (details) {
-              _dragFocalStartX = details.localFocalPoint.dx;
-              _initialPanFraction = widget.panFraction;
-              _initialZoom = widget.zoom;
               if (details.pointerCount == 1) {
                 _draggingIndex = _hitTestMarker(
                   details.localFocalPoint.dx,
@@ -208,18 +188,6 @@ class _TrimWaveformState extends State<TrimWaveform> {
               }
             },
             onScaleUpdate: (details) {
-              if (details.pointerCount >= 2) {
-                final newZoom = (_initialZoom * details.scale).clamp(
-                  1.0,
-                  widget.maxZoom,
-                );
-                final focalX = details.localFocalPoint.dx / totalWidth;
-                final fullAtFocal = _initialPanFraction + focalX / _initialZoom;
-                final newPan = fullAtFocal - focalX / newZoom;
-                _emitZoomPan(newZoom, newPan);
-                return;
-              }
-
               if (_draggingIndex != null) {
                 final fullFraction = _localToFull(
                   details.localFocalPoint.dx.clamp(0.0, totalWidth),
@@ -237,17 +205,10 @@ class _TrimWaveformState extends State<TrimWaveform> {
                 widget.onPlayheadSeek!(fullFraction.clamp(0.0, 1.0));
                 return;
               }
-
-              if (widget.zoom > 1.0 && _dragFocalStartX != null) {
-                final dx = details.localFocalPoint.dx - _dragFocalStartX!;
-                final panDelta = -dx / (totalWidth * _initialZoom);
-                _emitZoomPan(_initialZoom, _initialPanFraction + panDelta);
-              }
             },
             onScaleEnd: (_) {
               _draggingIndex = null;
               _draggingPlayhead = false;
-              _dragFocalStartX = null;
             },
             child: SizedBox(
               height: totalHeight,
@@ -261,8 +222,6 @@ class _TrimWaveformState extends State<TrimWaveform> {
                   excludedSegments: widget.excludedSegments,
                   excludedRanges: widget.excludedRanges,
                   playheadFraction: widget.playheadFraction,
-                  zoom: widget.zoom,
-                  panFraction: widget.panFraction,
                   stretch: widget.stretch,
                   stretchColor: colors.stretch,
                   accentColor: colors.accent,
@@ -293,8 +252,6 @@ class _SplitWaveformPainter extends CustomPainter {
     required this.excludedSegments,
     required this.excludedRanges,
     required this.playheadFraction,
-    required this.zoom,
-    required this.panFraction,
     required this.stretch,
     required this.stretchColor,
     required this.accentColor,
@@ -313,8 +270,6 @@ class _SplitWaveformPainter extends CustomPainter {
   final Set<int> excludedSegments;
   final List<ExcludedRange> excludedRanges;
   final double? playheadFraction;
-  final double zoom;
-  final double panFraction;
   final ({double start, double end})? stretch;
   final Color stretchColor;
   final Color accentColor;
@@ -327,7 +282,7 @@ class _SplitWaveformPainter extends CustomPainter {
   final Color foreground;
 
   double _fullToLocal(double fullFraction, double width) {
-    return (fullFraction - panFraction) * zoom * width;
+    return fullFraction * width;
   }
 
   @override
@@ -542,13 +497,8 @@ class _SplitWaveformPainter extends CustomPainter {
     final barCount = bars.length;
     if (barCount == 0) return;
 
-    final viewportStart = panFraction;
-    final viewportEnd = panFraction + 1.0 / zoom;
-    final firstBar = (viewportStart * barCount).floor().clamp(0, barCount - 1);
-    final lastBar = (viewportEnd * barCount).ceil().clamp(0, barCount - 1);
-
-    final visibleSpan = viewportEnd - viewportStart;
-    if (visibleSpan <= 0) return;
+    const firstBar = 0;
+    final lastBar = barCount - 1;
     final stepWidth =
         size.width / ((lastBar - firstBar + 1).clamp(1, barCount));
     final barWidth = stepWidth * 0.6;
@@ -675,8 +625,6 @@ class _SplitWaveformPainter extends CustomPainter {
         oldDelegate.excludedSegments != excludedSegments ||
         oldDelegate.excludedRanges != excludedRanges ||
         oldDelegate.playheadFraction != playheadFraction ||
-        oldDelegate.zoom != zoom ||
-        oldDelegate.panFraction != panFraction ||
         oldDelegate.stretch != stretch ||
         oldDelegate.stretchColor != stretchColor ||
         oldDelegate.accentColor != accentColor ||
