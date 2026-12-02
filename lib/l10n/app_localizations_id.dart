@@ -2320,17 +2320,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_micPermissionNeeded =>
-      'Izinkan akses mikrofon untuk melihat nama perangkat';
+      'Izinkan mikrofon untuk melihat daftar.';
 
   @override
-  String get recording_micPermissionButton => 'Berikan izin';
+  String get recording_micPermissionButton => 'Izinkan';
 
   @override
   String get recording_micPermissionDenied =>
-      'Izin mikrofon ditolak. Aktifkan di pengaturan browser atau sistem.';
+      'Mikrofon diblokir di pengaturan perangkat.';
 
   @override
-  String get recording_noDevicesFound => 'Tidak ada mikrofon ditemukan';
+  String get recording_noDevicesFound =>
+      'Tidak ada mikrofon ditemukan. Tetap memakai default perangkat.';
 
   @override
   String get recording_storageLowWarnTitle => 'Ruang sedikit';

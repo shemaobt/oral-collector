@@ -2243,17 +2243,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_builtInMicrophone => '기기 기본값';
 
   @override
-  String get recording_micPermissionNeeded => '장치 이름을 보려면 마이크 액세스를 허용하세요';
+  String get recording_micPermissionNeeded => '목록을 보려면 마이크를 허용하세요.';
 
   @override
-  String get recording_micPermissionButton => '권한 부여';
+  String get recording_micPermissionButton => '허용';
 
   @override
-  String get recording_micPermissionDenied =>
-      '마이크 권한이 거부되었습니다. 브라우저 또는 시스템 설정에서 활성화하세요.';
+  String get recording_micPermissionDenied => '마이크가 기기 설정에서 차단되어 있습니다.';
 
   @override
-  String get recording_noDevicesFound => '마이크를 찾을 수 없습니다';
+  String get recording_noDevicesFound => '마이크를 찾을 수 없습니다. 기기 기본값을 사용합니다.';
 
   @override
   String get recording_storageLowWarnTitle => '공간이 부족합니다';

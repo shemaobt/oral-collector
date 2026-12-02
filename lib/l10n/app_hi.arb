@@ -704,10 +704,10 @@
   "recording_unclassifiedSubcategoryDesc": "उन रिकॉर्डिंग्स को रखता है जो अब भी वर्गीकरण की प्रतीक्षा में हैं",
   "recording_selectMicrophone": "माइक्रोफ़ोन",
   "recording_builtInMicrophone": "डिवाइस डिफ़ॉल्ट",
-  "recording_micPermissionNeeded": "डिवाइस के नाम देखने के लिए माइक्रोफ़ोन एक्सेस की अनुमति दें",
+  "recording_micPermissionNeeded": "सूची देखने के लिए माइक्रोफ़ोन की अनुमति दें।",
   "recording_micPermissionButton": "अनुमति दें",
-  "recording_micPermissionDenied": "माइक्रोफ़ोन की अनुमति अस्वीकृत है। ब्राउज़र या सिस्टम सेटिंग्स में सक्षम करें।",
-  "recording_noDevicesFound": "कोई माइक्रोफ़ोन नहीं मिला",
+  "recording_micPermissionDenied": "माइक्रोफ़ोन डिवाइस की सेटिंग्स में अवरुद्ध है।",
+  "recording_noDevicesFound": "कोई माइक्रोफ़ोन नहीं मिला। डिवाइस का डिफ़ॉल्ट ही रहेगा।",
   "recording_storageLowWarnTitle": "जगह कम है",
   "recording_storageLowWarnBody": "लगभग {minutes} मिनट की रिकॉर्डिंग आ सकती है।",
   "@recording_storageLowWarnBody": {

@@ -2230,16 +2230,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_builtInMicrophone => '设备默认';
 
   @override
-  String get recording_micPermissionNeeded => '请允许访问麦克风以查看设备名称';
+  String get recording_micPermissionNeeded => '请允许使用麦克风以查看列表。';
 
   @override
-  String get recording_micPermissionButton => '授予权限';
+  String get recording_micPermissionButton => '允许';
 
   @override
-  String get recording_micPermissionDenied => '麦克风权限被拒绝。请在浏览器或系统设置中启用。';
+  String get recording_micPermissionDenied => '麦克风在设备设置中被禁用。';
 
   @override
-  String get recording_noDevicesFound => '未找到麦克风';
+  String get recording_noDevicesFound => '未找到麦克风。继续使用设备默认。';
 
   @override
   String get recording_storageLowWarnTitle => '空间不足';

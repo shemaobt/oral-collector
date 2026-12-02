@@ -2346,17 +2346,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_micPermissionNeeded =>
-      'Conceda acesso ao microfone para ver os nomes dos dispositivos';
+      'Permita o microfone para ver a lista.';
 
   @override
-  String get recording_micPermissionButton => 'Conceder permissão';
+  String get recording_micPermissionButton => 'Permitir';
 
   @override
   String get recording_micPermissionDenied =>
-      'Permissão de microfone negada. Ative-a nas configurações do navegador ou do sistema.';
+      'O microfone está bloqueado nos ajustes do aparelho.';
 
   @override
-  String get recording_noDevicesFound => 'Nenhum microfone encontrado';
+  String get recording_noDevicesFound =>
+      'Nenhum microfone encontrado. Fica o padrão do aparelho.';
 
   @override
   String get recording_storageLowWarnTitle => 'Pouco espaço';

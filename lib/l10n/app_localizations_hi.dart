@@ -2329,17 +2329,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_micPermissionNeeded =>
-      'डिवाइस के नाम देखने के लिए माइक्रोफ़ोन एक्सेस की अनुमति दें';
+      'सूची देखने के लिए माइक्रोफ़ोन की अनुमति दें।';
 
   @override
   String get recording_micPermissionButton => 'अनुमति दें';
 
   @override
   String get recording_micPermissionDenied =>
-      'माइक्रोफ़ोन की अनुमति अस्वीकृत है। ब्राउज़र या सिस्टम सेटिंग्स में सक्षम करें।';
+      'माइक्रोफ़ोन डिवाइस की सेटिंग्स में अवरुद्ध है।';
 
   @override
-  String get recording_noDevicesFound => 'कोई माइक्रोफ़ोन नहीं मिला';
+  String get recording_noDevicesFound =>
+      'कोई माइक्रोफ़ोन नहीं मिला। डिवाइस का डिफ़ॉल्ट ही रहेगा।';
 
   @override
   String get recording_storageLowWarnTitle => 'जगह कम है';
