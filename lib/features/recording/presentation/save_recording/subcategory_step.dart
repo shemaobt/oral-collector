@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_row.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/row_group.dart';
@@ -71,8 +72,6 @@ class _SubcategoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.of(context).secondary;
-    final text = Theme.of(context).textTheme;
     return Semantics(
       button: true,
       label: [name, ?explanation].join('. '),
@@ -80,36 +79,14 @@ class _SubcategoryRow extends StatelessWidget {
       onTap: onTap,
       child: Pressable(
         onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              spacing: 14,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2,
-                    children: [
-                      Text(
-                        name,
-                        style: text.bodyLarge?.copyWith(
-                          fontSize: 17,
-                          height: 1.25,
-                        ),
-                      ),
-                      if (explanation != null)
-                        Text(
-                          explanation!,
-                          style: text.bodySmall?.copyWith(color: muted),
-                        ),
-                    ],
-                  ),
-                ),
-                BrushSign(Sign.next, size: 14, color: muted),
-              ],
-            ),
+        child: AppRow(
+          kind: AppRowKind.choice,
+          title: name,
+          detail: explanation,
+          state: BrushSign(
+            Sign.next,
+            size: 14,
+            color: AppColors.of(context).secondary,
           ),
         ),
       ),

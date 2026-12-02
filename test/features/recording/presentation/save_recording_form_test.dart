@@ -573,20 +573,13 @@ void main() {
     });
 
     testWidgets('1 — Narrativa, then História de origem: the saved recording '
-        'reads both, keeps Dona Iraci and its text, and owes the server the '
-        'edit', (tester) async {
+        'reads both and keeps Dona Iraci and its text, for the create to '
+        'carry', (tester) async {
       await tester.runAsync(
         () => LocalStorytellerRepository(db).upsertAll([_iraci], _projectId),
       );
       await openForm(tester);
       await saveThroughStepTwo(tester);
-      await tester.runAsync(() async {
-        final row = (await savedRows()).single;
-        await LocalRecordingRepository(db).updateRecording(
-          row.id,
-          const LocalRecordingsCompanion(serverId: Value('srv-1')),
-        );
-      });
 
       await tap(tester, 'Narrativa');
 
@@ -604,13 +597,10 @@ void main() {
         [row.genreId, row.subcategoryId, row.storytellerId, row.description],
         ['g-narrative', 's-origin', 'st-iraci', _thirtyTwoLetters],
       );
-      expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
       expect(
-        decodePendingMetadataFields(row.pendingMetadataJson),
-        containsAll([
-          PendingMetadataField.genre,
-          PendingMetadataField.subcategory,
-        ]),
+        [row.serverId, row.uploadStatus, row.metadataSyncStatus],
+        [null, 'local', MetadataSyncStatus.synced],
+        reason: 'the create still to come carries the classification',
       );
       expect([saved, left], [1, 0]);
       expect(find.text('Gravações'), findsOneWidget);

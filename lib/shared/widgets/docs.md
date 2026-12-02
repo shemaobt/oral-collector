@@ -108,6 +108,9 @@ Path: @/lib/shared/widgets
   an image for screen readers; with none it is skipped.
 - [app_tile.dart](app_tile.dart) is the flat card, [row_group.dart](row_group.dart)
   stacks [app_row.dart](app_row.dart) and [app_data_row.dart](app_data_row.dart) in it.
+  `RowGroup.padding` changes the card's inner padding (a list of choices uses
+  18 by 2). `AppRowKind.choice` is a row to tap that leads somewhere: at least
+  56 high, its detail 2 below the title.
 - Stateless composition is the norm; stateful widgets exist only to own an
   animation (`LeavingRow`'s fade and height). Nothing spins: the upload state
   is a sign or a word.
