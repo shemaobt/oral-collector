@@ -706,8 +706,8 @@
   "recording_micPermissionDenied": "Larim bilong maikrofon i tambu. Statim long ol setting bilong brausa o sistem.",
   "recording_micPermissionTitle": "Mipela i mas kisim orait long maikrofon",
   "recording_noDevicesFound": "I no gat maikrofon",
-  "recording_storageLowWarnTitle": "Spes i sot",
-  "recording_storageLowWarnBody": "Klostu {minutes} minit bilong rekodim i stap. Yu laik kontiniu?",
+  "recording_storageLowWarnTitle": "Spes i liklik",
+  "recording_storageLowWarnBody": "Inap long rekodim klostu {minutes} minit.",
   "@recording_storageLowWarnBody": {
     "placeholders": {
       "minutes": {
@@ -715,8 +715,11 @@
       }
     }
   },
-  "recording_storageRefuseTitle": "Spes i no inap",
-  "recording_storageRefuseBody": "Klinim sampela samting long divais bipo long rekodim.",
+  "recording_storageRefuseTitle": "Nogat spes bilong rekodim",
+  "recording_storageRefuseBody": "Rausim long fon ol samting yu bin salim pinis.",
+  "recording_storageNotNow": "Nogat nau",
+  "recording_storageFree": "Mekim spes",
+  "recording_storageRecord": "Rekodim",
   "recording_storageCriticalBanner": "Spes i klostu pinis — klostu {minutes} minit i stap. Tingim long stop sotpela taim.",
   "@recording_storageCriticalBanner": {
     "placeholders": {
@@ -735,7 +738,6 @@
     }
   },
   "recording_continuedInBackground": "Rekod i go het long baksait.",
-  "recording_continue": "Kontiniu",
   "recording_cancel": "Kanselim",
   "recording_recoverTitle": "Bringim bek rekodim i stop?",
   "recording_recoverBody": "Mipela painim klostu {minutes} minit bilong audio long bipo sesin.",

@@ -706,8 +706,8 @@
   "recording_micPermissionDenied": "تم رفض إذن الميكروفون. قم بتفعيله من إعدادات المتصفح أو النظام.",
   "recording_micPermissionTitle": "مطلوب الوصول إلى الميكروفون",
   "recording_noDevicesFound": "لم يتم العثور على ميكروفونات",
-  "recording_storageLowWarnTitle": "مساحة تخزين منخفضة",
-  "recording_storageLowWarnBody": "يتوفر حوالي {minutes} دقيقة من التسجيل. هل تريد المتابعة؟",
+  "recording_storageLowWarnTitle": "المساحة قليلة",
+  "recording_storageLowWarnBody": "تتسع لنحو {minutes} دقيقة من التسجيل.",
   "@recording_storageLowWarnBody": {
     "placeholders": {
       "minutes": {
@@ -715,8 +715,11 @@
       }
     }
   },
-  "recording_storageRefuseTitle": "مساحة التخزين غير كافية",
-  "recording_storageRefuseBody": "حرر مساحة على هذا الجهاز قبل التسجيل.",
+  "recording_storageRefuseTitle": "لا توجد مساحة للتسجيل",
+  "recording_storageRefuseBody": "احذف من الجهاز ما تم إرساله بالفعل.",
+  "recording_storageNotNow": "ليس الآن",
+  "recording_storageFree": "تحرير المساحة",
+  "recording_storageRecord": "تسجيل",
   "recording_storageCriticalBanner": "التخزين حرج — يتبقى حوالي {minutes} دقيقة. فكر في التوقف قريبًا.",
   "@recording_storageCriticalBanner": {
     "placeholders": {
@@ -735,7 +738,6 @@
     }
   },
   "recording_continuedInBackground": "استمر التسجيل في الخلفية.",
-  "recording_continue": "متابعة",
   "recording_cancel": "إلغاء",
   "recording_recoverTitle": "هل تريد استعادة التسجيل المتوقف؟",
   "recording_recoverBody": "وجدنا حوالي {minutes} دقيقة من الصوت من جلسة سابقة.",

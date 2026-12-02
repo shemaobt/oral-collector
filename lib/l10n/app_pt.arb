@@ -732,8 +732,8 @@
   "recording_micPermissionDenied": "Permissão de microfone negada. Ative-a nas configurações do navegador ou do sistema.",
   "recording_micPermissionTitle": "Acesso ao microfone necessário",
   "recording_noDevicesFound": "Nenhum microfone encontrado",
-  "recording_storageLowWarnTitle": "Pouco armazenamento",
-  "recording_storageLowWarnBody": "Cerca de {minutes} min de gravação disponíveis. Continuar?",
+  "recording_storageLowWarnTitle": "Pouco espaço",
+  "recording_storageLowWarnBody": "Cabem cerca de {minutes} minutos de gravação.",
   "@recording_storageLowWarnBody": {
     "placeholders": {
       "minutes": {
@@ -741,8 +741,11 @@
       }
     }
   },
-  "recording_storageRefuseTitle": "Sem armazenamento suficiente",
-  "recording_storageRefuseBody": "Libere espaço neste dispositivo antes de gravar.",
+  "recording_storageRefuseTitle": "Sem espaço para gravar",
+  "recording_storageRefuseBody": "Apague do aparelho o que já foi enviado.",
+  "recording_storageNotNow": "Agora não",
+  "recording_storageFree": "Liberar espaço",
+  "recording_storageRecord": "Gravar",
   "recording_storageCriticalBanner": "Armazenamento crítico — cerca de {minutes} min restantes. Considere parar em breve.",
   "@recording_storageCriticalBanner": {
     "placeholders": {
@@ -761,7 +764,6 @@
     }
   },
   "recording_continuedInBackground": "A gravação continuou em segundo plano.",
-  "recording_continue": "Continuar",
   "recording_cancel": "Cancelar",
   "recording_recoverTitle": "Recuperar gravação interrompida?",
   "recording_recoverBody": "Encontramos cerca de {minutes} min de áudio de uma sessão anterior.",

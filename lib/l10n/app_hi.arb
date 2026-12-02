@@ -706,8 +706,8 @@
   "recording_micPermissionDenied": "माइक्रोफ़ोन की अनुमति अस्वीकृत है। ब्राउज़र या सिस्टम सेटिंग्स में सक्षम करें।",
   "recording_micPermissionTitle": "माइक्रोफ़ोन एक्सेस आवश्यक",
   "recording_noDevicesFound": "कोई माइक्रोफ़ोन नहीं मिला",
-  "recording_storageLowWarnTitle": "कम स्टोरेज",
-  "recording_storageLowWarnBody": "लगभग {minutes} मिनट की रिकॉर्डिंग उपलब्ध है। जारी रखें?",
+  "recording_storageLowWarnTitle": "जगह कम है",
+  "recording_storageLowWarnBody": "लगभग {minutes} मिनट की रिकॉर्डिंग आ सकती है।",
   "@recording_storageLowWarnBody": {
     "placeholders": {
       "minutes": {
@@ -715,8 +715,11 @@
       }
     }
   },
-  "recording_storageRefuseTitle": "पर्याप्त स्टोरेज नहीं",
-  "recording_storageRefuseBody": "रिकॉर्डिंग से पहले इस डिवाइस पर जगह बनाएँ।",
+  "recording_storageRefuseTitle": "रिकॉर्ड करने की जगह नहीं है",
+  "recording_storageRefuseBody": "डिवाइस से वह हटाएँ जो पहले ही भेजा जा चुका है।",
+  "recording_storageNotNow": "अभी नहीं",
+  "recording_storageFree": "जगह खाली करें",
+  "recording_storageRecord": "रिकॉर्ड करें",
   "recording_storageCriticalBanner": "स्टोरेज गंभीर — लगभग {minutes} मिनट शेष। जल्द रोकने पर विचार करें।",
   "@recording_storageCriticalBanner": {
     "placeholders": {
@@ -735,7 +738,6 @@
     }
   },
   "recording_continuedInBackground": "रिकॉर्डिंग पृष्ठभूमि में जारी रही।",
-  "recording_continue": "जारी रखें",
   "recording_cancel": "रद्द करें",
   "recording_recoverTitle": "बाधित रिकॉर्डिंग पुनर्प्राप्त करें?",
   "recording_recoverBody": "हमें पिछले सत्र से लगभग {minutes} मिनट का ऑडियो मिला।",

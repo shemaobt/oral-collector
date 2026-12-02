@@ -2333,19 +2333,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_noDevicesFound => 'कोई माइक्रोफ़ोन नहीं मिला';
 
   @override
-  String get recording_storageLowWarnTitle => 'कम स्टोरेज';
+  String get recording_storageLowWarnTitle => 'जगह कम है';
 
   @override
   String recording_storageLowWarnBody(int minutes) {
-    return 'लगभग $minutes मिनट की रिकॉर्डिंग उपलब्ध है। जारी रखें?';
+    return 'लगभग $minutes मिनट की रिकॉर्डिंग आ सकती है।';
   }
 
   @override
-  String get recording_storageRefuseTitle => 'पर्याप्त स्टोरेज नहीं';
+  String get recording_storageRefuseTitle => 'रिकॉर्ड करने की जगह नहीं है';
 
   @override
   String get recording_storageRefuseBody =>
-      'रिकॉर्डिंग से पहले इस डिवाइस पर जगह बनाएँ।';
+      'डिवाइस से वह हटाएँ जो पहले ही भेजा जा चुका है।';
+
+  @override
+  String get recording_storageNotNow => 'अभी नहीं';
+
+  @override
+  String get recording_storageFree => 'जगह खाली करें';
+
+  @override
+  String get recording_storageRecord => 'रिकॉर्ड करें';
 
   @override
   String recording_storageCriticalBanner(int minutes) {
@@ -2364,9 +2373,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_continuedInBackground =>
       'रिकॉर्डिंग पृष्ठभूमि में जारी रही।';
-
-  @override
-  String get recording_continue => 'जारी रखें';
 
   @override
   String get recording_cancel => 'रद्द करें';

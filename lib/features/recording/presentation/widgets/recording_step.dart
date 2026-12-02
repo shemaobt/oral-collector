@@ -191,42 +191,48 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
 
   Future<void> _showRefuseDialog() async {
     final l10n = AppLocalizations.of(context);
-    await showAppDialog<void>(
+    final freeSpace = await showAppQuestion<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.recording_storageRefuseTitle),
-        content: Text(l10n.recording_storageRefuseBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.recording_cancel),
-          ),
-        ],
+      title: l10n.recording_storageRefuseTitle,
+      message: l10n.recording_storageRefuseBody,
+      actionsBuilder: (ctx) => [
+        _notNowButton(ctx, l10n),
+        AppButton(
+          label: l10n.recording_storageFree,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    );
+    if (freeSpace == true && mounted) context.go('/profile');
+  }
+
+  Future<bool?> _showWarnDialog(int estimatedSeconds) {
+    final l10n = AppLocalizations.of(context);
+    return showAppQuestion<bool>(
+      context: context,
+      title: l10n.recording_storageLowWarnTitle,
+      message: l10n.recording_storageLowWarnBody(
+        (estimatedSeconds / 60).floor(),
       ),
+      actionsBuilder: (ctx) => [
+        _notNowButton(ctx, l10n),
+        AppButton(
+          label: l10n.recording_storageRecord,
+          sign: Sign.mic,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
     );
   }
 
-  Future<bool?> _showWarnDialog(int estimatedSeconds) async {
-    final l10n = AppLocalizations.of(context);
-    final minutes = (estimatedSeconds / 60).floor();
-    return showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.recording_storageLowWarnTitle),
-        content: Text(l10n.recording_storageLowWarnBody(minutes)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.recording_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.recording_continue),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _notNowButton(BuildContext ctx, AppLocalizations l10n) => AppButton(
+    label: l10n.recording_storageNotNow,
+    tone: HandCutButtonTone.quiet,
+    size: HandCutButtonSize.small,
+    onPressed: () => Navigator.of(ctx).pop(false),
+  );
 
   Future<void> _handleCancelPendingResume(
     RecordingSessionNotifier notifier,

@@ -706,8 +706,8 @@
   "recording_micPermissionDenied": "Autorisation du microphone refusée. Activez-la dans les paramètres du navigateur ou du système.",
   "recording_micPermissionTitle": "Accès au microphone requis",
   "recording_noDevicesFound": "Aucun microphone trouvé",
-  "recording_storageLowWarnTitle": "Stockage faible",
-  "recording_storageLowWarnBody": "Environ {minutes} min d'enregistrement disponibles. Continuer ?",
+  "recording_storageLowWarnTitle": "Peu d'espace",
+  "recording_storageLowWarnBody": "Il reste de la place pour environ {minutes} minutes d'enregistrement.",
   "@recording_storageLowWarnBody": {
     "placeholders": {
       "minutes": {
@@ -715,8 +715,11 @@
       }
     }
   },
-  "recording_storageRefuseTitle": "Stockage insuffisant",
-  "recording_storageRefuseBody": "Libérez de l'espace sur cet appareil avant d'enregistrer.",
+  "recording_storageRefuseTitle": "Pas assez d'espace pour enregistrer",
+  "recording_storageRefuseBody": "Supprimez de l'appareil ce qui a déjà été envoyé.",
+  "recording_storageNotNow": "Pas maintenant",
+  "recording_storageFree": "Libérer de l'espace",
+  "recording_storageRecord": "Enregistrer",
   "recording_storageCriticalBanner": "Stockage critique — environ {minutes} min restantes. Pensez à arrêter bientôt.",
   "@recording_storageCriticalBanner": {
     "placeholders": {
@@ -735,7 +738,6 @@
     }
   },
   "recording_continuedInBackground": "L'enregistrement a continué en arrière-plan.",
-  "recording_continue": "Continuer",
   "recording_cancel": "Annuler",
   "recording_recoverTitle": "Récupérer l'enregistrement interrompu ?",
   "recording_recoverBody": "Nous avons trouvé environ {minutes} min d'audio d'une session précédente.",

@@ -706,8 +706,8 @@
   "recording_micPermissionDenied": "Ruhusa ya maikrofoni imekataliwa. Iwashe katika mipangilio ya kivinjari au mfumo.",
   "recording_micPermissionTitle": "Ufikiaji wa maikrofoni unahitajika",
   "recording_noDevicesFound": "Hakuna maikrofoni iliyopatikana",
-  "recording_storageLowWarnTitle": "Hifadhi imepungua",
-  "recording_storageLowWarnBody": "Takriban dakika {minutes} za kurekodi zinapatikana. Endelea?",
+  "recording_storageLowWarnTitle": "Nafasi ni ndogo",
+  "recording_storageLowWarnBody": "Inatosha kurekodi takriban dakika {minutes}.",
   "@recording_storageLowWarnBody": {
     "placeholders": {
       "minutes": {
@@ -715,8 +715,11 @@
       }
     }
   },
-  "recording_storageRefuseTitle": "Hifadhi haitoshi",
-  "recording_storageRefuseBody": "Toa nafasi kwenye kifaa hiki kabla ya kurekodi.",
+  "recording_storageRefuseTitle": "Hakuna nafasi ya kurekodi",
+  "recording_storageRefuseBody": "Futa kwenye kifaa vitu ambavyo tayari vimetumwa.",
+  "recording_storageNotNow": "Si sasa",
+  "recording_storageFree": "Pata nafasi",
+  "recording_storageRecord": "Rekodi",
   "recording_storageCriticalBanner": "Hifadhi muhimu — takriban dakika {minutes} zimebaki. Fikiria kusimamisha hivi karibuni.",
   "@recording_storageCriticalBanner": {
     "placeholders": {
@@ -735,7 +738,6 @@
     }
   },
   "recording_continuedInBackground": "Rekodi iliendelea nyuma ya pazia.",
-  "recording_continue": "Endelea",
   "recording_cancel": "Ghairi",
   "recording_recoverTitle": "Rejesha kurekodi kulikoingiliwa?",
   "recording_recoverBody": "Tulipata takriban dakika {minutes} za sauti kutoka kipindi cha awali.",
