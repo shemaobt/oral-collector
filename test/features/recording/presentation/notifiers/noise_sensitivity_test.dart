@@ -3,11 +3,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 Future<NoiseSensitivity> _firstRead() async {
   final container = ProviderContainer();
   addTearDown(container.dispose);
   return container.read(noiseSensitivityProvider.future);
+}
+
+class _UnreadableStore extends SharedPreferencesStorePlatform {
+  @override
+  Future<Map<String, Object>> getAll() async =>
+      throw Exception('the preferences cannot be read');
+
+  @override
+  Future<bool> clear() async => true;
+
+  @override
+  Future<bool> remove(String key) async => true;
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async =>
+      true;
 }
 
 void main() {
@@ -32,5 +49,14 @@ void main() {
         .choose(NoiseSensitivity.high);
 
     expect(await _firstRead(), NoiseSensitivity.high);
+  });
+
+  test('reads Média when the preferences cannot be read', () async {
+    SharedPreferences.setMockInitialValues({});
+    final readable = SharedPreferencesStorePlatform.instance;
+    SharedPreferencesStorePlatform.instance = _UnreadableStore();
+    addTearDown(() => SharedPreferencesStorePlatform.instance = readable);
+
+    expect(await _firstRead(), NoiseSensitivity.medium);
   });
 }
