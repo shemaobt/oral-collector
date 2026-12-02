@@ -87,7 +87,7 @@ Path: @/lib/features/home/presentation/notifiers
 
 - **The device addend must be a single query whose predicate partitions the
   local rows with no overlap (ENG-355).** The prior formula was
-  `getPendingUploads().length + getLocalUnclassifiedStats().count`: a `local`,
+  `getPendingUploadsOf(userId).length + getLocalUnclassifiedStats().count`: a `local`,
   unclassified recording matched both queries and was counted twice, while a
   *classified* recording parked in a terminal `failed_*` state matched
   neither and vanished from the total. Both queries were legitimate on their

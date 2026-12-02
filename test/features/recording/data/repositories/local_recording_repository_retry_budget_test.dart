@@ -4,7 +4,7 @@
 /// last one. It decides the ceiling itself, on the count it re-reads, because
 /// the caller may have failed before it ever got to read the row — and a caller
 /// counting from zero would leave `failed` on a row with nothing left, which is
-/// queued by `getPendingUploads` and refused by the drain, forever.
+/// queued by `getPendingUploadsOf` and refused by the drain, forever.
 ///
 /// `normalizeExhaustedUploads` is the same invariant applied backwards, to the
 /// rows older builds already wrote into that shape.
@@ -46,6 +46,7 @@ void main() {
         genreId: const Value('genre-1'),
         localFilePath: Value('/tmp/$id.m4a'),
         uploadStatus: Value(uploadStatus),
+        userId: const Value('A'),
         retryCount: Value(retryCount),
         storytellerId: Value(storytellerId),
         recordedAt: Value(DateTime.utc(2026, 5, 1)),
@@ -62,7 +63,7 @@ void main() {
       final row = (await repo.getRecordingById('rec-1'))!;
       expect(row.uploadStatus, 'failed');
       expect(row.retryCount, kMaxUploadRetries - 1);
-      expect((await repo.getPendingUploads()).map((r) => r.id), ['rec-1']);
+      expect((await repo.getPendingUploadsOf('A')).map((r) => r.id), ['rec-1']);
     });
 
     test('the attempt that spends the last retry is terminal', () async {
@@ -73,7 +74,7 @@ void main() {
       final row = (await repo.getRecordingById('rec-1'))!;
       expect(row.uploadStatus, 'failed_exhausted');
       expect(row.retryCount, kMaxUploadRetries);
-      expect(await repo.getPendingUploads(), isEmpty);
+      expect(await repo.getPendingUploadsOf('A'), isEmpty);
     });
 
     test('a row already past the ceiling never falls back to failed', () async {
@@ -104,7 +105,7 @@ void main() {
       await repo.normalizeExhaustedUploads();
 
       expect(
-        (await repo.getPendingUploads()).map((r) => r.id),
+        (await repo.getPendingUploadsOf('A')).map((r) => r.id),
         unorderedEquals(['retryable', 'fresh']),
       );
       expect(
@@ -178,7 +179,7 @@ void main() {
         await repo.requeueUploadsWithLostStoryteller();
 
         expect(
-          (await repo.getPendingUploads()).map((r) => r.id),
+          (await repo.getPendingUploadsOf('A')).map((r) => r.id),
           ['lost'],
           reason:
               'the part sat at «Attempts used up» until the collector pressed '
