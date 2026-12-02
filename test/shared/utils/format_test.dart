@@ -31,9 +31,24 @@ void main() {
       ('pt', '10 mar, 16:20'),
       ('en', '10 Mar, 4:20\u202fPM'),
       ('es', '10 mar, 16:20'),
+      ('tpi', '10 Mar, 4:20\u202fPM'),
     ]) {
       test('$locale reads $expected', () {
         expect(formatDayAndTime(afternoon, locale), expected);
+      });
+    }
+  });
+
+  group('formatDayAndMonth, the day of a recording without its comma', () {
+    for (final (locale, expected) in [
+      ('pt', '10 mar'),
+      ('en', '10 Mar'),
+      ('ar', '10 مارس'),
+      ('zh', '3月10日'),
+      ('tpi', '10 Mar'),
+    ]) {
+      test('$locale reads $expected', () {
+        expect(formatDayAndMonth(afternoon, locale), expected);
       });
     }
   });

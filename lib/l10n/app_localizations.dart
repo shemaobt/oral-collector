@@ -2030,6 +2030,42 @@ abstract class AppLocalizations {
   /// **'Louder'**
   String get trim_volumeLouder;
 
+  /// No description provided for @trim_cutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get trim_cutTitle;
+
+  /// No description provided for @trim_listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get trim_listen;
+
+  /// No description provided for @trim_lookCloser.
+  ///
+  /// In en, this message translates to:
+  /// **'Look closer'**
+  String get trim_lookCloser;
+
+  /// No description provided for @trim_lookCloserGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the wave closer'**
+  String get trim_lookCloserGroup;
+
+  /// No description provided for @trim_recordedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'recorded on {date}'**
+  String trim_recordedOn(String date);
+
+  /// No description provided for @trim_zoomLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'{level}×'**
+  String trim_zoomLevel(int level);
+
   /// No description provided for @import_title.
   ///
   /// In en, this message translates to:

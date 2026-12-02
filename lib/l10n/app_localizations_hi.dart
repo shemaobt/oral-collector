@@ -1138,6 +1138,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_volumeLouder => 'तेज़';
 
   @override
+  String get trim_cutTitle => 'काटें';
+
+  @override
+  String get trim_listen => 'सुनें';
+
+  @override
+  String get trim_lookCloser => 'पास से देखें';
+
+  @override
+  String get trim_lookCloserGroup => 'तरंग को पास से देखें';
+
+  @override
+  String trim_recordedOn(String date) {
+    return '$date को रिकॉर्ड की गई';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => 'ऑडियो आयात';
 
   @override

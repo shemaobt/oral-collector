@@ -1078,6 +1078,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_volumeLouder => '更大';
 
   @override
+  String get trim_cutTitle => '剪切';
+
+  @override
+  String get trim_listen => '收听';
+
+  @override
+  String get trim_lookCloser => '放大查看';
+
+  @override
+  String get trim_lookCloserGroup => '放大查看波形';
+
+  @override
+  String trim_recordedOn(String date) {
+    return '录制于 $date';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => '导入音频';
 
   @override

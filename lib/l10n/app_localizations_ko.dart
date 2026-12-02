@@ -1087,6 +1087,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_volumeLouder => '크게';
 
   @override
+  String get trim_cutTitle => '자르기';
+
+  @override
+  String get trim_listen => '듣기';
+
+  @override
+  String get trim_lookCloser => '가까이 보기';
+
+  @override
+  String get trim_lookCloserGroup => '파형을 가까이 보기';
+
+  @override
+  String trim_recordedOn(String date) {
+    return '$date에 녹음';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => '오디오 가져오기';
 
   @override

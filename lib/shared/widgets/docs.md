@@ -182,6 +182,8 @@ Path: @/lib/shared/widgets
   come from the caller; only pressable pieces pass a shadow.
 - [app_rule.dart](app_rule.dart) is the kit's 1 px rule in the border colour,
   full width; it separates rows inside a sheet or card.
+- `RoundButtonSize.player` (`DiscSize.player`) is a disc of 52, for the play
+  button of the recording player; the other discs are 32, 44, 56, 68 and 96.
 - `RoundButton.sign` takes `signColor` (the sign's colour when not the disc's
   own, as the brick microphone of a paused recording) and `turns` (rotates the
   sign, as `BrushSign` does:
