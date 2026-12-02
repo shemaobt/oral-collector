@@ -409,6 +409,11 @@ class SyncEngineImpl implements SyncEngine {
           }
           createBody['storyteller_id'] = resolvedStorytellerId;
         }
+        // Only *this* call deduplicates on (project_id, title), so only a 409
+        // here is a name clash. Handled inline rather than in a catch arm: a
+        // 409 raised anywhere else below (confirm-upload) has no rename that
+        // could clear it, and parking those rows in failed_conflict would offer
+        // the user an exit that leads straight back here.
         final created = await _createOnServer(recording, createBody, sender);
         if (created == null) return _UploadOutcome.failed;
         serverId = created.id;
@@ -526,12 +531,8 @@ class SyncEngineImpl implements SyncEngine {
     return _UploadOutcome.failed;
   }
 
-  /// Only *this* call deduplicates on (project_id, title), so only a 409 here
-  /// is a name clash. Handled inline rather than in a catch arm: a 409 raised
-  /// anywhere else (confirm-upload) has no rename that could clear it, and
-  /// parking those rows in failed_conflict would offer the user an exit that
-  /// leads straight back here. Each new automatic name is stored before it is
-  /// sent, so a lost answer is still found as this device's own recording.
+  /// Each new automatic name is stored before it is sent, so a lost answer is
+  /// still found as this device's own recording.
   Future<({String id, List<ReviewFlag>? flags, String? title})?>
   _createOnServer(
     LocalRecording recording,

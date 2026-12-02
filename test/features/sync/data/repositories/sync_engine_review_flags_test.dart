@@ -93,32 +93,30 @@ void main() {
     tempDir.deleteSync(recursive: true);
   });
 
-  Future<void> seedUnclassified({
-    String title = 'Story',
-    String? automaticTitle,
-  }) => repo.insertRecording(
-    LocalRecordingsCompanion(
-      id: const Value('rec-1'),
-      projectId: const Value('proj-1'),
-      userId: const Value('user-a'),
-      genreId: const Value('unclassified'),
-      subcategoryId: const Value('unclassified'),
-      registerId: const Value(null),
-      title: Value(title),
-      automaticTitle: Value(automaticTitle),
-      // Long enough to clear the create-time description rule (ENG-354).
-      description: const Value(
-        'A description with enough substance to be accepted',
-      ),
-      durationSeconds: const Value(60),
-      fileSizeBytes: Value(audioFile.lengthSync()),
-      format: const Value('m4a'),
-      localFilePath: Value(audioFile.path),
-      uploadStatus: const Value('local'),
-      cleaningStatus: const Value('none'),
-      recordedAt: Value(DateTime.utc(2026, 5, 1)),
-    ),
-  );
+  Future<void> seedUnclassified({String? automaticTitle}) =>
+      repo.insertRecording(
+        LocalRecordingsCompanion(
+          id: const Value('rec-1'),
+          projectId: const Value('proj-1'),
+          userId: const Value('user-a'),
+          genreId: const Value('unclassified'),
+          subcategoryId: const Value('unclassified'),
+          registerId: const Value(null),
+          title: Value(automaticTitle ?? 'Story'),
+          automaticTitle: Value(automaticTitle),
+          // Long enough to clear the create-time description rule (ENG-354).
+          description: const Value(
+            'A description with enough substance to be accepted',
+          ),
+          durationSeconds: const Value(60),
+          fileSizeBytes: Value(audioFile.lengthSync()),
+          format: const Value('m4a'),
+          localFilePath: Value(audioFile.path),
+          uploadStatus: const Value('local'),
+          cleaningStatus: const Value('none'),
+          recordedAt: Value(DateTime.utc(2026, 5, 1)),
+        ),
+      );
 
   SyncEngineImpl buildEngine(
     List<Map<String, String>> createFlags, {
@@ -247,10 +245,7 @@ void main() {
 
   test('an automatic name renamed after a refusal is not owed back as an '
       'edit', () async {
-    await seedUnclassified(
-      title: '23 Nov, 14:32',
-      automaticTitle: '23 Nov, 14:32',
-    );
+    await seedUnclassified(automaticTitle: '23 Nov, 14:32');
     final patches = <Map<String, dynamic>>[];
     final engine = buildEngine(const [], patches: patches, refusals: 1);
 
