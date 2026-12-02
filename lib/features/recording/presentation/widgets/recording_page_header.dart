@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -17,6 +16,17 @@ import '../notifiers/storyteller_names_provider.dart';
 
 const double _rowHeight = 48;
 const double _word = 15;
+
+String recordingGenreLine({
+  required bool isUnclassified,
+  String? genre,
+  String? subcategory,
+  String? register,
+}) => [
+  if (!isUnclassified) ?genre,
+  if (!isUnclassified) ?subcategory,
+  ?register,
+].join(' · ');
 
 class RecordingPageHeader extends ConsumerWidget {
   const RecordingPageHeader({
@@ -99,7 +109,7 @@ class RecordingPageHeader extends ConsumerWidget {
               ),
               Text(
                 '${storyteller ?? l10n.recordings_noStoryteller}'
-                ' · ${DateFormat.yMMMd(locale).format(r.recordedAt)}',
+                ' · ${formatDayMonthYear(r.recordedAt, locale)}',
                 style: muted,
               ),
               if (genreLine.isNotEmpty) Text(genreLine, style: muted),

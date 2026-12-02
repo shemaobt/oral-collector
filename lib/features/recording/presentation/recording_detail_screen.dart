@@ -991,7 +991,9 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Stack(
+          fit: StackFit.expand,
           children: [
             SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
@@ -1003,17 +1005,18 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
                 CompleteFichaOverlay.scrollReserve(context),
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 18,
                 children: [
                   RecordingPageHeader(
                     recording: recording,
                     resolvedStoryteller: state.resolvedStoryteller,
-                    genreLine: [
-                      ?genreName,
-                      ?subcategoryName,
-                      ?registerName,
-                    ].join(' · '),
+                    genreLine: recordingGenreLine(
+                      isUnclassified: isUnclassified,
+                      genre: genreName,
+                      subcategory: subcategoryName,
+                      register: registerName,
+                    ),
                     onBack: () => popOrGo(context, '/recordings'),
                     menu: menuButton,
                   ),

@@ -26,7 +26,6 @@ class RecordingHeroPlayer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isWide = MediaQuery.of(context).size.width >= 700;
     final state = ref.watch(recordingPlayerProvider(recording.id));
 
     // The `ref.watch` above keeps the provider alive during the load. Defer
@@ -43,73 +42,42 @@ class RecordingHeroPlayer extends ConsumerWidget {
     });
 
     return Container(
-      decoration: isWide
-          ? null
-          : BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  colors.accent.withValues(alpha: 0.15),
-                  colors.background,
-                ],
-              ),
-            ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [colors.accent.withValues(alpha: 0.15), colors.background],
+        ),
+      ),
       child: SafeArea(
         bottom: false,
-        top: !isWide,
         child: Padding(
-          padding: isWide
-              ? const EdgeInsets.symmetric(
-                  horizontal: SpacingScale.s24,
-                  vertical: SpacingScale.s12,
-                )
-              : const EdgeInsets.fromLTRB(
-                  SpacingScale.s20,
-                  60,
-                  SpacingScale.s20,
-                  SpacingScale.s20,
+          padding: const EdgeInsets.fromLTRB(
+            SpacingScale.s20,
+            60,
+            SpacingScale.s20,
+            SpacingScale.s20,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: colors.accent.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
                 ),
-          child: isWide
-              ? Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: colors.accent.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        LucideIcons.activity,
-                        size: 22,
-                        color: colors.accent,
-                      ),
-                    ),
-                    const SizedBox(width: SpacingScale.s16),
-                    Expanded(child: _buildPlayer(context, state)),
-                  ],
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        color: colors.accent.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        LucideIcons.activity,
-                        size: 32,
-                        color: colors.accent,
-                      ),
-                    ),
-                    const SizedBox(height: SpacingScale.s20),
-                    _buildPlayer(context, state),
-                  ],
+                child: Icon(
+                  LucideIcons.activity,
+                  size: 32,
+                  color: colors.accent,
                 ),
+              ),
+              const SizedBox(height: SpacingScale.s20),
+              _buildPlayer(context, state),
+            ],
+          ),
         ),
       ),
     );

@@ -49,6 +49,7 @@ class _RecordingActionMenuState extends State<RecordingActionMenu> {
     return PopupMenuButton<String>(
       key: _menu,
       enabled: false,
+      tooltip: '',
       child: RoundButton.sign(
         sign: Sign.dots,
         turns: 0.25,

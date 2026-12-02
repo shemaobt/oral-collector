@@ -246,3 +246,11 @@ String formatWhen(
   }
   return intl.DateFormat.MMMd(locale).format(date);
 }
+
+String formatDayMonthYear(DateTime date, String locale) {
+  if (const {'zh', 'ko'}.contains(intl.Intl.shortLocale(locale))) {
+    return intl.DateFormat.yMMMd(locale).format(date);
+  }
+  final month = intl.DateFormat.MMM(locale).format(date).replaceAll('.', '');
+  return '${date.day} $month ${date.year}';
+}
