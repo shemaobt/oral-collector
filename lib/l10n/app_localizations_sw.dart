@@ -687,6 +687,21 @@ class AppLocalizationsSw extends AppLocalizations {
   String get saveForm_whatAbout => 'Inahusu nini?';
 
   @override
+  String get saveForm_whatGenre => 'Ni aina gani ya utanzu?';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return 'Ni aina gani ya $genre?';
+  }
+
+  @override
+  String get saveForm_saved => 'Imehifadhiwa';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'Baadaye. Rekodi imeshahifadhiwa na inasubiri kwenye «Kinakosekana»';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return 'Angalau herufi $count.';
   }
@@ -3302,4 +3317,47 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'Ondoka hata hivyo';
+
+  @override
+  String get paraSalvar_mostRecent => 'ya hivi punde';
+
+  @override
+  String get paraSalvar_continue => 'Endelea kurekodi';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get paraSalvar_title => 'Za kuhifadhi';
+
+  @override
+  String get paraSalvar_sentence =>
+      'Zinabaki kwenye kifaa hiki hadi useme nani alizisimulia.';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tupa rekodi $count?',
+      one: 'Tupa rekodi hii?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'Huwezi kutendua hili.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rekodi $count zimefutwa',
+      one: 'Rekodi imefutwa',
+    );
+    return '$_temp0';
+  }
 }

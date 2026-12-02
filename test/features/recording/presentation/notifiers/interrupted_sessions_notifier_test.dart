@@ -1,13 +1,21 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_finalization_service.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
+import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
@@ -24,6 +32,8 @@ class _MockRecoveryCoordinator extends Mock implements RecoveryCoordinator {}
 class _MockSession extends Mock implements RecordingSession {}
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUpAll(() {
     registerFallbackValue(<String>[]);
     registerFallbackValue(Duration.zero);
@@ -233,5 +243,242 @@ void main() {
         durationSeconds: any(named: 'durationSeconds'),
       ),
     );
+  });
+
+  group('two kept recordings, 3:12 today and 0:45 yesterday', () {
+    late Directory docs;
+    late AppDatabase db;
+    late ProviderContainer app;
+    final audio = <String, List<int>>{};
+
+    Future<void> keep(String id, double seconds, DateTime startedAt) async {
+      final path = SegmentPaths.forSegment(docs.path, id, 0);
+      File(path).writeAsBytesSync(audio[id] = [id.length, ...utf8.encode(id)]);
+      await RecordingSessionRepository(db).insertSession(
+        RecordingSessionsCompanion.insert(
+          id: id,
+          projectId: 'proj-1',
+          genreId: 'genre-1',
+          userId: const Value('user-a'),
+          startedAt: startedAt,
+          status: const Value('crashed'),
+          totalDurationSeconds: Value(seconds),
+          segmentPathsJson: Value(jsonEncode([path])),
+        ),
+      );
+    }
+
+    List<int>? audioOf(String id) {
+      final file = File(SegmentPaths.forSegment(docs.path, id, 0));
+      return file.existsSync() ? file.readAsBytesSync() : null;
+    }
+
+    List<File> trash() {
+      final dir = Directory('${docs.path}/.trash');
+      return dir.existsSync() ? dir.listSync().whereType<File>().toList() : [];
+    }
+
+    List<String> listed() => [
+      for (final s in app.read(interruptedSessionsProvider)) s.sessionId,
+    ];
+
+    InterruptedSessionsNotifier sheet() =>
+        app.read(interruptedSessionsNotifierProvider.notifier);
+
+    ProviderContainer open([List<Override> more = const []]) =>
+        ProviderContainer(
+          overrides: [
+            signedInAs('user-a'),
+            appDatabaseProvider.overrideWithValue(db),
+            recoveryCoordinatorProvider.overrideWith(
+              (ref) => RecoveryCoordinator(
+                ref,
+                disk: RecoveryDisk(documentsPath: () async => docs.path),
+              ),
+            ),
+            ...more,
+          ],
+        );
+
+    setUp(() async {
+      docs = Directory.systemTemp.createTempSync('para_salvar_');
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      app = open();
+      final now = DateTime.now();
+      await keep('today', 192, now);
+      await keep('yesterday', 45, now.subtract(const Duration(days: 1)));
+      await app.read(recoveryCoordinatorProvider).refresh();
+    });
+
+    tearDown(() async {
+      app.dispose();
+      await db.close();
+      if (docs.existsSync()) docs.deleteSync(recursive: true);
+    });
+
+    test('«Descartar» on the 0:45 takes it from the list into the trash and '
+        'leaves the 3:12 untouched', () async {
+      await sheet().putInTrash('yesterday');
+
+      expect(listed(), ['today']);
+      expect(audioOf('yesterday'), isNull);
+      expect(
+        trash().where(
+          (f) => listEquals(f.readAsBytesSync(), audio['yesterday']),
+        ),
+        hasLength(1),
+      );
+      expect(audioOf('today'), audio['today']);
+    });
+
+    test('on the web «Descartar» confirmed deletes the finished audio from '
+        'the browser and the recording leaves', () async {
+      final browser = {'audio/web.webm'};
+      app.dispose();
+      app = open([
+        isWebPlatformProvider.overrideWithValue(true),
+        deleteFileProvider.overrideWithValue(
+          (key) async => browser.remove(key),
+        ),
+      ]);
+      await RecordingSessionRepository(db).insertSession(
+        RecordingSessionsCompanion.insert(
+          id: 'web',
+          projectId: 'proj-1',
+          genreId: 'genre-1',
+          userId: const Value('user-a'),
+          startedAt: DateTime.now(),
+          status: const Value('crashed'),
+          finalizedAudioPath: const Value('audio/web.webm'),
+        ),
+      );
+
+      await sheet().discard('web');
+
+      expect(browser, isEmpty);
+      expect(
+        (await RecordingSessionRepository(db).getById('web'))?.status,
+        'discarded',
+      );
+    });
+
+    test(
+      'a recording kept with only its finished audio, as «Depois» and the '
+      'web keep it, lists that audio\'s length and nothing to resume',
+      () async {
+        final finished = File('${docs.path}/finished.m4a')
+          ..writeAsBytesSync([1, 2]);
+        await RecordingSessionRepository(db).insertSession(
+          RecordingSessionsCompanion.insert(
+            id: 'finished',
+            projectId: 'proj-1',
+            genreId: 'genre-1',
+            userId: const Value('user-a'),
+            startedAt: DateTime.now(),
+            status: const Value('crashed'),
+            finalizedAudioPath: Value(finished.path),
+            finalizedDurationSeconds: const Value(2),
+          ),
+        );
+
+        await app.read(recoveryCoordinatorProvider).refresh();
+
+        final kept = {
+          for (final s in app.read(interruptedSessionsProvider)) s.sessionId: s,
+        };
+        expect(kept['finished']!.totalDuration, const Duration(seconds: 2));
+        expect(kept['finished']!.finished, isTrue);
+        expect(kept['today']!.finished, isFalse);
+      },
+    );
+
+    test('«Desfazer» puts the 0:45 back in the list with its audio', () async {
+      await sheet().putInTrash('yesterday');
+
+      expect(await sheet().giveBack('yesterday'), isTrue);
+
+      expect(listed(), unorderedEquals(['today', 'yesterday']));
+      expect(audioOf('yesterday'), audio['yesterday']);
+    });
+
+    test('«Desfazer» after two «Descartar» puts both back with their '
+        'audio', () async {
+      await sheet().putInTrash('yesterday');
+      await sheet().putInTrash('today');
+
+      expect(await sheet().giveBack('yesterday'), isTrue);
+      expect(await sheet().giveBack('today'), isTrue);
+
+      expect(listed(), unorderedEquals(['today', 'yesterday']));
+      expect(audioOf('yesterday'), audio['yesterday']);
+      expect(audioOf('today'), audio['today']);
+    });
+
+    test('«Descartar todas» deletes both recordings and empties the '
+        'list', () async {
+      await sheet().discardAll(listed());
+
+      expect(listed(), isEmpty);
+      expect(audioOf('today'), isNull);
+      expect(audioOf('yesterday'), isNull);
+      expect(trash(), isEmpty);
+    });
+    test('«Continuar gravando» on the 3:12 waits paused at 3:12 on that '
+        'session, its audio kept', () async {
+      final recording = app.read(recordingSessionNotifierProvider.notifier);
+
+      expect(await recording.loadInterruptedSession('today'), isTrue);
+
+      final state = app.read(recordingSessionNotifierProvider);
+      expect(state.isPaused, isTrue);
+      expect(state.elapsed, const Duration(minutes: 3, seconds: 12));
+      expect(state.sessionId, 'today');
+      expect(audioOf('today'), audio['today']);
+    });
+
+    test(
+      'the disc plays the finished audio when the session has one',
+      () async {
+        final finished = '${docs.path}/finished_today.m4a';
+        File(finished).writeAsBytesSync(const [7, 7, 7]);
+        final repo = RecordingSessionRepository(db);
+        await repo.completeWithFinalizedAudio(
+          'today',
+          filePath: finished,
+          durationSeconds: 192,
+        );
+        await repo.markCrashed('today');
+
+        expect(await sheet().audioOf('today'), [finished]);
+      },
+    );
+
+    test('an interrupted session plays its segments in order', () async {
+      final segments = [
+        for (var i = 0; i < 3; i++)
+          SegmentPaths.forSegment(docs.path, 'cut', i),
+      ];
+      for (final path in segments) {
+        File(path).writeAsBytesSync(const [1]);
+      }
+      await RecordingSessionRepository(db).insertSession(
+        RecordingSessionsCompanion.insert(
+          id: 'cut',
+          projectId: 'proj-1',
+          genreId: 'genre-1',
+          userId: const Value('user-a'),
+          startedAt: DateTime.now(),
+          status: const Value('crashed'),
+          segmentPathsJson: Value(jsonEncode(segments)),
+        ),
+      );
+
+      expect(await sheet().audioOf('cut'), segments);
+    });
   });
 }

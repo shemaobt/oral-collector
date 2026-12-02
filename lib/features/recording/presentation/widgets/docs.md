@@ -319,8 +319,10 @@ Path: @/lib/features/recording/presentation/widgets
   they stack instead of running off the card
   ([/test/features/recording/presentation/widgets/pending_web_upload_card_text_scale_test.dart](../../../../../test/features/recording/presentation/widgets/pending_web_upload_card_text_scale_test.dart)
   holds all eleven).
-- `PendingWebUploadsBanner` is the stateful half: it reads the `web_uploading`
-  rows through `LocalRecordingRepository.getPendingWebUploads`, asks storage
+- `PendingWebUploadsBanner` is the stateful half: it reads the signed-in
+  person's `web_uploading` rows through
+  `LocalRecordingRepository.getPendingWebUploads` (another person's never
+  show, ENG-3308), asks storage
   whether each row's audio is still there, and owns resume and discard. Since
   ENG-427 a resume takes one of two paths. When the row carries a storage
   address **and the bytes are still under it**, the banner reads them and
@@ -353,6 +355,14 @@ Path: @/lib/features/recording/presentation/widgets
   banner: a viewer who cannot fix the problem should still be told what it is.
 
 ### Things to Know
+
+- **«Para salvar» is `ParaSalvarSheet` with one `ParaSalvarRow` per kept
+  recording (ENG-3134).** Home's «Falta fazer» opens it. A row's disc plays the
+  finished audio, else the segments in order, as one source. «Continuar
+  gravando» shows only where it can work: on a phone, on a recording that was
+  interrupted, never on one with finished audio (kept by «Depois»). It
+  pushes `/record-flow`, like every other phone entry to the recording screen. «Descartar todas» asks first and deletes exactly the
+  recordings the question counted.
 
 - **The resume banner's tests run on the live binding, and that is not a
   stylistic choice (ENG-427).** `PendingWebUploadsBanner` waits on browser

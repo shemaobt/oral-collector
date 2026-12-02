@@ -683,6 +683,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveForm_whatAbout => 'यह किस बारे में है?';
 
   @override
+  String get saveForm_whatGenre => 'कौन सी विधा है?';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return '$genre का प्रकार कौन सा है?';
+  }
+
+  @override
+  String get saveForm_saved => 'सहेजी गई';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'बाद में। रिकॉर्डिंग पहले ही सहेजी जा चुकी है और «कुछ बाकी» में प्रतीक्षा कर रही है';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return 'कम से कम $count अक्षर।';
   }
@@ -3300,4 +3315,47 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'फिर भी लॉग आउट करें';
+
+  @override
+  String get paraSalvar_mostRecent => 'सबसे नई';
+
+  @override
+  String get paraSalvar_continue => 'रिकॉर्डिंग जारी रखें';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get paraSalvar_title => 'सहेजने के लिए';
+
+  @override
+  String get paraSalvar_sentence =>
+      'ये इस डिवाइस पर तब तक रहेंगी जब तक आप नहीं बताते कि इन्हें किसने सुनाया।';
+
+  @override
+  String paraSalvar_discardAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग्स हटाएँ?',
+      one: 'रिकॉर्डिंग हटाएँ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paraSalvar_cannotUndo => 'इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग्स हटाई गईं',
+      one: 'रिकॉर्डिंग हटाई गई',
+    );
+    return '$_temp0';
+  }
 }

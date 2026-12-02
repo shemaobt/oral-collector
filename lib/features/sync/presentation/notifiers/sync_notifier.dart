@@ -332,6 +332,7 @@ class SyncNotifier extends Notifier<SyncState> {
   }
 
   bool _isProcessing = false;
+  bool _askedWhileBusy = false;
 
   bool get _heldForWifi => state.blockReason == SyncBlockReason.wifiOnly;
 
@@ -350,13 +351,18 @@ class SyncNotifier extends Notifier<SyncState> {
     }
     // Shared upload guard (see syncOne): bail if an upload op is already in
     // flight so concurrent runs can't stop the foreground service mid-upload.
-    if (_isProcessing) return;
+    if (_isProcessing) {
+      _askedWhileBusy = true;
+      return;
+    }
     _isProcessing = true;
+    _askedWhileBusy = false;
     try {
       await _runQueue();
     } finally {
       _isProcessing = false;
     }
+    if (_askedWhileBusy) await processQueue();
   }
 
   Future<void> _runQueue() async {

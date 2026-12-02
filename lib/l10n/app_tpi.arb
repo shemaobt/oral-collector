@@ -206,6 +206,10 @@
   "saveForm_recordedNow": "yu rekodim nau tasol",
   "saveForm_keptWhen": "yu holim {when}",
   "saveForm_whatAbout": "Em i toktok long wanem?",
+  "saveForm_whatGenre": "Em i wanem kain?",
+  "saveForm_whatKind": "Em i wanem kain {genre}?",
+  "saveForm_saved": "Sevim pinis",
+  "saveForm_laterSavedSpoken": "Bihain. Rekoding i sevim pinis na i wet long «I no pinis»",
   "saveForm_atLeastLetters": "Liklik {count} leta.",
   "saveForm_lettersMissing": "{count, plural, =1{1 leta i stap yet} other{{count} leta i stap yet}}",
   "recording_uploading": "Wok long aplotim rekoding…",
@@ -1104,5 +1108,13 @@
   "profile_leavePendingUnsent": "{count, plural, other{{count} rekoding i no salim i go yet. Ol i stap hia na bai ol i go tasol taim yu login gen long dispela fon.}}",
   "profile_leavePendingUnsaved": "{count, plural, other{{count} rekoding i no seivim yet. Ol i stap hia na bai ol i go tasol taim yu login gen long dispela fon.}}",
   "profile_leavePendingBoth": "{unsent, plural, other{{unsent} rekoding i no salim i go yet}} na {unsaved, plural, other{{unsaved} i no seivim yet}}. Ol i stap hia na bai ol i go tasol taim yu login gen long dispela fon.",
-  "profile_leaveAnyway": "Go aut tasol"
+  "profile_leaveAnyway": "Go aut tasol",
+  "paraSalvar_mostRecent": "nupela tru",
+  "paraSalvar_continue": "Go het long rekodim",
+  "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_title": "Long seivim",
+  "paraSalvar_sentence": "Ol i stap long dispela masin inap yu tok husat i stori.",
+  "paraSalvar_discardAllTitle": "{count, plural, =1{Rausim dispela rekoding?} other{Rausim {count} rekoding?}}",
+  "paraSalvar_cannotUndo": "Yu no inap senisim bek.",
+  "paraSalvar_discarded": "{count, plural, =1{Rekoding i go pinis} other{{count} rekoding i go pinis}}"
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -13,6 +14,9 @@ import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
@@ -21,12 +25,16 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
@@ -59,6 +67,41 @@ class _IdleSync extends SyncNotifier {
 
   @override
   Future<void> processQueue() async {}
+}
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState(
+    genres: [
+      Genre(id: 'unclassified', name: 'Unclassified'),
+      Genre(
+        id: 'g-narrative',
+        name: 'Narrative',
+        icon: 'book-open',
+        subcategories: [
+          Subcategory(
+            id: 's-origin',
+            genreId: 'g-narrative',
+            name: 'Origin / Creation Story',
+          ),
+        ],
+      ),
+      Genre(id: 'g-discourse', name: 'Oral Discourse', icon: 'message-circle'),
+    ],
+  );
+}
+
+Completer<void>? _slowClassify;
+
+class _SlowDetail extends RecordingDetailNotifier {
+  @override
+  Future<RecordingMutationResult> classify(
+    LocalRecordingEntity recording,
+    ClassifyResult result,
+  ) async {
+    await _slowClassify?.future;
+    return super.classify(recording, result);
+  }
 }
 
 final _iraci = Storyteller(
@@ -101,6 +144,8 @@ void main() {
         syncNotifierProvider.overrideWith(_IdleSync.new),
         recentStorytellersProvider.overrideWith((_) async => [_iraci]),
         audioPathResolverProvider.overrideWithValue((_) async => null),
+        genreNotifierProvider.overrideWith(_Genres.new),
+        recordingDetailProvider.overrideWith(_SlowDetail.new),
       ],
     );
   });
@@ -281,8 +326,26 @@ void main() {
     expect(unsaved(), isNot(contains('sess-1')));
   });
 
+  test('two classifications at once: the second is refused and only the '
+      'first is written', () async {
+    final notifier = filled(await stopped());
+    await notifier.save(locale: 'pt');
+
+    final first = notifier.classify(genreId: 'g-discourse');
+    final second = notifier.classify(
+      genreId: 'g-narrative',
+      subcategoryId: 's-origin',
+    );
+
+    expect(await second, RecordingMutationResult.failed);
+    expect(await first, RecordingMutationResult.success);
+    final row = (await savedRows()).single;
+    expect([row.genreId, row.subcategoryId], ['g-discourse', null]);
+  });
+
   group('leaving the form', () {
     var left = 0;
+    var saved = 0;
     var discarded = 0;
     var givenBack = 0;
     late GoRouter router;
@@ -297,12 +360,15 @@ void main() {
       WidgetTester tester, [
       RecordingResult? again,
     ]) async {
-      left = discarded = givenBack = 0;
+      left = saved = discarded = givenBack = 0;
       final result = again ?? (await tester.runAsync(stopped))!;
       Widget form(RecordingResult target) => Scaffold(
         body: SaveRecordingForm(
           target: target,
-          onSaved: () {},
+          onSaved: () {
+            saved++;
+            router.go('/recordings');
+          },
           onLater: () {
             left++;
             router.go('/home');
@@ -334,6 +400,10 @@ void main() {
                   GoRoute(
                     path: '/home',
                     builder: (_, _) => const Text('Início'),
+                  ),
+                  GoRoute(
+                    path: '/recordings',
+                    builder: (_, _) => const Text('Gravações'),
                   ),
                 ],
               ),
@@ -489,6 +559,150 @@ void main() {
       await tap(tester, 'Descartar gravação');
 
       expect(unsaved(), isEmpty);
+    });
+
+    Future<void> saveThroughStepTwo(WidgetTester tester) async {
+      await tap(tester, 'Dona Iraci');
+      await tester.enterText(find.byType(EditableText), _thirtyTwoLetters);
+      await settle(tester);
+      await tap(tester, 'Salvar');
+    }
+
+    Future<LocalRecording> savedRow(WidgetTester tester) async =>
+        (await tester.runAsync(savedRows))!.single;
+
+    testWidgets('Salvar opens step 3 on the saved recording: Que gênero é?, '
+        'the project genres but not the unclassified one', (tester) async {
+      await tester.runAsync(
+        () => LocalStorytellerRepository(db).upsertAll([_iraci], _projectId),
+      );
+      await openForm(tester);
+
+      await saveThroughStepTwo(tester);
+
+      expect(find.text('Que gênero é?'), findsOneWidget);
+      expect(find.text('Salva'), findsOneWidget);
+      expect(find.text('3:12 · Dona Iraci'), findsOneWidget);
+      expect(find.text('Narrativa'), findsOneWidget);
+      expect(find.text('Discurso Oral'), findsOneWidget);
+      expect(find.text('Não Classificado'), findsNothing);
+      expect((await savedRow(tester)).genreId, 'unclassified');
+    });
+
+    testWidgets('1 — Narrativa, then História de origem: the saved recording '
+        'reads both and keeps Dona Iraci and its text, for the create to '
+        'carry', (tester) async {
+      await tester.runAsync(
+        () => LocalStorytellerRepository(db).upsertAll([_iraci], _projectId),
+      );
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+
+      await tap(tester, 'Narrativa');
+
+      expect(find.text('Que tipo de narrativa é?'), findsOneWidget);
+      expect(find.text('3:12 · Dona Iraci · Narrativa'), findsOneWidget);
+      expect(
+        find.text('Histórias sobre como as coisas surgiram'),
+        findsOneWidget,
+      );
+
+      await tap(tester, 'História de Origem / Criação');
+
+      final row = await savedRow(tester);
+      expect(
+        [row.genreId, row.subcategoryId, row.storytellerId, row.description],
+        ['g-narrative', 's-origin', 'st-iraci', _thirtyTwoLetters],
+      );
+      expect(
+        [row.serverId, row.uploadStatus, row.metadataSyncStatus],
+        [null, 'local', MetadataSyncStatus.synced],
+        reason: 'the create still to come carries the classification',
+      );
+      expect([saved, left], [1, 0]);
+      expect(find.text('Gravações'), findsOneWidget);
+    });
+
+    testWidgets('going back on step 4 returns to step 3 with the genre kept, '
+        'and the recording still unclassified', (tester) async {
+      final result = await openForm(tester);
+      await saveThroughStepTwo(tester);
+      await tap(tester, 'Narrativa');
+
+      await back(tester);
+
+      expect(find.text('Que gênero é?'), findsOneWidget);
+      expect(stateOf(result).genreId, 'g-narrative');
+      expect((await savedRow(tester)).genreId, 'unclassified');
+      expect(saved, 0);
+    });
+
+    testWidgets('2 — Depois on step 3 leaves the recording saved and '
+        'unclassified, and the form on Gravações', (tester) async {
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+
+      await tap(tester, 'Depois');
+
+      final row = await savedRow(tester);
+      expect(
+        [row.genreId, row.subcategoryId, row.storytellerId, row.description],
+        ['unclassified', 'unclassified', 'st-iraci', _thirtyTwoLetters],
+      );
+      expect([saved, left, unsaved()], [1, 0, isEmpty]);
+      expect(find.text('Gravações'), findsOneWidget);
+    });
+
+    testWidgets('4 — going back on step 3 does what Depois does: one '
+        'recording, and step 2 does not reopen', (tester) async {
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+
+      await back(tester);
+
+      expect((await savedRow(tester)).genreId, 'unclassified');
+      expect([saved, left, unsaved()], [1, 0, isEmpty]);
+      expect(find.text('Do que fala?'), findsNothing);
+      expect(find.text('Gravações'), findsOneWidget);
+    });
+
+    testWidgets('while a genre is being written, another choice, Depois and '
+        'back wait for it, so the phone and the server agree', (tester) async {
+      _slowClassify = Completer<void>();
+      addTearDown(() => _slowClassify = null);
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+      await tap(tester, 'Discurso Oral');
+
+      await tap(tester, 'Narrativa');
+      expect(find.text('Que tipo de narrativa é?'), findsNothing);
+      await tap(tester, 'Depois');
+      await back(tester);
+
+      expect(find.text('Que gênero é?'), findsOneWidget);
+      expect(saved, 0);
+
+      _slowClassify!.complete();
+      await settle(tester);
+
+      expect((await savedRow(tester)).genreId, 'g-discourse');
+      expect([saved, find.text('Gravações').evaluate().length], [1, 1]);
+    });
+
+    testWidgets('3 — a genre with no subcategory is saved in one tap and the '
+        'form ends', (tester) async {
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+
+      await tap(tester, 'Discurso Oral');
+
+      final row = await savedRow(tester);
+      expect(
+        [row.genreId, row.subcategoryId, row.storytellerId, row.description],
+        ['g-discourse', null, 'st-iraci', _thirtyTwoLetters],
+      );
+      expect([saved, left], [1, 0]);
+      expect(find.text('Gravações'), findsOneWidget);
     });
 
     testWidgets('1 — step 1 offers the storyteller last given on this phone '

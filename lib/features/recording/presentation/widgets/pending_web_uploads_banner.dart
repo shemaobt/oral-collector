@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/platform/file_source.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/error_notice.dart';
@@ -42,10 +43,14 @@ class _PendingWebUploadsBannerState
 
   Future<void> _load() async {
     if (!mounted) return;
+    final userId = ref.read(authNotifierProvider).currentUser?.id;
     final repo = ref.read(localRecordingRepositoryProvider);
     final pending = await repo.getPendingWebUploads();
     if (!mounted) return;
-    final rows = pending.map(localRecordingToEntity).toList();
+    final rows = [
+      for (final row in pending)
+        if (userId != null && row.userId == userId) localRecordingToEntity(row),
+    ];
     final stored = <String>{};
     for (final row in rows) {
       if (await _hasStoredAudio(row)) stored.add(row.id);
