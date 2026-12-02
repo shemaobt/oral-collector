@@ -326,6 +326,23 @@ void main() {
     expect(unsaved(), isNot(contains('sess-1')));
   });
 
+  test('two classifications at once: the second is refused and only the '
+      'first is written', () async {
+    final notifier = filled(await stopped());
+    await notifier.save(locale: 'pt');
+
+    final first = notifier.classify(genreId: 'g-discourse');
+    final second = notifier.classify(
+      genreId: 'g-narrative',
+      subcategoryId: 's-origin',
+    );
+
+    expect(await second, RecordingMutationResult.failed);
+    expect(await first, RecordingMutationResult.success);
+    final row = (await savedRows()).single;
+    expect([row.genreId, row.subcategoryId], ['g-discourse', null]);
+  });
+
   group('leaving the form', () {
     var left = 0;
     var saved = 0;

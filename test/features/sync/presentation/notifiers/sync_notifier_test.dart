@@ -522,48 +522,61 @@ void main() {
       });
     }
 
-    test('a concurrent call does not stop the foreground service while the '
-        'first run is still uploading', () async {
-      final fakeFgs = _FakeUploadForegroundService();
-      final engineGate = Completer<void>();
+    test(
+      'a concurrent call does not stop the foreground service while the '
+      'first run is still uploading, and gets its own run after it',
+      () async {
+        final fakeFgs = _FakeUploadForegroundService();
+        final engineGate = Completer<void>();
 
-      when(
-        () => mockRecordingRepo.getPendingUploads(),
-      ).thenAnswer((_) async => [makeRecording()]);
-      when(
-        () => mockSyncEngine.processQueue(
-          deleteAfterUpload: any(named: 'deleteAfterUpload'),
-          wifiOnly: any(named: 'wifiOnly'),
-          maxConcurrency: any(named: 'maxConcurrency'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      ).thenAnswer((_) => engineGate.future);
+        when(
+          () => mockRecordingRepo.getPendingUploads(),
+        ).thenAnswer((_) async => [makeRecording()]);
+        when(
+          () => mockSyncEngine.processQueue(
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            wifiOnly: any(named: 'wifiOnly'),
+            maxConcurrency: any(named: 'maxConcurrency'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) => engineGate.future);
 
-      final c = ProviderContainer(
-        overrides: [
-          connectivityServiceProvider.overrideWithValue(mockConnectivity),
-          syncEngineProvider.overrideWithValue(mockSyncEngine),
-          localRecordingRepositoryProvider.overrideWithValue(mockRecordingRepo),
-          uploadForegroundServiceProvider.overrideWithValue(fakeFgs),
-        ],
-      );
-      addTearDown(c.dispose);
+        final c = ProviderContainer(
+          overrides: [
+            connectivityServiceProvider.overrideWithValue(mockConnectivity),
+            syncEngineProvider.overrideWithValue(mockSyncEngine),
+            localRecordingRepositoryProvider.overrideWithValue(
+              mockRecordingRepo,
+            ),
+            uploadForegroundServiceProvider.overrideWithValue(fakeFgs),
+          ],
+        );
+        addTearDown(c.dispose);
 
-      final notifier = c.read(syncNotifierProvider.notifier);
-      await Future<void>.delayed(Duration.zero);
+        final notifier = c.read(syncNotifierProvider.notifier);
+        await Future<void>.delayed(Duration.zero);
 
-      final first = notifier.processQueue();
-      await Future<void>.delayed(Duration.zero);
-      await notifier.processQueue();
+        final first = notifier.processQueue();
+        await Future<void>.delayed(Duration.zero);
+        await notifier.processQueue();
 
-      expect(fakeFgs.startCount, 1);
-      expect(fakeFgs.stopCount, 0);
+        expect(fakeFgs.startCount, 1);
+        expect(fakeFgs.stopCount, 0);
 
-      engineGate.complete();
-      await first;
+        engineGate.complete();
+        await first;
 
-      expect(fakeFgs.stopCount, 1);
-    });
+        expect([fakeFgs.startCount, fakeFgs.stopCount], [2, 2]);
+        verify(
+          () => mockSyncEngine.processQueue(
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            wifiOnly: any(named: 'wifiOnly'),
+            maxConcurrency: any(named: 'maxConcurrency'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).called(2);
+      },
+    );
 
     test('returns early when offline', () async {
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => false);
