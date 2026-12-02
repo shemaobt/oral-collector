@@ -142,7 +142,7 @@ class FileMetadataCard extends StatelessWidget {
                     ),
                     const SizedBox(width: SpacingScale.s8),
                     Text(
-                      '${entry.format.toUpperCase()} · ${formatFileSize(entry.sizeBytes)}',
+                      '${entry.format.toUpperCase()} · ${formatFileSize(entry.sizeBytes, locale: l10n.localeName)}',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colors.foreground.withValues(alpha: 0.55),
                       ),

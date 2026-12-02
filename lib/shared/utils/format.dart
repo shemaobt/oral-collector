@@ -114,13 +114,19 @@ String formatClock(Duration duration) {
   return '${duration.inMinutes}:$seconds';
 }
 
-String formatFileSize(int bytes) {
+String formatFileSize(int bytes, {String locale = 'en'}) {
   if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+  final known = intl.Intl.verifiedLocale(
+    locale,
+    intl.NumberFormat.localeExists,
+    onFailure: (_) => 'en',
+  );
+  final one = intl.NumberFormat('0.0', known);
+  if (bytes < 1024 * 1024) return '${one.format(bytes / 1024)} KB';
   if (bytes < 1024 * 1024 * 1024) {
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    return '${one.format(bytes / (1024 * 1024))} MB';
   }
-  return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+  return '${one.format(bytes / (1024 * 1024 * 1024))} GB';
 }
 
 String formatDateISO(DateTime? date) {
@@ -245,4 +251,12 @@ String formatWhen(
     return l10n.when_yesterday;
   }
   return intl.DateFormat.MMMd(locale).format(date);
+}
+
+String formatDayMonthYear(DateTime date, String locale) {
+  if (const {'zh', 'ko'}.contains(intl.Intl.shortLocale(locale))) {
+    return intl.DateFormat.yMMMd(locale).format(date);
+  }
+  final month = intl.DateFormat.MMM(locale).format(date).replaceAll('.', '');
+  return '${date.day} $month ${date.year}';
 }

@@ -909,6 +909,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sendState_paused => 'रुका हुआ';
 
   @override
+  String get sendState_pausedWhileRecording => 'आपके रिकॉर्ड करते समय रुका';
+
+  @override
+  String get common_moreActions => 'और कार्रवाइयाँ';
+
+  @override
   String get recordings_noStoryteller => 'कथावाचक नहीं';
 
   @override

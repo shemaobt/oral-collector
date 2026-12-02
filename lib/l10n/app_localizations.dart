@@ -1688,6 +1688,18 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get sendState_paused;
 
+  /// No description provided for @sendState_pausedWhileRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while you record'**
+  String get sendState_pausedWhileRecording;
+
+  /// No description provided for @common_moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get common_moreActions;
+
   /// No description provided for @recordings_noStoryteller.
   ///
   /// In en, this message translates to:

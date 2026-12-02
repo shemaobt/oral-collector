@@ -181,8 +181,8 @@ class _DeviceStorageTile extends ConsumerWidget {
       title: Text(l10n.settings_deviceStorageTitle),
       subtitle: snapshot.when(
         data: (data) {
-          final used = formatFileSize(data.usedBytes);
-          final free = formatFileSize(data.freeBytes);
+          final used = formatFileSize(data.usedBytes, locale: l10n.localeName);
+          final free = formatFileSize(data.freeBytes, locale: l10n.localeName);
           final fillRatio = data.totalBytes > 0
               ? ((data.totalBytes - data.freeBytes) / data.totalBytes).clamp(
                   0.0,

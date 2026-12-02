@@ -278,6 +278,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     QuickStatsRow(
                       storageLabel: formatFileSize(
                         ref.read(profileNotifierProvider).storageUsedBytes,
+                        locale: l10n.localeName,
                       ),
                       isOnline: syncState.isOnline,
                       pendingCount: syncState.pendingCount,

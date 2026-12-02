@@ -5,11 +5,13 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/round_button.dart';
 
 /// The detail screen's overflow action menu, shown only when the user can edit.
 /// Extracted from recording_detail_screen's build() (ENG-194 PR-B); the parent
 /// keeps the `canEdit` gate.
-class RecordingActionMenu extends StatelessWidget {
+class RecordingActionMenu extends StatefulWidget {
   const RecordingActionMenu({
     super.key,
     required this.colors,
@@ -32,24 +34,44 @@ class RecordingActionMenu extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
+  State<RecordingActionMenu> createState() => _RecordingActionMenuState();
+}
+
+class _RecordingActionMenuState extends State<RecordingActionMenu> {
+  final _menu = GlobalKey<PopupMenuButtonState<String>>();
+
+  AppColorSet get colors => widget.colors;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final w = widget;
     return PopupMenuButton<String>(
-      icon: Icon(LucideIcons.moreVertical, color: colors.foreground),
+      key: _menu,
+      enabled: false,
+      tooltip: '',
+      child: RoundButton.sign(
+        sign: Sign.dots,
+        turns: 0.25,
+        semanticLabel: l10n.common_moreActions,
+        onPressed: () => _menu.currentState?.showButtonMenu(),
+        size: RoundButtonSize.small,
+        tone: RoundButtonTone.resting,
+      ),
       onSelected: (value) {
         switch (value) {
           case 'trim':
-            onTrim();
+            w.onTrim();
           case 'export':
-            onExport();
+            w.onExport();
           case 'replace':
-            onReplace();
+            w.onReplace();
           case 'move':
-            onMove();
+            w.onMove();
           case 'classify':
-            onClassify();
+            w.onClassify();
           case 'delete':
-            onDelete();
+            w.onDelete();
         }
       },
       itemBuilder: (context) => [
@@ -73,7 +95,7 @@ class RecordingActionMenu extends StatelessWidget {
             ],
           ),
         ),
-        if (isUnclassified)
+        if (w.isUnclassified)
           PopupMenuItem(
             value: 'classify',
             child: Row(
