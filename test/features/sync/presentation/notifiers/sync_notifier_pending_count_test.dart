@@ -330,6 +330,29 @@ void main() {
       expect(bytesDuringRun, 2048);
     });
 
+    test('a resend owed by another person\'s edit counts for that person '
+        'once', () async {
+      await seed(
+        'a-recorded-b-boosted',
+        uploadStatus: 'local',
+        serverId: 'srv-ab',
+        metadataSyncStatus: MetadataSyncStatus.pending,
+        owes: {PendingMetadataField.audio},
+      );
+      await repo.updateRecording(
+        'a-recorded-b-boosted',
+        const LocalRecordingsCompanion(metadataEditedByUserId: Value('b')),
+      );
+
+      await notifier();
+      expect(pendingCount(), 3);
+
+      container.dispose();
+      container = containerFor('b');
+      await notifier();
+      expect(pendingCount(), 2);
+    });
+
     test('an edit counts for who made it, not for who recorded', () async {
       await seed(
         'a-recorded-b-edited',

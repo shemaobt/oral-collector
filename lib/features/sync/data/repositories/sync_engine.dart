@@ -213,7 +213,7 @@ class SyncEngineImpl implements SyncEngine {
 
       final outcome = await _uploadRecording(
         recording,
-        sender: _uploadSender(recording),
+        sender: uploadSenderOf(recording),
         deleteAfterUpload: deleteAfterUpload,
         onProgress: onProgress,
       );
@@ -253,7 +253,7 @@ class SyncEngineImpl implements SyncEngine {
         entry =
             _uploadRecording(
                   recording,
-                  sender: _uploadSender(recording),
+                  sender: uploadSenderOf(recording),
                   deleteAfterUpload: deleteAfterUpload,
                   onProgress: onProgress,
                 )
@@ -290,7 +290,7 @@ class SyncEngineImpl implements SyncEngine {
 
     await _uploadRecording(
       recording,
-      sender: _uploadSender(recording),
+      sender: uploadSenderOf(recording),
       deleteAfterUpload: deleteAfterUpload,
       onProgress: onProgress,
     );
@@ -664,7 +664,7 @@ class SyncEngineImpl implements SyncEngine {
       )) {
         continue;
       }
-      if (!audioAllowed && _owesAudio(row)) continue;
+      if (!audioAllowed && owesAudio(row)) continue;
 
       final stillOnline = await _connectivity.isOnline;
       if (!stillOnline || _signedInUserId() != userId) return;
@@ -767,13 +767,6 @@ class SyncEngineImpl implements SyncEngine {
     }
     return false;
   }
-
-  String? _uploadSender(LocalRecording row) =>
-      _owesAudio(row) ? null : row.userId;
-
-  bool _owesAudio(LocalRecording row) => decodePendingMetadataFields(
-    row.pendingMetadataJson,
-  ).contains(PendingMetadataField.audio);
 
   Future<void> _sendOwedAudio(
     LocalRecording sent, {
