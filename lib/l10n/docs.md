@@ -5,7 +5,7 @@ Path: @/lib/l10n
 ### Overview
 
 - Holds one ARB catalogue per shipped language and the `AppLocalizations` classes `flutter gen-l10n` generates from them. Both the `.arb` sources and the generated `.dart` output are committed.
-- `app_en.arb` is the template: it is the only file that carries `@key` metadata (placeholder types and the description a translator reads), and it is the file every other catalogue is measured against.
+- `app_en.arb` is the template: it is the only file that carries every `@key` block (placeholder types and the description a translator reads; the other catalogues carry at most placeholder blocks), and it is the file every other catalogue is measured against.
 - **The rule: a key added here is added to every supported language in the same PR.** `test/l10n/arb_completeness_test.dart` fails otherwise, per language, naming the keys.
 - **The second rule: a key present but still carrying the English text is a debt, not a translation.** `scripts/check_l10n_parity.sh` fails on it unless the coincidence is declared (ENG-524, below).
 
@@ -20,7 +20,7 @@ Path: @/lib/l10n
 - `l10n.yaml` at the repository root configures the generation: `arb-dir: lib/l10n`, template `app_en.arb`, output `app_localizations.dart`, `nullable-getter: false`.
 - Run `fvm flutter gen-l10n` after editing any `.arb` and commit the regenerated `app_localizations*.dart` alongside it.
 - Plural and placeholder syntax is ICU and is **code, not prose**: `{count}` and the branch names have to survive translation intact. A malformed branch fails at generation; a missing branch fails at nothing, and simply renders the wrong sentence.
-- Translated catalogues carry the message keys only. Placeholder types come from the template's `@key` metadata, so a plural key needs no `@key` block outside `app_en.arb`.
+- Translated catalogues carry the message keys; some also carry placeholder blocks, but none is required: placeholder types come from the template's `@key` metadata in `app_en.arb`.
 
 ### The parity gate (ENG-524)
 

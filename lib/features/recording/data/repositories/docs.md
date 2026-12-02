@@ -68,7 +68,7 @@ Path: @/lib/features/recording/data/repositories
   `getRecordingByServerId`, their row-decoupled entity siblings
   `getRecordingEntityById`/`getRecordingEntityByServerId` and
   `watchRecordingEntityById` (the entity stream behind
-  `localRecordingStreamProvider`), `getPendingUploads`, `getPendingUploadsOf`, `getPendingWebUploads`,
+  `localRecordingStreamProvider`), `getPendingUploadsOf`, `getPendingWebUploads`,
   and the aggregate helpers
   `countRecordings`/`totalDuration`/`getLocalUnclassifiedStats`/`getLocalOnlyStats`.
 - `getRecordingEntityById`/`getRecordingEntityByServerId` are the **one-shot,
@@ -91,19 +91,17 @@ Path: @/lib/features/recording/data/repositories
   [../services/web_audio_sweeper.dart](../services/web_audio_sweeper.dart) can
   skip audio a resume still needs, and it is one query per sweep rather than
   one per key.
-- `getPendingUploads` / `getPendingUploadsOf` / `getPendingWebUploads` define
+- `getPendingUploadsOf` / `getPendingWebUploads` define
   the **upload queue order**: they sort `createdAt ASC, id ASC`, and
   [the sync engine](../../../sync/data/repositories/sync_engine.dart) drains
   the list `getPendingUploadsOf` returns for the signed-in person in that
-  order (FIFO). `getPendingUploadsOf` is `getPendingUploads` narrowed to one
-  owner (`userId`) that leaves out a resend owed by another person's edit
+  order (FIFO). `getPendingUploadsOf` selects one
+  owner's rows (`userId`) that leaves out a resend owed by another person's edit
   (the row belongs to the editor's queue); for nobody (null) it returns none
-  (ENG-3300, ENG-3305). The plain
-  `getPendingUploads` still holds every person's rows; the pending count and
-  the queue sheet no longer read it (ENG-3305). `createdAt` is the row-insertion
+  (ENG-3300, ENG-3305). `createdAt` is the row-insertion
   timestamp (true enqueue order); `id` is a stable tiebreaker. This is a
   load-bearing ordering invariant — see Things to Know.
-- `getPendingUploads` matches `uploadStatus IN ('local', 'failed',
+- `getPendingUploadsOf` matches `uploadStatus IN ('local', 'failed',
   'uploading')` — it intentionally still surfaces `uploading` rows so the
   upload-queue UI can show in-flight work. The sync engine, however, excludes
   `uploading` from its own eligibility filter so it never re-dispatches a row
@@ -137,7 +135,7 @@ Path: @/lib/features/recording/data/repositories
   ([../../../home/presentation/notifiers/docs.md](../../../home/presentation/notifiers/docs.md))
   can be one non-overlapping set; it deliberately differs from
   `getLocalUnclassifiedStats` (genre/register-scoped) and from
-  `getPendingUploads` (a `List<LocalRecording>` scoped to the retryable subset
+  `getPendingUploadsOf` (a `List<LocalRecording>` scoped to the retryable subset
   `local`/`failed`/`uploading`, used to drive the actual upload queue, not to
   total a pending count).
 - `getStoppedUploadIds(projectId, userId)` (ENG-3090) returns the ids of one person's
@@ -342,8 +340,7 @@ Path: @/lib/features/recording/data/repositories
   replaced a hard delete of the same idea (ENG-46's `deleteStaleRecordings`,
   removed by ENG-404): the rows it touches are never deleted, only requeued.
 - **The metadata-outbox lifecycle helpers (ENG-403)** — `markMetadataPending`,
-  `clearPendingMetadataFields`, `getPendingMetadataSyncs`,
-  `getPendingMetadataSyncsOf`, `markMetadataSyncFailed`, `markMetadataSyncTerminal` — are
+  `clearPendingMetadataFields`, `getPendingMetadataSyncsOf`, `markMetadataSyncFailed`, `markMetadataSyncTerminal` — are
   `RecordingDetailNotifier`'s and the sync engine's only way to touch the four
   ENG-403 columns on `local_recordings`
   ([/lib/core/database/docs.md](../../../../core/database/docs.md)), and each
@@ -356,13 +353,11 @@ Path: @/lib/features/recording/data/repositories
   only flips the row back to `synced` once nothing remains, so a partial push
   never reads as complete. `getPendingMetadataSyncsOf(userId)` is what the
   sync engine drains: only the edits `userId` made (`metadataEditedByUserId`,
-  none for a null `userId`, ENG-3303). Both it and `getPendingMetadataSyncs`
-  match `metadataSyncStatus = 'pending'` **and** a non-empty
+  none for a null `userId`, ENG-3303). It matches `metadataSyncStatus = 'pending'` **and** a non-empty
   `serverId` — the `serverId` clause is a correctness condition, not a
   defence, because a recording with no server copy has nothing to PATCH; its
   metadata rides along on the eventual create call instead. Since ENG-418
-  `getPendingMetadataSyncs` holds every person's edits; the pending count reads
-  `getPendingMetadataSyncsOf` instead, unioned with `getPendingUploadsOf`
+  the pending count unions it with `getPendingUploadsOf`
   ([../../../sync/docs.md](../../../sync/docs.md)).
   `markMetadataSyncFailed` spends one retry and owns the ceiling
   (`kMaxUploadRetries`, the same constant `markAsFailed` reads), mirroring
@@ -895,7 +890,7 @@ Path: @/lib/features/recording/data/repositories
 - **`normalizeExhaustedUploads` is a one-time data fix, run on every
   launch, not a schema migration (ENG-377).** Before ENG-377 the writers
   wrote a spent retry budget as `(uploadStatus: 'failed', retryCount:
-  kMaxUploadRetries)` — a shape `getPendingUploads` still calls pending and the
+  kMaxUploadRetries)` — a shape `getPendingUploadsOf` still calls pending and the
   sync engine's own eligibility filter refuses, so the row sat in the pending count
   count forever with nothing able to move it. Fixing the writers (see
   [/lib/features/sync/docs.md](../../../sync/docs.md)) stops new rows from

@@ -7,7 +7,7 @@
 /// the real repository rather than asserting on the three columns in isolation.
 ///
 /// Both cases are blocked for a different reason before the requeue:
-/// `failed_exhausted` is not selected by `getPendingUploads` at all, and a
+/// `failed_exhausted` is not selected by `getPendingUploadsOf` at all, and a
 /// `failed` row that just failed is selected but skipped by the backoff window.
 /// The upload is answered with a 400 on purpose — proving the attempt happened
 /// is the point; a happy path would only add plumbing.

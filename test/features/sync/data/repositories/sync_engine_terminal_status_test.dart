@@ -138,7 +138,7 @@ void main() {
         (await repo.getRecordingById('rec-1'))!.uploadStatus,
         'failed_exhausted',
       );
-      expect(await repo.getPendingUploads(), isEmpty);
+      expect(await repo.getPendingUploadsOf('user-a'), isEmpty);
       expect(createCalls, 1, reason: 'the second pass must not try again');
       httpClient.close();
     });
@@ -170,7 +170,7 @@ void main() {
       );
       // The old code left it 'failed' without spending a retry, so it came back
       // here on every pass, forever, and the badge counted it every time.
-      expect(await repo.getPendingUploads(), isEmpty);
+      expect(await repo.getPendingUploadsOf('user-a'), isEmpty);
       httpClient.close();
     });
 
@@ -201,7 +201,7 @@ void main() {
           row.uploadStatus,
           row.retryCount,
         ), isNot(('failed', kMaxUploadRetries)));
-        expect(await repo.getPendingUploads(), isEmpty);
+        expect(await repo.getPendingUploadsOf('user-a'), isEmpty);
         httpClient.close();
       },
     );

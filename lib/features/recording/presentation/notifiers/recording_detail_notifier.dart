@@ -533,7 +533,7 @@ class RecordingDetailNotifier
     // use. The two agreed only because `markAsUploaded` writes the status and
     // the id in one statement, an undocumented invariant the outbox would have
     // made load-bearing: were it ever to break, this would mark a pendency that
-    // `getPendingMetadataSyncs` (which requires a `serverId`) never selects,
+    // `getPendingMetadataSyncsOf` (which requires a `serverId`) never selects,
     // and the row would read as pending forever. It also closes a gap of its
     // own — a row that has a `serverId` but is not yet `uploaded` skips the
     // create on retry, so a cleaning status written only locally would never

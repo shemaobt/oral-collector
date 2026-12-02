@@ -346,7 +346,7 @@ void main() {
             : http.Response(jsonEncode({'gcs_url': 'gs://b/new.m4a'}), 200);
       });
       await engine.processQueue();
-      expect(await repo.getPendingUploads(), isEmpty);
+      expect(await repo.getPendingUploadsOf('user-a'), isEmpty);
 
       final container = ProviderContainer(
         overrides: [

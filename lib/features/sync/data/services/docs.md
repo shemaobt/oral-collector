@@ -20,7 +20,7 @@ Path: @/lib/features/sync/data/services
 - Pending work comes from the recording feature: services here read
   `localRecordingRepositoryProvider`
   ([/lib/features/recording/data/repositories/local_recording_repository.dart](../../../recording/data/repositories/local_recording_repository.dart))
-  to enumerate `getPendingUploads` and to flip rows
+  to enumerate `getPendingUploadsOf` and to flip rows
   `uploading` / `uploaded` / `failed`. The actual queue walk lives in the
   `SyncEngine` ([/lib/features/sync/domain/repositories/sync_engine.dart](../../domain/repositories/sync_engine.dart)),
   which drains that list **in the order the repository returns it** —
