@@ -69,7 +69,7 @@ class _StorytellersListScreenState
       projectStorytellersNotifierProvider.select((s) => s.projectId),
       (_, next) {
         if (next == widget.projectId) return;
-        if (!TickerMode.of(context)) return;
+        if (!TickerMode.valuesOf(context).enabled) return;
         ref
             .read(projectStorytellersNotifierProvider.notifier)
             .fetch(widget.projectId);
