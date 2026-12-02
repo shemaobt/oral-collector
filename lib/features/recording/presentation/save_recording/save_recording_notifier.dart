@@ -24,11 +24,25 @@ class SaveRecordingState {
     this.storytellerId,
     this.description = '',
     this.genreId,
+    this.classifying = false,
   });
 
   final String? storytellerId;
   final String description;
   final String? genreId;
+  final bool classifying;
+
+  SaveRecordingState copyWith({
+    String? storytellerId,
+    String? description,
+    String? genreId,
+    bool? classifying,
+  }) => SaveRecordingState(
+    storytellerId: storytellerId ?? this.storytellerId,
+    description: description ?? this.description,
+    genreId: genreId ?? this.genreId,
+    classifying: classifying ?? this.classifying,
+  );
 
   bool get canSave =>
       storytellerId != null && isDescriptionSufficient(description);
@@ -66,22 +80,12 @@ class SaveRecordingNotifier
     );
   }
 
-  void choose(String storytellerId) => _change(
-    SaveRecordingState(
-      storytellerId: storytellerId,
-      description: state.description,
-    ),
-  );
+  void choose(String storytellerId) =>
+      _change(state.copyWith(storytellerId: storytellerId));
 
-  void describe(String text) => _change(
-    SaveRecordingState(storytellerId: state.storytellerId, description: text),
-  );
+  void describe(String text) => _change(state.copyWith(description: text));
 
-  void pickGenre(String genreId) => state = SaveRecordingState(
-    storytellerId: state.storytellerId,
-    description: state.description,
-    genreId: genreId,
-  );
+  void pickGenre(String genreId) => state = state.copyWith(genreId: genreId);
 
   void _change(SaveRecordingState next) {
     _touched = true;
@@ -165,23 +169,27 @@ class SaveRecordingNotifier
     String? subcategoryId,
   }) async {
     final id = _savedId;
-    final recording = id == null
-        ? null
-        : await ref
-              .read(localRecordingRepositoryProvider)
-              .getRecordingEntityById(id);
-    if (recording == null) return RecordingMutationResult.failed;
-    final detail = recordingDetailProvider(recording.id);
-    final kept = ref.listen(detail, (_, _) {});
+    if (id == null || state.classifying) return RecordingMutationResult.failed;
+    state = state.copyWith(classifying: true);
     try {
-      return await ref
-          .read(detail.notifier)
-          .classify(
-            recording,
-            ClassifyResult(genreId: genreId, subcategoryId: subcategoryId),
-          );
+      final recording = await ref
+          .read(localRecordingRepositoryProvider)
+          .getRecordingEntityById(id);
+      if (recording == null) return RecordingMutationResult.failed;
+      final detail = recordingDetailProvider(recording.id);
+      final kept = ref.listen(detail, (_, _) {});
+      try {
+        return await ref
+            .read(detail.notifier)
+            .classify(
+              recording,
+              ClassifyResult(genreId: genreId, subcategoryId: subcategoryId),
+            );
+      } finally {
+        kept.close();
+      }
     } finally {
-      kept.close();
+      state = state.copyWith(classifying: false);
     }
   }
 

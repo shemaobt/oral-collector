@@ -686,14 +686,22 @@ class RecordingDetailNotifier
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
       if (_disposed) return saved;
+      const classification = {
+        PendingMetadataField.genre,
+        PendingMetadataField.subcategory,
+        PendingMetadataField.register,
+        PendingMetadataField.secondary,
+      };
       if (hasServerId) {
-        await _settleOutbox(recording.id, const {
-          PendingMetadataField.genre,
-          PendingMetadataField.subcategory,
-          PendingMetadataField.register,
-          PendingMetadataField.secondary,
-        }, owed: localOnly);
+        await _settleOutbox(recording.id, classification, owed: localOnly);
         if (_disposed) return saved;
+      } else {
+        final now = await _localRepo.getRecordingById(recording.id);
+        if (_disposed) return saved;
+        if (now != null && _hasServerId(now)) {
+          await _settleOutbox(recording.id, classification, owed: true);
+          if (_disposed) return saved;
+        }
       }
 
       if (!hasServerId && ref.read(syncNotifierProvider).isOnline) {
