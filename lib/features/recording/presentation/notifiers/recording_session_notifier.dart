@@ -347,6 +347,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     return false;
   }
 
+  Future<NoiseSensitivity> _sensitivity() async =>
+      ref.read(noiseSensitivityProvider).value ??
+      await ref.read(noiseSensitivityProvider.future);
+
   Future<bool> _start(
     String genreId,
     String subcategoryId, {
@@ -354,7 +358,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     String? genreName,
     String? subcategoryName,
   }) async {
-    final mapper = _amplitudeMapperFor(await ref.read(noiseSensitivityProvider.future));
+    final mapper = _amplitudeMapperFor(await _sensitivity());
 
     if (ref.read(isWebPlatformProvider)) {
       return _startWeb(genreId, subcategoryId, projectId, mapper);
@@ -573,7 +577,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     _segRecorder = recorder;
     _attachRecorderCallbacks(recorder);
 
-    final mapper = _amplitudeMapperFor(await ref.read(noiseSensitivityProvider.future));
+    final mapper = _amplitudeMapperFor(await _sensitivity());
     final ok = await recorder.startSession(
       sessionId: sessionId,
       amplitudeMapper: mapper,

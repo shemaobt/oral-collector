@@ -146,6 +146,11 @@ class _Projects extends ProjectNotifier {
 
 class _Recorder extends Mock implements AudioRecorder {}
 
+class _Medium extends NoiseSensitivityNotifier {
+  @override
+  Future<NoiseSensitivity> build() async => NoiseSensitivity.medium;
+}
+
 class _NoDevices extends InputDeviceNotifier {
   @override
   InputDeviceState build() => const InputDeviceState();
@@ -894,6 +899,7 @@ void main() {
           webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
           storageGuardProvider.overrideWithValue(storage ?? _Storage()),
           inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+          noiseSensitivityProvider.overrideWith(_Medium.new),
           ...alsoOverride,
         ],
       );
