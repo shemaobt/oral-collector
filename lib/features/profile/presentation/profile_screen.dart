@@ -254,15 +254,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     );
 
     final onPhone = !ref.watch(isWebPlatformProvider);
-    final header = ProfileHeader(
-      user: user,
-      isUploadingAvatar: profileState.isUploadingAvatar,
-      colors: colors,
-      theme: theme,
-      onPickAvatar: _pickAndUploadAvatar,
-      onEditName: _showEditNameDialog,
-    );
-
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -291,7 +282,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       const _BackRow(),
                       const SizedBox(height: _pageGap),
                     ],
-                    header,
+                    ProfileHeader(
+                      user: user,
+                      isUploadingAvatar: profileState.isUploadingAvatar,
+                      colors: colors,
+                      theme: theme,
+                      onPickAvatar: _pickAndUploadAvatar,
+                      onEditName: _showEditNameDialog,
+                    ),
                     SizedBox(height: onPhone ? _pageGap : SpacingScale.s24),
                     QuickStatsRow(
                       storageLabel: formatFileSize(

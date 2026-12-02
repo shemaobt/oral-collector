@@ -13,8 +13,6 @@ import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/domain/entities/user.dart';
 
 const double _photo = 88;
-const double _overhangEnd = 4;
-const double _overhangBottom = 2;
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
@@ -52,8 +50,8 @@ class ProfileHeader extends StatelessWidget {
             child: Pressable(
               onTap: isUploadingAvatar ? null : onPickAvatar,
               child: SizedBox(
-                width: _photo + _overhangEnd,
-                height: _photo + _overhangBottom,
+                width: _photo + 4,
+                height: _photo + 2,
                 child: Stack(
                   children: [
                     PositionedDirectional(
@@ -64,6 +62,7 @@ class ProfileHeader extends StatelessWidget {
                         avatarUrl: user?.avatarUrl,
                         displayName: name,
                         email: user?.email,
+                        printed: true,
                       ),
                     ),
                     if (isUploadingAvatar)
