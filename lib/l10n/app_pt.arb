@@ -745,7 +745,7 @@
   "recording_storageFree": "Liberar espaço",
   "recording_storageRecord": "Gravar",
   "recording_storageBandTitle": "Pouco espaço.",
-  "recording_storageBandBody": "Cabem cerca de {minutes} minutos.",
+  "recording_storageBandBody": "{minutes, plural, =0{Cabe menos de 1 minuto.} =1{Cabe cerca de 1 minuto.} other{Cabem cerca de {minutes} minutos.}}",
   "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {

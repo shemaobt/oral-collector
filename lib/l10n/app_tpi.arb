@@ -719,7 +719,7 @@
   "recording_storageFree": "Mekim spes",
   "recording_storageRecord": "Rekodim",
   "recording_storageBandTitle": "Spes i liklik.",
-  "recording_storageBandBody": "Inap klostu {minutes} minit.",
+  "recording_storageBandBody": "{minutes, plural, =0{Les long wanpela minit tasol.} other{Inap klostu {minutes} minit.}}",
   "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {

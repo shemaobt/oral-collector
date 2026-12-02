@@ -2355,7 +2355,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String recording_storageBandBody(int minutes) {
-    return 'लगभग $minutes मिनट आ सकते हैं।';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'लगभग $minutes मिनट आ सकते हैं।',
+      zero: '1 मिनट से कम आ सकता है।',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -1176,7 +1176,7 @@
   "recording_storageFree": "Free up space",
   "recording_storageRecord": "Record",
   "recording_storageBandTitle": "Low space.",
-  "recording_storageBandBody": "About {minutes} minutes fit.",
+  "recording_storageBandBody": "{minutes, plural, =0{Less than 1 minute fits.} =1{About 1 minute fits.} other{About {minutes} minutes fit.}}",
   "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {

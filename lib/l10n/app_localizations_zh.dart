@@ -2255,7 +2255,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String recording_storageBandBody(int minutes) {
-    return '大约还能录 $minutes 分钟。';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '大约还能录 $minutes 分钟。',
+      zero: '不足 1 分钟。',
+    );
+    return '$_temp0';
   }
 
   @override

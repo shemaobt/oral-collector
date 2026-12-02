@@ -2269,7 +2269,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String recording_storageBandBody(int minutes) {
-    return '약 $minutes분 가능합니다.';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '약 $minutes분 가능합니다.',
+      zero: '1분 미만 가능합니다.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -2356,7 +2356,13 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String recording_storageBandBody(int minutes) {
-    return 'Inatosha takriban dakika $minutes.';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Inatosha takriban dakika $minutes.',
+      zero: 'Chini ya dakika 1 inatosha.',
+    );
+    return '$_temp0';
   }
 
   @override

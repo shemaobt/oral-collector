@@ -4091,7 +4091,7 @@ abstract class AppLocalizations {
   /// No description provided for @recording_storageBandBody.
   ///
   /// In en, this message translates to:
-  /// **'About {minutes} minutes fit.'**
+  /// **'{minutes, plural, =0{Less than 1 minute fits.} =1{About 1 minute fits.} other{About {minutes} minutes fit.}}'**
   String recording_storageBandBody(int minutes);
 
   /// No description provided for @recording_storageForceStopped.

@@ -719,7 +719,7 @@
   "recording_storageFree": "공간 확보",
   "recording_storageRecord": "녹음",
   "recording_storageBandTitle": "공간이 부족합니다.",
-  "recording_storageBandBody": "약 {minutes}분 가능합니다.",
+  "recording_storageBandBody": "{minutes, plural, =0{1분 미만 가능합니다.} other{약 {minutes}분 가능합니다.}}",
   "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {

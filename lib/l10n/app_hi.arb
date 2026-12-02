@@ -719,7 +719,7 @@
   "recording_storageFree": "जगह खाली करें",
   "recording_storageRecord": "रिकॉर्ड करें",
   "recording_storageBandTitle": "जगह कम है।",
-  "recording_storageBandBody": "लगभग {minutes} मिनट आ सकते हैं।",
+  "recording_storageBandBody": "{minutes, plural, =0{1 मिनट से कम आ सकता है।} other{लगभग {minutes} मिनट आ सकते हैं।}}",
   "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {

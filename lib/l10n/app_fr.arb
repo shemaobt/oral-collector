@@ -719,7 +719,7 @@
   "recording_storageFree": "Libérer de l'espace",
   "recording_storageRecord": "Enregistrer",
   "recording_storageBandTitle": "Peu d'espace.",
-  "recording_storageBandBody": "Environ {minutes} minutes tiennent encore.",
+  "recording_storageBandBody": "{minutes, plural, =0{Il reste moins de 1 minute.} =1{Il reste environ 1 minute.} other{Environ {minutes} minutes tiennent encore.}}",
   "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {

@@ -75,10 +75,16 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('with room there is no band', (tester) async {
-    await _pump(tester, const RecordingState(isRecording: true));
+  testWidgets('the last minute reads «less than 1 minute»', (tester) async {
+    await _pump(
+      tester,
+      const RecordingState(
+        isRecording: true,
+        storageBand: StorageBand(StorageBannerSeverity.critical),
+      ),
+    );
 
-    expect(find.textContaining('Low space.'), findsNothing);
+    expect(find.textContaining('Less than 1 minute fits.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

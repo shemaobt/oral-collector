@@ -2377,7 +2377,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String recording_storageBandBody(int minutes) {
-    return 'Caben unos $minutes minutos.';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Caben unos $minutes minutos.',
+      one: 'Cabe aproximadamente 1 minuto.',
+      zero: 'Cabe menos de 1 minuto.',
+    );
+    return '$_temp0';
   }
 
   @override

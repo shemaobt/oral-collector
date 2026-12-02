@@ -903,7 +903,7 @@
   "recording_storageFree": "释放空间",
   "recording_storageRecord": "录音",
   "recording_storageBandTitle": "空间不足。",
-  "recording_storageBandBody": "大约还能录 {minutes} 分钟。",
+  "recording_storageBandBody": "{minutes, plural, =0{不足 1 分钟。} other{大约还能录 {minutes} 分钟。}}",
   "@recording_storageBandBody": {
     "placeholders": {
       "minutes": {

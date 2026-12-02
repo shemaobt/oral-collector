@@ -2337,7 +2337,13 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String recording_storageBandBody(int minutes) {
-    return 'Inap klostu $minutes minit.';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Inap klostu $minutes minit.',
+      zero: 'Les long wanpela minit tasol.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -588,18 +588,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     return true;
   }
 
-  @visibleForTesting
-  void noteStorageCritical(int secondsLeft) {
-    if (state.storageBand.severity == StorageBannerSeverity.forceStopped)
-      return;
-    state = state.copyWith(
-      storageBand: StorageBand(
-        StorageBannerSeverity.critical,
-        secondsLeft ~/ 60,
-      ),
-    );
-  }
-
   void _attachRecorderCallbacks(SegmentedRecorder recorder) {
     recorder.onCheckpoint = (totalSaved) {
       _toastTimer?.cancel();
@@ -618,7 +606,16 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       state = state.copyWith(elapsed: audioWritten);
     };
 
-    recorder.onStorageCritical = noteStorageCritical;
+    recorder.onStorageCritical = (secondsLeft) {
+      if (state.storageBand.severity != StorageBannerSeverity.forceStopped) {
+        state = state.copyWith(
+          storageBand: StorageBand(
+            StorageBannerSeverity.critical,
+            secondsLeft ~/ 60,
+          ),
+        );
+      }
+    };
 
     recorder.onStorageForceStop = () {
       state = state.copyWith(
