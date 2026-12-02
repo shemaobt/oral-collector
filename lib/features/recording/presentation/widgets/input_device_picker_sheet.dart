@@ -119,12 +119,14 @@ class _InputDevicePickerSheetState
                   fill: true,
                 ),
             ],
-            const SizedBox(height: 2),
-            Text(
-              l10n.recording_sensitivity,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                l10n.recording_sensitivity,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             AppSelector(

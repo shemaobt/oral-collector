@@ -2288,9 +2288,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I holim ol rekoding i wet yet long makim kain bilong ol';
 
   @override
-  String get recording_inputSource => 'Insait';
-
-  @override
   String get recording_selectMicrophone => 'Maikrofon';
 
   @override
@@ -2306,10 +2303,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_micPermissionDenied =>
       'Maikrofon i pas long ol setting bilong divais.';
-
-  @override
-  String get recording_micPermissionTitle =>
-      'Mipela i mas kisim orait long maikrofon';
 
   @override
   String get recording_noDevicesFound =>

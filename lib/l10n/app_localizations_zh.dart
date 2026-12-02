@@ -2210,9 +2210,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_unclassifiedSubcategoryDesc => '存放仍在等待分类的录音';
 
   @override
-  String get recording_inputSource => '输入';
-
-  @override
   String get recording_selectMicrophone => '麦克风';
 
   @override
@@ -2226,9 +2223,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_micPermissionDenied => '麦克风在设备设置中被禁用。';
-
-  @override
-  String get recording_micPermissionTitle => '需要麦克风访问权限';
 
   @override
   String get recording_noDevicesFound => '未找到麦克风。继续使用设备默认。';

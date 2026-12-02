@@ -2307,9 +2307,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'उन रिकॉर्डिंग्स को रखता है जो अब भी वर्गीकरण की प्रतीक्षा में हैं';
 
   @override
-  String get recording_inputSource => 'इनपुट';
-
-  @override
   String get recording_selectMicrophone => 'माइक्रोफ़ोन';
 
   @override
@@ -2325,9 +2322,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_micPermissionDenied =>
       'माइक्रोफ़ोन डिवाइस की सेटिंग्स में अवरुद्ध है।';
-
-  @override
-  String get recording_micPermissionTitle => 'माइक्रोफ़ोन एक्सेस आवश्यक';
 
   @override
   String get recording_noDevicesFound =>

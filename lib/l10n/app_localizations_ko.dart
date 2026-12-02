@@ -2223,9 +2223,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_unclassifiedSubcategoryDesc => '아직 분류를 기다리는 녹음을 담고 있습니다';
 
   @override
-  String get recording_inputSource => '입력';
-
-  @override
   String get recording_selectMicrophone => '마이크';
 
   @override
@@ -2239,9 +2236,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_micPermissionDenied => '마이크가 기기 설정에서 차단되어 있습니다.';
-
-  @override
-  String get recording_micPermissionTitle => '마이크 액세스 필요';
 
   @override
   String get recording_noDevicesFound => '마이크를 찾을 수 없습니다. 기기 기본값을 사용합니다.';

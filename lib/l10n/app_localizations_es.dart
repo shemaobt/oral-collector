@@ -2329,9 +2329,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Contiene grabaciones que aún esperan clasificación';
 
   @override
-  String get recording_inputSource => 'Entrada';
-
-  @override
   String get recording_selectMicrophone => 'Micrófono';
 
   @override
@@ -2347,9 +2344,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recording_micPermissionDenied =>
       'El micrófono está bloqueado en los ajustes del dispositivo.';
-
-  @override
-  String get recording_micPermissionTitle => 'Acceso al micrófono necesario';
 
   @override
   String get recording_noDevicesFound =>

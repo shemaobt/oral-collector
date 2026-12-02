@@ -2297,9 +2297,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'يضم التسجيلات التي لا تزال بانتظار التصنيف';
 
   @override
-  String get recording_inputSource => 'الإدخال';
-
-  @override
   String get recording_selectMicrophone => 'الميكروفون';
 
   @override
@@ -2314,9 +2311,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recording_micPermissionDenied =>
       'الميكروفون محظور في إعدادات الجهاز.';
-
-  @override
-  String get recording_micPermissionTitle => 'مطلوب الوصول إلى الميكروفون';
 
   @override
   String get recording_noDevicesFound =>
