@@ -319,6 +319,8 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     } catch (_) {}
   }
 
+  bool microphoneBlocked = false;
+
   Future<bool> startRecording(
     String genreId,
     String subcategoryId, {
@@ -328,9 +330,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     bool Function()? stillWanted,
   }) {
     if (state.isRecording) return Future.value(true);
-    if (state.microphoneBlocked) {
-      state = state.copyWith(microphoneBlocked: false);
-    }
+    microphoneBlocked = false;
     _startStillWanted.add(stillWanted ?? () => true);
     return _startInFlight ??=
         _keepIfStillWanted(
@@ -424,7 +424,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     if (!ok) {
       await sessionRepo.markDiscarded(sessionId);
       _segRecorder = null;
-      state = state.copyWith(microphoneBlocked: true);
+      microphoneBlocked = true;
       return false;
     }
 
@@ -462,7 +462,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final hasPermission = await recorder.hasPermission();
     if (!hasPermission) {
       await recorder.dispose();
-      state = state.copyWith(microphoneBlocked: true);
+      microphoneBlocked = true;
       return false;
     }
 

@@ -65,7 +65,6 @@ class RecordingState {
   final String? currentGenreName;
   final String? currentSubcategoryName;
   final RecordingStopError? lastStopError;
-  final bool microphoneBlocked;
 
   bool get isInProgress => isRecording || isPaused;
 
@@ -89,7 +88,6 @@ class RecordingState {
     this.currentGenreName,
     this.currentSubcategoryName,
     this.lastStopError,
-    this.microphoneBlocked = false,
   });
 
   bool get isFinalizing => finalizationStage != FinalizationStage.idle;
@@ -115,7 +113,6 @@ class RecordingState {
     String? currentGenreName,
     String? currentSubcategoryName,
     RecordingStopError? lastStopError,
-    bool? microphoneBlocked,
     bool clearGenreId = false,
     bool clearSubcategoryId = false,
     bool clearAmplitudeStream = false,
@@ -163,7 +160,6 @@ class RecordingState {
       lastStopError: clearLastStopError
           ? null
           : (lastStopError ?? this.lastStopError),
-      microphoneBlocked: microphoneBlocked ?? this.microphoneBlocked,
     );
   }
 }
