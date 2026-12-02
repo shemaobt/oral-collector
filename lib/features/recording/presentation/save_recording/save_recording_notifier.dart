@@ -20,10 +20,15 @@ import '../widgets/classify_recording_dialog.dart' show ClassifyResult;
 typedef SaveRecordingTarget = RecordingResult;
 
 class SaveRecordingState {
-  const SaveRecordingState({this.storytellerId, this.description = ''});
+  const SaveRecordingState({
+    this.storytellerId,
+    this.description = '',
+    this.genreId,
+  });
 
   final String? storytellerId;
   final String description;
+  final String? genreId;
 
   bool get canSave =>
       storytellerId != null && isDescriptionSufficient(description);
@@ -70,6 +75,12 @@ class SaveRecordingNotifier
 
   void describe(String text) => _change(
     SaveRecordingState(storytellerId: state.storytellerId, description: text),
+  );
+
+  void pickGenre(String genreId) => state = SaveRecordingState(
+    storytellerId: state.storytellerId,
+    description: state.description,
+    genreId: genreId,
   );
 
   void _change(SaveRecordingState next) {

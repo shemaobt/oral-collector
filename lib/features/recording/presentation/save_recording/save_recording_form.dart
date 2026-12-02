@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -25,6 +26,7 @@ import '../notifiers/recording_session_state.dart';
 import 'genre_step.dart';
 import 'save_recording_notifier.dart';
 import 'save_step_frame.dart';
+import 'subcategory_step.dart';
 import 'what_about_step.dart';
 import 'who_told_step.dart';
 
@@ -172,6 +174,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
                 if (!didPop) _leaveSaved();
               },
               child: GenreStep(
+                target: widget.target,
                 recording: _row(_storytellerName(), saved: true),
                 onChosen: (genre) => _chooseGenre(step, genre),
                 later: _laterSavedButton(step),
@@ -184,8 +187,34 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _chooseGenre(BuildContext step, Genre genre) async {
-    if (genre.subcategories.isNotEmpty) return;
-    await _classify(step, genreId: genre.id);
+    if (genre.subcategories.isEmpty) {
+      await _classify(step, genreId: genre.id);
+      return;
+    }
+    ref.read(saveRecordingProvider(widget.target).notifier).pickGenre(genre.id);
+    final name = localizedGenreName(
+      AppLocalizations.of(step),
+      genre.name,
+      id: genre.id,
+    );
+    await Navigator.of(step).push(
+      MaterialPageRoute<void>(
+        builder: (route) => Scaffold(
+          body: SubcategoryStep(
+            genre: genre,
+            genreName: name,
+            recording: _row('${_storytellerName()} · $name', saved: true),
+            onBack: () => Navigator.of(route).pop(),
+            onChosen: (subcategory) => _classify(
+              route,
+              genreId: genre.id,
+              subcategoryId: subcategory.id,
+            ),
+            later: _laterSavedButton(route),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _classify(
