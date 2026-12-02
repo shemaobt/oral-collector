@@ -2694,7 +2694,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String storyteller_ageYearsShort(int age) {
-    return '$age anos';
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age anos',
+      one: '1 ano',
+    );
+    return '$_temp0';
   }
 
   @override

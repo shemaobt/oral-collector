@@ -866,7 +866,7 @@
   "storyteller_assign": "Atribuir",
   "storyteller_reassign": "Reatribuir",
   "storyteller_ageValidator": "Digite uma idade entre 1 e 120",
-  "storyteller_ageYearsShort": "{age} anos",
+  "storyteller_ageYearsShort": "{age, plural, =1{1 ano} other{{age} anos}}",
   "@storyteller_ageYearsShort": {
     "placeholders": {
       "age": {

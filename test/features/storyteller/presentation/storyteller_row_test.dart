@@ -64,6 +64,12 @@ void main() {
     expect(find.textContaining('·'), findsNothing);
   });
 
+  testWidgets('a storyteller aged one says «1 ano»', (tester) async {
+    await _pump(tester, _storyteller('Ana Mbala', age: 1));
+
+    expect(find.text('1 ano'), findsOneWidget);
+  });
+
   testWidgets('a one-word name has one initial', (tester) async {
     await _pump(tester, _storyteller('ana'));
 
