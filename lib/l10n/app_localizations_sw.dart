@@ -402,9 +402,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_noGenres => 'Mradi huu bado hauna aina.';
 
   @override
-  String get home_browseProjects => 'Tazama Miradi';
-
-  @override
   String get stats_recordings => 'rekodi';
 
   @override
@@ -886,10 +883,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recordings_filterErrorDescription =>
       'Seva haikujibu, kwa hivyo hatuwezi kusema ni rekodi zipi bado zinahitaji maelezo. Jaribu tena, au ondoa kichujio ili kuvinjari kila kitu kilichopo kwenye kifaa hiki.';
-
-  @override
-  String get recordings_dropToImport =>
-      'Kidokezo: buruta faili za sauti kwenye dirisha hili ili kuingiza.';
 
   @override
   String recordings_count(int count) {

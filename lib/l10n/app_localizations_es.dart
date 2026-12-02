@@ -411,9 +411,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get home_noGenres => 'Este proyecto aún no tiene géneros.';
 
   @override
-  String get home_browseProjects => 'Explorar Proyectos';
-
-  @override
   String get stats_recordings => 'grabaciones';
 
   @override
@@ -898,10 +895,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recordings_filterErrorDescription =>
       'El servidor no respondió, así que no podemos decir qué grabaciones todavía necesitan detalles. Inténtalo de nuevo o quita el filtro para ver todo lo que hay en este dispositivo.';
-
-  @override
-  String get recordings_dropToImport =>
-      'Consejo: arrastra archivos de audio a esta ventana para importarlos.';
 
   @override
   String recordings_count(int count) {

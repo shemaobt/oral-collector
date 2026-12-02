@@ -23,18 +23,23 @@ import '../../../project/presentation/create_project_dialog.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../recording/presentation/widgets/finish_recording_first.dart';
 
+Future<void> createProjectAndRefresh(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  final created = await showCreateProjectSheet(context);
+  if (created == true && context.mounted) {
+    unawaited(ref.read(projectNotifierProvider.notifier).fetchProjects());
+  }
+}
+
 void showProjectSwitcher(BuildContext context, WidgetRef ref) {
   showAppSheet(
     context: context,
     scrollable: false,
     constraints: const BoxConstraints(maxWidth: 600),
     builder: (_) => ProjectSwitcherSheet(
-      onNewProject: () async {
-        final created = await showCreateProjectSheet(context);
-        if (created == true && context.mounted) {
-          unawaited(ref.read(projectNotifierProvider.notifier).fetchProjects());
-        }
-      },
+      onNewProject: () => unawaited(createProjectAndRefresh(context, ref)),
     ),
   );
 }

@@ -190,7 +190,7 @@ class RecordingsListState {
       view == RecordingsView.waiting ? device : recordings;
 
   bool get projectIsEmpty =>
-      !loading &&
+      !fetchFailed &&
       recordings.isEmpty &&
       activeFilterCount == 0 &&
       searchQuery.isEmpty &&

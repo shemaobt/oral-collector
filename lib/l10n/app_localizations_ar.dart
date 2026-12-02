@@ -400,9 +400,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_noGenres => 'لا توجد أنواع في هذا المشروع بعد.';
 
   @override
-  String get home_browseProjects => 'تصفح المشاريع';
-
-  @override
   String get stats_recordings => 'تسجيلات';
 
   @override
@@ -881,10 +878,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recordings_filterErrorDescription =>
       'لم يستجب الخادم، لذا لا يمكن تحديد التسجيلات التي ما زالت تنقصها تفاصيل. أعد المحاولة، أو أزل عامل التصفية لتصفح كل ما على هذا الجهاز.';
-
-  @override
-  String get recordings_dropToImport =>
-      'تلميح: اسحب ملفات الصوت إلى هذه النافذة لاستيرادها.';
 
   @override
   String recordings_count(int count) {

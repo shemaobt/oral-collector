@@ -794,12 +794,6 @@ abstract class AppLocalizations {
   /// **'This project has no genres yet.'**
   String get home_noGenres;
 
-  /// No description provided for @home_browseProjects.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse Projects'**
-  String get home_browseProjects;
-
   /// No description provided for @stats_recordings.
   ///
   /// In en, this message translates to:
@@ -1651,12 +1645,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server didn\'t answer, so we can\'t say which recordings still need details. Try again, or remove the filter to browse everything on this device.'**
   String get recordings_filterErrorDescription;
-
-  /// No description provided for @recordings_dropToImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Tip: drag audio files onto this window to import.'**
-  String get recordings_dropToImport;
 
   /// No description provided for @recordings_count.
   ///

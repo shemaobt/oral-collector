@@ -166,7 +166,6 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "home_noGenres": "This project has no genres yet.",
-  "home_browseProjects": "Browse Projects",
   "stats_recordings": "recordings",
   "stats_recorded": "recorded",
   "stats_members": "members",
@@ -401,7 +400,6 @@
     "description": "Empty-state title when a review-flag filter is applied and the last fetch failed; an empty list here would otherwise read as 'nothing left to do' (ENG-381)."
   },
   "recordings_filterErrorDescription": "The server didn't answer, so we can't say which recordings still need details. Try again, or remove the filter to browse everything on this device.",
-  "recordings_dropToImport": "Tip: drag audio files onto this window to import.",
   "recordings_count": "{count, plural, =1{1 recording} other{{count} recordings}}",
   "@recordings_count": {
     "placeholders": {

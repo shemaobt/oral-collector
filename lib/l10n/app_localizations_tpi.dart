@@ -394,9 +394,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_noGenres => 'Dispela projek i no gat kain yet.';
 
   @override
-  String get home_browseProjects => 'Lukim Ol Projek';
-
-  @override
   String get stats_recordings => 'ol rekoding';
 
   @override
@@ -879,10 +876,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recordings_filterErrorDescription =>
       'Sever i no bekim, olsem na mipela i no inap tokim yu wanem ol rekoding i sot yet long ol tok. Traim gen, o rausim filta bilong lukim olgeta samting i stap long dispela masin.';
-
-  @override
-  String get recordings_dropToImport =>
-      'Tip: pulim ol audio fail i go long dispela windo bilong imotim.';
 
   @override
   String recordings_count(int count) {

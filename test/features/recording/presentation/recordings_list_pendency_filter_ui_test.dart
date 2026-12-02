@@ -104,6 +104,8 @@ class _SettledListNotifier extends RecordingsListNotifier {
   @override
   RecordingsListState build() => _initial;
 
+  void show(RecordingsListState next) => state = next;
+
   @override
   Future<void> fetchRecordings() async {}
 }
@@ -145,9 +147,11 @@ Future<void> pumpList(
   Locale locale = const Locale('en'),
   double scale = 1.0,
   bool web = false,
+  Size size = kPhoneSize,
 }) async {
   await pumpAtTextScale(
     tester,
+    size: size,
     locale: locale,
     scale: scale,
     overrides: [
@@ -177,6 +181,102 @@ class _RoleAt extends RoleNotifier {
 }
 
 void main() {
+  group('the empty list', () {
+    Future<void> openEmpty(
+      WidgetTester tester,
+      RecordingsListState state, {
+      bool online = true,
+    }) => pumpList(tester, flag: null, online: online, listState: state);
+
+    Future<void> reload(WidgetTester tester) async {
+      final notifier =
+          ProviderScope.containerOf(
+                tester.element(find.byType(RecordingsListScreen)),
+              ).read(recordingsListNotifierProvider.notifier)
+              as _SettledListNotifier;
+      notifier.show(const RecordingsListState());
+      await tester.pump();
+    }
+
+    testWidgets('a project with recordings keeps search and selector while '
+        'the list reloads', (tester) async {
+      await openEmpty(
+        tester,
+        _settledEmpty.copyWith(recordings: [_entity('r1')]),
+      );
+      expect(find.byType(AppSelector), findsOneWidget);
+
+      await reload(tester);
+
+      expect(find.byType(AppSelector), findsOneWidget);
+    });
+
+    testWidgets('an empty project keeps them hidden while the list reloads', (
+      tester,
+    ) async {
+      await openEmpty(tester, _settledEmpty);
+
+      await reload(tester);
+
+      expect(find.byType(AppSelector), findsNothing);
+    });
+
+    for (final (web, width) in const [(false, 390.0), (true, 1200.0)]) {
+      testWidgets('an empty project is centred on a ${width.toInt()} dp screen '
+          '(web: $web)', (tester) async {
+        await pumpList(
+          tester,
+          flag: null,
+          online: true,
+          web: web,
+          size: Size(width, 844),
+          listState: _settledEmpty,
+        );
+
+        expect(
+          tester.getCenter(find.text(_l10n.recordings_noRecordings)).dx,
+          closeTo(width / 2, 1),
+        );
+      });
+    }
+
+    testWidgets('a project with no recordings offers «Gravar», no search', (
+      tester,
+    ) async {
+      await openEmpty(tester, _settledEmpty);
+
+      expect(find.text(_l10n.nav_record), findsOneWidget);
+      expect(find.byType(AppSelector), findsNothing);
+    });
+
+    testWidgets('a search that finds nothing offers no «Gravar»', (
+      tester,
+    ) async {
+      await openEmpty(tester, _settledEmpty.copyWith(searchQuery: 'xyz'));
+
+      expect(find.text(_l10n.recordings_noRecordings), findsOneWidget);
+      expect(find.text(_l10n.nav_record), findsNothing);
+      expect(find.byType(AppSelector), findsOneWidget);
+    });
+
+    testWidgets('offline, an empty answer offers no «Gravar» and keeps the '
+        'selector', (tester) async {
+      await openEmpty(tester, _settledEmpty, online: false);
+
+      expect(find.text(_l10n.nav_record), findsNothing);
+      expect(find.byType(AppSelector), findsOneWidget);
+    });
+
+    testWidgets('a failed fetch offers no «Gravar» and keeps the selector', (
+      tester,
+    ) async {
+      await openEmpty(tester, _settledEmpty.copyWith(fetchFailed: true));
+
+      expect(find.text(_l10n.nav_record), findsNothing);
+      expect(find.byType(AppSelector), findsOneWidget);
+    });
+  });
+
   testWidgets('the selector names each view, counts only what it knows, and '
       'a tap picks the view', (tester) async {
     await pumpList(

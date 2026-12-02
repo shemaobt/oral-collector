@@ -86,6 +86,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
 
   final _scrollController = ScrollController();
   bool _arriving = false;
+  bool _answeredEmpty = false;
   final _searchController = TextEditingController();
 
   static bool _opensMissing(RecordingsListScreen screen) =>
@@ -276,15 +277,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     }
   }
 
-  void _startRecording(BuildContext context) {
-    if (ref.read(isWebPlatformProvider)) {
-      context.go('/record');
-    } else {
-      unawaited(context.push('/record-flow'));
-    }
-  }
-
-  Widget _emptyList(BuildContext context) {
+  Widget _emptyList(BuildContext context, bool projectIsEmpty) {
     final l10n = AppLocalizations.of(context);
     return ImportDropZone(
       onFilesDropped: (files) {
@@ -295,16 +288,21 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       hoverLabel: l10n.import_dropHint,
       child: EmptyState.sign(
         sign: Sign.mic,
-        signColor: AppColors.of(context).mic,
+        signColor: projectIsEmpty ? AppColors.of(context).mic : null,
         padding: _emptyPadding(context),
         textGap: 6,
         title: l10n.recordings_noRecordings,
         description: l10n.recordings_noRecordingsSubtitle,
-        action: AppButton(
-          label: l10n.nav_record,
-          sign: Sign.mic,
-          onPressed: () => _startRecording(context),
-        ),
+        action: !projectIsEmpty
+            ? null
+            : AppButton(
+                label: l10n.nav_record,
+                sign: Sign.mic,
+                onPressed: () => unawaited(
+                  ref.read(recordTabActionProvider)?.call() ??
+                      Future<void>.value(),
+                ),
+              ),
       ),
     );
   }
@@ -361,7 +359,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         listState.viewIsEmpty &&
         (isOffline || listState.fetchFailed);
     final waiting = listState.view == RecordingsView.waiting;
-    final projectIsEmpty = listState.projectIsEmpty;
+    if (!listState.loading) _answeredEmpty = listState.projectIsEmpty;
+    final projectIsEmpty =
+        listState.projectIsEmpty && _answeredEmpty && !isOffline;
     final activeProject = ref.watch(
       projectNotifierProvider.select((s) => s.activeProject),
     );
@@ -508,7 +508,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       ? SliverFillRemaining(
                           child: pendencyUnanswered
                               ? _MissingUnanswered(offline: isOffline)
-                              : _emptyList(context),
+                              : _emptyList(context, projectIsEmpty),
                         )
                       : SliverPadding(
                           padding: const EdgeInsets.symmetric(

@@ -384,9 +384,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_noGenres => '这个项目还没有体裁。';
 
   @override
-  String get home_browseProjects => '浏览项目';
-
-  @override
   String get stats_recordings => '录音';
 
   @override
@@ -848,9 +845,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get recordings_filterErrorDescription =>
       '服务器没有响应，因此无法说明哪些录音还缺少信息。请重试，或清除筛选以浏览本设备上的全部录音。';
-
-  @override
-  String get recordings_dropToImport => '提示：将音频文件拖到此窗口以导入。';
 
   @override
   String recordings_count(int count) {
