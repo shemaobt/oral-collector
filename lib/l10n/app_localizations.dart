@@ -2060,6 +2060,42 @@ abstract class AppLocalizations {
   /// **'Import Audio'**
   String get import_title;
 
+  /// No description provided for @import_introTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring audio from this device'**
+  String get import_introTitle;
+
+  /// No description provided for @import_introNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You fill in the details later.'**
+  String get import_introNote;
+
+  /// No description provided for @import_chooseFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose files'**
+  String get import_chooseFiles;
+
+  /// No description provided for @import_formatsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'MP3, WAV, M4A or OGG · up to 2 GB each'**
+  String get import_formatsLine;
+
+  /// No description provided for @import_reading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Reading 1 audio…} other{Reading {count} audios…}}'**
+  String import_reading(int count);
+
+  /// No description provided for @import_readingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the audios'**
+  String get import_readingLabel;
+
   /// No description provided for @import_selectGenre.
   ///
   /// In en, this message translates to:

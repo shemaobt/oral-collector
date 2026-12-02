@@ -1093,6 +1093,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_title => '导入音频';
 
   @override
+  String get import_introTitle => '从设备带入音频';
+
+  @override
+  String get import_introNote => '详细信息稍后再填写。';
+
+  @override
+  String get import_chooseFiles => '选择文件';
+
+  @override
+  String get import_formatsLine => 'MP3、WAV、M4A 或 OGG · 每个最大 2 GB';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在读取 $count 个音频…',
+      one: '正在读取 1 个音频…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => '正在读取音频';
+
+  @override
   String get import_selectGenre => '选择体裁';
 
   @override

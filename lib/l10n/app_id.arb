@@ -339,6 +339,19 @@
   "trim_volumeNormal": "Sedang",
   "trim_volumeLouder": "Lebih keras",
   "import_title": "Impor Audio",
+  "import_introTitle": "Bawa audio dari perangkat",
+  "import_introNote": "Anda melengkapi data nanti.",
+  "import_chooseFiles": "Pilih berkas",
+  "import_formatsLine": "MP3, WAV, M4A atau OGG · hingga 2 GB per berkas",
+  "import_reading": "{count, plural, =1{Membaca 1 audio…} other{Membaca {count} audio…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "Membaca audio",
   "import_selectGenre": "Pilih Genre",
   "import_selectSubcategory": "Pilih Subkategori",
   "import_selectRegister": "Pilih Register",

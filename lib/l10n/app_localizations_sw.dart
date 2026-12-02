@@ -1155,6 +1155,32 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_title => 'Ingiza Sauti';
 
   @override
+  String get import_introTitle => 'Leta sauti kutoka kifaa';
+
+  @override
+  String get import_introNote => 'Utakamilisha maelezo baadaye.';
+
+  @override
+  String get import_chooseFiles => 'Chagua faili';
+
+  @override
+  String get import_formatsLine => 'MP3, WAV, M4A au OGG · hadi GB 2 kila moja';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Inasoma sauti $count…',
+      one: 'Inasoma sauti 1…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'Inasoma sauti';
+
+  @override
   String get import_selectGenre => 'Chagua Aina';
 
   @override

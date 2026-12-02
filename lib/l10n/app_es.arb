@@ -339,6 +339,19 @@
   "trim_volumeNormal": "Normal",
   "trim_volumeLouder": "Más alto",
   "import_title": "Importar Audio",
+  "import_introTitle": "Traer audios del dispositivo",
+  "import_introNote": "Completas la ficha después.",
+  "import_chooseFiles": "Elegir archivos",
+  "import_formatsLine": "MP3, WAV, M4A u OGG · hasta 2 GB cada uno",
+  "import_reading": "{count, plural, =1{Leyendo 1 audio…} other{Leyendo {count} audios…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "Leyendo los audios",
   "import_selectGenre": "Seleccionar Género",
   "import_selectSubcategory": "Seleccionar Subcategoría",
   "import_selectRegister": "Seleccionar Registro",

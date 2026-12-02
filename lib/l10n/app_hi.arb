@@ -339,6 +339,19 @@
   "trim_volumeNormal": "सामान्य",
   "trim_volumeLouder": "तेज़",
   "import_title": "ऑडियो आयात",
+  "import_introTitle": "डिवाइस से ऑडियो लाएँ",
+  "import_introNote": "विवरण आप बाद में भरेंगे।",
+  "import_chooseFiles": "फ़ाइलें चुनें",
+  "import_formatsLine": "MP3, WAV, M4A या OGG · प्रत्येक 2 GB तक",
+  "import_reading": "{count, plural, =1{1 ऑडियो पढ़ा जा रहा है…} other{{count} ऑडियो पढ़े जा रहे हैं…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "ऑडियो पढ़े जा रहे हैं",
   "import_selectGenre": "विधा चुनें",
   "import_selectSubcategory": "उपश्रेणी चुनें",
   "import_selectRegister": "भाषा शैली चुनें",

@@ -1156,7 +1156,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_volumeLouder => 'Mais alto';
 
   @override
-  String get import_title => 'Importar Áudio';
+  String get import_title => 'Importar';
+
+  @override
+  String get import_introTitle => 'Trazer áudios do aparelho';
+
+  @override
+  String get import_introNote => 'A ficha você completa depois.';
+
+  @override
+  String get import_chooseFiles => 'Escolher arquivos';
+
+  @override
+  String get import_formatsLine => 'MP3, WAV, M4A ou OGG · até 2 GB cada';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lendo $count áudios…',
+      one: 'Lendo 1 áudio…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'Lendo os áudios';
 
   @override
   String get import_selectGenre => 'Selecionar Gênero';

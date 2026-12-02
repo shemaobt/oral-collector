@@ -1140,6 +1140,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_title => 'استيراد الصوت';
 
   @override
+  String get import_introTitle => 'إحضار ملفات صوتية من الجهاز';
+
+  @override
+  String get import_introNote => 'تكمل البطاقة لاحقًا.';
+
+  @override
+  String get import_chooseFiles => 'اختيار الملفات';
+
+  @override
+  String get import_formatsLine =>
+      'MP3 أو WAV أو M4A أو OGG · حتى 2 GB لكل ملف';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'جارٍ قراءة $count ملفات صوتية…',
+      one: 'جارٍ قراءة ملف صوتي…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'جارٍ قراءة الملفات الصوتية';
+
+  @override
   String get import_selectGenre => 'اختيار النوع';
 
   @override
