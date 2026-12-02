@@ -464,7 +464,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_created => 'Projek i kamap';
 
   @override
-  String get project_selectLanguageTitle => 'Makim Tokples';
+  String get project_selectLanguageTitle => 'Tokples';
 
   @override
   String get project_addLanguageTitle => 'Putim Tokples';
@@ -498,18 +498,19 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_addLanguage => 'Putim Tokples';
 
   @override
-  String get project_noLanguagesFound => 'I no painim tokples';
+  String get project_noLanguagesFound =>
+      'I no gat tokples wantaim dispela nem.';
 
   @override
-  String get project_addNewLanguage => 'Putim nupela tokples';
+  String get project_addNewLanguage => 'Putim narapela tokples';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Putim \"$query\" olsem nupela tokples';
+    return 'Putim «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Painim ol tokples...';
+  String get project_searchLanguages => 'Painim tokples';
 
   @override
   String get project_backToList => 'Go bek long lis';
@@ -2303,31 +2304,25 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I holim ol rekoding i wet yet long makim kain bilong ol';
 
   @override
-  String get recording_inputSource => 'Insait';
+  String get recording_selectMicrophone => 'Maikrofon';
 
   @override
-  String get recording_selectMicrophone => 'Makim maikrofon';
-
-  @override
-  String get recording_builtInMicrophone => 'Defolt bilong sistem';
+  String get recording_builtInMicrophone => 'Defolt bilong divais';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Larim maikrofon i ken wok bai yu lukim ol nem bilong divais';
+      'Larim maikrofon bai yu lukim lista.';
 
   @override
-  String get recording_micPermissionButton => 'Givim larim';
+  String get recording_micPermissionButton => 'Larim';
 
   @override
   String get recording_micPermissionDenied =>
-      'Larim bilong maikrofon i tambu. Statim long ol setting bilong brausa o sistem.';
+      'Maikrofon i pas long ol setting bilong divais.';
 
   @override
-  String get recording_micPermissionTitle =>
-      'Mipela i mas kisim orait long maikrofon';
-
-  @override
-  String get recording_noDevicesFound => 'I no gat maikrofon';
+  String get recording_noDevicesFound =>
+      'I no gat maikrofon. Defolt bilong divais i stap.';
 
   @override
   String get recording_storageLowWarnTitle => 'Spes i liklik';
@@ -2848,6 +2843,12 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'Raitim nem bilong yu';
+
+  @override
+  String get profile_changePhoto => 'Senisim piksa';
+
+  @override
+  String get profile_edit => 'Editim';
 
   @override
   String get profile_inviteAcceptFailed => 'I no inap tok yes long singaut';

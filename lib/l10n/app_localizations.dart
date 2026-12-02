@@ -935,7 +935,7 @@ abstract class AppLocalizations {
   /// No description provided for @project_selectLanguageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select Language'**
+  /// **'Language'**
   String get project_selectLanguageTitle;
 
   /// No description provided for @project_addLanguageTitle.
@@ -1001,25 +1001,25 @@ abstract class AppLocalizations {
   /// No description provided for @project_noLanguagesFound.
   ///
   /// In en, this message translates to:
-  /// **'No languages found'**
+  /// **'No language with that name.'**
   String get project_noLanguagesFound;
 
   /// No description provided for @project_addNewLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Add new language'**
+  /// **'Add another language'**
   String get project_addNewLanguage;
 
   /// No description provided for @project_addAsNewLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Add \"{query}\" as a new language'**
+  /// **'Add «{query}»'**
   String project_addAsNewLanguage(String query);
 
   /// No description provided for @project_searchLanguages.
   ///
   /// In en, this message translates to:
-  /// **'Search languages...'**
+  /// **'Search language'**
   String get project_searchLanguages;
 
   /// No description provided for @project_backToList.
@@ -4028,52 +4028,40 @@ abstract class AppLocalizations {
   /// **'Holds recordings still waiting to be classified'**
   String get recording_unclassifiedSubcategoryDesc;
 
-  /// No description provided for @recording_inputSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Input'**
-  String get recording_inputSource;
-
   /// No description provided for @recording_selectMicrophone.
   ///
   /// In en, this message translates to:
-  /// **'Select microphone'**
+  /// **'Microphone'**
   String get recording_selectMicrophone;
 
   /// No description provided for @recording_builtInMicrophone.
   ///
   /// In en, this message translates to:
-  /// **'System default'**
+  /// **'Device default'**
   String get recording_builtInMicrophone;
 
   /// No description provided for @recording_micPermissionNeeded.
   ///
   /// In en, this message translates to:
-  /// **'Allow microphone access to see device names'**
+  /// **'Allow the microphone to see the list.'**
   String get recording_micPermissionNeeded;
 
   /// No description provided for @recording_micPermissionButton.
   ///
   /// In en, this message translates to:
-  /// **'Grant permission'**
+  /// **'Allow'**
   String get recording_micPermissionButton;
 
   /// No description provided for @recording_micPermissionDenied.
   ///
   /// In en, this message translates to:
-  /// **'Microphone permission denied. Enable it in your browser or system settings.'**
+  /// **'The microphone is blocked in the device settings.'**
   String get recording_micPermissionDenied;
-
-  /// No description provided for @recording_micPermissionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Microphone access needed'**
-  String get recording_micPermissionTitle;
 
   /// No description provided for @recording_noDevicesFound.
   ///
   /// In en, this message translates to:
-  /// **'No microphones found'**
+  /// **'No microphone found. The device default stays.'**
   String get recording_noDevicesFound;
 
   /// No description provided for @recording_storageLowWarnTitle.
@@ -4957,6 +4945,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set your name'**
   String get profile_setYourName;
+
+  /// No description provided for @profile_changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get profile_changePhoto;
+
+  /// No description provided for @profile_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get profile_edit;
 
   /// No description provided for @profile_inviteAcceptFailed.
   ///

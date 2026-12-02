@@ -222,7 +222,8 @@ Path: @/lib/shared/widgets
   is zero where the parent spaces it, as on the entrance sheet. **`NeedsYouBlock`**
   ([needs_you_block.dart](needs_you_block.dart)) is the «Precisa de você» block:
   a brush title, one sentence and the button that solves it, passed in as a
-  widget and held to the block's width at 44 high.
+  widget and held to the block's width at 44 high; with no `action` the
+  block is the title and the sentence alone.
 - **Regression coverage** lives in
   [/test/shared/widgets](/test/shared/widgets), pumping each widget at the
   ceiling via [/test/support/text_scale.dart](/test/support/text_scale.dart)

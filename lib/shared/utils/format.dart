@@ -140,16 +140,6 @@ String formatDateFull(DateTime date, {String locale = 'en'}) {
   return '${df.format(date)} ${tf.format(date)}';
 }
 
-String formatMemberSince(
-  DateTime? date,
-  AppLocalizations l10n, {
-  String locale = 'en',
-}) {
-  if (date == null) return l10n.format_member;
-  final df = intl.DateFormat.yMMM(locale);
-  return l10n.format_memberSince(df.format(date));
-}
-
 String formatRecordingDate(
   DateTime date,
   String locale, {

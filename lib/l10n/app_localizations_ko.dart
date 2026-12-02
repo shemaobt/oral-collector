@@ -453,7 +453,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_created => '프로젝트를 만들었습니다';
 
   @override
-  String get project_selectLanguageTitle => '언어 선택';
+  String get project_selectLanguageTitle => '언어';
 
   @override
   String get project_addLanguageTitle => '언어 추가';
@@ -486,18 +486,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_addLanguage => '언어 추가';
 
   @override
-  String get project_noLanguagesFound => '언어를 찾을 수 없습니다';
+  String get project_noLanguagesFound => '해당 이름의 언어가 없습니다.';
 
   @override
-  String get project_addNewLanguage => '새 언어 추가';
+  String get project_addNewLanguage => '다른 언어 추가';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return '\"$query\"을(를) 새 언어로 추가';
+    return '«$query» 추가';
   }
 
   @override
-  String get project_searchLanguages => '언어 검색...';
+  String get project_searchLanguages => '언어 검색';
 
   @override
   String get project_backToList => '목록으로 돌아가기';
@@ -2237,29 +2237,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_unclassifiedSubcategoryDesc => '아직 분류를 기다리는 녹음을 담고 있습니다';
 
   @override
-  String get recording_inputSource => '입력';
+  String get recording_selectMicrophone => '마이크';
 
   @override
-  String get recording_selectMicrophone => '마이크 선택';
+  String get recording_builtInMicrophone => '기기 기본값';
 
   @override
-  String get recording_builtInMicrophone => '시스템 기본값';
+  String get recording_micPermissionNeeded => '목록을 보려면 마이크를 허용하세요.';
 
   @override
-  String get recording_micPermissionNeeded => '장치 이름을 보려면 마이크 액세스를 허용하세요';
+  String get recording_micPermissionButton => '허용';
 
   @override
-  String get recording_micPermissionButton => '권한 부여';
+  String get recording_micPermissionDenied => '마이크가 기기 설정에서 차단되어 있습니다.';
 
   @override
-  String get recording_micPermissionDenied =>
-      '마이크 권한이 거부되었습니다. 브라우저 또는 시스템 설정에서 활성화하세요.';
-
-  @override
-  String get recording_micPermissionTitle => '마이크 액세스 필요';
-
-  @override
-  String get recording_noDevicesFound => '마이크를 찾을 수 없습니다';
+  String get recording_noDevicesFound => '마이크를 찾을 수 없습니다. 기기 기본값을 사용합니다.';
 
   @override
   String get recording_storageLowWarnTitle => '공간이 부족합니다';
@@ -2758,6 +2751,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_setYourName => '이름 설정';
+
+  @override
+  String get profile_changePhoto => '사진 바꾸기';
+
+  @override
+  String get profile_edit => '편집';
 
   @override
   String get profile_inviteAcceptFailed => '초대 수락 실패';

@@ -453,7 +453,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_created => '项目已创建';
 
   @override
-  String get project_selectLanguageTitle => '选择语言';
+  String get project_selectLanguageTitle => '语言';
 
   @override
   String get project_addLanguageTitle => '添加语言';
@@ -486,18 +486,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_addLanguage => '添加语言';
 
   @override
-  String get project_noLanguagesFound => '未找到语言';
+  String get project_noLanguagesFound => '没有该名称的语言。';
 
   @override
-  String get project_addNewLanguage => '添加新语言';
+  String get project_addNewLanguage => '添加其他语言';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return '将\"$query\"添加为新语言';
+    return '添加«$query»';
   }
 
   @override
-  String get project_searchLanguages => '搜索语言...';
+  String get project_searchLanguages => '搜索语言';
 
   @override
   String get project_backToList => '返回列表';
@@ -2224,28 +2224,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_unclassifiedSubcategoryDesc => '存放仍在等待分类的录音';
 
   @override
-  String get recording_inputSource => '输入';
+  String get recording_selectMicrophone => '麦克风';
 
   @override
-  String get recording_selectMicrophone => '选择麦克风';
+  String get recording_builtInMicrophone => '设备默认';
 
   @override
-  String get recording_builtInMicrophone => '系统默认';
+  String get recording_micPermissionNeeded => '请允许使用麦克风以查看列表。';
 
   @override
-  String get recording_micPermissionNeeded => '请允许访问麦克风以查看设备名称';
+  String get recording_micPermissionButton => '允许';
 
   @override
-  String get recording_micPermissionButton => '授予权限';
+  String get recording_micPermissionDenied => '麦克风在设备设置中被禁用。';
 
   @override
-  String get recording_micPermissionDenied => '麦克风权限被拒绝。请在浏览器或系统设置中启用。';
-
-  @override
-  String get recording_micPermissionTitle => '需要麦克风访问权限';
-
-  @override
-  String get recording_noDevicesFound => '未找到麦克风';
+  String get recording_noDevicesFound => '未找到麦克风。继续使用设备默认。';
 
   @override
   String get recording_storageLowWarnTitle => '空间不足';
@@ -2735,6 +2729,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profile_setYourName => '设置您的姓名';
+
+  @override
+  String get profile_changePhoto => '更换照片';
+
+  @override
+  String get profile_edit => '编辑';
 
   @override
   String get profile_inviteAcceptFailed => '接受邀请失败';

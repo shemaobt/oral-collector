@@ -196,10 +196,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
         'Ambígua: o KBBI registra "register" como termo de linguística '
         '(ragam bahasa). Alternativa nativa: "Ragam".',
   ),
-  'recording_inputSource': (
-    locales: ['id'],
-    reason: 'Ambígua: "input" está no KBBI. Alternativa nativa: "Masukan".',
-  ),
   'action_split': (
     locales: ['id'],
     reason:

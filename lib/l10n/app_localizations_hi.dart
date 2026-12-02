@@ -467,7 +467,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_created => 'प्रोजेक्ट बन गया';
 
   @override
-  String get project_selectLanguageTitle => 'भाषा चुनें';
+  String get project_selectLanguageTitle => 'भाषा';
 
   @override
   String get project_addLanguageTitle => 'भाषा जोड़ें';
@@ -501,18 +501,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_addLanguage => 'भाषा जोड़ें';
 
   @override
-  String get project_noLanguagesFound => 'कोई भाषा नहीं मिली';
+  String get project_noLanguagesFound => 'इस नाम की कोई भाषा नहीं।';
 
   @override
-  String get project_addNewLanguage => 'नई भाषा जोड़ें';
+  String get project_addNewLanguage => 'दूसरी भाषा जोड़ें';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return '\"$query\" को नई भाषा के रूप में जोड़ें';
+    return '«$query» जोड़ें';
   }
 
   @override
-  String get project_searchLanguages => 'भाषाएँ खोजें...';
+  String get project_searchLanguages => 'भाषा खोजें';
 
   @override
   String get project_backToList => 'सूची पर वापस जाएँ';
@@ -2322,30 +2322,25 @@ class AppLocalizationsHi extends AppLocalizations {
       'उन रिकॉर्डिंग्स को रखता है जो अब भी वर्गीकरण की प्रतीक्षा में हैं';
 
   @override
-  String get recording_inputSource => 'इनपुट';
+  String get recording_selectMicrophone => 'माइक्रोफ़ोन';
 
   @override
-  String get recording_selectMicrophone => 'माइक्रोफ़ोन चुनें';
-
-  @override
-  String get recording_builtInMicrophone => 'सिस्टम डिफ़ॉल्ट';
+  String get recording_builtInMicrophone => 'डिवाइस डिफ़ॉल्ट';
 
   @override
   String get recording_micPermissionNeeded =>
-      'डिवाइस के नाम देखने के लिए माइक्रोफ़ोन एक्सेस की अनुमति दें';
+      'सूची देखने के लिए माइक्रोफ़ोन की अनुमति दें।';
 
   @override
   String get recording_micPermissionButton => 'अनुमति दें';
 
   @override
   String get recording_micPermissionDenied =>
-      'माइक्रोफ़ोन की अनुमति अस्वीकृत है। ब्राउज़र या सिस्टम सेटिंग्स में सक्षम करें।';
+      'माइक्रोफ़ोन डिवाइस की सेटिंग्स में अवरुद्ध है।';
 
   @override
-  String get recording_micPermissionTitle => 'माइक्रोफ़ोन एक्सेस आवश्यक';
-
-  @override
-  String get recording_noDevicesFound => 'कोई माइक्रोफ़ोन नहीं मिला';
+  String get recording_noDevicesFound =>
+      'कोई माइक्रोफ़ोन नहीं मिला। डिवाइस का डिफ़ॉल्ट ही रहेगा।';
 
   @override
   String get recording_storageLowWarnTitle => 'जगह कम है';
@@ -2869,6 +2864,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'अपना नाम दर्ज करें';
+
+  @override
+  String get profile_changePhoto => 'फ़ोटो बदलें';
+
+  @override
+  String get profile_edit => 'संपादित करें';
 
   @override
   String get profile_inviteAcceptFailed => 'आमंत्रण स्वीकार करने में विफल';

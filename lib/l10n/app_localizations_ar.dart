@@ -470,7 +470,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_created => 'تم إنشاء المشروع';
 
   @override
-  String get project_selectLanguageTitle => 'اختيار اللغة';
+  String get project_selectLanguageTitle => 'اللغة';
 
   @override
   String get project_addLanguageTitle => 'إضافة لغة';
@@ -503,18 +503,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_addLanguage => 'إضافة اللغة';
 
   @override
-  String get project_noLanguagesFound => 'لم يتم العثور على لغات';
+  String get project_noLanguagesFound => 'لا توجد لغة بهذا الاسم.';
 
   @override
-  String get project_addNewLanguage => 'إضافة لغة جديدة';
+  String get project_addNewLanguage => 'إضافة لغة أخرى';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'إضافة \"$query\" كلغة جديدة';
+    return 'إضافة «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'البحث عن لغات...';
+  String get project_searchLanguages => 'البحث عن لغة';
 
   @override
   String get project_backToList => 'العودة إلى القائمة';
@@ -2312,30 +2312,24 @@ class AppLocalizationsAr extends AppLocalizations {
       'يضم التسجيلات التي لا تزال بانتظار التصنيف';
 
   @override
-  String get recording_inputSource => 'الإدخال';
+  String get recording_selectMicrophone => 'الميكروفون';
 
   @override
-  String get recording_selectMicrophone => 'اختر الميكروفون';
+  String get recording_builtInMicrophone => 'الافتراضي للجهاز';
 
   @override
-  String get recording_builtInMicrophone => 'الافتراضي للنظام';
+  String get recording_micPermissionNeeded => 'اسمح بالميكروفون لرؤية القائمة.';
 
   @override
-  String get recording_micPermissionNeeded =>
-      'اسمح بالوصول إلى الميكروفون لرؤية أسماء الأجهزة';
-
-  @override
-  String get recording_micPermissionButton => 'منح الإذن';
+  String get recording_micPermissionButton => 'السماح';
 
   @override
   String get recording_micPermissionDenied =>
-      'تم رفض إذن الميكروفون. قم بتفعيله من إعدادات المتصفح أو النظام.';
+      'الميكروفون محظور في إعدادات الجهاز.';
 
   @override
-  String get recording_micPermissionTitle => 'مطلوب الوصول إلى الميكروفون';
-
-  @override
-  String get recording_noDevicesFound => 'لم يتم العثور على ميكروفونات';
+  String get recording_noDevicesFound =>
+      'لم يتم العثور على ميكروفون. يبقى الافتراضي للجهاز.';
 
   @override
   String get recording_storageLowWarnTitle => 'المساحة قليلة';
@@ -2856,6 +2850,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'اكتب اسمك';
+
+  @override
+  String get profile_changePhoto => 'تغيير الصورة';
+
+  @override
+  String get profile_edit => 'تعديل';
 
   @override
   String get profile_inviteAcceptFailed => 'فشل قبول الدعوة';

@@ -7,6 +7,7 @@ import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../recording/data/local_recording_to_entity.dart';
 import '../../../recording/data/providers.dart';
 import '../../../recording/data/server_to_local_recording.dart';
+import '../../../recording/data/shown_to.dart';
 import '../../../recording/domain/entities/local_recording_entity.dart';
 import '../../../recording/domain/entities/server_recording.dart';
 import '../../../storyteller/data/providers.dart';
@@ -39,7 +40,7 @@ final latestRecordingsOfProvider = StreamProvider.autoDispose
       final names = await ref
           .read(localStorytellerRepositoryProvider)
           .namesByProject(projectId, userId);
-      final device = await _onDevice(ref, projectId, names);
+      final device = await _onDevice(ref, projectId, userId, names);
       if (server == null || !ref.state.hasValue) {
         yield _merged(device, const [], names);
       }
@@ -81,15 +82,14 @@ List<LatestRecording> _merged(
 Future<List<LatestRecording>> _onDevice(
   Ref ref,
   String projectId,
+  String? userId,
   Map<String, String> names,
 ) async {
   final rows = ref.read(localRecordingRepositoryProvider);
   return [
     for (final row in await rows.getAllRecordings(projectId))
-      (
-        recording: localRecordingToEntity(row),
-        storytellerName: names[row.storytellerId],
-      ),
+      if (entityShownTo(row, userId) case final recording?)
+        (recording: recording, storytellerName: names[row.storytellerId]),
   ];
 }
 

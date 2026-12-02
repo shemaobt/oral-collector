@@ -463,7 +463,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_created => 'Proyek dibuat';
 
   @override
-  String get project_selectLanguageTitle => 'Pilih Bahasa';
+  String get project_selectLanguageTitle => 'Bahasa';
 
   @override
   String get project_addLanguageTitle => 'Tambah Bahasa';
@@ -497,18 +497,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_addLanguage => 'Tambah Bahasa';
 
   @override
-  String get project_noLanguagesFound => 'Tidak ada bahasa ditemukan';
+  String get project_noLanguagesFound => 'Tidak ada bahasa dengan nama itu.';
 
   @override
-  String get project_addNewLanguage => 'Tambah bahasa baru';
+  String get project_addNewLanguage => 'Tambah bahasa lain';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Tambah \"$query\" sebagai bahasa baru';
+    return 'Tambah «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Cari bahasa...';
+  String get project_searchLanguages => 'Cari bahasa';
 
   @override
   String get project_backToList => 'Kembali ke daftar';
@@ -2313,30 +2313,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Menyimpan rekaman yang masih menunggu klasifikasi';
 
   @override
-  String get recording_inputSource => 'Input';
+  String get recording_selectMicrophone => 'Mikrofon';
 
   @override
-  String get recording_selectMicrophone => 'Pilih mikrofon';
-
-  @override
-  String get recording_builtInMicrophone => 'Default sistem';
+  String get recording_builtInMicrophone => 'Default perangkat';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Izinkan akses mikrofon untuk melihat nama perangkat';
+      'Izinkan mikrofon untuk melihat daftar.';
 
   @override
-  String get recording_micPermissionButton => 'Berikan izin';
+  String get recording_micPermissionButton => 'Izinkan';
 
   @override
   String get recording_micPermissionDenied =>
-      'Izin mikrofon ditolak. Aktifkan di pengaturan browser atau sistem.';
+      'Mikrofon diblokir di pengaturan perangkat.';
 
   @override
-  String get recording_micPermissionTitle => 'Akses mikrofon diperlukan';
-
-  @override
-  String get recording_noDevicesFound => 'Tidak ada mikrofon ditemukan';
+  String get recording_noDevicesFound =>
+      'Tidak ada mikrofon ditemukan. Tetap memakai default perangkat.';
 
   @override
   String get recording_storageLowWarnTitle => 'Ruang sedikit';
@@ -2861,6 +2856,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'Tetapkan nama Anda';
+
+  @override
+  String get profile_changePhoto => 'Ganti foto';
+
+  @override
+  String get profile_edit => 'Ubah';
 
   @override
   String get profile_inviteAcceptFailed => 'Gagal menerima undangan';

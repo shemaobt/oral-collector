@@ -483,7 +483,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get project_created => 'Projet créé';
 
   @override
-  String get project_selectLanguageTitle => 'Sélectionner la Langue';
+  String get project_selectLanguageTitle => 'Langue';
 
   @override
   String get project_addLanguageTitle => 'Ajouter une Langue';
@@ -518,18 +518,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get project_addLanguage => 'Ajouter la Langue';
 
   @override
-  String get project_noLanguagesFound => 'Aucune langue trouvée';
+  String get project_noLanguagesFound => 'Aucune langue portant ce nom.';
 
   @override
-  String get project_addNewLanguage => 'Ajouter une nouvelle langue';
+  String get project_addNewLanguage => 'Ajouter une autre langue';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Ajouter \"$query\" comme nouvelle langue';
+    return 'Ajouter «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Rechercher des langues...';
+  String get project_searchLanguages => 'Rechercher une langue';
 
   @override
   String get project_backToList => 'Retour à la liste';
@@ -2362,30 +2362,25 @@ class AppLocalizationsFr extends AppLocalizations {
       'Contient les enregistrements encore en attente de classification';
 
   @override
-  String get recording_inputSource => 'Entrée';
+  String get recording_selectMicrophone => 'Micro';
 
   @override
-  String get recording_selectMicrophone => 'Sélectionner le microphone';
-
-  @override
-  String get recording_builtInMicrophone => 'Par défaut du système';
+  String get recording_builtInMicrophone => 'Par défaut de l\'appareil';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Autorisez l\'accès au microphone pour voir le nom des appareils';
+      'Autorisez le micro pour voir la liste.';
 
   @override
-  String get recording_micPermissionButton => 'Accorder l\'autorisation';
+  String get recording_micPermissionButton => 'Autoriser';
 
   @override
   String get recording_micPermissionDenied =>
-      'Autorisation du microphone refusée. Activez-la dans les paramètres du navigateur ou du système.';
+      'Le micro est bloqué dans les réglages de l\'appareil.';
 
   @override
-  String get recording_micPermissionTitle => 'Accès au microphone requis';
-
-  @override
-  String get recording_noDevicesFound => 'Aucun microphone trouvé';
+  String get recording_noDevicesFound =>
+      'Aucun micro trouvé. L\'appareil garde son réglage par défaut.';
 
   @override
   String get recording_storageLowWarnTitle => 'Peu d\'espace';
@@ -2914,6 +2909,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'Définissez votre nom';
+
+  @override
+  String get profile_changePhoto => 'Changer la photo';
+
+  @override
+  String get profile_edit => 'Modifier';
 
   @override
   String get profile_inviteAcceptFailed =>

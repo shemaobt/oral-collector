@@ -66,6 +66,10 @@ Path: @/lib/core/router
   project to be here."
   `/recovery-confirm` also sends Home when nothing is pending, in the redirect
   and not from its screen: a page left in the Record branch must never navigate.
+- On the phone `/profile` is an inner screen like the others: top-level, over
+  Home, with a back disc and no bar; its doors open it with `openScreen`, never
+  `context.go`, or it would have nothing to go back to. On the web it stays in
+  its tab's branch, beside the menu.
 - The `/admin` route always redirects to `/profile`; `AdminDashboardScreen`
   is reached from a widget inside the profile screen, not by landing on
   `/admin` directly — the route exists so a stale deep link doesn't 404.
@@ -107,7 +111,7 @@ Path: @/lib/core/router
   behaviour (below). A reader who edits one branch without checking `kIsWeb`
   will silently change behaviour on only one platform.
 - **The shell's routes are one list per tab** (home, record, recordings,
-  profile, and on the web admin), one branch each, in the order of
+  and on the web profile and admin), one branch each, in the order of
   `ShellTab` and of the tabs. A web-only route sits in the list of the tab it
   belongs to, under `isWeb`. There is no list of projects (ENG-3103): the
   project's page and its storytellers open from Home's «Trocar projeto», so

@@ -472,7 +472,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_created => 'Mradi umeundwa';
 
   @override
-  String get project_selectLanguageTitle => 'Chagua Lugha';
+  String get project_selectLanguageTitle => 'Lugha';
 
   @override
   String get project_addLanguageTitle => 'Ongeza Lugha';
@@ -505,18 +505,18 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_addLanguage => 'Ongeza Lugha';
 
   @override
-  String get project_noLanguagesFound => 'Hakuna lugha iliyopatikana';
+  String get project_noLanguagesFound => 'Hakuna lugha yenye jina hilo.';
 
   @override
-  String get project_addNewLanguage => 'Ongeza lugha mpya';
+  String get project_addNewLanguage => 'Ongeza lugha nyingine';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Ongeza \"$query\" kama lugha mpya';
+    return 'Ongeza «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Tafuta lugha...';
+  String get project_searchLanguages => 'Tafuta lugha';
 
   @override
   String get project_backToList => 'Rudi kwenye orodha';
@@ -2322,31 +2322,25 @@ class AppLocalizationsSw extends AppLocalizations {
       'Huhifadhi rekodi ambazo bado zinasubiri kuainishwa';
 
   @override
-  String get recording_inputSource => 'Ingizo';
+  String get recording_selectMicrophone => 'Maikrofoni';
 
   @override
-  String get recording_selectMicrophone => 'Chagua maikrofoni';
-
-  @override
-  String get recording_builtInMicrophone => 'Chaguomsingi cha mfumo';
+  String get recording_builtInMicrophone => 'Chaguomsingi cha kifaa';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Ruhusu ufikiaji wa maikrofoni ili kuona majina ya vifaa';
+      'Ruhusu maikrofoni ili kuona orodha.';
 
   @override
-  String get recording_micPermissionButton => 'Toa ruhusa';
+  String get recording_micPermissionButton => 'Ruhusu';
 
   @override
   String get recording_micPermissionDenied =>
-      'Ruhusa ya maikrofoni imekataliwa. Iwashe katika mipangilio ya kivinjari au mfumo.';
+      'Maikrofoni imezuiwa katika mipangilio ya kifaa.';
 
   @override
-  String get recording_micPermissionTitle =>
-      'Ufikiaji wa maikrofoni unahitajika';
-
-  @override
-  String get recording_noDevicesFound => 'Hakuna maikrofoni iliyopatikana';
+  String get recording_noDevicesFound =>
+      'Hakuna maikrofoni iliyopatikana. Kinabaki chaguomsingi cha kifaa.';
 
   @override
   String get recording_storageLowWarnTitle => 'Nafasi ni ndogo';
@@ -2870,6 +2864,12 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'Weka jina lako';
+
+  @override
+  String get profile_changePhoto => 'Badilisha picha';
+
+  @override
+  String get profile_edit => 'Hariri';
 
   @override
   String get profile_inviteAcceptFailed => 'Imeshindwa kukubali mwaliko';

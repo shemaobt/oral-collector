@@ -476,7 +476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get project_created => 'Project created';
 
   @override
-  String get project_selectLanguageTitle => 'Select Language';
+  String get project_selectLanguageTitle => 'Language';
 
   @override
   String get project_addLanguageTitle => 'Add Language';
@@ -510,18 +510,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get project_addLanguage => 'Add Language';
 
   @override
-  String get project_noLanguagesFound => 'No languages found';
+  String get project_noLanguagesFound => 'No language with that name.';
 
   @override
-  String get project_addNewLanguage => 'Add new language';
+  String get project_addNewLanguage => 'Add another language';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Add \"$query\" as a new language';
+    return 'Add «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Search languages...';
+  String get project_searchLanguages => 'Search language';
 
   @override
   String get project_backToList => 'Back to list';
@@ -2326,30 +2326,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Holds recordings still waiting to be classified';
 
   @override
-  String get recording_inputSource => 'Input';
+  String get recording_selectMicrophone => 'Microphone';
 
   @override
-  String get recording_selectMicrophone => 'Select microphone';
-
-  @override
-  String get recording_builtInMicrophone => 'System default';
+  String get recording_builtInMicrophone => 'Device default';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Allow microphone access to see device names';
+      'Allow the microphone to see the list.';
 
   @override
-  String get recording_micPermissionButton => 'Grant permission';
+  String get recording_micPermissionButton => 'Allow';
 
   @override
   String get recording_micPermissionDenied =>
-      'Microphone permission denied. Enable it in your browser or system settings.';
+      'The microphone is blocked in the device settings.';
 
   @override
-  String get recording_micPermissionTitle => 'Microphone access needed';
-
-  @override
-  String get recording_noDevicesFound => 'No microphones found';
+  String get recording_noDevicesFound =>
+      'No microphone found. The device default stays.';
 
   @override
   String get recording_storageLowWarnTitle => 'Low space';
@@ -2872,6 +2867,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'Set your name';
+
+  @override
+  String get profile_changePhoto => 'Change photo';
+
+  @override
+  String get profile_edit => 'Edit';
 
   @override
   String get profile_inviteAcceptFailed => 'Failed to accept invite';

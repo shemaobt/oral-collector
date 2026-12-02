@@ -22,6 +22,8 @@ import 'package:oral_collector/features/storyteller/data/repositories/local_stor
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 
+import '../../../../support/signed_in.dart';
+
 class _SwitchableProject extends ProjectNotifier {
   @override
   ProjectState build() => _stateFor('proj-1');
@@ -101,6 +103,7 @@ void main() {
     String? serverId,
     String? tellerId,
     String? status,
+    String owner = 'A',
   }) => LocalRecordingRepository(db).insertRecording(
     LocalRecordingsCompanion(
       id: Value(id),
@@ -109,6 +112,7 @@ void main() {
       localFilePath: Value('/tmp/$id.m4a'),
       uploadStatus: Value(status ?? (serverId == null ? 'local' : 'uploaded')),
       serverId: Value(serverId),
+      userId: Value(owner),
       storytellerId: Value(tellerId),
       recordedAt: Value(DateTime(2026, 5, day)),
     ),
@@ -138,6 +142,7 @@ void main() {
         recordingApiRepositoryProvider.overrideWithValue(server),
         projectNotifierProvider.overrideWith(_SwitchableProject.new),
         syncNotifierProvider.overrideWith(() => _QuietSync(online)),
+        signedInAs('A'),
       ],
     );
     container.listen(latestRecordingsProvider, (_, _) {});
@@ -162,6 +167,23 @@ void main() {
         (r.recording.id, r.storytellerName),
     ];
   }
+
+  test('holds no recording of another person that was not sent', () async {
+    await onDevice('mine', 2);
+    await onDevice('theirs', 3, owner: 'B');
+    await onDevice(
+      'theirs-begun',
+      4,
+      serverId: 's-b',
+      status: 'failed',
+      owner: 'B',
+    );
+    await onDevice('theirs-sent', 1, serverId: 's-theirs', owner: 'B');
+
+    final ids = (await settled(makeContainer(online: false))).map((r) => r.$1);
+
+    expect(ids, ['mine', 'theirs-sent']);
+  });
 
   group('últimas gravações', () {
     setUp(() async {
