@@ -36,7 +36,7 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_picker.dart';
-import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_tile.dart';
+import 'package:oral_collector/shared/widgets/person_row.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -253,7 +253,7 @@ Future<void> _pickStoryteller(WidgetTester tester) async {
   await tester.tap(find.byType(StorytellerPicker));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400)); // open animation
-  await tester.tap(find.byType(StorytellerTile).first);
+  await tester.tap(find.byType(PersonRow).first);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400)); // close animation
   await tester.pump(); // resume _open() -> onChanged -> setState

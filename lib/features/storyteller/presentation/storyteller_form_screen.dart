@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/router/navigation.dart';
@@ -111,6 +112,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
     final dia = _dialectCtrl.text.trim();
 
     try {
+      Storyteller? created;
       if (widget.isEdit) {
         await notifier.update(
           widget.storytellerId!,
@@ -121,7 +123,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
           dialect: dia.isEmpty ? '' : dia,
         );
       } else {
-        await notifier.create(
+        created = await notifier.create(
           projectId: widget.projectId,
           name: name,
           sex: _sex!,
@@ -136,7 +138,11 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
       if (error != null) {
         showErrorNotice(context, error);
       } else {
-        popOrGo(context, '/project/${widget.projectId}/storytellers');
+        if (context.canPop()) {
+          context.pop(created);
+        } else {
+          context.go('/project/${widget.projectId}/storytellers');
+        }
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);

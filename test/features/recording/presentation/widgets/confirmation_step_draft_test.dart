@@ -31,7 +31,7 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_picker.dart';
-import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_tile.dart';
+import 'package:oral_collector/shared/widgets/person_row.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -236,7 +236,7 @@ Future<void> _fillTheForm(WidgetTester tester) async {
   await tester.tap(find.byType(StorytellerPicker));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
-  await tester.tap(find.byType(StorytellerTile).first);
+  await tester.tap(find.byType(PersonRow).first);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
   await tester.pump();
