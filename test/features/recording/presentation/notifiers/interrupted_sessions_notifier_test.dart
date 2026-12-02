@@ -343,7 +343,7 @@ void main() {
 
     test('«Descartar todas» deletes both recordings and empties the '
         'list', () async {
-      await sheet().discardAll();
+      await sheet().discardAll(listed());
 
       expect(listed(), isEmpty);
       expect(audioOf('today'), isNull);

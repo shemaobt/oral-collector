@@ -30,6 +30,7 @@ class ParaSalvarSheet extends ConsumerStatefulWidget {
   }) => showAppSheet<void>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     scrollable: false,
     builder: (_) => ParaSalvarSheet(onSessionResumed: onSessionResumed),
   );
@@ -77,15 +78,15 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
     if (yes) await _sessions.discard(id);
   }
 
-  Future<void> _discardAll(int count) async {
+  Future<void> _discardAll(List<String> ids) async {
     final l10n = AppLocalizations.of(context);
     final sessions = _sessions;
     if (await _ask(
-      l10n.paraSalvar_discardAllTitle(count),
+      l10n.paraSalvar_discardAllTitle(ids.length),
       l10n.paraSalvar_cannotUndo,
       l10n.recovery_discardAll,
     )) {
-      await sessions.discardAll();
+      await sessions.discardAll(ids);
     }
   }
 
@@ -183,7 +184,8 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
               child: AppWordButton(
                 label: l10n.recovery_discardAll,
                 sign: Sign.trash,
-                onPressed: () => _discardAll(live.length),
+                onPressed: () =>
+                    _discardAll([for (final s in live) s.sessionId]),
               ),
             ),
           ],

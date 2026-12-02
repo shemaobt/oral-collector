@@ -118,9 +118,9 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     return resolveSegmentPaths(sessions.decodeSegmentPaths(session));
   }
 
-  Future<void> discardAll() async {
-    for (final session in ref.read(interruptedSessionsProvider)) {
-      await discard(session.sessionId);
+  Future<void> discardAll(List<String> sessionIds) async {
+    for (final id in sessionIds) {
+      await discard(id);
     }
   }
 
