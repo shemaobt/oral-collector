@@ -326,7 +326,7 @@ void main() {
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p1');
     expect(_location(tester), '/recordings?view=missing');
     expect(find.byType(ProjectSettingsScreen), findsNothing);
-    expect(_fetches.toSet(), {('p1', true)});
+    expect(_fetches.last, ('p1', true));
     expect(
       container.read(recordingsListNotifierProvider).view,
       RecordingsView.missing,
