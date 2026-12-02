@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
@@ -948,9 +949,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   /// on their own once reachability returns.
   Future<int> retryFailedUploads() async {
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
-    if (projectId == null) return 0;
+    final userId = ref.read(authNotifierProvider).currentUser?.id;
+    if (projectId == null || userId == null) return 0;
 
-    final requeued = await _localRepo.requeueFailedUploads(projectId);
+    final requeued = await _localRepo.requeueFailedUploads(projectId, userId);
     unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
     await fetchRecordings();
     return requeued;

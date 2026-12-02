@@ -319,8 +319,10 @@ Path: @/lib/features/recording/presentation/widgets
   they stack instead of running off the card
   ([/test/features/recording/presentation/widgets/pending_web_upload_card_text_scale_test.dart](../../../../../test/features/recording/presentation/widgets/pending_web_upload_card_text_scale_test.dart)
   holds all eleven).
-- `PendingWebUploadsBanner` is the stateful half: it reads the `web_uploading`
-  rows through `LocalRecordingRepository.getPendingWebUploads`, asks storage
+- `PendingWebUploadsBanner` is the stateful half: it reads the signed-in
+  person's `web_uploading` rows through
+  `LocalRecordingRepository.getPendingWebUploads` (another person's never
+  show, ENG-3308), asks storage
   whether each row's audio is still there, and owns resume and discard. Since
   ENG-427 a resume takes one of two paths. When the row carries a storage
   address **and the bytes are still under it**, the banner reads them and
