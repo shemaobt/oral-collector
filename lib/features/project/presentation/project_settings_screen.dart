@@ -449,6 +449,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
                     ref,
                     project,
                     '/recordings?view=missing',
+                    backTo: '/project/${project.id}/settings',
                     beforeOpen: _showEveryMissing,
                   ),
                 ),

@@ -280,7 +280,7 @@ String _location(WidgetTester tester) => GoRouterState.of(
 ).uri.toString();
 
 Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 5; i++) {
+  for (var i = 0; i < 20; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
@@ -303,7 +303,6 @@ void main() {
     expect(_setActiveCalls, ['p1']);
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p1');
     expect(_location(tester), '/recordings?view=missing');
-    await tester.pump(const Duration(seconds: 1));
     expect(find.byType(ProjectSettingsScreen), findsNothing);
     expect(_fetches.toSet(), {('p1', true)});
     expect(
@@ -362,7 +361,6 @@ void main() {
     final list = container.read(recordingsListNotifierProvider.notifier);
     await list.setStorytellerFilter('st-of-p2');
     list.setSearchQuery('abc');
-    await tester.pump(const Duration(seconds: 1));
 
     await tester.tap(_semFicha());
     await _settle(tester);
@@ -414,6 +412,20 @@ void main() {
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p2');
     expect(find.byType(ProjectSettingsScreen), findsOneWidget);
     expect(find.text(_l10n.recording_finishFirst), findsOneWidget);
+  });
+
+  testWidgets('the system back from «Falta algo» returns to the project page, '
+      'still the active project', (tester) async {
+    final container = await pumpSettings(tester, activeProject: _otherProject);
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+    expect(find.byType(RecordingsListScreen), findsNothing);
+    expect(container.read(projectNotifierProvider).activeProject?.id, 'p1');
   });
 
   group('the address of «Falta algo»', () {
