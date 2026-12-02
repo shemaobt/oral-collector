@@ -269,6 +269,7 @@
   "recordings_filterOn": "{count, plural, =1{Skelim, 1 filta i op} other{Skelim, {count} filta i op}}",
   "recordings_selectProject": "Makim wanpela projek",
   "recordings_selectProjectSubtitle": "Makim wanpela projek bilong lukim ol rekoding",
+  "recordings_chooseProject": "Makim projek",
   "recordings_noRecordings": "I no gat rekoding yet",
   "recordings_noRecordingsSubtitle": "Presim maikorofon bilong rekodim fes stori bilong yu, o importim wanpela audio fail.",
   "recordings_count": "{count, plural, =1{1 rekoding} other{{count} rekoding}}",

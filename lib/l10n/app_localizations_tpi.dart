@@ -857,6 +857,9 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Makim wanpela projek bilong lukim ol rekoding';
 
   @override
+  String get recordings_chooseProject => 'Makim projek';
+
+  @override
   String get recordings_noRecordings => 'I no gat rekoding yet';
 
   @override

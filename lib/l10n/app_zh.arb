@@ -283,6 +283,7 @@
   "recordings_filterOn": "{count, plural, =1{筛选，已开启 1 个筛选} other{筛选，已开启 {count} 个筛选}}",
   "recordings_selectProject": "选择项目",
   "recordings_selectProjectSubtitle": "选择一个项目以查看其录音",
+  "recordings_chooseProject": "选择项目",
   "recordings_noRecordings": "暂无录音",
   "recordings_noRecordingsSubtitle": "点击麦克风录制您的第一个故事，或导入音频文件。",
   "recordings_count": "{count, plural, =1{1 条录音} other{{count} 条录音}}",

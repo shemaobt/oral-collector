@@ -269,6 +269,7 @@
   "recordings_filterOn": "{count, plural, =1{Filtrar, 1 filtro activado} other{Filtrar, {count} filtros activados}}",
   "recordings_selectProject": "Selecciona un proyecto",
   "recordings_selectProjectSubtitle": "Elige un proyecto para ver sus grabaciones",
+  "recordings_chooseProject": "Elegir proyecto",
   "recordings_noRecordings": "Aún no hay grabaciones",
   "recordings_noRecordingsSubtitle": "Toca el micrófono para grabar tu primera historia, o importa un archivo de audio.",
   "recordings_count": "{count, plural, =1{1 grabación} other{{count} grabaciones}}",

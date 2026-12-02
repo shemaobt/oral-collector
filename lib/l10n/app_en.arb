@@ -388,6 +388,7 @@
   },
   "recordings_selectProject": "Select a project",
   "recordings_selectProjectSubtitle": "Choose a project to view its recordings",
+  "recordings_chooseProject": "Choose project",
   "recordings_noRecordings": "No recordings yet",
   "recordings_noRecordingsSubtitle": "Tap the microphone to record your first story, or import an audio file.",
   "recordings_offlineFilterTitle": "Not available offline",

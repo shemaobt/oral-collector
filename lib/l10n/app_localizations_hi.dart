@@ -860,6 +860,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिकॉर्डिंग्स देखने के लिए एक प्रोजेक्ट चुनें';
 
   @override
+  String get recordings_chooseProject => 'प्रोजेक्ट चुनें';
+
+  @override
   String get recordings_noRecordings => 'अभी कोई रिकॉर्डिंग नहीं';
 
   @override

@@ -879,6 +879,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez un projet pour voir ses enregistrements';
 
   @override
+  String get recordings_chooseProject => 'Choisir un projet';
+
+  @override
   String get recordings_noRecordings => 'Aucun enregistrement pour le moment';
 
   @override

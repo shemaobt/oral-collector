@@ -864,6 +864,9 @@ class AppLocalizationsSw extends AppLocalizations {
       'Chagua mradi ili kuona rekodi zake';
 
   @override
+  String get recordings_chooseProject => 'Chagua mradi';
+
+  @override
   String get recordings_noRecordings => 'Hakuna rekodi bado';
 
   @override

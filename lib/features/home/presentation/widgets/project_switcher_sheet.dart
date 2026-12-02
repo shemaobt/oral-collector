@@ -11,6 +11,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_rule.dart';
+import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
@@ -18,8 +19,25 @@ import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/still_rows.dart';
 import '../../../auth/data/providers/role_provider.dart';
 import '../../../project/domain/entities/project.dart';
+import '../../../project/presentation/create_project_dialog.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../recording/presentation/widgets/finish_recording_first.dart';
+
+void showProjectSwitcher(BuildContext context, WidgetRef ref) {
+  showAppSheet(
+    context: context,
+    scrollable: false,
+    constraints: const BoxConstraints(maxWidth: 600),
+    builder: (_) => ProjectSwitcherSheet(
+      onNewProject: () async {
+        final created = await showCreateProjectSheet(context);
+        if (created == true && context.mounted) {
+          unawaited(ref.read(projectNotifierProvider.notifier).fetchProjects());
+        }
+      },
+    ),
+  );
+}
 
 class ProjectSwitcherSheet extends ConsumerStatefulWidget {
   const ProjectSwitcherSheet({super.key, required this.onNewProject});

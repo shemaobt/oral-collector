@@ -859,6 +859,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recordings_selectProjectSubtitle => 'اختر مشروعاً لعرض تسجيلاته';
 
   @override
+  String get recordings_chooseProject => 'اختيار مشروع';
+
+  @override
   String get recordings_noRecordings => 'لا توجد تسجيلات بعد';
 
   @override

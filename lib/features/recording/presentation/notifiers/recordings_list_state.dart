@@ -189,6 +189,13 @@ class RecordingsListState {
   List<LocalRecordingEntity> get _source =>
       view == RecordingsView.waiting ? device : recordings;
 
+  bool get projectIsEmpty =>
+      !loading &&
+      recordings.isEmpty &&
+      activeFilterCount == 0 &&
+      searchQuery.isEmpty &&
+      view == RecordingsView.all;
+
   bool get viewIsEmpty => !_source.any(_inView);
 
   bool get loading =>
