@@ -143,7 +143,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
     if (await _ask(
       l10n.paraSalvar_discardAllTitle(ids.length),
       l10n.paraSalvar_cannotUndo,
-      l10n.recovery_discardAll,
+      ids.length == 1 ? l10n.recovery_discard : l10n.recovery_discardAll,
     )) {
       await sessions.discardAll(ids);
     }
@@ -240,6 +240,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
                 child: ParaSalvarRow(
                   session: session,
                   mostRecent: session.sessionId == newest,
+                  divided: session != _shown.first,
                   onSave: () => _save(session),
                   onContinue: () => _resume(session),
                   onDiscard: () => _discard(session),

@@ -13,6 +13,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_row.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 
 import '../../../../support/text_scale.dart';
 
@@ -53,20 +54,26 @@ class _Phone extends InterruptedSessionsNotifier {
       _kept = [..._kept.where((s) => s.sessionId != sessionId)];
 }
 
-InterruptedSession _kept(String id, int seconds, DateTime startedAt) =>
-    InterruptedSession(
-      sessionId: id,
-      genreId: 'g',
-      subcategoryId: null,
-      totalDuration: Duration(seconds: seconds),
-      startedAt: startedAt,
-      segmentCount: 1,
-    );
+InterruptedSession _kept(
+  String id,
+  int seconds,
+  DateTime startedAt, {
+  bool finished = false,
+}) => InterruptedSession(
+  sessionId: id,
+  genreId: 'g',
+  subcategoryId: null,
+  totalDuration: Duration(seconds: seconds),
+  startedAt: startedAt,
+  segmentCount: 1,
+  finished: finished,
+);
 
 Future<_Player> _open(
   WidgetTester tester, {
   bool web = false,
   double scale = 1,
+  bool onlyOne = false,
 }) async {
   final player = _Player();
   when(() => player.playerStateStream).thenAnswer((_) => const Stream.empty());
@@ -87,11 +94,13 @@ Future<_Player> _open(
         interruptedSessionsProvider.overrideWith(
           (_) => [
             _kept('today', 192, DateTime(now.year, now.month, now.day, 14, 32)),
-            _kept(
-              'yesterday',
-              45,
-              DateTime(now.year, now.month, now.day - 1, 9, 10),
-            ),
+            if (!onlyOne)
+              _kept(
+                'yesterday',
+                45,
+                DateTime(now.year, now.month, now.day - 1, 9, 10),
+                finished: true,
+              ),
           ],
         ),
       ],
@@ -254,5 +263,35 @@ void main() {
     expectNoOverflow(tester);
     await tester.scrollUntilVisible(find.text('Descartar todas'), 100);
     expect(find.text('Descartar todas').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('«Continuar gravando» shows only on the interrupted 3:12, '
+      'not on the finished 0:45', (tester) async {
+    await _open(tester);
+
+    final link = find.text('Continuar gravando');
+    expect(link, findsOneWidget);
+    final row = find.ancestor(of: link, matching: find.byType(ParaSalvarRow));
+    expect(tester.widget<ParaSalvarRow>(row).session.sessionId, 'today');
+  });
+
+  testWidgets('on the web no row offers «Continuar gravando»', (tester) async {
+    await _open(tester, web: true);
+
+    expect(find.text('Continuar gravando'), findsNothing);
+    expect(find.text('Salvar'), findsNWidgets(2));
+  });
+
+  testWidgets('«Descartar todas» with one recording asks in the singular', (
+    tester,
+  ) async {
+    await _open(tester, onlyOne: true);
+
+    await tester.tap(find.text('Descartar todas'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Descartar a gravação?'), findsOneWidget);
+    expect(find.text('Descartar todas'), findsOneWidget);
+    expect(find.widgetWithText(AppButton, 'Descartar'), findsOneWidget);
   });
 }
