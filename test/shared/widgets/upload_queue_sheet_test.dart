@@ -42,12 +42,12 @@ class _SignedInAs extends AuthNotifier {
   final String _id;
 
   @override
-  AuthState build() => AuthState(
-    currentUser: User(
-      id: _id,
-      email: '$_id@example.com',
-      isPlatformAdmin: false,
-    ),
+  AuthState build() => _as(_id);
+
+  void switchTo(String id) => state = _as(id);
+
+  AuthState _as(String id) => AuthState(
+    currentUser: User(id: id, email: '$id@example.com', isPlatformAdmin: false),
   );
 }
 
@@ -224,5 +224,23 @@ void main() {
     expect(find.text('a-up-2'), findsOneWidget);
     expect(find.text('b-up'), findsNothing);
     expect(find.byType(ListTile), findsNWidgets(2));
+  });
+
+  testWidgets('an open sheet follows a change of person', (tester) async {
+    await seed('a-up', uploadStatus: 'local');
+    await seed('b-up', uploadStatus: 'local', owner: 'b');
+    await openSheet(tester);
+    expect(find.text('a-up'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ListTile)),
+    );
+    (container.read(authNotifierProvider.notifier) as _SignedInAs).switchTo(
+      'b',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('b-up'), findsOneWidget);
+    expect(find.text('a-up'), findsNothing);
   });
 }
