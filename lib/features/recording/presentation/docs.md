@@ -273,8 +273,7 @@ Path: @/lib/features/recording/presentation
   `RecordingDetailNotifier.saveDetails` calls `resetAndRetry` after the
   description write so the row rejoins the queue. `RecordingStatusSection`
   gives it its own label (`recording_statusDescriptionTooShort`), and the
-  *pending*
-  filter includes it. The status section's plain retry affordance
+  *pending* filter includes it. The status section's plain retry affordance
   deliberately does **not**, since a bare retry would hit the same
   pre-flight.
 - **The two terminal statuses from ENG-377 follow the same pattern, with
