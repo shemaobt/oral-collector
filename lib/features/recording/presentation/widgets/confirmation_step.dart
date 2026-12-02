@@ -35,7 +35,6 @@ import '../../data/services/confirmation_draft_store.dart';
 import '../../data/services/direct_recording_uploader.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
-import '../../domain/own_server_recording.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
@@ -481,12 +480,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   /// timeout is part of that: the save blocks on this answer, and the HTTP
   /// client only bounds the connect phase, so a connected-but-silent server
   /// would otherwise hold the spinner up forever.
-  Future<bool> _titleTakenOnServer(
-    String projectId,
-    String title,
-    String? userId,
-    DateTime recordedAt,
-  ) async {
+  Future<bool> _titleTakenOnServer(String projectId, String title) async {
     if (projectId.isEmpty || !ref.read(syncNotifierProvider).isOnline) {
       return false;
     }
@@ -495,30 +489,9 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
           .read(recordingApiRepositoryProvider)
           .listRecordings(projectId, title: title, limit: 1)
           .timeout(_titleLookupTimeout);
-      if (matches.isEmpty) return false;
-      final claim = OwnRecordingClaim(
-        projectId: projectId,
-        title: title,
-        userId: userId,
-        recordedAt: recordedAt,
-        fileSizeBytes: await _audioSize(),
-      );
-      return isTitleTaken(
-        matches
-            .where((r) => !isOwnServerRecording(r, claim))
-            .map((r) => r.title),
-        title,
-      );
+      return isTitleTaken(matches.map((r) => r.title), title);
     } catch (_) {
       return false;
-    }
-  }
-
-  Future<int> _audioSize() async {
-    try {
-      return await file_ops.fileLength(widget.result.filePath);
-    } catch (_) {
-      return 0;
     }
   }
 
@@ -555,13 +528,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
       existing: _existingTitles,
     );
 
-    final recordedAt = _recordedAt ??= DateTime.now();
-    if (await _titleTakenOnServer(
-      projectId,
-      resolvedTitle,
-      currentUserId,
-      recordedAt,
-    )) {
+    if (await _titleTakenOnServer(projectId, resolvedTitle)) {
       if (!mounted) return;
       setState(() => _isSaving = false);
       _showDuplicateTitleMessage(resolvedTitle);
@@ -570,17 +537,21 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     if (!mounted) return;
 
     if (kIsWeb) {
-      await _saveWebDirect(projectId, currentUserId, localeTag, recordedAt);
+      await _saveWebDirect(projectId, currentUserId, localeTag);
       return;
     }
 
     final repo = ref.read(localRecordingRepositoryProvider);
     final syncNotifier = ref.read(syncNotifierProvider.notifier);
 
-    final fileSize = await _audioSize();
+    int fileSize = 0;
+    try {
+      fileSize = await file_ops.fileLength(widget.result.filePath);
+    } catch (_) {}
 
     final id =
         '${DateTime.now().millisecondsSinceEpoch}_${widget.genreId.hashCode}';
+    final recordedAt = _recordedAt ??= DateTime.now();
 
     try {
       await repo.saveRecording(
@@ -632,7 +603,6 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     String projectId,
     String? currentUserId,
     String localeTag,
-    DateTime recordedAt,
   ) async {
     final l10n = AppLocalizations.of(context);
     final uploader = ref.read(directRecordingUploaderProvider);
@@ -656,6 +626,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
       final description = _descriptionController.text.trim().isEmpty
           ? null
           : _descriptionController.text.trim();
+      final recordedAt = _recordedAt ??= DateTime.now();
 
       final source = FileSource.fromBytes(
         bytes,

@@ -192,7 +192,14 @@ void main() {
         if (path == '/api/oc/recordings') {
           return request.method == 'POST'
               ? http.Response('title already used', 409)
-              : http.Response(jsonEncode([held]), 200);
+              : http.Response(
+                  jsonEncode(
+                    request.url.queryParameters['upload_status'] == 'local'
+                        ? [held]
+                        : [],
+                  ),
+                  200,
+                );
         }
         if (path == '/api/oc/recordings/upload-url') {
           return http.Response(
