@@ -33,6 +33,7 @@ class RecordingsListState {
   final bool onlyNeedsCleaning;
 
   final String searchQuery;
+  final String searchAnswered;
   final Set<String> leaving;
   final RecordingsView view;
   final int? missingOnServer;
@@ -54,6 +55,7 @@ class RecordingsListState {
     this.selectedUserId,
     this.onlyNeedsCleaning = false,
     this.searchQuery = '',
+    this.searchAnswered = '',
     this.leaving = const {},
     this.view = RecordingsView.all,
     this.missingOnServer,
@@ -76,6 +78,7 @@ class RecordingsListState {
     String? selectedUserId,
     bool? onlyNeedsCleaning,
     String? searchQuery,
+    String? searchAnswered,
     Set<String>? leaving,
     RecordingsView? view,
     int? missingOnServer,
@@ -112,6 +115,7 @@ class RecordingsListState {
           : (selectedUserId ?? this.selectedUserId),
       onlyNeedsCleaning: onlyNeedsCleaning ?? this.onlyNeedsCleaning,
       searchQuery: searchQuery ?? this.searchQuery,
+      searchAnswered: searchAnswered ?? this.searchAnswered,
       leaving: leaving ?? this.leaving,
       view: view ?? this.view,
       missingOnServer: clearMissingOnServer
@@ -204,7 +208,9 @@ class RecordingsListState {
 
     if (searchQuery.isNotEmpty) {
       final q = searchQuery.toLowerCase();
+      final served = searchAnswered == searchQuery;
       list = list.where((r) {
+        if (served && r.serverUploadStatus != null) return true;
         final title = (r.title ?? '').toLowerCase();
         final desc = (r.description ?? '').toLowerCase();
         return title.contains(q) || desc.contains(q);

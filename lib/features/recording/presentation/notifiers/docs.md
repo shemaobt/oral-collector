@@ -364,6 +364,8 @@ Path: @/lib/features/recording/presentation/notifiers
   reads by id the same way, so another person's unsent recording opens as not
   found.
   From the keystroke until the answer the list shows the still shapes.
+  The rows the server answered for the text shown (`searchAnswered`) stay as
+  it sent them; the text sieves only the device's rows (ENG-3172).
   Offline the text sieves the list as it was without a search (the pages the
   server answered unsearched plus the device's rows); a list a search
   narrowed is never that base. Opened offline, the device's rows.

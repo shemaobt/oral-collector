@@ -12,8 +12,9 @@ Path: @/lib/features/recording/presentation/widgets
   (`CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`, ENG-374),
   recording flow widgets
   (segment cards, waveforms, finalizing overlays, recording step), the list
-  card and the pending-web-upload card, and the hero player + playback
-  controls.
+  card, the wide window's table of recordings (`RecordingsTable`, on the
+  kit's `AppTable`, with the row's one state mark), the pending-web-upload
+  card, and the hero player + playback controls.
 - These widgets are leaf consumers: they `ref.watch` notifiers and
   data-layer providers but do not own long-lived resources. Anything
   that must survive a widget rebuild (the active `AudioPlayer`, the
