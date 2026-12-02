@@ -221,12 +221,22 @@ String formatPositionMS(Duration d) {
   return '$m:$s';
 }
 
-String formatDayAndMonth(DateTime date, String locale) =>
-    recordingDayAndMonth(locale, date).replaceAll(RegExp(r'[,،]?\s*$'), '');
+String _knownDateLocale(String locale) => intl.Intl.verifiedLocale(
+  locale,
+  intl.DateFormat.localeExists,
+  onFailure: (_) => 'en',
+)!;
 
-String formatDayAndTime(DateTime date, String locale) =>
-    '${recordingDayAndMonth(locale, date)}'
-    '${intl.DateFormat.jm(locale).format(date)}';
+String formatDayAndMonth(DateTime date, String locale) => recordingDayAndMonth(
+  _knownDateLocale(locale),
+  date,
+).replaceAll(RegExp(r'[,،]?\s*$'), '');
+
+String formatDayAndTime(DateTime date, String locale) {
+  final known = _knownDateLocale(locale);
+  return '${recordingDayAndMonth(known, date)}'
+      '${intl.DateFormat.jm(known).format(date)}';
+}
 
 String formatLength(double totalSeconds) {
   final seconds = totalSeconds.round();
