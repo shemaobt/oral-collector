@@ -26,7 +26,6 @@ import '../../../shared/widgets/still_rows.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/language.dart';
-import '../domain/repositories/project_repository.dart';
 import 'notifiers/project_notifier.dart';
 
 Future<bool?> showCreateProjectSheet(BuildContext context) {
@@ -73,24 +72,12 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
   }
 
   Future<void> _pickLanguage() async {
-    final languages = ref.read(projectNotifierProvider).languages;
     final result = await showAppSheet<Language>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 600),
-      builder: (_) => _LanguagePickerSheet(
-        languages: languages,
-        selected: _selectedLanguage,
-        projectRepo: ref.read(projectRepositoryProvider),
-        onLanguageCreated: (lang) {
-          final current = ref.read(projectNotifierProvider).languages;
-          ref.read(projectNotifierProvider.notifier).setLanguages([
-            ...current,
-            lang,
-          ]);
-        },
-      ),
+      builder: (_) => _LanguagePickerSheet(selected: _selectedLanguage),
     );
     if (result != null) {
       setState(() => _selectedLanguage = result);
@@ -275,24 +262,17 @@ class _Labelled extends StatelessWidget {
   }
 }
 
-class _LanguagePickerSheet extends StatefulWidget {
-  const _LanguagePickerSheet({
-    required this.languages,
-    required this.selected,
-    required this.projectRepo,
-    required this.onLanguageCreated,
-  });
+class _LanguagePickerSheet extends ConsumerStatefulWidget {
+  const _LanguagePickerSheet({required this.selected});
 
-  final List<Language> languages;
   final Language? selected;
-  final ProjectRepository projectRepo;
-  final void Function(Language) onLanguageCreated;
 
   @override
-  State<_LanguagePickerSheet> createState() => _LanguagePickerSheetState();
+  ConsumerState<_LanguagePickerSheet> createState() =>
+      _LanguagePickerSheetState();
 }
 
-class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
+class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
   final _searchController = TextEditingController();
   String _query = '';
 
@@ -310,10 +290,10 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
     super.dispose();
   }
 
-  List<Language> get _filtered {
-    if (_query.isEmpty) return widget.languages;
-    final q = _query.toLowerCase();
-    return widget.languages.where((l) {
+  List<Language> _filtered(List<Language> languages) {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return languages;
+    return languages.where((l) {
       return l.name.toLowerCase().contains(q) ||
           l.code.toLowerCase().contains(q);
     }).toList();
@@ -324,12 +304,18 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
 
     setState(() => _isCreatingLanguage = true);
 
+    final projects = ProviderScope.containerOf(context);
     try {
-      final lang = await widget.projectRepo.createLanguage(
-        name: _newNameController.text.trim(),
-        code: _newCodeController.text.trim().toLowerCase(),
-      );
-      widget.onLanguageCreated(lang);
+      final lang = await projects
+          .read(projectRepositoryProvider)
+          .createLanguage(
+            name: _newNameController.text.trim(),
+            code: _newCodeController.text.trim().toLowerCase(),
+          );
+      projects.read(projectNotifierProvider.notifier).setLanguages([
+        ...projects.read(projectNotifierProvider).languages,
+        lang,
+      ]);
       if (!mounted) return;
       Navigator.of(context).pop(lang);
     } on Exception catch (e) {
@@ -341,15 +327,21 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
 
   Widget _buildList(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final filtered = _filtered;
+    final state = ref.watch(projectNotifierProvider);
+    final filtered = _filtered(state.languages);
     final window = AppWindow.contains(context);
+    final keyboard = MediaQuery.of(context).viewInsets.bottom;
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.7,
+        maxHeight: MediaQuery.of(context).size.height * 0.7 + keyboard,
       ),
       child: SafeArea(
         top: false,
-        minimum: EdgeInsets.only(bottom: window ? 0 : 54),
+        minimum: EdgeInsets.only(
+          bottom: keyboard > 0
+              ? keyboard + SpacingScale.s16
+              : (window ? 0 : 54),
+        ),
         child: Padding(
           padding: window
               ? EdgeInsets.zero
@@ -368,30 +360,32 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
               AppField(
                 controller: _searchController,
                 hint: l10n.project_searchLanguages,
-                prefixIcon: BrushSign(
-                  Sign.search,
-                  size: 18,
-                  color: AppColors.of(context).secondary,
+                prefixIcon: Center(
+                  widthFactor: 1,
+                  child: BrushSign(
+                    Sign.search,
+                    size: 18,
+                    color: AppColors.of(context).secondary,
+                  ),
                 ),
                 onChanged: (v) => setState(() => _query = v),
                 onCard: true,
               ),
-              if (widget.languages.isEmpty)
-                const StillRows()
-              else if (filtered.isEmpty)
-                _NoMatch(
-                  query: _query.trim(),
-                  onAdd: () {
-                    _newNameController.text = _query.trim();
-                    setState(() => _isAddingNew = true);
-                  },
-                )
-              else
-                Flexible(
-                  child: ListView(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (state.languages.isEmpty && state.isLoading)
+                        const StillRows()
+                      else if (filtered.isEmpty && state.languages.isNotEmpty)
+                        _NoMatch(
+                          query: _query.trim(),
+                          onAdd: () {
+                            _newNameController.text = _query.trim();
+                            setState(() => _isAddingNew = true);
+                          },
+                        ),
                       for (final (index, lang) in filtered.indexed) ...[
                         if (index > 0) const AppRule(),
                         _LanguageRow(
@@ -400,19 +394,21 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
                           onTap: () => Navigator.of(context).pop(lang),
                         ),
                       ],
+                      if (filtered.isNotEmpty || state.languages.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 18),
+                          child: AppButton(
+                            label: l10n.project_addNewLanguage,
+                            sign: Sign.plus,
+                            tone: HandCutButtonTone.quietOnCard,
+                            onPressed: () =>
+                                setState(() => _isAddingNew = true),
+                          ),
+                        ),
                     ],
                   ),
                 ),
-              if (filtered.isNotEmpty || widget.languages.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: SpacingScale.s8),
-                  child: AppButton(
-                    label: l10n.project_addNewLanguage,
-                    sign: Sign.plus,
-                    tone: HandCutButtonTone.quietOnCard,
-                    onPressed: () => setState(() => _isAddingNew = true),
-                  ),
-                ),
+              ),
             ],
           ),
         ),
@@ -614,9 +610,12 @@ class _NoMatch extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AppTile(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      padding: const EdgeInsets.symmetric(
+        horizontal: SpacingScale.s20,
+        vertical: SpacingScale.s24,
+      ),
       child: Column(
-        spacing: 12,
+        spacing: SpacingScale.s12,
         children: [
           const AppDisc(
             size: DiscSize.big,
