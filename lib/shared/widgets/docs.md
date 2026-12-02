@@ -272,6 +272,7 @@ Path: @/lib/shared/widgets
   `noticeStay` even under less motion, leaves in `fast`; a live region. An
   `action` (word and callback; `.undo` says «Desfazer») at its end keeps it
   `noticeStayAction` and runs once, on a tap. A downward swipe sends it away.
+  `onGone` runs once it is off screen, whether it left or a new one replaced it.
   It stands 10 above the safe area, the keyboard and the bar of a visible
   `QuickNoticeFloor` (the shell's body), read live; `quickNoticeOf(context)`
   takes a handle before an `await` to show one after the caller is gone;

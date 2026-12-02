@@ -17,7 +17,32 @@ import 'package:oral_collector/shared/widgets/app_button.dart';
 
 import '../../../../support/text_scale.dart';
 
-class _Player extends Mock implements AudioPlayer {}
+class _Player extends Fake implements AudioPlayer {
+  bool _playing = false;
+
+  @override
+  PlayerState get playerState => PlayerState(_playing, ProcessingState.ready);
+
+  @override
+  Stream<PlayerState> get playerStateStream => const Stream.empty();
+
+  @override
+  Future<Duration?> setAudioSource(
+    AudioSource source, {
+    bool preload = true,
+    int? initialIndex,
+    Duration? initialPosition,
+  }) async => null;
+
+  @override
+  Future<void> play() async => _playing = true;
+
+  @override
+  Future<void> pause() async => _playing = false;
+
+  @override
+  Future<void> dispose() async {}
+}
 
 final _saving = Completer<void>();
 
@@ -76,10 +101,6 @@ Future<_Player> _open(
   bool onlyOne = false,
 }) async {
   final player = _Player();
-  when(() => player.playerStateStream).thenAnswer((_) => const Stream.empty());
-  when(() => player.setAudioSource(any())).thenAnswer((_) async => null);
-  when(player.dispose).thenAnswer((_) async {});
-  when(player.pause).thenAnswer((_) async {});
   final now = DateTime.now();
   tester.view.physicalSize =
       (scale > 1 ? const Size(320, 640) : kPhoneSize) * 3;
@@ -220,6 +241,21 @@ void main() {
     ], unorderedEquals(['today', 'yesterday']));
   });
 
+  testWidgets('a «Descartar» after closing and reopening the sheet within 6 s '
+      'joins the same notice', (tester) async {
+    await _open(tester);
+
+    await _discard(tester, '0:45');
+    await tester.tap(find.bySemanticsLabel('Fechar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    await _discard(tester, '3:12');
+
+    expect(find.text('2 gravações descartadas'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('after the notice leaves, the count starts again at one', (
     tester,
   ) async {
@@ -236,10 +272,13 @@ void main() {
 
   testWidgets('a discarded row stops playing', (tester) async {
     final player = await _open(tester);
+    await tester.tap(find.bySemanticsLabel('Reproduzir áudio').last);
+    await tester.pump();
+    expect(player.playerState.playing, isTrue);
 
     await _discard(tester, '0:45');
 
-    verify(player.pause).called(1);
+    expect(player.playerState.playing, isFalse);
     await tester.pump(const Duration(seconds: 10));
   });
 
