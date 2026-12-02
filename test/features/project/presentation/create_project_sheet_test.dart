@@ -281,4 +281,36 @@ void main() {
     expect(find.text(_l10n.project_addAsNewLanguage('')), findsNothing);
     expect(find.text('ter'), findsOneWidget);
   });
+
+  testWidgets('closing the sheet while a language is created still keeps it '
+      'in the languages held', (tester) async {
+    final held = Completer<Language>();
+    when(
+      () => repo.createLanguage(
+        name: any(named: 'name'),
+        code: any(named: 'code'),
+      ),
+    ).thenAnswer((_) => held.future);
+    await openSheet(tester);
+    await openLanguages(tester);
+    await tester.tap(find.text(_l10n.project_addNewLanguage));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(fields.evaluate().length - 2), 'Kosraean');
+    await tester.enterText(fields.last, 'kos');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Add Language'));
+    await tester.pump();
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    const kosraean = Language(id: 'kos', name: 'Kosraean', code: 'kos');
+    held.complete(kosraean);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(container.read(projectNotifierProvider).languages, [
+      _terena,
+      kosraean,
+    ]);
+  });
 }

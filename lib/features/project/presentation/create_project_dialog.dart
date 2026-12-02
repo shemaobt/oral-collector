@@ -304,16 +304,16 @@ class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
 
     setState(() => _isCreatingLanguage = true);
 
+    final projects = ProviderScope.containerOf(context);
     try {
-      final lang = await ref
+      final lang = await projects
           .read(projectRepositoryProvider)
           .createLanguage(
             name: _newNameController.text.trim(),
             code: _newCodeController.text.trim().toLowerCase(),
           );
-      final notifier = ref.read(projectNotifierProvider.notifier);
-      notifier.setLanguages([
-        ...ref.read(projectNotifierProvider).languages,
+      projects.read(projectNotifierProvider.notifier).setLanguages([
+        ...projects.read(projectNotifierProvider).languages,
         lang,
       ]);
       if (!mounted) return;
