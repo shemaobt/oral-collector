@@ -1,6 +1,7 @@
 // ignore_for_file: only_kit_pieces
 import 'dart:async';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,11 +45,13 @@ import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
 import 'widgets/active_filter_line.dart';
+import 'widgets/empty_project_card.dart';
 import 'widgets/filter_sheet.dart';
 import 'widgets/finish_recording_first.dart';
 import 'widgets/import_drop_zone.dart';
 import 'widgets/pending_web_uploads_banner.dart';
 import 'widgets/recording_row.dart';
+import 'widgets/recordings_table.dart';
 
 @Preview(name: 'Recordings List', wrapper: previewWrapper)
 Widget recordingsListPreview() => const RecordingsListScreen();
@@ -215,6 +218,30 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     }
   }
 
+  Future<void> _open(LocalRecordingEntity recording) async {
+    await openScreen<void>(context, ref, '/recording/${recording.id}');
+    unawaited(
+      ref.read(recordingsListNotifierProvider.notifier).fetchRecordings(),
+    );
+  }
+
+  void _importDropped(List<XFile> files) {
+    if (!mounted || refusedWhileRecording(context, ref)) return;
+    context.push<void>('/import-file', extra: files);
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    ref.read(recordingsListNotifierProvider.notifier).setSearchQuery('');
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    ref
+        .read(recordingsListNotifierProvider.notifier)
+        .clearAllFilters(clearSearch: true);
+  }
+
   void _refreshAll() {
     final isOnline = ref.read(syncNotifierProvider).isOnline;
     ref.read(recordingsListNotifierProvider.notifier).fetchRecordings();
@@ -326,6 +353,15 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                   label: Text(l10n.home_browseProjects),
                 ),
               )
+            : ref.watch(isWebPlatformProvider) &&
+                  MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint
+            ? _wideList(
+                context,
+                listState,
+                activeProject.id,
+                offline: isOffline,
+                unanswered: pendencyUnanswered,
+              )
             : CustomScrollView(
                 controller: _scrollController,
                 slivers: [
@@ -346,12 +382,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       onChanged: (value) => ref
                           .read(recordingsListNotifierProvider.notifier)
                           .setSearchQuery(value),
-                      onClear: () {
-                        _searchController.clear();
-                        ref
-                            .read(recordingsListNotifierProvider.notifier)
-                            .setSearchQuery('');
-                      },
+                      onClear: _clearSearch,
                     ),
                   ),
 
@@ -368,12 +399,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         ),
                         child: ActiveFilterLine(
                           onOpen: () => _openFilters(context, activeProject.id),
-                          onClear: () {
-                            _searchController.clear();
-                            ref
-                                .read(recordingsListNotifierProvider.notifier)
-                                .clearAllFilters(clearSearch: true);
-                          },
+                          onClear: _clearFilters,
                         ),
                       ),
                     ),
@@ -449,16 +475,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                           child: pendencyUnanswered
                               ? _MissingUnanswered(offline: isOffline)
                               : ImportDropZone(
-                                  onFilesDropped: (files) {
-                                    if (!mounted) return;
-                                    if (refusedWhileRecording(context, ref)) {
-                                      return;
-                                    }
-                                    context.push<void>(
-                                      '/import-file',
-                                      extra: files,
-                                    );
-                                  },
+                                  onFilesDropped: _importDropped,
                                   hoverLabel: l10n.import_dropHint,
                                   child: EmptyState(
                                     icon: LucideIcons.mic,
@@ -502,21 +519,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                       child: RecordingRow(
                                         recording: recording,
                                         showsMissing: missingView,
-                                        onTap: () async {
-                                          await openScreen<void>(
-                                            context,
-                                            ref,
-                                            '/recording/${recording.id}',
-                                          );
-                                          unawaited(
-                                            ref
-                                                .read(
-                                                  recordingsListNotifierProvider
-                                                      .notifier,
-                                                )
-                                                .fetchRecordings(),
-                                          );
-                                        },
+                                        onTap: () => _open(recording),
                                       ),
                                     ),
                                   );
@@ -579,6 +582,137 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       ),
     );
   }
+
+  Widget _wideList(
+    BuildContext context,
+    RecordingsListState state,
+    String projectId, {
+    required bool offline,
+    required bool unanswered,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final notifier = ref.read(recordingsListNotifierProvider.notifier);
+    final shown = state.shownRecordings;
+    final filtered = state.activeFilterCount > 0;
+    const sides = EdgeInsetsDirectional.only(start: 28, end: 12);
+    return CustomScrollView(
+      controller: _scrollController,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            28,
+            MediaQuery.paddingOf(context).top + 20,
+            12,
+            18,
+          ),
+          sliver: SliverList.list(
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.recordings_title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.displayMedium
+                            ?.copyWith(color: AppColors.of(context).foreground),
+                      ),
+                    ),
+                    AppButton(
+                      label: l10n.recordings_import,
+                      sign: Sign.import,
+                      tone: HandCutButtonTone.quiet,
+                      size: HandCutButtonSize.small,
+                      onPressed: () => _import(context, ref),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              if (offline) StatusBanner.offline(l10n),
+              const PendingWebUploadsBanner(),
+              Row(
+                spacing: 14,
+                children: [
+                  Expanded(
+                    child: _SearchField(
+                      controller: _searchController,
+                      hasQuery: state.searchQuery.isNotEmpty,
+                      onChanged: notifier.setSearchQuery,
+                      onClear: _clearSearch,
+                      padding: EdgeInsets.zero,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 320,
+                    child: _ViewSelector(
+                      state: state,
+                      padding: EdgeInsets.zero,
+                    ),
+                  ),
+                  AppButton(
+                    label: l10n.filters_sheetTitle,
+                    sign: Sign.filter,
+                    tone: filtered
+                        ? HandCutButtonTone.ink
+                        : HandCutButtonTone.quiet,
+                    size: HandCutButtonSize.small,
+                    onPressed: () => _openFilters(context, projectId),
+                  ),
+                ],
+              ),
+              if (filtered)
+                Padding(
+                  padding: const EdgeInsets.only(top: SpacingScale.s12),
+                  child: ActiveFilterLine(
+                    onOpen: () => _openFilters(context, projectId),
+                    onClear: _clearFilters,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SliverPadding(
+          padding: sides,
+          sliver: state.loading
+              ? const SliverToBoxAdapter(child: StillRows())
+              : shown.isEmpty
+              ? SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: unanswered
+                      ? _MissingUnanswered(offline: offline)
+                      : ImportDropZone(
+                          onFilesDropped: _importDropped,
+                          hoverLabel: l10n.import_dropHint,
+                          child: const Align(
+                            alignment: Alignment.topCenter,
+                            child: EmptyProjectCard(),
+                          ),
+                        ),
+                )
+              : SliverToBoxAdapter(
+                  child: RecordingsTable(recordings: shown, onOpen: _open),
+                ),
+        ),
+        if (!state.loading && shown.isNotEmpty)
+          SliverPadding(
+            padding: sides.add(const EdgeInsets.only(top: 16, bottom: 40)),
+            sliver: SliverToBoxAdapter(
+              child: Text(
+                state.checking ? '' : _endLine(l10n, state, offline: offline),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 13,
+                  color: AppColors.of(context).secondary,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 String _endLine(
@@ -605,6 +739,11 @@ String _tally(AppLocalizations l10n, RecordingsListState state) {
     final total when narrowed => l10n.recordings_shownOfTotal(loaded, total),
     final total => l10n.recordings_count(more ? total : shown),
   };
+}
+
+void _import(BuildContext context, WidgetRef ref) {
+  if (refusedWhileRecording(context, ref)) return;
+  openScreen<void>(context, ref, '/import-file');
 }
 
 Future<void> _openFilters(BuildContext context, String projectId) =>
@@ -653,10 +792,7 @@ class _Header extends ConsumerWidget {
           semanticLabel: l10n.recordings_importAudio,
           size: RoundButtonSize.small,
           tone: RoundButtonTone.resting,
-          onPressed: () {
-            if (refusedWhileRecording(context, ref)) return;
-            openScreen<void>(context, ref, '/import-file');
-          },
+          onPressed: () => _import(context, ref),
         ),
         RoundButton.sign(
           sign: Sign.filter,
@@ -672,10 +808,18 @@ class _Header extends ConsumerWidget {
   }
 }
 
+const _phoneLine = EdgeInsets.fromLTRB(
+  SpacingScale.s16,
+  SpacingScale.s16,
+  SpacingScale.s16,
+  0,
+);
+
 class _ViewSelector extends ConsumerWidget {
-  const _ViewSelector({required this.state});
+  const _ViewSelector({required this.state, this.padding = _phoneLine});
 
   final RecordingsListState state;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -686,12 +830,7 @@ class _ViewSelector extends ConsumerWidget {
         ? const [RecordingsView.all, RecordingsView.missing]
         : RecordingsView.values;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        SpacingScale.s16,
-        SpacingScale.s16,
-        SpacingScale.s16,
-        0,
-      ),
+      padding: padding,
       child: AppSelector(
         labels: [
           l10n.recordings_viewAll,
@@ -718,24 +857,21 @@ class _SearchField extends StatelessWidget {
     required this.hasQuery,
     required this.onChanged,
     required this.onClear,
+    this.padding = _phoneLine,
   });
 
   final TextEditingController controller;
   final bool hasQuery;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        SpacingScale.s16,
-        SpacingScale.s16,
-        SpacingScale.s16,
-        0,
-      ),
+      padding: padding,
       child: AppField(
         controller: controller,
         onChanged: onChanged,

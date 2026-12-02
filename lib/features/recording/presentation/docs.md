@@ -30,6 +30,10 @@ Path: @/lib/features/recording/presentation
   `pendencyKindForCode` so an unrecognized code opens the list unfiltered
   instead of forwarding a value the server would 422 on (see
   [../../project/data/docs.md](../../project/data/docs.md) for the counters).
+  On the web from `AppShell.wideBreakpoint` (1024 px) `RecordingsListScreen`
+  lays out «Buscar», «Tudo · Falta algo» and «Filtrar» on one line and the
+  recordings as `RecordingsTable` (ENG-3172); under it, and on every phone or
+  tablet, the phone list.
   `RecordingsListScreen` re-applies that parameter, and the genre and
   subcategory, from `didUpdateWidget`, not only from `initState`: the tab keeps
   its `State` alive across visits, so without it a filter from an earlier visit

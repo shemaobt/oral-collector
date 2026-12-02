@@ -17,6 +17,7 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -72,6 +73,9 @@ class _FakeLocal implements LocalRecordingRepository {
       const [];
 
   @override
+  Future<List<LocalRecording>> getPendingWebUploads() async => const [];
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
 }
@@ -107,8 +111,10 @@ Future<GoRouter> _pumpList(
   WidgetTester tester,
   _GatedApi api, {
   List<String>? opened,
+  double width = 390,
+  bool web = false,
 }) async {
-  tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+  tester.view.physicalSize = Size(width * 3, 844 * 3);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(() {
     tester.view.resetPhysicalSize();
@@ -139,6 +145,7 @@ Future<GoRouter> _pumpList(
         projectNotifierProvider.overrideWith(_FakeProjectNotifier.new),
         genreNotifierProvider.overrideWith(_FakeGenreNotifier.new),
         syncNotifierProvider.overrideWith(_OnlineSync.new),
+        isWebPlatformProvider.overrideWithValue(web),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -237,5 +244,32 @@ void main() {
     await tester.tap(find.text('Story 2'));
     await tester.pumpAndSettle();
     expect(opened, ['r2']);
+  });
+
+  testWidgets('on the web from 1024 px the recordings are a table', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    await _pumpList(
+      tester,
+      _GatedApi(2),
+      opened: opened,
+      width: 1024,
+      web: true,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Recording'), findsOneWidget);
+
+    await tester.tap(find.text('Story 1'));
+    await tester.pumpAndSettle();
+    expect(opened, ['r1']);
+  });
+
+  testWidgets('on the web under 1024 px the phone list', (tester) async {
+    await _pumpList(tester, _GatedApi(2), width: 1023, web: true);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Story 1'), findsOneWidget);
+    expect(find.text('Recording'), findsNothing);
   });
 }
