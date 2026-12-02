@@ -57,6 +57,7 @@ import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/notice_fill.dart';
+import '../../support/refused_microphone.dart';
 import '../../support/router_app.dart';
 
 class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
@@ -953,23 +954,42 @@ void main() {
 
     testWidgets('with the microphone refused a tap opens the blocked screen '
         'and starts no session', (tester) async {
-      when(() => recorder.hasPermission()).thenAnswer((_) async => false);
-      final app = await tapDisc(tester);
+      refuseMicrophone(addTearDown);
+      final app = await tapDisc(
+        tester,
+        alsoOverride: [isWebPlatformProvider.overrideWithValue(false)],
+      );
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.byType(MicrophoneBlockedScreen), findsOneWidget);
       expect(app.read(recordingSessionNotifierProvider).sessionId, isNull);
-      expect(await sessions(), isEmpty);
+      expect(
+        (await sessions()).map((s) => s.status),
+        everyElement('discarded'),
+      );
+      await leave(tester, app);
+    });
+
+    testWidgets('on the web a refused microphone opens no blocked screen', (
+      tester,
+    ) async {
+      when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+      final app = await tapDisc(tester);
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(MicrophoneBlockedScreen), findsNothing);
+      expect(app.read(recordingSessionNotifierProvider).sessionId, isNull);
       await leave(tester, app);
     });
 
     testWidgets('on the blocked screen, Abrir ajustes opens the phone '
         'settings and close goes Home', (tester) async {
-      when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+      refuseMicrophone(addTearDown);
       var opened = 0;
       final app = await tapDisc(
         tester,
         alsoOverride: [
+          isWebPlatformProvider.overrideWithValue(false),
           openAppSettingsProvider.overrideWithValue(() async => opened++),
         ],
       );

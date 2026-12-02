@@ -184,7 +184,17 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           TickerMode.getValuesNotifier(context).value.enabled &&
           ModalRoute.of(context)?.isActive != false,
     );
-    if (mounted && notifier.isMicrophoneBlocked()) {
+    _openBlockedScreenIfRefused(notifier);
+  }
+
+  Future<void> _handleResume(RecordingSessionNotifier notifier) async {
+    await notifier.resumeRecording();
+    _openBlockedScreenIfRefused(notifier);
+  }
+
+  void _openBlockedScreenIfRefused(RecordingSessionNotifier notifier) {
+    if (!mounted || ref.read(isWebPlatformProvider)) return;
+    if (notifier.isMicrophoneBlocked()) {
       unawaited(context.push('/microphone-blocked'));
     }
   }
@@ -558,7 +568,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                         : l10n.recording_pause,
                     semanticLabel: paused ? l10n.recording_resumeSpoken : null,
                     onTap: () => paused
-                        ? notifier.resumeRecording()
+                        ? _handleResume(notifier)
                         : notifier.pauseRecording(),
                   ),
                   ControlButton.stop(
