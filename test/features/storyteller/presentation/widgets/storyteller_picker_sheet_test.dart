@@ -51,7 +51,7 @@ final _jorge = _person('3', 'Seu Jorge', 'Nonoai');
 final _iraci = _person('4', 'Dona Iraci', 'Rio da Várzea');
 final _teresa = _person('5', 'Dona Teresa', null);
 
-Future<Storyteller? Function()> _open(
+Future<Object? Function()> _open(
   WidgetTester t, {
   List<Storyteller> held = const [],
   List<Storyteller> recent = const [],
@@ -59,7 +59,7 @@ Future<Storyteller? Function()> _open(
   String? chosenId,
   bool showAddNew = false,
 }) async {
-  Storyteller? picked;
+  Object? picked;
   await t.pumpWidget(
     ProviderScope(
       overrides: [
@@ -85,7 +85,7 @@ Future<Storyteller? Function()> _open(
         ],
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () async => picked = await showAppSheet<Storyteller?>(
+            onPressed: () async => picked = await showAppSheet<Object?>(
               context: context,
               isScrollControlled: true,
               scrollable: false,
@@ -120,6 +120,15 @@ void main() {
     expect(
       t.getTopLeft(find.text('Dona Iraci')).dy,
       lessThan(t.getTopLeft(find.text('Seu Joaquim')).dy),
+    );
+  });
+
+  testWidgets('recent ones keep the order they were given in', (t) async {
+    await _open(t, held: everyone, recent: [_iraci, _antonio]);
+
+    expect(
+      t.getTopLeft(find.text('Dona Iraci')).dy,
+      lessThan(t.getTopLeft(find.text('Seu Antônio')).dy),
     );
   });
 
@@ -173,6 +182,20 @@ void main() {
     await t.tap(find.text('Seu Jorge'));
     await t.pumpAndSettle();
 
-    expect(picked()?.id, '3');
+    expect((picked() as Storyteller).id, '3');
+  });
+
+  testWidgets('in a window «Novo narrador» asks the caller to open the form', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(1280, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final picked = await _open(t, held: everyone, showAddNew: true);
+
+    await t.tap(find.text('Novo narrador'));
+    await t.pumpAndSettle();
+
+    expect(picked(), isA<NewStorytellerRequest>());
   });
 }
