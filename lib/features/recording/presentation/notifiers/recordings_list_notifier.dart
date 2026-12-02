@@ -34,8 +34,6 @@ const _confirmDeletedConcurrency = 6;
 
 const _searchPause = Duration(milliseconds: 300);
 
-const _searchLimit = 200;
-
 final recordingsListNotifierProvider =
     NotifierProvider<RecordingsListNotifier, RecordingsListState>(
       RecordingsListNotifier.new,
@@ -72,6 +70,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   final Map<String, int> _deletedAtGeneration = {};
   int _previewAsk = 0;
   Timer? _searchWait;
+  String _asked = '';
 
   @override
   RecordingsListState build() {
@@ -236,7 +235,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       projectId: projectId,
       filter: state.filter,
       anyMissing: state.view == RecordingsView.missing,
-      search: _sentSearch,
+      search: state.searchQuery,
     );
     final answered = _answered;
     final sameProject = _numbersProject == projectId;
@@ -250,6 +249,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _askNumbers(projectId, gen, online: online);
       return;
     }
+    _asked = question.search;
     final held = answered == question && state.recordings.isNotEmpty;
 
     // Reset isLoadingMore here so a superseded in-flight loadMore that bails on
@@ -410,7 +410,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         limit: _pageSize,
         anyReviewFlag: state.view == RecordingsView.missing,
         filter: state.filter,
-        search: _answered?.search ?? '',
+        search: _asked,
       );
       // A fetchRecordings started after us reset the list and offset; applying
       // this page now would append a stale page, so discard it.
@@ -547,7 +547,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     // discards the stale list, not the deletes done on the way to building it.
     final filter = state.filter;
     final anyMissing = state.view == RecordingsView.missing;
-    final search = _sentSearch;
+    final search = state.searchQuery;
 
     final serverRecordings = await _apiRepo.listRecordings(
       projectId,
@@ -807,7 +807,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final view = chosen == RecordingsView.waiting && _onWeb
         ? RecordingsView.all
         : chosen;
-    _searchWait?.cancel();
     state = state.copyWith(view: view);
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
     if (view != RecordingsView.waiting) {
@@ -817,22 +816,15 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
-  String get _sentSearch {
-    final query = state.searchQuery;
-    return query.length > _searchLimit
-        ? query.substring(0, _searchLimit)
-        : query;
-  }
-
-  bool get _deviceAnswers =>
-      state.view == RecordingsView.waiting ||
-      !ref.read(syncNotifierProvider).isOnline;
-
   void setSearchQuery(String query) {
     state = state.copyWith(searchQuery: query);
     _searchWait?.cancel();
-    if (_deviceAnswers || _sentSearch == _answered?.search) return;
-    _searchWait = Timer(_searchPause, fetchRecordings);
+    if (state.view == RecordingsView.waiting) return;
+    if (state.searchQuery.isEmpty) {
+      unawaited(fetchRecordings());
+    } else {
+      _searchWait = Timer(_searchPause, fetchRecordings);
+    }
   }
 
   Future<void> setStorytellerFilter(String? storytellerId) async {
@@ -877,7 +869,8 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   Future<int?> _countMatching(RecordingFilter filter) async {
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
     if (projectId == null) return null;
-    if (_deviceAnswers) {
+    final online = ref.read(syncNotifierProvider).isOnline;
+    if (!online || state.view == RecordingsView.waiting) {
       return state.withFilter(filter).shownRecordings.length;
     }
     try {
@@ -885,7 +878,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         projectId,
         anyReviewFlag: state.view == RecordingsView.missing,
         filter: filter,
-        search: _sentSearch,
+        search: state.searchQuery,
       );
     } catch (e, st) {
       _reportUnexpected(e, st);

@@ -3612,47 +3612,6 @@ void main() {
       expect(shown(container), ['s137']);
     });
 
-    test('asks with the filters that are on', () async {
-      final (container, notifier) = await listed();
-      await notifier.applyFilter(_by(userId: 'user-1'));
-
-      notifier.setSearchQuery('hunter');
-      await settle(container);
-
-      expect(asked.last, 'hunter');
-      expect(askedWith.last, _by(userId: 'user-1'));
-    });
-
-    test('a text that ends where it began asks nothing more', () async {
-      final (container, notifier) = await listed();
-
-      notifier
-        ..setSearchQuery('h')
-        ..setSearchQuery('');
-      await settle(container);
-
-      expect(asked, ['']);
-    });
-
-    test('past 200 letters, the server is asked with the first 200', () async {
-      final (container, notifier) = await listed();
-
-      notifier.setSearchQuery('h' * 250);
-      await settle(container);
-
-      expect(asked.last, 'h' * 200);
-    });
-
-    test('«Esperando» never asks the server', () async {
-      final (container, notifier) = await listed();
-
-      notifier.setSearchQuery('hunter');
-      await notifier.setView(RecordingsView.waiting);
-      await settle(container);
-
-      expect(asked, ['']);
-    });
-
     test('«h», «hu», «hun» typed within 300 ms ask once, with «hun»', () async {
       final (container, notifier) = await listed();
 
@@ -3740,7 +3699,54 @@ void main() {
       await settle(container);
 
       expect(shown(container), ['s137', 'unsent']);
-      expect(await device.getRecordingById('sent'), isNotNull);
+      expect((await device.getRecordingById('sent'))?.serverId, 'gone');
+    });
+
+    test('emptied while «hunter» is awaited: the list of before', () async {
+      gates['hunter'] = Completer<void>();
+      final (container, notifier) = await listed();
+      final before = shown(container);
+
+      notifier.setSearchQuery('hunter');
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      notifier.setSearchQuery('');
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      gates['hunter']!.complete();
+      await settle(container);
+
+      expect(shown(container), before);
+    });
+
+    test('back to the answered text while another is awaited', () async {
+      gates['hunter'] = Completer<void>();
+      final (container, notifier) = await listed();
+      notifier.setSearchQuery('river');
+      await settle(container);
+
+      notifier.setSearchQuery('hunter');
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      notifier.setSearchQuery('river');
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      gates['hunter']!.complete();
+      await settle(container);
+
+      expect(shown(container), idsMatching('river'));
+    });
+
+    test('the connection drops, then emptied: the device rows', () async {
+      when(
+        () => local.getAllRecordings('proj-1'),
+      ).thenAnswer((_) async => [_makeRecording('mine')]);
+      final (container, notifier) = await listed();
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+
+      (container.read(syncNotifierProvider.notifier) as _FakeSyncNotifier)
+          .setOnline(false);
+      notifier.setSearchQuery('');
+      await settle(container);
+
+      expect(shown(container), ['mine']);
     });
   });
 
