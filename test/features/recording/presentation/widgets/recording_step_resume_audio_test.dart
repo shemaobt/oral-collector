@@ -121,6 +121,7 @@ void main() {
       );
       await tester.pumpWidget(_harness(spy));
       await tester.pump();
+      expect(find.textContaining('Low space.'), findsNothing);
 
       _drive(tester, _backgroundRoundTrip);
       await tester.pump();
