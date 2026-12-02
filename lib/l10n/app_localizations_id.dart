@@ -1121,6 +1121,33 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_title => 'Impor Audio';
 
   @override
+  String get import_introTitle => 'Bawa audio dari perangkat';
+
+  @override
+  String get import_introNote => 'Anda melengkapi data nanti.';
+
+  @override
+  String get import_chooseFiles => 'Pilih berkas';
+
+  @override
+  String get import_formatsLine =>
+      'MP3, WAV, M4A atau OGG · hingga 2 GB per berkas';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Membaca $count audio…',
+      one: 'Membaca 1 audio…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'Membaca audio';
+
+  @override
   String get import_selectGenre => 'Pilih Genre';
 
   @override

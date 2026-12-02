@@ -335,6 +335,19 @@
   "trim_volumeNormal": "Kawaida",
   "trim_volumeLouder": "Juu zaidi",
   "import_title": "Ingiza Sauti",
+  "import_introTitle": "Leta sauti kutoka kifaa",
+  "import_introNote": "Utakamilisha maelezo baadaye.",
+  "import_chooseFiles": "Chagua faili",
+  "import_formatsLine": "MP3, WAV, M4A au OGG · hadi GB 2 kila moja",
+  "import_reading": "{count, plural, =1{Inasoma sauti 1…} other{Inasoma sauti {count}…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "Inasoma sauti",
   "import_selectGenre": "Chagua Aina",
   "import_selectSubcategory": "Chagua Aina Ndogo",
   "import_selectRegister": "Chagua Rejista",

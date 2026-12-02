@@ -1150,6 +1150,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import_title => 'Importar Audio';
 
   @override
+  String get import_introTitle => 'Traer audios del dispositivo';
+
+  @override
+  String get import_introNote => 'Completas la ficha después.';
+
+  @override
+  String get import_chooseFiles => 'Elegir archivos';
+
+  @override
+  String get import_formatsLine => 'MP3, WAV, M4A u OGG · hasta 2 GB cada uno';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Leyendo $count audios…',
+      one: 'Leyendo 1 audio…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'Leyendo los audios';
+
+  @override
   String get import_selectGenre => 'Seleccionar Género';
 
   @override

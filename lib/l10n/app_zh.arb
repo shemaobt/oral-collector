@@ -380,6 +380,19 @@
   "trim_volumeNormal": "正常",
   "trim_volumeLouder": "更大",
   "import_title": "导入音频",
+  "import_introTitle": "从设备带入音频",
+  "import_introNote": "详细信息稍后再填写。",
+  "import_chooseFiles": "选择文件",
+  "import_formatsLine": "MP3、WAV、M4A 或 OGG · 每个最大 2 GB",
+  "import_reading": "{count, plural, =1{正在读取 1 个音频…} other{正在读取 {count} 个音频…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "正在读取音频",
   "import_selectGenre": "选择体裁",
   "import_selectSubcategory": "选择子类别",
   "import_selectRegister": "选择语域",

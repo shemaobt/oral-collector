@@ -335,6 +335,19 @@
   "trim_volumeNormal": "보통",
   "trim_volumeLouder": "크게",
   "import_title": "오디오 가져오기",
+  "import_introTitle": "기기에서 오디오 가져오기",
+  "import_introNote": "정보는 나중에 채우면 됩니다.",
+  "import_chooseFiles": "파일 선택",
+  "import_formatsLine": "MP3, WAV, M4A 또는 OGG · 파일당 최대 2GB",
+  "import_reading": "{count, plural, =1{오디오 1개 읽는 중…} other{오디오 {count}개 읽는 중…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "오디오를 읽는 중",
   "import_selectGenre": "장르 선택",
   "import_selectSubcategory": "하위 분류 선택",
   "import_selectRegister": "사용역 선택",

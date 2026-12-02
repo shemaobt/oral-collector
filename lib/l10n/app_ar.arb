@@ -335,6 +335,19 @@
   "trim_volumeNormal": "عادي",
   "trim_volumeLouder": "أعلى",
   "import_title": "استيراد الصوت",
+  "import_introTitle": "إحضار ملفات صوتية من الجهاز",
+  "import_introNote": "تكمل البطاقة لاحقًا.",
+  "import_chooseFiles": "اختيار الملفات",
+  "import_formatsLine": "MP3 أو WAV أو M4A أو OGG · حتى 2 GB لكل ملف",
+  "import_reading": "{count, plural, =1{جارٍ قراءة ملف صوتي…} other{جارٍ قراءة {count} ملفات صوتية…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "جارٍ قراءة الملفات الصوتية",
   "import_selectGenre": "اختيار النوع",
   "import_selectSubcategory": "اختيار الفئة الفرعية",
   "import_selectRegister": "اختيار السجل",

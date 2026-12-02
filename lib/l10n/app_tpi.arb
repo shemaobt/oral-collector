@@ -335,6 +335,19 @@
   "trim_volumeNormal": "Nomol",
   "trim_volumeLouder": "Antap liklik",
   "import_title": "Importim Audio",
+  "import_introTitle": "Kisim ol audio long dispela masin",
+  "import_introNote": "Yu inap pulim olgeta tok bihain.",
+  "import_chooseFiles": "Makim ol fail",
+  "import_formatsLine": "MP3, WAV, M4A o OGG · inap 2 GB long wanwan",
+  "import_reading": "{count, plural, =1{Mi ritim 1 audio…} other{Mi ritim {count} audio…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "Mi ritim ol audio",
   "import_selectGenre": "Makim Kain",
   "import_selectSubcategory": "Makim Sabkategori",
   "import_selectRegister": "Makim Rejista",

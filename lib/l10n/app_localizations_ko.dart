@@ -1090,6 +1090,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_title => '오디오 가져오기';
 
   @override
+  String get import_introTitle => '기기에서 오디오 가져오기';
+
+  @override
+  String get import_introNote => '정보는 나중에 채우면 됩니다.';
+
+  @override
+  String get import_chooseFiles => '파일 선택';
+
+  @override
+  String get import_formatsLine => 'MP3, WAV, M4A 또는 OGG · 파일당 최대 2GB';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개 읽는 중…',
+      one: '오디오 1개 읽는 중…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => '오디오를 읽는 중';
+
+  @override
   String get import_selectGenre => '장르 선택';
 
   @override

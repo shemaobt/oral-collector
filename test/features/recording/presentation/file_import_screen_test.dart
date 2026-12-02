@@ -69,14 +69,16 @@ class _Picker extends FilePicker {
     bool withReadStream = false,
     bool lockParentWindow = false,
     bool readSequential = false,
-  }) async => FilePickerResult([
-    for (final path in paths)
-      PlatformFile(
-        path: path,
-        name: path.split('/').last,
-        size: File(path).lengthSync(),
-      ),
-  ]);
+  }) async {
+    return FilePickerResult([
+      for (final path in paths)
+        PlatformFile(
+          path: path,
+          name: path.split('/').last,
+          size: File(path).lengthSync(),
+        ),
+    ]);
+  }
 }
 
 class _Repo extends LocalRecordingRepository {
@@ -170,6 +172,8 @@ void main() {
       ),
     );
     unawaited(router.push('/import-file'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10nEn.import_chooseFiles));
     return router;
   }
 
@@ -267,7 +271,7 @@ void main() {
       }
       await tester.tap(find.text(l10nEn.common_retry));
       await tester.pump();
-      expect(find.text(l10nEn.import_chooseFile), findsNothing);
+      expect(find.text(l10nEn.import_chooseFiles), findsNothing);
       await waitFor(tester, l10nEn.import_importedCount(2));
 
       final written = await rows(tester);
@@ -297,7 +301,7 @@ void main() {
 
     final third = File(m4a).copySync('${sources.path}/terceiro.m4a').path;
     FilePicker.platform = _Picker([third]);
-    await tester.tap(find.text(l10nEn.import_chooseFile));
+    await tester.tap(find.text(l10nEn.import_chooseFiles));
     await until(tester, () => cantoWrites == 2);
     await tester.tap(find.text(l10nEn.common_retry));
     gate.complete();

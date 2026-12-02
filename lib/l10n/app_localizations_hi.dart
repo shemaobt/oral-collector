@@ -1141,6 +1141,32 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_title => 'ऑडियो आयात';
 
   @override
+  String get import_introTitle => 'डिवाइस से ऑडियो लाएँ';
+
+  @override
+  String get import_introNote => 'विवरण आप बाद में भरेंगे।';
+
+  @override
+  String get import_chooseFiles => 'फ़ाइलें चुनें';
+
+  @override
+  String get import_formatsLine => 'MP3, WAV, M4A या OGG · प्रत्येक 2 GB तक';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो पढ़े जा रहे हैं…',
+      one: '1 ऑडियो पढ़ा जा रहा है…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'ऑडियो पढ़े जा रहे हैं';
+
+  @override
   String get import_selectGenre => 'विधा चुनें';
 
   @override

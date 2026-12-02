@@ -1123,6 +1123,33 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_title => 'Importim Audio';
 
   @override
+  String get import_introTitle => 'Kisim ol audio long dispela masin';
+
+  @override
+  String get import_introNote => 'Yu inap pulim olgeta tok bihain.';
+
+  @override
+  String get import_chooseFiles => 'Makim ol fail';
+
+  @override
+  String get import_formatsLine =>
+      'MP3, WAV, M4A o OGG · inap 2 GB long wanwan';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mi ritim $count audio…',
+      one: 'Mi ritim 1 audio…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'Mi ritim ol audio';
+
+  @override
   String get import_selectGenre => 'Makim Kain';
 
   @override
