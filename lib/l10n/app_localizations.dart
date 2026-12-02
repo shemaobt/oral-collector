@@ -5599,6 +5599,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This can\'t be undone.'**
   String get paraSalvar_cannotUndo;
+
+  /// No description provided for @paraSalvar_discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Recording discarded} other{{count} recordings discarded}}'**
+  String paraSalvar_discarded(int count);
 }
 
 class _AppLocalizationsDelegate

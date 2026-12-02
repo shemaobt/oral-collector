@@ -3183,4 +3183,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get paraSalvar_cannotUndo => '此操作无法撤销。';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已丢弃 $count 条录音',
+      one: '录音已丢弃',
+    );
+    return '$_temp0';
+  }
 }

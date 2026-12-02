@@ -3373,4 +3373,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get paraSalvar_cannotUndo => 'No se puede deshacer.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grabaciones descartadas',
+      one: 'Grabación descartada',
+    );
+    return '$_temp0';
+  }
 }

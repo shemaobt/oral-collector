@@ -1,9 +1,13 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
@@ -13,6 +17,9 @@ import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/error_notice.dart';
+import '../../../../shared/widgets/leaving_row.dart';
+import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
@@ -40,8 +47,29 @@ class ParaSalvarSheet extends ConsumerStatefulWidget {
 }
 
 class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
+  final _gone = <String>{};
+  final _window = <String>[];
+  Timer? _windowEnds;
+  List<InterruptedSession> _shown = const [];
+
+  @override
+  void dispose() {
+    _windowEnds?.cancel();
+    super.dispose();
+  }
+
   InterruptedSessionsNotifier get _sessions =>
       ref.read(interruptedSessionsNotifierProvider.notifier);
+
+  List<InterruptedSession> _merge(List<InterruptedSession> live) {
+    final ids = {for (final s in live) s.sessionId};
+    final leaving = [
+      for (final s in _shown)
+        if (_gone.contains(s.sessionId) && !ids.contains(s.sessionId)) s,
+    ];
+    return [...live, ...leaving]
+      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+  }
 
   Future<void> _resume(InterruptedSession session) async {
     final recording = ref.read(recordingSessionNotifierProvider.notifier);
@@ -53,7 +81,9 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
 
   Future<void> _save(InterruptedSession session) async {
     final result = await _sessions.save(session.sessionId);
-    if (!mounted || result == null) return;
+    if (!mounted || result == null || _gone.contains(session.sessionId)) {
+      return;
+    }
     ref.read(pendingRecoveryProvider.notifier).state = PendingRecovery(
       result: result,
       sessionId: session.sessionId,
@@ -68,14 +98,44 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
   Future<void> _discard(InterruptedSession session) async {
     final id = session.sessionId;
     final l10n = AppLocalizations.of(context);
-    final yes = await _ask(
-      l10n.recovery_confirmDiscardTitle,
-      l10n.recovery_confirmDiscardBody(
-        formatDurationCompactWithSeconds(session.totalDuration),
-      ),
-      l10n.recovery_discard,
+    final sessions = _sessions;
+    if (ref.read(isWebPlatformProvider)) {
+      final yes = await _ask(
+        l10n.recovery_confirmDiscardTitle,
+        l10n.recovery_confirmDiscardBody(
+          formatDurationCompactWithSeconds(session.totalDuration),
+        ),
+        l10n.recovery_discard,
+      );
+      if (yes) await sessions.discard(id);
+      return;
+    }
+    final notice = quickNoticeOf(context);
+    setState(() => _gone.add(id));
+    try {
+      await sessions.putInTrash(id);
+    } on FileSystemException catch (e) {
+      if (!mounted) return;
+      setState(() => _gone.remove(id));
+      showErrorNotice(context, e);
+      return;
+    }
+    _window.add(id);
+    _windowEnds?.cancel();
+    _windowEnds = Timer(MotionScale.noticeStayAction, _window.clear);
+    final discarded = [..._window];
+    notice.show(
+      l10n.paraSalvar_discarded(discarded.length),
+      action: QuickNoticeAction.undo(() async {
+        _windowEnds?.cancel();
+        _window.clear();
+        for (final id in discarded) {
+          if (await sessions.giveBack(id) && mounted) {
+            setState(() => _gone.remove(id));
+          }
+        }
+      }),
     );
-    if (yes) await _sessions.discard(id);
   }
 
   Future<void> _discardAll(List<String> ids) async {
@@ -124,6 +184,11 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
         }
       });
     }
+    _shown = _merge(live);
+    final newest = _shown
+        .where((s) => !_gone.contains(s.sessionId))
+        .firstOrNull
+        ?.sessionId;
     final l10n = AppLocalizations.of(context);
     final window = AppWindow.contains(context);
     return SafeArea(
@@ -169,15 +234,18 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
                 color: AppColors.of(context).secondary,
               ),
             ),
-            for (final (index, session) in live.indexed)
-              ParaSalvarRow(
+            for (final session in _shown)
+              LeavingRow(
                 key: ValueKey(session.sessionId),
-                session: session,
-                mostRecent: index == 0,
-                divided: index > 0,
-                onSave: () => _save(session),
-                onContinue: () => _resume(session),
-                onDiscard: () => _discard(session),
+                gone: _gone.contains(session.sessionId),
+                child: ParaSalvarRow(
+                  session: session,
+                  mostRecent: session.sessionId == newest,
+                  divided: session != _shown.first,
+                  onSave: () => _save(session),
+                  onContinue: () => _resume(session),
+                  onDiscard: () => _discard(session),
+                ),
               ),
             const SizedBox(height: 6),
             SizedBox(

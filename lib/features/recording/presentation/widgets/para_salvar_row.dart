@@ -92,40 +92,45 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
         children: [
-          Row(
-            spacing: _discGap,
-            children: [
-              PlayPauseDisc(
-                player: player.audioPlayer(),
-                onTap: player.togglePlay,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 1,
-                  children: [
-                    Text(
-                      formatLength(seconds),
-                      style: text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      _when(l10n, locale),
-                      style: text.bodySmall?.copyWith(
-                        color: AppColors.of(context).secondary,
-                      ),
-                    ),
-                  ],
+          LayoutBuilder(
+            builder: (context, box) => Row(
+              spacing: _discGap,
+              children: [
+                PlayPauseDisc(
+                  player: player.audioPlayer(),
+                  onTap: player.togglePlay,
                 ),
-              ),
-              AppButton(
-                label: l10n.recovery_save,
-                tone: HandCutButtonTone.quietOnCard,
-                size: HandCutButtonSize.small,
-                onPressed: widget.onSave,
-              ),
-            ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 1,
+                    children: [
+                      Text(
+                        formatLength(seconds),
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        _when(l10n, locale),
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.of(context).secondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+                  child: AppButton(
+                    label: l10n.recovery_save,
+                    tone: HandCutButtonTone.quietOnCard,
+                    size: HandCutButtonSize.small,
+                    onPressed: widget.onSave,
+                  ),
+                ),
+              ],
+            ),
           ),
           Padding(
             padding: EdgeInsetsDirectional.only(
@@ -148,7 +153,10 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
                   label: l10n.recovery_discard,
                   sign: Sign.trash,
                   small: true,
-                  onPressed: widget.onDiscard,
+                  onPressed: () {
+                    unawaited(player.audioPlayer().pause());
+                    widget.onDiscard();
+                  },
                 ),
               ],
             ),

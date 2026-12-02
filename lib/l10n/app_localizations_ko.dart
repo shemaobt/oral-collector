@@ -3210,4 +3210,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get paraSalvar_cannotUndo => '되돌릴 수 없어요.';
+
+  @override
+  String paraSalvar_discarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개를 버렸어요',
+      one: '녹음을 버렸어요',
+    );
+    return '$_temp0';
+  }
 }

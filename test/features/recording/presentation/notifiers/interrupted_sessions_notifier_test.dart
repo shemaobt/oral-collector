@@ -406,6 +406,19 @@ void main() {
       expect(audioOf('yesterday'), audio['yesterday']);
     });
 
+    test('«Desfazer» after two «Descartar» puts both back with their '
+        'audio', () async {
+      await sheet().putInTrash('yesterday');
+      await sheet().putInTrash('today');
+
+      expect(await sheet().giveBack('yesterday'), isTrue);
+      expect(await sheet().giveBack('today'), isTrue);
+
+      expect(listed(), unorderedEquals(['today', 'yesterday']));
+      expect(audioOf('yesterday'), audio['yesterday']);
+      expect(audioOf('today'), audio['today']);
+    });
+
     test('«Descartar todas» deletes both recordings and empties the '
         'list', () async {
       await sheet().discardAll(listed());
