@@ -85,8 +85,6 @@ Future<void> _pump(
 }
 
 void main() {
-  setUp(_deleted.clear);
-
   testWidgets('a swipe to the left on a row the person may change deletes '
       'nothing and asks nothing', (tester) async {
     await _pump(tester, [_ana, _beto]);
