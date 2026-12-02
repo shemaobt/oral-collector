@@ -478,12 +478,12 @@ Path: @/lib/features/recording/presentation/notifiers
   - `keepForLater(sessionId)` (ENG-518, slice 2) parks a finished recording the
     person walked away from without saving, so it waits in the unsaved list
     instead of being deleted. It writes `crashed` and refreshes, and **both
-    halves are deliberate**. `crashed` is the status every sweep and the banner
+    halves are deliberate**. `crashed` is the status every sweep and «Para salvar»
     already read as "there is anchored audio nobody saved" — which is exactly
     what a deliberate exit produces, and exactly what
     `_sweepFinishedSessionsWithUnsavedAudio` would promote the same row to on
     the next launch anyway; a status of its own would mean teaching
-    `findCrashedSessions`, the sweep and the banner about it for no gain beyond
+    `findCrashedSessions`, the sweep and «Para salvar» about it for no gain beyond
     a better name. The name says failure, the state does not. The refresh is not
     decoration: the sweep only runs at startup, so without it the recording
     surfaces one launch late, and from the person's side a recording that is not
@@ -493,7 +493,7 @@ Path: @/lib/features/recording/presentation/notifiers
   All paths end by calling
   [../../data/services/recovery_coordinator.dart](../../data/services/recovery_coordinator.dart)'s
   `refresh()`, which re-derives the prompt list from `findCrashedSessions(userId)`;
-  a session left `crashed` therefore re-appears in the banner. `save` opens
+  a session left `crashed` therefore re-appears in «Para salvar». `save` opens
   only a session recorded by the signed-in person (ENG-3302), so a recovered
   recording is saved under who recorded it.
 - `PendingRecovery` + `pendingRecoveryProvider` (a `StateProvider`)
@@ -722,7 +722,7 @@ Path: @/lib/features/recording/presentation/notifiers
   session `crashed` so it stays listed by `recovery_coordinator.dart`'s
   `refresh()` and can be retried. This is why neither caller may surface
   the exception:
-  [../widgets/unsaved_recordings_sheet.dart](../widgets/unsaved_recordings_sheet.dart)'s
+  [../widgets/para_salvar_sheet.dart](../widgets/para_salvar_sheet.dart)'s
   save handler has no try/catch, so an escaping exception (one half of
   the original ENG-80 bug) would crash the recovery UI and half-handle
   the session.
@@ -811,21 +811,21 @@ Path: @/lib/features/recording/presentation/notifiers
   the finalized `RecordingResult` and routed straight to `/recordings`,
   so the assembled audio was left orphaned on disk and no row was ever
   created. The flow now mirrors a normal recording: recovery `save`
-  finalizes and parks the result, the home banner routes to
+  finalizes and parks the result, «Para salvar» routes to
   [../recovery_confirm_screen.dart](../recovery_confirm_screen.dart),
   and only the user's Save there (`confirmRecovery` →
   `recoverWithFinalizedAudio`, ENG-420 slice 2) or Discard (`discard`
   → `markDiscarded`) resolves the session. The two preconditions that make this safe live in `save`:
   it must **not** resolve the session itself (or the abandoned-confirmation
-  session would vanish from the banner), and it must finalize with
+  session would vanish from «Para salvar»), and it must finalize with
   `deleteSources: false` (or the segments would be gone before the user
   decides). Leaving the confirmation screen without deciding keeps the
   session `crashed` with segments intact, so it simply re-surfaces in
-  the banner on the next open.
+  «Para salvar» on the next open.
 - **The confirmation result is passed via a provider, not go_router
   `extra`.** `pendingRecoveryProvider` holds the finalized
   `RecordingResult` + classification across the
-  [../widgets/unsaved_recordings_sheet.dart](../widgets/unsaved_recordings_sheet.dart)
+  [../widgets/para_salvar_sheet.dart](../widgets/para_salvar_sheet.dart)
   → `/recovery-confirm` navigation. The sheet captures
   `GoRouter.of(context)` **before** `Navigator.pop` (the modal's context
   is defunct after the pop) and the confirmation screen reads the
