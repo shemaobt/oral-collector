@@ -860,13 +860,13 @@
   "storyteller_selectHint": "Escolha um narrador",
   "storyteller_required": "Um narrador é obrigatório",
   "storyteller_searchPlaceholder": "Buscar narradores",
-  "storyteller_empty": "Nenhum narrador ainda",
-  "storyteller_emptyDescription": "Crie um narrador para o projeto e atribua-o às gravações.",
+  "storyteller_empty": "Ainda não há narradores",
+  "storyteller_emptyDescription": "Crie um narrador para dizer quem contou cada gravação.",
   "storyteller_offlineNoCache": "Os narradores ainda não foram sincronizados. Conecte-se à internet para carregá-los.",
   "storyteller_assign": "Atribuir",
   "storyteller_reassign": "Reatribuir",
   "storyteller_ageValidator": "Digite uma idade entre 1 e 120",
-  "storyteller_ageYearsShort": "{age} a",
+  "storyteller_ageYearsShort": "{age} anos",
   "@storyteller_ageYearsShort": {
     "placeholders": {
       "age": {

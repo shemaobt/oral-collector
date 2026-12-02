@@ -2673,11 +2673,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyteller_searchPlaceholder => 'Buscar narradores';
 
   @override
-  String get storyteller_empty => 'Nenhum narrador ainda';
+  String get storyteller_empty => 'Ainda não há narradores';
 
   @override
   String get storyteller_emptyDescription =>
-      'Crie um narrador para o projeto e atribua-o às gravações.';
+      'Crie um narrador para dizer quem contou cada gravação.';
 
   @override
   String get storyteller_offlineNoCache =>
@@ -2694,7 +2694,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String storyteller_ageYearsShort(int age) {
-    return '$age a';
+    return '$age anos';
   }
 
   @override
