@@ -17,6 +17,7 @@ class _SilentApi implements RecordingApiRepository {
     String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) => Completer<List<ServerRecording>>().future;
 
   @override
