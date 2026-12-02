@@ -3749,7 +3749,7 @@ abstract class AppLocalizations {
   /// No description provided for @projectPage_incompleteSpoken.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recording without a complete record} other{{count} recordings without a complete record}}'**
+  /// **'{count, plural, =1{1 recording without a complete record. See which} other{{count} recordings without a complete record. See which}}'**
   String projectPage_incompleteSpoken(int count);
 
   /// No description provided for @projectStats_recordings.
@@ -4028,40 +4028,52 @@ abstract class AppLocalizations {
   /// **'Holds recordings still waiting to be classified'**
   String get recording_unclassifiedSubcategoryDesc;
 
+  /// No description provided for @recording_inputSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get recording_inputSource;
+
   /// No description provided for @recording_selectMicrophone.
   ///
   /// In en, this message translates to:
-  /// **'Microphone'**
+  /// **'Select microphone'**
   String get recording_selectMicrophone;
 
   /// No description provided for @recording_builtInMicrophone.
   ///
   /// In en, this message translates to:
-  /// **'Device default'**
+  /// **'System default'**
   String get recording_builtInMicrophone;
 
   /// No description provided for @recording_micPermissionNeeded.
   ///
   /// In en, this message translates to:
-  /// **'Allow the microphone to see the list.'**
+  /// **'Allow microphone access to see device names'**
   String get recording_micPermissionNeeded;
 
   /// No description provided for @recording_micPermissionButton.
   ///
   /// In en, this message translates to:
-  /// **'Allow'**
+  /// **'Grant permission'**
   String get recording_micPermissionButton;
 
   /// No description provided for @recording_micPermissionDenied.
   ///
   /// In en, this message translates to:
-  /// **'The microphone is blocked in the device settings.'**
+  /// **'Microphone permission denied. Enable it in your browser or system settings.'**
   String get recording_micPermissionDenied;
+
+  /// No description provided for @recording_micPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access needed'**
+  String get recording_micPermissionTitle;
 
   /// No description provided for @recording_noDevicesFound.
   ///
   /// In en, this message translates to:
-  /// **'No microphone found. The device default stays.'**
+  /// **'No microphones found'**
   String get recording_noDevicesFound;
 
   /// No description provided for @recording_storageLowWarnTitle.

@@ -39,7 +39,7 @@ void main() {
     await _pump(tester, 1);
 
     expect(
-      find.bySemanticsLabel('1 recording without a complete record'),
+      find.bySemanticsLabel('1 recording without a complete record. See which'),
       findsOneWidget,
     );
     semantics.dispose();

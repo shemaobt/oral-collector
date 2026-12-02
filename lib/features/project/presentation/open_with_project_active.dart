@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/observability/error_reporter.dart';
 import '../../../core/router/navigation.dart';
 import '../../../shared/widgets/error_notice.dart';
+import '../../recording/presentation/widgets/finish_recording_first.dart';
 import '../domain/entities/project.dart';
 import 'notifiers/project_notifier.dart';
 
@@ -11,10 +12,12 @@ Future<void> openWithProjectActive(
   BuildContext context,
   WidgetRef ref,
   Project project,
-  String location,
-) async {
+  String location, {
+  VoidCallback? beforeOpen,
+}) async {
   final active = ref.read(projectNotifierProvider).activeProject;
   if (active?.id != project.id) {
+    if (refusedWhileRecording(context, ref)) return;
     try {
       await ref
           .read(projectNotifierProvider.notifier)
@@ -26,5 +29,6 @@ Future<void> openWithProjectActive(
     }
   }
   if (!context.mounted) return;
+  beforeOpen?.call();
   await openScreen<void>(context, ref, location);
 }

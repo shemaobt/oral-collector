@@ -17,6 +17,8 @@ import '../../../shared/widgets/invite_dialog.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
 import '../../auth/data/providers/role_provider.dart';
+import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
+import '../../recording/presentation/notifiers/recordings_list_state.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/project.dart';
@@ -248,6 +250,12 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     }
   }
 
+  void _showEveryMissing() {
+    final list = ref.read(recordingsListNotifierProvider.notifier);
+    unawaited(list.setView(RecordingsView.missing, refresh: false));
+    unawaited(list.clearAllFilters(clearSearch: true));
+  }
+
   Future<void> _showInviteDialog() async {
     final result = await showAppDialog<bool>(
       context: context,
@@ -441,6 +449,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
                     ref,
                     project,
                     '/recordings?view=missing',
+                    beforeOpen: _showEveryMissing,
                   ),
                 ),
               ),
