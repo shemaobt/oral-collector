@@ -915,6 +915,8 @@
   "a11y_tabLabel": "Pestaña {label}",
   "profile_adminBadge": "Admin",
   "profile_setYourName": "Establece tu nombre",
+  "profile_changePhoto": "Cambiar la foto",
+  "profile_edit": "Editar",
   "profile_inviteAcceptFailed": "Error al aceptar la invitación",
   "profile_inviteDeclineFailed": "Error al rechazar la invitación",
   "profile_typeDeleteWord": "ELIMINAR",

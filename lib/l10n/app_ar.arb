@@ -915,6 +915,8 @@
   "a11y_tabLabel": "علامة تبويب {label}",
   "profile_adminBadge": "مشرف",
   "profile_setYourName": "اكتب اسمك",
+  "profile_changePhoto": "تغيير الصورة",
+  "profile_edit": "تعديل",
   "profile_inviteAcceptFailed": "فشل قبول الدعوة",
   "profile_inviteDeclineFailed": "فشل رفض الدعوة",
   "profile_typeDeleteWord": "حذف",

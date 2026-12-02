@@ -2858,6 +2858,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_setYourName => 'اكتب اسمك';
 
   @override
+  String get profile_changePhoto => 'تغيير الصورة';
+
+  @override
+  String get profile_edit => 'تعديل';
+
+  @override
   String get profile_inviteAcceptFailed => 'فشل قبول الدعوة';
 
   @override

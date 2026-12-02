@@ -20,10 +20,12 @@ import '../../../shared/utils/sync_now.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/icon_box.dart';
 import '../../../shared/widgets/locale_picker_sheet.dart';
 import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../invite/presentation/answer_invite.dart';
@@ -40,6 +42,8 @@ import 'widgets/quick_stats_row.dart';
 import 'widgets/recording_settings_card.dart';
 import 'widgets/sign_out_warning.dart';
 import 'widgets/sync_settings_card.dart';
+
+const double _pageGap = 18;
 
 @Preview(name: 'Profile Screen', wrapper: previewWrapper)
 Widget profileScreenPreview() => const ProfileScreen();
@@ -249,32 +253,46 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       ],
     );
 
+    final onPhone = !ref.watch(isWebPlatformProvider);
+    final header = ProfileHeader(
+      user: user,
+      isUploadingAvatar: profileState.isUploadingAvatar,
+      colors: colors,
+      theme: theme,
+      onPickAvatar: _pickAndUploadAvatar,
+      onEditName: _showEditNameDialog,
+    );
+
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 700;
 
           return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              SpacingScale.s20,
-              MediaQuery.of(context).padding.top + 8,
-              SpacingScale.s20,
-              AppShell.scrollPaddingFor(context),
-            ),
+            padding: onPhone
+                ? EdgeInsets.fromLTRB(
+                    SpacingScale.s16,
+                    MediaQuery.of(context).padding.top + 6,
+                    SpacingScale.s16,
+                    SpacingScale.s40,
+                  )
+                : EdgeInsets.fromLTRB(
+                    SpacingScale.s20,
+                    MediaQuery.of(context).padding.top + 8,
+                    SpacingScale.s20,
+                    AppShell.scrollPaddingFor(context),
+                  ),
             child: Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: isWide ? 1000 : 800),
                 child: Column(
                   children: [
-                    ProfileHeader(
-                      user: user,
-                      isUploadingAvatar: profileState.isUploadingAvatar,
-                      colors: colors,
-                      theme: theme,
-                      onPickAvatar: _pickAndUploadAvatar,
-                      onEditName: _showEditNameDialog,
-                    ),
-                    const SizedBox(height: SpacingScale.s24),
+                    if (onPhone) ...[
+                      const _BackRow(),
+                      const SizedBox(height: _pageGap),
+                    ],
+                    header,
+                    SizedBox(height: onPhone ? _pageGap : SpacingScale.s24),
                     QuickStatsRow(
                       storageLabel: formatFileSize(
                         ref.read(profileNotifierProvider).storageUsedBytes,
@@ -597,6 +615,30 @@ class _AdminSection extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _BackRow extends StatelessWidget {
+  const _BackRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+          child: RoundButton.sign(
+            sign: Sign.back,
+            semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: () => popOrGo(context, '/home'),
+            size: RoundButtonSize.small,
+            tone: RoundButtonTone.resting,
+          ),
+        ),
+      ),
     );
   }
 }

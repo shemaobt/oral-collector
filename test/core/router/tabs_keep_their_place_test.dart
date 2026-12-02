@@ -261,7 +261,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
-  testWidgets('Home\'s initials open Profile over Home, with a way back', (
+  testWidgets('Home\'s initials open Profile and its back disc returns Home', (
     tester,
   ) async {
     final app = await pumpApp(
@@ -282,6 +282,13 @@ void main() {
     expect(find.byType(ProfileScreen), findsOneWidget);
     expect(find.byType(FloatingNavBar), findsNothing);
     expect(app.read(routerProvider).canPop(), isTrue);
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(ProfileScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('opening Profile again reads the storage used again', (

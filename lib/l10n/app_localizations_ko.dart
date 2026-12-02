@@ -2760,6 +2760,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_setYourName => '이름 설정';
 
   @override
+  String get profile_changePhoto => '사진 바꾸기';
+
+  @override
+  String get profile_edit => '편집';
+
+  @override
   String get profile_inviteAcceptFailed => '초대 수락 실패';
 
   @override

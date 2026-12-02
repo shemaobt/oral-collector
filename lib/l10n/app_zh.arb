@@ -1099,6 +1099,8 @@
   "a11y_tabLabel": "{label} 选项卡",
   "profile_adminBadge": "管理员",
   "profile_setYourName": "设置您的姓名",
+  "profile_changePhoto": "更换照片",
+  "profile_edit": "编辑",
   "profile_inviteAcceptFailed": "接受邀请失败",
   "profile_inviteDeclineFailed": "拒绝邀请失败",
   "profile_typeDeleteWord": "删除",

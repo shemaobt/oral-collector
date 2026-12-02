@@ -4958,6 +4958,18 @@ abstract class AppLocalizations {
   /// **'Set your name'**
   String get profile_setYourName;
 
+  /// No description provided for @profile_changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get profile_changePhoto;
+
+  /// No description provided for @profile_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get profile_edit;
+
   /// No description provided for @profile_inviteAcceptFailed.
   ///
   /// In en, this message translates to:
