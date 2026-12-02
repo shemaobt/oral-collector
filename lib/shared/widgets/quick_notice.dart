@@ -101,12 +101,14 @@ class _Stage {
 void _ask(OverlayState overlay, _Request ask) {
   final stage = _stages[overlay] ??= _Stage();
   final key = ask.key;
+  final waitingAt = key == null
+      ? -1
+      : stage.waiting.indexWhere((r) => r.key == key);
   if (key != null && stage.request?.key == key) {
     _present(overlay, stage, ask);
-  } else if (key != null && stage.waiting.any((r) => r.key == key)) {
-    final at = stage.waiting.indexWhere((r) => r.key == key);
-    final dropped = stage.waiting[at];
-    stage.waiting[at] = ask;
+  } else if (waitingAt >= 0) {
+    final dropped = stage.waiting[waitingAt];
+    stage.waiting[waitingAt] = ask;
     dropped.onGone?.call();
   } else if (stage.entry == null || !stage.holdsNewcomers) {
     _present(overlay, stage, ask);
