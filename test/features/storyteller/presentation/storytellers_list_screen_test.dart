@@ -115,4 +115,16 @@ void main() {
 
     expect(find.text('Ana Mbala'), findsOneWidget);
   });
+
+  testWidgets('with no storyteller it says so and keeps «New storyteller»', (
+    tester,
+  ) async {
+    await _pump(tester, const []);
+
+    expect(find.text('No storytellers yet'), findsOneWidget);
+
+    await tester.tap(find.text('New storyteller'));
+    await settle(tester);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+  });
 }

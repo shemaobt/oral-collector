@@ -69,7 +69,7 @@ class _StorytellersListScreenState
       projectStorytellersNotifierProvider.select((s) => s.projectId),
       (_, next) {
         if (next == widget.projectId) return;
-        if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+        if (!TickerMode.of(context)) return;
         ref
             .read(projectStorytellersNotifierProvider.notifier)
             .fetch(widget.projectId);
@@ -146,7 +146,7 @@ class _StorytellersListScreenState
           .read(projectStorytellersNotifierProvider.notifier)
           .fetch(widget.projectId),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 124),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
         children: [
           ArriveSwap(waiting: waiting, shapes: const StillRows()),
           if (held.isNotEmpty)
