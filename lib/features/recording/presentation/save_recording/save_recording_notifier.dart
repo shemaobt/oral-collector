@@ -106,7 +106,7 @@ class SaveRecordingNotifier
     final sync = ref.read(syncNotifierProvider.notifier);
     final userId = ref.read(authNotifierProvider).currentUser?.id;
     final sessionId = result.sessionId;
-    final (:title, startedAt: _, :kept) = await recording(locale);
+    final (:title, :startedAt, :kept) = await recording(locale);
     final savedAt = DateTime.now();
 
     await repo.saveRecording(
@@ -118,6 +118,7 @@ class SaveRecordingNotifier
         storytellerId: state.storytellerId,
         userId: userId,
         title: title,
+        automaticTitle: defaultRecordingTitle(locale: locale, now: startedAt),
         description: state.description.trim(),
         durationSeconds: result.durationSeconds,
         fileSizeBytes: await file_ops.fileLength(result.filePath),

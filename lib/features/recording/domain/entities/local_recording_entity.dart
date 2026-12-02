@@ -15,6 +15,11 @@ class LocalRecordingEntity {
   final String genreId;
   final String? subcategoryId;
   final String? title;
+
+  /// The name the app made, without seconds; null once the name is the
+  /// person's. Written on save only, never read back, so a copy of a row is
+  /// never automatic.
+  final String? automaticTitle;
   final String? description;
   final double durationSeconds;
   final int fileSizeBytes;
@@ -79,6 +84,7 @@ class LocalRecordingEntity {
     required this.genreId,
     this.subcategoryId,
     this.title,
+    this.automaticTitle,
     this.description,
     required this.durationSeconds,
     required this.fileSizeBytes,
@@ -127,6 +133,7 @@ class LocalRecordingEntity {
     String? genreId,
     Object? subcategoryId = _sentinel,
     Object? title = _sentinel,
+    Object? automaticTitle = _sentinel,
     Object? description = _sentinel,
     double? durationSeconds,
     int? fileSizeBytes,
@@ -163,6 +170,7 @@ class LocalRecordingEntity {
       genreId: genreId ?? this.genreId,
       subcategoryId: _orKeep(subcategoryId, this.subcategoryId),
       title: _orKeep(title, this.title),
+      automaticTitle: _orKeep(automaticTitle, this.automaticTitle),
       description: _orKeep(description, this.description),
       durationSeconds: durationSeconds ?? this.durationSeconds,
       fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
@@ -224,6 +232,7 @@ class LocalRecordingEntity {
       other.id == id &&
       other.projectId == projectId &&
       other.title == title &&
+      other.automaticTitle == automaticTitle &&
       other.description == description &&
       other.storytellerId == storytellerId &&
       other.userId == userId;
@@ -293,6 +302,7 @@ class LocalRecordingEntity {
     genreId,
     subcategoryId,
     title,
+    automaticTitle,
     description,
     durationSeconds,
     fileSizeBytes,

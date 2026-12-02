@@ -42,7 +42,10 @@ Future<SaveTitleResult> saveRecordingTitle({
     return SaveTitleResult.saved;
   }
 
-  final localCompanion = LocalRecordingsCompanion(title: Value(trimmed));
+  final localCompanion = LocalRecordingsCompanion(
+    title: Value(trimmed),
+    automaticTitle: const Value(null),
+  );
   final hasServerCopy = serverId != null && serverId.isNotEmpty;
 
   if (isOnline && hasServerCopy) {
