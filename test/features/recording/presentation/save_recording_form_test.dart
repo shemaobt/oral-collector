@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -24,13 +25,16 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
@@ -87,6 +91,19 @@ class _Genres extends GenreNotifier {
   );
 }
 
+Completer<void>? _slowClassify;
+
+class _SlowDetail extends RecordingDetailNotifier {
+  @override
+  Future<RecordingMutationResult> classify(
+    LocalRecordingEntity recording,
+    ClassifyResult result,
+  ) async {
+    await _slowClassify?.future;
+    return super.classify(recording, result);
+  }
+}
+
 final _iraci = Storyteller(
   id: 'st-iraci',
   projectId: _projectId,
@@ -128,6 +145,7 @@ void main() {
         recentStorytellersProvider.overrideWith((_) async => [_iraci]),
         audioPathResolverProvider.overrideWithValue((_) async => null),
         genreNotifierProvider.overrideWith(_Genres.new),
+        recordingDetailProvider.overrideWith(_SlowDetail.new),
       ],
     );
   });
@@ -639,6 +657,27 @@ void main() {
       expect([saved, left, unsaved()], [1, 0, isEmpty]);
       expect(find.text('Do que fala?'), findsNothing);
       expect(find.text('Gravações'), findsOneWidget);
+    });
+
+    testWidgets('while a genre is being written, Depois and back wait for it, '
+        'so the phone and the server agree', (tester) async {
+      _slowClassify = Completer<void>();
+      addTearDown(() => _slowClassify = null);
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+      await tap(tester, 'Discurso Oral');
+
+      await tap(tester, 'Depois');
+      await back(tester);
+
+      expect(find.text('Que gênero é?'), findsOneWidget);
+      expect(saved, 0);
+
+      _slowClassify!.complete();
+      await settle(tester);
+
+      expect((await savedRow(tester)).genreId, 'g-discourse');
+      expect([saved, find.text('Gravações').evaluate().length], [1, 1]);
     });
 
     testWidgets('3 — a genre with no subcategory is saved in one tap and the '

@@ -29,8 +29,8 @@ class GenreStep extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final genres = ref.watch(genreNotifierProvider.select((s) => s.genres));
-    final chosen = ref.watch(
-      saveRecordingProvider(target).select((s) => s.genreId),
+    final (chosen, busy) = ref.watch(
+      saveRecordingProvider(target).select((s) => (s.genreId, s.classifying)),
     );
     return SaveStepFrame(
       step: 3,
@@ -45,7 +45,7 @@ class GenreStep extends ConsumerWidget {
                 label: localizedGenreName(l10n, genre.name, id: genre.id),
                 sign: genreSign(genre.icon),
                 chosen: genre.id == chosen,
-                onTap: () => onChosen(genre),
+                onTap: busy ? null : () => onChosen(genre),
               ),
         ],
       ),
