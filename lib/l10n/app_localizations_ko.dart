@@ -453,7 +453,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_created => '프로젝트를 만들었습니다';
 
   @override
-  String get project_selectLanguageTitle => '언어 선택';
+  String get project_selectLanguageTitle => '언어';
 
   @override
   String get project_addLanguageTitle => '언어 추가';
@@ -486,18 +486,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_addLanguage => '언어 추가';
 
   @override
-  String get project_noLanguagesFound => '언어를 찾을 수 없습니다';
+  String get project_noLanguagesFound => '해당 이름의 언어가 없습니다.';
 
   @override
-  String get project_addNewLanguage => '새 언어 추가';
+  String get project_addNewLanguage => '다른 언어 추가';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return '\"$query\"을(를) 새 언어로 추가';
+    return '«$query» 추가';
   }
 
   @override
-  String get project_searchLanguages => '언어 검색...';
+  String get project_searchLanguages => '언어 검색';
 
   @override
   String get project_backToList => '목록으로 돌아가기';

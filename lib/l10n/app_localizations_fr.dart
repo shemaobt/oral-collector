@@ -483,7 +483,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get project_created => 'Projet créé';
 
   @override
-  String get project_selectLanguageTitle => 'Sélectionner la Langue';
+  String get project_selectLanguageTitle => 'Langue';
 
   @override
   String get project_addLanguageTitle => 'Ajouter une Langue';
@@ -518,18 +518,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get project_addLanguage => 'Ajouter la Langue';
 
   @override
-  String get project_noLanguagesFound => 'Aucune langue trouvée';
+  String get project_noLanguagesFound => 'Aucune langue portant ce nom.';
 
   @override
-  String get project_addNewLanguage => 'Ajouter une nouvelle langue';
+  String get project_addNewLanguage => 'Ajouter une autre langue';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Ajouter \"$query\" comme nouvelle langue';
+    return 'Ajouter «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Rechercher des langues...';
+  String get project_searchLanguages => 'Rechercher une langue';
 
   @override
   String get project_backToList => 'Retour à la liste';

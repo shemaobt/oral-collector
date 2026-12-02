@@ -453,7 +453,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_created => '项目已创建';
 
   @override
-  String get project_selectLanguageTitle => '选择语言';
+  String get project_selectLanguageTitle => '语言';
 
   @override
   String get project_addLanguageTitle => '添加语言';
@@ -486,18 +486,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_addLanguage => '添加语言';
 
   @override
-  String get project_noLanguagesFound => '未找到语言';
+  String get project_noLanguagesFound => '没有该名称的语言。';
 
   @override
-  String get project_addNewLanguage => '添加新语言';
+  String get project_addNewLanguage => '添加其他语言';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return '将\"$query\"添加为新语言';
+    return '添加«$query»';
   }
 
   @override
-  String get project_searchLanguages => '搜索语言...';
+  String get project_searchLanguages => '搜索语言';
 
   @override
   String get project_backToList => '返回列表';

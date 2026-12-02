@@ -935,7 +935,7 @@ abstract class AppLocalizations {
   /// No description provided for @project_selectLanguageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select Language'**
+  /// **'Language'**
   String get project_selectLanguageTitle;
 
   /// No description provided for @project_addLanguageTitle.
@@ -1001,25 +1001,25 @@ abstract class AppLocalizations {
   /// No description provided for @project_noLanguagesFound.
   ///
   /// In en, this message translates to:
-  /// **'No languages found'**
+  /// **'No language with that name.'**
   String get project_noLanguagesFound;
 
   /// No description provided for @project_addNewLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Add new language'**
+  /// **'Add another language'**
   String get project_addNewLanguage;
 
   /// No description provided for @project_addAsNewLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Add \"{query}\" as a new language'**
+  /// **'Add «{query}»'**
   String project_addAsNewLanguage(String query);
 
   /// No description provided for @project_searchLanguages.
   ///
   /// In en, this message translates to:
-  /// **'Search languages...'**
+  /// **'Search language'**
   String get project_searchLanguages;
 
   /// No description provided for @project_backToList.

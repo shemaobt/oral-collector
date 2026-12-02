@@ -463,7 +463,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_created => 'Proyek dibuat';
 
   @override
-  String get project_selectLanguageTitle => 'Pilih Bahasa';
+  String get project_selectLanguageTitle => 'Bahasa';
 
   @override
   String get project_addLanguageTitle => 'Tambah Bahasa';
@@ -497,18 +497,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_addLanguage => 'Tambah Bahasa';
 
   @override
-  String get project_noLanguagesFound => 'Tidak ada bahasa ditemukan';
+  String get project_noLanguagesFound => 'Tidak ada bahasa dengan nama itu.';
 
   @override
-  String get project_addNewLanguage => 'Tambah bahasa baru';
+  String get project_addNewLanguage => 'Tambah bahasa lain';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Tambah \"$query\" sebagai bahasa baru';
+    return 'Tambah «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Cari bahasa...';
+  String get project_searchLanguages => 'Cari bahasa';
 
   @override
   String get project_backToList => 'Kembali ke daftar';
