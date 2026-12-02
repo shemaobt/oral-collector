@@ -17,7 +17,6 @@ import '../../auth/data/providers/role_provider.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/storyteller.dart';
 import 'notifiers/project_storytellers_notifier.dart';
-import 'notifiers/project_storytellers_state.dart';
 import 'widgets/storyteller_row.dart';
 
 class StorytellersListScreen extends ConsumerStatefulWidget {
@@ -45,14 +44,16 @@ class _StorytellersListScreenState
   }
 
   bool _arriving = false;
+  bool _asking = true;
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      ref
+    Future.microtask(() async {
+      await ref
           .read(projectStorytellersNotifierProvider.notifier)
           .fetch(widget.projectId);
+      if (mounted) setState(() => _asking = false);
     });
   }
 
@@ -60,6 +61,20 @@ class _StorytellersListScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectStorytellersNotifierProvider);
+    final held = state.projectId == widget.projectId
+        ? state.storytellers
+        : const <Storyteller>[];
+
+    ref.listen<String?>(
+      projectStorytellersNotifierProvider.select((s) => s.projectId),
+      (_, next) {
+        if (next == widget.projectId) return;
+        if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+        ref
+            .read(projectStorytellersNotifierProvider.notifier)
+            .fetch(widget.projectId);
+      },
+    );
 
     ref.listen<bool>(
       projectStorytellersNotifierProvider.select((s) => s.isLoading),
@@ -82,7 +97,7 @@ class _StorytellersListScreenState
     });
 
     return UpdatingLine(
-      checking: state.isLoading && state.storytellers.isNotEmpty,
+      checking: state.isLoading && held.isNotEmpty,
       child: Scaffold(
         appBar: ScreenHeader(
           title: l10n.storyteller_title,
@@ -91,7 +106,7 @@ class _StorytellersListScreenState
         ),
         body: Column(
           children: [
-            Expanded(child: _body(context, state, l10n)),
+            Expanded(child: _body(context, held, state.isLoading, l10n)),
             ScreenFoot(
               children: [
                 AppButton(
@@ -113,13 +128,11 @@ class _StorytellersListScreenState
 
   Widget _body(
     BuildContext context,
-    ProjectStorytellersState state,
+    List<Storyteller> held,
+    bool loading,
     AppLocalizations l10n,
   ) {
-    final held = state.storytellers;
-    final waiting =
-        held.isEmpty &&
-        (state.isLoading || state.projectId != widget.projectId);
+    final waiting = held.isEmpty && (loading || _asking);
     if (held.isEmpty && !waiting) {
       return EmptyState.sign(
         sign: Sign.people,
