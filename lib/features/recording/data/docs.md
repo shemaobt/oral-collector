@@ -232,7 +232,9 @@ Path: @/lib/features/recording/data
   failed resumable transfer — all genuinely transient, all correctly retried.
   **A create 409 held by this same recording is not a taken title
   (ENG-3288):** the uploader adopts the holder `findOwnServerRecording` finds
-  and sends the audio into it.
+  and sends the audio into it. Since ENG-3381 that holder may also be one a
+  cut send left `uploading` or `upload_failed` with no audio, as on the phone
+  (`@/lib/features/sync/docs.md`).
   **A 409 is only a taken title when it comes from the create call.** The
   backend deduplicates `POST /api/oc/recordings` on `(project_id, title)`, so
   that one 409 is a name clash the user can resolve by renaming; it is tagged

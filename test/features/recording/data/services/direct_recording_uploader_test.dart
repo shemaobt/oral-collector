@@ -170,7 +170,12 @@ void main() {
     );
   });
 
-  Map<String, dynamic> holder({String userId = 'user-1'}) => {
+  Map<String, dynamic> holder({
+    String userId = 'user-1',
+    String uploadStatus = 'local',
+    String recordedAt = '2026-04-15T10:00:00.000Z',
+    String? gcsUrl,
+  }) => {
     'id': 'srv-own',
     'project_id': 'proj-1',
     'genre_id': 'unclassified',
@@ -179,10 +184,10 @@ void main() {
     'duration_seconds': 12.3,
     'file_size_bytes': 10,
     'format': 'm4a',
-    'gcs_url': null,
-    'upload_status': 'local',
+    'gcs_url': gcsUrl,
+    'upload_status': uploadStatus,
     'cleaning_status': 'none',
-    'recorded_at': '2026-04-15T10:00:00.000Z',
+    'recorded_at': recordedAt,
   };
 
   MockClient conflictHeldBy(Map<String, dynamic> held, List<String> calls) =>
@@ -194,7 +199,8 @@ void main() {
               ? http.Response('title already used', 409)
               : http.Response(
                   jsonEncode(
-                    request.url.queryParameters['upload_status'] == 'local'
+                    request.url.queryParameters['upload_status'] ==
+                            held['upload_status']
                         ? [held]
                         : [],
                   ),
@@ -239,24 +245,71 @@ void main() {
     expect(calls.where((c) => c == 'POST /api/oc/recordings'), hasLength(1));
   });
 
-  test('a 409 from create is reported as a taken title', () async {
-    final bytes = Uint8List(10);
-    final httpClient = conflictHeldBy(holder(userId: 'user-2'), []);
-    final auth = AuthenticatedClient(client: httpClient, storage: storage);
-    final uploader = DirectRecordingUploader(
-      client: auth,
-      recordingApi: apiRepoFor(auth),
-      resumableUploadService: resumable,
-      recordingRepo: repo,
-    );
+  test(
+    'a 409 held by this recording left with no audio continues into it',
+    () async {
+      final calls = <String>[];
+      final auth = AuthenticatedClient(
+        client: conflictHeldBy(
+          holder(
+            uploadStatus: 'uploading',
+            recordedAt: '2026-04-16T08:00:00.000Z',
+          ),
+          calls,
+        ),
+        storage: storage,
+      );
+      final uploader = DirectRecordingUploader(
+        client: auth,
+        recordingApi: apiRepoFor(auth),
+        resumableUploadService: resumable,
+        recordingRepo: repo,
+      );
 
-    await expectLater(
-      uploader.upload(source: sampleSource(bytes), meta: sampleMeta()),
-      throwsA(
-        allOf(isA<ConflictException>(), predicate(isDuplicateRecordingTitle)),
-      ),
-    );
-  });
+      final serverId = await uploader.upload(
+        source: sampleSource(Uint8List(10)),
+        meta: sampleMeta(),
+      );
+
+      expect(serverId, 'srv-own');
+      expect(calls, contains('POST /api/oc/recordings/srv-own/confirm-upload'));
+      expect(calls.where((c) => c == 'POST /api/oc/recordings'), hasLength(1));
+    },
+  );
+
+  final takenBy = <String, Map<String, dynamic>>{
+    'another person': holder(userId: 'user-2'),
+    'a recording that has audio': holder(
+      uploadStatus: 'uploading',
+      gcsUrl: 'https://storage.googleapis.com/bucket/object',
+    ),
+  };
+  for (final MapEntry(key: who, value: held) in takenBy.entries) {
+    test('a 409 held by $who is reported as a taken title', () async {
+      final calls = <String>[];
+      final auth = AuthenticatedClient(
+        client: conflictHeldBy(held, calls),
+        storage: storage,
+      );
+      final uploader = DirectRecordingUploader(
+        client: auth,
+        recordingApi: apiRepoFor(auth),
+        resumableUploadService: resumable,
+        recordingRepo: repo,
+      );
+
+      await expectLater(
+        uploader.upload(
+          source: sampleSource(Uint8List(10)),
+          meta: sampleMeta(),
+        ),
+        throwsA(
+          allOf(isA<ConflictException>(), predicate(isDuplicateRecordingTitle)),
+        ),
+      );
+      expect(calls.where((c) => c.contains('confirm-upload')), isEmpty);
+    });
+  }
 
   // ENG-354 regression: a 409 on confirm-upload means the recording is already
   // registered and its bytes are already in GCS. Reporting it as a taken title

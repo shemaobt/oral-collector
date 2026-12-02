@@ -1047,6 +1047,7 @@ void main() {
         DateTime? recordedAt,
         int fileSizeBytes = 1024,
         String? gcsUrl,
+        String uploadStatus = 'local',
       }) => {
         'id': 'srv-own',
         'project_id': projectId,
@@ -1057,7 +1058,7 @@ void main() {
         'file_size_bytes': fileSizeBytes,
         'format': 'm4a',
         'gcs_url': gcsUrl,
-        'upload_status': 'local',
+        'upload_status': uploadStatus,
         'cleaning_status': 'none',
         'recorded_at': (recordedAt ?? DateTime(2024, 1, 1))
             .toUtc()
@@ -1086,9 +1087,10 @@ void main() {
             return http.Response(jsonEncode({'code': 'CONFLICT'}), 409);
           }
           if (listStatus != 200) return http.Response('error', listStatus);
-          final unsent =
-              request.url.queryParameters['upload_status'] == 'local';
-          return http.Response(jsonEncode(unsent ? [held] : []), 200);
+          final inState =
+              request.url.queryParameters['upload_status'] ==
+              held['upload_status'];
+          return http.Response(jsonEncode(inState ? [held] : []), 200);
         });
         await buildEngine(httpClient).processQueue();
         httpClient.close();
@@ -1124,6 +1126,30 @@ void main() {
         },
       );
 
+      for (final state in ['uploading', 'upload_failed']) {
+        test('a própria em $state sem áudio continua a ser enviada', () async {
+          final calls = await drainAgainst(
+            holder(
+              uploadStatus: state,
+              recordedAt: DateTime(2024, 1, 2, 9, 30),
+            ),
+          );
+
+          expect(
+            calls,
+            contains('POST /api/oc/recordings/srv-own/confirm-upload'),
+          );
+          expect(
+            calls.where((c) => c == 'POST /api/oc/recordings'),
+            hasLength(1),
+          );
+          verify(
+            () => mockRepo.markAsUploaded('rec-1', any(), any()),
+          ).called(1);
+          expect(capturedStatusesForRec1(), isNot(contains('failed_conflict')));
+        });
+      }
+
       final others = <String, Map<String, dynamic>>{
         'outro projeto': holder(projectId: 'proj-2'),
         'outro nome': holder(title: 'test recording'),
@@ -1135,6 +1161,18 @@ void main() {
         'outro tamanho': holder(fileSizeBytes: 2048),
         'áudio já enviado': holder(
           gcsUrl: 'https://storage.googleapis.com/b/x',
+        ),
+        'áudio já enviado em uploading': holder(
+          uploadStatus: 'uploading',
+          gcsUrl: 'https://storage.googleapis.com/b/x',
+        ),
+        'outra pessoa em uploading': holder(
+          uploadStatus: 'uploading',
+          userId: 'user-b',
+        ),
+        'outro tamanho em upload_failed': holder(
+          uploadStatus: 'upload_failed',
+          fileSizeBytes: 2048,
         ),
       };
       for (final MapEntry(key: difference, value: held) in others.entries) {

@@ -21,33 +21,44 @@ class OwnRecordingClaim {
   final int fileSizeBytes;
 }
 
+const _unsentStatus = 'local';
+const _audiolessStatuses = [_unsentStatus, 'uploading', 'upload_failed'];
+
 bool isOwnServerRecording(ServerRecording server, OwnRecordingClaim claim) =>
     claim.title != null &&
     claim.userId != null &&
     server.projectId == claim.projectId &&
     server.title == claim.title &&
     server.userId == claim.userId &&
-    server.recordedAt.isAtSameMomentAs(claim.recordedAt) &&
+    (server.uploadStatus != _unsentStatus ||
+        server.recordedAt.isAtSameMomentAs(claim.recordedAt)) &&
     server.fileSizeBytes == claim.fileSizeBytes &&
     server.gcsUrl == null;
 
 /// Null on any doubt: a recording is never taken over on a failed lookup.
+/// A send cut after the server handed out its address leaves the recording
+/// past `local`, and a file picked again may carry another instant.
 Future<ServerRecording?> findOwnServerRecording(
   RecordingApiRepository api,
   OwnRecordingClaim claim,
 ) async {
   try {
-    final holders = await guard(
-      () => api
-          .listRecordings(
-            claim.projectId,
-            title: claim.title,
-            uploadStatus: 'local',
-            limit: 1,
-          )
-          .timeout(_lookupTimeout),
-    );
-    return holders.where((r) => isOwnServerRecording(r, claim)).firstOrNull;
+    for (final status in _audiolessStatuses) {
+      final holders = await guard(
+        () => api
+            .listRecordings(
+              claim.projectId,
+              title: claim.title,
+              uploadStatus: status,
+              limit: 1,
+            )
+            .timeout(_lookupTimeout),
+      );
+      if (holders.isNotEmpty) {
+        return holders.where((r) => isOwnServerRecording(r, claim)).firstOrNull;
+      }
+    }
+    return null;
   } on AppException {
     return null;
   }
