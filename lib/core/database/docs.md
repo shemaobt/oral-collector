@@ -44,6 +44,11 @@ Path: @/lib/core/database
   `LocalRecordings.metadataEditedByUserId` at v15 (additive `from14To15`,
   nullable, no back-fill): who created a storyteller not yet sent and who made
   a pending edit. Rows from before v15 come out `null`.
+- ENG-3289 added `LocalRecordings.automaticTitle` at v16 (additive
+  `from15To16`, nullable, no back-fill): the name the app made, without
+  seconds, while the person has not changed it; the send queue renames from it
+  when the server refuses that name. Rows from before v16 come out `null`, so
+  they keep the person's path.
 
 ### How it fits into the larger codebase
 
@@ -137,6 +142,8 @@ Path: @/lib/core/database
     `null` rather than guessed at. (ENG-3298) a v14 database holding pending
     recordings, a pending edit, an unsent storyteller and a session in each
     status keeps every value at v15, with both owner columns `null`.
+    (ENG-3289) a v15 database holding a typed name, a minute-only name and a
+    `failed_conflict` row keeps every value at v16, none marked automatic.
   - [/test/core/database/migration_interruption_test.dart](../../../test/core/database/migration_interruption_test.dart) —
     the durability half (ENG-425). It seeds a real file at an old version, kills
     the migration mid-flight with a `QueryInterceptor` that throws on a chosen
