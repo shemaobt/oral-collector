@@ -111,6 +111,10 @@ Path: @/lib/shared/widgets
   `RowGroup.padding` changes the card's inner padding (a list of choices uses
   18 by 2). `AppRowKind.choice` is a row to tap that leads somewhere: at least
   56 high, its detail 2 below the title and up to two lines long.
+- [person_row.dart](person_row.dart) is a person to pick: initials (15, weight 600) in a hand-cut disc of
+  44 (pale in a sheet or window, `card` elsewhere; never sand, no shadow), the name at 17 and, 1 below it, the place at 13 in the muted colour (no
+  place, no second line); at least 62 high. The one `chosen` has its name at
+  weight 600 and the `check` sign at its end.
 - Stateless composition is the norm; stateful widgets exist only to own an
   animation (`LeavingRow`'s fade and height). Nothing spins: the upload state
   is a sign or a word.
@@ -224,7 +228,8 @@ Path: @/lib/shared/widgets
   is zero where the parent spaces it, as on the entrance sheet. **`NeedsYouBlock`**
   ([needs_you_block.dart](needs_you_block.dart)) is the «Precisa de você» block:
   a brush title, one sentence and the button that solves it, passed in as a
-  widget and held to the block's width at 44 high.
+  widget and held to the block's width at 44 high; with no `action` the
+  block is the title and the sentence alone.
 - **Regression coverage** lives in
   [/test/shared/widgets](/test/shared/widgets), pumping each widget at the
   ceiling via [/test/support/text_scale.dart](/test/support/text_scale.dart)
@@ -374,12 +379,13 @@ Path: @/lib/shared/widgets
   content will arrive: hand-cut, `clay` at 40%, `height` 14 by default, as wide
   as `width` or as the space it is given. It never animates. Left out of
   semantics: the screen labels a group of bars («Carregando»).
-- **`StillRows`** ([still_rows.dart](still_rows.dart)) is the wait of a list: three
-  rows of `ClayBar`s 18 apart, each a 44 × 44 shape, 14 of space, two bars 8
-  apart (14 and 10 high) at 62/40%, 48/36% and 70/44% of the space left.
-  Nothing moves. One image named `common_loading` («Carregando») for the group;
-  the shapes are out of semantics. The leading shape sits at the right under
-  right-to-left.
+- **`StillRows`** ([still_rows.dart](still_rows.dart)) is the wait of a list:
+  `count` rows (three by default, at most three) of `ClayBar`s 18 apart, each a
+  44 × 44 shape, 14 of space, two bars 8 apart (14 and 10 high) at 62/40%,
+  48/36% and 70/44% of the space left. Nothing moves. One image named
+  `common_loading` («Carregando») for the group; the shapes are out of
+  semantics. A screen that names the wait itself puts the rows inside its own
+  `Semantics`. The leading shape sits at the right under right-to-left.
 
 - **`ArriveSwap` and `Arrive`** ([arrive.dart](arrive.dart)) are how a list's
   first answer shows. `ArriveSwap(waiting, shapes)` keeps the `shapes` while

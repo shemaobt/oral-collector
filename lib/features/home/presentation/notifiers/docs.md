@@ -33,7 +33,8 @@ Path: @/lib/features/home/presentation/notifiers
   (`userId`); what the server holds counts for everyone. The notifier
   reloads when the signed-in person changes, and reads 0 with nobody signed in.
 - `latestRecordingsProvider` feeds «Últimas gravações»: the device's rows at
-  once, the server's page merged on top, per project (ADR-0004).
+  once, the server's page merged on top, per project (ADR-0004). Another
+  person's unsent rows never show (`entityShownTo`, ENG-3308).
 
 ### How it fits into the larger codebase
 

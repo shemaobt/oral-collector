@@ -10,6 +10,7 @@ import '../../domain/entities/review_flag.dart';
 import '../../domain/upload_refusal.dart';
 import '../local_recording_entity_to_companion.dart';
 import '../local_recording_to_entity.dart';
+import '../shown_to.dart';
 
 /// The columns that put a row back in the upload queue.
 ///
@@ -104,10 +105,13 @@ class LocalRecordingRepository {
   /// Watches a single recording as the row-decoupled domain entity. Maps before
   /// `.distinct()` so dedup runs on [LocalRecordingEntity]'s value equality —
   /// the detail watch stream consumes this (ENG-199/ENG-200). See ENG-195.
-  Stream<LocalRecordingEntity?> watchRecordingEntityById(String id) {
+  Stream<LocalRecordingEntity?> watchRecordingEntityById(
+    String id,
+    String? viewerId,
+  ) {
     return (_db.select(_db.localRecordings)..where((t) => t.id.equals(id)))
         .watchSingleOrNull()
-        .map((row) => row == null ? null : _fromRow(row))
+        .map((row) => row == null ? null : entityShownTo(row, viewerId))
         .distinct();
   }
 
@@ -702,9 +706,12 @@ class LocalRecordingRepository {
   /// `watch` over this table re-runs on every unrelated write — an upload's
   /// byte counter among them — and each of those would otherwise rebuild the
   /// whole list.
-  Stream<Map<String, MetadataOutboxEntry>> watchMetadataOutbox() {
+  Stream<Map<String, MetadataOutboxEntry>> watchMetadataOutbox(String? userId) {
+    if (userId == null) return Stream.value(const {});
     return (_db.select(_db.localRecordings)..where(
-          (t) => t.metadataSyncStatus.equals(MetadataSyncStatus.synced).not(),
+          (t) =>
+              _changedBy(t, userId) &
+              t.metadataSyncStatus.equals(MetadataSyncStatus.synced).not(),
         ))
         .watch()
         .map((rows) => _keyedByBothIds(rows, _outboxEntry))
@@ -717,9 +724,11 @@ class LocalRecordingRepository {
   /// here that matches a listed copy is a resend; a first upload in flight
   /// matches none. The list shows the server's copy, and a refused, queued or
   /// failed resend leaves that copy untouched.
-  Stream<Map<String, UnsettledUpload>> watchUnsettledUploads() {
+  Stream<Map<String, UnsettledUpload>> watchUnsettledUploads(String? userId) {
+    if (userId == null) return Stream.value(const {});
     return (_db.select(_db.localRecordings)..where(
           (t) =>
+              _changedBy(t, userId) &
               t.serverId.isNotNull() &
               t.uploadStatus.isIn(const ['uploaded', 'verified']).not(),
         ))
@@ -727,6 +736,10 @@ class LocalRecordingRepository {
         .map((rows) => _keyedByBothIds(rows, _unsettledUpload))
         .distinct(_sameEntries);
   }
+
+  static Expression<bool> _changedBy($LocalRecordingsTable t, String userId) =>
+      t.metadataEditedByUserId.equals(userId) |
+      (t.metadataEditedByUserId.isNull() & t.userId.equals(userId));
 
   static Map<String, V> _keyedByBothIds<V>(
     List<LocalRecording> rows,
@@ -1058,10 +1071,11 @@ class LocalRecordingRepository {
   Future<List<String>> splitRecordingReplacingParent({
     required LocalRecordingEntity parent,
     required List<SplitSegmentSpec> segments,
+    required String? owner,
   }) async {
     _assertNoSecondaryCollision(parent, segments);
     return _db.transaction(() async {
-      final ids = await _insertSplitChildren(parent, segments);
+      final ids = await _insertSplitChildren(parent, segments, owner);
       await (_db.delete(
         _db.localRecordings,
       )..where((t) => t.id.equals(parent.id))).go();
@@ -1074,7 +1088,9 @@ class LocalRecordingRepository {
     required SplitSegmentSpec recording,
   }) async {
     _assertNoSecondaryCollision(parent, [recording]);
-    await _db.transaction(() => _insertSplitChildren(parent, [recording]));
+    await _db.transaction(
+      () => _insertSplitChildren(parent, [recording], parent.userId),
+    );
   }
 
   /// Inserts one child row per segment, propagating parent metadata per the
@@ -1083,6 +1099,7 @@ class LocalRecordingRepository {
   Future<List<String>> _insertSplitChildren(
     LocalRecordingEntity parent,
     List<SplitSegmentSpec> segments,
+    String? owner,
   ) async {
     final ids = <String>[];
     for (final seg in segments) {
@@ -1111,7 +1128,7 @@ class LocalRecordingRepository {
               secondarySubcategoryId: Value(parent.secondarySubcategoryId),
               secondaryRegisterId: Value(parent.secondaryRegisterId),
               storytellerId: Value(parent.storytellerId),
-              userId: Value(parent.userId),
+              userId: Value(owner),
               title: Value(seg.title),
               description: Value(parent.description),
               durationSeconds: Value(seg.durationSeconds),

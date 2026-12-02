@@ -250,10 +250,11 @@ Path: @/lib/features/recording/data/repositories
   uploaded — which already has a local row and so always takes the update
   branch — keeps the `'[]'` default no matter what the server later reports.
   That write path is a follow-up (see Things to Know).
-- `splitRecordingReplacingParent({parent, segments})` is the **atomic**
+- `splitRecordingReplacingParent({parent, segments, owner})` is the **atomic**
   replace used by the trim/split save (ENG-125): it inserts one child row per
   segment and deletes the parent row in **one** Drift transaction, so a partial
-  failure can never strand orphaned children beside a surviving parent. As of
+  failure can never strand orphaned children beside a surviving parent. The
+  children belong to `owner`, who made the cut (ENG-3308). As of
   ENG-198 `parent` is a `LocalRecordingEntity`
   ([../../domain/entities/local_recording_entity.dart](../../domain/entities/local_recording_entity.dart)),
   not the Drift `LocalRecording` row — so the entity's reach now extends past

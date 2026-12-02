@@ -51,6 +51,7 @@ void main() {
   Future<LocalRecordingEntity> seedParent({
     String id = 'parent-1',
     String? serverId,
+    String? owner,
   }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
@@ -64,6 +65,7 @@ void main() {
         localFilePath: const Value('/local/parent.m4a'),
         uploadStatus: const Value('verified'),
         serverId: Value(serverId),
+        userId: Value(owner),
         gcsUrl: serverId != null
             ? Value('https://gcs.example/$serverId.m4a')
             : const Value(null),
@@ -82,6 +84,32 @@ void main() {
     fileSizeBytes: 50000,
   );
 
+  test('the pieces belong to who cut them, not to the author', () async {
+    final parent = await seedParent(serverId: 'srv-1', owner: 'B');
+    final persister = RecordingSplitPersister(
+      localRepo: repo,
+      apiRepo: _FakeApiRepo(),
+      triggerUpload: () async {},
+    );
+
+    await persister.persist(
+      maker: 'A',
+      parent: parent,
+      segments: [
+        spec(id: 'c1'),
+        spec(id: 'c2'),
+      ],
+    );
+
+    expect(
+      [
+        for (final id in ['c1', 'c2'])
+          (await repo.getRecordingById(id))!.userId,
+      ],
+      ['A', 'A'],
+    );
+  });
+
   test('persists children with uploadStatus=local, deletes the parent row, '
       'and kicks the upload queue exactly once', () async {
     final parent = await seedParent();
@@ -96,6 +124,7 @@ void main() {
     );
 
     await persister.persist(
+      maker: 'A',
       parent: parent,
       segments: [
         spec(id: 'c1'),
@@ -126,7 +155,7 @@ void main() {
         triggerUpload: () async {},
       );
 
-      await persister.persist(parent: parent, segments: [spec()]);
+      await persister.persist(parent: parent, segments: [spec()], maker: 'A');
 
       expect(api.deleteCalls, ['server-parent']);
     },
@@ -143,7 +172,7 @@ void main() {
         triggerUpload: () async {},
       );
 
-      await persister.persist(parent: parent, segments: [spec()]);
+      await persister.persist(parent: parent, segments: [spec()], maker: 'A');
 
       expect(api.deleteCalls, isEmpty);
     },
@@ -163,6 +192,7 @@ void main() {
     );
 
     await persister.persist(
+      maker: 'A',
       parent: parent,
       segments: [spec(id: 'c1')],
     );
@@ -193,6 +223,7 @@ void main() {
     );
 
     await persister.persist(
+      maker: 'A',
       parent: parent,
       segments: [spec(id: 'c1')],
     );
@@ -213,6 +244,7 @@ void main() {
     );
 
     final ids = await persister.persist(
+      maker: 'A',
       parent: parent,
       segments: [
         spec(id: 'first'),
@@ -259,6 +291,7 @@ void main() {
 
     await expectLater(
       persister.persist(
+        maker: 'A',
         parent: parent,
         segments: [
           spec(id: 'c1'),
