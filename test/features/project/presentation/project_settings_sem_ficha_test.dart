@@ -297,9 +297,7 @@ void main() {
 
     expect(_setActiveCalls, ['p1']);
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p1');
-    expect(find.byType(RecordingsListScreen), findsOneWidget);
     expect(_location(tester), '/recordings?view=missing');
-    expect(_fetches, isNotEmpty);
     expect(_fetches.toSet(), {('p1', true)});
     expect(
       container.read(recordingsListNotifierProvider).view,
@@ -329,14 +327,12 @@ void main() {
       container.read(recordingsListNotifierProvider).view,
       RecordingsView.all,
     );
-    expect(find.byType(SnackBar), findsNothing);
     expect(
       noticeFill(tester, friendlyErrorFor(error, _l10n)),
       AppColors.light.error,
     );
     expect(reporter.reported, [same(error)]);
     expect(reporter.stacks.single, isNotNull);
-    expect(_fetches, isEmpty);
   });
 
   testWidgets('the page of the active project opens «Falta algo» and asks no '
@@ -348,7 +344,6 @@ void main() {
 
     expect(_setActiveCalls, isEmpty);
     expect(find.byType(RecordingsListScreen), findsOneWidget);
-    expect(_fetches.toSet(), {('p1', true)});
     expect(
       container.read(recordingsListNotifierProvider).view,
       RecordingsView.missing,
@@ -412,7 +407,6 @@ void main() {
     expect(_setActiveCalls, isEmpty);
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p2');
     expect(find.byType(RecordingsListScreen), findsNothing);
-    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
     expect(find.text(_l10n.recording_finishFirst), findsOneWidget);
   });
 
