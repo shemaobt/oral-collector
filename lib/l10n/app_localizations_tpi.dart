@@ -2303,31 +2303,25 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I holim ol rekoding i wet yet long makim kain bilong ol';
 
   @override
-  String get recording_inputSource => 'Insait';
+  String get recording_selectMicrophone => 'Maikrofon';
 
   @override
-  String get recording_selectMicrophone => 'Makim maikrofon';
-
-  @override
-  String get recording_builtInMicrophone => 'Defolt bilong sistem';
+  String get recording_builtInMicrophone => 'Defolt bilong divais';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Larim maikrofon i ken wok bai yu lukim ol nem bilong divais';
+      'Larim maikrofon bai yu lukim lista.';
 
   @override
-  String get recording_micPermissionButton => 'Givim larim';
+  String get recording_micPermissionButton => 'Larim';
 
   @override
   String get recording_micPermissionDenied =>
-      'Larim bilong maikrofon i tambu. Statim long ol setting bilong brausa o sistem.';
+      'Maikrofon i pas long ol setting bilong divais.';
 
   @override
-  String get recording_micPermissionTitle =>
-      'Mipela i mas kisim orait long maikrofon';
-
-  @override
-  String get recording_noDevicesFound => 'I no gat maikrofon';
+  String get recording_noDevicesFound =>
+      'I no gat maikrofon. Defolt bilong divais i stap.';
 
   @override
   String get recording_storageLowWarnTitle => 'Spes i liklik';

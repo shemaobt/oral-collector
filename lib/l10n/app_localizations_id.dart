@@ -2313,30 +2313,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Menyimpan rekaman yang masih menunggu klasifikasi';
 
   @override
-  String get recording_inputSource => 'Input';
+  String get recording_selectMicrophone => 'Mikrofon';
 
   @override
-  String get recording_selectMicrophone => 'Pilih mikrofon';
-
-  @override
-  String get recording_builtInMicrophone => 'Default sistem';
+  String get recording_builtInMicrophone => 'Default perangkat';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Izinkan akses mikrofon untuk melihat nama perangkat';
+      'Izinkan mikrofon untuk melihat daftar.';
 
   @override
-  String get recording_micPermissionButton => 'Berikan izin';
+  String get recording_micPermissionButton => 'Izinkan';
 
   @override
   String get recording_micPermissionDenied =>
-      'Izin mikrofon ditolak. Aktifkan di pengaturan browser atau sistem.';
+      'Mikrofon diblokir di pengaturan perangkat.';
 
   @override
-  String get recording_micPermissionTitle => 'Akses mikrofon diperlukan';
-
-  @override
-  String get recording_noDevicesFound => 'Tidak ada mikrofon ditemukan';
+  String get recording_noDevicesFound =>
+      'Tidak ada mikrofon ditemukan. Tetap memakai default perangkat.';
 
   @override
   String get recording_storageLowWarnTitle => 'Ruang sedikit';

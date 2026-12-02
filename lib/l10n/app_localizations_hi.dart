@@ -2322,30 +2322,25 @@ class AppLocalizationsHi extends AppLocalizations {
       'उन रिकॉर्डिंग्स को रखता है जो अब भी वर्गीकरण की प्रतीक्षा में हैं';
 
   @override
-  String get recording_inputSource => 'इनपुट';
+  String get recording_selectMicrophone => 'माइक्रोफ़ोन';
 
   @override
-  String get recording_selectMicrophone => 'माइक्रोफ़ोन चुनें';
-
-  @override
-  String get recording_builtInMicrophone => 'सिस्टम डिफ़ॉल्ट';
+  String get recording_builtInMicrophone => 'डिवाइस डिफ़ॉल्ट';
 
   @override
   String get recording_micPermissionNeeded =>
-      'डिवाइस के नाम देखने के लिए माइक्रोफ़ोन एक्सेस की अनुमति दें';
+      'सूची देखने के लिए माइक्रोफ़ोन की अनुमति दें।';
 
   @override
   String get recording_micPermissionButton => 'अनुमति दें';
 
   @override
   String get recording_micPermissionDenied =>
-      'माइक्रोफ़ोन की अनुमति अस्वीकृत है। ब्राउज़र या सिस्टम सेटिंग्स में सक्षम करें।';
+      'माइक्रोफ़ोन डिवाइस की सेटिंग्स में अवरुद्ध है।';
 
   @override
-  String get recording_micPermissionTitle => 'माइक्रोफ़ोन एक्सेस आवश्यक';
-
-  @override
-  String get recording_noDevicesFound => 'कोई माइक्रोफ़ोन नहीं मिला';
+  String get recording_noDevicesFound =>
+      'कोई माइक्रोफ़ोन नहीं मिला। डिवाइस का डिफ़ॉल्ट ही रहेगा।';
 
   @override
   String get recording_storageLowWarnTitle => 'जगह कम है';

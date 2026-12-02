@@ -4028,52 +4028,40 @@ abstract class AppLocalizations {
   /// **'Holds recordings still waiting to be classified'**
   String get recording_unclassifiedSubcategoryDesc;
 
-  /// No description provided for @recording_inputSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Input'**
-  String get recording_inputSource;
-
   /// No description provided for @recording_selectMicrophone.
   ///
   /// In en, this message translates to:
-  /// **'Select microphone'**
+  /// **'Microphone'**
   String get recording_selectMicrophone;
 
   /// No description provided for @recording_builtInMicrophone.
   ///
   /// In en, this message translates to:
-  /// **'System default'**
+  /// **'Device default'**
   String get recording_builtInMicrophone;
 
   /// No description provided for @recording_micPermissionNeeded.
   ///
   /// In en, this message translates to:
-  /// **'Allow microphone access to see device names'**
+  /// **'Allow the microphone to see the list.'**
   String get recording_micPermissionNeeded;
 
   /// No description provided for @recording_micPermissionButton.
   ///
   /// In en, this message translates to:
-  /// **'Grant permission'**
+  /// **'Allow'**
   String get recording_micPermissionButton;
 
   /// No description provided for @recording_micPermissionDenied.
   ///
   /// In en, this message translates to:
-  /// **'Microphone permission denied. Enable it in your browser or system settings.'**
+  /// **'The microphone is blocked in the device settings.'**
   String get recording_micPermissionDenied;
-
-  /// No description provided for @recording_micPermissionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Microphone access needed'**
-  String get recording_micPermissionTitle;
 
   /// No description provided for @recording_noDevicesFound.
   ///
   /// In en, this message translates to:
-  /// **'No microphones found'**
+  /// **'No microphone found. The device default stays.'**
   String get recording_noDevicesFound;
 
   /// No description provided for @recording_storageLowWarnTitle.

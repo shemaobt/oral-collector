@@ -26,6 +26,8 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 class _MockApi extends Mock implements RecordingApiRepository {}
 
 class _MockConnectivity extends Mock implements ConnectivityService {}
@@ -72,6 +74,8 @@ LocalRecordingsCompanion _publishedRow(
   gcsUrl: Value(gcsUrl),
   uploadedBytes: Value(uploadedBytes),
   cleaningStatus: const Value('none'),
+  userId: const Value('A'),
+  metadataEditedByUserId: const Value('A'),
 );
 
 ServerRecording _serverCopy({String id = _serverId}) => ServerRecording(
@@ -143,6 +147,7 @@ void main() {
 
     container = ProviderContainer(
       overrides: [
+        signedInAs('A'),
         appDatabaseProvider.overrideWithValue(db),
         recordingApiRepositoryProvider.overrideWithValue(api),
         connectivityServiceProvider.overrideWithValue(connectivity),
