@@ -278,6 +278,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         sign: Sign.mic,
         signColor: AppColors.of(context).mic,
         padding: _emptyPadding(context),
+        textGap: 6,
         title: l10n.recordings_noRecordings,
         description: l10n.recordings_noRecordingsSubtitle,
         action: AppButton(
@@ -356,6 +357,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
             ? EmptyState.sign(
                 sign: Sign.folder,
                 padding: _emptyPadding(context),
+                textGap: 6,
                 title: l10n.recordings_selectProject,
                 description: l10n.recordings_selectProjectSubtitle,
                 action: AppButton(
