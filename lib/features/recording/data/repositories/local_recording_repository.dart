@@ -10,6 +10,7 @@ import '../../domain/entities/review_flag.dart';
 import '../../domain/upload_refusal.dart';
 import '../local_recording_entity_to_companion.dart';
 import '../local_recording_to_entity.dart';
+import '../shown_to.dart';
 
 /// The columns that put a row back in the upload queue.
 ///
@@ -104,10 +105,14 @@ class LocalRecordingRepository {
   /// Watches a single recording as the row-decoupled domain entity. Maps before
   /// `.distinct()` so dedup runs on [LocalRecordingEntity]'s value equality —
   /// the detail watch stream consumes this (ENG-199/ENG-200). See ENG-195.
-  Stream<LocalRecordingEntity?> watchRecordingEntityById(String id) {
+  /// Shown to [viewerId] as `entityShownTo` says (ENG-3308).
+  Stream<LocalRecordingEntity?> watchRecordingEntityById(
+    String id,
+    String? viewerId,
+  ) {
     return (_db.select(_db.localRecordings)..where((t) => t.id.equals(id)))
         .watchSingleOrNull()
-        .map((row) => row == null ? null : _fromRow(row))
+        .map((row) => row == null ? null : entityShownTo(row, viewerId))
         .distinct();
   }
 
