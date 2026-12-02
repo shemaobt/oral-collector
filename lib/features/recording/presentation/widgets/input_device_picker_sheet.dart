@@ -2,11 +2,10 @@ import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_selector.dart';
 import '../../../../shared/widgets/app_window.dart';
