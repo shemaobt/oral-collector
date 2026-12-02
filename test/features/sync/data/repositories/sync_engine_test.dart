@@ -134,6 +134,7 @@ void main() {
   /// nothing — and "wrote nothing" is exactly what several of these tests are
   /// asserting.
   late Map<String, List<LocalRecordingsCompanion>> recordedUpdates;
+  late List<String> renamedTitles;
 
   setUpAll(() {
     registerFallbackValue(FakeLocalRecordingsCompanion());
@@ -143,6 +144,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     recordedUpdates = {};
+    renamedTitles = [];
     tempDir = Directory.systemTemp.createTempSync('sync_engine_test');
     mockRepo = MockRecordingRepo();
     mockStorytellerRepo = MockStorytellerRepo();
@@ -268,6 +270,12 @@ void main() {
       return true;
     });
     when(() => mockRepo.resetRetryCount(id)).thenAnswer((_) async => true);
+    when(() => mockRepo.renameAutomaticTitle(id, any())).thenAnswer((
+      invocation,
+    ) async {
+      renamedTitles.add(invocation.positionalArguments[1] as String);
+      return true;
+    });
   }
 
   // A permanent (non-retryable) failure routes through _markPermanentlyFailed,
@@ -901,13 +909,14 @@ void main() {
       httpClient.close();
     });
 
-    group('409 num nome automático', () {
+    group('409 on an automatic name', () {
       final recordedAt = DateTime(2026, 11, 23, 14, 32, 7);
       final clock = DateTime(2026, 11, 25, 9, 10, 41);
 
       Future<List<String>> sendAnswering(
         List<int> creates, {
         String title = '23 Nov, 14:32',
+        bool renamedByHand = false,
       }) async {
         final testFile = File('${tempDir.path}/automatic.m4a');
         testFile.writeAsBytesSync(Uint8List(1024));
@@ -920,6 +929,11 @@ void main() {
         when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
         stubQueue([row]);
         stubRepoForUpload(testFile.path, row: row);
+        if (renamedByHand) {
+          when(
+            () => mockRepo.renameAutomaticTitle('rec-1', any()),
+          ).thenAnswer((_) async => false);
+        }
         final sent = <String>[];
         final httpClient = MockClient((request) async {
           if (request.url.path != '/api/oc/recordings') {
@@ -936,14 +950,10 @@ void main() {
         return sent;
       }
 
-      String? storedTitle() => recordedUpdates['rec-1']!
-          .where((c) => c.title.present)
-          .lastOrNull
-          ?.title
-          .value;
+      String? storedTitle() => renamedTitles.lastOrNull;
 
       test(
-        'recusado uma vez, leva os segundos do instante da gravação',
+        'refused once, it takes the seconds of the recording instant',
         () async {
           final sent = await sendAnswering([409, 201]);
 
@@ -955,7 +965,7 @@ void main() {
         },
       );
 
-      test('recusado de novo, leva o segundo do relógio', () async {
+      test('refused again, it takes the second of the clock', () async {
         final sent = await sendAnswering([409, 409, 201]);
 
         expect(sent, ['23 Nov, 14:32', '23 Nov, 14:32:07', '23 Nov, 14:32:41']);
@@ -966,7 +976,7 @@ void main() {
       });
 
       test(
-        'três recusas devolvem a gravação à fila com as tentativas',
+        'three refusals put the row back in the queue with its retries',
         () async {
           final sent = await sendAnswering([409, 409, 409]);
 
@@ -977,11 +987,18 @@ void main() {
         },
       );
 
-      test('o envio seguinte continua com o segundo do relógio', () async {
+      test('the next send goes on with the second of the clock', () async {
         final sent = await sendAnswering([409, 201], title: '23 Nov, 14:32:07');
 
         expect(sent, ['23 Nov, 14:32:07', '23 Nov, 14:32:41']);
         expect(storedTitle(), '23 Nov, 14:32:41');
+      });
+
+      test('a name renamed by hand during the send is not replaced', () async {
+        final sent = await sendAnswering([409, 201], renamedByHand: true);
+
+        expect(sent, ['23 Nov, 14:32']);
+        expect(capturedStatusesForRec1(), contains('failed_conflict'));
       });
     });
 

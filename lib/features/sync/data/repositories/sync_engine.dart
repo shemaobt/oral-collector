@@ -519,7 +519,9 @@ class SyncEngineImpl implements SyncEngine {
   /// anywhere else (confirm-upload) has no rename that could clear it, and
   /// parking those rows in failed_conflict would offer the user an exit that
   /// leads straight back here. Each new automatic name is stored before it is
-  /// sent, so a lost answer is still found as this device's own recording.
+  /// sent, so a lost answer is still found as this device's own recording, and
+  /// only while the row is still unrenamed, so a rename made during the send
+  /// wins.
   Future<({String id, List<ReviewFlag>? flags})?> _createOnServer(
     LocalRecording recording,
     Map<String, dynamic> body,
@@ -547,24 +549,24 @@ class SyncEngineImpl implements SyncEngine {
       );
       if (own != null) return (id: own.id, flags: own.reviewFlags);
       final automatic = recording.automaticTitle;
-      if (automatic == null) {
-        _log.warning('title conflict for ${recording.id}');
-        await _markPermanentlyFailed(recording.id, status: 'failed_conflict');
-        return null;
-      }
-      if (refusals == _automaticTitleRefusals) {
+      if (automatic != null && refusals == _automaticTitleRefusals) {
         _log.warning('automatic title refused for ${recording.id}');
         await _recordingRepo.markAsFailed(recording.id);
         return null;
       }
-      title = recordingTitleWithSeconds(
-        automatic,
-        title == automatic ? recording.recordedAt : _now(),
-      );
-      await _recordingRepo.updateRecording(
-        recording.id,
-        LocalRecordingsCompanion(title: Value(title)),
-      );
+      final renamed = automatic == null
+          ? null
+          : recordingTitleWithSeconds(
+              automatic,
+              title == automatic ? recording.recordedAt : _now(),
+            );
+      if (renamed == null ||
+          !await _recordingRepo.renameAutomaticTitle(recording.id, renamed)) {
+        _log.warning('title conflict for ${recording.id}');
+        await _markPermanentlyFailed(recording.id, status: 'failed_conflict');
+        return null;
+      }
+      title = renamed;
     }
   }
 

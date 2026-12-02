@@ -1124,6 +1124,14 @@ class LocalRecordingRepository {
   /// with a spent budget — queued by [getPendingUploads], refused by the drain,
   /// forever (ENG-377). `failed` therefore always means a retry is still
   /// coming, whatever threw and wherever.
+  Future<bool> renameAutomaticTitle(String id, String title) async {
+    final renamed =
+        await (_db.update(_db.localRecordings)
+              ..where((t) => t.id.equals(id) & t.automaticTitle.isNotNull()))
+            .write(LocalRecordingsCompanion(title: Value(title)));
+    return renamed > 0;
+  }
+
   Future<bool> markAsFailed(String id) async {
     final recording = await getRecordingById(id);
     if (recording == null) return false;

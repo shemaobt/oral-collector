@@ -330,7 +330,13 @@ void main() {
         localRepo: realLocalRepo,
       );
 
+      final renamed = await realLocalRepo.renameAutomaticTitle(
+        'rec-1',
+        '23 Nov, 14:32:07',
+      );
+
       final row = (await realLocalRepo.getRecordingById('rec-1'))!;
+      expect(renamed, isFalse);
       expect(row.title, 'Grandma story');
       expect(row.automaticTitle, isNull);
     });
