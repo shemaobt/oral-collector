@@ -17,14 +17,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/utils/error_helpers.dart';
 import '../../../shared/utils/format.dart';
-import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_sheet.dart';
-import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/pressable.dart';
 import '../../../shared/widgets/quick_notice.dart';
-import '../../../shared/widgets/round_button.dart';
-import '../../../shared/widgets/screen_foot.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../data/providers.dart';
 import '../data/services/waveform_loader.dart';
@@ -34,11 +30,10 @@ import '../domain/volume_step.dart';
 import 'exclude_range_draft.dart';
 import 'notifiers/recording_player_notifier.dart';
 import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
-import 'notifiers/storyteller_names_provider.dart';
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
 import 'trim_edit_decision.dart';
-import 'widgets/cut_wave_card.dart';
+import 'widgets/cut_phone_body.dart';
 import 'widgets/edit_transport_bar.dart';
 import 'widgets/exclude_range_handles.dart';
 import 'widgets/playback_key_handler.dart';
@@ -613,7 +608,21 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           bottom: false,
           child: PlaybackKeyHandler(
             onSpace: _toggleTransport,
-            child: _buildPhoneBody(l10n, state, playheadFraction),
+            child: CutPhoneBody(
+              recording: state.recording!,
+              total: state.totalDuration,
+              position: _transportPosition,
+              playing: _isTransportPlaying,
+              bars: _waveformBars,
+              playheadFraction: playheadFraction ?? 0,
+              volume: _volumeSection(state),
+              onLeave: _leave,
+              onToggle: _toggleTransport,
+              onSeek: _seekPlayheadTo,
+              onSave: state.isSaving || !state.decision.canSave
+                  ? null
+                  : _saveSplit,
+            ),
           ),
         ),
       );
@@ -849,135 +858,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       _applyPreviewVolume();
     },
   );
-
-  Widget _buildPhoneBody(
-    AppLocalizations l10n,
-    TrimEditorState state,
-    double? playheadFraction,
-  ) {
-    final text = Theme.of(context).textTheme;
-    final colors = AppColors.of(context);
-    final recording = state.recording!;
-    final locale = Localizations.localeOf(context).languageCode;
-    final storyteller =
-        recording.storytellerName ??
-        ref
-            .watch(storytellerNamesProvider)
-            .valueOrNull?[recording.storytellerId];
-    final name = recording.title?.trim() ?? '';
-    final total = formatClock(state.totalDuration);
-    final muted = text.bodyMedium!.copyWith(
-      fontSize: 15,
-      color: colors.secondary,
-    );
-    final time = text.bodyLarge!.copyWith(
-      fontSize: 17,
-      fontWeight: FontWeight.w600,
-      color: colors.foreground,
-    );
-
-    return Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 18),
-            child: Column(
-              spacing: 18,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Column(
-                  spacing: 14,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      child: RoundButton.sign(
-                        sign: Sign.plus,
-                        turns: 0.125,
-                        semanticLabel: l10n.common_close,
-                        onPressed: _leave,
-                        size: RoundButtonSize.small,
-                        tone: RoundButtonTone.resting,
-                      ),
-                    ),
-                    Text(
-                      l10n.trim_cutTitle,
-                      style: text.displayMedium!.copyWith(
-                        color: colors.foreground,
-                      ),
-                    ),
-                    Column(
-                      spacing: 4,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name.isEmpty
-                              ? formatDayAndTime(recording.recordedAt, locale)
-                              : name,
-                          style: time,
-                        ),
-                        Text(
-                          '${storyteller ?? l10n.recordings_noStoryteller}'
-                          ' · $total · ${l10n.trim_recordedOn(formatDayAndMonth(recording.recordedAt, locale))}',
-                          style: muted,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                Row(
-                  spacing: 14,
-                  children: [
-                    RoundButton.sign(
-                      sign: _isTransportPlaying ? Sign.pause : Sign.play,
-                      semanticLabel: _isTransportPlaying
-                          ? l10n.a11y_pauseAudio
-                          : l10n.trim_listen,
-                      onPressed: _toggleTransport,
-                      size: RoundButtonSize.player,
-                    ),
-                    Flexible(
-                      child: Text.rich(
-                        TextSpan(
-                          text: formatClock(_transportPosition),
-                          style: time,
-                          children: [
-                            TextSpan(
-                              text: ' / $total',
-                              style: time.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: colors.secondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                CutWaveCard(
-                  bars: _waveformBars,
-                  playheadFraction: playheadFraction ?? 0,
-                  onSeek: _seekPlayheadTo,
-                ),
-                _volumeSection(state),
-              ],
-            ),
-          ),
-        ),
-        ScreenFoot(
-          children: [
-            AppButton(
-              label: l10n.common_save,
-              onPressed: state.isSaving || !state.decision.canSave
-                  ? null
-                  : _saveSplit,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 
   Widget _buildWaveformPanel(
     AppLocalizations l10n,

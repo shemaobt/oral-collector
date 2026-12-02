@@ -33,7 +33,10 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/services/waveform_loader.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -42,6 +45,25 @@ import 'package:oral_collector/shared/utils/error_helpers.dart';
 import '../../../support/text_scale.dart';
 
 class _MockPlayer extends Mock implements AudioPlayer {}
+
+class _PlainDetail extends RecordingDetailNotifier {
+  @override
+  RecordingDetailState build(String arg) => const RecordingDetailState();
+}
+
+class _DetailWithIraci extends RecordingDetailNotifier {
+  @override
+  RecordingDetailState build(String arg) => RecordingDetailState(
+    resolvedStoryteller: Storyteller(
+      id: 'st-iraci',
+      projectId: 'project-1',
+      name: 'Dona Iraci',
+      sex: StorytellerSex.female,
+      externalAcceptanceConfirmed: true,
+      createdAt: DateTime.utc(2026, 5, 1),
+    ),
+  );
+}
 
 class _FakeApiRepo implements RecordingApiRepository {
   _FakeApiRepo(this._getRecording);
@@ -127,6 +149,7 @@ void main() {
   }) => [
     audioPlayerFactoryProvider.overrideWithValue(() => player),
     storytellerNamesProvider.overrideWith((ref) => const {}),
+    recordingDetailProvider.overrideWith(_PlainDetail.new),
     localRecordingRepositoryProvider.overrideWithValue(repo),
     recordingApiRepositoryProvider.overrideWithValue(api),
     fileExistsProvider.overrideWithValue((_) async => fileExists),
@@ -225,6 +248,25 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text(l10n.trim_notFound), findsNothing);
     expect(find.byIcon(LucideIcons.downloadCloud), findsNothing);
+  });
+
+  testWidgets('«Cortar» names the storyteller the recording page resolved', (
+    tester,
+  ) async {
+    await seed(localFilePath: '/audio/present.m4a');
+    final api = _FakeApiRepo((_) async => throw StateError('not expected'));
+    await pumpAtTextScale(
+      tester,
+      overrides: [
+        ...overrides(api: api),
+        recordingDetailProvider.overrideWith(_DetailWithIraci.new),
+      ],
+      child: const TrimEditorScreen(recordingId: recordingId),
+    );
+    await settleLoad(tester);
+
+    expect(find.textContaining('Dona Iraci · 0:30'), findsOneWidget);
+    expect(find.textContaining(l10n.recordings_noStoryteller), findsNothing);
   });
 
   testWidgets('a recording of an hour fits the time row at text scale 2.0', (

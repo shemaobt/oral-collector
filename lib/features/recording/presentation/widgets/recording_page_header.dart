@@ -57,10 +57,11 @@ class RecordingPageHeader extends ConsumerWidget {
       ),
       sendingPercent: percent,
     );
-    final storyteller =
-        resolvedStoryteller?.name ??
-        r.storytellerName ??
-        ref.watch(storytellerNamesProvider).valueOrNull?[r.storytellerId];
+    final storyteller = storytellerNameOf(
+      r,
+      resolved: resolvedStoryteller,
+      names: ref.watch(storytellerNamesProvider).valueOrNull,
+    );
     final title = r.title?.trim() ?? '';
     final hasGenre = recordingHasGenre(r.genreId);
     final genreLine = [
