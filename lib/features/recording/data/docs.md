@@ -68,10 +68,11 @@ Path: @/lib/features/recording/data
 ### Core Implementation
 
 - **What was not sent shows only to who made it (ENG-3308).** `shownTo`
-  (`shown_to.dart`) says whether a device row shows to the signed-in person:
-  their own, or one the server has (`serverHasRecording`). `entityShownTo` is
-  the entity the list, Home's latest and a recording's page show, with another
-  person's waiting edit left off. With nobody signed in only sent rows show.
+  (`shown_to.dart`): a device row shows to its owner, and to all once the
+  server accepted an audio for it (settled, or a server id with a `gcsUrl`,
+  which only the confirmation writes; a server id alone comes at create). A
+  resend stays visible to all, its marks only to who made it (hidden if no
+  `gcsUrl`). The deletion sweep reads the stored row, never the shown one.
   The title checks still read every row: a title taken by another person's
   unsent recording would still clash on the server.
 

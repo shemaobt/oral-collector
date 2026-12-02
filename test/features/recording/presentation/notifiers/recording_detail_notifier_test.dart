@@ -28,6 +28,7 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/services/audio_downloader.dart';
 import 'package:oral_collector/features/recording/data/services/recording_file_importer.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
@@ -296,6 +297,7 @@ void main() {
     _ExportDownloaderSpy? exportDownloader,
     _ImporterSpy? importer,
     String signedIn = 'u1',
+    bool liveRow = false,
   }) {
     final container = ProviderContainer(
       overrides: [
@@ -303,9 +305,10 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         // Avoid the Drift watch stream's pending Timer under flutter_test.
-        localRecordingStreamProvider(
-          recordingId,
-        ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
+        if (!liveRow)
+          localRecordingStreamProvider(
+            recordingId,
+          ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
         syncNotifierProvider.overrideWith(
           () => _SyncNotifier(isOnline, syncSpy ?? _SyncSpy()),
@@ -357,6 +360,28 @@ void main() {
       expect(stateOf(c).isLoading, isFalse);
     });
 
+    test('another person\'s recording whose first send never finished opens as '
+        'not found', () async {
+      await seed(userId: 'B', serverId: 'srv-1', gcsUrl: null);
+      final c = makeContainer(signedIn: 'A');
+
+      await notifierOf(c).load();
+
+      expect(stateOf(c).recording, isNull);
+    });
+
+    test(
+      'another person\'s recording waiting to send a new audio opens',
+      () async {
+        await seed(userId: 'B', serverId: 'srv-1');
+        final c = makeContainer(signedIn: 'A');
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.id, recordingId);
+      },
+    );
+
     test('another person\'s uploaded recording opens', () async {
       await seed(userId: 'B', serverId: 'srv-1', uploadStatus: 'uploaded');
       final c = makeContainer(signedIn: 'A');
@@ -364,6 +389,34 @@ void main() {
       await notifierOf(c).load();
 
       expect(stateOf(c).recording?.id, recordingId);
+    });
+
+    test('a write after the page opened never brings back another person\'s '
+        'edit mark', () async {
+      await seed(userId: 'B', serverId: 'srv-1', uploadStatus: 'uploaded');
+      await repo.markMetadataPending(recordingId, {
+        PendingMetadataField.title,
+      }, editedBy: 'B');
+      final c = makeContainer(signedIn: 'A', liveRow: true);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+      await notifierOf(c).load();
+
+      await repo.updateCleaningStatus(recordingId, 'needs_cleaning');
+      for (
+        var i = 0;
+        i < 50 && stateOf(c).recording?.cleaningStatus != 'needs_cleaning';
+        i++
+      ) {
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      expect(stateOf(c).recording?.cleaningStatus, 'needs_cleaning');
+      expect(
+        stateOf(c).recording?.metadataSyncStatus,
+        MetadataSyncStatus.synced,
+      );
     });
 
     test('leaves recording null and stops loading when absent', () async {

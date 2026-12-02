@@ -85,7 +85,10 @@ final unsettledUploadsProvider = StreamProvider<Map<String, UnsettledUpload>>(
 final localRecordingStreamProvider =
     StreamProvider.family<LocalRecordingEntity?, String>((ref, id) {
       final repo = ref.watch(localRecordingRepositoryProvider);
-      return repo.watchRecordingEntityById(id);
+      return repo.watchRecordingEntityById(
+        id,
+        ref.watch(authNotifierProvider.select((s) => s.currentUser?.id)),
+      );
     });
 
 /// Injectable file-existence probe so the trim editor's load path can be driven

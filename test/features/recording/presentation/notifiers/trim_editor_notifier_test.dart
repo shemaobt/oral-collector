@@ -120,6 +120,7 @@ class _FakePersister extends RecordingSplitPersister {
   Future<List<String>> persist({
     required LocalRecordingEntity parent,
     required List<SplitSegmentSpec> segments,
+    required String? maker,
   }) async {
     persistedParent = parent;
     persistedSegments = segments;

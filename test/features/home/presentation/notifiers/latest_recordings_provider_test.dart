@@ -171,6 +171,13 @@ void main() {
   test('holds no recording of another person that was not sent', () async {
     await onDevice('mine', 2);
     await onDevice('theirs', 3, owner: 'B');
+    await onDevice(
+      'theirs-begun',
+      4,
+      serverId: 's-b',
+      status: 'failed',
+      owner: 'B',
+    );
     await onDevice('theirs-sent', 1, serverId: 's-theirs', owner: 'B');
 
     final ids = (await settled(makeContainer(online: false))).map((r) => r.$1);
