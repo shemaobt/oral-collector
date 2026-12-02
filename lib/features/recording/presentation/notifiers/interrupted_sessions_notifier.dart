@@ -75,6 +75,8 @@ class InterruptedSessionsNotifier extends Notifier<void> {
       final finalized = session.finalizedAudioPath;
       final resolved = finalized == null
           ? null
+          : ref.read(isWebPlatformProvider)
+          ? finalized
           : await resolveRecordingPath(finalized);
       if (resolved != null) await _deleteFileSafe(resolved);
       await _cleanupOrphanedSegments(session.id, const <String>{});

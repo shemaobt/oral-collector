@@ -285,6 +285,21 @@ void main() {
     InterruptedSessionsNotifier sheet() =>
         app.read(interruptedSessionsNotifierProvider.notifier);
 
+    ProviderContainer open([List<Override> more = const []]) =>
+        ProviderContainer(
+          overrides: [
+            signedInAs('user-a'),
+            appDatabaseProvider.overrideWithValue(db),
+            recoveryCoordinatorProvider.overrideWith(
+              (ref) => RecoveryCoordinator(
+                ref,
+                disk: RecoveryDisk(documentsPath: () async => docs.path),
+              ),
+            ),
+            ...more,
+          ],
+        );
+
     setUp(() async {
       docs = Directory.systemTemp.createTempSync('para_salvar_');
       const channel = MethodChannel('plugins.flutter.io/path_provider');
@@ -293,18 +308,7 @@ void main() {
       messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
       db = AppDatabase.forTesting(NativeDatabase.memory());
-      app = ProviderContainer(
-        overrides: [
-          signedInAs('user-a'),
-          appDatabaseProvider.overrideWithValue(db),
-          recoveryCoordinatorProvider.overrideWith(
-            (ref) => RecoveryCoordinator(
-              ref,
-              disk: RecoveryDisk(documentsPath: () async => docs.path),
-            ),
-          ),
-        ],
-      );
+      app = open();
       final now = DateTime.now();
       await keep('today', 192, now);
       await keep('yesterday', 45, now.subtract(const Duration(days: 1)));
@@ -331,6 +335,67 @@ void main() {
       );
       expect(audioOf('today'), audio['today']);
     });
+
+    test('on the web «Descartar» confirmed deletes the finished audio from '
+        'the browser and the recording leaves', () async {
+      final browser = {'audio/web.webm'};
+      app.dispose();
+      app = open([
+        isWebPlatformProvider.overrideWithValue(true),
+        deleteFileProvider.overrideWithValue(
+          (key) async => browser.remove(key),
+        ),
+      ]);
+      await RecordingSessionRepository(db).insertSession(
+        RecordingSessionsCompanion.insert(
+          id: 'web',
+          projectId: 'proj-1',
+          genreId: 'genre-1',
+          userId: const Value('user-a'),
+          startedAt: DateTime.now(),
+          status: const Value('crashed'),
+          finalizedAudioPath: const Value('audio/web.webm'),
+        ),
+      );
+
+      await sheet().discard('web');
+
+      expect(browser, isEmpty);
+      expect(
+        (await RecordingSessionRepository(db).getById('web'))?.status,
+        'discarded',
+      );
+    });
+
+    test(
+      'a recording kept with only its finished audio, as «Depois» and the '
+      'web keep it, lists that audio\'s length and nothing to resume',
+      () async {
+        final finished = File('${docs.path}/finished.m4a')
+          ..writeAsBytesSync([1, 2]);
+        await RecordingSessionRepository(db).insertSession(
+          RecordingSessionsCompanion.insert(
+            id: 'finished',
+            projectId: 'proj-1',
+            genreId: 'genre-1',
+            userId: const Value('user-a'),
+            startedAt: DateTime.now(),
+            status: const Value('crashed'),
+            finalizedAudioPath: Value(finished.path),
+            finalizedDurationSeconds: const Value(2),
+          ),
+        );
+
+        await app.read(recoveryCoordinatorProvider).refresh();
+
+        final kept = {
+          for (final s in app.read(interruptedSessionsProvider)) s.sessionId: s,
+        };
+        expect(kept['finished']!.totalDuration, const Duration(seconds: 2));
+        expect(kept['finished']!.finished, isTrue);
+        expect(kept['today']!.finished, isFalse);
+      },
+    );
 
     test('«Desfazer» puts the 0:45 back in the list with its audio', () async {
       await sheet().putInTrash('yesterday');
