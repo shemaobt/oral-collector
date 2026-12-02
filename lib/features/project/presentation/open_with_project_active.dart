@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/observability/error_reporter.dart';
-import '../../../core/router/navigation.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../recording/presentation/widgets/finish_recording_first.dart';
 import '../domain/entities/project.dart';
@@ -30,5 +30,5 @@ Future<void> openWithProjectActive(
   }
   if (!context.mounted) return;
   beforeOpen?.call();
-  await openScreen<void>(context, ref, location);
+  context.go(location);
 }

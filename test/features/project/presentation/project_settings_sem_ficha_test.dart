@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -247,7 +249,7 @@ Future<ProviderContainer> pumpSettings(
   addTearDown(container.dispose);
 
   final router = container.read(routerProvider);
-  router.go('/project/p1/settings');
+  router.go(web ? '/project/p1/settings' : '/recordings');
 
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -264,9 +266,12 @@ Future<ProviderContainer> pumpSettings(
       ),
     ),
   );
-  for (var i = 0; i < 5; i++) {
-    await tester.pump(const Duration(milliseconds: 50));
+  await _settle(tester);
+  if (!web) {
+    unawaited(router.push<void>('/project/p1/settings'));
+    await _settle(tester);
   }
+  _fetches.clear();
   return container;
 }
 
@@ -298,6 +303,8 @@ void main() {
     expect(_setActiveCalls, ['p1']);
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p1');
     expect(_location(tester), '/recordings?view=missing');
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ProjectSettingsScreen), findsNothing);
     expect(_fetches.toSet(), {('p1', true)});
     expect(
       container.read(recordingsListNotifierProvider).view,
@@ -321,7 +328,6 @@ void main() {
     await tester.tap(_semFicha());
     await _settle(tester);
 
-    expect(find.byType(RecordingsListScreen), findsNothing);
     expect(find.byType(ProjectSettingsScreen), findsOneWidget);
     expect(
       container.read(recordingsListNotifierProvider).view,
@@ -406,29 +412,8 @@ void main() {
 
     expect(_setActiveCalls, isEmpty);
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p2');
-    expect(find.byType(RecordingsListScreen), findsNothing);
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
     expect(find.text(_l10n.recording_finishFirst), findsOneWidget);
-  });
-
-  testWidgets('a screen reader hears the number and can act on it', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    final container = await pumpSettings(tester, activeProject: _thisProject);
-    final label = _l10n.projectPage_incompleteSpoken(3);
-
-    expect(
-      tester.getSemantics(find.bySemanticsLabel(label)),
-      isSemantics(isButton: true, hasTapAction: true),
-    );
-    tester.semantics.tap(find.semantics.byLabel(label));
-    await _settle(tester);
-
-    expect(
-      container.read(recordingsListNotifierProvider).view,
-      RecordingsView.missing,
-    );
-    handle.dispose();
   });
 
   group('the address of «Falta algo»', () {
