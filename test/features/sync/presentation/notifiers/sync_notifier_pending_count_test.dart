@@ -367,6 +367,11 @@ void main() {
       );
 
       container.dispose();
+      container = containerFor('a');
+      await notifier();
+      expect(pendingCount(), 3);
+
+      container.dispose();
       container = containerFor('b');
       await notifier();
       expect(pendingCount(), 2);

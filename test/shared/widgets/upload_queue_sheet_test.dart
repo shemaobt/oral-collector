@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
@@ -23,6 +24,8 @@ import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/services/upload_foreground_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/upload_queue_sheet.dart';
@@ -34,6 +37,11 @@ import '../../support/text_scale.dart';
 class _MockConnectivity extends Mock implements ConnectivityService {}
 
 class _MockSyncEngine extends Mock implements SyncEngine {}
+
+class _StillSync extends SyncNotifier {
+  @override
+  SyncState build() => const SyncState();
+}
 
 class _NoopForegroundService implements UploadForegroundService {
   @override
@@ -193,5 +201,59 @@ void main() {
     expect(find.text('up-b'), findsOneWidget);
     expect(find.byType(ListTile), findsNWidgets(2));
     expect(find.text(l10n.sync_pending(2)), findsOneWidget);
+  });
+
+  testWidgets('the sheet lists the signed-in person\'s recordings only', (
+    tester,
+  ) async {
+    await seed('a-up-1', uploadStatus: 'local');
+    await seed('a-up-2', uploadStatus: 'failed');
+    await seed('b-up', uploadStatus: 'local', owner: 'b');
+
+    await openSheet(tester);
+
+    expect(find.text('a-up-1'), findsOneWidget);
+    expect(find.text('a-up-2'), findsOneWidget);
+    expect(find.text('b-up'), findsNothing);
+    expect(find.byType(ListTile), findsNWidgets(2));
+  });
+
+  testWidgets('an open sheet follows a change of person', (tester) async {
+    overrides.add(syncNotifierProvider.overrideWith(_StillSync.new));
+    await seed('a-up', uploadStatus: 'local');
+    await seed('b-up', uploadStatus: 'local', owner: 'b');
+    await openSheet(tester);
+    expect(find.text('a-up'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ListTile)),
+    );
+    (container.read(authNotifierProvider.notifier) as SignedInAs).switchTo('b');
+    await tester.pumpAndSettle();
+
+    expect(find.text('b-up'), findsOneWidget);
+    expect(find.text('a-up'), findsNothing);
+  });
+
+  testWidgets('the sheet leaves out a resend another person\'s edit owns', (
+    tester,
+  ) async {
+    await seed('a-up', uploadStatus: 'local');
+    await seed(
+      'a-recorded-b-boosted',
+      uploadStatus: 'local',
+      serverId: 'srv-ab',
+      metadataSyncStatus: MetadataSyncStatus.pending,
+      owes: {PendingMetadataField.audio},
+    );
+    await repo.updateRecording(
+      'a-recorded-b-boosted',
+      const LocalRecordingsCompanion(metadataEditedByUserId: Value('b')),
+    );
+
+    await openSheet(tester);
+
+    expect(find.text('a-up'), findsOneWidget);
+    expect(find.text('a-recorded-b-boosted'), findsNothing);
   });
 }

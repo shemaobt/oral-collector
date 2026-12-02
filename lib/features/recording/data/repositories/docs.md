@@ -96,9 +96,11 @@ Path: @/lib/features/recording/data/repositories
   [the sync engine](../../../sync/data/repositories/sync_engine.dart) drains
   the list `getPendingUploadsOf` returns for the signed-in person in that
   order (FIFO). `getPendingUploadsOf` is `getPendingUploads` narrowed to one
-  owner (`userId`); for nobody (null) it returns none (ENG-3300). The plain
-  `getPendingUploads` still holds every person's rows, for the pending count
-  and the queue sheet. `createdAt` is the row-insertion
+  owner (`userId`) that leaves out a resend owed by another person's edit
+  (the row belongs to the editor's queue); for nobody (null) it returns none
+  (ENG-3300, ENG-3305). The plain
+  `getPendingUploads` still holds every person's rows; the pending count and
+  the queue sheet no longer read it (ENG-3305). `createdAt` is the row-insertion
   timestamp (true enqueue order); `id` is a stable tiebreaker. This is a
   load-bearing ordering invariant — see Things to Know.
 - `getPendingUploads` matches `uploadStatus IN ('local', 'failed',
@@ -359,12 +361,9 @@ Path: @/lib/features/recording/data/repositories
   `serverId` — the `serverId` clause is a correctness condition, not a
   defence, because a recording with no server copy has nothing to PATCH; its
   metadata rides along on the eventual create call instead. Since ENG-418
-  `getPendingMetadataSyncs`, every person's edits, has one caller,
-  `SyncNotifier._refreshPendingCount`
-  ([../../../sync/docs.md](../../../sync/docs.md)), which unions it with
-  `getPendingUploads` for Profile's pending count. Both queries share one
-  condition, so that count is every edit some person's drain will pick up;
-  narrowing it to the signed-in person is ENG-3305's.
+  `getPendingMetadataSyncs` holds every person's edits; the pending count reads
+  `getPendingMetadataSyncsOf` instead, unioned with `getPendingUploadsOf`
+  ([../../../sync/docs.md](../../../sync/docs.md)).
   `markMetadataSyncFailed` spends one retry and owns the ceiling
   (`kMaxUploadRetries`, the same constant `markAsFailed` reads), mirroring
   that method's shape; `markMetadataSyncTerminal` parks the row outside the
