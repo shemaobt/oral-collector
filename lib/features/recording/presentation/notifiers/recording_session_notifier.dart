@@ -12,6 +12,7 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
@@ -40,9 +41,34 @@ import 'input_device_notifier.dart';
 import 'recording_session_state.dart';
 import 'single_flight_runner.dart';
 
-final noiseSensitivityProvider = StateProvider<NoiseSensitivity>(
-  (ref) => NoiseSensitivity.medium,
-);
+const _kNoiseSensitivityKey = 'noise_sensitivity';
+
+final noiseSensitivityProvider =
+    AsyncNotifierProvider<NoiseSensitivityNotifier, NoiseSensitivity>(
+      NoiseSensitivityNotifier.new,
+    );
+
+class NoiseSensitivityNotifier extends AsyncNotifier<NoiseSensitivity> {
+  @override
+  Future<NoiseSensitivity> build() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_kNoiseSensitivityKey);
+      return NoiseSensitivity.values.firstWhere(
+        (value) => value.name == saved,
+        orElse: () => NoiseSensitivity.medium,
+      );
+    } on Exception {
+      return NoiseSensitivity.medium;
+    }
+  }
+
+  Future<void> choose(NoiseSensitivity value) async {
+    state = AsyncData(value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kNoiseSensitivityKey, value.name);
+  }
+}
 
 final storageGuardProvider = Provider<StorageGuard>((_) => StorageGuard());
 
@@ -325,6 +351,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     return false;
   }
 
+  Future<NoiseSensitivity> _sensitivity() async =>
+      ref.read(noiseSensitivityProvider).value ??
+      await ref.read(noiseSensitivityProvider.future);
+
   Future<bool> _start(
     String genreId,
     String subcategoryId, {
@@ -332,7 +362,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     String? genreName,
     String? subcategoryName,
   }) async {
-    final mapper = _amplitudeMapperFor(ref.read(noiseSensitivityProvider));
+    final mapper = _amplitudeMapperFor(await _sensitivity());
 
     if (ref.read(isWebPlatformProvider)) {
       return _startWeb(genreId, subcategoryId, projectId, mapper);
@@ -551,7 +581,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     _segRecorder = recorder;
     _attachRecorderCallbacks(recorder);
 
-    final mapper = _amplitudeMapperFor(ref.read(noiseSensitivityProvider));
+    final mapper = _amplitudeMapperFor(await _sensitivity());
     final ok = await recorder.startSession(
       sessionId: sessionId,
       amplitudeMapper: mapper,
