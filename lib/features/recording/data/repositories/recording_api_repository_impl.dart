@@ -18,6 +18,11 @@ import '../../domain/entities/split_segment_request.dart';
 import '../../domain/entities/update_recording_request.dart';
 import '../../domain/repositories/recording_api_repository.dart';
 
+const _searchMaxLength = 200;
+
+String _clipped(String search) =>
+    String.fromCharCodes(search.runes.take(_searchMaxLength));
+
 class RecordingApiRepositoryImpl implements RecordingApiRepository {
   final AuthenticatedClient _client;
   final ErrorReporter _reporter;
@@ -41,9 +46,9 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
     int limit = 50,
     String? title,
     String? uploadStatus,
-    String? reviewFlag,
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) async {
     final params = <String, String>{
       'project_id': projectId,
@@ -51,14 +56,13 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
       'limit': '$limit',
       if (title != null && title.isNotEmpty) 'title': title,
       'upload_status': ?uploadStatus,
-      if (reviewFlag != null && reviewFlag.isNotEmpty)
-        'review_flag': reviewFlag,
       if (anyReviewFlag) 'any_review_flag': 'true',
       'genre_id': ?filter.genreId,
       'subcategory_id': ?filter.subcategoryId,
       'storyteller_id': ?filter.storytellerId,
       'user_id': ?filter.userId,
       if (filter.onlyNeedsCleaning) 'cleaning_status': 'needs_cleaning',
+      if (search.isNotEmpty) 'search': _clipped(search),
     };
     // encodeComponent, not encodeQueryComponent: the latter writes a space as
     // `+`, which only means space in form-encoded bodies. `%20` is unambiguous
@@ -91,7 +95,7 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
         'storyteller_id': ?filter.storytellerId,
         'user_id': ?filter.userId,
         if (filter.onlyNeedsCleaning) 'cleaning_status': 'needs_cleaning',
-        if (search.isNotEmpty) 'search': search,
+        if (search.isNotEmpty) 'search': _clipped(search),
       },
     ).query;
     final response = await _client.get('/api/oc/recordings/count?$query');

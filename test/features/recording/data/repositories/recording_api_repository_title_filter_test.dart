@@ -20,7 +20,8 @@ void main() {
     ).thenAnswer((_) async => 'test-token');
     final httpClient = MockClient((request) async {
       requested = request.url;
-      return http.Response('[]', 200);
+      final count = request.url.path.endsWith('/count');
+      return http.Response(count ? '{"count": 0}' : '[]', 200);
     });
     repo = RecordingApiRepositoryImpl(
       client: AuthenticatedClient(client: httpClient, storage: storage),
@@ -89,5 +90,23 @@ void main() {
     expect(requested.queryParameters['genre_id'], 'g&1');
     expect(requested.queryParameters['subcategory_id'], 's-1');
     expect(requested.queryParameters['cleaning_status'], 'needs_cleaning');
+  });
+
+  test('sends the search only when there is one', () async {
+    await repo.listRecordings('p-1');
+    expect(requested.queryParameters.containsKey('search'), isFalse);
+
+    await repo.listRecordings('p-1', search: 'a&b hunter');
+    expect(requested.queryParameters['search'], 'a&b hunter');
+  });
+
+  test('past 200 letters, sends the first 200, whole', () async {
+    final long = '${'h' * 199}😀${'x' * 50}';
+
+    await repo.listRecordings('p-1', search: long);
+    expect(requested.queryParameters['search'], '${'h' * 199}😀');
+
+    await repo.countRecordings('p-1', search: long);
+    expect(requested.queryParameters['search'], '${'h' * 199}😀');
   });
 }
