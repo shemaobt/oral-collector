@@ -582,6 +582,37 @@ void main() {
   });
 
   testWidgets(
+    'the record action a screen calls says to wait while finalizing',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _harness(
+          recordingState: const RecordingState(
+            finalizationStage: FinalizationStage.compressingAudio,
+          ),
+          router: _buildRouter(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AppShell)),
+      );
+      unawaited(container.read(recordTabActionProvider)!());
+      await tester.pump();
+
+      expect(
+        find.text('Saving your recording — please wait a moment.'),
+        findsOneWidget,
+      );
+      expect(find.text('record page'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'tapping a tab while finalizing shows snackbar and does not navigate',
     (tester) async {
       tester.view.physicalSize = const Size(400, 800);

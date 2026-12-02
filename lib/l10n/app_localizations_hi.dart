@@ -397,9 +397,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_noGenres => 'इस परियोजना में अभी कोई विधा नहीं है।';
 
   @override
-  String get home_browseProjects => 'प्रोजेक्ट्स देखें';
-
-  @override
   String get stats_recordings => 'रिकॉर्डिंग्स';
 
   @override
@@ -882,10 +879,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recordings_filterErrorDescription =>
       'सर्वर से जवाब नहीं मिला, इसलिए यह नहीं बताया जा सकता कि किन रिकॉर्डिंग में अब भी विवरण बाकी हैं। फिर से कोशिश करें, या इस डिवाइस की सारी रिकॉर्डिंग देखने के लिए फ़िल्टर हटाएँ।';
-
-  @override
-  String get recordings_dropToImport =>
-      'सुझाव: आयात करने के लिए ऑडियो फ़ाइलें इस विंडो पर खींचें।';
 
   @override
   String recordings_count(int count) {

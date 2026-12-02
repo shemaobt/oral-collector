@@ -384,9 +384,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_noGenres => '이 프로젝트에는 아직 장르가 없습니다.';
 
   @override
-  String get home_browseProjects => '프로젝트 둘러보기';
-
-  @override
   String get stats_recordings => '녹음';
 
   @override
@@ -854,9 +851,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get recordings_filterErrorDescription =>
       '서버가 응답하지 않아 어떤 녹음에 정보가 빠져 있는지 알 수 없습니다. 다시 시도하거나, 필터를 지우고 이 기기의 모든 녹음을 살펴보세요.';
-
-  @override
-  String get recordings_dropToImport => '팁: 오디오 파일을 이 창으로 끌어 가져오기 하세요.';
 
   @override
   String recordings_count(int count) {

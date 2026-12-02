@@ -393,9 +393,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_noGenres => 'Proyek ini belum punya genre.';
 
   @override
-  String get home_browseProjects => 'Jelajahi Proyek';
-
-  @override
   String get stats_recordings => 'rekaman';
 
   @override
@@ -876,10 +873,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recordings_filterErrorDescription =>
       'Server tidak menjawab, jadi kami tidak bisa menyebutkan rekaman mana yang masih memerlukan detail. Coba lagi, atau hapus filter untuk menelusuri semua yang ada di perangkat ini.';
-
-  @override
-  String get recordings_dropToImport =>
-      'Tip: seret berkas audio ke jendela ini untuk mengimpor.';
 
   @override
   String recordings_count(int count) {

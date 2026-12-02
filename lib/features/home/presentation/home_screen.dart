@@ -19,7 +19,6 @@ import '../../../shared/widgets/locale_picker_sheet.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
-import '../../project/presentation/create_project_dialog.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../project/presentation/notifiers/project_state.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
@@ -174,13 +173,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
       return;
     }
     _fetchStatsIfNeeded();
-  }
-
-  Future<void> _createProject(BuildContext context) async {
-    final created = await showCreateProjectSheet(context);
-    if (created == true && mounted) {
-      unawaited(ref.read(projectNotifierProvider.notifier).fetchProjects());
-    }
   }
 
   FaltaFazer _falta(
@@ -416,7 +408,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                     bottom: AppShell.scrollPaddingFor(context),
                   ),
                   child: NoProjectHome(
-                    onNewProject: () => _createProject(context),
+                    onNewProject: () =>
+                        unawaited(createProjectAndRefresh(context, ref)),
                   ),
                 ),
               ),

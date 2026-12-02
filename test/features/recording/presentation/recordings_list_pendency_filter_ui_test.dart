@@ -177,6 +177,50 @@ class _RoleAt extends RoleNotifier {
 }
 
 void main() {
+  group('the empty list', () {
+    Future<void> openEmpty(
+      WidgetTester tester,
+      RecordingsListState state, {
+      bool online = true,
+    }) => pumpList(tester, flag: null, online: online, listState: state);
+
+    testWidgets('a project with no recordings offers «Gravar», no search', (
+      tester,
+    ) async {
+      await openEmpty(tester, _settledEmpty);
+
+      expect(find.text(_l10n.nav_record), findsOneWidget);
+      expect(find.byType(AppSelector), findsNothing);
+    });
+
+    testWidgets('a search that finds nothing offers no «Gravar»', (
+      tester,
+    ) async {
+      await openEmpty(tester, _settledEmpty.copyWith(searchQuery: 'xyz'));
+
+      expect(find.text(_l10n.recordings_noRecordings), findsOneWidget);
+      expect(find.text(_l10n.nav_record), findsNothing);
+      expect(find.byType(AppSelector), findsOneWidget);
+    });
+
+    testWidgets('offline, an empty answer offers no «Gravar» and keeps the '
+        'selector', (tester) async {
+      await openEmpty(tester, _settledEmpty, online: false);
+
+      expect(find.text(_l10n.nav_record), findsNothing);
+      expect(find.byType(AppSelector), findsOneWidget);
+    });
+
+    testWidgets('a failed fetch offers no «Gravar» and keeps the selector', (
+      tester,
+    ) async {
+      await openEmpty(tester, _settledEmpty.copyWith(fetchFailed: true));
+
+      expect(find.text(_l10n.nav_record), findsNothing);
+      expect(find.byType(AppSelector), findsOneWidget);
+    });
+  });
+
   testWidgets('the selector names each view, counts only what it knows, and '
       'a tap picks the view', (tester) async {
     await pumpList(

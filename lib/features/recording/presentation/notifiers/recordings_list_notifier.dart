@@ -107,6 +107,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _remarkDevice();
     });
     ref.listen(unsettledUploadsProvider, (_, _) => _remarkDevice());
+    ref.listen(
+      projectNotifierProvider.select((s) => s.activeProject?.id),
+      (_, _) => unawaited(fetchRecordings()),
+    );
     ref.onDispose(() => _searchWait?.cancel());
     return const RecordingsListState();
   }
