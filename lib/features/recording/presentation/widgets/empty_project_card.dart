@@ -21,6 +21,7 @@ class EmptyProjectCard extends ConsumerWidget {
     return AppTile(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         spacing: SpacingScale.s12,
         children: [
           AppDisc(
