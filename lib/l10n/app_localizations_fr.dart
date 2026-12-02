@@ -3368,4 +3368,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'Se déconnecter quand même';
+
+  @override
+  String get paraSalvar_mostRecent => 'la plus récente';
+
+  @override
+  String get paraSalvar_continue => 'Continuer l\'enregistrement';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
 }

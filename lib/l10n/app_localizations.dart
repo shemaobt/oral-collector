@@ -5557,6 +5557,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log out anyway'**
   String get profile_leaveAnyway;
+
+  /// No description provided for @paraSalvar_mostRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'most recent'**
+  String get paraSalvar_mostRecent;
+
+  /// No description provided for @paraSalvar_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue recording'**
+  String get paraSalvar_continue;
+
+  /// No description provided for @paraSalvar_when.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {time}'**
+  String paraSalvar_when(String day, String time);
 }
 
 class _AppLocalizationsDelegate

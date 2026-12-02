@@ -1771,5 +1771,18 @@
   "profile_leaveAnyway": "Log out anyway",
   "@profile_leaveAnyway": {
     "description": "Button that signs out and keeps the recordings on this device"
+  },
+  "paraSalvar_mostRecent": "most recent",
+  "paraSalvar_continue": "Continue recording",
+  "paraSalvar_when": "{day}, {time}",
+  "@paraSalvar_when": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

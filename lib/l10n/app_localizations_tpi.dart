@@ -3282,4 +3282,15 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'Go aut tasol';
+
+  @override
+  String get paraSalvar_mostRecent => 'nupela tru';
+
+  @override
+  String get paraSalvar_continue => 'Go het long rekodim';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
 }

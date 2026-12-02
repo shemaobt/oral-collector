@@ -3315,4 +3315,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profile_leaveAnyway => 'फिर भी लॉग आउट करें';
+
+  @override
+  String get paraSalvar_mostRecent => 'सबसे नई';
+
+  @override
+  String get paraSalvar_continue => 'रिकॉर्डिंग जारी रखें';
+
+  @override
+  String paraSalvar_when(String day, String time) {
+    return '$day, $time';
+  }
 }

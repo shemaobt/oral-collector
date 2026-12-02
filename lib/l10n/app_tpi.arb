@@ -1108,5 +1108,8 @@
   "profile_leavePendingUnsent": "{count, plural, other{{count} rekoding i no salim i go yet. Ol i stap hia na bai ol i go tasol taim yu login gen long dispela fon.}}",
   "profile_leavePendingUnsaved": "{count, plural, other{{count} rekoding i no seivim yet. Ol i stap hia na bai ol i go tasol taim yu login gen long dispela fon.}}",
   "profile_leavePendingBoth": "{unsent, plural, other{{unsent} rekoding i no salim i go yet}} na {unsaved, plural, other{{unsaved} i no seivim yet}}. Ol i stap hia na bai ol i go tasol taim yu login gen long dispela fon.",
-  "profile_leaveAnyway": "Go aut tasol"
+  "profile_leaveAnyway": "Go aut tasol",
+  "paraSalvar_mostRecent": "nupela tru",
+  "paraSalvar_continue": "Go het long rekodim",
+  "paraSalvar_when": "{day}, {time}"
 }

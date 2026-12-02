@@ -1108,5 +1108,8 @@
   "profile_leavePendingUnsent": "{count, plural, other{تسجيلات لم تُرسَل بعد: {count}. تبقى محفوظة هنا ولا تُتابَع إلا عندما تسجّل الدخول مجددًا على هذا الجهاز.}}",
   "profile_leavePendingUnsaved": "{count, plural, other{تسجيلات لم تُحفَظ بعد: {count}. تبقى هنا ولا تُتابَع إلا عندما تسجّل الدخول مجددًا على هذا الجهاز.}}",
   "profile_leavePendingBoth": "{unsent, plural, other{تسجيلات لم تُرسَل بعد: {unsent}}}، {unsaved, plural, other{ولم تُحفَظ: {unsaved}}}. تبقى هنا ولا تُتابَع إلا عندما تسجّل الدخول مجددًا على هذا الجهاز.",
-  "profile_leaveAnyway": "تسجيل الخروج على أي حال"
+  "profile_leaveAnyway": "تسجيل الخروج على أي حال",
+  "paraSalvar_mostRecent": "الأحدث",
+  "paraSalvar_continue": "متابعة التسجيل",
+  "paraSalvar_when": "{day}، {time}"
 }
