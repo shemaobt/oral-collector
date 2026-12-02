@@ -900,16 +900,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => 'Imepakiwa';
-
-  @override
   String get recording_statusUploading => 'Inapakia';
-
-  @override
-  String get recording_statusFailed => 'Imeshindwa';
-
-  @override
-  String get recording_statusLocal => 'Ya Ndani';
 
   @override
   String get sendState_onDevice => 'Kwenye kifaa';
@@ -983,9 +974,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_descriptionGapMessage =>
       'Rekodi hii haiwezi kupakiwa hadi uongeze maelezo marefu zaidi.';
-
-  @override
-  String get recording_statusRetriesExhausted => 'Majaribio yamekwisha';
 
   @override
   String get recording_statusFileMissing => 'Faili ya sauti haipatikani';
@@ -2086,9 +2074,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get filter_missingDescription => 'Hakuna maelezo';
 
   @override
-  String get filter_allGenres => 'Aina zote';
-
-  @override
   String get detail_duration => 'Muda';
 
   @override
@@ -2288,9 +2273,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_alsoClassifiedAs => 'Pia imeainishwa kama';
-
-  @override
-  String get recording_alsoClassifiedAsTooltip => 'Ina ainisho mbadala';
 
   @override
   String get recording_addAlternative => 'Ongeza ainisho mbadala';
@@ -2686,9 +2668,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return 'miaka $age';
   }
-
-  @override
-  String get filters_buttonLabel => 'Vichujio';
 
   @override
   String get filters_sheetTitle => 'Chuja';
@@ -3099,10 +3078,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recovery_backToList => 'Si sasa';
 
   @override
-  String get upload_pausedWhileRecording =>
-      'Upakiaji umesitishwa wakati wa kurekodi';
-
-  @override
   String get upload_inProgressNotificationTitle => 'Inapakia rekodi';
 
   @override
@@ -3163,16 +3138,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Ni nani anayesimulia hadithi hii.';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Sehemu $count za kujaza',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => 'Ondoa sehemu';

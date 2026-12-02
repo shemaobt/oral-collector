@@ -897,16 +897,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => 'अपलोड हो गया';
-
-  @override
   String get recording_statusUploading => 'अपलोड हो रहा है';
-
-  @override
-  String get recording_statusFailed => 'विफल';
-
-  @override
-  String get recording_statusLocal => 'स्थानीय';
 
   @override
   String get sendState_onDevice => 'डिवाइस पर';
@@ -968,9 +959,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_descriptionGapMessage =>
       'इस रिकॉर्डिंग को अपलोड नहीं किया जा सकता जब तक आप एक लंबा विवरण नहीं जोड़ते।';
-
-  @override
-  String get recording_statusRetriesExhausted => 'प्रयास समाप्त';
 
   @override
   String get recording_statusFileMissing => 'ऑडियो फ़ाइल नहीं मिली';
@@ -2084,9 +2072,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get filter_missingDescription => 'विवरण नहीं है';
 
   @override
-  String get filter_allGenres => 'सभी विधाएँ';
-
-  @override
   String get detail_duration => 'अवधि';
 
   @override
@@ -2287,9 +2272,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_alsoClassifiedAs => 'के रूप में भी वर्गीकृत';
-
-  @override
-  String get recording_alsoClassifiedAsTooltip => 'वैकल्पिक वर्गीकरण है';
 
   @override
   String get recording_addAlternative => 'वैकल्पिक वर्गीकरण जोड़ें';
@@ -2685,9 +2667,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return '$age वर्ष';
   }
-
-  @override
-  String get filters_buttonLabel => 'फ़िल्टर';
 
   @override
   String get filters_sheetTitle => 'फ़िल्टर';
@@ -3099,10 +3078,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recovery_backToList => 'अभी नहीं';
 
   @override
-  String get upload_pausedWhileRecording =>
-      'रिकॉर्डिंग के दौरान अपलोड रोका गया';
-
-  @override
   String get upload_inProgressNotificationTitle => 'रिकॉर्डिंग अपलोड हो रही है';
 
   @override
@@ -3164,16 +3139,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_pendencyStorytellerContext => 'यह कहानी कौन सुनाता है।';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count फ़ील्ड भरने हैं',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => 'अंश बाहर करें';

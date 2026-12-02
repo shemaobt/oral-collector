@@ -293,10 +293,7 @@
       }
     }
   },
-  "recording_statusUploaded": "已上传",
   "recording_statusUploading": "上传中",
-  "recording_statusFailed": "失败",
-  "recording_statusLocal": "本地",
   "sendState_onDevice": "在设备上",
   "sendState_sending": "发送中",
   "sendState_sent": "已发送",
@@ -315,7 +312,6 @@
   "recording_statusNameConflict": "名称冲突",
   "recording_statusDescriptionTooShort": "描述太短",
   "recording_descriptionGapMessage": "补充更长的描述后才能上传这段录音。",
-  "recording_statusRetriesExhausted": "重试次数已用完",
   "recording_statusFileMissing": "音频文件丢失",
   "recording_metadataSyncPending": "编辑等待发送",
   "recording_metadataSyncForbidden": "编辑被拒绝：您无法更改此录音",
@@ -812,7 +808,6 @@
   "filter_needsCleaning": "需要清理",
   "filter_unclassified": "未分类",
   "filter_missingDescription": "缺少描述",
-  "filter_allGenres": "所有体裁",
   "detail_duration": "时长",
   "detail_size": "大小",
   "detail_format": "格式",
@@ -876,7 +871,6 @@
   "classify_secondaryRegister": "次要语域",
   "classify_clearAlternative": "清除替代",
   "recording_alsoClassifiedAs": "也归类为",
-  "recording_alsoClassifiedAsTooltip": "有替代分类",
   "recording_addAlternative": "添加替代分类",
   "recording_removeSecondary": "移除替代分类",
   "recording_secondaryRemoved": "替代分类已移除",
@@ -1034,7 +1028,6 @@
       }
     }
   },
-  "filters_buttonLabel": "筛选条件",
   "filters_sheetTitle": "筛选",
   "filters_removeFilter": "移除筛选 {name}",
   "@filters_removeFilter": {
@@ -1259,7 +1252,6 @@
   "upload_failedNotificationTitle": "上传失败",
   "upload_inProgressNotificationBody": "正在后台发送音频",
   "upload_inProgressNotificationTitle": "正在上传录音",
-  "upload_pausedWhileRecording": "录音时暂停上传",
   "liveActivity_recordingStatus": "录音中",
   "liveActivity_uploadingStatus": "上传中",
   "recording_completeFicha": "完善信息",
@@ -1273,7 +1265,6 @@
   "recording_pendencyDescriptionContext": "用几句话说明录音中的内容。",
   "recording_pendencyStoryteller": "未指定讲述者",
   "recording_pendencyStorytellerContext": "谁讲述了这个故事。",
-  "recording_pendencyCount": "{count, plural, other{{count} 个字段待填写}}",
   "trim_excludeRange": "排除片段",
   "recording_uploadRefusedEditMessage": "服务器拒绝了编辑后的音频（{reason}）。之前的音频仍保持发布。",
   "recording_uploadRefusedEditNoReasonMessage": "服务器拒绝了编辑后的音频。之前的音频仍保持发布。",

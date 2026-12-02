@@ -158,10 +158,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
         '"OK" é interjeição internacional; es/sw/tpi traduziram, o que '
         'não torna "OK" errado nestas três.',
   ),
-  'recording_statusLocal': (
-    locales: ['es', 'fr', 'pt'],
-    reason: '"Local" é palavra destas três línguas.',
-  ),
   'trim_volume': (
     locales: ['fr', 'id', 'pt'],
     reason: '"Volume" é palavra destas três línguas.',

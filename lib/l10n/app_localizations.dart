@@ -1658,29 +1658,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
   String recordings_count(int count);
 
-  /// No description provided for @recording_statusUploaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploaded'**
-  String get recording_statusUploaded;
-
   /// No description provided for @recording_statusUploading.
   ///
   /// In en, this message translates to:
   /// **'Uploading'**
   String get recording_statusUploading;
-
-  /// No description provided for @recording_statusFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed'**
-  String get recording_statusFailed;
-
-  /// No description provided for @recording_statusLocal.
-  ///
-  /// In en, this message translates to:
-  /// **'Local'**
-  String get recording_statusLocal;
 
   /// No description provided for @sendState_onDevice.
   ///
@@ -1789,12 +1771,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This recording can\'t be uploaded until you add a longer description.'**
   String get recording_descriptionGapMessage;
-
-  /// No description provided for @recording_statusRetriesExhausted.
-  ///
-  /// In en, this message translates to:
-  /// **'Attempts used up'**
-  String get recording_statusRetriesExhausted;
 
   /// No description provided for @recording_statusFileMissing.
   ///
@@ -3584,12 +3560,6 @@ abstract class AppLocalizations {
   /// **'Missing description'**
   String get filter_missingDescription;
 
-  /// No description provided for @filter_allGenres.
-  ///
-  /// In en, this message translates to:
-  /// **'All genres'**
-  String get filter_allGenres;
-
   /// No description provided for @detail_duration.
   ///
   /// In en, this message translates to:
@@ -3967,12 +3937,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Also classified as'**
   String get recording_alsoClassifiedAs;
-
-  /// No description provided for @recording_alsoClassifiedAsTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Has alternative classification'**
-  String get recording_alsoClassifiedAsTooltip;
 
   /// No description provided for @recording_addAlternative.
   ///
@@ -4652,12 +4616,6 @@ abstract class AppLocalizations {
   /// **'{age}y'**
   String storyteller_ageYearsShort(int age);
 
-  /// No description provided for @filters_buttonLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters'**
-  String get filters_buttonLabel;
-
   /// No description provided for @filters_sheetTitle.
   ///
   /// In en, this message translates to:
@@ -5288,12 +5246,6 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get recovery_backToList;
 
-  /// Hint shown on a recording card when the upload is paused because a recording is currently active (ENG-48 §1 mutex).
-  ///
-  /// In en, this message translates to:
-  /// **'Upload paused while recording'**
-  String get upload_pausedWhileRecording;
-
   /// No description provided for @upload_inProgressNotificationTitle.
   ///
   /// In en, this message translates to:
@@ -5395,12 +5347,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who tells this story.'**
   String get recording_pendencyStorytellerContext;
-
-  /// List card chip when a recording owes more than one field. Counts the gap instead of naming each one, so the card keeps a single chip.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, other{{count} fields to fill}}'**
-  String recording_pendencyCount(int count);
 
   /// No description provided for @trim_excludeRange.
   ///
