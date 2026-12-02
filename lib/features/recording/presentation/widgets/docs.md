@@ -394,9 +394,9 @@ Path: @/lib/features/recording/presentation/widgets
   line instead of clipping — pinned by tests at both error branches in en + pt.
   The audit intentionally left several targets unchanged after the harness
   proved them safe: the confirmation **waveform `Stack`** is pure graphics (no
-  text → `TextScaler` cannot overflow it, so its fixed `height: 100` stays), the
-  `edit_recording_details_sheet.dart` save button do not
-  overflow. Those keep a text-scale regression test but no production change.
+  text → `TextScaler` cannot overflow it, so its fixed `height: 100` stays) and
+  the `edit_recording_details_sheet.dart` save button does not overflow. Those
+  keep a text-scale regression test but no production change.
 - **What the confirmation form holds survives the death of the process
   (ENG-518, slice 1) — but leaving the screen still does not.** Title,
   description and storyteller used to live only in `_titleController`,

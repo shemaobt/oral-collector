@@ -292,9 +292,9 @@ Path: @/lib/features/recording/presentation
   so the screen answers "who may delete this" the same way in all three places.
   Retry is gated nowhere, on the same screen, because requeueing an upload the
   device already owns is not an edit of the recording.
-  Both get their own label on `RecordingStatusSection`
-  (`recording_statusRetriesExhausted`, `recording_statusFileMissing`) and both
-  are matched by the *pending* filter. All five banners
+  The missing-file status gets its own label on `RecordingStatusSection`
+  (`recording_statusFileMissing`), and both statuses are matched by the
+  *pending* filter. All five banners
   (title conflict, description gap, the two ENG-377 additions, and secondary
   collision) live in `RecordingUploadBanners`
   ([./widgets/recording_upload_banners.dart](widgets/recording_upload_banners.dart)),
