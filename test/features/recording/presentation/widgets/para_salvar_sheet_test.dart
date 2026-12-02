@@ -73,8 +73,12 @@ Future<void> _open(
         isWebPlatformProvider.overrideWithValue(web),
         interruptedSessionsProvider.overrideWith(
           (_) => [
-            _kept('today', 192, now),
-            _kept('yesterday', 45, now.subtract(const Duration(days: 1))),
+            _kept('today', 192, DateTime(now.year, now.month, now.day, 14, 32)),
+            _kept(
+              'yesterday',
+              45,
+              DateTime(now.year, now.month, now.day - 1, 9, 10),
+            ),
           ],
         ),
       ],
@@ -105,6 +109,15 @@ Future<void> _open(
 
 void main() {
   setUpAll(() => registerFallbackValue(AudioSource.uri(Uri())));
+
+  testWidgets('each row says when it was kept, the first the most recent', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    expect(find.text('hoje, 14:32 · a mais recente'), findsOneWidget);
+    expect(find.text('ontem, 09:10'), findsOneWidget);
+  });
 
   testWidgets('«Descartar todas» asks first; «Cancelar» keeps both', (
     tester,

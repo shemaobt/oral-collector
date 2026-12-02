@@ -324,27 +324,25 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                             ),
                           ),
                         ),
-                      ...[
-                        Padding(
-                          padding: const EdgeInsets.only(top: SpacingScale.s24),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.center,
-                              child: RecordingClock(
-                                elapsed: recState.elapsed,
-                                paused: recState.isPaused,
-                              ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: SpacingScale.s24),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.center,
+                            child: RecordingClock(
+                              elapsed: recState.elapsed,
+                              paused: recState.isPaused,
                             ),
                           ),
                         ),
-                        if (isFinalizing)
-                          const Padding(
-                            padding: EdgeInsets.only(top: SpacingScale.s8),
-                            child: SavingRecordingLabel(),
-                          ),
-                      ],
+                      ),
+                      if (isFinalizing)
+                        const Padding(
+                          padding: EdgeInsets.only(top: SpacingScale.s8),
+                          child: SavingRecordingLabel(),
+                        ),
                       Expanded(
                         child: isReady
                             ? _buildReadyContent(colors, notifier, recState)

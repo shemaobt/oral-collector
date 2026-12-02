@@ -343,13 +343,26 @@ void main() {
 
     test('«Descartar todas» deletes both recordings and empties the '
         'list', () async {
-      await sheet().discardAll();
+      await sheet().discardAll(listed());
 
       expect(listed(), isEmpty);
       expect(audioOf('today'), isNull);
       expect(audioOf('yesterday'), isNull);
       expect(trash(), isEmpty);
     });
+    test('«Continuar gravando» on the 3:12 waits paused at 3:12 on that '
+        'session, its audio kept', () async {
+      final recording = app.read(recordingSessionNotifierProvider.notifier);
+
+      expect(await recording.loadInterruptedSession('today'), isTrue);
+
+      final state = app.read(recordingSessionNotifierProvider);
+      expect(state.isPaused, isTrue);
+      expect(state.elapsed, const Duration(minutes: 3, seconds: 12));
+      expect(state.sessionId, 'today');
+      expect(audioOf('today'), audio['today']);
+    });
+
     test(
       'the disc plays the finished audio when the session has one',
       () async {
