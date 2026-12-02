@@ -594,15 +594,18 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     final notifier = ref.read(recordingsListNotifierProvider.notifier);
     final shown = state.shownRecordings;
     final filtered = state.activeFilterCount > 0;
-    const sides = EdgeInsetsDirectional.only(start: 28, end: 12);
+    const sides = EdgeInsetsDirectional.only(
+      start: SpacingScale.s28,
+      end: SpacingScale.s12,
+    );
     return CustomScrollView(
       controller: _scrollController,
       slivers: [
         SliverPadding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            28,
-            MediaQuery.paddingOf(context).top + 20,
-            12,
+            SpacingScale.s28,
+            MediaQuery.paddingOf(context).top + SpacingScale.s20,
+            SpacingScale.s12,
             18,
           ),
           sliver: SliverList.list(
@@ -631,8 +634,6 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                 ),
               ),
               const SizedBox(height: 22),
-              if (offline) StatusBanner.offline(l10n),
-              const PendingWebUploadsBanner(),
               Row(
                 spacing: 14,
                 children: [
@@ -671,6 +672,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     onClear: _clearFilters,
                   ),
                 ),
+              if (offline) StatusBanner.offline(l10n),
+              const PendingWebUploadsBanner(),
             ],
           ),
         ),
@@ -680,9 +683,15 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
               ? const SliverToBoxAdapter(child: StillRows())
               : shown.isEmpty
               ? SliverFillRemaining(
-                  hasScrollBody: false,
                   child: unanswered
                       ? _MissingUnanswered(offline: offline)
+                      : state.viewTotal != 0 ||
+                            state.searchQuery.isNotEmpty ||
+                            state.fetchFailed
+                      ? EmptyState.sign(
+                          sign: Sign.mic,
+                          title: l10n.recordings_noRecordings,
+                        )
                       : ImportDropZone(
                           onFilesDropped: _importDropped,
                           hoverLabel: l10n.import_dropHint,
@@ -698,7 +707,12 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         ),
         if (!state.loading && shown.isNotEmpty)
           SliverPadding(
-            padding: sides.add(const EdgeInsets.only(top: 16, bottom: 40)),
+            padding: sides.add(
+              const EdgeInsets.only(
+                top: SpacingScale.s16,
+                bottom: SpacingScale.s40,
+              ),
+            ),
             sliver: SliverToBoxAdapter(
               child: Text(
                 state.checking ? '' : _endLine(l10n, state, offline: offline),

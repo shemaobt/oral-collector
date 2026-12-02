@@ -63,6 +63,14 @@ class _GatedApi implements RecordingApiRepository {
   }
 
   @override
+  Future<int> countRecordings(
+    String projectId, {
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async => count;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
 }
@@ -271,5 +279,20 @@ void main() {
 
     expect(find.text('Story 1'), findsOneWidget);
     expect(find.text('Recording'), findsNothing);
+  });
+
+  testWidgets('the empty project card shows only for an empty project', (
+    tester,
+  ) async {
+    await _pumpList(tester, _GatedApi(0), width: 1024, web: true);
+    await tester.pumpAndSettle();
+    expect(find.text('No recordings in this project yet.'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    );
+    container.read(recordingsListNotifierProvider.notifier).setSearchQuery('z');
+    await tester.pumpAndSettle();
+    expect(find.text('No recordings in this project yet.'), findsNothing);
   });
 }
