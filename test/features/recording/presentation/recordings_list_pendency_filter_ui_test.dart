@@ -147,9 +147,11 @@ Future<void> pumpList(
   Locale locale = const Locale('en'),
   double scale = 1.0,
   bool web = false,
+  Size size = kPhoneSize,
 }) async {
   await pumpAtTextScale(
     tester,
+    size: size,
     locale: locale,
     scale: scale,
     overrides: [
@@ -219,6 +221,25 @@ void main() {
 
       expect(find.byType(AppSelector), findsNothing);
     });
+
+    for (final (web, width) in const [(false, 390.0), (true, 1200.0)]) {
+      testWidgets('an empty project is centred on a ${width.toInt()} dp screen '
+          '(web: $web)', (tester) async {
+        await pumpList(
+          tester,
+          flag: null,
+          online: true,
+          web: web,
+          size: Size(width, 844),
+          listState: _settledEmpty,
+        );
+
+        expect(
+          tester.getCenter(find.text(_l10n.recordings_noRecordings)).dx,
+          closeTo(width / 2, 1),
+        );
+      });
+    }
 
     testWidgets('a project with no recordings offers «Gravar», no search', (
       tester,

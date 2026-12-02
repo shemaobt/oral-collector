@@ -16,6 +16,7 @@ class EmptyState extends StatelessWidget {
     this.action,
     this.tone = EmptyTone.calm,
     this.padding = _padding,
+    this.textGap = _gap,
   }) : sign = null,
        signColor = null;
   const EmptyState.sign({
@@ -27,6 +28,7 @@ class EmptyState extends StatelessWidget {
     this.action,
     this.tone = EmptyTone.calm,
     this.padding = _padding,
+    this.textGap = _gap,
   }) : icon = null;
 
   final IconData? icon;
@@ -37,6 +39,7 @@ class EmptyState extends StatelessWidget {
   final Widget? action;
   final EmptyTone tone;
   final EdgeInsets padding;
+  final double textGap;
   static const _gap = 14.0;
   static const _padding = EdgeInsets.all(SpacingScale.s32);
 
@@ -48,7 +51,10 @@ class EmptyState extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            minHeight: constraints.maxHeight,
+          ),
           child: IntrinsicHeight(
             child: Padding(
               padding: padding,
@@ -76,7 +82,7 @@ class EmptyState extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   if (description != null) ...[
-                    const SizedBox(height: _gap),
+                    SizedBox(height: textGap),
                     Text(
                       description!,
                       textAlign: TextAlign.center,
@@ -87,10 +93,7 @@ class EmptyState extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (action != null) ...[
-                    const SizedBox(height: _gap),
-                    action!,
-                  ],
+                  if (action != null) ...[SizedBox(height: textGap), action!],
                 ],
               ),
             ),
