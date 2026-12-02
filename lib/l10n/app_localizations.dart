@@ -1334,6 +1334,30 @@ abstract class AppLocalizations {
   /// **'What is it about?'**
   String get saveForm_whatAbout;
 
+  /// No description provided for @saveForm_whatGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'What genre is it?'**
+  String get saveForm_whatGenre;
+
+  /// No description provided for @saveForm_whatKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of {genre} is it?'**
+  String saveForm_whatKind(String genre);
+
+  /// No description provided for @saveForm_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saveForm_saved;
+
+  /// No description provided for @saveForm_laterSavedSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Later. The recording is already saved and waits in «Missing something»'**
+  String get saveForm_laterSavedSpoken;
+
   /// No description provided for @saveForm_atLeastLetters.
   ///
   /// In en, this message translates to:

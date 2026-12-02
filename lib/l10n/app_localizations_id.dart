@@ -678,6 +678,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveForm_whatAbout => 'Tentang apa?';
 
   @override
+  String get saveForm_whatGenre => 'Genre apa?';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return 'Jenis $genre apa?';
+  }
+
+  @override
+  String get saveForm_saved => 'Tersimpan';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'Nanti. Rekaman sudah tersimpan dan menunggu di «Belum lengkap»';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return 'Minimal $count huruf.';
   }

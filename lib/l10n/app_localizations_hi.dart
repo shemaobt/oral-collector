@@ -683,6 +683,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveForm_whatAbout => 'यह किस बारे में है?';
 
   @override
+  String get saveForm_whatGenre => 'कौन सी विधा है?';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return '$genre का प्रकार कौन सा है?';
+  }
+
+  @override
+  String get saveForm_saved => 'सहेजी गई';
+
+  @override
+  String get saveForm_laterSavedSpoken =>
+      'बाद में। रिकॉर्डिंग पहले ही सहेजी जा चुकी है और «कुछ बाकी» में प्रतीक्षा कर रही है';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return 'कम से कम $count अक्षर।';
   }

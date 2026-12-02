@@ -664,6 +664,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_whatAbout => '讲的是什么？';
 
   @override
+  String get saveForm_whatGenre => '是什么体裁？';
+
+  @override
+  String saveForm_whatKind(String genre) {
+    return '是哪种$genre？';
+  }
+
+  @override
+  String get saveForm_saved => '已保存';
+
+  @override
+  String get saveForm_laterSavedSpoken => '稍后。录音已保存，在「缺少信息」中等待';
+
+  @override
   String saveForm_atLeastLetters(int count) {
     return '至少 $count 个字。';
   }
