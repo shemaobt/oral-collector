@@ -28,7 +28,6 @@ import '../domain/entities/classification.dart';
 import '../domain/entities/register.dart';
 import '../domain/volume_step.dart';
 import 'exclude_range_draft.dart';
-import 'excluded_range.dart';
 import 'notifiers/recording_player_notifier.dart';
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
@@ -362,42 +361,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     } on Exception {
       // ignore
     }
-  }
-
-  void _addSplitAtPlayhead() {
-    if (!_canSplitAtPlayhead) return;
-    final fraction =
-        _transportPosition.inMilliseconds / _state.totalDuration.inMilliseconds;
-    HapticFeedback.lightImpact();
-    _notifier.setSplitPoints([..._state.splitPoints, fraction]);
-  }
-
-  bool get _canSplitAtPlayhead {
-    final totalMs = _state.totalDuration.inMilliseconds;
-    if (totalMs <= 0) return false;
-    final fraction = _transportPosition.inMilliseconds / totalMs;
-    final minGap = minSplitGapFraction(_state.totalDuration);
-    if (fraction <= minGap || fraction >= 1.0 - minGap) return false;
-    if (isNearRangeEdge(fraction, _state.excludedRanges, minGap)) return false;
-    for (final p in _state.splitPoints) {
-      if ((fraction - p).abs() < minGap) return false;
-    }
-    return true;
-  }
-
-  void _startExcludeRange() {
-    final total = _state.totalDuration;
-    if (total <= Duration.zero) return;
-    setState(
-      () => _excludeDraft = initialExcludeDraft(
-        playhead: _transportPosition,
-        total: total,
-        boundaryPoints: boundaryPointsOf(
-          _state.splitPoints,
-          _state.excludedRanges,
-        ),
-      ),
-    );
   }
 
   void _leave() => popOrGo(context, '/recording/${widget.recordingId}');
@@ -905,17 +868,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           excludedSegments: state.excludedSegments,
           excludedRanges: state.excludedRanges,
           excludeEditing: _excludeEditing,
-          playheadPosition: _transportPosition,
-          canSplitAtPosition:
-              _canSplitAtPlayhead &&
-              !_isTransportPlaying &&
-              !state.isSaving &&
-              _excludeDraft == null,
-          onSplitAtPosition: _addSplitAtPlayhead,
-          isWeb: kIsWeb,
-          onExcludeRange: _excludeDraft == null && !state.isSaving
-              ? _startExcludeRange
-              : null,
           hasSplits: hasSplits,
           keptCount: state.keptCount,
           segmentCount: state.totalPartCount,
