@@ -442,8 +442,8 @@ class LocalRecordingRepository {
     return (_db.delete(_db.localRecordings)..where((t) => t.id.isIn(ids))).go();
   }
 
-  /// Hands every retryable failure in [projectId] back to the upload queue, as
-  /// one write. Returns how many rows moved.
+  /// Hands every retryable failure [userId] left in [projectId] back to the
+  /// upload queue, as one write. Returns how many rows moved.
   ///
   /// This replaced a hard delete (ENG-404): a failed upload is by definition
   /// one the server never received, so the audio exists only here and deleting
@@ -459,10 +459,11 @@ class LocalRecordingRepository {
   /// and `failed_description` would be refused identically until the user
   /// fixes the title or the description; `failed_missing_file` has no audio
   /// left to send. Each has its own banner leading to its own way out.
-  Future<int> requeueFailedUploads(String projectId) async {
+  Future<int> requeueFailedUploads(String projectId, String userId) async {
     return (_db.update(_db.localRecordings)..where(
           (t) =>
               t.projectId.equals(projectId) &
+              t.userId.equals(userId) &
               (t.uploadStatus.equals('failed') |
                   t.uploadStatus.equals('failed_exhausted') |
                   t.uploadStatus.isIn(refusalStatuses)),

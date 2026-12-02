@@ -142,7 +142,7 @@ void main() {
       reason: 'failed_exhausted is out of the queue on its own',
     );
 
-    await repo.requeueFailedUploads('proj-1');
+    await repo.requeueFailedUploads('proj-1', 'user-a');
     await engine.processQueue();
 
     expect(probe.creates(), 1);
@@ -228,7 +228,7 @@ void main() {
     await engine.processQueue();
     expect(probe.creates(), 0, reason: 'still inside the backoff window');
 
-    await repo.requeueFailedUploads('proj-1');
+    await repo.requeueFailedUploads('proj-1', 'user-a');
     await engine.processQueue();
 
     expect(probe.creates(), 1);
