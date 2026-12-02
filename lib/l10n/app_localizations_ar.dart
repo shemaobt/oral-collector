@@ -2300,10 +2300,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_inputSource => 'الإدخال';
 
   @override
-  String get recording_selectMicrophone => 'اختر الميكروفون';
+  String get recording_selectMicrophone => 'الميكروفون';
 
   @override
-  String get recording_builtInMicrophone => 'الافتراضي للنظام';
+  String get recording_builtInMicrophone => 'الافتراضي للجهاز';
 
   @override
   String get recording_micPermissionNeeded =>

@@ -2310,10 +2310,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_inputSource => 'Ingizo';
 
   @override
-  String get recording_selectMicrophone => 'Chagua maikrofoni';
+  String get recording_selectMicrophone => 'Maikrofoni';
 
   @override
-  String get recording_builtInMicrophone => 'Chaguomsingi cha mfumo';
+  String get recording_builtInMicrophone => 'Chaguomsingi cha kifaa';
 
   @override
   String get recording_micPermissionNeeded =>

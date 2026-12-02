@@ -2301,10 +2301,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_inputSource => 'Input';
 
   @override
-  String get recording_selectMicrophone => 'Pilih mikrofon';
+  String get recording_selectMicrophone => 'Mikrofon';
 
   @override
-  String get recording_builtInMicrophone => 'Default sistem';
+  String get recording_builtInMicrophone => 'Default perangkat';
 
   @override
   String get recording_micPermissionNeeded =>

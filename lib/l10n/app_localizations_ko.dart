@@ -2226,10 +2226,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_inputSource => '입력';
 
   @override
-  String get recording_selectMicrophone => '마이크 선택';
+  String get recording_selectMicrophone => '마이크';
 
   @override
-  String get recording_builtInMicrophone => '시스템 기본값';
+  String get recording_builtInMicrophone => '기기 기본값';
 
   @override
   String get recording_micPermissionNeeded => '장치 이름을 보려면 마이크 액세스를 허용하세요';

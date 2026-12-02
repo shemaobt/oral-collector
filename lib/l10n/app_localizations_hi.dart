@@ -2310,10 +2310,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_inputSource => 'इनपुट';
 
   @override
-  String get recording_selectMicrophone => 'माइक्रोफ़ोन चुनें';
+  String get recording_selectMicrophone => 'माइक्रोफ़ोन';
 
   @override
-  String get recording_builtInMicrophone => 'सिस्टम डिफ़ॉल्ट';
+  String get recording_builtInMicrophone => 'डिवाइस डिफ़ॉल्ट';
 
   @override
   String get recording_micPermissionNeeded =>
