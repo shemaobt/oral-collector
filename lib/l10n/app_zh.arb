@@ -139,7 +139,7 @@
   "project_createProject": "创建项目",
   "project_languageRequired": "请选择项目语言。",
   "project_created": "项目已创建",
-  "project_selectLanguageTitle": "选择语言",
+  "project_selectLanguageTitle": "语言",
   "project_addLanguageTitle": "添加语言",
   "project_addLanguageSubtitle": "找不到您的语言？在这里添加。",
   "project_languageName": "语言名称",
@@ -150,9 +150,9 @@
   "project_languageCodeRequired": "代码为必填项",
   "project_languageCodeTooLong": "代码必须为1-3个字符",
   "project_addLanguage": "添加语言",
-  "project_noLanguagesFound": "未找到语言",
-  "project_addNewLanguage": "添加新语言",
-  "project_addAsNewLanguage": "将\"{query}\"添加为新语言",
+  "project_noLanguagesFound": "没有该名称的语言。",
+  "project_addNewLanguage": "添加其他语言",
+  "project_addAsNewLanguage": "添加«{query}»",
   "@project_addAsNewLanguage": {
     "placeholders": {
       "query": {
@@ -160,7 +160,7 @@
       }
     }
   },
-  "project_searchLanguages": "搜索语言...",
+  "project_searchLanguages": "搜索语言",
   "project_backToList": "返回列表",
   "projectSettings_title": "项目设置",
   "projectSettings_details": "详情",

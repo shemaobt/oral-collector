@@ -481,7 +481,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get project_created => 'Proyecto creado';
 
   @override
-  String get project_selectLanguageTitle => 'Seleccionar Idioma';
+  String get project_selectLanguageTitle => 'Idioma';
 
   @override
   String get project_addLanguageTitle => 'Agregar Idioma';
@@ -516,18 +516,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get project_addLanguage => 'Agregar Idioma';
 
   @override
-  String get project_noLanguagesFound => 'No se encontraron idiomas';
+  String get project_noLanguagesFound => 'Ningún idioma con ese nombre.';
 
   @override
-  String get project_addNewLanguage => 'Agregar nuevo idioma';
+  String get project_addNewLanguage => 'Agregar otro idioma';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Agregar \"$query\" como nuevo idioma';
+    return 'Agregar «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Buscar idiomas...';
+  String get project_searchLanguages => 'Buscar idioma';
 
   @override
   String get project_backToList => 'Volver a la lista';

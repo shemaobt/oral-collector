@@ -464,7 +464,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_created => 'Projek i kamap';
 
   @override
-  String get project_selectLanguageTitle => 'Makim Tokples';
+  String get project_selectLanguageTitle => 'Tokples';
 
   @override
   String get project_addLanguageTitle => 'Putim Tokples';
@@ -498,18 +498,19 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_addLanguage => 'Putim Tokples';
 
   @override
-  String get project_noLanguagesFound => 'I no painim tokples';
+  String get project_noLanguagesFound =>
+      'I no gat tokples wantaim dispela nem.';
 
   @override
-  String get project_addNewLanguage => 'Putim nupela tokples';
+  String get project_addNewLanguage => 'Putim narapela tokples';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Putim \"$query\" olsem nupela tokples';
+    return 'Putim «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Painim ol tokples...';
+  String get project_searchLanguages => 'Painim tokples';
 
   @override
   String get project_backToList => 'Go bek long lis';

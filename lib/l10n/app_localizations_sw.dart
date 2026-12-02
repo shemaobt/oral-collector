@@ -472,7 +472,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_created => 'Mradi umeundwa';
 
   @override
-  String get project_selectLanguageTitle => 'Chagua Lugha';
+  String get project_selectLanguageTitle => 'Lugha';
 
   @override
   String get project_addLanguageTitle => 'Ongeza Lugha';
@@ -505,18 +505,18 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_addLanguage => 'Ongeza Lugha';
 
   @override
-  String get project_noLanguagesFound => 'Hakuna lugha iliyopatikana';
+  String get project_noLanguagesFound => 'Hakuna lugha yenye jina hilo.';
 
   @override
-  String get project_addNewLanguage => 'Ongeza lugha mpya';
+  String get project_addNewLanguage => 'Ongeza lugha nyingine';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Ongeza \"$query\" kama lugha mpya';
+    return 'Ongeza «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Tafuta lugha...';
+  String get project_searchLanguages => 'Tafuta lugha';
 
   @override
   String get project_backToList => 'Rudi kwenye orodha';

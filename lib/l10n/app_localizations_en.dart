@@ -476,7 +476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get project_created => 'Project created';
 
   @override
-  String get project_selectLanguageTitle => 'Select Language';
+  String get project_selectLanguageTitle => 'Language';
 
   @override
   String get project_addLanguageTitle => 'Add Language';
@@ -510,18 +510,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get project_addLanguage => 'Add Language';
 
   @override
-  String get project_noLanguagesFound => 'No languages found';
+  String get project_noLanguagesFound => 'No language with that name.';
 
   @override
-  String get project_addNewLanguage => 'Add new language';
+  String get project_addNewLanguage => 'Add another language';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Add \"$query\" as a new language';
+    return 'Add «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Search languages...';
+  String get project_searchLanguages => 'Search language';
 
   @override
   String get project_backToList => 'Back to list';
