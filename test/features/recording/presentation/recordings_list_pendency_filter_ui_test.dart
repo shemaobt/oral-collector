@@ -187,11 +187,12 @@ void main() {
     }) => pumpList(tester, flag: null, online: online, listState: state);
 
     Future<void> reload(WidgetTester tester) async {
-      ProviderScope.containerOf(
-              tester.element(find.byType(RecordingsListScreen)),
-            ).read(recordingsListNotifierProvider.notifier)
-            as _SettledListNotifier
-        ..show(const RecordingsListState());
+      final notifier =
+          ProviderScope.containerOf(
+                tester.element(find.byType(RecordingsListScreen)),
+              ).read(recordingsListNotifierProvider.notifier)
+              as _SettledListNotifier;
+      notifier.show(const RecordingsListState());
       await tester.pump();
     }
 
