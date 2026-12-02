@@ -255,7 +255,13 @@ class _Numbers extends StatelessWidget {
           children: [
             StatTile(value: '128', label: 'gravações'),
             StatTile(value: '12:40', label: 'gravado'),
-            StatTile(value: '6', label: 'sem ficha', hot: true),
+            StatTile(
+              value: '6',
+              label: 'sem ficha',
+              hot: true,
+              opens: true,
+              onTap: _nothing,
+            ),
           ],
         ),
         AppTable(

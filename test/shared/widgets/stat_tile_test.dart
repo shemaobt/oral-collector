@@ -48,6 +48,53 @@ void main() {
     expect(endsInNext(), isTrue);
   });
 
+  testWidgets('a tile with a tap is one button the whole tile wide', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var taps = 0;
+    await pumpAtTextScale(
+      tester,
+      child: Scaffold(
+        body: StatTile(
+          value: '9',
+          label: 'sem ficha',
+          opens: true,
+          semanticLabel: '9 gravações sem ficha completa. Ver quais',
+          onTap: () => taps++,
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(
+        find.bySemanticsLabel('9 gravações sem ficha completa. Ver quais'),
+      ),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    final corner =
+        tester.getTopLeft(find.byType(StatTile)) + const Offset(2, 2);
+    await tester.tapAt(corner);
+    expect(taps, 1);
+    semantics.dispose();
+  });
+
+  testWidgets('a tile without a tap is not a button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpAtTextScale(
+      tester,
+      child: const Scaffold(
+        body: StatTile(value: '9', label: 'sem ficha'),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('9 sem ficha')),
+      isNot(isSemantics(isButton: true)),
+    );
+    semantics.dispose();
+  });
+
   testWidgets('a number wider than its tile shrinks to fit, never cut', (
     tester,
   ) async {
