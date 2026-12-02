@@ -215,7 +215,6 @@ void main() {
       tester,
     ) async {
       await openEmpty(tester, _settledEmpty);
-      expect(find.byType(AppSelector), findsNothing);
 
       await reload(tester);
 

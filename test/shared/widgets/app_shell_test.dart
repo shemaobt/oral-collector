@@ -591,10 +591,6 @@ void main() {
   testWidgets(
     'the record action a screen calls says to wait while finalizing',
     (tester) async {
-      tester.view.physicalSize = const Size(400, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
       await tester.pumpWidget(
         _harness(
           recordingState: const RecordingState(
