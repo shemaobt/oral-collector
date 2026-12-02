@@ -139,7 +139,7 @@ Path: @/lib/features/recording/presentation
   (see [./notifiers/docs.md](notifiers/docs.md)). The widget retains
   only the device-bound pieces: it owns the `AudioPlayer` (built from
   `audioPlayerFactoryProvider`), the transport playback/seek listeners,
-  and the waveform viewport (zoom/pan). The load is split deliberately —
+  and the playhead. The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the
   player, runs the `fileExistsProvider` availability check, loads the
@@ -647,10 +647,8 @@ Path: @/lib/features/recording/presentation
   take a `totalDuration` parameter — fed from `TrimEditorState.totalDuration`
   in `trim_editor_screen.dart` — purely to convert the floor into fraction
   space at the point of use; the panel's existing `*Label` fields are
-  pre-formatted strings and cannot serve this. The four consumers are
-  `TrimWaveform._addSplitAt`/`_moveSplit` (create/drag a marker) and the
-  screen's `_addSplitAtPlayhead`/`_canSplitAtPlayhead` (the "cut at
-  playhead" button). Dragging a handle guards against the floor varying with
+  pre-formatted strings and cannot serve this. The consumers are
+  `TrimWaveform._addSplitAt`/`_moveSplit` (create/drag a marker). Dragging a handle guards against the floor varying with
   `totalDuration`: on a recording shorter than two floors there is no legal
   position at all, so the handle holds still instead of letting `clamp` throw
   on inverted bounds. `minSplitGapFraction` is deliberately uncapped for the
@@ -671,15 +669,10 @@ Path: @/lib/features/recording/presentation
   24 = 36 logical px in `TrimWaveform._hitTestMarker`) is checked before a
   long-press is treated as "create a split" — a long-press inside that
   radius of an existing marker removes it instead of adding a new one. In
-  pixels-per-second terms (width × zoom ÷ duration), placing a cut half a
-  second from a marker needs width×zoom > 72×duration; on a 3-minute
-  recording that requires a zoom above `maxZoom` (16), so it is unreachable
-  at any allowed zoom, and at 1× zoom half a second is under 2px so the two
-  handles would be visually stacked anyway. A short cut at the edge of the
-  recording, or away from other markers, is unaffected — but only after
-  zooming in: at 1× on a 3-minute file one second spans about 2 px, so the
-  whole sub-floor region is under a pixel wide and the new precision is not
-  reachable by finger until the viewport is magnified. This floor was
+  pixels-per-second terms (width ÷ duration), half a second is under 2 px
+  on a 3-minute recording, so the two handles would be visually stacked
+  anyway; the wave has no zoom, so a short cut next to a marker is not
+  reachable by finger. This floor was
   deliberately left alone by ENG-66: shrinking the hit-slop would make the
   long-press-to-remove gesture harder to land, trading one usability problem
   for another, and belongs to its own slice.
