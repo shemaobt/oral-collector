@@ -2321,7 +2321,7 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_storageRefuseBody =>
-      'Rausim long apparatus ol samting yu bin salim pinis.';
+      'Rausim long fon ol samting yu bin salim pinis.';
 
   @override
   String get recording_storageNotNow => 'Nogat nau';

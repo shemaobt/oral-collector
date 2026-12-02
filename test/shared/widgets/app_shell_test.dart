@@ -988,10 +988,7 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
 
         final router = app.read(routerProvider);
-        expect(
-          router.routerDelegate.currentConfiguration.uri.path,
-          '/profile',
-        );
+        expect(router.routerDelegate.currentConfiguration.uri.path, '/profile');
         expect(await sessions(), isEmpty);
         await leave(tester, app);
       });
@@ -1019,10 +1016,7 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
 
         expect(find.text('Low space'), findsOneWidget);
-        expect(
-          find.text('About 4 minutes of recording fit.'),
-          findsOneWidget,
-        );
+        expect(find.text('About 4 minutes of recording fit.'), findsOneWidget);
         expect(await sessions(), isEmpty);
 
         await tester.tap(find.text('Record'));
