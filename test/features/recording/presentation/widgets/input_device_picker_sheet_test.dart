@@ -101,11 +101,17 @@ void main() {
   ) async {
     final container = await _openSheet(tester);
 
-    expect(container.read(noiseSensitivityProvider), NoiseSensitivity.medium);
+    expect(
+      container.read(noiseSensitivityProvider).value,
+      NoiseSensitivity.medium,
+    );
     await tester.tap(find.text('High'));
     await tester.pumpAndSettle();
 
-    expect(container.read(noiseSensitivityProvider), NoiseSensitivity.high);
+    expect(
+      container.read(noiseSensitivityProvider).value,
+      NoiseSensitivity.high,
+    );
     expect(find.byType(InputDevicePickerSheet), findsOneWidget);
   });
 

@@ -47,7 +47,8 @@ class _InputDevicePickerSheetState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(inputDeviceNotifierProvider);
-    final sensitivity = ref.watch(noiseSensitivityProvider);
+    final sensitivity =
+        ref.watch(noiseSensitivityProvider).value ?? NoiseSensitivity.medium;
     final window = AppWindow.contains(context);
     final devices = [
       for (final device in state.availableDevices)
