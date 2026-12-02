@@ -904,6 +904,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get sendState_paused => 'I stap';
 
   @override
+  String get sendState_pausedWhileRecording => 'I stap taim yu rekodim';
+
+  @override
+  String get common_moreActions => 'Moa samting';
+
+  @override
   String get recordings_noStoryteller => 'I no gat stori man';
 
   @override

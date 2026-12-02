@@ -277,6 +277,8 @@
   "sendState_sent": "Salim pinis",
   "sendState_missingDetails": "Sampela save i no stap",
   "sendState_paused": "I stap",
+  "sendState_pausedWhileRecording": "I stap taim yu rekodim",
+  "common_moreActions": "Moa samting",
   "recordings_noStoryteller": "I no gat stori man",
   "when_now": "nau",
   "when_minutesAgo": "{count} minit i go pinis",

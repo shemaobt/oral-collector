@@ -466,7 +466,7 @@ class FileMetadataEditor extends StatelessWidget {
                 ),
                 const SizedBox(height: SpacingScale.s8),
                 Text(
-                  '${formatFileSize(currentFileBytesSent)} / ${formatFileSize(currentFileBytesTotal)}',
+                  '${formatFileSize(currentFileBytesSent, locale: l10n.localeName)} / ${formatFileSize(currentFileBytesTotal, locale: l10n.localeName)}',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.foreground.withValues(alpha: 0.6),
                   ),

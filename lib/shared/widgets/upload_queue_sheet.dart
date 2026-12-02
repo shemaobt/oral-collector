@@ -90,7 +90,7 @@ class _UploadQueueContent extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${formatFileSize(syncState.totalUploadedBytes)} / ${formatFileSize(syncState.totalQueueSizeBytes)}',
+                    '${formatFileSize(syncState.totalUploadedBytes, locale: l10n.localeName)} / ${formatFileSize(syncState.totalQueueSizeBytes, locale: l10n.localeName)}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.foreground.withValues(alpha: 0.6),
                     ),
@@ -104,7 +104,7 @@ class _UploadQueueContent extends ConsumerWidget {
                     ),
                   if (syncState.uploadSpeedBps > 0)
                     Text(
-                      '${formatFileSize(syncState.uploadSpeedBps.round())}/s',
+                      '${formatFileSize(syncState.uploadSpeedBps.round(), locale: l10n.localeName)}/s',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.foreground.withValues(alpha: 0.6),
                       ),
@@ -231,7 +231,7 @@ class _PendingFilesList extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               subtitle: Text(
-                '${rec.format.toUpperCase()} \u2022 ${formatFileSize(rec.fileSizeBytes)}',
+                '${rec.format.toUpperCase()} \u2022 ${formatFileSize(rec.fileSizeBytes, locale: l10n.localeName)}',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.foreground.withValues(alpha: 0.5),
                 ),
