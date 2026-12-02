@@ -10,6 +10,7 @@ class ProjectNumbers extends StatelessWidget {
     super.key,
     required this.project,
     required this.withoutRecord,
+    required this.onIncomplete,
   });
 
   final Project project;
@@ -17,6 +18,7 @@ class ProjectNumbers extends StatelessWidget {
   /// Distinct recordings with a gap, never the sum of `reviewFlagCounts`
   /// (a recording missing two fields is under two codes). Null if stats failed.
   final int? withoutRecord;
+  final VoidCallback onIncomplete;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +56,7 @@ class ProjectNumbers extends StatelessWidget {
                 label: l10n.projectPage_incomplete,
                 hot: incomplete > 0,
                 opens: true,
+                onTap: onIncomplete,
                 semanticLabel: l10n.projectPage_incompleteSpoken(incomplete),
               ),
             ),

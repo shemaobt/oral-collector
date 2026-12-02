@@ -3791,7 +3791,7 @@ abstract class AppLocalizations {
   /// No description provided for @projectPage_incompleteSpoken.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recording without a complete record} other{{count} recordings without a complete record}}'**
+  /// **'{count, plural, =1{1 recording without a complete record. See which} other{{count} recordings without a complete record. See which}}'**
   String projectPage_incompleteSpoken(int count);
 
   /// No description provided for @projectStats_recordings.

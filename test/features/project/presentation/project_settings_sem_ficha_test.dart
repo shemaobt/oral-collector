@@ -1,9 +1,4 @@
-/// The address that opens the recordings in «Falta algo» (ENG-3204).
-///
-/// Driven through the real router and the real screens on purpose: a tappable
-/// tile, a route that reads a query parameter and a notifier that filters can
-/// each be green while the chain between them is broken.
-library;
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -14,7 +9,9 @@ import 'package:go_router/go_router.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/router/app_router.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
@@ -27,18 +24,27 @@ import 'package:oral_collector/features/project/presentation/notifiers/member_no
 import 'package:oral_collector/features/project/presentation/notifiers/member_state.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
+import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/utils/error_helpers.dart';
 
+import '../../../support/notice_fill.dart';
 import '../../../support/text_scale.dart';
+
+final _l10n = AppLocalizationsEn();
 
 const _thisProject = Project(
   id: 'p1',
@@ -53,6 +59,16 @@ const _stats = ProjectStats(
   reviewFlagCounts: {'missing_classification': 3, 'missing_storyteller': 2},
 );
 
+/// Records what the fake notifiers were asked to do. Kept out of the notifiers
+/// themselves: a public field on a Notifier trips `avoid_public_notifier_properties`.
+final _setActiveCalls = <String>[];
+final _fetches = <(String, bool)>[];
+
+class _Recording extends RecordingSessionNotifier {
+  @override
+  RecordingState build() => const RecordingState(isRecording: true);
+}
+
 class _FakeProjectRepository implements ProjectRepository {
   @override
   Future<Project> getProject(String id) async => _thisProject;
@@ -66,17 +82,42 @@ class _FakeProjectRepository implements ProjectRepository {
 }
 
 class _FakeProjectNotifier extends ProjectNotifier {
-  _FakeProjectNotifier(this._initial);
+  _FakeProjectNotifier(this._initial, this._error);
 
   final ProjectState _initial;
+
+  final Object? _error;
 
   @override
   ProjectState build() => _initial;
 
   @override
   Future<void> setActiveProject(Project project) async {
+    _setActiveCalls.add(project.id);
+    final error = _error;
+    if (error != null) throw error;
     state = state.copyWith(activeProject: project);
   }
+}
+
+class _RecordingReporter implements ErrorReporter {
+  final List<Object> reported = [];
+  final List<StackTrace?> stacks = [];
+
+  @override
+  void reportError(
+    Object error,
+    StackTrace? stackTrace, {
+    Map<String, String>? tags,
+    Map<String, Object?>? context,
+    ErrorLevel level = ErrorLevel.error,
+  }) {
+    reported.add(error);
+    stacks.add(stackTrace);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {}
 }
 
 class _FakeRoleNotifier extends RoleNotifier {
@@ -132,7 +173,10 @@ class _FakeRecordingApi implements RecordingApiRepository {
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
     String search = '',
-  }) async => const [];
+  }) async {
+    _fetches.add((projectId, anyReviewFlag));
+    return const [];
+  }
 
   @override
   Future<int> countRecordings(
@@ -153,17 +197,20 @@ class _FakeLocalRepository implements LocalRecordingRepository {
       const [];
 
   @override
+  Future<List<LocalRecording>> getPendingWebUploads() async => const [];
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} not expected in test');
 }
 
-/// Boots the app's own router at the settings screen for [activeProject].
-///
-/// [GoRouter.go] before the first pump so the home screen never builds: this
-/// test is about the route between two screens, not about the third.
 Future<ProviderContainer> pumpSettings(
   WidgetTester tester, {
   required Project? activeProject,
+  Object? setActiveError,
+  ErrorReporter? reporter,
+  bool web = false,
+  bool recording = false,
 }) async {
   tester.view.physicalSize = kPhoneSize * 3.0;
   tester.view.devicePixelRatio = 3.0;
@@ -184,10 +231,15 @@ Future<ProviderContainer> pumpSettings(
             projects: const [_thisProject, _otherProject],
             activeProject: activeProject,
           ),
+          setActiveError,
         ),
       ),
+      if (reporter != null) errorReporterProvider.overrideWithValue(reporter),
       roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
       memberNotifierProvider.overrideWith(_FakeMemberNotifier.new),
+      isWebPlatformProvider.overrideWithValue(web),
+      if (recording)
+        recordingSessionNotifierProvider.overrideWith(_Recording.new),
       recordingApiRepositoryProvider.overrideWithValue(_FakeRecordingApi()),
       localRecordingRepositoryProvider.overrideWithValue(
         _FakeLocalRepository(),
@@ -197,7 +249,7 @@ Future<ProviderContainer> pumpSettings(
   addTearDown(container.dispose);
 
   final router = container.read(routerProvider);
-  router.go('/project/p1/settings');
+  router.go(web ? '/project/p1/settings' : '/recordings');
 
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -214,11 +266,18 @@ Future<ProviderContainer> pumpSettings(
       ),
     ),
   );
-  for (var i = 0; i < 5; i++) {
-    await tester.pump(const Duration(milliseconds: 50));
+  await _settle(tester);
+  if (!web) {
+    unawaited(router.push<void>('/project/p1/settings'));
+    await _settle(tester);
   }
+  _fetches.clear();
   return container;
 }
+
+String _location(WidgetTester tester) => GoRouterState.of(
+  tester.element(find.byType(RecordingsListScreen)),
+).uri.toString();
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 5; i++) {
@@ -226,7 +285,137 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+Finder _semFicha() => find.text(_l10n.projectPage_incomplete);
+
 void main() {
+  setUp(() {
+    _setActiveCalls.clear();
+    _fetches.clear();
+  });
+
+  testWidgets('a tap on «sem ficha» of a project that is not the active one '
+      'switches to it, then opens «Falta algo»', (tester) async {
+    final container = await pumpSettings(tester, activeProject: _otherProject);
+
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    expect(_setActiveCalls, ['p1']);
+    expect(container.read(projectNotifierProvider).activeProject?.id, 'p1');
+    expect(_location(tester), '/recordings?view=missing');
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ProjectSettingsScreen), findsNothing);
+    expect(_fetches.toSet(), {('p1', true)});
+    expect(
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.missing,
+    );
+  });
+
+  testWidgets('a switch that fails stops there: the page stays, nothing is '
+      'narrowed, the error is reported once and the notice says it', (
+    tester,
+  ) async {
+    final reporter = _RecordingReporter();
+    final error = Exception('prefs unavailable');
+    final container = await pumpSettings(
+      tester,
+      activeProject: _otherProject,
+      setActiveError: error,
+      reporter: reporter,
+    );
+
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+    expect(
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.all,
+    );
+    expect(
+      noticeFill(tester, friendlyErrorFor(error, _l10n)),
+      AppColors.light.error,
+    );
+    expect(reporter.reported, [same(error)]);
+    expect(reporter.stacks.single, isNotNull);
+  });
+
+  testWidgets('the page of the active project opens «Falta algo» and asks no '
+      'switch', (tester) async {
+    final container = await pumpSettings(tester, activeProject: _thisProject);
+
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    expect(_setActiveCalls, isEmpty);
+    expect(find.byType(RecordingsListScreen), findsOneWidget);
+    expect(
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.missing,
+    );
+  });
+
+  testWidgets('the door opens «Falta algo» for the whole project, whatever '
+      'was narrowed before', (tester) async {
+    final container = await pumpSettings(tester, activeProject: _thisProject);
+    final list = container.read(recordingsListNotifierProvider.notifier);
+    await list.setStorytellerFilter('st-of-p2');
+    list.setSearchQuery('abc');
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    final state = container.read(recordingsListNotifierProvider);
+    expect(state.view, RecordingsView.missing);
+    expect(state.filter, noRecordingFilter);
+    expect(state.searchQuery, isEmpty);
+  });
+
+  testWidgets('a second tap on the web opens «Falta algo» again, not «Tudo»', (
+    tester,
+  ) async {
+    final container = await pumpSettings(
+      tester,
+      activeProject: _thisProject,
+      web: true,
+    );
+    await tester.tap(_semFicha());
+    await _settle(tester);
+    await container
+        .read(recordingsListNotifierProvider.notifier)
+        .setView(RecordingsView.all);
+    container.read(routerProvider).go('/project/p1/settings');
+    await _settle(tester);
+
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    expect(
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.missing,
+    );
+  });
+
+  testWidgets('a recording in progress keeps the project it started in', (
+    tester,
+  ) async {
+    final container = await pumpSettings(
+      tester,
+      activeProject: _otherProject,
+      recording: true,
+    );
+
+    await tester.tap(_semFicha());
+    await _settle(tester);
+
+    expect(_setActiveCalls, isEmpty);
+    expect(container.read(projectNotifierProvider).activeProject?.id, 'p2');
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+    expect(find.text(_l10n.recording_finishFirst), findsOneWidget);
+  });
+
   group('the address of «Falta algo»', () {
     for (final address in [
       '/recordings?view=missing',

@@ -667,7 +667,7 @@
   "projectPage_recordings": "grabaciones",
   "projectPage_hoursRecorded": "horas grabadas",
   "projectPage_incomplete": "sin ficha",
-  "projectPage_incompleteSpoken": "{count, plural, =1{1 grabación sin ficha completa} other{{count} grabaciones sin ficha completa}}",
+  "projectPage_incompleteSpoken": "{count, plural, =1{1 grabación sin ficha completa. Ver cuáles} other{{count} grabaciones sin ficha completa. Ver cuáles}}",
   "projectStats_recordings": "Grabaciones",
   "projectStats_duration": "Duración",
   "projectStats_members": "Miembros",
