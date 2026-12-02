@@ -1012,7 +1012,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
                     recording: recording,
                     resolvedStoryteller: state.resolvedStoryteller,
                     genreLine: recordingGenreLine(
-                      isUnclassified: isUnclassified,
+                      hasGenre: recordingHasGenre(recording.genreId),
                       genre: genreName,
                       subcategory: subcategoryName,
                       register: registerName,

@@ -18,15 +18,11 @@ const double _rowHeight = 48;
 const double _word = 15;
 
 String recordingGenreLine({
-  required bool isUnclassified,
+  required bool hasGenre,
   String? genre,
   String? subcategory,
   String? register,
-}) => [
-  if (!isUnclassified) ?genre,
-  if (!isUnclassified) ?subcategory,
-  ?register,
-].join(' · ');
+}) => [if (hasGenre) ?genre, if (hasGenre) ?subcategory, ?register].join(' · ');
 
 class RecordingPageHeader extends ConsumerWidget {
   const RecordingPageHeader({

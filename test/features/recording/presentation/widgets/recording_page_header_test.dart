@@ -84,24 +84,40 @@ void main() {
     expect(find.text(formatDayAndTime(at, 'en')), findsOneWidget);
   });
 
-  test('an unclassified recording has no genre in its line', () {
-    expect(
-      recordingGenreLine(
-        isUnclassified: true,
-        genre: 'Unclassified',
-        subcategory: 'Unclassified',
-        register: 'Speech',
-      ),
-      'Speech',
-    );
-    expect(
-      recordingGenreLine(
-        isUnclassified: false,
-        genre: 'Discourse',
-        subcategory: 'Assembly',
-      ),
-      'Discourse · Assembly',
-    );
+  group('the genre line shows only what is set', () {
+    test('a set genre with no register still shows', () {
+      expect(
+        recordingGenreLine(
+          hasGenre: true,
+          genre: 'Discourse',
+          subcategory: 'Assembly',
+        ),
+        'Discourse · Assembly',
+      );
+    });
+
+    test('the placeholder genre is not a genre, the register still shows', () {
+      expect(
+        recordingGenreLine(
+          hasGenre: false,
+          genre: 'Unclassified',
+          subcategory: 'Unclassified',
+          register: 'Speech',
+        ),
+        'Speech',
+      );
+    });
+
+    test('nothing set gives no line', () {
+      expect(
+        recordingGenreLine(
+          hasGenre: false,
+          genre: 'Unclassified',
+          subcategory: 'Unclassified',
+        ),
+        '',
+      );
+    });
   });
 
   testWidgets('the date reads day, short month, year, as on the board', (
