@@ -96,7 +96,9 @@ Path: @/lib/features/recording/data/repositories
   [the sync engine](../../../sync/data/repositories/sync_engine.dart) drains
   the list `getPendingUploadsOf` returns for the signed-in person in that
   order (FIFO). `getPendingUploadsOf` is `getPendingUploads` narrowed to one
-  owner (`userId`); for nobody (null) it returns none (ENG-3300). The plain
+  owner (`userId`) that leaves out a resend owed by another person's edit
+  (the row belongs to the editor's queue); for nobody (null) it returns none
+  (ENG-3300, ENG-3305). The plain
   `getPendingUploads` still holds every person's rows; the pending count and
   the queue sheet no longer read it (ENG-3305). `createdAt` is the row-insertion
   timestamp (true enqueue order); `id` is a stable tiebreaker. This is a

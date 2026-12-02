@@ -24,6 +24,8 @@ import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/services/upload_foreground_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/upload_queue_sheet.dart';
@@ -35,6 +37,11 @@ import '../../support/text_scale.dart';
 class _MockConnectivity extends Mock implements ConnectivityService {}
 
 class _MockSyncEngine extends Mock implements SyncEngine {}
+
+class _StillSync extends SyncNotifier {
+  @override
+  SyncState build() => const SyncState();
+}
 
 class _NoopForegroundService implements UploadForegroundService {
   @override
@@ -212,6 +219,7 @@ void main() {
   });
 
   testWidgets('an open sheet follows a change of person', (tester) async {
+    overrides.add(syncNotifierProvider.overrideWith(_StillSync.new));
     await seed('a-up', uploadStatus: 'local');
     await seed('b-up', uploadStatus: 'local', owner: 'b');
     await openSheet(tester);
