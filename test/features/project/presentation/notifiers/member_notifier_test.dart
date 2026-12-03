@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -188,5 +190,29 @@ void main() {
 
       expect(reporter.reported, hasLength(1));
     });
+  });
+
+  group('MemberNotifier.fetchMembers — a later ask wins', () {
+    for (final late in ['answer', 'failure']) {
+      test("a late $late for another project is dropped", () async {
+        final slow = Completer<List<ProjectMember>>();
+        when(() => repo.listMembers('proj-1')).thenAnswer((_) => slow.future);
+        when(() => repo.listMembers('proj-2')).thenAnswer((_) async => []);
+        final container = makeContainer(online: true);
+        addTearDown(container.dispose);
+        final notifier = container.read(memberNotifierProvider.notifier);
+
+        final first = notifier.fetchMembers('proj-1');
+        await notifier.fetchMembers('proj-2');
+        late == 'answer'
+            ? slow.complete([])
+            : slow.completeError(Exception('boom'));
+        await first;
+
+        final state = container.read(memberNotifierProvider);
+        expect(state.listedFor, 'proj-2');
+        expect(state.error, isNull);
+      });
+    }
   });
 }
