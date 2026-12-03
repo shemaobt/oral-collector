@@ -31,9 +31,6 @@ abstract final class MotionScale {
   static const Duration noticeStayAction = Duration(milliseconds: 6000);
   static const Duration recordPulse = Duration(milliseconds: 1200);
   static const Duration levelMeter = Duration(milliseconds: 150);
-  static const Duration savingDots = Duration(milliseconds: 1100);
-  static const Duration finalizingBar = Duration(milliseconds: 120);
-  static const Duration finalizingSweep = Duration(milliseconds: 2500);
   static const Duration blink = Duration(milliseconds: 900);
 }
 
