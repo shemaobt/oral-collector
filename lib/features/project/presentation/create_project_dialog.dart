@@ -21,12 +21,12 @@ import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/pressable.dart';
 import '../../../shared/widgets/quick_notice.dart';
-import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/still_rows.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/language.dart';
 import 'notifiers/project_notifier.dart';
+import 'widgets/sheet_parts.dart';
 
 Future<bool?> showCreateProjectSheet(BuildContext context) {
   return showAppSheet<bool>(
@@ -146,12 +146,12 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              _Title(l10n.project_newProject, closing: _isSubmitting),
+              SheetTitle(l10n.project_newProject, closing: _isSubmitting),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  _Labelled(
+                  LabelledField(
                     label: l10n.admin_projectName,
                     child: AppField(
                       controller: _nameController,
@@ -165,7 +165,7 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
                           : null,
                     ),
                   ),
-                  _Labelled(
+                  LabelledField(
                     label: l10n.project_language,
                     child: AppPickField(
                       placeholder: l10n.project_selectLanguage,
@@ -174,7 +174,7 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
                       onCard: true,
                     ),
                   ),
-                  _Labelled(
+                  LabelledField(
                     label: l10n.admin_descriptionOptional,
                     child: AppField(
                       controller: _descriptionController,
@@ -198,66 +198,6 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Title extends StatelessWidget {
-  const _Title(this.text, {required this.closing});
-
-  final String text;
-  final bool closing;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(
-                context,
-              ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
-            ),
-          ),
-          RoundButton.sign(
-            sign: Sign.plus,
-            size: RoundButtonSize.small,
-            turns: 0.125,
-            tone: RoundButtonTone.onCard,
-            semanticLabel: AppLocalizations.of(context).common_close,
-            onPressed: closing ? null : () => Navigator.pop(context),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: AppColors.of(context).secondary,
-          ),
-        ),
-        child,
-      ],
     );
   }
 }
@@ -356,7 +296,7 @@ class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              _Title(l10n.project_selectLanguageTitle, closing: false),
+              SheetTitle(l10n.project_selectLanguageTitle, closing: false),
               AppField(
                 controller: _searchController,
                 hint: l10n.project_searchLanguages,
