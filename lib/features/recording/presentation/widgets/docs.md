@@ -103,8 +103,8 @@ Path: @/lib/features/recording/presentation/widgets
 - The file-import surfaces gate on the same predicate through
   [../file_import_validation.dart](../file_import_validation.dart):
   `isImportEntryValid` is the description rule alone, and
-  `descriptionErrorText` renders the one message both layouts
-  show. `FileMetadataCard` (narrow) and the `FileMetadataEditor` data table
+  `descriptionErrorText` renders the one message both old layouts show; the
+  web's `WebImportEntry` shows its own sentence under the field. `FileMetadataCard` (narrow) and the `FileMetadataEditor` data table
   (wide) each hang it off the description field's `errorText`, gated on the
   same `hasError` flag the classification fields already use — so the message
   appears when the user presses save. It then clears **while the user types**,

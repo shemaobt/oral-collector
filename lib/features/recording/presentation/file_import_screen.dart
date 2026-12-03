@@ -29,7 +29,6 @@ import '../../../shared/widgets/screen_header.dart';
 import '../../../shared/widgets/still_rows.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
-import '../../storyteller/domain/entities/storyteller.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/pick_audio_files.dart';
 import '../data/providers.dart';
@@ -43,8 +42,9 @@ import 'file_import_validation.dart';
 import 'import_save_runner.dart';
 import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/recordings_list_notifier.dart';
-import 'widgets/file_metadata_editor.dart';
 import 'widgets/import_drop_zone.dart';
+import 'widgets/web_import_drop.dart';
+import 'widgets/web_import_list.dart';
 
 class FileImportScreen extends ConsumerStatefulWidget {
   const FileImportScreen({super.key, this.initialFiles});
@@ -70,15 +70,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   bool _isSaving = false;
   int _readingCount = 0;
   bool _picking = false;
-  int _saveProgress = 0;
-  int _currentFileBytesSent = 0;
-  int _currentFileBytesTotal = 0;
-  bool _formatsBannerDismissed = false;
-
-  String? _bulkGenreId;
-  String? _bulkSubcategoryId;
-  String? _bulkRegisterId;
-  Storyteller? _bulkStoryteller;
 
   final Set<String> _errorEntryIds = {};
   final Set<String> _completedEntryIds = {};
@@ -127,12 +118,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           allowedExtensions: kSupportedAudioExtensions.toList(),
           multiple: true,
         );
-        if (sources.isEmpty) {
-          if (mounted && _entries.isEmpty) {
-            popOrGo(context, '/recordings');
-          }
-          return;
-        }
         for (final s in sources) {
           candidates.add(_Candidate(source: s));
         }
@@ -352,38 +337,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     setState(() => _clearErrorIfResolved(entry));
   }
 
-  void _updateEntryGenre(String id, String? value) {
-    setState(() {
-      final e = _entries.firstWhere((x) => x.id == id);
-      e.genreId = value;
-      e.subcategoryId = null;
-      _clearErrorIfResolved(e);
-    });
-  }
-
-  void _updateEntrySubcategory(String id, String? value) {
-    setState(() {
-      final e = _entries.firstWhere((x) => x.id == id);
-      e.subcategoryId = value;
-      _clearErrorIfResolved(e);
-    });
-  }
-
-  void _updateEntryRegister(String id, String? value) {
-    setState(() {
-      final e = _entries.firstWhere((x) => x.id == id);
-      e.registerId = value;
-      _clearErrorIfResolved(e);
-    });
-  }
-
-  void _updateEntryStoryteller(String id, Storyteller? value) {
-    setState(() {
-      final e = _entries.firstWhere((x) => x.id == id);
-      e.storyteller = value;
-    });
-  }
-
   void _removeEntry(String id) {
     setState(() {
       final idx = _entries.indexWhere((x) => x.id == id);
@@ -393,51 +346,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _errorEntryIds.remove(id);
       _completedEntryIds.remove(id);
       _errorKeys.remove(id);
-    });
-    if (_entries.isEmpty && mounted) {
-      popOrGo(context, '/recordings');
-    }
-  }
-
-  void _applyBulkToAll() {
-    if (_bulkGenreId == null &&
-        _bulkSubcategoryId == null &&
-        _bulkRegisterId == null &&
-        _bulkStoryteller == null) {
-      return;
-    }
-    setState(() {
-      final genres = ref.read(genreNotifierProvider).genres;
-      for (final e in _entries) {
-        if (_bulkGenreId != null) {
-          e.genreId = _bulkGenreId;
-          if (_bulkSubcategoryId != null) {
-            final g = genres.where((g) => g.id == _bulkGenreId).firstOrNull;
-            final valid =
-                g?.subcategories.any((s) => s.id == _bulkSubcategoryId) ??
-                false;
-            e.subcategoryId = valid ? _bulkSubcategoryId : null;
-          } else {
-            e.subcategoryId = null;
-          }
-        } else if (_bulkSubcategoryId != null) {
-          final g = genres.where((g) => g.id == e.genreId).firstOrNull;
-          final valid =
-              g?.subcategories.any((s) => s.id == _bulkSubcategoryId) ?? false;
-          if (valid) e.subcategoryId = _bulkSubcategoryId;
-        }
-        if (_bulkRegisterId != null) {
-          e.registerId = _bulkRegisterId;
-        }
-        if (_bulkStoryteller != null) {
-          e.storyteller = _bulkStoryteller;
-        }
-        _clearErrorIfResolved(e);
-      }
-      _bulkGenreId = null;
-      _bulkSubcategoryId = null;
-      _bulkRegisterId = null;
-      _bulkStoryteller = null;
     });
   }
 
@@ -470,7 +378,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         final l10n = AppLocalizations.of(context);
         showQuickNotice(
           context,
-          l10n.import_validationBanner(invalid.length),
+          l10n.import_undescribed(invalid.length),
           tone: QuickNoticeTone.failed,
         );
       }
@@ -490,7 +398,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   void _setSaving(bool saving) {
     _isSaving = saving;
-    if (mounted) setState(() => _saveProgress = _completedEntryIds.length);
+    if (mounted) setState(() {});
   }
 
   Future<void> Function() _saveRun() {
@@ -528,9 +436,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
               tone: QuickNoticeTone.failed,
             ),
           ),
-          onProgress: (count) {
-            if (mounted) setState(() => _saveProgress = count);
-          },
         );
       } catch (e, st) {
         _log.severe('import save failed', e, st);
@@ -590,13 +495,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       final title = entry.fileName.replaceAll(RegExp(r'\.[^.]+$'), '');
       final description = entry.descriptionController.text.trim();
 
-      if (mounted) {
-        setState(() {
-          _currentFileBytesSent = 0;
-          _currentFileBytesTotal = source.length;
-        });
-      }
-
       await uploader.upload(
         source: source,
         onDetailsNotSaved: onDetailsNotSaved,
@@ -617,21 +515,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           format: format,
           recordedAt: DateTime.now(),
         ),
-        onProgress: (sent, total) {
-          if (!mounted) return;
-          setState(() {
-            _currentFileBytesSent = sent;
-            _currentFileBytesTotal = total;
-          });
-        },
       );
-
-      if (mounted) {
-        setState(() {
-          _currentFileBytesSent = 0;
-          _currentFileBytesTotal = 0;
-        });
-      }
       return;
     }
 
@@ -687,7 +571,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final genreState = ref.watch(genreNotifierProvider);
 
     return Scaffold(
       appBar: ScreenHeader(
@@ -698,47 +581,34 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         onFilesDropped: _handleDrop,
         enabled: !_isSaving && !_isAnalyzing,
         hoverLabel: l10n.import_dropHint,
-        child: !_onWeb || _entries.isEmpty || _isAnalyzing
-            ? _buildPickingState()
-            : FileMetadataEditor(
-                entries: _entries,
-                projectId:
-                    ref.read(projectNotifierProvider).activeProject?.id ?? '',
-                genres: genreState.genres,
-                genresLoading: genreState.isLoading,
-                errorEntryIds: _errorEntryIds,
-                errorKeys: _errorKeys,
-                bulkGenreId: _bulkGenreId,
-                bulkSubcategoryId: _bulkSubcategoryId,
-                bulkRegisterId: _bulkRegisterId,
-                bulkStoryteller: _bulkStoryteller,
-                onBulkGenreChanged: (v) => setState(() {
-                  _bulkGenreId = v;
-                  _bulkSubcategoryId = null;
-                }),
-                onBulkSubcategoryChanged: (v) =>
-                    setState(() => _bulkSubcategoryId = v),
-                onBulkRegisterChanged: (v) =>
-                    setState(() => _bulkRegisterId = v),
-                onBulkStorytellerChanged: (v) =>
-                    setState(() => _bulkStoryteller = v),
-                onApplyBulk: _applyBulkToAll,
-                onEntryGenreChanged: _updateEntryGenre,
-                onEntrySubcategoryChanged: _updateEntrySubcategory,
-                onEntryRegisterChanged: _updateEntryRegister,
-                onEntryStorytellerChanged: _updateEntryStoryteller,
-                onRemoveEntry: _removeEntry,
-                isSaving: _isSaving,
-                saveProgress: _saveProgress,
-                currentFileBytesSent: _currentFileBytesSent,
-                currentFileBytesTotal: _currentFileBytesTotal,
-                onCancel: () => popOrGo(context, '/recordings'),
-                onSave: _onSavePressed,
-                showFormatsBanner: !_formatsBannerDismissed,
-                onDismissFormatsBanner: () =>
-                    setState(() => _formatsBannerDismissed = true),
-              ),
+        child: _body(),
       ),
+    );
+  }
+
+  Widget _body() {
+    if (!_onWeb || _isAnalyzing) return _buildPickingState();
+    if (_entries.isEmpty) {
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: WebImportDrop(onChoose: _pickFile),
+          ),
+        ),
+      );
+    }
+    return WebImportList(
+      entries: _entries,
+      genres: ref.watch(genreNotifierProvider).genres,
+      errorEntryIds: _errorEntryIds,
+      errorKeys: _errorKeys,
+      scrollController: _scrollController,
+      onRemove: _removeEntry,
+      onChoose: _pickFile,
+      onSend: _onSavePressed,
+      sending: _isSaving,
     );
   }
 
