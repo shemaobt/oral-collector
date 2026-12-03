@@ -1903,34 +1903,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get format_justNow => '刚刚';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '$count分钟前';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '$count小时前';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '$count天前';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '$count周前';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '$count个月前';
-  }
-
-  @override
   String format_memberSince(String date) {
     return '加入于 $date';
   }
@@ -2647,14 +2619,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profile_systemDefault => '设备默认';
-
-  @override
-  String get settings_deviceStorageTitle => '设备存储';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return '已用 $used · 可用 $free';
-  }
 
   @override
   String get error_network => '无法连接到服务器。请检查您的网络连接并重试。';

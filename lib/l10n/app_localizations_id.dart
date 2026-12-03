@@ -1960,34 +1960,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get format_justNow => 'baru saja';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '${count}m lalu';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '${count}j lalu';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '${count}h lalu';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '${count}mg lalu';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '${count}bl lalu';
-  }
-
-  @override
   String format_memberSince(String date) {
     return 'Anggota sejak $date';
   }
@@ -2755,14 +2727,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profile_systemDefault => 'Default perangkat';
-
-  @override
-  String get settings_deviceStorageTitle => 'Penyimpanan perangkat';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'Terpakai $used · Bebas $free';
-  }
 
   @override
   String get error_network =>

@@ -2002,34 +2002,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get format_justNow => 'الآن';
-
-  @override
-  String format_minutesAgo(int count) {
-    return 'منذ $count د';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return 'منذ $count س';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return 'منذ $count ي';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return 'منذ $count أ';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return 'منذ $count ش';
-  }
-
-  @override
   String format_memberSince(String date) {
     return 'عضو منذ $date';
   }
@@ -2775,14 +2747,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_systemDefault => 'الافتراضي للجهاز';
-
-  @override
-  String get settings_deviceStorageTitle => 'مساحة تخزين الجهاز';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'المستخدم $used · المتاح $free';
-  }
 
   @override
   String get error_network =>

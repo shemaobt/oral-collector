@@ -576,12 +576,6 @@
   "admin_cleaningTriggered": "Nettoyage déclenché",
   "admin_cleaningFailed": "Échec du déclenchement du nettoyage",
   "admin_cleaningPartial": "Nettoyage déclenché pour {success} sur {total} enregistrements",
-  "format_justNow": "à l'instant",
-  "format_minutesAgo": "il y a {count}min",
-  "format_hoursAgo": "il y a {count}h",
-  "format_daysAgo": "il y a {count}j",
-  "format_weeksAgo": "il y a {count}sem",
-  "format_monthsAgo": "il y a {count}m",
   "format_memberSince": "Membre depuis {date}",
   "format_member": "Membre",
   "format_dateAt": "{date} à {time}",
@@ -839,18 +833,6 @@
   "recording_savingPleaseWait": "Sauvegarde de l'enregistrement. Patientez un peu.",
   "profile_defaultMicrophone": "Microphone",
   "profile_systemDefault": "Par défaut de l'appareil",
-  "settings_deviceStorageTitle": "Stockage de l'appareil",
-  "settings_deviceStorageSubtitle": "Utilisé {used} · Libre {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "Impossible de joindre le serveur. Vérifiez votre connexion internet et réessayez.",
   "error_secureConnection": "Impossible d'établir une connexion sécurisée. Veuillez réessayer plus tard.",
   "error_timeout": "La requête a expiré. Vérifiez votre connexion et réessayez.",

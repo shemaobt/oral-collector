@@ -576,12 +576,6 @@
   "admin_cleaningTriggered": "सफ़ाई शुरू की गई",
   "admin_cleaningFailed": "सफ़ाई शुरू करने में विफल",
   "admin_cleaningPartial": "{total} में से {success} रिकॉर्डिंग्स के लिए सफ़ाई शुरू की गई",
-  "format_justNow": "अभी",
-  "format_minutesAgo": "{count} मिनट पहले",
-  "format_hoursAgo": "{count} घंटे पहले",
-  "format_daysAgo": "{count} दिन पहले",
-  "format_weeksAgo": "{count} सप्ताह पहले",
-  "format_monthsAgo": "{count} महीने पहले",
   "format_memberSince": "{date} से सदस्य",
   "format_member": "सदस्य",
   "format_dateAt": "{date} को {time} बजे",
@@ -839,18 +833,6 @@
   "recording_savingPleaseWait": "रिकॉर्डिंग सहेजी जा रही है। थोड़ा रुकें।",
   "profile_defaultMicrophone": "माइक्रोफ़ोन",
   "profile_systemDefault": "डिवाइस डिफ़ॉल्ट",
-  "settings_deviceStorageTitle": "डिवाइस स्टोरेज",
-  "settings_deviceStorageSubtitle": "उपयोग {used} · उपलब्ध {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "सर्वर तक नहीं पहुँचा जा सका। कृपया अपना इंटरनेट कनेक्शन जाँचें और पुनः प्रयास करें।",
   "error_secureConnection": "सुरक्षित कनेक्शन स्थापित नहीं हो सका। कृपया बाद में पुनः प्रयास करें।",
   "error_timeout": "अनुरोध का समय समाप्त हो गया। कृपया अपना कनेक्शन जाँचें और पुनः प्रयास करें।",

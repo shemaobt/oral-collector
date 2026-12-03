@@ -576,12 +576,6 @@
   "admin_cleaningTriggered": "Klining i stat",
   "admin_cleaningFailed": "Klining i no inap stat",
   "admin_cleaningPartial": "Klining i stat long {success} bilong {total} rekoding",
-  "format_justNow": "nau tasol",
-  "format_minutesAgo": "{count}m i go pinis",
-  "format_hoursAgo": "{count}h i go pinis",
-  "format_daysAgo": "{count}d i go pinis",
-  "format_weeksAgo": "{count}w i go pinis",
-  "format_monthsAgo": "{count}m i go pinis",
   "format_memberSince": "Memba stat long {date}",
   "format_member": "Memba",
   "format_dateAt": "{date} long {time}",
@@ -839,18 +833,6 @@
   "recording_savingPleaseWait": "Mipela i sevim rekoding. Wet liklik.",
   "profile_defaultMicrophone": "Maikrofon",
   "profile_systemDefault": "Defolt bilong masin",
-  "settings_deviceStorageTitle": "Spes bilong divais",
-  "settings_deviceStorageSubtitle": "Yusim {used} · Spes i stap {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "No inap painim seva. Plis sekim intanet koneksen bilong yu na traim gen.",
   "error_secureConnection": "No inap wokim sekyua koneksen. Plis traim gen bihain.",
   "error_timeout": "Rikwes i bin taim aut. Plis sekim koneksen bilong yu na traim gen.",

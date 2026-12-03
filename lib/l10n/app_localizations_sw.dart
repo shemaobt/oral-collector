@@ -1981,34 +1981,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get format_justNow => 'sasa hivi';
-
-  @override
-  String format_minutesAgo(int count) {
-    return 'dakika $count zilizopita';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return 'saa $count zilizopita';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return 'siku $count zilizopita';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return 'wiki $count zilizopita';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return 'miezi $count iliyopita';
-  }
-
-  @override
   String format_memberSince(String date) {
     return 'Mwanachama tangu $date';
   }
@@ -2766,14 +2738,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get profile_systemDefault => 'Chaguomsingi cha kifaa';
-
-  @override
-  String get settings_deviceStorageTitle => 'Hifadhi ya kifaa';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'Imetumika $used · Ipo $free';
-  }
 
   @override
   String get error_network =>
