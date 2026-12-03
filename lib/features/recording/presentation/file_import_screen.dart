@@ -225,7 +225,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final probe = ref.read(audioProbeProvider);
     final compress = ref.read(compressToM4aProvider);
 
-    for (var i = 0; i < candidates.length; i++) {
+    for (var i = 0; i < candidates.length && mounted; i++) {
       final c = candidates[i];
       final ext = p.extension(c.name).replaceFirst('.', '').toLowerCase();
 
@@ -308,7 +308,15 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       newEntries.add(entry);
     }
 
-    if (!mounted) return;
+    if (!mounted) {
+      for (final e in newEntries) {
+        e.dispose();
+      }
+      for (final c in candidates) {
+        c.source.dispose();
+      }
+      return;
+    }
 
     setState(() {
       _entries.addAll(newEntries);
