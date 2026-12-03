@@ -1274,6 +1274,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_stretchTakenHere => 'Hapa kipande kiliondolewa';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Mgawanyo kwenye $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Sehemu ya $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Mwanzo wa kipande';
 
   @override

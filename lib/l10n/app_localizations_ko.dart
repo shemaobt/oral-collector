@@ -1217,6 +1217,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_stretchTakenHere => '여기서 구간을 잘라 냈습니다';
 
   @override
+  String trim_divisionAt(String time) {
+    return '$time에서 나눔';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return '$n부분';
+  }
+
+  @override
   String get trim_stretchStartDisc => '구간 시작';
 
   @override

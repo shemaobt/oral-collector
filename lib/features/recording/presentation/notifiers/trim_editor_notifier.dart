@@ -145,9 +145,16 @@ class TrimEditorNotifier
   }
 
   /// The widget finished wiring the player and resolved the total duration.
-  void completeLoad({required Duration totalDuration}) {
+  void completeLoad({
+    required Duration totalDuration,
+    List<double> bars = const [],
+  }) {
     if (_disposed) return;
-    state = state.copyWith(totalDuration: totalDuration, isLoading: false);
+    state = state.copyWith(
+      totalDuration: totalDuration,
+      bars: bars,
+      isLoading: false,
+    );
   }
 
   /// Player/waveform setup threw after the row resolved; drop back to the

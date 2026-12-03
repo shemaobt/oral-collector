@@ -25,6 +25,7 @@ class TrimEditorState {
     this.errorMessage,
     this.loadError,
     this.totalDuration = Duration.zero,
+    this.bars = const [],
     this.splitPoints = const [],
     this.excludedSegments = const {},
     this.excludedRanges = const [],
@@ -47,6 +48,7 @@ class TrimEditorState {
   final Object? loadError;
 
   final Duration totalDuration;
+  final List<double> bars;
   final List<double> splitPoints;
   final Set<int> excludedSegments;
   final List<ExcludedRange> excludedRanges;
@@ -206,6 +208,7 @@ class TrimEditorState {
     Object? loadError,
     bool clearLoadError = false,
     Duration? totalDuration,
+    List<double>? bars,
     List<double>? splitPoints,
     Set<int>? excludedSegments,
     List<ExcludedRange>? excludedRanges,
@@ -225,6 +228,7 @@ class TrimEditorState {
           : (errorMessage ?? this.errorMessage),
       loadError: clearLoadError ? null : (loadError ?? this.loadError),
       totalDuration: totalDuration ?? this.totalDuration,
+      bars: bars ?? this.bars,
       splitPoints: splitPoints ?? this.splitPoints,
       excludedSegments: excludedSegments ?? this.excludedSegments,
       excludedRanges: excludedRanges ?? this.excludedRanges,

@@ -38,6 +38,8 @@ const _areaHeight = _lineReach + _bandHeight + _discBelow;
 const _dashWidth = 2.0;
 const _dash = 4.0;
 
+typedef WavePart = ({double start, double end, bool out});
+
 List<double> _peaksForWidth(List<double> bars, double width) {
   final count = math.min(bars.length, (width / _barPitch).floor());
   if (count <= 0) return const [];
@@ -67,6 +69,7 @@ class CutWaveCard extends StatefulWidget {
     this.markedLength = Duration.zero,
     this.onMarkingChanged,
     this.takenOut = const [],
+    this.parts = const [],
   });
 
   final List<double> bars;
@@ -82,6 +85,7 @@ class CutWaveCard extends StatefulWidget {
   final Duration markedLength;
   final ValueChanged<ExcludeRangeDraft>? onMarkingChanged;
   final List<ExcludedRange> takenOut;
+  final List<WavePart> parts;
 
   @override
   State<CutWaveCard> createState() => _CutWaveCardState();
@@ -170,7 +174,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
     );
   }
 
-  Widget _takenOutLine({
+  Widget _dashedLine({
     required String label,
     required Color color,
     required double fraction,
@@ -191,7 +195,51 @@ class _CutWaveCardState extends State<CutWaveCard> {
         child: Semantics(
           image: true,
           label: label,
-          child: CustomPaint(painter: _DashPainter(color)),
+          child: IgnorePointer(
+            child: CustomPaint(painter: _DashPainter(color)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _partNames({
+    required TextStyle style,
+    required double content,
+    required double viewport,
+    required bool rtl,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+    double centre(WavePart part) {
+      final fromStart = (part.start + part.end) / 2 * content - offset;
+      return rtl ? viewport - fromStart : fromStart;
+    }
+
+    return Positioned(
+      left: _inset,
+      right: _inset,
+      bottom: 0,
+      height: _discBelow,
+      child: ClipRect(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            for (final (i, part) in widget.parts.indexed)
+              Positioned(
+                left: centre(part) - (part.end - part.start) * content / 2,
+                width: (part.end - part.start) * content,
+                top: 0,
+                bottom: 0,
+                child: Text(
+                  l10n.trim_partNumber(i + 1),
+                  style: style,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -224,6 +272,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
         Duration(milliseconds: (f * widget.total.inMilliseconds).round());
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final marking = widget.marking;
+    final dividing = widget.parts.isNotEmpty;
     final lookCloser = Row(
       spacing: 8,
       children: [
@@ -350,6 +399,8 @@ class _CutWaveCardState extends State<CutWaveCard> {
                                           (widget.end, 1.0),
                                           for (final r in widget.takenOut)
                                             (r.startFraction, r.endFraction),
+                                          for (final p in widget.parts)
+                                            if (p.out) (p.start, p.end),
                                         ])
                                           if (to > from)
                                             PositionedDirectional(
@@ -367,7 +418,9 @@ class _CutWaveCardState extends State<CutWaveCard> {
                                     ),
                                   ),
                                   for (final f
-                                      in marking == null
+                                      in dividing
+                                          ? const <double>[]
+                                          : marking == null
                                           ? [widget.start, widget.end]
                                           : [marking.start, marking.end])
                                     PositionedDirectional(
@@ -391,7 +444,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
                           clipBehavior: Clip.none,
                           children: [
                             for (final r in widget.takenOut)
-                              _takenOutLine(
+                              _dashedLine(
                                 label: l10n.trim_stretchTakenHere,
                                 color: colors.foreground,
                                 fraction: r.startFraction,
@@ -399,7 +452,31 @@ class _CutWaveCardState extends State<CutWaveCard> {
                                 viewport: viewport,
                                 rtl: rtl,
                               ),
-                            if (marking == null) ...[
+                            for (final (a, b) in [
+                              for (var i = 1; i < widget.parts.length; i++)
+                                (widget.parts[i - 1], widget.parts[i]),
+                            ])
+                              if (a.end == b.start)
+                                _dashedLine(
+                                  label: l10n.trim_divisionAt(
+                                    formatClock(at(b.start)),
+                                  ),
+                                  color: colors.foreground,
+                                  fraction: b.start,
+                                  content: content,
+                                  viewport: viewport,
+                                  rtl: rtl,
+                                ),
+                            if (dividing)
+                              _partNames(
+                                style: meta.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                content: content,
+                                viewport: viewport,
+                                rtl: rtl,
+                              )
+                            else if (marking == null) ...[
                               _disc(
                                 key: kCutStartDiscKey,
                                 label: l10n.trim_cutStartDisc,
@@ -451,17 +528,18 @@ class _CutWaveCardState extends State<CutWaveCard> {
               },
             ),
           ),
-          _Times(
-            start: marking == null
-                ? l10n.trim_cutStart(formatClock(at(widget.start)))
-                : l10n.trim_stretchStarts(formatClock(at(marking.start))),
-            middle: marking == null
-                ? l10n.trim_cutKeeps(formatClock(widget.kept))
-                : l10n.trim_stretchLength(formatClock(widget.markedLength)),
-            end: marking == null
-                ? l10n.trim_cutEnd(formatClock(at(widget.end)))
-                : l10n.trim_stretchEnds(formatClock(at(marking.end))),
-          ),
+          if (!dividing)
+            _Times(
+              start: marking == null
+                  ? l10n.trim_cutStart(formatClock(at(widget.start)))
+                  : l10n.trim_stretchStarts(formatClock(at(marking.start))),
+              middle: marking == null
+                  ? l10n.trim_cutKeeps(formatClock(widget.kept))
+                  : l10n.trim_stretchLength(formatClock(widget.markedLength)),
+              end: marking == null
+                  ? l10n.trim_cutEnd(formatClock(at(widget.end)))
+                  : l10n.trim_stretchEnds(formatClock(at(marking.end))),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(_inset, 2, _inset, 0),
             child: Row(

@@ -1293,6 +1293,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_stretchTakenHere => 'Ici un passage a été retiré';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Division à $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Partie $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Début du passage';
 
   @override

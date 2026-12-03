@@ -371,6 +371,8 @@
   "trim_takenOut": "Dibuang {start} sampai {end}",
   "trim_takeOutAnother": "Buang bagian lain",
   "trim_stretchTakenHere": "Di sini satu bagian dibuang",
+  "trim_divisionAt": "Pembagian di {time}",
+  "trim_partNumber": "Bagian {n}",
   "trim_stretchStartDisc": "Awal bagian",
   "trim_stretchEndDisc": "Akhir bagian",
   "trim_somethingMustRemain": "Harus ada bagian rekaman yang tersisa.",
