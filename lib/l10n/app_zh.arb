@@ -211,6 +211,7 @@
   "saveForm_whoTold": "谁讲述的？",
   "saveForm_discard": "丢弃录音",
   "saveForm_discarded": "录音已丢弃",
+  "recording_newPartDiscarded": "新的部分已丢弃",
   "saveForm_later": "稍后",
   "saveForm_laterSpoken": "稍后。录音会留在「待保存」中",
   "saveForm_other": "其他",

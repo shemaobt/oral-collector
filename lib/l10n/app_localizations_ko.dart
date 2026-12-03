@@ -635,6 +635,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_discarded => '녹음을 버렸어요';
 
   @override
+  String get recording_newPartDiscarded => '새 부분을 버렸습니다';
+
+  @override
   String get saveForm_later => '나중에';
 
   @override

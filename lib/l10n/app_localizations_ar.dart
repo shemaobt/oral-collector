@@ -652,6 +652,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveForm_discarded => 'تم تجاهل التسجيل';
 
   @override
+  String get recording_newPartDiscarded => 'تم تجاهل الجزء الجديد';
+
+  @override
   String get saveForm_later => 'لاحقًا';
 
   @override

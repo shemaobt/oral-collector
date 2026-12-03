@@ -647,6 +647,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveForm_discarded => 'Rekaman dibuang';
 
   @override
+  String get recording_newPartDiscarded => 'Bagian baru dibuang';
+
+  @override
   String get saveForm_later => 'Nanti';
 
   @override

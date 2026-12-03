@@ -114,6 +114,8 @@ final pendingRecordingDecisionProvider = StateProvider<RecordingResult?>(
   (_) => null,
 );
 
+typedef Discarded = ({String sessionId, bool newPart});
+
 class RecordingSessionNotifier extends Notifier<RecordingState> {
   static final _log = Logger('RecordingSessionNotifier');
 
@@ -134,6 +136,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   StreamSubscription<dynamic>? _liveActivityUrlSub;
   AppLocalizations? _cachedL10n;
   String? _pendingResumeSessionId;
+  RecordingSession? _finishedBefore;
   List<String>? _pendingResumeSegmentPaths;
   Duration? _pendingResumeDuration;
   bool _isStopping = false;
@@ -588,6 +591,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final storageGuard = ref.read(storageGuardProvider);
 
     final kept = await sessionRepo.getById(sessionId);
+    _finishedBefore = kept?.finalizedAudioPath != null ? kept : null;
     if (kept?.finalizedAudioPath != null && !isContinued(kept!)) {
       await sessionRepo.continueFrom(
         sessionId,
@@ -1106,7 +1110,46 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     return result;
   }
 
-  Future<String?> _putInTrash(String sessionId) async {
+  Future<Discarded?> _putNewPartInTrash(
+    RecordingSession before,
+    SegmentedRecordingResult finished,
+  ) async {
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    final older = isContinued(before)
+        ? sessions.decodeSegmentPaths(before)
+        : [before.finalizedAudioPath!];
+    final kept = {for (final path in older) p.basename(path)};
+    final pieces = [
+      for (final path in finished.segmentPaths)
+        if (!kept.contains(p.basename(path))) path,
+    ];
+    try {
+      await RecordingTrash.putNewPartInTrash(
+        sessions,
+        before,
+        pieces: pieces,
+        segments: [...older, ...pieces],
+        seconds: finished.totalDuration.inMilliseconds / 1000,
+      );
+    } on FileSystemException catch (e, st) {
+      _platformReporter.reportError(e, st);
+      await _keepUnsaved(before.id);
+      return null;
+    }
+    await ref.read(recoveryCoordinatorProvider).refresh();
+    return (sessionId: before.id, newPart: true);
+  }
+
+  Future<bool> giveBackNewPart(String sessionId) async {
+    final given = await RecordingTrash.giveBackNewPart(
+      ref.read(recordingSessionRepositoryProvider),
+      sessionId,
+    );
+    await ref.read(recoveryCoordinatorProvider).refresh();
+    return given;
+  }
+
+  Future<Discarded?> _putInTrash(String sessionId) async {
     try {
       await RecordingTrash.putRecordingInTrash(
         ref.read(recordingSessionRepositoryProvider),
@@ -1117,7 +1160,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       await _keepUnsaved(sessionId);
       return null;
     }
-    return sessionId;
+    return (sessionId: sessionId, newPart: false);
   }
 
   Future<void> _keepUnsaved(String sessionId) async {
@@ -1125,7 +1168,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     await ref.read(recoveryCoordinatorProvider).refresh();
   }
 
-  Future<String?> discardRecording() async {
+  Future<Discarded?> discardRecording() async {
     if (_isStopping || !state.isInProgress) return null;
     _isStopping = true;
     try {
@@ -1135,10 +1178,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     }
   }
 
-  Future<String?> _discard() async {
+  Future<Discarded?> _discard() async {
     _elapsedTimer?.cancel();
     _toastTimer?.cancel();
-    String? trashed;
+    Discarded? trashed;
 
     if (ref.read(isWebPlatformProvider)) {
       // Nada foi escrito no armazenamento ainda — os bytes só chegam lá no
@@ -1176,10 +1219,16 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       } else {
         final finished = await _segRecorder?.finish();
         _segRecorder = null;
+        final before = _finishedBefore;
+        _finishedBefore = null;
         await RecordingNotification.instance.clear();
         await _stopLiveActivityIfIOS();
         await _stopForegroundServiceIfAndroid();
-        if (finished != null) trashed = await _putInTrash(finished.sessionId);
+        if (finished != null) {
+          trashed = before?.id == finished.sessionId
+              ? await _putNewPartInTrash(before!, finished)
+              : await _putInTrash(finished.sessionId);
+        }
       }
     }
 

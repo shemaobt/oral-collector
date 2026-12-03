@@ -633,6 +633,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_discarded => '录音已丢弃';
 
   @override
+  String get recording_newPartDiscarded => '新的部分已丢弃';
+
+  @override
   String get saveForm_later => '稍后';
 
   @override

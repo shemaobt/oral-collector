@@ -365,7 +365,7 @@ void main() {
         for (var i = 0; i < taps; i++) sessionNotifier().discardRecording(),
       ]);
 
-      expect(ids.first, sessionId);
+      expect(ids.first, (sessionId: sessionId, newPart: false));
       expect(
         container.read(recordingSessionNotifierProvider).isInProgress,
         isFalse,

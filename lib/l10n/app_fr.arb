@@ -197,6 +197,7 @@
   "saveForm_whoTold": "Qui l'a raconté ?",
   "saveForm_discard": "Supprimer l'enregistrement",
   "saveForm_discarded": "Enregistrement supprimé",
+  "recording_newPartDiscarded": "Nouvelle partie supprimée",
   "saveForm_later": "Plus tard",
   "saveForm_laterSpoken": "Plus tard. L'enregistrement reste dans «à enregistrer»",
   "saveForm_other": "Autre",

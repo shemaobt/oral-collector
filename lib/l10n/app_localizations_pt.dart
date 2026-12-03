@@ -663,6 +663,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saveForm_discarded => 'Gravação descartada';
 
   @override
+  String get recording_newPartDiscarded => 'Trecho novo descartado';
+
+  @override
   String get saveForm_later => 'Depois';
 
   @override
