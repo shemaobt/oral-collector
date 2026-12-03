@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -12,8 +12,10 @@ import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
+import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
 import 'package:oral_collector/features/recording/data/services/segmented_recorder.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,6 +33,23 @@ class _StubStorageGuard extends StorageGuard {
         freeBytes: 1024 * 1024 * 1024,
         estimatedSeconds: 999999,
       );
+}
+
+class _SecondAppendFails extends RecordingSessionRepository {
+  _SecondAppendFails(super.db);
+
+  var _appends = 0;
+
+  @override
+  Future<void> appendSegment(
+    String sessionId,
+    String path,
+    double segmentDurationSeconds,
+  ) async {
+    _appends++;
+    if (_appends == 2) throw const FileSystemException('disk full');
+    await super.appendSegment(sessionId, path, segmentDurationSeconds);
+  }
 }
 
 const int _bytesPerSecond = 16000 * 2;
@@ -190,4 +209,59 @@ void main() {
       );
     },
   );
+
+  test('a segment whose append failed comes back once, in its place, and the '
+      'one after it is not doubled', () async {
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await repo.insertSession(
+      RecordingSessionsCompanion.insert(
+        id: 'hole',
+        userId: const Value('user-a'),
+        projectId: 'proj-1',
+        genreId: 'genre-1',
+        startedAt: DateTime(2026, 12, 3),
+      ),
+    );
+    final failing = SegmentedRecorder(
+      sessionRepo: _SecondAppendFails(db),
+      storageGuard: _StubStorageGuard(),
+      segmentDuration: const Duration(seconds: 1),
+      recorderFactory: () => mockRecorder,
+      docDirProvider: () async => docs.path,
+      configureAudioSession: false,
+    );
+    addTearDown(() async {
+      try {
+        await failing.dispose();
+      } catch (_) {}
+    });
+    await failing.startSession(sessionId: 'hole', amplitudeMapper: (_) => 0.0);
+
+    const streamedBytes = _bytesPerSecond * 3;
+    final chunk = Uint8List(_bytesPerSecond ~/ 10);
+    for (var written = 0; written < streamedBytes; written += chunk.length) {
+      pcm.add(chunk);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+    }
+    await waitForSegments('hole', 2);
+
+    await container.read(recoveryCoordinatorProvider).scanOnStartup();
+    await container
+        .read(recordingSessionNotifierProvider.notifier)
+        .loadInterruptedSession('hole');
+
+    final segments = [
+      for (var i = 0; i < 3; i++) SegmentPaths.forSegment(docs.path, 'hole', i),
+    ];
+    expect(repo.decodeSegmentPaths((await repo.getById('hole'))!), segments);
+    for (final segment in segments) {
+      expect(File(segment).existsSync(), isTrue, reason: segment);
+    }
+  });
 }

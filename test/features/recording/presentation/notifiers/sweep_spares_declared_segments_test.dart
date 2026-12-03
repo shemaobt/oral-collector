@@ -180,6 +180,24 @@ void main() {
       expect(File(segment('sess-litter', 5)).existsSync(), isFalse);
     });
 
+    test('a segment file with no audio is removed by the recovery', () async {
+      await seedSession(
+        'sess-silent',
+        declared: [segment('sess-silent', 0)],
+        lastSegmentIndex: 0,
+      );
+      await writeRepairableWav(segment('sess-silent', 0));
+      await File(segment('sess-silent', 1)).writeAsBytes(Uint8List(44));
+
+      await container.read(recoveryCoordinatorProvider).scanOnStartup();
+
+      expect(
+        sessions.decodeSegmentPaths((await sessions.getById('sess-silent'))!),
+        [segment('sess-silent', 0)],
+      );
+      expect(File(segment('sess-silent', 1)).existsSync(), isFalse);
+    });
+
     test('a session whose numbering never diverged is untouched', () async {
       await seedSession(
         'sess-plain',
