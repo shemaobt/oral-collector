@@ -5,6 +5,7 @@ import '../../core/theme/app_opacity.dart';
 import '../../core/theme/app_shadows.dart';
 import 'hand_cut_disc.dart';
 import 'hand_cut_rect.dart';
+import 'pressable.dart';
 import 'printed_shadow_scope.dart';
 
 const double _width = 52;
@@ -63,7 +64,12 @@ class AppSwitch extends StatelessWidget {
             child: InkWell(
               onTap: enabled ? () => onChanged!(!on) : null,
               borderRadius: BorderRadius.circular(_radius),
-              child: SizedBox(width: _width, height: _height, child: track),
+              child: PointerPress(
+                builder: (context, down) => PressLook(
+                  down: down && enabled,
+                  child: SizedBox(width: _width, height: _height, child: track),
+                ),
+              ),
             ),
           ),
         ),
