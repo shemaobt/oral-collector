@@ -1301,6 +1301,37 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => 'Onde divide?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'Dividir aqui · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions divisões',
+      one: '1 divisão',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts partes',
+      one: '1 parte',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'Nenhuma divisão';
+
+  @override
+  String get trim_undoLastDivision => 'Desfazer a última';
+
+  @override
   String get trim_stretchStartDisc => 'Começo do trecho';
 
   @override

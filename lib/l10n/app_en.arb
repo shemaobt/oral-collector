@@ -685,6 +685,28 @@
       }
     }
   },
+  "trim_divideTitle": "Where to divide?",
+  "trim_divideHere": "Divide here · {time}",
+  "@trim_divideHere": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trim_divisionCount": "{divisions, plural, =1{1 division} other{{divisions} divisions}} · {parts, plural, =1{1 part} other{{parts} parts}}",
+  "@trim_divisionCount": {
+    "placeholders": {
+      "divisions": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_noDivision": "No division",
+  "trim_undoLastDivision": "Undo the last one",
   "trim_stretchStartDisc": "Start of the stretch",
   "trim_stretchEndDisc": "End of the stretch",
   "trim_somethingMustRemain": "A piece of the recording has to remain.",

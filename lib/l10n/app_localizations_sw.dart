@@ -1297,6 +1297,37 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => 'Ugawanye wapi?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'Gawanya hapa · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: 'migawanyo $divisions',
+      one: 'mgawanyo 1',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: 'sehemu $parts',
+      one: 'sehemu 1',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'Hakuna mgawanyo';
+
+  @override
+  String get trim_undoLastDivision => 'Tendua wa mwisho';
+
+  @override
   String get trim_stretchStartDisc => 'Mwanzo wa kipande';
 
   @override
