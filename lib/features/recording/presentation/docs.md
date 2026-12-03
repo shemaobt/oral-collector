@@ -203,6 +203,13 @@ Path: @/lib/features/recording/presentation
   `kIsWeb` is always false under test, so the branch-selecting orchestration
   is extracted to a headless-testable function while the screen keeps only
   the platform calls.
+- A refused file never stops the others: `rejectionSentences` in
+  [./file_import_rejection.dart](file_import_rejection.dart) gives one sentence
+  per kind (did not open, cannot play on the phone, above 2 GB), each shown as
+  an `uncut` quick notice so the next one, and what entered, wait for it. The
+  screen stays when nothing entered.
+  A failed picker or, on the phone, a failed write offers «Tentar de novo»; the
+  write retry skips what already entered.
 - Import validation lives in the same kind of seam:
   [./file_import_validation.dart](file_import_validation.dart) holds
   `isImportEntryValid` (genre, register, subcategory-when-the-genre-has-one,

@@ -544,6 +544,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectSettings_team => 'الفريق';
 
   @override
+  String get projectSettings_takeOutTitle => 'إخراج من الفريق؟';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return 'لن يرى $name المشروع بعد الآن.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return 'غادر $name الفريق';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => 'تعذّر الإخراج. حاول مرة أخرى.';
+
+  @override
+  String get projectSettings_teamEmpty => 'لا يوجد أحد في الفريق بعد.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (أنت)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'إخراج';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'إخراج $name من الفريق';
+  }
+
+  @override
   String get projectSettings_removeMember => 'إزالة العضو';
 
   @override
@@ -879,6 +911,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recordings_noRecordingsSubtitle =>
       'انقر على الميكروفون لتسجيل أول قصة لك، أو استورد ملفاً صوتياً.';
+
+  @override
+  String get recordings_import => 'استيراد';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'لا توجد تسجيلات في هذا المشروع بعد.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'سجّل أو اسحب ملفًا صوتيًا إلى هذه الشاشة.';
 
   @override
   String get recordings_offlineFilterTitle => 'غير متاح دون اتصال';
@@ -1246,11 +1289,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_accessFailed => 'تعذر الوصول إلى الملف المحدد';
 
   @override
-  String import_pickError(String error) {
-    return 'خطأ في اختيار الملف: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'خطأ في حفظ الملف: $error';
   }
@@ -1341,6 +1379,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_dropActive => 'حرر للاستيراد';
+
+  @override
+  String get import_pickFailed => 'تعذّر فتح الملفات.';
+
+  @override
+  String import_writeFailed(String name) {
+    return 'لم يُضَف $name.';
+  }
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم يُفتح $count ملفًا: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      many: 'لم يُفتح $count ملفًا: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      few: 'لم تُفتح $count ملفات: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      two: 'لم يُفتح ملفان: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      one: 'لم يُفتح ملف واحد: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'لم يُفتح $count ملفًا: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      many:
+          'لم يُفتح $count ملفًا: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      few:
+          'لم تُفتح $count ملفات: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      two: 'لم يُفتح ملفان: $names. احفظهما مرة أخرى بصيغة WAV عادية أو M4A.',
+      one: 'لم يُفتح $names. احفظه مرة أخرى بصيغة WAV عادية أو M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تجاوز $count ملفًا 2 GB: $names.',
+      many: 'تجاوز $count ملفًا 2 GB: $names.',
+      few: 'تجاوزت $count ملفات 2 GB: $names.',
+      two: 'تجاوز ملفان 2 GB: $names.',
+      one: 'تجاوز ملف واحد 2 GB: $names.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {
@@ -3438,4 +3529,24 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'حول';
+
+  @override
+  String get recording_fileDetails => 'تفاصيل الملف';
+
+  @override
+  String get recording_recordedOn => 'تاريخ التسجيل';
+
+  @override
+  String get recording_part => 'الجزء';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index من $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'مقسّم من';
 }

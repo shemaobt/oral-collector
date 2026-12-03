@@ -546,6 +546,39 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectSettings_team => 'Timu';
 
   @override
+  String get projectSettings_takeOutTitle => 'Ondoa kwenye timu?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name hataona tena mradi huu.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name ameondoka kwenye timu';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'Imeshindwa kuondoa. Jaribu tena.';
+
+  @override
+  String get projectSettings_teamEmpty => 'Bado hakuna mtu kwenye timu.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (wewe)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Ondoa';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Ondoa $name kwenye timu';
+  }
+
+  @override
   String get projectSettings_removeMember => 'Ondoa Mwanachama';
 
   @override
@@ -884,6 +917,17 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recordings_noRecordingsSubtitle =>
       'Gusa maikrofoni ili kurekodi hadithi yako ya kwanza, au ingiza faili ya sauti.';
+
+  @override
+  String get recordings_import => 'Ingiza';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'Bado hakuna rekodi katika mradi huu.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Rekodi au buruta sauti kwenye skrini hii.';
 
   @override
   String get recordings_offlineFilterTitle => 'Haipatikani nje ya mtandao';
@@ -1257,11 +1301,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_accessFailed => 'Haiwezi kufikia faili iliyochaguliwa';
 
   @override
-  String import_pickError(String error) {
-    return 'Hitilafu ya kuchagua faili: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Hitilafu ya kuhifadhi faili: $error';
   }
@@ -1352,6 +1391,48 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Achia ili kuingiza';
+
+  @override
+  String get import_pickFailed => 'Imeshindikana kufungua faili.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name haikuingia.';
+  }
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faili $count hazikufunguka: $names. Tumia MP3, WAV, M4A au OGG.',
+      one: 'Faili 1 haikufunguka: $names. Tumia MP3, WAV, M4A au OGG.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Faili $count hazikufunguka: $names. Zihifadhi tena kama WAV ya kawaida au M4A.',
+      one: '$names haikufunguka. Ihifadhi tena kama WAV ya kawaida au M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faili $count zilizidi GB 2: $names.',
+      one: 'Faili 1 ilizidi GB 2: $names.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {
@@ -3445,4 +3526,24 @@ class AppLocalizationsSw extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'Kuhusu';
+
+  @override
+  String get recording_fileDetails => 'Maelezo ya faili';
+
+  @override
+  String get recording_recordedOn => 'Ilirekodiwa tarehe';
+
+  @override
+  String get recording_part => 'Sehemu';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index kati ya $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Imegawanywa kutoka';
 }

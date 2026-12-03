@@ -44,11 +44,16 @@ class _FakeRecordPlatform implements RecordPlatform {
   Future<bool> hasPermission(String recorderId, {bool request = true}) async =>
       permitted;
 
+  int openings = 0;
+
   @override
   Future<Stream<Uint8List>> startStream(
     String recorderId,
     RecordConfig config,
-  ) async => _pcm;
+  ) async {
+    openings++;
+    return _pcm;
+  }
 
   @override
   Stream<RecordState> onStateChanged(String recorderId) => const Stream.empty();
@@ -125,6 +130,7 @@ void main() {
   late ProviderContainer container;
   late StreamController<Uint8List> pcm;
   late _Reported reported;
+  late _FakeRecordPlatform microphone;
   late _Disk disk;
   final anchorsWhenDeleting = <String?>[];
   const paths = MethodChannel('plugins.flutter.io/path_provider');
@@ -171,7 +177,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     docs = await Directory.systemTemp.createTemp('eng3382_');
     pcm = StreamController<Uint8List>.broadcast();
-    useMicrophone(permitted: true);
+    microphone = useMicrophone(permitted: true);
     reported = _Reported();
     anchorsWhenDeleting.clear();
     disk = _Disk(() => docs.path);
@@ -415,7 +421,7 @@ void main() {
     '«Descartar»': () => notifier().discardRecording(),
   };
   for (final MapEntry(key: tap, value: callOff) in callingOff.entries) {
-    test('$tap while going on is getting ready leaves the microphone closed '
+    test('$tap while going on is getting ready never opens the microphone '
         'and the recording in «Para salvar» as it was', () async {
       final before = await waitingToGoOn();
 
@@ -427,7 +433,7 @@ void main() {
       await goingOn;
       await leaving;
 
-      expect(pcm.hasListener, isFalse);
+      expect(microphone.openings, 0);
       expect(await row(), before);
       expect(
         container.read(interruptedSessionsProvider).single.sessionId,
@@ -448,7 +454,7 @@ void main() {
       await expectLater(goingOn, throwsStateError);
       await leaving;
 
-      expect(pcm.hasListener, isFalse);
+      expect(microphone.openings, 0);
       expect(
         container.read(recordingSessionNotifierProvider).isRecording,
         isFalse,
@@ -469,7 +475,7 @@ void main() {
     await goingOn;
     final result = await stopping;
 
-    expect(pcm.hasListener, isFalse);
+    expect(microphone.openings, 0);
     expect(await measuredDurationSeconds(result!.filePath), closeTo(2, 0.1));
     expect((await row())!.finalizedAudioPath, result.filePath);
   });
@@ -503,7 +509,7 @@ void main() {
 
     await expectLater(notifier().resumeRecording(), throwsStateError);
 
-    expect(pcm.hasListener, isFalse);
+    expect(microphone.openings, 0);
     expect(await row(), before);
   });
 

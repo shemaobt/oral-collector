@@ -543,6 +543,39 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectSettings_team => 'टीम';
 
   @override
+  String get projectSettings_takeOutTitle => 'टीम से हटाएँ?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name को अब यह प्रोजेक्ट नहीं दिखेगा।';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name टीम से बाहर हो गए';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'हटाया नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
+  String get projectSettings_teamEmpty => 'टीम में अभी कोई नहीं है।';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (आप)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'हटाएँ';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return '$name को टीम से हटाएँ';
+  }
+
+  @override
   String get projectSettings_removeMember => 'सदस्य हटाएँ';
 
   @override
@@ -881,6 +914,17 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recordings_noRecordingsSubtitle =>
       'अपनी पहली कहानी रिकॉर्ड करने के लिए माइक्रोफ़ोन पर टैप करें, या एक ऑडियो फ़ाइल आयात करें।';
+
+  @override
+  String get recordings_import => 'आयात करें';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'इस प्रोजेक्ट में अभी कोई रिकॉर्डिंग नहीं है।';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'रिकॉर्ड करें या कोई ऑडियो इस स्क्रीन पर खींचें।';
 
   @override
   String get recordings_offlineFilterTitle => 'ऑफ़लाइन उपलब्ध नहीं';
@@ -1256,11 +1300,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_accessFailed => 'चयनित फ़ाइल तक पहुँच नहीं हो सकी';
 
   @override
-  String import_pickError(String error) {
-    return 'फ़ाइल चुनने में त्रुटि: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'फ़ाइल सहेजने में त्रुटि: $error';
   }
@@ -1351,6 +1390,49 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get import_dropActive => 'आयात के लिए छोड़ें';
+
+  @override
+  String get import_pickFailed => 'फ़ाइलें नहीं खुल सकीं।';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name शामिल नहीं हुई।';
+  }
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count फ़ाइलें नहीं खुलीं: $names. MP3, WAV, M4A या OGG इस्तेमाल करें।',
+      one: '1 फ़ाइल नहीं खुली: $names. MP3, WAV, M4A या OGG इस्तेमाल करें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count फ़ाइलें नहीं खुलीं: $names. इन्हें सामान्य WAV या M4A के रूप में फिर से सहेजें।',
+      one: '$names नहीं खुली। इसे सामान्य WAV या M4A के रूप में फिर से सहेजें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फ़ाइलें 2 GB से बड़ी थीं: $names.',
+      one: '1 फ़ाइल 2 GB से बड़ी थी: $names.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {
@@ -3445,4 +3527,24 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'परिचय';
+
+  @override
+  String get recording_fileDetails => 'फ़ाइल का विवरण';
+
+  @override
+  String get recording_recordedOn => 'रिकॉर्ड करने का समय';
+
+  @override
+  String get recording_part => 'भाग';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$count में से $index';
+  }
+
+  @override
+  String get recording_splitOrigin => 'इससे विभाजित';
 }

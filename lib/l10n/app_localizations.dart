@@ -1076,6 +1076,54 @@ abstract class AppLocalizations {
   /// **'Team'**
   String get projectSettings_team;
 
+  /// No description provided for @projectSettings_takeOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the team?'**
+  String get projectSettings_takeOutTitle;
+
+  /// No description provided for @projectSettings_takeOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} no longer sees the project.'**
+  String projectSettings_takeOutMessage(String name);
+
+  /// No description provided for @projectSettings_memberLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left the team'**
+  String projectSettings_memberLeft(String name);
+
+  /// No description provided for @projectSettings_takeOutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not take them out. Try again.'**
+  String get projectSettings_takeOutFailed;
+
+  /// No description provided for @projectSettings_teamEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no one in the team yet.'**
+  String get projectSettings_teamEmpty;
+
+  /// No description provided for @projectSettings_memberYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String projectSettings_memberYou(String name);
+
+  /// No description provided for @projectSettings_takeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out'**
+  String get projectSettings_takeOut;
+
+  /// No description provided for @projectSettings_takeOutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {name} out of the team'**
+  String projectSettings_takeOutLabel(String name);
+
   /// No description provided for @projectSettings_removeMember.
   ///
   /// In en, this message translates to:
@@ -1651,6 +1699,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap the microphone to record your first story, or import an audio file.'**
   String get recordings_noRecordingsSubtitle;
+
+  /// No description provided for @recordings_import.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get recordings_import;
+
+  /// No description provided for @recordings_emptyProjectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings in this project yet.'**
+  String get recordings_emptyProjectTitle;
+
+  /// No description provided for @recordings_emptyProjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record or drag an audio file onto this screen.'**
+  String get recordings_emptyProjectHint;
 
   /// Empty-state title when a review-flag filter is applied but the device is offline; the filter is server-computed and has no local equivalent (ENG-381).
   ///
@@ -2228,12 +2294,6 @@ abstract class AppLocalizations {
   /// **'Could not access selected file'**
   String get import_accessFailed;
 
-  /// No description provided for @import_pickError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error picking file: {error}'**
-  String import_pickError(String error);
-
   /// No description provided for @import_saveError.
   ///
   /// In en, this message translates to:
@@ -2329,6 +2389,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Release to import'**
   String get import_dropActive;
+
+  /// No description provided for @import_pickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the files.'**
+  String get import_pickFailed;
+
+  /// No description provided for @import_writeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} didn\'t go in.'**
+  String import_writeFailed(String name);
+
+  /// No description provided for @import_didNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file didn\'t open: {names}. Use MP3, WAV, M4A or OGG.} other{{count} files didn\'t open: {names}. Use MP3, WAV, M4A or OGG.}}'**
+  String import_didNotOpen(int count, String names);
+
+  /// No description provided for @import_cannotPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} didn\'t open. Save it again as a plain WAV or M4A.} other{{count} files didn\'t open: {names}. Save them again as a plain WAV or M4A.}}'**
+  String import_cannotPlay(int count, String names);
+
+  /// No description provided for @import_tooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file was over 2 GB: {names}.} other{{count} files were over 2 GB: {names}.}}'**
+  String import_tooLarge(int count, String names);
 
   /// No description provided for @import_rejectedTooLarge.
   ///
@@ -5749,6 +5839,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Recording discarded} other{{count} recordings discarded}}'**
   String paraSalvar_discarded(int count);
+
+  /// No description provided for @recording_aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get recording_aboutTitle;
+
+  /// No description provided for @recording_fileDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'File details'**
+  String get recording_fileDetails;
+
+  /// No description provided for @recording_recordedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded on'**
+  String get recording_recordedOn;
+
+  /// No description provided for @recording_part.
+  ///
+  /// In en, this message translates to:
+  /// **'Part'**
+  String get recording_part;
+
+  /// No description provided for @recording_partOfCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} of {count}'**
+  String recording_partOfCount(int index, int count);
+
+  /// No description provided for @recording_splitOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Split from'**
+  String get recording_splitOrigin;
 }
 
 class _AppLocalizationsDelegate
