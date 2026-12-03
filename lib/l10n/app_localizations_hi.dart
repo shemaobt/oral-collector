@@ -2782,7 +2782,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'मैं पुष्टि करता हूँ कि इस व्यक्ति ने रिकॉर्ड किए जाने की सहमति दी है, हस्ताक्षरित प्रपत्र से या बोलकर रिकॉर्ड की गई सहमति से।';
+      'मेरी पुष्टि है कि इस व्यक्ति ने रिकॉर्ड किए जाने की सहमति दी है, हस्ताक्षरित प्रपत्र से या बोलकर रिकॉर्ड की गई सहमति से।';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
