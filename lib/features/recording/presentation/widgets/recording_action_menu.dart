@@ -16,6 +16,8 @@ class RecordingActionMenu extends StatefulWidget {
     super.key,
     required this.colors,
     required this.isUnclassified,
+    required this.isFlaggedForCleaning,
+    required this.onToggleCleaning,
     required this.onTrim,
     required this.onExport,
     required this.onReplace,
@@ -26,6 +28,8 @@ class RecordingActionMenu extends StatefulWidget {
 
   final AppColorSet colors;
   final bool isUnclassified;
+  final bool isFlaggedForCleaning;
+  final VoidCallback onToggleCleaning;
   final VoidCallback onTrim;
   final VoidCallback onExport;
   final VoidCallback onReplace;
@@ -70,6 +74,8 @@ class _RecordingActionMenuState extends State<RecordingActionMenu> {
             w.onMove();
           case 'classify':
             w.onClassify();
+          case 'cleaning':
+            w.onToggleCleaning();
           case 'delete':
             w.onDelete();
         }
@@ -117,6 +123,25 @@ class _RecordingActionMenuState extends State<RecordingActionMenu> {
               ],
             ),
           ),
+        PopupMenuItem(
+          value: 'cleaning',
+          child: Row(
+            children: [
+              Icon(
+                w.isFlaggedForCleaning
+                    ? LucideIcons.checkCircle
+                    : LucideIcons.alertCircle,
+                size: 18,
+              ),
+              const SizedBox(width: SpacingScale.s12),
+              Text(
+                w.isFlaggedForCleaning
+                    ? l10n.action_clearFlag
+                    : l10n.action_flagClean,
+              ),
+            ],
+          ),
+        ),
         PopupMenuItem(
           value: 'replace',
           child: Row(

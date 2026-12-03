@@ -608,6 +608,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_editDetails => 'Senisim ol detail';
 
   @override
+  String get recording_editAudio => 'Senisim audio';
+
+  @override
   String get recording_saveChanges => 'Sevim ol senis';
 
   @override

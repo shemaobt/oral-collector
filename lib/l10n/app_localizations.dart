@@ -1202,6 +1202,12 @@ abstract class AppLocalizations {
   /// **'Edit details'**
   String get recording_editDetails;
 
+  /// No description provided for @recording_editAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit audio'**
+  String get recording_editAudio;
+
   /// No description provided for @recording_saveChanges.
   ///
   /// In en, this message translates to:

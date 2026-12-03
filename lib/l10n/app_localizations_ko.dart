@@ -595,6 +595,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_editDetails => '세부 정보 편집';
 
   @override
+  String get recording_editAudio => '오디오 편집';
+
+  @override
   String get recording_saveChanges => '변경사항 저장';
 
   @override

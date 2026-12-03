@@ -615,6 +615,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_editDetails => 'Hariri maelezo';
 
   @override
+  String get recording_editAudio => 'Hariri sauti';
+
+  @override
   String get recording_saveChanges => 'Hifadhi mabadiliko';
 
   @override

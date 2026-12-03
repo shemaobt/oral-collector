@@ -49,6 +49,8 @@ RecordingActionMenu _menu({
 }) => RecordingActionMenu(
   colors: _testColors,
   isUnclassified: isUnclassified,
+  isFlaggedForCleaning: false,
+  onToggleCleaning: () => onPick('cleaning'),
   onTrim: () => onPick('trim'),
   onExport: () => onPick('export'),
   onReplace: () => onPick('replace'),

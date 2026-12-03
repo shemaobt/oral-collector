@@ -984,6 +984,10 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         ? RecordingActionMenu(
             colors: colors,
             isUnclassified: isUnclassified,
+            isFlaggedForCleaning:
+                recording.cleaningStatus != 'none' &&
+                recording.cleaningStatus != 'cleaned',
+            onToggleCleaning: _toggleCleaningStatus,
             onTrim: _handleTrim,
             onExport: _handleExportAudio,
             onReplace: _handleReplaceAudio,

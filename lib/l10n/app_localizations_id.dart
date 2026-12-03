@@ -606,6 +606,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_editDetails => 'Edit detail';
 
   @override
+  String get recording_editAudio => 'Edit audio';
+
+  @override
   String get recording_saveChanges => 'Simpan perubahan';
 
   @override

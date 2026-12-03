@@ -610,6 +610,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_editDetails => 'विवरण संपादित करें';
 
   @override
+  String get recording_editAudio => 'ऑडियो संपादित करें';
+
+  @override
   String get recording_saveChanges => 'परिवर्तन सहेजें';
 
   @override
