@@ -1267,6 +1267,37 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => 'أين تقسم؟';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'قسّم هنا · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions تقسيمات',
+      one: 'تقسيم واحد',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts أجزاء',
+      one: 'جزء واحد',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'لا يوجد تقسيم';
+
+  @override
+  String get trim_undoLastDivision => 'تراجع عن الأخير';
+
+  @override
   String get trim_stretchStartDisc => 'بداية المقطع';
 
   @override

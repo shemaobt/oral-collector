@@ -1261,6 +1261,37 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => 'Dibagi di mana?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'Bagi di sini · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions pembagian',
+      one: '1 pembagian',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts bagian',
+      one: '1 bagian',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'Belum ada pembagian';
+
+  @override
+  String get trim_undoLastDivision => 'Batalkan yang terakhir';
+
+  @override
   String get trim_stretchStartDisc => 'Awal bagian';
 
   @override

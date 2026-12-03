@@ -1218,6 +1218,37 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => '在哪里分开？';
+
+  @override
+  String trim_divideHere(String time) {
+    return '在这里分开 · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions 处分开',
+      one: '1 处分开',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts 段',
+      one: '1 段',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => '没有分开';
+
+  @override
+  String get trim_undoLastDivision => '撤销最后一处';
+
+  @override
   String get trim_stretchStartDisc => '片段开头';
 
   @override
