@@ -177,6 +177,10 @@ class RecordingSessionRepository {
     await _setStatus(sessionId, status);
   }
 
+  Future<void> restore(RecordingSession session) async {
+    await _db.update(_db.recordingSessions).replace(session);
+  }
+
   Future<void> continueFrom(
     String sessionId,
     List<String> segmentPaths,

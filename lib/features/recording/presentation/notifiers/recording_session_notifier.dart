@@ -614,7 +614,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     if (!ok) {
       _segRecorder = null;
       _microphoneBlocked = true;
-      if (kept != null) await sessionRepo.restoreStatus(sessionId, kept.status);
+      if (kept != null) await sessionRepo.restore(kept);
       return false;
     }
 
