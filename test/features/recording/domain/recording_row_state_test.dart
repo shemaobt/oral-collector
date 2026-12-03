@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
 import 'package:oral_collector/features/recording/domain/recording_row_state.dart';
 import 'package:oral_collector/features/recording/domain/upload_refusal.dart';
@@ -13,6 +14,8 @@ LocalRecordingEntity _recording({
   List<ReviewFlag> flags = const [],
   String? secondaryGenreId,
   int uploadedBytes = 0,
+  String? gcsUrl,
+  String metadataSyncStatus = MetadataSyncStatus.synced,
 }) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
@@ -34,6 +37,8 @@ LocalRecordingEntity _recording({
   createdAt: DateTime(2026, 11, 23, 14, 32),
   retryCount: 0,
   uploadedBytes: uploadedBytes,
+  gcsUrl: gcsUrl,
+  metadataSyncStatus: metadataSyncStatus,
 );
 
 RecordingRowState _stateOf(
@@ -46,7 +51,178 @@ RecordingRowState _stateOf(
   sendingPercent: sendingPercent,
 );
 
+List<(RecordingNeed, RecordingNeedAction)> _needsOf(LocalRecordingEntity r) => [
+  for (final need in recordingNeeds(r)) (need, need.action),
+];
+
 void main() {
+  group('reasons', () {
+    final cases = {
+      'failed_conflict': (RecordingNeed.nameTaken, RecordingNeedAction.rename),
+      'failed_description': (
+        RecordingNeed.descriptionTooShort,
+        RecordingNeedAction.writeDescription,
+      ),
+      'failed_exhausted': (
+        RecordingNeed.sendStopped,
+        RecordingNeedAction.retry,
+      ),
+      'failed_missing_file': (
+        RecordingNeed.audioGone,
+        RecordingNeedAction.delete,
+      ),
+    };
+    for (final MapEntry(key: status, value: need) in cases.entries) {
+      test('$status needs ${need.$2.name}', () {
+        expect(_needsOf(_recording(status: status)), [need]);
+      });
+    }
+
+    for (final status in refusalStatuses) {
+      test('$status with no audio on the server before is a refused audio', () {
+        expect(_needsOf(_recording(status: status)), [
+          (RecordingNeed.audioRefused, RecordingNeedAction.retry),
+        ]);
+      });
+
+      test('$status with audio already on the server is a refused edit', () {
+        expect(_needsOf(_recording(status: status, gcsUrl: 'gs://b/r-1.m4a')), [
+          (RecordingNeed.editedAudioRefused, RecordingNeedAction.retry),
+        ]);
+      });
+    }
+
+    test('a secondary equal to the primary needs it removed', () {
+      expect(
+        _needsOf(
+          _recording(
+            status: 'uploaded',
+            serverId: 's-1',
+            secondaryGenreId: 'g',
+          ),
+        ),
+        [
+          (
+            RecordingNeed.secondaryEqualsPrimary,
+            RecordingNeedAction.removeSecondary,
+          ),
+        ],
+      );
+    });
+
+    test('a details change that ran out of tries needs editing again', () {
+      expect(
+        _needsOf(
+          _recording(
+            status: 'uploaded',
+            serverId: 's-1',
+            metadataSyncStatus: MetadataSyncStatus.failedExhausted,
+          ),
+        ),
+        [(RecordingNeed.detailsNotSent, RecordingNeedAction.editAgain)],
+      );
+    });
+
+    test('a details change the person may not make says so, to edit again', () {
+      expect(
+        _needsOf(
+          _recording(
+            status: 'uploaded',
+            serverId: 's-1',
+            metadataSyncStatus: MetadataSyncStatus.failedForbidden,
+          ),
+        ),
+        [(RecordingNeed.detailsForbidden, RecordingNeedAction.editAgain)],
+      );
+    });
+
+    test('a details change whose name is taken needs a rename', () {
+      expect(
+        _needsOf(
+          _recording(
+            status: 'uploaded',
+            serverId: 's-1',
+            metadataSyncStatus: MetadataSyncStatus.failedConflict,
+          ),
+        ),
+        [(RecordingNeed.nameTaken, RecordingNeedAction.rename)],
+      );
+    });
+
+    test(
+      'a name taken by both the send and a details change is one reason',
+      () {
+        expect(
+          recordingNeeds(
+            _recording(
+              status: 'failed_conflict',
+              metadataSyncStatus: MetadataSyncStatus.failedConflict,
+            ),
+          ),
+          [RecordingNeed.nameTaken],
+        );
+      },
+    );
+
+    test('a details change still waiting for the server needs nothing', () {
+      expect(
+        recordingNeeds(
+          _recording(
+            status: 'uploaded',
+            serverId: 's-1',
+            metadataSyncStatus: MetadataSyncStatus.pending,
+          ),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a recording with two reasons gives both, in order', () {
+      expect(
+        recordingNeeds(
+          _recording(
+            status: 'failed_missing_file',
+            secondaryGenreId: 'g',
+            metadataSyncStatus: MetadataSyncStatus.failedExhausted,
+          ),
+        ),
+        [
+          RecordingNeed.audioGone,
+          RecordingNeed.secondaryEqualsPrimary,
+          RecordingNeed.detailsNotSent,
+        ],
+      );
+    });
+
+    for (final status in ['local', 'uploading', 'failed', 'uploaded']) {
+      test('$status needs nothing', () {
+        expect(recordingNeeds(_recording(status: status)), isEmpty);
+      });
+    }
+  });
+
+  group('whose button is on: for an editor, for a person who may not', () {
+    (bool, bool) expected(RecordingNeed need) => switch (need) {
+      RecordingNeed.nameTaken => (true, false),
+      RecordingNeed.descriptionTooShort => (true, false),
+      RecordingNeed.sendStopped => (true, true),
+      RecordingNeed.audioRefused => (true, true),
+      RecordingNeed.editedAudioRefused => (true, true),
+      RecordingNeed.audioGone => (true, false),
+      RecordingNeed.secondaryEqualsPrimary => (true, false),
+      RecordingNeed.detailsNotSent => (true, false),
+      RecordingNeed.detailsForbidden => (false, false),
+    };
+    for (final need in RecordingNeed.values) {
+      test(need.name, () {
+        expect((
+          needActionEnabled(need, canEdit: true),
+          needActionEnabled(need, canEdit: false),
+        ), expected(need));
+      });
+    }
+  });
+
   group('a stopped send asks the person first, whatever else is missing', () {
     for (final status in [
       'failed_conflict',
