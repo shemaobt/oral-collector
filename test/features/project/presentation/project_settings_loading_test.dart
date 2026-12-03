@@ -297,7 +297,8 @@ void main() {
     final sync = container.read(syncNotifierProvider.notifier) as _Sync;
 
     for (var ask = 0; ask < 2; ask++) {
-      expect(find.text('—'), findsNWidgets(3));
+      expect(find.text('—'), findsNWidgets(4));
+      expect(find.text('0'), findsNothing);
       expect(find.text(_l10n.projectPage_incomplete), findsOneWidget);
       sync.state = sync.state.copyWith(isOnline: false);
       sync.comeBack();

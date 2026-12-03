@@ -324,7 +324,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       ),
       const SizedBox(height: 18),
       ProjectDoors(
-        storytellerCount: project.storytellerCount,
+        storytellerCount: _numbersUnknown ? null : project.storytellerCount,
         onStorytellers: () => openScreen<void>(
           context,
           ref,
