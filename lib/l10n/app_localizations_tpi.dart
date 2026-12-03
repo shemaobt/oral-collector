@@ -3676,4 +3676,55 @@ class AppLocalizationsTpi extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'Tu ol i klasifaim olsem $classification';
   }
+
+  @override
+  String get recording_needsTitle => 'I sot';
+
+  @override
+  String get recording_needNameTaken =>
+      'Wanpela rekoding i gat dispela nem pinis.';
+
+  @override
+  String get recording_needDescriptionShort =>
+      'Raitim liklik moa long stori bilong salim.';
+
+  @override
+  String get recording_needSendStopped =>
+      'Salim i stop bihain long planti traim.';
+
+  @override
+  String get recording_needAudioRefused => 'Projek i no kisim odio.';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      'Projek i no kisim odio yu bin senisim. Odio bipo i stap yet long projek.';
+
+  @override
+  String get recording_needAudioGone =>
+      'Odio bilong dispela rekoding i no stap moa long dispela masin.';
+
+  @override
+  String get recording_needSecondaryEqual =>
+      'Narapela kain i wankain olsem namba wan kain.';
+
+  @override
+  String get recording_needDetailsNotSent => 'Senis long ol save i no go.';
+
+  @override
+  String get recording_needRename => 'Senisim nem';
+
+  @override
+  String get recording_needWriteDescription => 'Raitim stori';
+
+  @override
+  String get recording_needRemoveSecondary => 'Rausim narapela';
+
+  @override
+  String get recording_needEditAgain => 'Senisim gen';
+
+  @override
+  String get recording_fichaIncomplete => 'Ol samting i no pinis';
+
+  @override
+  String get recording_fichaSign => 'Ol samting';
 }

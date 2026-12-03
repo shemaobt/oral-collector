@@ -6157,6 +6157,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Also classified as {classification}'**
   String recording_alsoClassifiedAsLine(String classification);
+
+  /// No description provided for @recording_needsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get recording_needsTitle;
+
+  /// No description provided for @recording_needNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'A recording with this name already exists.'**
+  String get recording_needNameTaken;
+
+  /// No description provided for @recording_needDescriptionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a little more in the description to send it.'**
+  String get recording_needDescriptionShort;
+
+  /// No description provided for @recording_needSendStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending stopped after several tries.'**
+  String get recording_needSendStopped;
+
+  /// No description provided for @recording_needAudioRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The project did not accept the audio.'**
+  String get recording_needAudioRefused;
+
+  /// No description provided for @recording_needEditedAudioRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The project did not accept the edited audio. The previous one stays in the project.'**
+  String get recording_needEditedAudioRefused;
+
+  /// No description provided for @recording_needAudioGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The audio of this recording is no longer on this device.'**
+  String get recording_needAudioGone;
+
+  /// No description provided for @recording_needSecondaryEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'The other classification is the same as the main one.'**
+  String get recording_needSecondaryEqual;
+
+  /// No description provided for @recording_needDetailsNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The change to the details was not sent.'**
+  String get recording_needDetailsNotSent;
+
+  /// No description provided for @recording_needRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the name'**
+  String get recording_needRename;
+
+  /// No description provided for @recording_needWriteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Write description'**
+  String get recording_needWriteDescription;
+
+  /// No description provided for @recording_needRemoveSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the other'**
+  String get recording_needRemoveSecondary;
+
+  /// No description provided for @recording_needEditAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit again'**
+  String get recording_needEditAgain;
+
+  /// No description provided for @recording_fichaIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Details incomplete'**
+  String get recording_fichaIncomplete;
+
+  /// No description provided for @recording_fichaSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get recording_fichaSign;
 }
 
 class _AppLocalizationsDelegate

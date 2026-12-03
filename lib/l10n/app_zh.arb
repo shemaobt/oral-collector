@@ -1389,5 +1389,20 @@
   "recording_part": "部分",
   "recording_partOfCount": "第 {index} 部分，共 {count} 部分",
   "recording_splitOrigin": "拆分自",
-  "recording_alsoClassifiedAsLine": "同时归类为{classification}"
+  "recording_alsoClassifiedAsLine": "同时归类为{classification}",
+  "recording_needsTitle": "还缺",
+  "recording_needNameTaken": "已有同名的录音。",
+  "recording_needDescriptionShort": "请在描述中再多写一些才能发送。",
+  "recording_needSendStopped": "多次尝试后发送已停止。",
+  "recording_needAudioRefused": "项目没有接受这段音频。",
+  "recording_needEditedAudioRefused": "项目没有接受编辑后的音频。之前的音频仍在项目中。",
+  "recording_needAudioGone": "这条录音的音频已不在这台设备上。",
+  "recording_needSecondaryEqual": "另一个分类与主分类相同。",
+  "recording_needDetailsNotSent": "详情的修改没有发送。",
+  "recording_needRename": "改名",
+  "recording_needWriteDescription": "写描述",
+  "recording_needRemoveSecondary": "去掉另一个",
+  "recording_needEditAgain": "再次编辑",
+  "recording_fichaIncomplete": "信息不完整",
+  "recording_fichaSign": "信息"
 }

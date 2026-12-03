@@ -1160,5 +1160,20 @@
   "recording_part": "Parte",
   "recording_partOfCount": "{index} de {count}",
   "recording_splitOrigin": "Dividida de",
-  "recording_alsoClassifiedAsLine": "Também classificada como {classification}"
+  "recording_alsoClassifiedAsLine": "Também classificada como {classification}",
+  "recording_needsTitle": "Falta",
+  "recording_needNameTaken": "Já existe uma gravação com esse nome.",
+  "recording_needDescriptionShort": "Escreva um pouco mais na descrição para enviar.",
+  "recording_needSendStopped": "O envio parou depois de várias tentativas.",
+  "recording_needAudioRefused": "O projeto não aceitou o áudio.",
+  "recording_needEditedAudioRefused": "O projeto não aceitou o áudio editado. O anterior continua no projeto.",
+  "recording_needAudioGone": "O áudio desta gravação não está mais neste aparelho.",
+  "recording_needSecondaryEqual": "A outra classificação é igual à principal.",
+  "recording_needDetailsNotSent": "A mudança nos detalhes não foi enviada.",
+  "recording_needRename": "Trocar o nome",
+  "recording_needWriteDescription": "Escrever descrição",
+  "recording_needRemoveSecondary": "Tirar a outra",
+  "recording_needEditAgain": "Editar de novo",
+  "recording_fichaIncomplete": "Ficha incompleta",
+  "recording_fichaSign": "Ficha"
 }

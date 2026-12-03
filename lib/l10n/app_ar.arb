@@ -1212,5 +1212,20 @@
   "recording_part": "الجزء",
   "recording_partOfCount": "{index} من {count}",
   "recording_splitOrigin": "مقسّم من",
-  "recording_alsoClassifiedAsLine": "مصنّف أيضًا كـ {classification}"
+  "recording_alsoClassifiedAsLine": "مصنّف أيضًا كـ {classification}",
+  "recording_needsTitle": "ينقص",
+  "recording_needNameTaken": "يوجد تسجيل بهذا الاسم بالفعل.",
+  "recording_needDescriptionShort": "اكتب المزيد قليلًا في الوصف لإرساله.",
+  "recording_needSendStopped": "توقف الإرسال بعد عدة محاولات.",
+  "recording_needAudioRefused": "لم يقبل المشروع الصوت.",
+  "recording_needEditedAudioRefused": "لم يقبل المشروع الصوت المعدَّل. يبقى الصوت السابق في المشروع.",
+  "recording_needAudioGone": "لم يعد صوت هذا التسجيل على هذا الجهاز.",
+  "recording_needSecondaryEqual": "التصنيف الآخر مطابق للتصنيف الرئيسي.",
+  "recording_needDetailsNotSent": "لم يُرسَل التغيير في التفاصيل.",
+  "recording_needRename": "غيّر الاسم",
+  "recording_needWriteDescription": "اكتب الوصف",
+  "recording_needRemoveSecondary": "أزل الآخر",
+  "recording_needEditAgain": "عدّل مرة أخرى",
+  "recording_fichaIncomplete": "البيانات غير مكتملة",
+  "recording_fichaSign": "البيانات"
 }

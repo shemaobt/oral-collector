@@ -1212,5 +1212,20 @@
   "recording_part": "Sehemu",
   "recording_partOfCount": "{index} kati ya {count}",
   "recording_splitOrigin": "Imegawanywa kutoka",
-  "recording_alsoClassifiedAsLine": "Pia imeainishwa kama {classification}"
+  "recording_alsoClassifiedAsLine": "Pia imeainishwa kama {classification}",
+  "recording_needsTitle": "Kinakosekana",
+  "recording_needNameTaken": "Tayari kuna rekodi yenye jina hili.",
+  "recording_needDescriptionShort": "Andika zaidi kidogo kwenye maelezo ili kuituma.",
+  "recording_needSendStopped": "Kutuma kulisimama baada ya majaribio kadhaa.",
+  "recording_needAudioRefused": "Mradi haukukubali sauti.",
+  "recording_needEditedAudioRefused": "Mradi haukukubali sauti iliyohaririwa. Ile ya awali inabaki kwenye mradi.",
+  "recording_needAudioGone": "Sauti ya rekodi hii haipo tena kwenye kifaa hiki.",
+  "recording_needSecondaryEqual": "Uainishaji mwingine ni sawa na ule mkuu.",
+  "recording_needDetailsNotSent": "Mabadiliko ya maelezo hayakutumwa.",
+  "recording_needRename": "Badilisha jina",
+  "recording_needWriteDescription": "Andika maelezo",
+  "recording_needRemoveSecondary": "Ondoa ule mwingine",
+  "recording_needEditAgain": "Hariri tena",
+  "recording_fichaIncomplete": "Maelezo hayajakamilika",
+  "recording_fichaSign": "Maelezo"
 }

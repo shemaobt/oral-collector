@@ -1212,5 +1212,20 @@
   "recording_part": "Partie",
   "recording_partOfCount": "{index} sur {count}",
   "recording_splitOrigin": "Issu de la division de",
-  "recording_alsoClassifiedAsLine": "Aussi classé comme {classification}"
+  "recording_alsoClassifiedAsLine": "Aussi classé comme {classification}",
+  "recording_needsTitle": "Il manque",
+  "recording_needNameTaken": "Un enregistrement porte déjà ce nom.",
+  "recording_needDescriptionShort": "Écrivez un peu plus dans la description pour l'envoyer.",
+  "recording_needSendStopped": "L'envoi s'est arrêté après plusieurs essais.",
+  "recording_needAudioRefused": "Le projet n'a pas accepté l'audio.",
+  "recording_needEditedAudioRefused": "Le projet n'a pas accepté l'audio modifié. Le précédent reste dans le projet.",
+  "recording_needAudioGone": "L'audio de cet enregistrement n'est plus sur cet appareil.",
+  "recording_needSecondaryEqual": "L'autre classement est identique au principal.",
+  "recording_needDetailsNotSent": "La modification des détails n'a pas été envoyée.",
+  "recording_needRename": "Changer le nom",
+  "recording_needWriteDescription": "Écrire la description",
+  "recording_needRemoveSecondary": "Retirer l'autre",
+  "recording_needEditAgain": "Modifier à nouveau",
+  "recording_fichaIncomplete": "Fiche incomplète",
+  "recording_fichaSign": "Fiche"
 }

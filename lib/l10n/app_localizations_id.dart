@@ -3689,4 +3689,55 @@ class AppLocalizationsId extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'Juga diklasifikasikan sebagai $classification';
   }
+
+  @override
+  String get recording_needsTitle => 'Kurang';
+
+  @override
+  String get recording_needNameTaken => 'Sudah ada rekaman dengan nama ini.';
+
+  @override
+  String get recording_needDescriptionShort =>
+      'Tulis sedikit lagi di deskripsi agar bisa dikirim.';
+
+  @override
+  String get recording_needSendStopped =>
+      'Pengiriman berhenti setelah beberapa kali mencoba.';
+
+  @override
+  String get recording_needAudioRefused => 'Proyek tidak menerima audionya.';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      'Proyek tidak menerima audio yang diedit. Yang sebelumnya tetap ada di proyek.';
+
+  @override
+  String get recording_needAudioGone =>
+      'Audio rekaman ini sudah tidak ada di perangkat ini.';
+
+  @override
+  String get recording_needSecondaryEqual =>
+      'Klasifikasi lainnya sama dengan yang utama.';
+
+  @override
+  String get recording_needDetailsNotSent =>
+      'Perubahan pada detail tidak terkirim.';
+
+  @override
+  String get recording_needRename => 'Ganti nama';
+
+  @override
+  String get recording_needWriteDescription => 'Tulis deskripsi';
+
+  @override
+  String get recording_needRemoveSecondary => 'Hapus yang lain';
+
+  @override
+  String get recording_needEditAgain => 'Edit lagi';
+
+  @override
+  String get recording_fichaIncomplete => 'Data belum lengkap';
+
+  @override
+  String get recording_fichaSign => 'Data';
 }
