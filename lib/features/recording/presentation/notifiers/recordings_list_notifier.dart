@@ -252,12 +252,12 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final answered = _answered;
     final sameProject = _numbersAsked == (projectId, _viewer);
     _numbersAsked = (projectId, _viewer);
-    if (!sameProject) state = state.copyWith(clearUnnarrowed: true);
     if (state.view == RecordingsView.waiting) {
       state = state.copyWith(
         device: sameProject ? null : const [],
         clearMissingOnServer: !sameProject || !online,
         clearAllOnServer: !sameProject || !online,
+        clearUnnarrowed: !sameProject,
       );
       _askNumbers(projectId, gen, online: online);
       return;
@@ -282,6 +282,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         device: sameProject ? null : const [],
         clearMissingOnServer: !sameProject,
         clearAllOnServer: !sameProject,
+        clearUnnarrowed: !sameProject,
       );
       final sameFilters =
           answered == null ||
