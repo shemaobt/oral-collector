@@ -169,6 +169,8 @@
   "projectSettings_memberLeft": "غادر {name} الفريق",
   "projectSettings_takeOutFailed": "تعذّر الإخراج. حاول مرة أخرى.",
   "projectSettings_teamEmpty": "لا يوجد أحد في الفريق بعد.",
+  "projectSettings_teamOffline": "لا يوجد إنترنت. يظهر الفريق عند اتصالك.",
+  "projectSettings_teamLoadFailed": "تعذّر تحميل الفريق.",
   "projectSettings_memberYou": "{name} (أنت)",
   "projectSettings_takeOut": "إخراج",
   "projectSettings_takeOutLabel": "إخراج {name} من الفريق",

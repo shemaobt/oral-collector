@@ -1124,6 +1124,18 @@ abstract class AppLocalizations {
   /// **'There is no one in the team yet.'**
   String get projectSettings_teamEmpty;
 
+  /// No description provided for @projectSettings_teamOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. The team appears when you connect.'**
+  String get projectSettings_teamOffline;
+
+  /// No description provided for @projectSettings_teamLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the team.'**
+  String get projectSettings_teamLoadFailed;
+
   /// No description provided for @projectSettings_memberYou.
   ///
   /// In en, this message translates to:

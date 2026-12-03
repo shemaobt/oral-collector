@@ -572,6 +572,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectSettings_teamEmpty => 'टीम में अभी कोई नहीं है।';
 
   @override
+  String get projectSettings_teamOffline =>
+      'इंटरनेट नहीं है। जुड़ने पर टीम दिखेगी।';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'टीम लोड नहीं हो सकी।';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (आप)';
   }

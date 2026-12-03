@@ -555,6 +555,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectSettings_teamEmpty => '아직 팀에 아무도 없습니다.';
 
   @override
+  String get projectSettings_teamOffline => '인터넷이 없습니다. 연결하면 팀이 나타납니다.';
+
+  @override
+  String get projectSettings_teamLoadFailed => '팀을 불러오지 못했습니다.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (나)';
   }

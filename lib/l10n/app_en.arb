@@ -242,6 +242,8 @@
   },
   "projectSettings_takeOutFailed": "Could not take them out. Try again.",
   "projectSettings_teamEmpty": "There is no one in the team yet.",
+  "projectSettings_teamOffline": "No internet. The team appears when you connect.",
+  "projectSettings_teamLoadFailed": "Could not load the team.",
   "projectSettings_memberYou": "{name} (you)",
   "@projectSettings_memberYou": {
     "placeholders": {
