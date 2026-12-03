@@ -6,6 +6,8 @@ import '../../../../shared/widgets/stat_tile.dart';
 import '../../domain/entities/project.dart';
 import 'project_still_shapes.dart';
 
+const _dash = '—';
+
 class ProjectNumbers extends StatelessWidget {
   const ProjectNumbers({
     super.key,
@@ -13,6 +15,7 @@ class ProjectNumbers extends StatelessWidget {
     required this.withoutRecord,
     required this.onIncomplete,
     this.waiting = false,
+    this.unknown = false,
   });
 
   final Project project;
@@ -22,11 +25,12 @@ class ProjectNumbers extends StatelessWidget {
   final int? withoutRecord;
   final VoidCallback onIncomplete;
   final bool waiting;
+  final bool unknown;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final incomplete = withoutRecord;
+    final incomplete = unknown ? null : withoutRecord;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -35,20 +39,21 @@ class ProjectNumbers extends StatelessWidget {
           Expanded(
             flex: 100,
             child: StatTile(
-              value: '${project.recordingCount}',
+              value: unknown ? _dash : '${project.recordingCount}',
               label: l10n.projectPage_recordings,
-              semanticLabel: '${project.recordingCount}',
+              semanticLabel: unknown ? null : '${project.recordingCount}',
             ),
           ),
           Expanded(
             flex: 145,
             child: StatTile(
-              value: formatHoursMinutes(project.totalDurationSeconds),
+              value: unknown
+                  ? _dash
+                  : formatHoursMinutes(project.totalDurationSeconds),
               label: l10n.projectPage_hoursRecorded,
-              semanticLabel: spokenHoursMinutes(
-                l10n,
-                project.totalDurationSeconds,
-              ),
+              semanticLabel: unknown
+                  ? null
+                  : spokenHoursMinutes(l10n, project.totalDurationSeconds),
             ),
           ),
           if (incomplete != null)
@@ -64,7 +69,12 @@ class ProjectNumbers extends StatelessWidget {
               ),
             )
           else if (waiting)
-            const Expanded(flex: 100, child: ProjectStillNumber()),
+            const Expanded(flex: 100, child: ProjectStillNumber())
+          else if (unknown)
+            Expanded(
+              flex: 100,
+              child: StatTile(value: _dash, label: l10n.projectPage_incomplete),
+            ),
         ],
       ),
     );
