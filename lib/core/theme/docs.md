@@ -219,7 +219,7 @@ SpacingScale/RadiusScale/MotionScale/OpacityScale ─► AppSpacing/AppRadii/App
   `AppColorSet.onPrimary` semantic token added in ENG-374 — see above.)
 - **`MotionScale` is motion-only.** I/O timeouts and logic timers are excluded
   and remain raw `Duration`s. Notice motion and display times (`noticeJump`,
-  `noticeDrop`, `noticeStay`, `noticeStayAction`) are constants of `MotionScale`.
+  `noticeDrop`, `noticeStay`, `noticeStayAction` and the length rule) are constants of `MotionScale`.
 - **Two migration passes, two contracts.** The *value-identical* passes
   (ENG-106/ENG-163, motion durations) swapped only literals already equal to a
   token value AND the direct argument of an `EdgeInsets` / `SizedBox` /

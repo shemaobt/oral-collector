@@ -11,12 +11,16 @@ class AppWordButton extends StatelessWidget {
     required this.onPressed,
     this.sign,
     this.small = false,
+    this.padding,
+    this.semanticLabel,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final Sign? sign;
   final bool small;
+  final EdgeInsetsGeometry? padding;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +31,9 @@ class AppWordButton extends StatelessWidget {
         foregroundColor: c.error,
         disabledForegroundColor: c.secondary,
         minimumSize: Size(0, small ? 44 : 52),
-        padding: small ? const EdgeInsets.symmetric(horizontal: 2) : null,
+        padding:
+            padding ??
+            (small ? const EdgeInsets.symmetric(horizontal: 2) : null),
         overlayColor: AppColors.transparent,
         backgroundBuilder: pressLookBackground,
         textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -36,13 +42,13 @@ class AppWordButton extends StatelessWidget {
         ),
       ),
       child: switch (sign) {
-        null => Text(label),
+        null => Text(label, semanticsLabel: semanticLabel),
         final sign => Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 4,
           children: [
             BrushSign(sign, size: 14, color: c.error),
-            Flexible(child: Text(label)),
+            Flexible(child: Text(label, semanticsLabel: semanticLabel)),
           ],
         ),
       },

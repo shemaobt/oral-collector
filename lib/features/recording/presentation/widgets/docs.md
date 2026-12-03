@@ -466,4 +466,9 @@ Path: @/lib/features/recording/presentation/widgets
   [../notifiers/docs.md](../notifiers/docs.md) for the deferred-resolution
   invariant.
 
+- `recording_file_details.dart` closes the recording's page: «Sobre» only with a
+  description; part, split origin and cleaning lines only when they apply. The
+  origin's name comes from `splitOriginTitleProvider` (device, else server);
+  with neither, its line is left out.
+
 Created and maintained by Nori.

@@ -170,6 +170,14 @@
   "projectSettings_editTitle": "编辑项目",
   "projectSettings_saveFailed": "保存失败。请重试。",
   "projectSettings_team": "团队",
+  "projectSettings_takeOutTitle": "移出团队？",
+  "projectSettings_takeOutMessage": "{name} 将无法再看到此项目。",
+  "projectSettings_memberLeft": "{name} 已离开团队",
+  "projectSettings_takeOutFailed": "移出失败。请重试。",
+  "projectSettings_teamEmpty": "团队里还没有人。",
+  "projectSettings_memberYou": "{name}（你）",
+  "projectSettings_takeOut": "移出",
+  "projectSettings_takeOutLabel": "将 {name} 移出团队",
   "projectSettings_removeMember": "移除成员",
   "projectSettings_removeMemberConfirm": "确定要将 {name} 从此项目中移除吗？",
   "@projectSettings_removeMemberConfirm": {
@@ -241,7 +249,6 @@
   },
   "recording_serviceNotificationStopAction": "停止",
   "recording_notFound": "未找到录音",
-  "recording_unknownGenre": "未知体裁",
   "recording_splitRecording": "编辑录音",
   "recording_moveCategory": "移动分类",
   "recording_downloadAudio": "下载音频",
@@ -290,6 +297,9 @@
   "recordings_chooseProject": "选择项目",
   "recordings_noRecordings": "暂无录音",
   "recordings_noRecordingsSubtitle": "点击麦克风录制您的第一个故事，或导入音频文件。",
+  "recordings_import": "导入",
+  "recordings_emptyProjectTitle": "此项目中还没有录音。",
+  "recordings_emptyProjectHint": "录音，或将音频拖到此屏幕。",
   "recordings_count": "{count, plural, =1{1 条录音} other{{count} 条录音}}",
   "@recordings_count": {
     "placeholders": {
@@ -420,14 +430,6 @@
   "import_selectFile": "选择要导入的音频文件",
   "import_chooseFile": "选择文件",
   "import_accessFailed": "无法访问所选文件",
-  "import_pickError": "选择文件出错：{error}",
-  "@import_pickError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "import_saveError": "保存文件出错：{error}",
   "@import_saveError": {
     "placeholders": {
@@ -454,17 +456,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{已跳过 1 个不支持或无法读取的文件：{names}} other{已跳过 {count} 个不支持或无法读取的文件：{names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -906,7 +897,6 @@
   "recording_addAlternative": "添加替代分类",
   "recording_removeSecondary": "移除替代分类",
   "recording_secondaryRemoved": "替代分类已移除",
-  "recording_secondaryUpdated": "替代分类已更新",
   "recording_secondaryCollisionBanner": "此录音的主要和次要分类相同。清除次要分类或更改主要分类以进行同步。",
   "recording_clearSecondary": "清除次要",
   "recording_unclassified": "未分类",
@@ -1271,11 +1261,13 @@
   "common_undo": "撤销",
   "common_back": "返回",
   "import_dropActive": "释放以导入",
+  "import_pickFailed": "无法打开文件。",
+  "import_writeFailed": "{name} 未能导入。",
+  "import_didNotOpen": "{count, plural, =1{1 个文件未能打开：{names}。请使用 MP3、WAV、M4A 或 OGG。} other{{count} 个文件未能打开：{names}。请使用 MP3、WAV、M4A 或 OGG。}}",
+  "import_cannotPlay": "{count, plural, =1{{names} 未能打开。请重新保存为普通 WAV 或 M4A。} other{{count} 个文件未能打开：{names}。请重新保存为普通 WAV 或 M4A。}}",
+  "import_tooLarge": "{count, plural, =1{1 个文件超过 2 GB：{names}。} other{{count} 个文件超过 2 GB：{names}。}}",
   "import_dropHint": "拖放音频文件以导入",
   "import_largeFileWarning": "大文件（{size}）。请保持此标签页打开,直至上传完成。",
-  "import_rejectedTooLarge": "{count, plural, =1{已跳过 1 个超过 10 GB 的文件：{names}} other{已跳过 {count} 个超过 10 GB 的文件：{names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{已跳过 1 个无法读取的文件：{names}} other{已跳过 {count} 个无法读取的文件：{names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{已跳过 1 个使用不支持的音频编解码器的文件：{names}。请重新导出为 PCM WAV 或 M4A。} other{已跳过 {count} 个使用不支持的音频编解码器的文件：{names}。请重新导出为 PCM WAV 或 M4A。}}",
   "recording_resumePromptTitle": "继续中断的上传",
   "recording_resumePromptBodyStored": "“{name}”（{size}）尚未上传完成。将从中断处继续。",
   "recording_resumePromptBodyPickFile": "“{name}”（{size}）尚未上传完成。请重新选择同一个文件以继续。",
@@ -1342,5 +1334,12 @@
   "paraSalvar_sentence": "在你说明是谁讲述之前，它们会留在这台设备上。",
   "paraSalvar_discardAllTitle": "{count, plural, =1{丢弃这条录音？} other{丢弃这 {count} 条录音？}}",
   "paraSalvar_cannotUndo": "此操作无法撤销。",
-  "paraSalvar_discarded": "{count, plural, =1{录音已丢弃} other{已丢弃 {count} 条录音}}"
+  "paraSalvar_discarded": "{count, plural, =1{录音已丢弃} other{已丢弃 {count} 条录音}}",
+  "recording_aboutTitle": "简介",
+  "recording_fileDetails": "文件详情",
+  "recording_recordedOn": "录制时间",
+  "recording_part": "部分",
+  "recording_partOfCount": "第 {index} 部分，共 {count} 部分",
+  "recording_splitOrigin": "拆分自",
+  "recording_alsoClassifiedAsLine": "同时归类为{classification}"
 }

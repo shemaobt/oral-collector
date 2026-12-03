@@ -163,6 +163,14 @@
   "projectSettings_editTitle": "Modifier le projet",
   "projectSettings_saveFailed": "Enregistrement impossible. Réessayez.",
   "projectSettings_team": "Équipe",
+  "projectSettings_takeOutTitle": "Retirer de l’équipe ?",
+  "projectSettings_takeOutMessage": "{name} ne verra plus le projet.",
+  "projectSettings_memberLeft": "{name} ne fait plus partie de l’équipe",
+  "projectSettings_takeOutFailed": "Retrait impossible. Réessayez.",
+  "projectSettings_teamEmpty": "Il n’y a encore personne dans l’équipe.",
+  "projectSettings_memberYou": "{name} (vous)",
+  "projectSettings_takeOut": "Retirer",
+  "projectSettings_takeOutLabel": "Retirer {name} de l’équipe",
   "projectSettings_removeMember": "Retirer le Membre",
   "projectSettings_removeMemberConfirm": "Retirer {name} de ce projet ?",
   "projectSettings_memberRemoved": "Membre retiré",
@@ -227,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "Arrêter",
   "recording_notFound": "Enregistrement introuvable",
-  "recording_unknownGenre": "Genre inconnu",
   "recording_splitRecording": "Modifier l'Enregistrement",
   "recording_moveCategory": "Déplacer la Catégorie",
   "recording_downloadAudio": "Télécharger l'Audio",
@@ -276,6 +283,9 @@
   "recordings_chooseProject": "Choisir un projet",
   "recordings_noRecordings": "Aucun enregistrement pour le moment",
   "recordings_noRecordingsSubtitle": "Appuyez sur le micro pour enregistrer votre première histoire, ou importez un fichier audio.",
+  "recordings_import": "Importer",
+  "recordings_emptyProjectTitle": "Aucun enregistrement dans ce projet pour le moment.",
+  "recordings_emptyProjectHint": "Enregistrez ou faites glisser un audio sur cet écran.",
   "recordings_count": "{count, plural, =0{Aucun enregistrement} =1{1 enregistrement} other{{count} enregistrements}}",
   "recording_statusUploading": "Téléversement",
   "sendState_onDevice": "Sur l'appareil",
@@ -375,7 +385,6 @@
   "import_selectFile": "Sélectionnez un fichier audio à importer",
   "import_chooseFile": "Choisir un Fichier",
   "import_accessFailed": "Impossible d'accéder au fichier sélectionné",
-  "import_pickError": "Erreur de sélection du fichier : {error}",
   "import_saveError": "Erreur de sauvegarde du fichier : {error}",
   "import_unknownFile": "Fichier inconnu",
   "import_importAndSave": "Importer et Sauvegarder",
@@ -395,17 +404,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{1 fichier non pris en charge ou illisible a été ignoré : {names}} other{{count} fichiers non pris en charge ou illisibles ont été ignorés : {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -722,7 +720,6 @@
   "recording_addAlternative": "Ajouter une classification alternative",
   "recording_removeSecondary": "Supprimer la classification alternative",
   "recording_secondaryRemoved": "Classification alternative supprimée",
-  "recording_secondaryUpdated": "Classification alternative mise à jour",
   "recording_secondaryCollisionBanner": "Cet enregistrement a les mêmes classifications primaire et secondaire. Supprimez la secondaire ou modifiez la primaire pour synchroniser.",
   "recording_clearSecondary": "Effacer la secondaire",
   "recording_unclassified": "Non classifié",
@@ -1089,11 +1086,13 @@
   "common_undo": "Annuler",
   "common_back": "Retour",
   "import_dropActive": "Relâcher pour importer",
+  "import_pickFailed": "Impossible d'ouvrir les fichiers.",
+  "import_writeFailed": "{name} n'a pas été ajouté.",
+  "import_didNotOpen": "{count, plural, =1{1 fichier ne s'est pas ouvert : {names}. Utilisez MP3, WAV, M4A ou OGG.} other{{count} fichiers ne se sont pas ouverts : {names}. Utilisez MP3, WAV, M4A ou OGG.}}",
+  "import_cannotPlay": "{count, plural, =1{{names} ne s'est pas ouvert. Enregistrez-le de nouveau en WAV simple ou M4A.} other{{count} fichiers ne se sont pas ouverts : {names}. Enregistrez-les de nouveau en WAV simple ou M4A.}}",
+  "import_tooLarge": "{count, plural, =1{1 fichier dépassait 2 Go : {names}.} other{{count} fichiers dépassaient 2 Go : {names}.}}",
   "import_dropHint": "Déposez des fichiers audio à importer",
   "import_largeFileWarning": "Fichier volumineux ({size}). Gardez cet onglet ouvert jusqu'à la fin du téléversement.",
-  "import_rejectedTooLarge": "{count, plural, =1{1 fichier de plus de 10 Go ignoré : {names}} other{{count} fichiers de plus de 10 Go ignorés : {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{1 fichier illisible ignoré : {names}} other{{count} fichiers illisibles ignorés : {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{1 fichier avec un codec audio non pris en charge ignoré : {names}. Réexportez-le en PCM WAV ou M4A.} other{{count} fichiers avec des codecs audio non pris en charge ignorés : {names}. Réexportez-les en PCM WAV ou M4A.}}",
   "recording_resumePromptTitle": "Reprendre le téléversement interrompu",
   "recording_resumePromptBodyStored": "« {name} » ({size}) n'a pas fini d'être téléversé. Reprenez là où ça s'est arrêté.",
   "recording_resumePromptBodyPickFile": "« {name} » ({size}) n'a pas fini d'être téléversé. Sélectionnez à nouveau le même fichier pour continuer.",
@@ -1158,5 +1157,12 @@
   "paraSalvar_sentence": "Elles restent sur cet appareil jusqu'à ce que vous disiez qui les a racontées.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Supprimer l'enregistrement ?} other{Supprimer les {count} enregistrements ?}}",
   "paraSalvar_cannotUndo": "C'est irréversible.",
-  "paraSalvar_discarded": "{count, plural, =1{Enregistrement supprimé} other{{count} enregistrements supprimés}}"
+  "paraSalvar_discarded": "{count, plural, =1{Enregistrement supprimé} other{{count} enregistrements supprimés}}",
+  "recording_aboutTitle": "À propos",
+  "recording_fileDetails": "Détails du fichier",
+  "recording_recordedOn": "Enregistré le",
+  "recording_part": "Partie",
+  "recording_partOfCount": "{index} sur {count}",
+  "recording_splitOrigin": "Issu de la division de",
+  "recording_alsoClassifiedAsLine": "Aussi classé comme {classification}"
 }

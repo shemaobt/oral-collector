@@ -3768,11 +3768,13 @@ void main() {
     late List<String> asked;
     late List<RecordingFilter> askedWith;
     late Map<String, Completer<void>> gates;
+    late Map<String, Set<String>> alsoMatching;
 
     setUp(() {
       asked = [];
       askedWith = [];
       gates = {};
+      alsoMatching = {};
       when(() => local.getAllRecordings('proj-1')).thenAnswer((_) async => []);
       when(
         () => api.listRecordings(
@@ -3789,7 +3791,7 @@ void main() {
         asked.add(search);
         askedWith.add(named[#filter] as RecordingFilter);
         await gates[search]?.future;
-        final ids = idsMatching(search).toSet();
+        final ids = {...idsMatching(search), ...?alsoMatching[search]};
         return held
             .where((r) => ids.contains(r.id))
             .skip(named[#offset] as int)
@@ -3806,8 +3808,9 @@ void main() {
     Future<(ProviderContainer, RecordingsListNotifier)> listed({
       bool online = true,
       LocalRecordingRepository? device,
+      bool web = false,
     }) async {
-      final container = makeContainer(online: online, device: device);
+      final container = makeContainer(online: online, device: device, web: web);
       addTearDown(container.dispose);
       final notifier = container.read(recordingsListNotifierProvider.notifier);
       await notifier.fetchRecordings();
@@ -3821,6 +3824,53 @@ void main() {
         return !state.loading && !state.isRefreshing;
       });
     }
+
+    group('web search', () {
+      test('typing asks the server, and its answer is the list', () async {
+        alsoMatching['hunter'] = {'s42'};
+        final (container, notifier) = await listed(web: true);
+
+        notifier.setSearchQuery('hunter');
+        await settle(container);
+
+        expect(asked, ['', 'hunter']);
+        expect(shown(container), ['s42', 's137']);
+      });
+
+      test('an older text answering last never replaces the newer', () async {
+        gates['hunter'] = Completer<void>();
+        final (container, notifier) = await listed(web: true);
+
+        notifier.setSearchQuery('hunter');
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        notifier.setSearchQuery('river');
+        await settle(container);
+        gates['hunter']!.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+
+        expect(asked, ['', 'hunter', 'river']);
+        expect(shown(container), ['s3', 's180']);
+      });
+    });
+
+    test('on the phone, the answer is the list; a row sent '
+        'earlier that it did not bring stays out', () async {
+      alsoMatching['hunter'] = {'s42'};
+      when(() => local.getAllRecordings('proj-1')).thenAnswer(
+        (_) async => [
+          _makeRecording(
+            'sent-earlier',
+          ).copyWith(serverId: const Value('s9'), uploadStatus: 'uploaded'),
+        ],
+      );
+      final (container, notifier) = await listed();
+
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+
+      expect(asked, ['', 'hunter']);
+      expect(shown(container), ['s42', 's137']);
+    });
 
     test('«hunter» finds the one past the first page, 300 ms on', () async {
       final (container, notifier) = await listed();
@@ -4010,6 +4060,18 @@ void main() {
 
       notifier.setSearchQuery('rive');
       expect(container.read(recordingsListNotifierProvider).loading, isFalse);
+      expect(shown(container), ['s3']);
+    });
+
+    test('refreshed offline after a search, only the rows matching', () async {
+      final (container, notifier) = await listed();
+      notifier.setSearchQuery('river');
+      await settle(container);
+      (container.read(syncNotifierProvider.notifier) as _FakeSyncNotifier)
+          .setOnline(false);
+
+      await notifier.fetchRecordings();
+
       expect(shown(container), ['s3']);
     });
 

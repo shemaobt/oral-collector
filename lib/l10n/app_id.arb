@@ -163,6 +163,14 @@
   "projectSettings_editTitle": "Ubah proyek",
   "projectSettings_saveFailed": "Tidak bisa menyimpan. Coba lagi.",
   "projectSettings_team": "Tim",
+  "projectSettings_takeOutTitle": "Keluarkan dari tim?",
+  "projectSettings_takeOutMessage": "{name} tidak lagi melihat proyek ini.",
+  "projectSettings_memberLeft": "{name} keluar dari tim",
+  "projectSettings_takeOutFailed": "Tidak bisa mengeluarkan. Coba lagi.",
+  "projectSettings_teamEmpty": "Belum ada orang di tim ini.",
+  "projectSettings_memberYou": "{name} (Anda)",
+  "projectSettings_takeOut": "Keluarkan",
+  "projectSettings_takeOutLabel": "Keluarkan {name} dari tim",
   "projectSettings_removeMember": "Hapus Anggota",
   "projectSettings_removeMemberConfirm": "Hapus {name} dari proyek ini?",
   "projectSettings_memberRemoved": "Anggota dihapus",
@@ -227,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "Berhenti",
   "recording_notFound": "Rekaman tidak ditemukan",
-  "recording_unknownGenre": "Genre tidak dikenal",
   "recording_splitRecording": "Edit Rekaman",
   "recording_moveCategory": "Pindah Kategori",
   "recording_downloadAudio": "Unduh Audio",
@@ -276,6 +283,9 @@
   "recordings_chooseProject": "Pilih proyek",
   "recordings_noRecordings": "Belum ada rekaman",
   "recordings_noRecordingsSubtitle": "Ketuk mikrofon untuk merekam cerita pertama Anda, atau impor file audio.",
+  "recordings_import": "Impor",
+  "recordings_emptyProjectTitle": "Belum ada rekaman di proyek ini.",
+  "recordings_emptyProjectHint": "Rekam atau seret audio ke layar ini.",
   "recordings_count": "{count, plural, =1{1 rekaman} other{{count} rekaman}}",
   "recording_statusUploading": "Mengunggah",
   "sendState_onDevice": "Di perangkat",
@@ -375,7 +385,6 @@
   "import_selectFile": "Pilih file audio untuk diimpor",
   "import_chooseFile": "Pilih File",
   "import_accessFailed": "Tidak dapat mengakses file yang dipilih",
-  "import_pickError": "Kesalahan memilih file: {error}",
   "import_saveError": "Kesalahan menyimpan file: {error}",
   "import_unknownFile": "File tidak dikenal",
   "import_importAndSave": "Impor dan Simpan",
@@ -395,17 +404,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{Melewati 1 file yang tidak didukung atau tidak dapat dibaca: {names}} other{Melewati {count} file yang tidak didukung atau tidak dapat dibaca: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -722,7 +720,6 @@
   "recording_addAlternative": "Tambah klasifikasi alternatif",
   "recording_removeSecondary": "Hapus klasifikasi alternatif",
   "recording_secondaryRemoved": "Klasifikasi alternatif dihapus",
-  "recording_secondaryUpdated": "Klasifikasi alternatif diperbarui",
   "recording_secondaryCollisionBanner": "Rekaman ini memiliki klasifikasi primer dan sekunder yang sama. Hapus yang sekunder atau ubah yang primer untuk sinkronisasi.",
   "recording_clearSecondary": "Hapus sekunder",
   "recording_unclassified": "Belum diklasifikasi",
@@ -1089,11 +1086,13 @@
   "common_undo": "Urungkan",
   "common_back": "Kembali",
   "import_dropActive": "Lepaskan untuk mengimpor",
+  "import_pickFailed": "Berkas tidak bisa dibuka.",
+  "import_writeFailed": "{name} tidak masuk.",
+  "import_didNotOpen": "{count, plural, =1{1 berkas tidak terbuka: {names}. Gunakan MP3, WAV, M4A, atau OGG.} other{{count} berkas tidak terbuka: {names}. Gunakan MP3, WAV, M4A, atau OGG.}}",
+  "import_cannotPlay": "{count, plural, =1{{names} tidak terbuka. Simpan lagi sebagai WAV biasa atau M4A.} other{{count} berkas tidak terbuka: {names}. Simpan lagi sebagai WAV biasa atau M4A.}}",
+  "import_tooLarge": "{count, plural, =1{1 berkas melebihi 2 GB: {names}.} other{{count} berkas melebihi 2 GB: {names}.}}",
   "import_dropHint": "Jatuhkan berkas audio untuk diimpor",
   "import_largeFileWarning": "Berkas besar ({size}). Biarkan tab ini terbuka hingga unggahan selesai.",
-  "import_rejectedTooLarge": "{count, plural, =1{1 berkas di atas 10 GB dilewati: {names}} other{{count} berkas di atas 10 GB dilewati: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{1 berkas tak terbaca dilewati: {names}} other{{count} berkas tak terbaca dilewati: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{1 berkas dengan codec audio tak didukung dilewati: {names}. Ekspor ulang sebagai PCM WAV atau M4A.} other{{count} berkas dengan codec audio tak didukung dilewati: {names}. Ekspor ulang sebagai PCM WAV atau M4A.}}",
   "recording_resumePromptTitle": "Lanjutkan unggahan yang terhenti",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) belum selesai diunggah. Lanjutkan dari tempat berhentinya.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) belum selesai diunggah. Pilih lagi berkas yang sama untuk melanjutkan.",
@@ -1158,5 +1157,12 @@
   "paraSalvar_sentence": "Rekaman tetap di perangkat ini sampai Anda menyebutkan siapa yang menceritakannya.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Buang rekaman ini?} other{Buang {count} rekaman?}}",
   "paraSalvar_cannotUndo": "Ini tidak bisa dibatalkan.",
-  "paraSalvar_discarded": "{count, plural, =1{Rekaman dibuang} other{{count} rekaman dibuang}}"
+  "paraSalvar_discarded": "{count, plural, =1{Rekaman dibuang} other{{count} rekaman dibuang}}",
+  "recording_aboutTitle": "Tentang",
+  "recording_fileDetails": "Detail berkas",
+  "recording_recordedOn": "Direkam pada",
+  "recording_part": "Bagian",
+  "recording_partOfCount": "{index} dari {count}",
+  "recording_splitOrigin": "Dipisah dari",
+  "recording_alsoClassifiedAsLine": "Juga diklasifikasikan sebagai {classification}"
 }
