@@ -20,151 +20,47 @@ Widget _wrap(Widget child) {
   );
 }
 
+Future<void> _pump(
+  WidgetTester tester,
+  FinalizationErrorKind kind, {
+  VoidCallback? onDiscard,
+}) => tester.pumpWidget(
+  _wrap(FinalizingOverlay(errorKind: kind, onDiscard: onDiscard ?? () {})),
+);
+
 void main() {
-  group('FinalizingOverlay loading states', () {
-    testWidgets('shows finalizing text and spinner for finalizing stage', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          FinalizingOverlay(
-            stage: FinalizationStage.finalizing,
-            onDiscard: () {},
-          ),
-        ),
-      );
-      expect(find.text('Finalizing recording…'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    });
+  const sentences = {
+    FinalizationErrorKind.noSegments:
+        'We tried to recover the audio but no segments were available.',
+    FinalizationErrorKind.noAudio: 'No audio came back from the recorder.',
+    FinalizationErrorKind.downloadFailed:
+        'The audio was recorded but could not be read back.',
+    FinalizationErrorKind.storageUnavailable:
+        'Something went wrong. Please try again later.',
+    FinalizationErrorKind.captureInterrupted:
+        'Recording stopped before you pressed stop, so no audio was kept.',
+  };
 
-    testWidgets('shows combining segments text for that stage', (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          FinalizingOverlay(
-            stage: FinalizationStage.combiningSegments,
-            onDiscard: () {},
-          ),
-        ),
-      );
-      expect(find.text('Combining segments…'), findsOneWidget);
-    });
+  for (final MapEntry(key: kind, value: sentence) in sentences.entries) {
+    testWidgets('${kind.name} says what happened', (tester) async {
+      await _pump(tester, kind);
 
-    testWidgets('shows compressing audio text for that stage', (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          FinalizingOverlay(
-            stage: FinalizationStage.compressingAudio,
-            onDiscard: () {},
-          ),
-        ),
-      );
-      expect(find.text('Compressing audio…'), findsOneWidget);
-    });
-
-    testWidgets('shows degraded hint when degraded is true', (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          FinalizingOverlay(
-            stage: FinalizationStage.compressingAudio,
-            degraded: true,
-            onDiscard: () {},
-          ),
-        ),
-      );
-      expect(find.text('Audio quality may be reduced.'), findsOneWidget);
-    });
-
-    testWidgets('does not show degraded hint when degraded is false', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          FinalizingOverlay(
-            stage: FinalizationStage.finalizing,
-            onDiscard: () {},
-          ),
-        ),
-      );
-      expect(find.text('Audio quality may be reduced.'), findsNothing);
-    });
-  });
-
-  group('FinalizingOverlay error state', () {
-    testWidgets('shows error title and body when error is set', (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          FinalizingOverlay(
-            stage: FinalizationStage.idle,
-            hasError: true,
-            onDiscard: () {},
-          ),
-        ),
-      );
       expect(find.text("Couldn't save this recording"), findsOneWidget);
-      expect(
-        find.text(
-          'We tried to recover the audio but no segments were available.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text(sentence), findsOneWidget);
     });
+  }
 
-    testWidgets('hides spinner when error is set', (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          FinalizingOverlay(
-            stage: FinalizationStage.idle,
-            hasError: true,
-            onDiscard: () {},
-          ),
-        ),
-      );
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-    });
-
-    testWidgets('shows the dismiss button when error is set', (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          FinalizingOverlay(
-            stage: FinalizationStage.idle,
-            hasError: true,
-            onDiscard: () {},
-          ),
-        ),
-      );
-      expect(find.text('Back'), findsOneWidget);
-    });
-
-    testWidgets('tapping the dismiss button invokes the callback', (
+  testWidgets('«Back» dismisses, claiming to discard nothing', (tester) async {
+    var tapped = 0;
+    await _pump(
       tester,
-    ) async {
-      var tapped = 0;
-      await tester.pumpWidget(
-        _wrap(
-          FinalizingOverlay(
-            stage: FinalizationStage.idle,
-            hasError: true,
-            onDiscard: () => tapped++,
-          ),
-        ),
-      );
-      await tester.tap(find.text('Back'));
-      await tester.pump();
-      expect(tapped, 1);
-    });
+      FinalizationErrorKind.captureInterrupted,
+      onDiscard: () => tapped++,
+    );
 
-    testWidgets('does not show the dismiss button without error', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          FinalizingOverlay(
-            stage: FinalizationStage.finalizing,
-            onDiscard: () {},
-          ),
-        ),
-      );
-      expect(find.text('Back'), findsNothing);
-    });
+    await tester.tap(find.text('Back'));
+    await tester.pump();
+
+    expect(tapped, 1);
   });
 }
