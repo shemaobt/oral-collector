@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../../core/l10n/content_l10n.dart';
@@ -16,8 +15,6 @@ import '../../../core/auth/auth_notifier.dart';
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/tokens.dart';
-import '../../../shared/utils/format.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/brush_sign.dart';
@@ -31,13 +28,11 @@ import '../../storyteller/presentation/widgets/storyteller_picker.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/services/audio_exporter.dart';
 import '../data/supported_audio_formats.dart';
-import '../domain/entities/classification.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/local_recording_entity_classification.dart';
 import '../domain/entities/register.dart';
 import '../domain/entities/review_pendency.dart';
 import '../domain/recording_edit_policy.dart';
-import '../domain/upload_status_actions.dart';
 import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recording_detail_state.dart';
 import 'notifiers/recordings_list_notifier.dart';
@@ -48,16 +43,12 @@ import 'widgets/edit_recording_details_sheet.dart';
 import 'widgets/finish_recording_first.dart';
 import 'widgets/move_category_dialog.dart';
 import 'widgets/recording_action_menu.dart';
-import 'widgets/recording_classification_section.dart';
 import 'widgets/recording_edit_buttons.dart';
-import 'widgets/recording_info_grid.dart';
+import 'widgets/recording_file_details.dart';
 import 'widgets/recording_page_header.dart';
 import 'widgets/recording_player_bar.dart';
-import 'widgets/recording_status_section.dart';
-import 'widgets/recording_storyteller_section.dart';
 import 'widgets/recording_upload_banners.dart';
 import 'widgets/replace_audio_dialog.dart';
-import 'widgets/secondary_classification_fields.dart';
 
 class RecordingDetailScreen extends ConsumerStatefulWidget {
   const RecordingDetailScreen({super.key, required this.recordingId});
@@ -672,61 +663,10 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
   }
 
-  Future<void> _editSecondaryClassification() async {
-    final recording = _state.recording;
-    if (recording == null) return;
-
-    final l10n = AppLocalizations.of(context);
-    final initial =
-        (recording.secondaryGenreId != null &&
-                recording.secondaryGenreId!.isNotEmpty) ||
-            (recording.secondaryRegisterId != null &&
-                recording.secondaryRegisterId!.isNotEmpty)
-        ? SecondaryValues(
-            genreId: recording.secondaryGenreId,
-            subcategoryId: recording.secondarySubcategoryId,
-            registerId: recording.secondaryRegisterId,
-          )
-        : null;
-
-    final result = await showAppDialog<SecondaryValues?>(
-      context: context,
-      builder: (context) => _SecondaryEditDialog(
-        primaryGenreId: recording.genreId,
-        primarySubcategoryId: recording.subcategoryId,
-        primaryRegisterId: recording.registerId,
-        initial: initial,
-      ),
-    );
-
-    if (result == null) return;
-
-    await _persistSecondary(
-      recording: recording,
-      values: result.isEmpty ? null : result,
-      successMessage: result.isEmpty
-          ? l10n.recording_secondaryRemoved
-          : l10n.recording_secondaryUpdated,
-    );
-  }
-
   Future<void> _clearSecondaryClassification() async {
     final recording = _state.recording;
     if (recording == null) return;
-    final l10n = AppLocalizations.of(context);
-    await _persistSecondary(
-      recording: recording,
-      values: null,
-      successMessage: l10n.recording_secondaryRemoved,
-    );
-  }
-
-  Future<void> _persistSecondary({
-    required LocalRecordingEntity recording,
-    required SecondaryValues? values,
-    required String successMessage,
-  }) async {
-    final outcome = await _notifier.saveSecondary(recording, values);
+    final outcome = await _notifier.saveSecondary(recording, null);
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     switch (outcome) {
@@ -747,7 +687,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           tone: QuickNoticeTone.failed,
         );
       case RecordingMutationResult.success:
-        showQuickNotice(context, successMessage);
+        showQuickNotice(context, l10n.recording_secondaryRemoved);
     }
   }
 
@@ -805,7 +745,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(recordingDetailProvider(widget.recordingId));
 
-    final theme = Theme.of(context);
     final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
 
@@ -850,90 +789,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         : null;
 
     final isUnclassified = recording.isUnclassified;
-    final hasSecondary = recording.hasSecondary;
-
-    final rawSecondaryGenreName = recording.secondaryGenreId != null
-        ? genreNotifier.getGenreName(recording.secondaryGenreId!)
-        : null;
-    final rawSecondarySubcategoryName = recording.secondarySubcategoryId != null
-        ? genreNotifier.getSubcategoryName(recording.secondarySubcategoryId!)
-        : null;
-    final rawSecondaryRegisterName = getRegisterName(
-      recording.secondaryRegisterId,
-    );
-    final secondaryGenreName = rawSecondaryGenreName != null
-        ? localizedGenreName(
-            l10n,
-            rawSecondaryGenreName,
-            id: recording.secondaryGenreId!,
-          )
-        : null;
-    final secondarySubcategoryName = rawSecondarySubcategoryName != null
-        ? localizedSubcategoryName(
-            l10n,
-            rawSecondarySubcategoryName,
-            id: recording.secondarySubcategoryId!,
-          )
-        : null;
-    final secondaryRegisterName = rawSecondaryRegisterName != null
-        ? localizedRegisterName(l10n, rawSecondaryRegisterName)
-        : null;
-    final secondaryBreadcrumbParts = <String>[];
-    if (secondaryGenreName != null) {
-      secondaryBreadcrumbParts.add(secondaryGenreName);
-    }
-    if (secondarySubcategoryName != null) {
-      secondaryBreadcrumbParts.add(secondarySubcategoryName);
-    }
-    final secondaryBreadcrumb = secondaryBreadcrumbParts.join(' > ');
-
-    final breadcrumbParts = <String>[];
-    if (genreName != null) breadcrumbParts.add(genreName);
-    if (subcategoryName != null) breadcrumbParts.add(subcategoryName);
-    final genreBreadcrumb = isUnclassified
-        ? l10n.recording_unclassified
-        : breadcrumbParts.isNotEmpty
-        ? breadcrumbParts.join(' > ')
-        : l10n.recording_unknownGenre;
-
-    final titleAndGenre = RecordingClassificationSection(
-      recording: recording,
-      theme: theme,
-      colors: colors,
-      genreBreadcrumb: genreBreadcrumb,
-      registerName: registerName,
-      isUnclassified: isUnclassified,
-      hasSecondary: hasSecondary,
-      secondaryBreadcrumb: secondaryBreadcrumb,
-      secondaryRegisterName: secondaryRegisterName,
-      canEdit: _canEditRecording,
-      onEditDetails: _openEditDetails,
-      onEditSecondary: _editSecondaryClassification,
-      onClearSecondary: _clearSecondaryClassification,
-    );
-
-    final infoGrid = RecordingInfoGrid(
-      recording: recording,
-      colors: colors,
-      theme: theme,
-      formattedDuration: formatDurationLong(recording.durationSeconds),
-      formattedDate: formatDateFull(recording.recordedAt),
-      formattedSize: formatFileSize(
-        recording.fileSizeBytes,
-        locale: l10n.localeName,
-      ),
-    );
-
-    final statusSection = RecordingStatusSection(
-      recording: recording,
-      colors: colors,
-      theme: theme,
-      onToggleCleaning: _toggleCleaningStatus,
-      onRetryUpload:
-          canRetryUpload(recording.uploadStatus, recording.retryCount)
-          ? _retryUpload
-          : null,
-    );
 
     final banners = RecordingUploadBanners(
       recording: recording,
@@ -942,28 +797,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       onRetryUpload: _retryUpload,
       onDelete: _deleteRecording,
       onClearSecondary: _clearSecondaryClassification,
-    );
-
-    final storytellerSection = RecordingStorytellerSection(
-      storytellerId: recording.storytellerId,
-      userId: recording.userId,
-      resolvedStoryteller: state.resolvedStoryteller,
-      canEdit: _canEditRecording,
-      onEditStoryteller: _canEditRecording ? _pickStoryteller : null,
-    );
-
-    final detailContent = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        banners,
-        titleAndGenre,
-        const SizedBox(height: SpacingScale.s20),
-        storytellerSection,
-        const SizedBox(height: SpacingScale.s24),
-        infoGrid,
-        const SizedBox(height: SpacingScale.s24),
-        statusSection,
-      ],
     );
 
     final menuButton = _canEditRecording
@@ -1016,7 +849,13 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
                     onEditAudio: _canEditRecording ? _handleTrim : null,
                     onEditDetails: _canEditRecording ? _openEditDetails : null,
                   ),
-                  detailContent,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      banners,
+                      RecordingFileDetails(recording: recording),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -1024,95 +863,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _SecondaryEditDialog extends StatefulWidget {
-  final String primaryGenreId;
-  final String? primarySubcategoryId;
-  final String? primaryRegisterId;
-  final SecondaryValues? initial;
-
-  const _SecondaryEditDialog({
-    required this.primaryGenreId,
-    this.primarySubcategoryId,
-    this.primaryRegisterId,
-    this.initial,
-  });
-
-  @override
-  State<_SecondaryEditDialog> createState() => _SecondaryEditDialogState();
-}
-
-class _SecondaryEditDialogState extends State<_SecondaryEditDialog> {
-  SecondaryValues? _values;
-
-  @override
-  void initState() {
-    super.initState();
-    _values = widget.initial;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-    final hadInitial = widget.initial != null;
-    final isValid =
-        _values == null ||
-        (_values!.isValid &&
-            !secondaryEqualsPrimary(
-              primaryRegisterId: widget.primaryRegisterId,
-              primaryGenreId: widget.primaryGenreId,
-              primarySubcategoryId: widget.primarySubcategoryId,
-              secondaryRegisterId: _values!.registerId,
-              secondaryGenreId: _values!.genreId,
-              secondarySubcategoryId: _values!.subcategoryId,
-            ));
-    final hasChanged =
-        (_values?.genreId != widget.initial?.genreId) ||
-        (_values?.subcategoryId != widget.initial?.subcategoryId) ||
-        (_values?.registerId != widget.initial?.registerId);
-
-    return AlertDialog(
-      title: Row(
-        children: [
-          Icon(LucideIcons.layers, size: 20, color: colors.secondary),
-          const SizedBox(width: SpacingScale.s8),
-          Expanded(child: Text(l10n.classify_addAlternativeTitle)),
-        ],
-      ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: SecondaryClassificationFields(
-            primaryGenreId: widget.primaryGenreId,
-            primarySubcategoryId: widget.primarySubcategoryId,
-            primaryRegisterId: widget.primaryRegisterId,
-            initial: widget.initial,
-            onChanged: (v) => setState(() => _values = v),
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(null),
-          child: Text(l10n.common_cancel),
-        ),
-        TextButton(
-          onPressed: isValid && hasChanged
-              ? () => Navigator.of(
-                  context,
-                ).pop(_values ?? const SecondaryValues())
-              : null,
-          child: Text(
-            hadInitial && _values == null
-                ? l10n.recording_removeSecondary
-                : l10n.classify_action,
-          ),
-        ),
-      ],
     );
   }
 }
