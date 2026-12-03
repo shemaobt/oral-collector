@@ -143,13 +143,12 @@ class ProjectNotifier extends Notifier<ProjectState> {
 
     try {
       final updated = await _repo.updateProject(id, update);
-      final updatedList = state.projects.map((p) {
-        return p.id == id ? updated : p;
-      }).toList();
-
-      final activeUpdated = state.activeProject?.id == id
-          ? updated
-          : state.activeProject;
+      Project edited(Project p) => p.id == id
+          ? p.withDetails(name: updated.name, description: updated.description)
+          : p;
+      final updatedList = state.projects.map(edited).toList();
+      final active = state.activeProject;
+      final activeUpdated = active == null ? null : edited(active);
 
       state = state.copyWith(
         projects: updatedList,

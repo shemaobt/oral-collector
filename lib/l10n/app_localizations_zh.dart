@@ -515,6 +515,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectSettings_updated => '项目已更新';
 
   @override
+  String get projectSettings_edit => '编辑';
+
+  @override
+  String get projectSettings_editTitle => '编辑项目';
+
+  @override
+  String get projectSettings_saveFailed => '保存失败。请重试。';
+
+  @override
   String get projectSettings_team => '团队';
 
   @override

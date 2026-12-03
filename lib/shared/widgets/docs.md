@@ -315,7 +315,8 @@ Path: @/lib/shared/widgets
 
 - **`AppField`** ([app_field.dart](app_field.dart)) is the one text field a screen
   may use. It wraps `TextFormField` and takes its whole look from the theme; it
-  has no style of its own. `onCard` gives the on-a-card field.
+  has no style of its own. `onCard` gives the on-a-card field; `lineHeight`
+  opens up the lines of a long text.
   `enabled: false` switches it off. `helper` is one sentence under the box,
   flush with its start edge, in the secondary style; an error takes its place,
   one sentence at a time, same slot.

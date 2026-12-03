@@ -526,6 +526,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get projectSettings_updated => 'Proyek diperbarui';
 
   @override
+  String get projectSettings_edit => 'Ubah';
+
+  @override
+  String get projectSettings_editTitle => 'Ubah proyek';
+
+  @override
+  String get projectSettings_saveFailed => 'Tidak bisa menyimpan. Coba lagi.';
+
+  @override
   String get projectSettings_team => 'Tim';
 
   @override

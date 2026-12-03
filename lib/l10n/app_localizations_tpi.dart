@@ -528,6 +528,15 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get projectSettings_updated => 'Projek i apdet pinis';
 
   @override
+  String get projectSettings_edit => 'Editim';
+
+  @override
+  String get projectSettings_editTitle => 'Editim projek';
+
+  @override
+  String get projectSettings_saveFailed => 'I no inap sevim. Traim gen.';
+
+  @override
   String get projectSettings_team => 'Tim';
 
   @override
