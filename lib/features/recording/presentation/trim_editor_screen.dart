@@ -861,6 +861,11 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
                   () =>
                       _excludeDraft = state.offeredStretch(_transportPosition),
                 ),
+          onDivide: state.isSaving
+              ? null
+              : () => context.push(
+                  '/recording/${widget.recordingId}/trim/divide',
+                ),
           onCancelMarking: () => setState(() => _excludeDraft = null),
           onConfirmMarking: state.isSaving ? null : _confirmExcludeRange,
           onBringBack: state.isSaving ? null : _notifier.bringBack,
