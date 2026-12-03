@@ -130,7 +130,9 @@ class RecordingDetailNotifier
         if (isOnline &&
             current != null &&
             _hasServerId(current) &&
-            (_needsGcsRefresh(current) || _needsUserRefresh(current))) {
+            (_needsGcsRefresh(current) ||
+                _needsUserRefresh(current) ||
+                _needsSendTime(current))) {
           final healed = await _healMetadata(current);
           if (healed == null) return;
           recording = healed.recording;
@@ -233,6 +235,10 @@ class RecordingDetailNotifier
 
   bool _needsUserRefresh(LocalRecording r) =>
       r.userId == null || r.userId!.isEmpty;
+
+  bool _needsSendTime(LocalRecording r) =>
+      r.uploadedAt == null &&
+      const {'uploaded', 'verified'}.contains(r.uploadStatus);
 
   Future<void> _resolveStoryteller(LocalRecordingEntity recording) async {
     final id = recording.storytellerId;

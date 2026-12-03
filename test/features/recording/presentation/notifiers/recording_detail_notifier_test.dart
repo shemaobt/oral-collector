@@ -259,6 +259,7 @@ void main() {
     String localFilePath = '/audio/in.m4a',
     String? gcsUrl = 'https://gcs/in.m4a',
     List<ReviewFlag> reviewFlags = const [],
+    DateTime? uploadedAt,
   }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
@@ -283,6 +284,7 @@ void main() {
         cleaningStatus: Value(cleaningStatus),
         recordedAt: Value(DateTime.utc(2026, 5, 1)),
         reviewFlagsJson: Value(encodeReviewFlags(reviewFlags)),
+        uploadedAt: Value(uploadedAt),
       ),
     );
     return localRecordingToEntity((await repo.getRecordingById(recordingId))!);
@@ -469,6 +471,7 @@ void main() {
         gcsUrl: 'https://gcs/in.m4a',
         uploadStatus: 'uploaded',
         userId: 'u1',
+        uploadedAt: DateTime(2026, 5, 2),
       );
       final api = _FakeApiRepo();
       final c = makeContainer(isOnline: true, api: api);
@@ -570,6 +573,57 @@ void main() {
       expect(await repo.getRecordingById(recordingId), isNotNull);
       expect(stateOf(c).recording?.id, recordingId);
     });
+  });
+
+  group('a sent recording with no send time', () {
+    final sentAt = DateTime.utc(2026, 5, 2, 8);
+    ServerRecording server() => ServerRecording(
+      id: 'srv-1',
+      projectId: 'proj',
+      genreId: 'genre-1',
+      durationSeconds: 30,
+      fileSizeBytes: 1000,
+      format: 'm4a',
+      gcsUrl: 'https://gcs/in.m4a',
+      uploadStatus: 'uploaded',
+      cleaningStatus: 'none',
+      userId: 'u1',
+      recordedAt: DateTime.utc(2026, 5, 1),
+      uploadedAt: sentAt,
+    );
+    Future<void> open(_FakeApiRepo api, {bool isOnline = true}) =>
+        notifierOf(makeContainer(isOnline: isOnline, api: api)).load();
+
+    test('asks the server once, keeps its time and never asks again', () async {
+      await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+      final api = _FakeApiRepo(getRecordingResult: server());
+
+      await open(api);
+      await open(api);
+
+      expect(api.getRecordingCalls, 1);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(row.uploadedAt!.toUtc(), sentAt);
+    });
+
+    for (final (name, isOnline, error) in [
+      ('offline', false, null),
+      ('on a failure', true, const NetworkException()),
+    ]) {
+      test('$name opens without it and asks on the next opening', () async {
+        await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+        final failing = _FakeApiRepo(getRecordingError: error);
+        final c = makeContainer(isOnline: isOnline, api: failing);
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.uploadedAt, isNull);
+        expect(stateOf(c).recording?.uploadStatus, 'uploaded');
+        await open(_FakeApiRepo(getRecordingResult: server()));
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect(row.uploadedAt!.toUtc(), sentAt);
+      });
+    }
   });
 
   group('setStoryteller', () {
