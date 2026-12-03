@@ -62,7 +62,10 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
   @override
   Future<void> load({required bool isWeb}) async {}
   @override
-  void completeLoad({required Duration totalDuration}) {}
+  void completeLoad({
+    required Duration totalDuration,
+    List<double> bars = const [],
+  }) {}
   @override
   void setUnavailable(String message) {}
 
