@@ -17,6 +17,7 @@ class AppField extends StatelessWidget {
     this.validator,
     this.errorText,
     this.errorMaxLines,
+    this.errorGap = 0,
     this.onChanged,
     this.onFieldSubmitted,
     this.keyboardType,
@@ -42,6 +43,7 @@ class AppField extends StatelessWidget {
   final FormFieldValidator<String>? validator;
   final String? errorText;
   final int? errorMaxLines;
+  final double errorGap;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
   final TextInputType? keyboardType;
@@ -56,6 +58,11 @@ class AppField extends StatelessWidget {
   final int maxLines;
   final bool onCard;
   final double? lineHeight;
+
+  Widget _error(String message) => Padding(
+    padding: EdgeInsets.only(top: errorGap),
+    child: _FlushSentence(message, error: true, maxLines: errorMaxLines),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -87,19 +94,12 @@ class AppField extends StatelessWidget {
         enabled: enabled,
         minLines: minLines,
         maxLines: maxLines,
-        errorBuilder: (_, message) =>
-            _FlushSentence(message, error: true, maxLines: errorMaxLines),
+        errorBuilder: (_, message) => _error(message),
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
           helper: helper == null ? null : _FlushSentence(helper!),
-          error: errorText == null
-              ? null
-              : _FlushSentence(
-                  errorText!,
-                  error: true,
-                  maxLines: errorMaxLines,
-                ),
+          error: errorText == null ? null : _error(errorText!),
           prefixIcon: prefixIcon,
           suffixIcon: suffixIcon,
         ),

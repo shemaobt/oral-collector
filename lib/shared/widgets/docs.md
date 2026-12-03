@@ -313,7 +313,7 @@ Path: @/lib/shared/widgets
   owns the selection and the gap between options; a screen reader hears each as
   one choice of a group, with title and explanation.
 - **`AppLabelled`** ([app_labelled.dart](app_labelled.dart)) is a form group:
-  its label (13/500, `secondary`) 8px over its piece. A screen reader hears
+  its label (13/500, `secondary`) 8px over its piece (`gap` sets another). A screen reader hears
   the label with the piece, not as a text of its own.
 
 - **`AppSelector`** ([app_selector.dart](app_selector.dart)) takes a null
@@ -335,12 +335,14 @@ Path: @/lib/shared/widgets
   opens up the lines of a long text.
   `enabled: false` switches it off. `helper` is one sentence under the box,
   flush with its start edge, in the secondary style; an error takes its place,
-  one sentence at a time, same slot.
+  one sentence at a time, same slot. `errorGap` lowers the error where a screen
+  is drawn with more air above it.
 
 - **`AppPickField`** ([app_pick_field.dart](app_pick_field.dart)) is the field
   one taps to pick: `AppField`'s look (`onCard` too), at least 48 high, the
   `value` at 17/500 or the `placeholder` in `secondary`, the `next` sign turned
-  down at its end. A button in semantics read as what it shows; it takes the
+  down at its end, and `sign` before the value when given. A button in
+  semantics read as what it shows, or as `semanticLabel`; it takes the
   press of `Pressable`. The caller opens the picker.
 
 - **`AppPasswordField`** ([app_password_field.dart](app_password_field.dart))

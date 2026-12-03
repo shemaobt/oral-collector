@@ -17,12 +17,16 @@ class AppPickField extends StatelessWidget {
     required this.placeholder,
     required this.onTap,
     this.value,
+    this.sign,
+    this.semanticLabel,
     this.onCard = false,
   });
 
   final String placeholder;
   final String? value;
   final VoidCallback? onTap;
+  final Sign? sign;
+  final String? semanticLabel;
   final bool onCard;
 
   @override
@@ -34,6 +38,16 @@ class AppPickField extends StatelessWidget {
       isEmpty: false,
       decoration: InputDecoration(
         enabled: onTap != null,
+        prefixIcon: sign == null
+            ? null
+            : Center(
+                widthFactor: 1,
+                child: BrushSign(
+                  sign!,
+                  size: _signSize,
+                  color: colors.secondary,
+                ),
+              ),
         suffixIcon: BrushSign(
           Sign.next,
           size: _signSize,
@@ -55,7 +69,7 @@ class AppPickField extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: onTap != null,
-      label: shown,
+      label: semanticLabel ?? shown,
       excludeSemantics: true,
       onTap: onTap,
       child: Pressable(

@@ -4,8 +4,14 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
 class AppLabelled extends StatelessWidget {
-  const AppLabelled({super.key, required this.label, required this.child});
+  const AppLabelled({
+    super.key,
+    required this.label,
+    required this.child,
+    this.gap = SpacingScale.s8,
+  });
 
+  final double gap;
   final String label;
   final Widget child;
 
@@ -13,7 +19,7 @@ class AppLabelled extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: SpacingScale.s8,
+      spacing: gap,
       children: [
         ExcludeSemantics(
           child: Text(

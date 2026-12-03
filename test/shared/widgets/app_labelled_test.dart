@@ -43,4 +43,21 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('the gap under the label can be set', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const Scaffold(
+          body: AppLabelled(label: 'Name', gap: 10, child: AppField()),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getTopLeft(find.byType(AppField)).dy -
+          tester.getBottomLeft(find.text('Name')).dy,
+      10,
+    );
+  });
 }

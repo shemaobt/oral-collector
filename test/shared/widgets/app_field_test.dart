@@ -112,6 +112,19 @@ void main() {
     expect(tester.getTopRight(find.text(hint)).dx, box);
   });
 
+  testWidgets('an error gap moves the sentence down by that much', (
+    tester,
+  ) async {
+    await _pump(tester, const AppField(label: 'Name', errorText: wrong));
+    final plain = tester.getTopLeft(find.text(wrong));
+    await _pump(
+      tester,
+      const AppField(label: 'Name', errorText: wrong, errorGap: 6),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text(wrong)), plain + const Offset(0, 6));
+  });
+
   testWidgets('the error takes the hint\'s slot without moving the box', (
     tester,
   ) async {
