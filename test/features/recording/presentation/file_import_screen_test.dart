@@ -31,6 +31,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -528,6 +529,22 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(button);
     }
+
+    testWidgets('the empty card spans the page under the title', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openImport(tester, [], choose: false, uploader: _Uploader());
+      await waitFor(tester, l10nEn.import_dropTitle);
+
+      final card = find.ancestor(
+        of: find.text(l10nEn.import_dropTitle),
+        matching: find.byType(AppTile),
+      );
+      expect(tester.getSize(card).width, 1280 - 40);
+    });
 
     testWidgets('files with only a description are all sent unclassified', (
       tester,
