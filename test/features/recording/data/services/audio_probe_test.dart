@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -310,5 +311,35 @@ void main() {
         expect(result.playable, isTrue);
       },
     );
+
+    for (final (name, converts, opens, expected) in [
+      ('plays once converted', true, true, 1.5),
+      ('cannot be converted', false, true, null),
+      ('still does not open once converted', true, false, null),
+    ]) {
+      test('a file that $name', () async {
+        final dir = Directory.systemTemp.createTempSync('eng3192_');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final probe = AudioProbe(
+          player:
+              ({required source, required extension, required mime}) async =>
+                  opens
+                  ? const AudioProbeResult(durationSeconds: 1.5, playable: true)
+                  : const AudioProbeResult(),
+        );
+
+        final duration = await probe.durationOnceConverted(
+          '${dir.path}/voice.wav',
+          workDir: dir.path,
+          compress: (input, output) async {
+            File(output).writeAsStringSync('m4a');
+            return converts;
+          },
+        );
+
+        expect(duration, expected);
+        expect(dir.listSync(), isEmpty);
+      });
+    }
   });
 }

@@ -109,6 +109,7 @@ void main() {
   final m4a = '${sources.path}/canto-roca.m4a';
   final wma = '${sources.path}/a.wma';
   final mulaw = '${sources.path}/c.wav';
+  final adpcm = '${sources.path}/gravador.wav';
   final huge = '${sources.path}/entrevista.wav';
   late AppDatabase db;
 
@@ -117,6 +118,9 @@ void main() {
     await writeToneM4a(m4a, seconds: 2);
     await runSystemFFmpeg(
       '-y -f lavfi -i "sine=duration=1" -c:a pcm_mulaw "$mulaw"',
+    );
+    await runSystemFFmpeg(
+      '-y -f lavfi -i "sine=duration=1" -c:a adpcm_ms "$adpcm"',
     );
     File(wma).writeAsStringSync('wma');
     File(huge).openSync(mode: FileMode.write)
@@ -144,6 +148,7 @@ void main() {
     LocalRecordingRepository? repo,
     FilePicker? picker,
     bool choose = true,
+    String? playerOpens,
   }) async {
     FilePicker.platform = picker ?? _Picker(chosen);
     final router = GoRouter(
@@ -174,7 +179,9 @@ void main() {
           AudioProbe(
             player:
                 ({required source, required extension, required mime}) async =>
-                    const AudioProbeResult(),
+                    extension == playerOpens
+                    ? const AudioProbeResult(durationSeconds: 1, playable: true)
+                    : const AudioProbeResult(),
           ),
         ),
         compressToM4aProvider.overrideWithValue(
@@ -403,6 +410,12 @@ void main() {
     expect((await rows(tester)).single.title, 'canto-roca');
     await tester.pump(MotionScale.noticeStayAction);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a WAV that plays only once converted enters', (tester) async {
+    await openImport(tester, [adpcm], playerOpens: 'm4a');
+    await waitFor(tester, l10nEn.import_importedCount(1));
+    expect((await rows(tester)).single.format, 'm4a');
   });
 
   testWidgets('a choice where nothing enters stays on the screen', (
