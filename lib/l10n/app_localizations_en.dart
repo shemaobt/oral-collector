@@ -3086,6 +3086,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filters_otherStoryteller => 'Other';
 
   @override
+  String get filters_anyStoryteller => 'Anyone';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Search for another storyteller';
+
+  @override
   String get filters_anyone => 'Anyone';
 
   @override

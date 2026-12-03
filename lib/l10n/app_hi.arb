@@ -967,6 +967,8 @@
   "filters_subcategoryOf": "{genre} की उपश्रेणी",
   "filters_anySubcategory": "कोई भी",
   "filters_otherStoryteller": "अन्य",
+  "filters_anyStoryteller": "कोई भी",
+  "filters_searchOtherStoryteller": "दूसरा कथावाचक खोजें",
   "filters_anyone": "कोई भी व्यक्ति",
   "filters_onlyNeedsCleaning": "केवल सफ़ाई के लिए चिह्नित",
   "filters_show": "{count, plural, =0{{count} रिकॉर्डिंग देखें} =1{1 रिकॉर्डिंग देखें} other{{count} रिकॉर्डिंग देखें}}",

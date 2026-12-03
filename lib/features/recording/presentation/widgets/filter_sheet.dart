@@ -100,7 +100,7 @@ class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 22,
+          spacing: window ? 14 : 22,
           children: [
             _Title(title: l10n.filters_sheetTitle),
             Flexible(
@@ -132,29 +132,34 @@ class _RecordingsFilterSheetState extends ConsumerState<RecordingsFilterSheet> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: SpacingScale.s12),
-              child: Row(
-                spacing: SpacingScale.s12,
-                children: [
-                  AppButton(
-                    label: l10n.common_clear,
-                    tone: HandCutButtonTone.quietOnCard,
-                    onPressed: () => _choose(() => _load(noRecordingFilter)),
-                  ),
-                  Expanded(
-                    child: AppButton(
-                      label: count == null
-                          ? l10n.filters_showAny
-                          : l10n.filters_show(count),
-                      onPressed: _apply,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _footer(l10n, count, window),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _footer(AppLocalizations l10n, int? count, bool window) {
+    final size = window ? HandCutButtonSize.small : HandCutButtonSize.regular;
+    final show = AppButton(
+      label: count == null ? l10n.filters_showAny : l10n.filters_show(count),
+      size: size,
+      onPressed: _apply,
+    );
+    return Padding(
+      padding: EdgeInsets.only(top: window ? 6 : SpacingScale.s12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        spacing: window ? 10 : SpacingScale.s12,
+        children: [
+          AppButton(
+            label: l10n.common_clear,
+            tone: HandCutButtonTone.quietOnCard,
+            size: size,
+            onPressed: () => _choose(() => _load(noRecordingFilter)),
+          ),
+          if (window) Flexible(child: show) else Expanded(child: show),
+        ],
       ),
     );
   }
@@ -219,16 +224,18 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final window = AppWindow.contains(context);
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: BoxConstraints(minHeight: window ? 48 : 52),
       child: Row(
         children: [
           Expanded(
             child: Text(
               title,
-              style: Theme.of(
-                context,
-              ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
+              style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                fontSize: window ? 30 : 32,
+                height: 1.1,
+              ),
             ),
           ),
           RoundButton.sign(

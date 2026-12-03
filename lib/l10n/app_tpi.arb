@@ -967,6 +967,8 @@
   "filters_subcategoryOf": "Liklik kain bilong {genre}",
   "filters_anySubcategory": "Olgeta",
   "filters_otherStoryteller": "Narapela",
+  "filters_anyStoryteller": "Olgeta man",
+  "filters_searchOtherStoryteller": "Painim narapela stori man",
   "filters_anyone": "Olgeta man",
   "filters_onlyNeedsCleaning": "Ol i gat mak bilong klinim tasol",
   "filters_show": "{count, plural, =0{Lukim {count} rekoding} =1{Lukim 1 rekoding} other{Lukim {count} rekoding}}",

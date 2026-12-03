@@ -967,6 +967,8 @@
   "filters_subcategoryOf": "{genre} 하위 분류",
   "filters_anySubcategory": "전체",
   "filters_otherStoryteller": "다른 화자",
+  "filters_anyStoryteller": "누구나",
+  "filters_searchOtherStoryteller": "다른 화자 찾기",
   "filters_anyone": "누구나",
   "filters_onlyNeedsCleaning": "정리 표시된 것만",
   "filters_show": "{count, plural, =0{녹음 {count}개 보기} =1{녹음 1개 보기} other{녹음 {count}개 보기}}",

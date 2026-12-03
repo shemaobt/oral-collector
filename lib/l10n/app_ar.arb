@@ -967,6 +967,8 @@
   "filters_subcategoryOf": "الفئة الفرعية لـ{genre}",
   "filters_anySubcategory": "أي فئة",
   "filters_otherStoryteller": "آخر",
+  "filters_anyStoryteller": "أي شخص",
+  "filters_searchOtherStoryteller": "البحث عن راوٍ آخر",
   "filters_anyone": "أي شخص",
   "filters_onlyNeedsCleaning": "المعلَّمة للتنظيف فقط",
   "filters_show": "{count, plural, zero{عرض {count} تسجيل} one{عرض تسجيل واحد} two{عرض تسجيلين} few{عرض {count} تسجيلات} many{عرض {count} تسجيلًا} other{عرض {count} تسجيل}}",

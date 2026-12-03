@@ -967,6 +967,8 @@
   "filters_subcategoryOf": "Kategoria ndogo ya {genre}",
   "filters_anySubcategory": "Yoyote",
   "filters_otherStoryteller": "Mwingine",
+  "filters_anyStoryteller": "Yeyote",
+  "filters_searchOtherStoryteller": "Tafuta msimulizi mwingine",
   "filters_anyone": "Mtu yeyote",
   "filters_onlyNeedsCleaning": "Zilizowekwa alama ya kusafishwa tu",
   "filters_show": "{count, plural, =0{Ona rekodi {count}} =1{Ona rekodi 1} other{Ona rekodi {count}}}",

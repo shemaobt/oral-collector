@@ -3106,6 +3106,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filters_otherStoryteller => 'Outro';
 
   @override
+  String get filters_anyStoryteller => 'Qualquer um';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Buscar outro narrador';
+
+  @override
   String get filters_anyone => 'Qualquer pessoa';
 
   @override

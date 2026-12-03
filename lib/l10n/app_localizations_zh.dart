@@ -2945,6 +2945,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filters_otherStoryteller => '其他';
 
   @override
+  String get filters_anyStoryteller => '任何人';
+
+  @override
+  String get filters_searchOtherStoryteller => '查找其他讲述者';
+
+  @override
   String get filters_anyone => '任何人';
 
   @override
