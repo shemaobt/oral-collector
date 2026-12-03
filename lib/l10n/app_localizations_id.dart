@@ -538,6 +538,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get projectSettings_team => 'Tim';
 
   @override
+  String get projectSettings_takeOutTitle => 'Keluarkan dari tim?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name tidak lagi melihat proyek ini.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name keluar dari tim';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'Tidak bisa mengeluarkan. Coba lagi.';
+
+  @override
   String get projectSettings_teamEmpty => 'Belum ada orang di tim ini.';
 
   @override

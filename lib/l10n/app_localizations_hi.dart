@@ -543,6 +543,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectSettings_team => 'टीम';
 
   @override
+  String get projectSettings_takeOutTitle => 'टीम से हटाएँ?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name को अब यह प्रोजेक्ट नहीं दिखेगा।';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name टीम से बाहर हो गए';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'हटाया नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
   String get projectSettings_teamEmpty => 'टीम में अभी कोई नहीं है।';
 
   @override

@@ -540,6 +540,22 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get projectSettings_team => 'Tim';
 
   @override
+  String get projectSettings_takeOutTitle => 'Rausim long tim?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name bai i no lukim projek moa.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name i lusim tim pinis';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => 'I no inap rausim. Traim gen.';
+
+  @override
   String get projectSettings_teamEmpty => 'I no gat man yet long tim.';
 
   @override

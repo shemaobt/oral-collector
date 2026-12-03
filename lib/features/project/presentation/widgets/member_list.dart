@@ -7,31 +7,88 @@ import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_question.dart';
 import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/leaving_row.dart';
+import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../auth/data/providers/role_provider.dart';
 import '../../domain/entities/project_member.dart';
 import '../../presentation/notifiers/member_notifier.dart';
 import 'member_tile.dart';
 
-class MemberList extends ConsumerWidget {
+class MemberList extends ConsumerStatefulWidget {
   const MemberList({
     super.key,
     required this.projectId,
     required this.canManage,
     required this.onInvite,
-    required this.onRemove,
   });
 
   final String projectId;
   final bool canManage;
   final VoidCallback onInvite;
-  final void Function(ProjectMember member) onRemove;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MemberList> createState() => _MemberListState();
+}
+
+class _MemberListState extends ConsumerState<MemberList> {
+  final _leaving = <String>{};
+  var _shown = <ProjectMember>[];
+
+  Future<void> _takeOut(ProjectMember member) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showAppQuestion<bool>(
+      context: context,
+      title: l10n.projectSettings_takeOutTitle,
+      message: l10n.projectSettings_takeOutMessage(member.name),
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: l10n.projectSettings_takeOut,
+          tone: HandCutButtonTone.danger,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    );
+    if (confirmed != true || !mounted) return;
+
+    final notice = quickNoticeOf(context);
+    final motion = context.motion;
+    setState(() => _leaving.add(member.userId));
+    final done = await ref
+        .read(memberNotifierProvider.notifier)
+        .removeMember(widget.projectId, member.userId);
+    notice.show(
+      done
+          ? l10n.projectSettings_memberLeft(member.name)
+          : l10n.projectSettings_takeOutFailed,
+      tone: done ? QuickNoticeTone.calm : QuickNoticeTone.failed,
+    );
+    if (done) await Future<void>.delayed(motion.fast + motion.base);
+    if (mounted) setState(() => _leaving.remove(member.userId));
+  }
+
+  List<ProjectMember> _withLeaving(List<ProjectMember> members) {
+    final ids = {for (final m in members) m.userId};
+    final kept = _shown.where(
+      (m) => ids.contains(m.userId) || _leaving.contains(m.userId),
+    );
+    final keptIds = {for (final m in kept) m.userId};
+    return [...kept, ...members.where((m) => !keptIds.contains(m.userId))];
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -40,26 +97,26 @@ class MemberList extends ConsumerWidget {
       children: [
         SectionHeader(
           title: l10n.projectSettings_team,
-          trailing: canManage
+          trailing: widget.canManage
               ? AppButton(
                   label: l10n.common_invite,
                   sign: Sign.personPlus,
                   tone: HandCutButtonTone.quiet,
                   size: HandCutButtonSize.small,
-                  onPressed: onInvite,
+                  onPressed: widget.onInvite,
                 )
               : null,
         ),
-        _card(context, ref),
+        _card(),
       ],
     );
   }
 
-  Widget _card(BuildContext context, WidgetRef ref) {
+  Widget _card() {
     final memberState = ref.watch(memberNotifierProvider);
     final me = ref.watch(authNotifierProvider.select((s) => s.currentUser?.id));
     final platformAdmin = ref.watch(isPlatformAdminProvider);
-    final members = memberState.members;
+    final members = _shown = _withLeaving(memberState.members);
 
     if (memberState.isLoading && members.isEmpty) {
       return const Card(
@@ -87,19 +144,27 @@ class MemberList extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, member) in members.indexed) ...[
-            if (i > 0) const AppRule(),
-            MemberTile(
-              member: member,
-              isSelf: member.userId == me,
-              onRemove:
-                  canManage &&
-                      member.userId != me &&
-                      (platformAdmin || member.managerMayTakeOut)
-                  ? () => onRemove(member)
-                  : null,
+          for (final (i, member) in members.indexed)
+            LeavingRow(
+              key: ValueKey(member.userId),
+              gone: _leaving.contains(member.userId),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (i > 0) const AppRule(),
+                  MemberTile(
+                    member: member,
+                    isSelf: member.userId == me,
+                    onRemove:
+                        widget.canManage &&
+                            member.userId != me &&
+                            (platformAdmin || member.managerMayTakeOut)
+                        ? () => _takeOut(member)
+                        : null,
+                  ),
+                ],
+              ),
             ),
-          ],
         ],
       ),
     );

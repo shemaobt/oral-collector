@@ -23,6 +23,13 @@ class ProjectMember {
     this.grantedAt,
   });
 
+  String? get givenName {
+    final given = displayName?.trim() ?? '';
+    return given.isEmpty ? null : given;
+  }
+
+  String get name => givenName ?? email;
+
   bool get managerMayTakeOut => _rolesAManagerTakesOut.contains(role);
 
   factory ProjectMember.fromJson(Map<String, dynamic> json) {

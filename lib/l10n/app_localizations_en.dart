@@ -551,6 +551,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectSettings_team => 'Team';
 
   @override
+  String get projectSettings_takeOutTitle => 'Take out of the team?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name no longer sees the project.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name left the team';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'Could not take them out. Try again.';
+
+  @override
   String get projectSettings_teamEmpty => 'There is no one in the team yet.';
 
   @override

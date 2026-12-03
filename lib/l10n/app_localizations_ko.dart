@@ -527,6 +527,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectSettings_team => '팀';
 
   @override
+  String get projectSettings_takeOutTitle => '팀에서 내보내시겠습니까?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name 님은 더 이상 이 프로젝트를 볼 수 없습니다.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name 님이 팀에서 나갔습니다';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => '내보내지 못했습니다. 다시 시도해 주세요.';
+
+  @override
   String get projectSettings_teamEmpty => '아직 팀에 아무도 없습니다.';
 
   @override
