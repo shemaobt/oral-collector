@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show immutable;
 
 import '../../domain/entities/local_recording_entity.dart';
@@ -96,34 +98,33 @@ class TrimEditorState {
       Duration(seconds: _atFraction(draft.start).inSeconds);
 
   ExcludeRangeDraft offeredStretch(Duration playhead) {
-    final totalMs = totalDuration.inMilliseconds;
-    var at = (playhead.inMilliseconds / totalMs).clamp(
-      startFraction,
-      endFraction,
+    final at = playhead.inMilliseconds / totalDuration.inMilliseconds;
+    double distance(KeptPart p) => at < p.startFraction
+        ? p.startFraction - at
+        : math.max(0.0, at - p.endFraction);
+    final nearest = _keptStretches.reduce(
+      (a, b) => distance(b) < distance(a) ? b : a,
     );
-    var from = startFraction;
-    var to = endFraction;
-    for (final out in takenOut) {
-      if (at > out.startFraction && at < out.endFraction) {
-        at = at - out.startFraction <= out.endFraction - at
-            ? out.startFraction
-            : out.endFraction;
-      }
-      if (out.endFraction <= at && out.endFraction > from) {
-        from = out.endFraction;
-      }
-      if (out.startFraction >= at && out.startFraction < to) {
-        to = out.startFraction;
-      }
-    }
     return initialExcludeDraft(
-      playhead: Duration(milliseconds: (at * totalMs).round()),
+      playhead: playhead,
       total: totalDuration,
       boundaryPoints: boundaryPointsOf(splitPoints, excludedRanges),
-      from: from,
-      to: to,
+      from: nearest.startFraction,
+      to: nearest.endFraction,
     );
   }
+
+  List<KeptPart> get _keptStretches => keptParts.fold([], (joined, part) {
+    if (joined.isNotEmpty && joined.last.endFraction == part.startFraction) {
+      final last = joined.removeLast();
+      part = KeptPart(
+        segmentIndex: last.segmentIndex,
+        startFraction: last.startFraction,
+        endFraction: part.endFraction,
+      );
+    }
+    return joined..add(part);
+  });
 
   List<int> get keptSegmentIndices => [
     for (var i = 0; i < segmentCount; i++)
