@@ -210,8 +210,8 @@ Path: @/lib/features/recording/presentation/widgets
 - `RecordingNeedsBlock` (ENG-3157) is the recording page's «Falta»: one row per
   `RecordingNeed` (`recordingNeeds`, in its fixed order) with the button that
   solves it, then «Ficha incompleta» when `whatIsMissing` is not empty. The
-  words and signs come from `recording_need_words.dart`, shared with the list's
-  «Precisa de você». `needActionEnabled` decides each button: retry stays on
+  words and signs come from `recording_need_words.dart`, meant also for the
+  list's «Precisa de você» (ENG-3149). `needActionEnabled` decides each button: retry stays on
   for everyone, a refused-for-permission details change is always off.
 
 ### Things to Know
