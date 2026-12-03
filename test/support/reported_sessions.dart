@@ -3,6 +3,7 @@ import 'package:oral_collector/core/observability/error_reporter.dart';
 
 class ReportedSessions extends Fake implements ErrorReporter {
   final ids = <Object?>[];
+  final errors = <Object>[];
 
   @override
   void reportError(
@@ -11,5 +12,8 @@ class ReportedSessions extends Fake implements ErrorReporter {
     Map<String, String>? tags,
     Map<String, Object?>? context,
     ErrorLevel level = ErrorLevel.error,
-  }) => ids.add(context?['sessionId']);
+  }) {
+    errors.add(error);
+    ids.add(context?['sessionId']);
+  }
 }

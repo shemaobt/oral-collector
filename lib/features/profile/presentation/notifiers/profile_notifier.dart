@@ -9,17 +9,14 @@ final profileNotifierProvider = NotifierProvider<ProfileNotifier, ProfileState>(
   ProfileNotifier.new,
 );
 
+final deviceSpaceProvider = FutureProvider.autoDispose(
+  (ref) => ref.read(syncNotifierProvider.notifier).getStorageSnapshot(),
+);
+
 class ProfileNotifier extends Notifier<ProfileState> {
   @override
   ProfileState build() {
     return const ProfileState();
-  }
-
-  Future<void> loadStorageUsed() async {
-    final bytes = await ref
-        .read(syncNotifierProvider.notifier)
-        .getLocalStorageUsed();
-    state = state.copyWith(storageUsedBytes: bytes);
   }
 
   Future<bool> pickAndUploadAvatar() async {
@@ -52,7 +49,7 @@ class ProfileNotifier extends Notifier<ProfileState> {
     final kept = await ref
         .read(syncNotifierProvider.notifier)
         .clearLocalCache();
-    await loadStorageUsed();
+    ref.invalidate(deviceSpaceProvider);
     return kept;
   }
 }

@@ -39,6 +39,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_undoFailed => '无法撤销。';
 
   @override
+  String get common_undoKept => '录音回来了，在“待保存”里。';
+
+  @override
   String get common_back => '返回';
 
   @override
@@ -1520,21 +1523,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_typeDelete => '输入 DELETE 以确认删除账户：';
 
   @override
-  String get profile_clearCacheTitle => '清除本地缓存？';
+  String get profile_clearCacheTitle => '释放空间？';
 
   @override
-  String get profile_clearCacheMessage => '此操作将删除服务器已有的本地存储录音。尚未上传的录音会保留在本设备上。';
+  String get profile_clearCacheMessage => '从设备上删除已发送的录音。尚未发送的录音仍保留在这里。';
 
   @override
-  String get profile_cacheCleared => '本地缓存已清除';
+  String get profile_cacheCleared => '空间已释放';
 
   @override
   String profile_cacheClearedKept(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '本地缓存已清除。有 $count 条录音因尚未上传而被保留。',
-      one: '本地缓存已清除。有 1 条录音因尚未上传而被保留。',
+      other: '空间已释放。有 $count 条录音尚未发送，因此保留。',
+      one: '空间已释放。有 1 条录音尚未发送，因此保留。',
     );
     return '$_temp0';
   }
@@ -1544,8 +1547,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '有 $count 条录音因尚未上传而被保留。',
-      one: '有 1 条录音因尚未上传而被保留。',
+      other: '有 $count 条录音尚未发送，因此保留。',
+      one: '有 1 条录音尚未发送，因此保留。',
     );
     return '$_temp0';
   }
@@ -1555,8 +1558,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '有 $count 条录音无法删除，因此该空间未被释放。',
-      one: '有 1 条录音无法删除，因此该空间未被释放。',
+      other: '有 $count 条录音无法删除。这部分空间未被释放。',
+      one: '有 1 条录音无法删除。这部分空间未被释放。',
     );
     return '$_temp0';
   }
@@ -1632,13 +1635,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_wifiOnlySubtitle => '防止通过移动数据上传';
 
   @override
-  String get profile_autoRemove => '上传后自动删除';
+  String get profile_autoRemove => '从设备上删除已发送的录音';
 
   @override
   String get profile_autoRemoveSubtitle => '上传成功后删除本地文件';
 
   @override
-  String get profile_clearCache => '清除本地缓存';
+  String get profile_clearCache => '立即释放空间';
+
+  @override
+  String get profile_deviceSpace => '设备空间';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '可用 $size';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return '录音占用 $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => '可用空间';
+
+  @override
+  String get profile_cannotMeasure => '暂时无法测量';
+
+  @override
+  String get profile_freeUp => '释放';
 
   @override
   String get profile_clearCacheSubtitle => '删除服务器已有的本地副本';

@@ -176,6 +176,12 @@ abstract class AppLocalizations {
   /// **'Could not undo.'**
   String get common_undoFailed;
 
+  /// No description provided for @common_undoKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording is back. It is in “To save”.'**
+  String get common_undoKept;
+
   /// No description provided for @common_back.
   ///
   /// In en, this message translates to:
@@ -2705,37 +2711,37 @@ abstract class AppLocalizations {
   /// No description provided for @profile_clearCacheTitle.
   ///
   /// In en, this message translates to:
-  /// **'Clear local cache?'**
+  /// **'Free up space?'**
   String get profile_clearCacheTitle;
 
   /// No description provided for @profile_clearCacheMessage.
   ///
   /// In en, this message translates to:
-  /// **'This will delete the locally stored recordings the server already has. Recordings that have not been uploaded yet are kept on this device.'**
+  /// **'Deletes from the device the recordings that have already been sent. Those not sent yet stay here.'**
   String get profile_clearCacheMessage;
 
   /// No description provided for @profile_cacheCleared.
   ///
   /// In en, this message translates to:
-  /// **'Local cache cleared'**
+  /// **'Space freed'**
   String get profile_cacheCleared;
 
   /// No description provided for @profile_cacheClearedKept.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Local cache cleared. 1 recording was kept because it has not been uploaded yet.} other{Local cache cleared. {count} recordings were kept because they have not been uploaded yet.}}'**
+  /// **'{count, plural, =1{Space freed. 1 recording stayed, because it has not been sent yet.} other{Space freed. {count} recordings stayed, because they have not been sent yet.}}'**
   String profile_cacheClearedKept(int count);
 
   /// Pairs with profile_cacheNotFreed. Says the same as profile_cacheClearedKept without claiming the cache was cleared, which would contradict a delete that failed.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recording was kept because it has not been uploaded yet.} other{{count} recordings were kept because they have not been uploaded yet.}}'**
+  /// **'{count, plural, =1{1 recording stayed, because it has not been sent yet.} other{{count} recordings stayed, because they have not been sent yet.}}'**
   String profile_cacheKeptUnsent(int count);
 
   /// Shown when the clear kept a recording because its file would not delete, which is space the user asked for and did not get.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recording could not be deleted, so that space was not freed.} other{{count} recordings could not be deleted, so that space was not freed.}}'**
+  /// **'{count, plural, =1{1 recording could not be deleted. That space was not freed.} other{{count} recordings could not be deleted. That space was not freed.}}'**
   String profile_cacheNotFreed(int count);
 
   /// No description provided for @profile_joinedSuccess.
@@ -2837,7 +2843,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_autoRemove.
   ///
   /// In en, this message translates to:
-  /// **'Auto-remove after upload'**
+  /// **'Delete from the device what has been sent'**
   String get profile_autoRemove;
 
   /// No description provided for @profile_autoRemoveSubtitle.
@@ -2849,8 +2855,44 @@ abstract class AppLocalizations {
   /// No description provided for @profile_clearCache.
   ///
   /// In en, this message translates to:
-  /// **'Clear local cache'**
+  /// **'Free up space now'**
   String get profile_clearCache;
+
+  /// No description provided for @profile_deviceSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Space on the device'**
+  String get profile_deviceSpace;
+
+  /// No description provided for @profile_freeSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} free'**
+  String profile_freeSpace(String size);
+
+  /// No description provided for @profile_recordingsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings use {size}'**
+  String profile_recordingsUse(String size);
+
+  /// No description provided for @profile_freeSpaceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Free space'**
+  String get profile_freeSpaceUnknown;
+
+  /// No description provided for @profile_cannotMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not measure it now'**
+  String get profile_cannotMeasure;
+
+  /// No description provided for @profile_freeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Free up'**
+  String get profile_freeUp;
 
   /// No description provided for @profile_clearCacheSubtitle.
   ///
