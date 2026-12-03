@@ -2606,6 +2606,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_finalizationDegradedHint => 'قد تكون جودة الصوت منخفضة.';
 
   @override
+  String get recording_notSavedTitle => 'تعذّر الحفظ';
+
+  @override
+  String get recording_notSavedKept =>
+      'بقي الصوت في «للحفظ». يمكنك حفظه من هناك.';
+
+  @override
+  String get recording_seeKept => 'عرض «للحفظ»';
+
+  @override
+  String get recording_nothingKept => 'لم يُحفظ أي صوت.';
+
+  @override
+  String get recording_recordAnew => 'سجّل من جديد';
+
+  @override
   String get recording_finalizationFailed => 'تعذر حفظ هذا التسجيل';
 
   @override

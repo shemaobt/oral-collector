@@ -4490,6 +4490,36 @@ abstract class AppLocalizations {
   /// **'Audio quality may be reduced.'**
   String get recording_finalizationDegradedHint;
 
+  /// No description provided for @recording_notSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save'**
+  String get recording_notSavedTitle;
+
+  /// No description provided for @recording_notSavedKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The audio was kept in «To save». You can save it from there.'**
+  String get recording_notSavedKept;
+
+  /// No description provided for @recording_seeKept.
+  ///
+  /// In en, this message translates to:
+  /// **'See To save'**
+  String get recording_seeKept;
+
+  /// No description provided for @recording_nothingKept.
+  ///
+  /// In en, this message translates to:
+  /// **'No audio was kept.'**
+  String get recording_nothingKept;
+
+  /// No description provided for @recording_recordAnew.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get recording_recordAnew;
+
   /// No description provided for @recording_finalizationFailed.
   ///
   /// In en, this message translates to:
