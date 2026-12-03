@@ -67,7 +67,7 @@ class RecordingNeedsBlock extends StatelessWidget {
                 button: AppButton(
                   label: l10n.recording_completeFicha,
                   sign: Sign.tag,
-                  tone: HandCutButtonTone.quiet,
+                  tone: HandCutButtonTone.quietOnCard,
                   size: HandCutButtonSize.small,
                   onPressed: canEdit ? onCompleteFicha : null,
                 ),
