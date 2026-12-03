@@ -1148,6 +1148,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_lookCloserGroup => 'Lihat gelombang dari dekat';
 
   @override
+  String trim_cutStart(String time) {
+    return 'Awal $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'Tersisa $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'Akhir $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => 'Seret cakram untuk membuang awal atau akhir.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'direkam pada $date';
   }

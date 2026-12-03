@@ -1170,6 +1170,24 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_lookCloserGroup => 'Tazama wimbi kwa karibu';
 
   @override
+  String trim_cutStart(String time) {
+    return 'Mwanzo $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'Inabaki $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'Mwisho $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => 'Buruta diski ili kuondoa mwanzo au mwisho.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'ilirekodiwa $date';
   }

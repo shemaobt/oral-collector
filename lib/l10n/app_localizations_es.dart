@@ -1178,6 +1178,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_lookCloserGroup => 'Ver la onda de cerca';
 
   @override
+  String trim_cutStart(String time) {
+    return 'Inicio $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'Queda $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'Fin $time';
+  }
+
+  @override
+  String get trim_cutEndsHint =>
+      'Arrastra los discos para quitar el inicio o el final.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'grabada el $date';
   }

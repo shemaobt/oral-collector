@@ -273,6 +273,15 @@ void main() {
       expect(seconds(n.state.startFraction), closeTo(12, 1e-6));
     });
 
+    test('with the start at 12 s and the end at 178 s, 2:46 stays', () async {
+      final n = await openEditor(total: long);
+
+      n.setStart(at(12));
+      n.setEnd(at(178));
+
+      expect(n.state.keptDuration, const Duration(seconds: 166));
+    });
+
     test('moving the start off 0:00 allows saving, and moving it back to 0:00 '
         'does not', () async {
       final n = await openEditor(total: long);

@@ -1117,6 +1117,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_lookCloserGroup => '파형을 가까이 보기';
 
   @override
+  String trim_cutStart(String time) {
+    return '시작 $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return '남는 길이 $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return '끝 $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => '원판을 끌어 시작이나 끝을 잘라 내세요.';
+
+  @override
   String trim_recordedOn(String date) {
     return '$date에 녹음';
   }

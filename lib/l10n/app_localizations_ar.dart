@@ -1155,6 +1155,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_lookCloserGroup => 'عرض الموجة عن قرب';
 
   @override
+  String trim_cutStart(String time) {
+    return 'البداية $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'يبقى $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'النهاية $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => 'اسحب القرصين لحذف البداية أو النهاية.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'سُجّل في $date';
   }

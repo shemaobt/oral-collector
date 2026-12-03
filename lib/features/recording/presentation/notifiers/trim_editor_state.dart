@@ -73,6 +73,11 @@ class TrimEditorState {
   int get excludedStretchCount =>
       excludedSegments.length + mergedRanges(decision.removedRanges).length;
 
+  Duration get keptDuration => keptParts.fold(
+    Duration.zero,
+    (sum, part) => sum + partEnd(part) - partStart(part),
+  );
+
   List<int> get keptSegmentIndices => [
     for (var i = 0; i < segmentCount; i++)
       if (!excludedSegments.contains(i)) i,
