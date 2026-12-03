@@ -46,6 +46,7 @@ import 'package:oral_collector/features/sync/domain/repositories/connectivity_se
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/recording_title.dart';
 import 'package:oral_collector/shared/widgets/person_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -94,6 +95,8 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
   final bool taken;
   final Set<String> takenTitles;
   final Object? failure;
+  final held = <ServerRecording>[];
+  var failingLookups = 0;
 
   /// A connected-but-silent server: the request is accepted and simply never
   /// answered, which no error path can rescue.
@@ -113,6 +116,12 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
     if (hang) return Completer<List<ServerRecording>>().future;
     final error = failure;
     if (error != null) throw error;
+    if (failingLookups > 0) {
+      failingLookups--;
+      throw Exception('no signal');
+    }
+    final own = held.where((r) => r.title == title).toList();
+    if (own.isNotEmpty) return own;
     if (!taken && !takenTitles.contains(title)) return const [];
     return [
       ServerRecording(
@@ -153,6 +162,42 @@ class _RefusingUploader implements DirectRecordingUploader {
       throw const ConflictException(code: kDuplicateRecordingTitleCode);
     }
     return 'srv-new';
+  }
+}
+
+ServerRecording _finished(String title, DateTime at) => ServerRecording(
+  id: 'srv-own',
+  projectId: _projectId,
+  genreId: 'g1',
+  userId: 'u1',
+  title: title,
+  durationSeconds: 5,
+  fileSizeBytes: 3,
+  format: 'm4a',
+  uploadStatus: 'uploaded',
+  cleaningStatus: 'none',
+  recordedAt: at,
+);
+
+class _LostAnswerUploader implements DirectRecordingUploader {
+  _LostAnswerUploader(this.server);
+
+  final _TitleLookupApiRepo server;
+  final sent = <String>[];
+
+  @override
+  Future<String> upload({
+    required FileSource source,
+    required DirectUploadMetadata meta,
+    void Function(int sent, int total)? onProgress,
+    void Function()? onDetailsNotSaved,
+  }) async {
+    sent.add(meta.title!);
+    if (server.held.any((r) => r.title == meta.title)) {
+      throw const ConflictException(code: kDuplicateRecordingTitleCode);
+    }
+    server.held.add(_finished(meta.title!, meta.recordedAt));
+    throw Exception('answer lost');
   }
 }
 
@@ -499,35 +544,39 @@ void main() {
       await db.close();
     });
 
-    Future<void> seed(String title, {String projectId = _projectId}) =>
-        repo.saveRecording(
-          LocalRecordingEntity(
-            id: 'local-$projectId-$title',
-            projectId: projectId,
-            genreId: 'g1',
-            title: title,
-            durationSeconds: 5,
-            fileSizeBytes: 10,
-            format: 'm4a',
-            localFilePath: '/tmp/seeded.m4a',
-            uploadStatus: 'local',
-            cleaningStatus: 'none',
-            recordedAt: DateTime(2026, 1, 1),
-            createdAt: DateTime(2026, 1, 1),
-            retryCount: 0,
-            uploadedBytes: 0,
-          ),
-        );
+    Future<void> seed(
+      String title, {
+      String projectId = _projectId,
+      String? id,
+    }) => repo.saveRecording(
+      LocalRecordingEntity(
+        id: id ?? 'local-$projectId-$title',
+        projectId: projectId,
+        genreId: 'g1',
+        title: title,
+        durationSeconds: 5,
+        fileSizeBytes: 10,
+        format: 'm4a',
+        localFilePath: '/tmp/seeded.m4a',
+        uploadStatus: 'local',
+        cleaningStatus: 'none',
+        recordedAt: DateTime(2026, 1, 1),
+        createdAt: DateTime(2026, 1, 1),
+        retryCount: 0,
+        uploadedBytes: 0,
+      ),
+    );
 
     Future<void> pumpReady(
       WidgetTester tester, {
       RecordingResult result = _result,
       Set<String> takenTitles = const {},
       DirectRecordingUploader? webUploader,
+      _TitleLookupApiRepo? api,
     }) async {
       final container = _container(
         repo: repo,
-        api: _TitleLookupApiRepo(takenTitles: takenTitles),
+        api: api ?? _TitleLookupApiRepo(takenTitles: takenTitles),
         sessions: RecordingSessionRepository(db),
         webUploader: webUploader,
       );
@@ -689,6 +738,20 @@ void main() {
       expect(find.textContaining('already exists'), findsNothing);
     });
 
+    testWidgets('a name typed again as generated counts as untouched', (
+      tester,
+    ) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await pumpReady(tester, result: started, takenTitles: {'23 Nov, 14:32'});
+      await tester.enterText(_titleField, 'x');
+      await tester.enterText(_titleField, '23 Nov, 14:32');
+      await tester.pump();
+
+      final saved = await saveAndReadBack(tester);
+
+      expect(saved.title, '23 Nov, 14:32:07');
+    });
+
     testWidgets('with the seconds taken too it takes the clock second', (
       tester,
     ) async {
@@ -723,12 +786,14 @@ void main() {
 
       Future<void> pumpOnWeb(
         WidgetTester tester,
-        _RefusingUploader uploader,
-      ) async {
+        DirectRecordingUploader uploader, {
+        _TitleLookupApiRepo? api,
+      }) async {
         await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
         await pumpReady(
           tester,
           webUploader: uploader,
+          api: api,
           result: RecordingResult(
             filePath: audio.path,
             durationSeconds: 5.0,
@@ -775,9 +840,77 @@ void main() {
         await pressSave(tester);
 
         expect(uploader.sent, hasLength(3));
-        expect(find.textContaining('already exists'), findsOneWidget);
+        expect(
+          find.text(
+            AppLocalizationsEn().recording_duplicateTitleMessage(
+              '23 Nov, 14:32',
+            ),
+          ),
+          findsOneWidget,
+        );
         expect(titleText(tester), '23 Nov, 14:32');
         expect(_saveButton(tester).onPressed, isNotNull);
+      });
+
+      Future<void> expectSavedOnce(WidgetTester tester) async {
+        final stored = await tester.runAsync(
+          () => repo.getAllRecordings(_projectId),
+        );
+        expect(stored!.single.serverId, 'srv-own');
+        expect(stored.single.uploadStatus, 'uploaded');
+        expect(find.textContaining('already exists'), findsNothing);
+      }
+
+      for (final (name, typed, taken) in [
+        ('an untouched name', null, <String>{}),
+        ('a typed name', 'Grandma story', <String>{}),
+        ('the clock-second name', null, {'23 Nov, 14:32', '23 Nov, 14:32:07'}),
+      ]) {
+        testWidgets('after a lost answer, $name finds its finished copy', (
+          tester,
+        ) async {
+          final server = _TitleLookupApiRepo(takenTitles: taken);
+          final uploader = _LostAnswerUploader(server);
+          await pumpOnWeb(tester, uploader, api: server);
+          if (typed != null) await tester.enterText(_titleField, typed);
+          await tester.pump();
+          await pressSave(tester);
+          await tester.runAsync(() => seed('cut short', id: 'web_srv-own'));
+
+          await pressSave(tester);
+
+          expect(uploader.sent, hasLength(1));
+          await expectSavedOnce(tester);
+        });
+      }
+
+      testWidgets('a finished copy first met at create is not sent twice', (
+        tester,
+      ) async {
+        final server = _TitleLookupApiRepo();
+        final uploader = _LostAnswerUploader(server);
+        await pumpOnWeb(tester, uploader, api: server);
+        await pressSave(tester);
+        server.failingLookups = 1;
+
+        await pressSave(tester);
+
+        expect(uploader.sent, ['23 Nov, 14:32', '23 Nov, 14:32']);
+        await expectSavedOnce(tester);
+      });
+
+      testWidgets('a finished recording of another instant is not its own', (
+        tester,
+      ) async {
+        final server = _TitleLookupApiRepo();
+        final uploader = _LostAnswerUploader(server);
+        await pumpOnWeb(tester, uploader, api: server);
+        await pressSave(tester);
+        server.held[0] = _finished('23 Nov, 14:32', DateTime(2020));
+
+        await pressSave(tester);
+
+        expect(uploader.sent, ['23 Nov, 14:32', '23 Nov, 14:32:07']);
       });
 
       testWidgets('a typed name refused at create is not sent again', (

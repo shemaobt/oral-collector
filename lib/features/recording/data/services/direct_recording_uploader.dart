@@ -36,6 +36,8 @@ const kDuplicateRecordingTitleCode = 'recording_title_taken';
 bool isDuplicateRecordingTitle(Object error) =>
     error is ConflictException && error.code == kDuplicateRecordingTitleCode;
 
+String webShadowRecordingId(String serverId) => 'web_$serverId';
+
 class DirectUploadMetadata {
   const DirectUploadMetadata({
     required this.projectId,
@@ -259,7 +261,7 @@ class DirectRecordingUploader {
     required DirectUploadMetadata meta,
     void Function(int sent, int total)? onProgress,
   }) async {
-    final shadowId = 'web_$serverId';
+    final shadowId = webShadowRecordingId(serverId);
     // Where the bytes can be read back from if this upload is cut short. On
     // native that is the file itself; on web the key capture wrote them under.
     // Empty when the source has neither — a file the browser handed over from
