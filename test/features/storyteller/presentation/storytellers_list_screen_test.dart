@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
@@ -38,9 +40,17 @@ class _Held extends ProjectStorytellersNotifier {
   }
 }
 
-class _ProjectManager extends RoleNotifier {
+var _rolesAnswered = Completer<void>();
+
+class _ProjectManagerOnServer extends RoleNotifier {
   @override
-  RoleState build() => const RoleState(projectRoles: {'p1': 'manager'});
+  RoleState build() => const RoleState();
+
+  @override
+  Future<void> fetchRoleForProject(String projectId) async {
+    await _rolesAnswered.future;
+    state = const RoleState(projectRoles: {'p1': 'manager'}, fetched: true);
+  }
 }
 
 final _ana = _storyteller('s1', 'Ana Mbala', createdBy: 'u1');
@@ -59,7 +69,7 @@ Future<ProviderContainer> _pump(
   tester,
   at: '/project/p1/storytellers',
   overrides: [
-    if (manager) roleNotifierProvider.overrideWith(_ProjectManager.new),
+    if (manager) roleNotifierProvider.overrideWith(_ProjectManagerOnServer.new),
     projectStorytellersNotifierProvider.overrideWith(() => _Held(held)),
   ],
 );
@@ -95,9 +105,14 @@ void main() {
     expect(find.byType(StorytellerFormScreen), findsOneWidget);
   });
 
-  testWidgets('a manager opens every storyteller', (tester) async {
+  testWidgets('a manager whose roles are not loaded yet opens every '
+      'storyteller', (tester) async {
+    _rolesAnswered = Completer<void>();
     await _pump(tester, [_ana, _beto], manager: true);
+    expect(_next('Beto Nzinga'), findsNothing);
 
+    _rolesAnswered.complete();
+    await settle(tester);
     expect(_next('Ana Mbala'), findsOneWidget);
     expect(_next('Beto Nzinga'), findsOneWidget);
   });
