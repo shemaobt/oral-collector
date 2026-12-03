@@ -1643,11 +1643,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_deleteAccountConfirm => 'تأكيد الحذف';
 
   @override
+  String get profile_deleteAccountTitle => 'حذف حسابك؟';
+
+  @override
+  String get profile_deleteAccountFailed => 'تعذّر حذف الحساب. حاول مرة أخرى.';
+
+  @override
   String get profile_deleteAccountWarning =>
       'هذا الإجراء دائم ولا يمكن التراجع عنه. سيتم حذف حسابك، لكن تسجيلاتك المرفوعة ستبقى محفوظة لمشاريع اللغات.';
 
   @override
-  String get profile_typeDelete => 'اكتب DELETE لتأكيد حذف الحساب:';
+  String profile_typeDelete(String word) {
+    return 'اكتب $word للتأكيد';
+  }
 
   @override
   String get profile_clearCacheTitle => 'تحرير المساحة؟';

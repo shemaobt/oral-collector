@@ -1621,12 +1621,20 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_deleteAccountConfirm => 'Orait Long Rausim';
 
   @override
+  String get profile_deleteAccountTitle => 'Rausim akaun bilong yu?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'I no inap rausim akaun. Traim gen.';
+
+  @override
   String get profile_deleteAccountWarning =>
       'Dispela samting i stap oltaim na yu no inap senisim bek. Akaun bilong yu bai lus, tasol ol rekoding yu bin salim bai stap yet long ol projek bilong tok ples.';
 
   @override
-  String get profile_typeDelete =>
-      'Taitim DELETE bilong orait long rausim akaun:';
+  String profile_typeDelete(String word) {
+    return 'Taitim $word bilong orait';
+  }
 
   @override
   String get profile_clearCacheTitle => 'Mekim spes?';

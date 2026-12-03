@@ -181,7 +181,7 @@ class AuthNotifier extends Notifier<AuthState> {
     return refreshed;
   }
 
-  Future<void> deleteAccount() async {
+  Future<bool> deleteAccount() async {
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -191,9 +191,11 @@ class AuthNotifier extends Notifier<AuthState> {
       await _repo.deleteAccount(accessToken);
       await _clearTokens();
       state = const AuthState();
+      return true;
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
       state = state.copyWith(isLoading: false, error: e);
+      return false;
     }
   }
 

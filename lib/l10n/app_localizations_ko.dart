@@ -1578,11 +1578,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_deleteAccountConfirm => '삭제 확인';
 
   @override
+  String get profile_deleteAccountTitle => '계정을 삭제할까요?';
+
+  @override
+  String get profile_deleteAccountFailed => '계정을 삭제하지 못했어요. 다시 시도하세요.';
+
+  @override
   String get profile_deleteAccountWarning =>
       '이 작업은 영구적이며 취소할 수 없습니다. 계정은 삭제되지만 업로드된 녹음은 언어 프로젝트를 위해 보존됩니다.';
 
   @override
-  String get profile_typeDelete => '계정 삭제를 확인하려면 DELETE를 입력하세요:';
+  String profile_typeDelete(String word) {
+    return '확인하려면 $word를 입력하세요';
+  }
 
   @override
   String get profile_clearCacheTitle => '공간을 확보할까요?';

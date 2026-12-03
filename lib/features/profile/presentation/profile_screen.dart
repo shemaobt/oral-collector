@@ -322,7 +322,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l10n.profile_typeDelete),
+              Text(l10n.profile_typeDelete(l10n.profile_typeDeleteWord)),
               const SizedBox(height: SpacingScale.s12),
               TextField(
                 controller: controller,
@@ -354,9 +354,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       },
     );
 
-    if (finalConfirm == true && context.mounted) {
-      await ref.read(authNotifierProvider.notifier).deleteAccount();
-      if (context.mounted) router.go('/login');
+    if (finalConfirm != true || !context.mounted) return;
+    final notice = quickNoticeOf(context);
+    if (await ref.read(authNotifierProvider.notifier).deleteAccount()) {
+      router.go('/login');
+    } else {
+      notice.show(
+        l10n.profile_deleteAccountFailed,
+        tone: QuickNoticeTone.failed,
+      );
     }
   }
 

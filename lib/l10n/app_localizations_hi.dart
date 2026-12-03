@@ -1638,12 +1638,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_deleteAccountConfirm => 'हटाने की पुष्टि करें';
 
   @override
+  String get profile_deleteAccountTitle => 'अपना खाता हटाएं?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'खाता नहीं हटाया जा सका। फिर से कोशिश करें।';
+
+  @override
   String get profile_deleteAccountWarning =>
       'यह क्रिया स्थायी है और इसे पूर्ववत नहीं किया जा सकता। आपका खाता हटा दिया जाएगा, लेकिन आपकी अपलोड की गई रिकॉर्डिंग भाषा परियोजनाओं के लिए संरक्षित रहेंगी।';
 
   @override
-  String get profile_typeDelete =>
-      'खाता हटाने की पुष्टि के लिए DELETE टाइप करें:';
+  String profile_typeDelete(String word) {
+    return 'पुष्टि के लिए $word टाइप करें';
+  }
 
   @override
   String get profile_clearCacheTitle => 'जगह खाली करें?';

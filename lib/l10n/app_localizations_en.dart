@@ -1636,11 +1636,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_deleteAccountConfirm => 'Confirm Deletion';
 
   @override
+  String get profile_deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'Couldn\'t delete the account. Try again.';
+
+  @override
   String get profile_deleteAccountWarning =>
       'This action is permanent and cannot be undone. Your account will be deleted, but your uploaded recordings will be preserved for the language projects.';
 
   @override
-  String get profile_typeDelete => 'Type DELETE to confirm account deletion:';
+  String profile_typeDelete(String word) {
+    return 'Type $word to confirm';
+  }
 
   @override
   String get profile_clearCacheTitle => 'Free up space?';
