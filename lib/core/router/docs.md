@@ -115,7 +115,8 @@ Path: @/lib/core/router
   `ShellTab` and of the tabs. A web-only route sits in the list of the tab it
   belongs to, under `isWeb`. There is no list of projects (ENG-3103): the
   project's page and its storytellers open from Home's «Trocar projeto», so
-  on the web they sit in Home's list and their back falls to `/home`.
+  on the web they sit in Home's list. The project's page falls back to
+  `/home`, its storytellers to the project's page.
 - Routes that need an active project (`/record`, `/record-flow`,
   `/quick-record`, `/recovery-confirm`, and the device-side `/import-file`)
   share `_requireActiveProject`: no active project, back to `/home`. The web

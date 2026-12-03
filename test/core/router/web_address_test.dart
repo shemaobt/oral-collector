@@ -37,8 +37,10 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/proje
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
+import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/brush_signs.dart';
+import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -475,6 +477,41 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Back'));
     await settle(tester);
     expect(addressOf(app), '/project/p1/settings');
+  });
+
+  testWidgets('a list left behind another tab shows its project on return', (
+    tester,
+  ) async {
+    final app = await _pumpWeb(
+      tester,
+      at: '/project/p1/storytellers',
+      overrides: [
+        projectStorytellersNotifierProvider.overrideWith(_Server.new),
+        projectRepositoryProvider.overrideWithValue(_LoadedProject()),
+      ],
+    );
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    await settle(tester);
+    Future<void> tapMenu(String tab) => tester.tap(
+      find.ancestor(
+        of: find.descendant(
+          of: find.byType(WebSidebar),
+          matching: find.text(tab),
+        ),
+        matching: find.byType(Pressable),
+      ),
+    );
+
+    await tapMenu('Recordings');
+    await settle(tester);
+    await app.read(projectStorytellersNotifierProvider.notifier).fetch('p2');
+    await tapMenu('Home');
+    await tester.pump();
+    expect(find.text('No storytellers yet'), findsNothing);
+
+    await settle(tester);
+    expect(find.text('Ana Mbala'), findsOneWidget);
   });
 
   testWidgets('a saved storyteller is in the list, with no refresh', (

@@ -57,22 +57,36 @@ class _StorytellersListScreenState
     });
   }
 
+  bool _shown = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown && !_shown) Future.microtask(_takeBackProject);
+    _shown = shown;
+  }
+
+  void _takeBackProject() {
+    if (!mounted) return;
+    final held = ref.read(projectStorytellersNotifierProvider).projectId;
+    if (held == widget.projectId) return;
+    ref
+        .read(projectStorytellersNotifierProvider.notifier)
+        .fetch(widget.projectId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectStorytellersNotifierProvider);
-    final held = state.projectId == widget.projectId
-        ? state.storytellers
-        : const <Storyteller>[];
+    final own = state.projectId == widget.projectId;
+    final held = own ? state.storytellers : const <Storyteller>[];
 
     ref.listen<String?>(
       projectStorytellersNotifierProvider.select((s) => s.projectId),
       (_, next) {
-        if (next == widget.projectId) return;
-        if (!TickerMode.valuesOf(context).enabled) return;
-        ref
-            .read(projectStorytellersNotifierProvider.notifier)
-            .fetch(widget.projectId);
+        if (TickerMode.valuesOf(context).enabled) _takeBackProject();
       },
     );
 
@@ -106,7 +120,9 @@ class _StorytellersListScreenState
         ),
         body: Column(
           children: [
-            Expanded(child: _body(context, held, state.isLoading, l10n)),
+            Expanded(
+              child: _body(context, held, state.isLoading || !own, l10n),
+            ),
             ScreenFoot(
               children: [
                 AppButton(
