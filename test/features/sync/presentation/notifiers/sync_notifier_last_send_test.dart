@@ -57,10 +57,12 @@ void main() {
   late Directory dir;
   late ProviderContainer app;
   late bool serverAnswers;
+  late bool serverConfirms;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     serverAnswers = true;
+    serverConfirms = true;
     db = AppDatabase.forTesting(NativeDatabase.memory());
     dir = Directory.systemTemp.createTempSync('last_send');
     final connectivity = _MockConnectivity();
@@ -76,7 +78,10 @@ void main() {
     final client = AuthenticatedClient(
       storage: storage,
       client: MockClient((request) async {
-        if (!serverAnswers) throw http.ClientException('connection reset');
+        final confirming = request.url.path.endsWith('/confirm-upload');
+        if (!serverAnswers || (confirming && !serverConfirms)) {
+          throw http.ClientException('connection reset');
+        }
         return http.Response(
           jsonEncode({'upload_url': 'https://s.test', 'content_type': 'a'}),
           200,
@@ -176,6 +181,15 @@ void main() {
     await sync().processQueue();
 
     expect(app.read(syncNotifierProvider).lastSyncAt, isNotNull);
+    expect(app.read(syncNotifierProvider).lastSentAt, isNull);
+  });
+
+  test('audio put but never confirmed is not a send', () async {
+    await keep('r1');
+    serverConfirms = false;
+
+    await sync().processQueue();
+
     expect(app.read(syncNotifierProvider).lastSentAt, isNull);
   });
 }
