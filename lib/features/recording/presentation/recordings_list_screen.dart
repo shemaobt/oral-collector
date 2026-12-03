@@ -251,6 +251,10 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     context.push<void>('/import-file', extra: files);
   }
 
+  void _record() => unawaited(
+    ref.read(recordTabActionProvider)?.call() ?? Future<void>.value(),
+  );
+
   void _clearSearch() {
     _searchController.clear();
     ref.read(recordingsListNotifierProvider.notifier).setSearchQuery('');
@@ -321,10 +325,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
             : AppButton(
                 label: l10n.nav_record,
                 sign: Sign.mic,
-                onPressed: () => unawaited(
-                  ref.read(recordTabActionProvider)?.call() ??
-                      Future<void>.value(),
-                ),
+                onPressed: _record,
               ),
       ),
     );
@@ -415,6 +416,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                 activeProject.id,
                 offline: isOffline,
                 unanswered: pendencyUnanswered,
+                projectIsEmpty: projectIsEmpty,
               )
             : CustomScrollView(
                 controller: _scrollController,
@@ -634,6 +636,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     String projectId, {
     required bool offline,
     required bool unanswered,
+    required bool projectIsEmpty,
   }) {
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(recordingsListNotifierProvider.notifier);
@@ -730,20 +733,18 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
               ? SliverFillRemaining(
                   child: unanswered
                       ? _MissingUnanswered(offline: offline)
-                      : state.viewTotal != 0 ||
-                            state.searchQuery.isNotEmpty ||
-                            state.fetchFailed
-                      ? EmptyState.sign(
-                          sign: Sign.mic,
-                          title: l10n.recordings_noRecordings,
-                        )
-                      : ImportDropZone(
+                      : projectIsEmpty
+                      ? ImportDropZone(
                           onFilesDropped: _importDropped,
                           hoverLabel: l10n.import_dropHint,
-                          child: const Align(
+                          child: Align(
                             alignment: Alignment.topCenter,
-                            child: EmptyProjectCard(),
+                            child: EmptyProjectCard(onRecord: _record),
                           ),
+                        )
+                      : EmptyState.sign(
+                          sign: Sign.mic,
+                          title: l10n.recordings_noRecordings,
                         ),
                 )
               : SliverToBoxAdapter(

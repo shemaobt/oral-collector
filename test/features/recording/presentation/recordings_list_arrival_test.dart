@@ -23,6 +23,7 @@ import 'package:oral_collector/features/recording/presentation/recordings_list_s
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_shell.dart';
 
 const _project = Project(id: 'p1', name: 'P', languageId: 'l1');
 
@@ -291,6 +292,14 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(RecordingsListScreen)),
     );
+    var recordRan = 0;
+    container.read(recordTabActionProvider.notifier).state = () async {
+      recordRan++;
+    };
+    await tester.tap(find.text('Record'));
+    await tester.pumpAndSettle();
+    expect(recordRan, 1);
+
     container.read(recordingsListNotifierProvider.notifier).setSearchQuery('z');
     await tester.pumpAndSettle();
     expect(find.text('No recordings in this project yet.'), findsNothing);
