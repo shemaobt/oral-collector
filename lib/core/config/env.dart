@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'url_policy.dart';
 
 abstract class Env {
+  static const appVersion = String.fromEnvironment('APP_VERSION');
   static const _productionUrl = 'https://tripod-backend.shemaywam.com';
   // Debug/profile override via `--dart-define=BACKEND_URL=...` or
   // `--dart-define-from-file=.env`; release stays pinned to production.

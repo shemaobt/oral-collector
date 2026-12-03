@@ -1286,6 +1286,45 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => 'أين تقسم؟';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'قسّم هنا · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions تقسيم',
+      many: '$divisions تقسيمًا',
+      few: '$divisions تقسيمات',
+      two: 'تقسيمان',
+      one: 'تقسيم واحد',
+      zero: 'لا تقسيم',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts جزء',
+      many: '$parts جزءًا',
+      few: '$parts أجزاء',
+      two: 'جزءان',
+      one: 'جزء واحد',
+      zero: 'لا أجزاء',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'لا يوجد تقسيم';
+
+  @override
+  String get trim_undoLastDivision => 'تراجع عن الأخير';
+
+  @override
   String get trim_stretchStartDisc => 'بداية المقطع';
 
   @override
@@ -1582,6 +1621,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector من Shema';
+
+  @override
+  String profile_version(String version) {
+    return 'الإصدار $version';
+  }
 
   @override
   String get profile_administration => 'الإدارة';
@@ -3056,6 +3100,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => 'آخر';
+
+  @override
+  String get filters_anyStoryteller => 'أي شخص';
+
+  @override
+  String get filters_searchOtherStoryteller => 'البحث عن راوٍ آخر';
 
   @override
   String get filters_anyone => 'أي شخص';

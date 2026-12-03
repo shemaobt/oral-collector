@@ -134,6 +134,10 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr', 'id'],
     reason: '"Format" é palavra francesa e empréstimo dicionarizado no KBBI.',
   ),
+  'profile_version': (
+    locales: ['fr'],
+    reason: '"Version" é a grafia francesa.',
+  ),
   'profile_administration': (
     locales: ['fr'],
     reason: '"Administration" é a grafia francesa.',

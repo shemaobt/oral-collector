@@ -79,7 +79,8 @@ jobs:
       - name: Build web
         run: |
           flutter pub get
-          flutter build web --release --no-wasm-dry-run
+          APP_VERSION=$(sed -n 's/^version:[[:space:]]*\([^+]*\).*/\1/p' pubspec.yaml)
+          flutter build web --release --no-wasm-dry-run --dart-define=APP_VERSION="$APP_VERSION"
 
   web-headers:
     runs-on: ubuntu-latest
