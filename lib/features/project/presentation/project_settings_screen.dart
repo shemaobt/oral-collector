@@ -49,9 +49,8 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
   /// on a [Project] and stay null when the best-effort stats fetch fails.
   ProjectStats? _stats;
 
-  bool get _isManager => ref
-      .read(roleNotifierProvider.notifier)
-      .canManageProject(widget.projectId);
+  Project? _heldIn(List<Project> projects) =>
+      projects.where((p) => p.id == widget.projectId).firstOrNull;
 
   @override
   void initState() {
@@ -149,15 +148,15 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     }
   }
 
-  void _edit() {
+  void _edit(Project shown) {
     unawaited(
       showEditProjectSheet(
         context,
-        project: _project!,
+        project: shown,
         onSaved: (name, description) {
           if (!mounted) return;
           setState(
-            () => _project = _project!.withDetails(
+            () => _project = (_project ?? shown).withDetails(
               name: name,
               description: description,
             ),
@@ -171,12 +170,15 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
   Widget build(BuildContext context) {
     final syncState = ref.watch(syncNotifierProvider);
     final l10n = AppLocalizations.of(context);
+    final isManager = ref.watch(canManageProjectProvider(widget.projectId));
+    final project =
+        _project ?? _heldIn(ref.watch(projectNotifierProvider).projects);
 
     ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
       if (next && prev == false) _fetchAll();
     });
 
-    if (_project == null) {
+    if (project == null) {
       final isOffline = !syncState.isOnline;
       return Scaffold(
         appBar: AppBar(
@@ -196,7 +198,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       );
     }
 
-    final project = _project!;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -222,7 +223,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
             ),
             const SizedBox(height: 18),
             ProjectPageHead(project: project),
-            if (_isManager) ...[
+            if (isManager) ...[
               const SizedBox(height: SpacingScale.s4),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -233,7 +234,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
                     sign: Sign.pencil,
                     tone: HandCutButtonTone.quiet,
                     size: HandCutButtonSize.small,
-                    onPressed: _edit,
+                    onPressed: () => _edit(project),
                   ),
                 ),
               ),
@@ -265,7 +266,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
             const SizedBox(height: SpacingScale.s28),
             MemberList(
               projectId: widget.projectId,
-              canManage: _isManager,
+              canManage: isManager,
               onInvite: _showInviteDialog,
             ),
           ],
