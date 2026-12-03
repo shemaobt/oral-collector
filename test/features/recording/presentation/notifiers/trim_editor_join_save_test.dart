@@ -117,6 +117,7 @@ void main() {
   }) => repo.insertRecording(
     LocalRecordingsCompanion(
       id: const Value(_recordingId),
+      userId: const Value('user-a'),
       projectId: const Value('proj'),
       genreId: const Value('g0'),
       subcategoryId: const Value('sub0'),
@@ -342,7 +343,7 @@ void main() {
       expect(copy.uploadStatus, 'local');
       expect(copy.description, 'told by the river');
       expect(
-        (await repo.getPendingUploads()).map((r) => r.id),
+        (await repo.getPendingUploadsOf('user-a')).map((r) => r.id),
         contains(copy.id),
       );
       expect(uploadKicks, 1);

@@ -149,6 +149,7 @@ void main() {
     await repo.insertRecording(
       LocalRecordingsCompanion(
         id: const Value(recordingId),
+        userId: const Value('user-a'),
         projectId: const Value('proj'),
         genreId: const Value('genre-1'),
         subcategoryId: const Value('sub-1'),
@@ -436,7 +437,7 @@ void main() {
       // subcategory. Without this the message would promise a send that never
       // happens for the one mutation that reports `savedLocallyOnly` without
       // queuing anything.
-      final queued = await repo.getPendingUploads();
+      final queued = await repo.getPendingUploadsOf('user-a');
       expect(queued.map((r) => r.id), contains(recordingId));
       expect(queued.single.genreId, 'genre-2');
       expect(queued.single.subcategoryId, 'sub-2');

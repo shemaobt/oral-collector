@@ -124,7 +124,7 @@ class SaveRecordingNotifier
     final sync = ref.read(syncNotifierProvider.notifier);
     final userId = ref.read(authNotifierProvider).currentUser?.id;
     final sessionId = result.sessionId;
-    final (:title, startedAt: _, :kept) = await recording(locale);
+    final (:title, :startedAt, :kept) = await recording(locale);
     final savedAt = DateTime.now();
     final id =
         '${savedAt.millisecondsSinceEpoch}_${kUnclassifiedGenreId.hashCode}';
@@ -138,6 +138,7 @@ class SaveRecordingNotifier
         storytellerId: state.storytellerId,
         userId: userId,
         title: title,
+        automaticTitle: defaultRecordingTitle(locale: locale, now: startedAt),
         description: state.description.trim(),
         durationSeconds: result.durationSeconds,
         fileSizeBytes: await file_ops.fileLength(result.filePath),
@@ -204,13 +205,14 @@ class SaveRecordingNotifier
         ? null
         : await sessions.getById(sessionId);
     final existing = await recordings.getAllRecordings(projectId);
+    final startedAt = session?.startedAt ?? DateTime.now();
     return (
       title: defaultRecordingTitle(
         locale: locale,
-        now: session?.startedAt,
+        now: startedAt,
         existing: existing.map((r) => r.title),
       ),
-      startedAt: session?.startedAt,
+      startedAt: startedAt,
       kept: session?.status == 'crashed',
     );
   }

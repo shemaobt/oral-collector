@@ -18,8 +18,8 @@ import '../domain/entities/server_recording.dart';
 /// keeps that change across a server refresh.
 ///
 /// Server-controlled upload state ([gcsUrl], [uploadStatus]) is adopted from
-/// the server whenever the server reports a gcsUrl, independent of the
-/// corruption marker.
+/// the server whenever the server reports a gcsUrl, and the send time whenever
+/// it reports one, independent of the corruption marker.
 LocalRecordingsCompanion buildHealMetadataCompanion({
   required LocalRecording local,
   required ServerRecording server,
@@ -40,6 +40,7 @@ LocalRecordingsCompanion buildHealMetadataCompanion({
     uploadStatus: hasServerGcs
         ? Value(server.uploadStatus)
         : const Value.absent(),
+    uploadedAt: Value.absentIfNull(server.uploadedAt),
     userId: healIfCorrupted(server.userId),
     description: healIfCorrupted(server.description),
     storytellerId: healIfCorrupted(server.storytellerId),

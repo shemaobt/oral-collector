@@ -40,20 +40,21 @@ void main() {
         genreId: const Value('genre-1'),
         localFilePath: Value('/tmp/$id.m4a'),
         uploadStatus: Value(uploadStatus),
+        userId: const Value('A'),
         retryCount: Value(retryCount),
         recordedAt: Value(DateTime.utc(2026, 5, 1)),
       ),
     );
   }
 
-  test('getPendingUploads never queues a terminal recording', () async {
+  test('getPendingUploadsOf never queues a terminal recording', () async {
     await insert('conflicted', 'failed_conflict');
     await insert('undescribed', 'failed_description');
     await insert('exhausted', 'failed_exhausted', retryCount: 5);
     await insert('lost', 'failed_missing_file');
     await insert('retryable', 'failed');
 
-    final pending = await repo.getPendingUploads();
+    final pending = await repo.getPendingUploadsOf('A');
 
     // The badge counts this query. Leaving a terminal row in it is what lit the
     // sync chip over a queue the engine had already given up on.
@@ -65,7 +66,7 @@ void main() {
 
     await repo.resetRetryCount('exhausted');
 
-    final pending = await repo.getPendingUploads();
+    final pending = await repo.getPendingUploadsOf('A');
     expect(pending.map((r) => r.id), ['exhausted']);
     expect((await repo.getRecordingById('exhausted'))!.retryCount, 0);
   });
