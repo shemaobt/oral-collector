@@ -382,24 +382,32 @@ void main() {
       expect(keptOf(c), [(0, 72), (72, 192)]);
     });
 
-    test('«Dividir aqui» 100 ms from a division adds nothing', () async {
+    test('«Dividir aqui» 100 ms from a division adds nothing, and 250 ms '
+        'from it divides', () async {
       final c = await opened(const Duration(minutes: 3));
-      notifierOf(c).divideAt(const Duration(milliseconds: 48100));
+      notifierOf(c)
+        ..divideAt(const Duration(milliseconds: 48100))
+        ..divideAt(const Duration(seconds: 48));
 
-      expect(stateOf(c).canDivideAt(const Duration(seconds: 48)), isFalse);
-      notifierOf(c).divideAt(const Duration(seconds: 48));
+      expect(keptOf(c), [(0, 48), (48, 180)]);
 
-      expect(stateOf(c).segmentCount, 2);
+      notifierOf(c).divideAt(const Duration(milliseconds: 48350));
+
+      expect(stateOf(c).segmentCount, 3);
     });
 
     test('«Dividir aqui» adds nothing outside what «Cortar» keeps', () async {
       final c = await opened(const Duration(minutes: 3));
       notifierOf(c)
         ..setStart(12 / 180)
+        ..setEnd(170 / 180)
         ..divideAt(const Duration(seconds: 5))
-        ..divideAt(const Duration(milliseconds: 12100));
+        ..divideAt(const Duration(milliseconds: 12100))
+        ..divideAt(const Duration(milliseconds: 169900))
+        ..divideAt(const Duration(seconds: 175))
+        ..divideAt(const Duration(seconds: 90));
 
-      expect(stateOf(c).segmentCount, 1);
+      expect(keptOf(c), [(12, 90), (90, 170)]);
     });
 
     test('toggleExclude refuses to exclude the last kept segment', () async {

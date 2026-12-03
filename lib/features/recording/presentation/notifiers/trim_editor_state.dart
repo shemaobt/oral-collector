@@ -116,7 +116,7 @@ class TrimEditorState {
 
   bool canDivideAt(Duration playhead) {
     final at = playhead.inMilliseconds / totalDuration.inMilliseconds;
-    final gap = minSplitGapFraction(totalDuration);
+    final gap = minSplitGapFraction(totalDuration) - 1e-9;
     return at >= startFraction + gap &&
         at <= endFraction - gap &&
         boundaryPointsOf(
