@@ -48,6 +48,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
   /// Kept apart from [_project] because the review-flag counters have no home
   /// on a [Project] and stay null when the best-effort stats fetch fails.
   ProjectStats? _stats;
+  bool _numbersUnknown = false;
 
   int _load = 0;
   bool _asking = false;
@@ -97,8 +98,10 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       if (!mounted || load != _load) return;
 
       final projects = ref.read(projectNotifierProvider);
+      final held = _heldIn(projects.projects);
+      final before = _numbersUnknown ? held : _project ?? held;
       final enriched = project.filledFrom(
-        _project ?? _heldIn(projects.projects),
+        before,
         stats: stats,
         language: projects.languages
             .where((l) => l.id == project.languageId)
@@ -107,7 +110,8 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
 
       setState(() {
         _project = enriched;
-        _stats = stats;
+        _stats = stats ?? _stats;
+        _numbersUnknown = stats == null && before == null;
         _asking = false;
       });
       await ref.read(projectNotifierProvider.notifier).holdFromServer(enriched);
@@ -294,6 +298,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
         project: project,
         withoutRecord: _stats?.recordingsWithReviewFlags,
         waiting: _asking,
+        unknown: _numbersUnknown,
         onIncomplete: () => unawaited(
           openWithProjectActive(
             context,
