@@ -1645,6 +1645,32 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get profile_send => 'Pengiriman';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count menunggu dikirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mengirim $count rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'Semua terkirim';
+
+  @override
   String get profile_syncNow => 'Sinkronkan Sekarang';
 
   @override

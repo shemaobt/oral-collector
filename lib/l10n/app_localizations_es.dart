@@ -1677,6 +1677,34 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get profile_send => 'Envío';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esperando envío',
+      one: '$count esperando envío',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enviando $count grabaciones',
+      one: 'Enviando $count grabación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'Todo enviado';
+
+  @override
   String get profile_syncNow => 'Sincronizar Ahora';
 
   @override

@@ -1666,6 +1666,34 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get profile_send => 'भेजना';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भेजे जाने की प्रतीक्षा में',
+      one: '$count भेजे जाने की प्रतीक्षा में',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग भेजी जा रही हैं',
+      one: '$count रिकॉर्डिंग भेजी जा रही है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'सब भेज दिया गया';
+
+  @override
   String get profile_syncNow => 'अभी सिंक करें';
 
   @override

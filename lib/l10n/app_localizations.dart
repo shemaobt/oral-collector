@@ -2780,6 +2780,30 @@ abstract class AppLocalizations {
   /// **'Syncing... {percent}%'**
   String profile_syncingProgress(int percent);
 
+  /// No description provided for @profile_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get profile_send;
+
+  /// No description provided for @profile_waitingToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} waiting to send} other{{count} waiting to send}}'**
+  String profile_waitingToSend(int count);
+
+  /// No description provided for @profile_sendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Sending {count} recording} other{Sending {count} recordings}}'**
+  String profile_sendingCount(int count);
+
+  /// No description provided for @profile_allSent.
+  ///
+  /// In en, this message translates to:
+  /// **'All sent'**
+  String get profile_allSent;
+
   /// No description provided for @profile_syncNow.
   ///
   /// In en, this message translates to:

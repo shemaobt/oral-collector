@@ -41,4 +41,55 @@ void main() {
 
     expect(t.getSize(find.byType(AppRow)).height, 56);
   });
+
+  testWidgets('a status row wraps its words and sets what is below', (t) async {
+    const title = 'Three files waiting for internet';
+    const below = Key('below');
+    await t.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 300,
+              child: AppRow(
+                kind: AppRowKind.status,
+                title: title,
+                lead: SizedBox(height: 18),
+                detail: 'Last upload',
+                below: SizedBox(key: below, width: 140, height: 10),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final words = t.getRect(find.text(title));
+    final detail = t.getRect(find.text('Last upload'));
+    final under = t.getRect(find.byKey(below));
+    final paragraph = t.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(title), matching: find.byType(RichText)),
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(detail.top - words.bottom, 2);
+    expect(under.left, words.left);
+    expect(words.left, 42);
+    expect(t.getRect(find.byType(AppRow)).bottom - under.bottom, 10);
+  });
+
+  testWidgets('a status row of one line is 58 high', (t) async {
+    await t.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: AppRow(kind: AppRowKind.status, title: 'T'),
+          ),
+        ),
+      ),
+    );
+
+    expect(t.getSize(find.byType(AppRow)).height, 58);
+  });
 }

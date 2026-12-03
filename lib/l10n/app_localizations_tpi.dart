@@ -1648,6 +1648,32 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get profile_send => 'Salim';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count i wet long salim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'I salim $count rekod',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'Olgeta i go pinis';
+
+  @override
   String get profile_syncNow => 'Singkim Nau';
 
   @override

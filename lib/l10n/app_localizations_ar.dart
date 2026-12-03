@@ -1676,6 +1676,42 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get profile_send => 'الإرسال';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بانتظار الإرسال',
+      many: '$count بانتظار الإرسال',
+      few: '$count بانتظار الإرسال',
+      two: '$count بانتظار الإرسال',
+      one: '$count بانتظار الإرسال',
+      zero: '$count بانتظار الإرسال',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'جارٍ إرسال $count تسجيل',
+      many: 'جارٍ إرسال $count تسجيلًا',
+      few: 'جارٍ إرسال $count تسجيلات',
+      two: 'جارٍ إرسال تسجيلين',
+      one: 'جارٍ إرسال تسجيل واحد',
+      zero: 'جارٍ إرسال $count تسجيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'تم إرسال كل شيء';
+
+  @override
   String get profile_syncNow => 'مزامنة الآن';
 
   @override

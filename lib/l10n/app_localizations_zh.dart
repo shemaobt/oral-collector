@@ -1591,6 +1591,32 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get profile_send => '发送';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个等待发送',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在发送 $count 条录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => '全部已发送';
+
+  @override
   String get profile_syncNow => '立即同步';
 
   @override
