@@ -381,6 +381,9 @@ void main() {
     final discarded = await notifier().discardRecording();
 
     expect(await notifier().giveBackNewPart(discarded!.sessionId), isTrue);
+    final pieces = jsonDecode((await row())!.segmentPathsJson) as List;
+    expect(pieces.first, head);
+    expect(File('${pieces.last}').lengthSync(), 44 + 2 * 32000);
 
     final kept = container.read(interruptedSessionsProvider).single;
     expect(kept.totalDuration, const Duration(seconds: 4));
