@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
-import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/app_labelled.dart';
@@ -11,6 +10,7 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../genre/domain/entities/genre.dart';
 import '../file_import_entry.dart';
+import '../file_import_validation.dart';
 
 class WebImportEntry extends StatelessWidget {
   const WebImportEntry({
@@ -19,12 +19,14 @@ class WebImportEntry extends StatelessWidget {
     required this.genres,
     required this.flagged,
     required this.onRemove,
+    required this.sending,
   });
 
   final FileImportEntry entry;
   final List<Genre> genres;
   final bool flagged;
   final VoidCallback onRemove;
+  final bool sending;
 
   String? _genreLabel() {
     final genre = genres.where((g) => g.id == entry.genreId).firstOrNull;
@@ -46,9 +48,7 @@ class WebImportEntry extends StatelessWidget {
       formatClock(Duration(seconds: entry.durationSeconds.round())),
       formatFileSize(entry.sizeBytes, locale: locale),
     ].join(' · ');
-    final missing =
-        flagged && !isDescriptionSufficient(entry.descriptionController.text);
-    final later = l10n.import_chooseLater;
+    final missing = flagged && !isImportEntryValid(entry);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 18),
       child: Column(
@@ -85,7 +85,7 @@ class WebImportEntry extends StatelessWidget {
                 turns: 0.125,
                 size: RoundButtonSize.small,
                 semanticLabel: l10n.import_takeOff(name),
-                onPressed: onRemove,
+                onPressed: sending ? null : onRemove,
               ),
             ],
           ),
@@ -95,6 +95,7 @@ class WebImportEntry extends StatelessWidget {
               controller: entry.descriptionController,
               hint: l10n.import_descriptionHint,
               errorText: missing ? l10n.import_describeIt : null,
+              enabled: !sending,
               errorMaxLines: 2,
               minLines: 3,
               maxLines: 6,
@@ -105,9 +106,9 @@ class WebImportEntry extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              _Pick(l10n.import_genreField, _genreLabel() ?? later),
-              _Pick(l10n.import_speechField, later),
-              _Pick(l10n.import_toldByField, entry.storyteller?.name ?? later),
+              _Pick(l10n.import_genreField, _genreLabel()),
+              _Pick(l10n.import_speechField, null),
+              _Pick(l10n.import_toldByField, entry.storyteller?.name),
             ],
           ),
         ],
@@ -120,13 +121,18 @@ class _Pick extends StatelessWidget {
   const _Pick(this.label, this.value);
 
   final String label;
-  final String value;
+  final String? value;
 
   @override
   Widget build(BuildContext context) => Expanded(
     child: AppLabelled(
       label: label,
-      child: AppPickField(placeholder: value, onTap: null, onCard: true),
+      child: AppPickField(
+        placeholder: AppLocalizations.of(context).import_chooseLater,
+        value: value,
+        onTap: null,
+        onCard: true,
+      ),
     ),
   );
 }

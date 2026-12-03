@@ -59,6 +59,7 @@ class WebImportList extends StatelessWidget {
                   genres: genres,
                   flagged: errorEntryIds.contains(entry.id),
                   onRemove: () => onRemove(entry.id),
+                  sending: sending,
                 ),
               ],
             ],
@@ -69,7 +70,7 @@ class WebImportList extends StatelessWidget {
     final side = Column(
       spacing: 12,
       children: [
-        WebImportDrop(onChoose: onChoose, more: true),
+        WebImportDrop(onChoose: sending ? null : onChoose, more: true),
         _Summary(entries: entries, onSend: sending ? null : onSend),
       ],
     );
