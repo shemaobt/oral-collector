@@ -2497,6 +2497,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Audio quality may be reduced.';
 
   @override
+  String get recording_notSavedTitle => 'Couldn\'t save';
+
+  @override
+  String get recording_notSavedKept =>
+      'The audio was kept in «To save». You can save it from there.';
+
+  @override
+  String get recording_seeKept => 'See To save';
+
+  @override
   String get recording_finalizationFailed => 'Couldn\'t save this recording';
 
   @override

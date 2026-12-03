@@ -2400,6 +2400,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_finalizationDegradedHint => '오디오 품질이 저하될 수 있습니다.';
 
   @override
+  String get recording_notSavedTitle => '저장하지 못했어요';
+
+  @override
+  String get recording_notSavedKept => '오디오는 «저장할 녹음»에 남아 있어요. 거기에서 저장할 수 있어요.';
+
+  @override
+  String get recording_seeKept => '저장할 녹음 보기';
+
+  @override
   String get recording_finalizationFailed => '이 녹음을 저장할 수 없습니다';
 
   @override

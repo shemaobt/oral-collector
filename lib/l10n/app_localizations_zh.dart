@@ -2385,6 +2385,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_finalizationDegradedHint => '音频质量可能会降低。';
 
   @override
+  String get recording_notSavedTitle => '保存失败';
+
+  @override
+  String get recording_notSavedKept => '音频已保留在«待保存»中。你可以从那里保存。';
+
+  @override
+  String get recording_seeKept => '查看待保存';
+
+  @override
   String get recording_finalizationFailed => '无法保存此录音';
 
   @override

@@ -2516,6 +2516,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'La calidad del audio puede haberse reducido.';
 
   @override
+  String get recording_notSavedTitle => 'No se pudo guardar';
+
+  @override
+  String get recording_notSavedKept =>
+      'El audio quedó en «Por guardar». Puedes guardarlo desde allí.';
+
+  @override
+  String get recording_seeKept => 'Ver por guardar';
+
+  @override
   String get recording_finalizationFailed =>
       'No se pudo guardar esta grabación';
 

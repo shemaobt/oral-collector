@@ -2494,6 +2494,16 @@ class AppLocalizationsSw extends AppLocalizations {
       'Ubora wa sauti unaweza kupungua.';
 
   @override
+  String get recording_notSavedTitle => 'Imeshindikana kuhifadhi';
+
+  @override
+  String get recording_notSavedKept =>
+      'Sauti imebaki katika «Za kuhifadhi». Unaweza kuihifadhi kutoka huko.';
+
+  @override
+  String get recording_seeKept => 'Tazama Za kuhifadhi';
+
+  @override
   String get recording_finalizationFailed => 'Haikuweza kuhifadhi rekodi hii';
 
   @override

@@ -2485,6 +2485,16 @@ class AppLocalizationsId extends AppLocalizations {
       'Kualitas audio mungkin berkurang.';
 
   @override
+  String get recording_notSavedTitle => 'Gagal menyimpan';
+
+  @override
+  String get recording_notSavedKept =>
+      'Audio tersimpan di «Untuk disimpan». Anda bisa menyimpannya dari sana.';
+
+  @override
+  String get recording_seeKept => 'Lihat Untuk disimpan';
+
+  @override
   String get recording_finalizationFailed =>
       'Tidak dapat menyimpan rekaman ini';
 
