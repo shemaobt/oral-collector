@@ -40,87 +40,90 @@ class PartsScreen extends ConsumerWidget {
     final parts = state.divisionParts;
     final kept = parts.where((p) => !p.out).length;
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Column(
-                        spacing: 6,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            child: RoundButton.sign(
-                              sign: Sign.back,
-                              semanticLabel: l10n.trim_partsBack,
-                              onPressed: () => popOrGo(
-                                context,
-                                '/recording/$recordingId/trim/divide',
+    return PopScope(
+      canPop: !state.isSaving,
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Column(
+                          spacing: 6,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: RoundButton.sign(
+                                sign: Sign.back,
+                                semanticLabel: l10n.trim_partsBack,
+                                onPressed: () => popOrGo(
+                                  context,
+                                  '/recording/$recordingId/trim/divide',
+                                ),
+                                size: RoundButtonSize.small,
+                                tone: RoundButtonTone.resting,
                               ),
-                              size: RoundButtonSize.small,
-                              tone: RoundButtonTone.resting,
                             ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            l10n.trim_partsTitle,
-                            style: text.displayMedium!.copyWith(
-                              color: colors.foreground,
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.trim_partsTitle,
+                              style: text.displayMedium!.copyWith(
+                                color: colors.foreground,
+                              ),
                             ),
-                          ),
-                          Text(
-                            l10n.trim_partsLead,
-                            style: text.bodyMedium!.copyWith(
-                              fontSize: 15,
-                              color: colors.secondary,
+                            Text(
+                              l10n.trim_partsLead,
+                              style: text.bodyMedium!.copyWith(
+                                fontSize: 15,
+                                color: colors.secondary,
+                              ),
                             ),
-                          ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      RowGroup(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        children: [
+                          for (final (n, part) in parts.indexed)
+                            PartRow(
+                              name: l10n.trim_partNumber(n + 1),
+                              times:
+                                  '${formatClock(state.totalDuration * part.start)}'
+                                  ' – ${formatClock(state.totalDuration * part.end)}',
+                              detail: part.out
+                                  ? l10n.trim_partTakenOut
+                                  : _classification(ref, l10n, state, part),
+                              out: part.out,
+                            ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 18),
-                    RowGroup(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      children: [
-                        for (final (n, part) in parts.indexed)
-                          PartRow(
-                            name: l10n.trim_partNumber(n + 1),
-                            times:
-                                '${formatClock(state.totalDuration * part.start)}'
-                                ' – ${formatClock(state.totalDuration * part.end)}',
-                            detail: part.out
-                                ? l10n.trim_partTakenOut
-                                : _classification(ref, l10n, state, part),
-                            out: part.out,
-                          ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            ScreenFoot(
-              children: [
-                AppButton(
-                  label: l10n.trim_saveParts(kept),
-                  onPressed: kept == 0 || state.isSaving
-                      ? null
-                      : () => unawaited(
-                          _divide(context, ref, kept, parts.length - kept),
-                        ),
-                ),
-              ],
-            ),
-          ],
+              ScreenFoot(
+                children: [
+                  AppButton(
+                    label: l10n.trim_saveParts(kept),
+                    onPressed: kept == 0 || state.isSaving
+                        ? null
+                        : () => unawaited(
+                            _divide(context, ref, kept, parts.length - kept),
+                          ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
