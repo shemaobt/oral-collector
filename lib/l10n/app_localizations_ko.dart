@@ -753,9 +753,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_notFound => '녹음을 찾을 수 없습니다';
 
   @override
-  String get recording_unknownGenre => '알 수 없는 장르';
-
-  @override
   String get recording_splitRecording => '녹음 편집';
 
   @override
@@ -2322,9 +2319,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_secondaryRemoved => '대체 분류가 제거되었습니다';
 
   @override
-  String get recording_secondaryUpdated => '대체 분류가 업데이트되었습니다';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       '이 녹음의 기본 및 보조 분류가 동일합니다. 동기화하려면 보조를 지우거나 기본을 변경하세요.';
 
@@ -3359,4 +3353,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => '분할 원본';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return '추가 분류: $classification';
+  }
 }

@@ -14,11 +14,3 @@ bool isRetryableFailure(String uploadStatus) =>
     uploadStatus == 'failed' ||
     uploadStatus == 'failed_exhausted' ||
     isRefusalStatus(uploadStatus);
-
-/// Whether the detail screen's status card offers a plain "Retry".
-///
-/// `uploading` is excluded: the upload is happening, and a retry would reset
-/// its budget and queue a second attempt on top of the one in flight.
-bool canRetryUpload(String uploadStatus, int retryCount) =>
-    isRetryableFailure(uploadStatus) ||
-    (uploadStatus == 'local' && retryCount > 0);

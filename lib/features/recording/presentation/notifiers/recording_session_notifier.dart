@@ -141,6 +141,8 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   Duration? _pendingResumeDuration;
   bool _isStopping = false;
   Future<bool>? _startInFlight;
+  Future<void>? _resumeInFlight;
+  bool _resumeWanted = false;
   final List<bool Function()> _startStillWanted = [];
 
   // Coalesce the 1 Hz platform updates so a slow channel call can't stack, and
@@ -250,6 +252,11 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
 
   Future<void> cancelPendingResume() async {
     if (kIsWeb) return;
+    await _abandonResumeInFlight();
+    await _dropPendingResume();
+  }
+
+  Future<void> _dropPendingResume() async {
     final pendingSessionId = _pendingResumeSessionId;
 
     if (pendingSessionId != null && _segRecorder == null) {
@@ -554,14 +561,23 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     _pushPlatformUpdate();
   }
 
-  Future<void> resumeRecording() async {
+  Future<void> resumeRecording() =>
+      _resumeInFlight ??= _resume().whenComplete(() => _resumeInFlight = null);
+
+  Future<void> _abandonResumeInFlight() async {
+    _resumeWanted = false;
+    await _resumeInFlight?.then((_) {}, onError: (Object _) {});
+  }
+
+  Future<void> _resume() async {
     if (!state.isRecording || !state.isPaused) return;
     _microphoneBlocked = false;
 
     if (!kIsWeb && _segRecorder == null && _pendingResumeSessionId != null) {
+      _resumeWanted = true;
       final ok = await _startRecorderForResume();
       if (!ok) {
-        await cancelPendingResume();
+        if (_resumeWanted) await _dropPendingResume();
         return;
       }
       state = state.copyWith(isPaused: false);
@@ -600,6 +616,14 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       );
     }
     await sessionRepo.markActive(sessionId);
+    var wanted = false;
+    try {
+      await ref.read(recoveryCoordinatorProvider).refresh();
+      wanted = _resumeWanted;
+    } finally {
+      if (!wanted && kept != null) await sessionRepo.restore(kept);
+    }
+    if (!wanted) return false;
 
     await _segRecorder?.dispose();
     final recorder = SegmentedRecorder(
@@ -643,8 +667,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       await _showRecordingNotification();
     }
     await _startForegroundServiceIfAndroid();
-
-    await ref.read(recoveryCoordinatorProvider).refresh();
     return true;
   }
 
@@ -698,6 +720,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     if (_isStopping || !state.isRecording || state.isFinalizing) return null;
     _isStopping = true;
     try {
+      await _abandonResumeInFlight();
       _elapsedTimer?.cancel();
       _toastTimer?.cancel();
       final elapsed = state.elapsed;
@@ -1185,6 +1208,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   }
 
   Future<Discarded?> _discard() async {
+    await _abandonResumeInFlight();
     _elapsedTimer?.cancel();
     _toastTimer?.cancel();
     Discarded? trashed;

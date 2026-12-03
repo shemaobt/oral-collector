@@ -235,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "Arrêter",
   "recording_notFound": "Enregistrement introuvable",
-  "recording_unknownGenre": "Genre inconnu",
   "recording_splitRecording": "Modifier l'Enregistrement",
   "recording_moveCategory": "Déplacer la Catégorie",
   "recording_downloadAudio": "Télécharger l'Audio",
@@ -721,7 +720,6 @@
   "recording_addAlternative": "Ajouter une classification alternative",
   "recording_removeSecondary": "Supprimer la classification alternative",
   "recording_secondaryRemoved": "Classification alternative supprimée",
-  "recording_secondaryUpdated": "Classification alternative mise à jour",
   "recording_secondaryCollisionBanner": "Cet enregistrement a les mêmes classifications primaire et secondaire. Supprimez la secondaire ou modifiez la primaire pour synchroniser.",
   "recording_clearSecondary": "Effacer la secondaire",
   "recording_unclassified": "Non classifié",
@@ -1162,5 +1160,6 @@
   "recording_recordedOn": "Enregistré le",
   "recording_part": "Partie",
   "recording_partOfCount": "{index} sur {count}",
-  "recording_splitOrigin": "Issu de la division de"
+  "recording_splitOrigin": "Issu de la division de",
+  "recording_alsoClassifiedAsLine": "Aussi classé comme {classification}"
 }

@@ -792,9 +792,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_notFound => 'Enregistrement introuvable';
 
   @override
-  String get recording_unknownGenre => 'Genre inconnu';
-
-  @override
   String get recording_splitRecording => 'Modifier l\'Enregistrement';
 
   @override
@@ -2453,10 +2450,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Classification alternative supprimée';
 
   @override
-  String get recording_secondaryUpdated =>
-      'Classification alternative mise à jour';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'Cet enregistrement a les mêmes classifications primaire et secondaire. Supprimez la secondaire ou modifiez la primaire pour synchroniser.';
 
@@ -3562,4 +3555,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Issu de la division de';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Aussi classé comme $classification';
+  }
 }

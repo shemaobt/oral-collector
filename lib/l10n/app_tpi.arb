@@ -235,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "Stopim",
   "recording_notFound": "Rekoding i no stap",
-  "recording_unknownGenre": "Kain i no save",
   "recording_splitRecording": "Stretim Rekoding",
   "recording_moveCategory": "Muvim Kategori",
   "recording_downloadAudio": "Kisim Audio i Kam Daun",
@@ -721,7 +720,6 @@
   "recording_addAlternative": "Putim narapela klasifikesen",
   "recording_removeSecondary": "Rausim narapela klasifikesen",
   "recording_secondaryRemoved": "Rausim pinis narapela klasifikesen",
-  "recording_secondaryUpdated": "Narapela klasifikesen i nupela",
   "recording_secondaryCollisionBanner": "Dispela rekoding i gat wankain primary na sekondari klasifikesen. Klinim sekondari o senisim primary bilong sinkronaisim.",
   "recording_clearSecondary": "Klinim sekondari",
   "recording_unclassified": "I no makim kain yet",
@@ -1162,5 +1160,6 @@
   "recording_recordedOn": "Rekodim long",
   "recording_part": "Hap",
   "recording_partOfCount": "{index} bilong {count}",
-  "recording_splitOrigin": "Brukim long"
+  "recording_splitOrigin": "Brukim long",
+  "recording_alsoClassifiedAsLine": "Tu ol i klasifaim olsem {classification}"
 }
