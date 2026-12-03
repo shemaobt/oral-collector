@@ -668,6 +668,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_saveChanges => 'परिवर्तन सहेजें';
 
   @override
+  String get recording_name => 'नाम';
+
+  @override
+  String recording_narratorChange(String name) {
+    return 'कथाकार: $name। बदलें';
+  }
+
+  @override
+  String get recording_descriptionPlaceholder =>
+      'यह रिकॉर्डिंग किस बारे में है';
+
+  @override
+  String get recording_nameTaken =>
+      'इस नाम की रिकॉर्डिंग पहले से है। कोई दूसरा नाम चुनें।';
+
+  @override
+  String get recording_descriptionTooShortToSend =>
+      'भेजने के लिए थोड़ा और लिखें।';
+
+  @override
+  String get recording_detailsSaved => 'विवरण सहेजे गए';
+
+  @override
   String get recording_saveRecording => 'रिकॉर्डिंग सहेजें';
 
   @override

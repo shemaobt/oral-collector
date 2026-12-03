@@ -679,6 +679,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_saveChanges => 'Salvar alterações';
 
   @override
+  String get recording_name => 'Nome';
+
+  @override
+  String recording_narratorChange(String name) {
+    return 'Narrador: $name. Trocar';
+  }
+
+  @override
+  String get recording_descriptionPlaceholder => 'Do que fala esta gravação';
+
+  @override
+  String get recording_nameTaken =>
+      'Já existe uma gravação com esse nome. Escolha outro.';
+
+  @override
+  String get recording_descriptionTooShortToSend =>
+      'Escreva um pouco mais para enviar.';
+
+  @override
+  String get recording_detailsSaved => 'Detalhes salvos';
+
+  @override
   String get recording_saveRecording => 'Salvar Gravação';
 
   @override
@@ -835,7 +857,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_savedOnDeviceOnly =>
-      'Salvo neste dispositivo — o servidor ainda não recebeu esta alteração. Ela será enviada sozinha quando a conexão voltar.';
+      'Salvo neste aparelho. Vai para o projeto quando a internet voltar.';
 
   @override
   String get recording_updateNoPermission =>

@@ -682,6 +682,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_saveChanges => 'Guardar cambios';
 
   @override
+  String get recording_name => 'Nombre';
+
+  @override
+  String recording_narratorChange(String name) {
+    return 'Narrador: $name. Cambiar';
+  }
+
+  @override
+  String get recording_descriptionPlaceholder => 'De qué trata esta grabación';
+
+  @override
+  String get recording_nameTaken =>
+      'Ya existe una grabación con ese nombre. Elige otro.';
+
+  @override
+  String get recording_descriptionTooShortToSend =>
+      'Escribe un poco más para enviar.';
+
+  @override
+  String get recording_detailsSaved => 'Detalles guardados';
+
+  @override
   String get recording_saveRecording => 'Guardar Grabación';
 
   @override

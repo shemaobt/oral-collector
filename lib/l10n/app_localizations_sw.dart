@@ -673,6 +673,28 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_saveChanges => 'Hifadhi mabadiliko';
 
   @override
+  String get recording_name => 'Jina';
+
+  @override
+  String recording_narratorChange(String name) {
+    return 'Msimulizi: $name. Badilisha';
+  }
+
+  @override
+  String get recording_descriptionPlaceholder => 'Rekodi hii inahusu nini';
+
+  @override
+  String get recording_nameTaken =>
+      'Tayari kuna rekodi yenye jina hili. Chagua jingine.';
+
+  @override
+  String get recording_descriptionTooShortToSend =>
+      'Andika zaidi kidogo ili itumwe.';
+
+  @override
+  String get recording_detailsSaved => 'Maelezo yamehifadhiwa';
+
+  @override
   String get recording_saveRecording => 'Hifadhi Rekodi';
 
   @override
