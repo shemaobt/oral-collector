@@ -186,7 +186,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text(l10n.recording_saveChanges), findsOneWidget);
+    expect(find.text(l10n.common_save), findsOneWidget);
     await unmount(tester);
   });
 
@@ -233,7 +233,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text(l10n.recording_saveChanges), findsOneWidget);
+    expect(find.text(l10n.common_save), findsOneWidget);
     await unmount(tester);
   });
 
@@ -292,7 +292,7 @@ void main() {
     await tapAndSettle(tester, l10n.recording_needRemoveSecondary);
 
     expect((await repo.getRecordingById(recordingId))!.secondaryGenreId, null);
-    expect(find.text(l10n.recording_saveChanges), findsNothing);
+    expect(find.text(l10n.common_save), findsNothing);
     await unmount(tester);
   });
 }

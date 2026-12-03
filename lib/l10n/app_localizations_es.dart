@@ -679,9 +679,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_editAudio => 'Editar audio';
 
   @override
-  String get recording_saveChanges => 'Guardar cambios';
-
-  @override
   String get recording_name => 'Nombre';
 
   @override

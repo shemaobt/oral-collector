@@ -197,7 +197,6 @@
   "recording_description": "الوصف",
   "recording_editDetails": "تعديل التفاصيل",
   "recording_editAudio": "تعديل الصوت",
-  "recording_saveChanges": "حفظ التغييرات",
   "recording_name": "الاسم",
   "recording_narratorChange": "الراوي: {name}. تغيير",
   "recording_descriptionPlaceholder": "عمّ يتحدث هذا التسجيل",

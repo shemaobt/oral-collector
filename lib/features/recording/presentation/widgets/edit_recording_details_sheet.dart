@@ -1,14 +1,22 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/tokens.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/utils/recording_description.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/app_labelled.dart';
 import '../../../../shared/widgets/app_sheet.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
+import '../../../../shared/widgets/round_button.dart';
 import '../notifiers/recording_detail_notifier.dart';
+
+const double _partGap = 18;
+const double _fieldGap = 10;
+const double _errorGap = 6;
+const double _aboutLine = 22 / 17;
 
 class EditRecordingDetailsResult {
   const EditRecordingDetailsResult({
@@ -135,159 +143,101 @@ class _EditRecordingDetailsSheetState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final viewInsets = MediaQuery.of(context).viewInsets.bottom;
+    final titleStyle = Theme.of(context).textTheme.displayMedium;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: viewInsets),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          SpacingScale.s20,
-          SpacingScale.s24,
-          SpacingScale.s20,
-          SpacingScale.s24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.recording_editDetails,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: AppWindow.contains(context)
+              ? EdgeInsets.zero
+              : const EdgeInsets.fromLTRB(
+                  SpacingScale.s20,
+                  SpacingScale.s24,
+                  SpacingScale.s20,
+                  SpacingScale.s16,
                 ),
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(l10n.common_cancel),
-                ),
-              ],
-            ),
-            const SizedBox(height: SpacingScale.s12),
-            Text(
-              l10n.recording_title,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colors.secondary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: SpacingScale.s8),
-            TextField(
-              controller: _titleController,
-              autofocus: true,
-              maxLines: 1,
-              textInputAction: TextInputAction.next,
-              textCapitalization: TextCapitalization.sentences,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-              decoration: InputDecoration(
-                hintText: l10n.recording_titleHint,
-                errorText: _titleError,
-                errorMaxLines: 3,
-                filled: true,
-                fillColor: colors.surfaceAlt,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(RadiusScale.r12),
-                  borderSide: BorderSide.none,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(RadiusScale.r12),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(RadiusScale.r12),
-                  borderSide: BorderSide(color: colors.accent, width: 1.5),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: SpacingScale.s16,
-                  vertical: SpacingScale.s12,
-                ),
-              ),
-              onChanged: (_) {
-                if (_titleError != null) {
-                  setState(() => _titleError = null);
-                }
-              },
-            ),
-            const SizedBox(height: SpacingScale.s16),
-            Text(
-              l10n.recording_description,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colors.secondary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: SpacingScale.s8),
-            TextField(
-              controller: _descriptionController,
-              minLines: 3,
-              maxLines: 6,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              style: theme.textTheme.bodyMedium,
-              decoration: InputDecoration(
-                hintText: l10n.recording_descriptionHint,
-                errorText: !_tooShort
-                    ? null
-                    : widget.forDescription
-                    ? l10n.recording_descriptionTooShortToSend
-                    : l10n.recording_descriptionTooShort(
-                        minDescriptionGraphemes,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: _partGap,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.recording_editDetails,
+                        style: titleStyle?.copyWith(fontSize: 32, height: 1.1),
                       ),
-                errorMaxLines: 3,
-                filled: true,
-                fillColor: colors.surfaceAlt,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(RadiusScale.r12),
-                  borderSide: BorderSide.none,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(RadiusScale.r12),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(RadiusScale.r12),
-                  borderSide: BorderSide(color: colors.accent, width: 1.5),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: SpacingScale.s16,
-                  vertical: SpacingScale.s12,
+                    ),
+                    RoundButton.sign(
+                      sign: Sign.plus,
+                      size: RoundButtonSize.small,
+                      turns: 0.125,
+                      tone: RoundButtonTone.onCard,
+                      semanticLabel: l10n.common_close,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
                 ),
               ),
-              onChanged: (_) {
-                if (_tooShort) setState(() => _tooShort = false);
-              },
-            ),
-            const SizedBox(height: SpacingScale.s20),
-            SizedBox(
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _saving ? null : _onSave,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: colors.accent,
-                  foregroundColor: AppColors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(RadiusScale.r16),
-                  ),
-                  elevation: 0,
-                ),
-                child: Text(
-                  l10n.recording_saveChanges,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
+              AppLabelled(
+                label: l10n.recording_name,
+                gap: _fieldGap,
+                child: AppField(
+                  controller: _titleController,
+                  onCard: true,
+                  hint: l10n.recording_titleHint,
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.sentences,
+                  errorText: _titleError,
+                  errorGap: _errorGap,
+                  errorMaxLines: 3,
+                  onChanged: (_) {
+                    if (_titleError != null) {
+                      setState(() => _titleError = null);
+                    }
+                  },
                 ),
               ),
-            ),
-          ],
+              AppLabelled(
+                label: l10n.recording_description,
+                gap: _fieldGap,
+                child: AppField(
+                  controller: _descriptionController,
+                  onCard: true,
+                  hint: l10n.recording_descriptionPlaceholder,
+                  minLines: 4,
+                  maxLines: 6,
+                  lineHeight: _aboutLine,
+                  keyboardType: TextInputType.multiline,
+                  textCapitalization: TextCapitalization.sentences,
+                  errorText: !_tooShort
+                      ? null
+                      : widget.forDescription
+                      ? l10n.recording_descriptionTooShortToSend
+                      : l10n.recording_descriptionTooShort(
+                          minDescriptionGraphemes,
+                        ),
+                  errorGap: _errorGap,
+                  errorMaxLines: 3,
+                  onChanged: (_) {
+                    if (_tooShort) setState(() => _tooShort = false);
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: _fieldGap),
+                child: AppButton(
+                  label: l10n.common_save,
+                  onPressed: _saving ? null : _onSave,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

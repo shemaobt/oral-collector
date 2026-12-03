@@ -197,7 +197,6 @@
   "recording_description": "Deskripsi",
   "recording_editDetails": "Edit detail",
   "recording_editAudio": "Edit audio",
-  "recording_saveChanges": "Simpan perubahan",
   "recording_name": "Nama",
   "recording_narratorChange": "Pencerita: {name}. Ganti",
   "recording_descriptionPlaceholder": "Rekaman ini tentang apa",

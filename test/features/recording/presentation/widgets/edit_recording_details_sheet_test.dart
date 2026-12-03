@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/member_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/member_state.dart';
@@ -23,6 +24,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/recording_description.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
 import '../../../../support/signed_in.dart';
@@ -73,6 +75,7 @@ Widget _hostApp({
   bool forDescription = false,
 }) {
   return MaterialApp(
+    theme: AppTheme.lightTheme,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: const Locale('en'),
@@ -146,7 +149,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'New title');
     await tester.enterText(find.byType(TextField).last, _validDescription);
 
-    await tester.tap(find.text(l10nEn.recording_saveChanges));
+    await tester.tap(find.text(l10nEn.common_save));
     await tester.pumpAndSettle();
 
     expect(done, isTrue);
@@ -155,27 +158,63 @@ void main() {
     expect(captured!.description, _validDescription);
   });
 
-  testWidgets('Cancel returns null', (tester) async {
+  testWidgets('the close disc saves nothing', (tester) async {
     EditRecordingDetailsResult? captured;
     var done = false;
 
     await tester.pumpWidget(
       _hostApp(
         initialTitle: 'X',
-        initialDescription: 'Y',
+        initialDescription: _validDescription,
         onResult: (r) => captured = r,
         onDone: () => done = true,
       ),
     );
-
     await tester.tap(find.byType(ElevatedButton));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(l10nEn.common_cancel));
+    await tester.tap(find.bySemanticsLabel(l10nEn.common_close));
     await tester.pumpAndSettle();
 
     expect(done, isTrue);
     expect(captured, isNull);
+  });
+
+  testWidgets('the sheet is drawn as the board has it', (tester) async {
+    tester.view.physicalSize = kPhoneSize;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _hostApp(
+        initialTitle: 'Old',
+        initialDescription: '',
+        onResult: (_) {},
+        onDone: () {},
+        outcome: RecordingMutationResult.titleConflict,
+      ),
+    );
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    Rect box(int i) =>
+        tester.getRect(find.byWidgetPredicate((w) => w is TextField).at(i));
+    expect(find.text(l10nEn.recording_descriptionPlaceholder), findsOneWidget);
+    expect(box(1).height, 112);
+    expect(box(0).top - tester.getRect(find.text('Name')).bottom, 10);
+    final save = tester.getRect(find.byType(AppButton));
+    expect(save.top - box(1).bottom, 28);
+    expect(save.width, kPhoneSize.width - 40);
+
+    final resting = box(0).height;
+    await tester.enterText(find.byType(TextField).last, _validDescription);
+    await tester.tap(find.text(l10nEn.common_save));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getRect(find.text(l10nEn.recording_nameTaken)).top -
+          (box(0).top + resting),
+      10,
+    );
   });
 
   testWidgets('Save with empty title blocks pop and shows error', (
@@ -197,7 +236,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, '   ');
-    await tester.tap(find.text(l10nEn.recording_saveChanges));
+    await tester.tap(find.text(l10nEn.common_save));
     await tester.pumpAndSettle();
 
     expect(done, isFalse, reason: 'sheet should still be open');
@@ -222,7 +261,7 @@ void main() {
     await tester.tap(find.byType(ElevatedButton));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Typed');
-    await tester.tap(find.text(l10nEn.recording_saveChanges));
+    await tester.tap(find.text(l10nEn.common_save));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
   }
@@ -390,7 +429,7 @@ void main() {
         find.byType(TextField).last,
         '$_validDescription Again.',
       );
-      await tester.tap(find.text(l10nEn.recording_saveChanges));
+      await tester.tap(find.text(l10nEn.common_save));
       await settle(tester);
 
       expect(find.text(l10nEn.recording_nameTaken), findsOneWidget);
@@ -426,7 +465,7 @@ void main() {
     expect(sentence, findsNothing);
 
     await tester.enterText(find.byType(TextField).last, 'Short again');
-    await tester.tap(find.text(l10nEn.recording_saveChanges));
+    await tester.tap(find.text(l10nEn.common_save));
     await tester.pump();
     expect(sentence, findsOneWidget);
   });
@@ -469,7 +508,7 @@ void main() {
       );
 
       await tester.enterText(find.byType(TextField).last, 'Too short');
-      await tester.tap(find.text(l10nEn.recording_saveChanges));
+      await tester.tap(find.text(l10nEn.common_save));
       await tester.pumpAndSettle();
 
       expect(done, isFalse, reason: 'sheet should still be open');
@@ -490,7 +529,7 @@ void main() {
         onDone: () => done = true,
       );
 
-      await tester.tap(find.text(l10nEn.recording_saveChanges));
+      await tester.tap(find.text(l10nEn.common_save));
       await tester.pumpAndSettle();
       expect(find.text(tooShortMessage), findsOneWidget);
 
@@ -498,7 +537,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(tooShortMessage), findsNothing);
 
-      await tester.tap(find.text(l10nEn.recording_saveChanges));
+      await tester.tap(find.text(l10nEn.common_save));
       await tester.pumpAndSettle();
 
       expect(done, isTrue);

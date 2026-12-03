@@ -665,9 +665,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_editAudio => 'تعديل الصوت';
 
   @override
-  String get recording_saveChanges => 'حفظ التغييرات';
-
-  @override
   String get recording_name => 'الاسم';
 
   @override
