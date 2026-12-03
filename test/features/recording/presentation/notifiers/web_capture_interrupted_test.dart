@@ -11,11 +11,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/platform/file_ops.dart' as file_ops;
+import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/signed_in.dart';
 
 class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
@@ -66,6 +69,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        signedInAs('user-a'),
         isWebPlatformProvider.overrideWithValue(true),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
@@ -205,9 +209,13 @@ void main() {
     test('«Desfazer» gives the recording back to its form', () async {
       final (:sessionId, :key) = await discard();
 
-      final back = await notifier().giveBackDiscarded(sessionId);
+      final (:form, :keptForLater) = await notifier().giveBackDiscarded(
+        sessionId,
+      );
+      final back = form;
       await notifier().forgetDiscarded(sessionId);
 
+      expect(keptForLater, isFalse);
       expect(back?.filePath, key);
       expect(back?.sessionId, sessionId);
       expect(container.read(pendingRecordingDecisionProvider), back);
@@ -227,7 +235,48 @@ void main() {
       await notifier().forgetDiscarded(sessionId);
 
       expect(await file_ops.fileExists(key), isFalse);
-      expect(await notifier().giveBackDiscarded(sessionId), isNull);
+      expect((await notifier().giveBackDiscarded(sessionId)).form, isNull);
+    });
+
+    Future<RecordingSession> row(String id) => container
+        .read(recordingSessionRepositoryProvider)
+        .getById(id)
+        .then((row) => row!);
+
+    test('«Desfazer» while a second recording goes keeps the first in «Para '
+        'salvar» and opens no form', () async {
+      final (sessionId: first, :key) = await discard();
+      await startRecording();
+      final second = state().sessionId;
+
+      final back = await notifier().giveBackDiscarded(first);
+
+      expect(back.form, isNull);
+      expect(back.keptForLater, isTrue);
+      expect(container.read(pendingRecordingDecisionProvider), isNull);
+      final toSave = await container
+          .read(recordingSessionRepositoryProvider)
+          .findCrashedSessions('user-a');
+      expect(toSave.map((s) => s.id), [first]);
+      expect(await file_ops.readFileBytes(key), equals(audio));
+      expect(state().isRecording, isTrue);
+      expect(state().sessionId, second);
+      expect((await row(second!)).status, 'active');
+    });
+
+    test('the notice closing with no «Desfazer» while a second recording '
+        'goes discards only the first', () async {
+      final (sessionId: first, :key) = await discard();
+      await startRecording();
+      final second = state().sessionId;
+
+      await notifier().forgetDiscarded(first);
+
+      expect(await file_ops.fileExists(key), isFalse);
+      expect((await row(first)).status, 'discarded');
+      expect(state().isRecording, isTrue);
+      expect(state().sessionId, second);
+      expect((await row(second!)).status, 'active');
     });
 
     void leaveNoAudioBehind() => addTearDown(() async {

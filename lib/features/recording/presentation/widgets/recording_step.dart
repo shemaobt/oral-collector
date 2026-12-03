@@ -140,7 +140,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       var givenBack = false;
       Future<void> giveBack() async {
         givenBack = true;
-        final result = await notifier.giveBackDiscarded(sessionId);
+        final back = await notifier.giveBackDiscarded(sessionId);
+        if (back.keptForLater) return notice.show(l10n.recording_notSavedKept);
+        final result = back.form;
         if (result == null) return;
         if (onWeb) return router.go('/record', extra: result);
         unawaited(router.push('/record-flow', extra: result));

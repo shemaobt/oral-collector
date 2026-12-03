@@ -116,6 +116,8 @@ final pendingRecordingDecisionProvider = StateProvider<RecordingResult?>(
 
 typedef Discarded = ({String sessionId, bool newPart});
 
+typedef GivenBack = ({RecordingResult? form, bool keptForLater});
+
 class RecordingSessionNotifier extends Notifier<RecordingState> {
   static final _log = Logger('RecordingSessionNotifier');
 
@@ -1096,7 +1098,24 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     await ref.read(recordingSessionRepositoryProvider).markDiscarded(sessionId);
   }
 
-  Future<RecordingResult?> giveBackDiscarded(String sessionId) async {
+  Future<GivenBack> giveBackDiscarded(String sessionId) async =>
+      state.isInProgress
+      ? (form: null, keptForLater: await _keepDiscardedForLater(sessionId))
+      : (form: await _giveBackToForm(sessionId), keptForLater: false);
+
+  Future<bool> _keepDiscardedForLater(String sessionId) async {
+    final key = await _discardedWebAudio(sessionId);
+    final back = ref.read(isWebPlatformProvider)
+        ? key != null && await ref.read(fileExistsProvider)(key)
+        : await RecordingTrash.giveBackRecording(
+            ref.read(recordingSessionRepositoryProvider),
+            sessionId,
+          );
+    if (back) await _keepUnsaved(sessionId);
+    return back;
+  }
+
+  Future<RecordingResult?> _giveBackToForm(String sessionId) async {
     final sessions = ref.read(recordingSessionRepositoryProvider);
     if (ref.read(isWebPlatformProvider)) return _giveBackWeb(sessionId);
     if (!await RecordingTrash.giveBackRecording(sessions, sessionId)) {
