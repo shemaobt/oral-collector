@@ -44,6 +44,7 @@ import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/quick_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/pump_until.dart';
 import '../../../support/system_back.dart';
 
 const _projectId = 'proj-1';
@@ -437,15 +438,13 @@ void main() {
         await tester.tap(find.text(text));
         await Future<void>.delayed(Durations.short4);
       });
-      for (var i = 0; i < 250 && until != null && !until(); i++) {
-        await tester.runAsync(() => Future<void>.delayed(Durations.short1));
-        await tester.pump(Durations.short1);
-      }
+      if (until != null) await pumpUntil(tester, until);
       await settle(tester);
     }
 
-    Future<void> back(WidgetTester tester) async {
+    Future<void> back(WidgetTester tester, {bool Function()? until}) async {
       await tester.runAsync(() => tester.binding.handlePopRoute());
+      if (until != null) await pumpUntil(tester, until);
       await settle(tester);
     }
 
@@ -461,7 +460,7 @@ void main() {
     ) async {
       final result = await openForm(tester);
 
-      await tap(tester, 'Depois');
+      await tap(tester, 'Depois', until: () => left == 1);
 
       await expectKept(tester, result);
     });
@@ -471,7 +470,7 @@ void main() {
       final result = await openForm(tester);
       await tap(tester, 'Dona Iraci');
       await tester.enterText(find.byType(EditableText), _thirtyTwoLetters);
-      await tap(tester, 'Depois');
+      await tap(tester, 'Depois', until: () => left == 1);
       await expectKept(tester, result);
 
       await tester.pumpWidget(const SizedBox());
@@ -489,7 +488,7 @@ void main() {
     ) async {
       final result = await openForm(tester);
 
-      await back(tester);
+      await back(tester, until: () => left == 1);
 
       await expectKept(tester, result);
     });
@@ -501,7 +500,7 @@ void main() {
       final platform = recordPlatformCalls(tester);
       await openForm(tester);
       await tap(tester, 'Dona Iraci');
-      await tap(tester, 'Depois');
+      await tap(tester, 'Depois', until: () => left == 1);
       expect(find.text('Início'), findsOneWidget);
 
       router.go('/');
@@ -509,7 +508,7 @@ void main() {
       expect(find.text('Do que fala?', skipOffstage: false), findsNothing);
       expect(find.text('Quem contou?'), findsOneWidget);
 
-      await back(tester);
+      await back(tester, until: () => left == 2);
       expect([left, platform], [2, isNot(contains('SystemNavigator.pop'))]);
     });
 

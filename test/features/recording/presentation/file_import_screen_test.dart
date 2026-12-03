@@ -26,6 +26,7 @@ import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/pump_until.dart';
 import '../../../support/system_ffmpeg.dart';
 
 const _projectId = 'proj-1';
@@ -184,15 +185,8 @@ void main() {
     return router;
   }
 
-  Future<void> until(WidgetTester tester, bool Function() done) async {
-    for (var i = 0; i < 250 && !done(); i++) {
-      await tester.runAsync(() => Future<void>.delayed(Durations.short1));
-      await tester.pump(Durations.short1);
-    }
-  }
-
   Future<void> waitFor(WidgetTester tester, String text) async {
-    await until(tester, () => find.text(text).evaluate().isNotEmpty);
+    await pumpUntil(tester, () => find.text(text).evaluate().isNotEmpty);
     await tester.pumpAndSettle();
     expect(find.text(text), findsOneWidget);
   }
@@ -275,7 +269,7 @@ void main() {
       return gate.future;
     });
     final router = await openImport(tester, [m4a, wav], repo: repo);
-    await until(tester, () => held);
+    await pumpUntil(tester, () => held);
     router.pop();
     await tester.pumpAndSettle();
     gate.complete();
@@ -339,7 +333,7 @@ void main() {
     final third = File(m4a).copySync('${sources.path}/terceiro.m4a').path;
     FilePicker.platform = _Picker([third]);
     await tester.tap(find.text(l10nEn.import_chooseFiles));
-    await until(tester, () => cantoWrites == 2);
+    await pumpUntil(tester, () => cantoWrites == 2);
     await tester.tap(find.text(l10nEn.common_retry));
     gate.complete();
     await waitFor(tester, l10nEn.import_importedCount(3));
