@@ -16,6 +16,7 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
+import 'package:oral_collector/features/recording/domain/upload_stop_cause.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/data/services/upload_downloader.dart';
@@ -142,6 +143,7 @@ void main() {
     registerFallbackValue(makeRecording(id: 'fallback', localFilePath: ''));
     registerFallbackValue('');
     registerFallbackValue(<PendingMetadataField>{});
+    registerFallbackValue(UploadStopCause.other);
   });
 
   setUp(() {
@@ -276,7 +278,9 @@ void main() {
     when(
       () => mockRepo.markAsUploaded(id, any(), any(), any()),
     ).thenAnswer((_) async => true);
-    when(() => mockRepo.markAsFailed(id)).thenAnswer((_) async => true);
+    when(
+      () => mockRepo.markAsFailed(id, cause: any(named: 'cause')),
+    ).thenAnswer((_) async => true);
     when(() => mockRepo.updateRecording(id, any())).thenAnswer((
       invocation,
     ) async {
@@ -847,7 +851,9 @@ void main() {
 
       await engine.processQueue();
 
-      verify(() => mockRepo.markAsFailed('rec-1')).called(1);
+      verify(
+        () => mockRepo.markAsFailed('rec-1', cause: any(named: 'cause')),
+      ).called(1);
       verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       httpClient.close();
     });

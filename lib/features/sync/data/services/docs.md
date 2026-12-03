@@ -149,6 +149,17 @@ Path: @/lib/features/sync/data/services
   [/lib/core/network/docs.md](../../../../core/network/docs.md); the
   config/contract half throws instead.
 
+- **A transfer that lost the connection says so (ENG-3380).** The uploaders
+  set `UploadResult.lostConnection` when no answer came back (socket, client
+  or timeout error; `TaskConnectionException` on iOS), and the service
+  carries it out as `ResumableUploadResult.failedForNetwork`; the engine then
+  stores the stop cause `noNetwork`. A 403 from the app's server on the
+  upload address or session throws `UploadAddressRefused` (stored as
+  «the project refused», still retried); a 403 from the storage itself is a
+  plain failed transfer. `_requestResumableSession` returns `null` only for a
+  malformed answer and lets transport errors through, so the engine's
+  `guard()` classifies them; the retry decision is the same either way.
+
 - **A malformed upload-response body now also fails closed instead of crashing
   (ENG-153).** The transport reads the server's `upload_url` / `session_uri` /
   `content_type` through `decodeObject` + the `safe_read` leaf readers

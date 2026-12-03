@@ -1,9 +1,10 @@
-import 'dart:async';
+import 'dart:async' as async;
 import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:http/http.dart' as http show ClientException;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -15,6 +16,8 @@ import '../../../../core/errors/app_exception.dart'
         AppException,
         ConflictException,
         ForbiddenException,
+        NetworkException,
+        TimeoutException,
         UnauthorizedException;
 import '../../../../core/network/authenticated_client.dart';
 import '../../../../core/network/response_decoder.dart';
@@ -28,6 +31,7 @@ import '../../../recording/domain/entities/review_flag.dart';
 import '../../../recording/domain/own_server_recording.dart';
 import '../../../recording/domain/repositories/recording_api_repository.dart';
 import '../../../recording/domain/upload_refusal.dart';
+import '../../../recording/domain/upload_stop_cause.dart';
 import '../../../storyteller/data/repositories/local_storyteller_repository.dart';
 import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../domain/repositories/connectivity_service.dart';
@@ -465,9 +469,7 @@ class SyncEngineImpl implements SyncEngine {
         return _UploadOutcome.skipped;
       }
 
-      if (!uploadResult.success) {
-        throw Exception('Upload failed: ${uploadResult.error}');
-      }
+      if (!uploadResult.success) throw uploadResult.failure;
 
       if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
       final confirmBody = <String, dynamic>{};
@@ -513,14 +515,14 @@ class SyncEngineImpl implements SyncEngine {
       // Retry decision by the typed flag (ENG-103), not by exception subtype.
       if (e.retryable) {
         _log.warning('retryable upload failure for $id', e);
-        await _recordingRepo.markAsFailed(id);
+        await _recordingRepo.markAsFailed(id, cause: _stopCauseOf(e));
       } else {
         // Warning, not severe: non-retryable here is dominated by expected
         // conditions (a 403, server validation/conflict), so keep it off the
         // reporter. Genuinely malformed payloads surface via the
         // FormatException arm below.
         _log.warning('permanent upload failure for $id', e, st);
-        await _markPermanentlyFailed(id);
+        await _markPermanentlyFailed(id, cause: _stopCauseOf(e));
       }
     } on FormatException catch (e, st) {
       // Server returned a non-JSON body. Retrying won't help; mark terminal.
@@ -531,10 +533,22 @@ class SyncEngineImpl implements SyncEngine {
       // Exception subtypes → retry. Programmer errors (Error subtypes like
       // TypeError, StateError) are NOT caught here — they propagate as bugs.
       _log.warning('unexpected error uploading $id', e, st);
-      await _recordingRepo.markAsFailed(id);
+      await _recordingRepo.markAsFailed(id, cause: _stopCauseOf(e));
     }
     return _UploadOutcome.failed;
   }
+
+  static UploadStopCause _stopCauseOf(Exception e) => switch (e) {
+    NetworkException() ||
+    TimeoutException() ||
+    SocketException() ||
+    TlsException() ||
+    http.ClientException() ||
+    async.TimeoutException() => UploadStopCause.noNetwork,
+    ForbiddenException() ||
+    UploadAddressRefused() => UploadStopCause.projectRefused,
+    _ => UploadStopCause.other,
+  };
 
   static DateTime? _sendTimeOf(Map<String, dynamic> confirmData) =>
       switch (confirmData['uploaded_at']) {
@@ -668,7 +682,7 @@ class SyncEngineImpl implements SyncEngine {
           fromId: row.id,
           toId: serverId,
         );
-      } on TimeoutException catch (e) {
+      } on async.TimeoutException catch (e) {
         _log.warning('timeout syncing storyteller ${row.id}', e);
         await _storytellerRepo.markFailed(row.id);
       } on SocketException catch (e) {
@@ -905,11 +919,13 @@ class SyncEngineImpl implements SyncEngine {
   Future<void> _markPermanentlyFailed(
     String id, {
     String status = 'failed_exhausted',
+    UploadStopCause? cause,
   }) async {
     await _recordingRepo.updateRecording(
       id,
       LocalRecordingsCompanion(
         uploadStatus: Value(status),
+        uploadStopCause: Value(cause?.stored),
         retryCount: const Value(kMaxUploadRetries),
         lastRetryAt: Value(DateTime.now()),
       ),
