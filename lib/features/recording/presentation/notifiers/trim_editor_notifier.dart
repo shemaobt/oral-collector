@@ -206,8 +206,10 @@ class TrimEditorNotifier
   }
 
   void undoLastDivision() {
-    if (state.splitPoints.isEmpty) return;
-    setSplitPoints(state.splitPoints.sublist(0, state.splitPoints.length - 1));
+    final counted = state.countedSplits;
+    final last = state.splitPoints.lastIndexWhere(counted.contains);
+    if (last < 0) return;
+    setSplitPoints([...state.splitPoints]..removeAt(last));
   }
 
   /// Returns false when the "at least one segment" guard blocks the exclusion
@@ -257,41 +259,30 @@ class TrimEditorNotifier
 
   void setStart(double fraction) {
     final latest = state.endFraction - minSplitGapFraction(state.totalDuration);
-    final moved = _applyIfSomethingStaysKept(
+    _applyIfSomethingStaysKept(
       state.copyWith(
         startFraction: _snapToRangeEdge(
           fraction,
         ).clamp(0.0, math.max(0.0, latest)),
       ),
     );
-    if (moved) _dropDivisionsBeyondEnds();
   }
 
   void setEnd(double fraction) {
     final earliest =
         state.startFraction + minSplitGapFraction(state.totalDuration);
-    final moved = _applyIfSomethingStaysKept(
+    _applyIfSomethingStaysKept(
       state.copyWith(
         endFraction: _snapToRangeEdge(
           fraction,
         ).clamp(math.min(1.0, earliest), 1.0),
       ),
     );
-    if (moved) _dropDivisionsBeyondEnds();
-  }
-
-  void _dropDivisionsBeyondEnds() {
-    final gap = minSplitGapFraction(state.totalDuration) - 1e-9;
-    final inside = [
-      for (final p in state.splitPoints)
-        if (p >= state.startFraction + gap && p <= state.endFraction - gap) p,
-    ];
-    if (inside.length < state.splitPoints.length) setSplitPoints(inside);
   }
 
   double _snapToRangeEdge(double fraction) => snapToBoundary(
     fraction,
-    boundaryPointsOf(const [], state.excludedRanges),
+    boundaryPointsOf(state.splitPoints, state.excludedRanges),
     minSplitGapFraction(state.totalDuration),
   );
 

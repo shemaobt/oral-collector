@@ -278,14 +278,17 @@ Path: @/lib/features/recording/presentation/notifiers
     taken back a part is out only when all the audio it covers was out, so
     a division never changes which audio is kept), `divideAt` (at the
     playhead, refused within 250 ms of a division or the kept ends, or
-    inside a stretch taken out) and `undoLastDivision`, `toggleExclude` and `confirmExcludedRange` (which first snaps
+    inside a stretch taken out) and `undoLastDivision` (the last division
+    that counts), `toggleExclude` and `confirmExcludedRange` (which first snaps
     each range edge to a boundary within 250 ms; both return `false`
     when nothing would be kept, counting excluded ranges as well as excluded
     segments, so the widget surfaces the snackbar),
     `setStart`/`setEnd` (the ends of the recording, kept at least 250 ms
     apart; they join the decision's `removedRanges` only when the save is
-    decided, never `excludedRanges`; a division they leave within 250 ms of
-    an end, or outside them, is taken away),
+    decided, never `excludedRanges`; an end let go within 250 ms of a
+    division or a stretch's edge lands on it; an end never takes a division
+    away: one on or outside the ends does not count, in `countedSplits` or
+    `divisionParts`, and counts again when the end comes back),
     `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `clearAllSplits`
     (marks and excluded segments; excluded ranges stay) and
     `restoreAllExcluded` (excluded segments and ranges), and `bringBack`
