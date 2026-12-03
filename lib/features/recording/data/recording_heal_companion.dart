@@ -40,9 +40,7 @@ LocalRecordingsCompanion buildHealMetadataCompanion({
     uploadStatus: hasServerGcs
         ? Value(server.uploadStatus)
         : const Value.absent(),
-    uploadedAt: server.uploadedAt == null
-        ? const Value.absent()
-        : Value(server.uploadedAt),
+    uploadedAt: Value.absentIfNull(server.uploadedAt),
     userId: healIfCorrupted(server.userId),
     description: healIfCorrupted(server.description),
     storytellerId: healIfCorrupted(server.storytellerId),

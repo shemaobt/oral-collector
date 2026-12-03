@@ -121,7 +121,8 @@ Path: @/lib/features/recording/presentation/notifiers
     `_loadRecording`. The resolution stays **row-typed internally** because the
     heal path and the server fallback still operate on rows: native resolves a
     `LocalRecording` local-by-id → local-by-server-id, then (online, when the row
-    has a serverId but is missing `gcsUrl`/`userId`) heals it via
+    has a serverId but is missing `gcsUrl`/`userId`, or is sent with no send
+    time) heals it via
     `buildHealMetadataCompanion`
     ([../../data/recording_heal_companion.dart](../../data/recording_heal_companion.dart)),
     then (online, still no row) falls back to a server fetch mapped through

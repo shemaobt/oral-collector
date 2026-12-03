@@ -86,6 +86,23 @@ void main() {
         expect(find.text(line), findsOneWidget);
       });
     }
+
+    for (final (name, sentAt) in [
+      ('late at night', DateTime(2026, 12, 2, 22, 30)),
+      ('early in the morning', DateTime(2026, 12, 2, 0, 10)),
+    ]) {
+      testWidgets('$name, on the phone\'s day', (tester) async {
+        final recording = _recording(
+          DateTime(2026, 11, 2),
+          uploadedAt: sentAt.toUtc(),
+        );
+        final now = sentAt.add(const Duration(hours: 1));
+        await _pump(tester, recording, now: () => now);
+        const line = 'Sent · 1 h ago';
+
+        expect(find.text(line), findsOneWidget);
+      });
+    }
   });
 
   testWidgets('a recording that needs the person has no state line', (

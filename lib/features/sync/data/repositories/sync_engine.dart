@@ -536,8 +536,6 @@ class SyncEngineImpl implements SyncEngine {
     return _UploadOutcome.failed;
   }
 
-  /// Only shown to the person, so an answer that does not parse falls back to
-  /// the device clock instead of failing a send the server already accepted.
   static DateTime? _sendTimeOf(Map<String, dynamic> confirmData) =>
       switch (confirmData['uploaded_at']) {
         final String at => DateTime.tryParse(at),
