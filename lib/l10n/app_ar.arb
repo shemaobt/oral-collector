@@ -235,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "إيقاف",
   "recording_notFound": "التسجيل غير موجود",
-  "recording_unknownGenre": "نوع غير معروف",
   "recording_splitRecording": "تحرير التسجيل",
   "recording_moveCategory": "نقل الفئة",
   "recording_downloadAudio": "تحميل الصوت",
@@ -721,7 +720,6 @@
   "recording_addAlternative": "إضافة تصنيف بديل",
   "recording_removeSecondary": "إزالة التصنيف البديل",
   "recording_secondaryRemoved": "تمت إزالة التصنيف البديل",
-  "recording_secondaryUpdated": "تم تحديث التصنيف البديل",
   "recording_secondaryCollisionBanner": "هذا التسجيل له نفس التصنيف الأساسي والثانوي. امسح الثانوي أو غيّر الأساسي للمزامنة.",
   "recording_clearSecondary": "مسح الثانوي",
   "recording_unclassified": "غير مصنف",
@@ -1162,5 +1160,6 @@
   "recording_recordedOn": "تاريخ التسجيل",
   "recording_part": "الجزء",
   "recording_partOfCount": "{index} من {count}",
-  "recording_splitOrigin": "مقسّم من"
+  "recording_splitOrigin": "مقسّم من",
+  "recording_alsoClassifiedAsLine": "مصنّف أيضًا كـ {classification}"
 }

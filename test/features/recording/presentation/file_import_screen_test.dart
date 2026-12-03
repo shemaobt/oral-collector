@@ -446,7 +446,7 @@ void main() {
     router.pop();
     await tester.pumpAndSettle();
     gate.complete(false);
-    for (var i = 0; i < 250 && conversions < 2; i++) {
+    for (var i = 0; i < 20; i++) {
       await tester.runAsync(() => Future<void>.delayed(Durations.short1));
       await tester.pump(Durations.short1);
     }

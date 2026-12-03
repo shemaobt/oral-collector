@@ -774,9 +774,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_notFound => 'रिकॉर्डिंग नहीं मिली';
 
   @override
-  String get recording_unknownGenre => 'अज्ञात विधा';
-
-  @override
   String get recording_splitRecording => 'रिकॉर्डिंग संपादित करें';
 
   @override
@@ -2410,9 +2407,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_secondaryRemoved => 'वैकल्पिक वर्गीकरण हटा दिया गया';
 
   @override
-  String get recording_secondaryUpdated => 'वैकल्पिक वर्गीकरण अद्यतन किया गया';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'इस रिकॉर्डिंग की प्राथमिक और द्वितीयक वर्गीकरण समान हैं। समन्वयित करने के लिए द्वितीयक को साफ करें या प्राथमिक को बदलें।';
 
@@ -3505,4 +3499,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'इससे विभाजित';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'इस रूप में भी वर्गीकृत: $classification';
+  }
 }

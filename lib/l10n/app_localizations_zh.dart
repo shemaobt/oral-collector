@@ -751,9 +751,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_notFound => '未找到录音';
 
   @override
-  String get recording_unknownGenre => '未知体裁';
-
-  @override
   String get recording_splitRecording => '编辑录音';
 
   @override
@@ -2310,9 +2307,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_secondaryRemoved => '替代分类已移除';
 
   @override
-  String get recording_secondaryUpdated => '替代分类已更新';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       '此录音的主要和次要分类相同。清除次要分类或更改主要分类以进行同步。';
 
@@ -3335,4 +3329,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => '拆分自';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return '同时归类为$classification';
+  }
 }

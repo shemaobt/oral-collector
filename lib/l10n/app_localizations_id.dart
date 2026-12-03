@@ -767,9 +767,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_notFound => 'Rekaman tidak ditemukan';
 
   @override
-  String get recording_unknownGenre => 'Genre tidak dikenal';
-
-  @override
   String get recording_splitRecording => 'Edit Rekaman';
 
   @override
@@ -2398,9 +2395,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_secondaryRemoved => 'Klasifikasi alternatif dihapus';
 
   @override
-  String get recording_secondaryUpdated => 'Klasifikasi alternatif diperbarui';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'Rekaman ini memiliki klasifikasi primer dan sekunder yang sama. Hapus yang sekunder atau ubah yang primer untuk sinkronisasi.';
 
@@ -3484,4 +3478,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Dipisah dari';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Juga diklasifikasikan sebagai $classification';
+  }
 }

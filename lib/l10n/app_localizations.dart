@@ -1466,12 +1466,6 @@ abstract class AppLocalizations {
   /// **'Recording not found'**
   String get recording_notFound;
 
-  /// No description provided for @recording_unknownGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown genre'**
-  String get recording_unknownGenre;
-
   /// No description provided for @recording_splitRecording.
   ///
   /// In en, this message translates to:
@@ -4166,12 +4160,6 @@ abstract class AppLocalizations {
   /// **'Alternative classification removed'**
   String get recording_secondaryRemoved;
 
-  /// No description provided for @recording_secondaryUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Alternative classification updated'**
-  String get recording_secondaryUpdated;
-
   /// No description provided for @recording_secondaryCollisionBanner.
   ///
   /// In en, this message translates to:
@@ -5857,6 +5845,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Split from'**
   String get recording_splitOrigin;
+
+  /// No description provided for @recording_alsoClassifiedAsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Also classified as {classification}'**
+  String recording_alsoClassifiedAsLine(String classification);
 }
 
 class _AppLocalizationsDelegate
