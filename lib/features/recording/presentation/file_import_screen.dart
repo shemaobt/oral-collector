@@ -26,7 +26,6 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/brush_sign.dart';
-import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../../shared/widgets/still_rows.dart';
@@ -163,14 +162,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       await _analyzeCandidates(candidates, unread);
     } catch (e, st) {
       _log.severe('_pickFile failed', e, st);
-      if (mounted) {
-        setState(() => _isAnalyzing = false);
-        final l10n = AppLocalizations.of(context);
-        showErrorNotice(context, e, template: l10n.import_pickError);
-        if (_entries.isEmpty) {
-          popOrGo(context, '/recordings');
-        }
-      }
+      _showOpenFailed(_pickFile);
     } finally {
       _picking = false;
     }
@@ -194,15 +186,22 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       await _analyzeCandidates(candidates, unread);
     } catch (e, st) {
       _log.severe('_handleDrop failed', e, st);
-      if (mounted) {
-        setState(() => _isAnalyzing = false);
-        final l10n = AppLocalizations.of(context);
-        showErrorNotice(context, e, template: l10n.import_pickError);
-        if (_entries.isEmpty) {
-          popOrGo(context, '/recordings');
-        }
-      }
+      _showOpenFailed(() => _handleDrop(files));
     }
+  }
+
+  void _showOpenFailed(Future<void> Function() retry) {
+    if (!mounted) return;
+    setState(() => _isAnalyzing = false);
+    final l10n = AppLocalizations.of(context);
+    showQuickNotice(
+      context,
+      l10n.import_pickFailed,
+      tone: QuickNoticeTone.failed,
+      action: QuickNoticeAction(l10n.common_retry, () {
+        if (mounted) unawaited(retry());
+      }),
+    );
   }
 
   RejectedFile _unread(String name) =>
@@ -514,10 +513,16 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             if (mounted) setState(() => _saveProgress = count);
           },
         );
-      } catch (e) {
+      } catch (e, st) {
+        _log.severe('import save failed', e, st);
         _setSaving(false);
+        final failed = entries.firstWhere(
+          (entry) => !_completedEntryIds.contains(entry.id),
+        );
         notice.show(
-          l10n.import_saveError(friendlyErrorFor(e, l10n)),
+          kIsWeb
+              ? l10n.import_saveError(friendlyErrorFor(e, l10n))
+              : l10n.import_writeFailed(failed.fileName),
           tone: QuickNoticeTone.failed,
           action: kIsWeb
               ? null

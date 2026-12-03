@@ -593,14 +593,6 @@
   "import_selectFile": "Select an audio file to import",
   "import_chooseFile": "Choose File",
   "import_accessFailed": "Could not access selected file",
-  "import_pickError": "Error picking file: {error}",
-  "@import_pickError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "import_saveError": "Error saving file: {error}",
   "@import_saveError": {
     "placeholders": {
@@ -669,6 +661,15 @@
   },
   "import_dropHint": "Drop audio files to import",
   "import_dropActive": "Release to import",
+  "import_pickFailed": "Couldn't open the files.",
+  "import_writeFailed": "{name} didn't go in.",
+  "@import_writeFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "import_didNotOpen": "{count, plural, =1{1 file didn't open: {names}. Use MP3, WAV, M4A or OGG.} other{{count} files didn't open: {names}. Use MP3, WAV, M4A or OGG.}}",
   "@import_didNotOpen": {
     "placeholders": {

@@ -1226,11 +1226,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível acessar o arquivo selecionado';
 
   @override
-  String import_pickError(String error) {
-    return 'Erro ao selecionar arquivo: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Erro ao salvar arquivo: $error';
   }
@@ -1321,6 +1316,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Solte para importar';
+
+  @override
+  String get import_pickFailed => 'Não deu para abrir os arquivos.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name não entrou.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {

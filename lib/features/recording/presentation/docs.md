@@ -208,6 +208,8 @@ Path: @/lib/features/recording/presentation
   per kind (did not open, cannot play on the phone, above 2 GB), each shown as
   an `uncut` quick notice so the next one, and what entered, wait for it. The
   screen stays when nothing entered.
+  A failed picker or, on the phone, a failed write offers «Tentar de novo»; the
+  write retry skips what already entered.
 - Import validation lives in the same kind of seam:
   [./file_import_validation.dart](file_import_validation.dart) holds
   `isImportEntryValid` (genre, register, subcategory-when-the-genre-has-one,

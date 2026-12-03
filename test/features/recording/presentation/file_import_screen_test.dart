@@ -53,10 +53,11 @@ class _FakeRecordingsList extends RecordingsListNotifier {
 }
 
 class _Picker extends FilePicker {
-  _Picker(this.paths, {this.gate});
+  _Picker(this.paths, {this.gate, this.fails = 0});
 
   final List<String> paths;
   final Future<void>? gate;
+  final int fails;
   int calls = 0;
 
   @override
@@ -76,6 +77,7 @@ class _Picker extends FilePicker {
   }) async {
     calls++;
     await gate;
+    if (calls <= fails) throw PlatformException(code: 'unknown_path');
     if (paths.isEmpty) return null;
     return FilePickerResult([
       for (final path in paths)
@@ -317,7 +319,7 @@ void main() {
         throw const FileSystemException('No space left on device');
       });
       final router = await openImport(tester, [wav, m4a], repo: repo);
-      await waitFor(tester, l10nEn.common_retry);
+      await waitFor(tester, l10nEn.import_writeFailed('canto-roca.m4a'));
       final kept = (await rows(tester)).single;
       expect(kept.title, 'relato-aldeia');
 
@@ -368,6 +370,20 @@ void main() {
       'relato-aldeia',
       'terceiro',
     ]);
+  });
+
+  testWidgets('a failed picker stays, and retry opens it again', (
+    tester,
+  ) async {
+    final picker = _Picker([m4a], fails: 1);
+    await openImport(tester, [], picker: picker);
+    await waitFor(tester, l10nEn.import_pickFailed);
+    expect(find.text(l10nEn.import_chooseFiles), findsOneWidget);
+
+    await tester.tap(find.text(l10nEn.common_retry));
+    await waitFor(tester, l10nEn.import_importedCount(1));
+    expect(picker.calls, 2);
+    expect(await rows(tester), hasLength(1));
   });
 
   testWidgets('each kind of refusal is named in turn and the others enter', (

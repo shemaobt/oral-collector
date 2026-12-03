@@ -1218,11 +1218,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_accessFailed => 'Could not access selected file';
 
   @override
-  String import_pickError(String error) {
-    return 'Error picking file: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Error saving file: $error';
   }
@@ -1313,6 +1308,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Release to import';
+
+  @override
+  String get import_pickFailed => 'Couldn\'t open the files.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name didn\'t go in.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {
