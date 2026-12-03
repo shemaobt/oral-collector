@@ -442,7 +442,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get project_newProject => 'Novo projeto';
 
   @override
-  String get project_projectName => 'Nome';
+  String get project_projectName => 'Nome do Projeto';
 
   @override
   String get project_projectNameHint => 'ex. Tradução Bíblica Kosrae';
