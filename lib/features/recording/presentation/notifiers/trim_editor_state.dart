@@ -16,6 +16,8 @@ import '../trim_edit_decision.dart';
 /// No value `==`/`hashCode`: there is no `.distinct()` consumer, and identity
 /// equality reproduces the screen's original `setState` (which rebuilt on every
 /// mutation), so the rebuild cadence is unchanged.
+const Duration kShortestPart = Duration(seconds: 1);
+
 typedef DivisionPart = ({
   int index,
   double start,
@@ -228,11 +230,17 @@ class TrimEditorState {
               for (final p in kept)
                 if (p.segmentIndex == i) p,
             ],
-            out:
-                excludedSegments.contains(i) ||
-                kept.every((p) => p.segmentIndex != i),
+            out: excludedSegments.contains(i) || _becomesNoRecording(kept, i),
           ),
     ];
+  }
+
+  bool _becomesNoRecording(List<KeptPart> kept, int i) {
+    final left = kept
+        .where((p) => p.segmentIndex == i)
+        .fold(Duration.zero, (sum, p) => sum + partEnd(p) - partStart(p));
+    return left == Duration.zero ||
+        (countedSplits.isNotEmpty && left < kShortestPart);
   }
 
   TrimEditDecision get cutDecision => TrimEditDecision(
