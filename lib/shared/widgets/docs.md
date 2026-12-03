@@ -311,7 +311,8 @@ Path: @/lib/shared/widgets
   owns the selection and the gap between options; a screen reader hears each as
   one choice of a group, with title and explanation.
 - **`AppLabelled`** ([app_labelled.dart](app_labelled.dart)) is a form group:
-  its label (13/500, `secondary`) 8px over its piece.
+  its label (13/500, `secondary`) 8px over its piece. A screen reader hears
+  the label with the piece, not as a text of its own.
 
 - **`AppSelector`** ([app_selector.dart](app_selector.dart)) takes a null
   `selectedIndex` for a choice not made yet. It switches between up
