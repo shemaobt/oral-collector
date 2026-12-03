@@ -1339,17 +1339,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count असमर्थित या पठन न योग्य फ़ाइलें छोड़ दी गईं: $names',
-      one: '1 असमर्थित या पठन न योग्य फ़ाइल छोड़ दी: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1430,41 +1419,6 @@ class AppLocalizationsHi extends AppLocalizations {
       locale: localeName,
       other: '$count फ़ाइलें 2 GB से बड़ी थीं: $names.',
       one: '1 फ़ाइल 2 GB से बड़ी थी: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '10 जीबी से बड़ी $count फ़ाइलें छोड़ दी गईं: $names',
-      one: '10 जीबी से बड़ी 1 फ़ाइल छोड़ दी गई: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'असमर्थित ऑडियो कोडेक वाली $count फ़ाइलें छोड़ दी गईं: $names. उन्हें PCM WAV या M4A के रूप में पुनः निर्यात करें.',
-      one:
-          'असमर्थित ऑडियो कोडेक वाली 1 फ़ाइल छोड़ दी गई: $names. इसे PCM WAV या M4A के रूप में पुनः निर्यात करें.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count अपठनीय फ़ाइलें छोड़ दी गईं: $names',
-      one: '1 अपठनीय फ़ाइल छोड़ दी गई: $names',
     );
     return '$_temp0';
   }

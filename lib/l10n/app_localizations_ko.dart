@@ -1284,17 +1284,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '지원되지 않거나 읽을 수 없는 파일 $count개 건너뜀: $names',
-      one: '지원되지 않거나 읽을 수 없는 파일 1개 건너뜀: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1373,40 +1362,6 @@ class AppLocalizationsKo extends AppLocalizations {
       locale: localeName,
       other: '파일 $count개가 2GB를 넘었습니다: $names.',
       one: '파일 1개가 2GB를 넘었습니다: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '10GB가 넘는 파일 $count개 건너뜀: $names',
-      one: '10GB가 넘는 파일 1개 건너뜀: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '지원되지 않는 오디오 코덱이 포함된 파일 $count개 건너뜀: $names. PCM WAV 또는 M4A로 다시 내보내세요.',
-      one: '지원되지 않는 오디오 코덱이 포함된 파일 1개 건너뜀: $names. PCM WAV 또는 M4A로 다시 내보내세요.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '읽을 수 없는 파일 $count개 건너뜀: $names',
-      one: '읽을 수 없는 파일 1개 건너뜀: $names',
     );
     return '$_temp0';
   }

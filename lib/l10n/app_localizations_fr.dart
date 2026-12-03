@@ -1361,18 +1361,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count fichiers non pris en charge ou illisibles ont été ignorés : $names',
-      one: '1 fichier non pris en charge ou illisible a été ignoré : $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1455,41 +1443,6 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count fichiers dépassaient 2 Go : $names.',
       one: '1 fichier dépassait 2 Go : $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fichiers de plus de 10 Go ignorés : $names',
-      one: '1 fichier de plus de 10 Go ignoré : $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count fichiers avec des codecs audio non pris en charge ignorés : $names. Réexportez-les en PCM WAV ou M4A.',
-      one:
-          '1 fichier avec un codec audio non pris en charge ignoré : $names. Réexportez-le en PCM WAV ou M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fichiers illisibles ignorés : $names',
-      one: '1 fichier illisible ignoré : $names',
     );
     return '$_temp0';
   }

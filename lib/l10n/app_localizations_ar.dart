@@ -1328,17 +1328,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'تم تخطي $count ملفات غير مدعومة أو غير قابلة للقراءة: $names',
-      one: 'تم تخطي ملف واحد غير مدعوم أو غير قابل للقراءة: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1429,41 +1418,6 @@ class AppLocalizationsAr extends AppLocalizations {
       few: 'تجاوزت $count ملفات 2 GB: $names.',
       two: 'تجاوز ملفان 2 GB: $names.',
       one: 'تجاوز ملف واحد 2 GB: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'تم تخطي $count ملفات تتجاوز 10 غيغابايت: $names',
-      one: 'تم تخطي ملف واحد يتجاوز 10 غيغابايت: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'تم تخطي $count ملفات بترميزات صوتية غير مدعومة: $names. أعد تصديرها بصيغة PCM WAV أو M4A.',
-      one:
-          'تم تخطي ملف واحد بترميز صوتي غير مدعوم: $names. أعد تصديره بصيغة PCM WAV أو M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'تم تخطي $count ملفات غير قابلة للقراءة: $names',
-      one: 'تم تخطي ملف واحد غير قابل للقراءة: $names',
     );
     return '$_temp0';
   }
