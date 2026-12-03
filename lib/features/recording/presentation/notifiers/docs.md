@@ -122,8 +122,7 @@ Path: @/lib/features/recording/presentation/notifiers
     heal path and the server fallback still operate on rows: native resolves a
     `LocalRecording` local-by-id → local-by-server-id, then (online, when the row
     has a serverId but is missing `gcsUrl`/`userId`, or is sent with no send
-    time — ENG-3379, so one read fills it and no later opening asks again; offline
-    or on a failure the page says nothing and the next opening asks) heals it via
+    time) heals it via
     `buildHealMetadataCompanion`
     ([../../data/recording_heal_companion.dart](../../data/recording_heal_companion.dart)),
     then (online, still no row) falls back to a server fetch mapped through

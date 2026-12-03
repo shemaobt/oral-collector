@@ -612,8 +612,10 @@ void main() {
     ]) {
       test('$name opens without it and asks on the next opening', () async {
         await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
-        final failing = _FakeApiRepo(getRecordingError: error);
-        final c = makeContainer(isOnline: isOnline, api: failing);
+        final c = makeContainer(
+          isOnline: isOnline,
+          api: _FakeApiRepo(getRecordingError: error),
+        );
 
         await notifierOf(c).load();
 

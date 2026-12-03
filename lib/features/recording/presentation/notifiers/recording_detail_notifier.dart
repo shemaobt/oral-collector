@@ -238,7 +238,7 @@ class RecordingDetailNotifier
 
   bool _needsSendTime(LocalRecording r) =>
       r.uploadedAt == null &&
-      const {'uploaded', 'verified'}.contains(r.uploadStatus);
+      serverHasRecording(serverId: r.serverId, uploadStatus: r.uploadStatus);
 
   Future<void> _resolveStoryteller(LocalRecordingEntity recording) async {
     final id = recording.storytellerId;

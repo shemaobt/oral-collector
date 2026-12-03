@@ -916,6 +916,7 @@ class LocalRecordingRepository {
           LocalRecordingsCompanion(
             localFilePath: Value(localFilePath),
             reviewFlagsJson: Value(encodeReviewFlags(recording.reviewFlags)),
+            uploadedAt: Value.absentIfNull(recording.uploadedAt),
           ),
         );
       } else {
@@ -954,6 +955,7 @@ class LocalRecordingRepository {
                 reviewFlagsJson: Value(
                   encodeReviewFlags(recording.reviewFlags),
                 ),
+                uploadedAt: Value(recording.uploadedAt),
               ),
             );
       }
