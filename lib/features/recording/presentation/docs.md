@@ -220,10 +220,11 @@ Path: @/lib/features/recording/presentation
   write retry skips what already entered.
 - Import validation lives in the same kind of seam:
   [./file_import_validation.dart](file_import_validation.dart) holds
-  `isImportEntryValid` (genre, register, subcategory-when-the-genre-has-one,
-  and — since ENG-354 — a description that passes `isDescriptionSufficient`
+  `isImportEntryValid`: only a description that passes `isDescriptionSufficient`
   from
-  [../../../shared/utils/recording_description.dart](../../../shared/utils/recording_description.dart)).
+  [../../../shared/utils/recording_description.dart](../../../shared/utils/recording_description.dart)
+  (ENG-3199). A file sent without a genre goes up `unclassified` and waits in
+  «Falta algo».
   `_onSavePressed` is the only route into `_save`, and it is **all-or-nothing**:
   if any entry fails, every failing entry is flagged, the first is scrolled
   into view, a snackbar reports how many files are short, and nothing is
