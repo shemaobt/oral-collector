@@ -790,7 +790,8 @@ Path: @/lib/features/recording/data/repositories
   recording numbers its next segment after the highest index among the files
   it continues, not after their count: a list with a gap would otherwise
   reopen, and empty, a file it already holds.
-  Loading a recording to continue it runs the same repair first, so a piece
+  Loading a recording to continue it, and saving it from «Para salvar»,
+  run the same repair first, so a piece
   whose append failed in this run, or that an older build left unlisted, is
   attached before the sweep could delete it. Only for a session with no
   finished file, for the reason above.

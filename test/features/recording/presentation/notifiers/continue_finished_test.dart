@@ -799,21 +799,26 @@ void main() {
     }
   });
 
+  Future<String> stopWithTheDiskFull() async {
+    container.dispose();
+    container = start(diskFull: true);
+    await notifier().startRecording('gen_narrative', '', projectId: 'p1');
+    final id = container.read(recordingSessionNotifierProvider).sessionId!;
+    for (var i = 0; i < 121; i++) {
+      pcm.add(Uint8List(32000));
+      await pumpEventQueue();
+    }
+    expect(await notifier().stopRecording(), isNull);
+    await container.read(recoveryCoordinatorProvider).refresh();
+    return id;
+  }
+
   test(
     'a piece whose append failed, with the disk still full at the stop, '
     'is in the recording once and still on the disk once it is loaded',
     () async {
-      container.dispose();
-      container = start(diskFull: true);
-      await notifier().startRecording('gen_narrative', '', projectId: 'p1');
-      final id = container.read(recordingSessionNotifierProvider).sessionId!;
-      for (var i = 0; i < 121; i++) {
-        pcm.add(Uint8List(32000));
-        await pumpEventQueue();
-      }
+      final id = await stopWithTheDiskFull();
 
-      expect(await notifier().stopRecording(), isNull);
-      await container.read(recoveryCoordinatorProvider).refresh();
       await notifier().loadInterruptedSession(id);
 
       final pieces = [
@@ -833,4 +838,17 @@ void main() {
       }
     },
   );
+
+  test('«Salvar» on a recording whose append failed, once the disk is free, '
+      'keeps every piece of it', () async {
+    final id = await stopWithTheDiskFull();
+    container.dispose();
+    container = start();
+
+    final result = await container
+        .read(interruptedSessionsNotifierProvider.notifier)
+        .save(id);
+
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(121, 0.2));
+  });
 }
