@@ -4,8 +4,11 @@
 /// paths (web + native) and load resolution are characterized without a device.
 library;
 
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
@@ -162,6 +165,7 @@ ServerRecording _serverRecording(String id) => ServerRecording(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late AppDatabase db;
   late LocalRecordingRepository repo;
 
@@ -171,7 +175,10 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<LocalRecording> seed({String? serverId}) async {
+  Future<LocalRecording> seed({
+    String? serverId,
+    String localFilePath = '/audio/in.m4a',
+  }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
         id: const Value(recordingId),
@@ -185,7 +192,7 @@ void main() {
         durationSeconds: const Value(30.0),
         fileSizeBytes: const Value(1000),
         format: const Value('m4a'),
-        localFilePath: const Value('/audio/in.m4a'),
+        localFilePath: Value(localFilePath),
         uploadStatus: const Value('local'),
         cleaningStatus: const Value('cleaned'),
         serverId: Value(serverId),
@@ -229,6 +236,7 @@ void main() {
               localRepo: localRepo,
               apiRepo: apiRepo,
               triggerUpload: triggerUpload,
+              trashParent: trashParent,
             ),
           ),
         if (capturePersister != null)
@@ -859,39 +867,6 @@ void main() {
       });
     });
 
-    test('native with cut points is still a split: the original is replaced '
-        'by its segments', () async {
-      await seed(serverId: 'srv-1');
-      final api = _FakeApiRepo(serverRecordings: {'srv-1'});
-      final c = makeContainer(
-        api: api,
-        useRealSplitPersister: true,
-        exporter: _ExporterSpy.returning(const [
-          SplitSegmentSpec(
-            id: 'c0',
-            title: 'Story (1/2)',
-            localFilePath: '/out/0.m4a',
-            durationSeconds: 5,
-            fileSizeBytes: 10,
-          ),
-          SplitSegmentSpec(
-            id: 'c1',
-            title: 'Story (2/2)',
-            localFilePath: '/out/1.m4a',
-            durationSeconds: 5,
-            fileSizeBytes: 10,
-          ),
-        ]),
-      );
-      await prepareEditableState(c);
-
-      await notifierOf(c).saveSplit(isWeb: false, localeTag: 'en');
-
-      final all = await repo.getAllLocalRecordings();
-      expect(all.map((r) => r.id), unorderedEquals(['c0', 'c1']));
-      expect(api.serverRecordings, isEmpty);
-    });
-
     List<List<Object>> exported(_ExporterSpy e) => [
       for (final s in e.segments!)
         [
@@ -902,10 +877,19 @@ void main() {
         ],
     ];
 
-    test('saved as parts, a cut start and a part taken out leave the parts '
-        'kept in place of the original, with its details unless a part has '
-        'its own', () async {
-      await seed(serverId: 'srv-1');
+    test('native with cut points is still a split: the original is replaced '
+        'by its parts kept, whatever «Cortar» took off, with its details '
+        'unless a part has its own, and its audio in the trash', () async {
+      final docs = Directory.systemTemp.createTempSync('parts_save_');
+      addTearDown(() => docs.deleteSync(recursive: true));
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final original = File('${docs.path}/in.m4a')..writeAsBytesSync([1, 2]);
+      final other = File('${docs.path}/other.m4a')..writeAsBytesSync([3]);
+      await seed(serverId: 'srv-1', localFilePath: original.path);
       final api = _FakeApiRepo(serverRecordings: {'srv-1'});
       final exporter = _ExporterSpy.writing();
       final c = makeContainer(
@@ -954,6 +938,12 @@ void main() {
       );
       expect(api.serverRecordings, isEmpty);
       expect((outcome as TrimSaveSucceeded).keptCount, 2);
+      expect(original.existsSync(), isFalse);
+      expect(other.existsSync(), isTrue);
+      expect([
+        for (final f in Directory('${docs.path}/.trash').listSync())
+          f.path.split('/').last.replaceFirst(RegExp(r'^\d+_'), ''),
+      ], unorderedEquals(['in.m4a', 'in.m4a.json']));
     });
 
     test('saved as parts, a stretch taken out stays inside its part', () async {
@@ -975,6 +965,27 @@ void main() {
           [30, 50],
         ],
         [90, 180],
+      ]);
+      expect(await repo.getAllLocalRecordings(), hasLength(2));
+    });
+
+    test('saved as parts, a stretch across a division leaves each part, and '
+        'a part left with no audio is not saved', () async {
+      await seed();
+      final exporter = _ExporterSpy.writing();
+      final c = makeContainer(exporter: exporter, useRealSplitPersister: true);
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c)
+        ..completeLoad(totalDuration: const Duration(minutes: 3))
+        ..divideAt(const Duration(seconds: 60))
+        ..divideAt(const Duration(seconds: 70))
+        ..confirmExcludedRange(startFraction: 55 / 180, endFraction: 75 / 180);
+
+      await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect(exported(exporter), [
+        [0, 55],
+        [75, 180],
       ]);
       expect(await repo.getAllLocalRecordings(), hasLength(2));
     });
