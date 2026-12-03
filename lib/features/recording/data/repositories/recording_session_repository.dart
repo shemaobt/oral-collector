@@ -191,6 +191,24 @@ class RecordingSessionRepository {
     await _db.update(_db.recordingSessions).replace(session);
   }
 
+  Future<void> keepJoined(
+    String sessionId, {
+    required String filePath,
+    required double durationSeconds,
+  }) async {
+    await (_db.update(
+      _db.recordingSessions,
+    )..where((t) => t.id.equals(sessionId))).write(
+      RecordingSessionsCompanion(
+        finalizedAudioPath: Value(filePath),
+        finalizedDurationSeconds: Value(durationSeconds),
+        segmentPathsJson: const Value('[]'),
+        totalDurationSeconds: Value(durationSeconds),
+        lastSegmentIndex: const Value(-1),
+      ),
+    );
+  }
+
   Future<void> continueFrom(
     String sessionId,
     List<String> segmentPaths,

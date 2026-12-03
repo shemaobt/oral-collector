@@ -76,7 +76,6 @@ class RecordingFinalizationService {
             if (p.basename(path) != p.basename(finishedHead)) path,
         ],
         totalDuration: totalDuration,
-        deleteSources: deleteSources,
         onStage: onStage,
       );
     }
@@ -162,7 +161,6 @@ class RecordingFinalizationService {
     required String head,
     required List<String> pieces,
     required Duration totalDuration,
-    required bool deleteSources,
     void Function(FinalizationStage stage)? onStage,
   }) async {
     final headIsWav = _isWav(head);
@@ -191,11 +189,6 @@ class RecordingFinalizationService {
         );
         if (copied == null) throw FinishedJoinFailed(sessionId);
         joined = copied;
-      }
-      if (deleteSources) {
-        for (final piece in pieces) {
-          unawaited(_deleteFileSafe(piece));
-        }
       }
       return _outcome(joined, sessionId, totalDuration);
     } finally {
