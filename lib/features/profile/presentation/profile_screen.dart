@@ -263,7 +263,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     ],
                     if (appVersion.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: SpacingScale.s4),
+                        padding: EdgeInsets.only(
+                          top:
+                              (onPhone ? _pageGap : SpacingScale.s24) +
+                              SpacingScale.s4,
+                        ),
                         child: Text(
                           l10n.profile_version(appVersion),
                           textAlign: TextAlign.center,
