@@ -317,7 +317,7 @@ void main() {
   });
 
   testWidgets(
-    'a retry budget spent on transport errors keeps today\'s sentence',
+    'a retry budget spent on transport errors says the internet was missing',
     (tester) async {
       await tester.runAsync(() async {
         await insertRecording(
@@ -330,7 +330,7 @@ void main() {
       });
       await tester.pump();
 
-      expect(find.text(_exhausted), findsOneWidget);
+      expect(find.text('$_exhausted\nFaltou internet.'), findsOneWidget);
     },
   );
 

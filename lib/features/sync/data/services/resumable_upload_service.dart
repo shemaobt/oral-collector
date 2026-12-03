@@ -29,12 +29,14 @@ class ResumableUploadResult {
   final String? error;
   final String? clientCrc32c;
   final String? gcsCrc32c;
+  final bool failedForNetwork;
 
   const ResumableUploadResult({
     required this.success,
     this.error,
     this.clientCrc32c,
     this.gcsCrc32c,
+    this.failedForNetwork = false,
   });
 
   bool get pausedByRecording => error == pausedByRecordingError;
@@ -222,6 +224,7 @@ class ResumableUploadService {
         success: false,
         error:
             'GCS PUT failed (${result.statusCode}): ${result.responseBody ?? result.errorReason ?? ''}',
+        failedForNetwork: result.lostConnection,
       );
     }
 
@@ -374,6 +377,7 @@ class ResumableUploadService {
           success: false,
           error:
               'Chunk upload failed (${result.statusCode}): ${result.errorReason ?? result.responseBody ?? ''}',
+          failedForNetwork: result.lostConnection,
         );
       }
       chunkIndex++;
@@ -694,6 +698,12 @@ class ResumableUploadService {
       }
       return sessionUri;
     } on UnauthorizedException {
+      rethrow;
+    } on SocketException {
+      rethrow;
+    } on http.ClientException {
+      rethrow;
+    } on TimeoutException {
       rethrow;
     } on Exception {
       return null;

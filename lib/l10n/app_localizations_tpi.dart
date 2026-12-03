@@ -978,6 +978,13 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Salim i stop bihain long planti traim. Yu inap traim gen.';
 
   @override
+  String get recording_uploadStoppedNoNetwork => 'I no gat intanet.';
+
+  @override
+  String get recording_uploadStoppedProjectRefused =>
+      'Projek i no larim yu salim.';
+
+  @override
   String get recording_fileMissingMessage =>
       'Odio fail bilong dispela rekod i no stap moa long dispela masin, olsem na yu no inap salim.';
 

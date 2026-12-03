@@ -14,6 +14,7 @@
 /// arithmetic in `local_recording_repository_retry_budget_test.dart`.
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -29,9 +30,11 @@ import 'package:oral_collector/core/config/upload_retry_policy.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/upload_stop_cause.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../support/sync_engine_api.dart';
 
@@ -78,6 +81,8 @@ void main() {
       String localFilePath, {
       String uploadStatus = 'local',
       int retryCount = 0,
+      String? serverId,
+      int fileSizeBytes = 0,
     }) async {
       await db
           .into(db.localRecordings)
@@ -96,6 +101,8 @@ void main() {
               ),
               uploadStatus: Value(uploadStatus),
               retryCount: Value(retryCount),
+              serverId: Value(serverId),
+              fileSizeBytes: Value(fileSizeBytes),
               recordedAt: DateTime.utc(2026, 5, 1),
             ),
           );
@@ -205,5 +212,108 @@ void main() {
         httpClient.close();
       },
     );
+
+    group('the cause of the stop', () {
+      Future<(String, int, UploadStopCause?)> stateOf(String id) async {
+        final entity = (await repo.getRecordingEntityById(id))!;
+        return (entity.uploadStatus, entity.retryCount, entity.uploadStopCause);
+      }
+
+      Future<void> lastAttempt(
+        MockClient httpClient, {
+        String? serverId,
+        int fileBytes = 1,
+      }) async {
+        SharedPreferences.setMockInitialValues({});
+        final file = File('${tempDir.path}/rec.m4a')
+          ..writeAsBytesSync(List.filled(fileBytes, 0));
+        await insertUploadable(
+          'rec-1',
+          file.path,
+          uploadStatus: 'failed',
+          retryCount: kMaxUploadRetries - 1,
+          serverId: serverId,
+          fileSizeBytes: fileBytes,
+        );
+        await buildEngine(httpClient).processQueue();
+        httpClient.close();
+      }
+
+      for (final (name, lostConnection) in <(String, Exception)>[
+        ('no connection', const SocketException('Network is unreachable')),
+        ('a dropped connection', http.ClientException('Connection closed')),
+        ('a timeout', TimeoutException('no answer')),
+      ]) {
+        test('the server never answering, by $name, stops it for lack of '
+            'network', () async {
+          await lastAttempt(MockClient((_) async => throw lostConnection));
+
+          expect(await stateOf('rec-1'), (
+            'failed_exhausted',
+            kMaxUploadRetries,
+            UploadStopCause.noNetwork,
+          ));
+        });
+      }
+
+      test('the audio transfer losing the connection stops it for lack of '
+          'network', () async {
+        await lastAttempt(
+          serverId: 'srv-1',
+          MockClient((request) async {
+            if (request.url.path == '/api/oc/recordings/upload-url') {
+              return http.Response(
+                '{"upload_url": "https://storage.googleapis.com/b/put"}',
+                200,
+              );
+            }
+            throw const SocketException('Network is unreachable');
+          }),
+        );
+
+        expect((await stateOf('rec-1')).$3, UploadStopCause.noNetwork);
+      });
+
+      test('a large audio that cannot open its upload session stops it for '
+          'lack of network', () async {
+        await lastAttempt(
+          serverId: 'srv-1',
+          fileBytes: 5 * 1024 * 1024 + 1,
+          MockClient((_) async => throw const SocketException('unreachable')),
+        );
+
+        expect((await stateOf('rec-1')).$3, UploadStopCause.noNetwork);
+      });
+
+      test('the server forbidding the send stops it at once, refused by the '
+          'project', () async {
+        final file = File('${tempDir.path}/rec.m4a')..writeAsBytesSync([0]);
+        await insertUploadable('rec-1', file.path);
+        final httpClient = MockClient(
+          (_) async => http.Response('{"detail": "forbidden"}', 403),
+        );
+
+        await buildEngine(httpClient).processQueue();
+        httpClient.close();
+
+        expect(await stateOf('rec-1'), (
+          'failed_exhausted',
+          kMaxUploadRetries,
+          UploadStopCause.projectRefused,
+        ));
+      });
+
+      test('any other failure stops it with no named cause', () async {
+        await lastAttempt(
+          MockClient((_) async => http.Response('{"detail": "boom"}', 500)),
+        );
+
+        expect(await stateOf('rec-1'), (
+          'failed_exhausted',
+          kMaxUploadRetries,
+          UploadStopCause.other,
+        ));
+      });
+    });
   });
 }

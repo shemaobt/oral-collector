@@ -1808,6 +1808,18 @@ abstract class AppLocalizations {
   /// **'The upload stopped after several attempts. You can try again.'**
   String get recording_uploadExhaustedMessage;
 
+  /// No description provided for @recording_uploadStoppedNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'There was no internet.'**
+  String get recording_uploadStoppedNoNetwork;
+
+  /// No description provided for @recording_uploadStoppedProjectRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The project did not let it be sent.'**
+  String get recording_uploadStoppedProjectRefused;
+
   /// No description provided for @recording_fileMissingMessage.
   ///
   /// In en, this message translates to:

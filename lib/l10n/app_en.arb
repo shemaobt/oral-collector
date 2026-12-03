@@ -467,6 +467,8 @@
     "description": "Mark on a recording whose metadata edit spent its whole retry budget (ENG-405). Unlike the other two refusals this one is recoverable from the phone: a fresh edit revives the row with a new budget (markMetadataPending), so the label names that exit rather than only reporting the spent budget — the same reason recording_uploadExhaustedMessage says a retry is possible."
   },
   "recording_uploadExhaustedMessage": "The upload stopped after several attempts. You can try again.",
+  "recording_uploadStoppedNoNetwork": "There was no internet.",
+  "recording_uploadStoppedProjectRefused": "The project did not let it be sent.",
   "recording_fileMissingMessage": "The audio file for this recording is no longer on this device, so it can't be uploaded.",
   "recording_duplicateTitleTitle": "Name already used",
   "recording_duplicateTitleMessage": "An audio named \"{title}\" already exists in this project. Choose another name.",
