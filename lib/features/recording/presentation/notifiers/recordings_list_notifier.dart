@@ -564,8 +564,12 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       }
       return DeleteRecordingResult.ok;
     } finally {
+      final held = state.unnarrowed;
       state = state.copyWith(
         recordings: _withoutDeleted(state.recordings, _fetchGeneration),
+        unnarrowed: held == null
+            ? null
+            : _withoutDeleted(held, _fetchGeneration),
         leaving: state.leaving.difference(keys),
       );
     }
