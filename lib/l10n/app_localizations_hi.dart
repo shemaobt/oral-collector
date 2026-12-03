@@ -2544,8 +2544,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_stageShortCompressing => 'संपीड़न';
 
   @override
+  String get recording_savedQualityReduced =>
+      'सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।';
+
+  @override
   String get recording_savingPleaseWait =>
-      'आपकी रिकॉर्डिंग सहेजी जा रही है — कृपया एक क्षण प्रतीक्षा करें।';
+      'रिकॉर्डिंग सहेजी जा रही है। थोड़ा रुकें।';
 
   @override
   String get profile_defaultMicrophone => 'डिफ़ॉल्ट माइक्रोफ़ोन';

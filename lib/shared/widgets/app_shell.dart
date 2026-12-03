@@ -14,6 +14,7 @@ import '../../features/recording/presentation/notifiers/interrupted_sessions_not
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_state.dart';
 import '../../features/recording/presentation/widgets/leave_recording_dialog.dart';
+import '../../features/recording/presentation/widgets/reduced_quality_notice.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_shell/floating_nav_bar.dart';
 import 'app_shell/recording_band.dart';
@@ -190,6 +191,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(recordingSessionNotifierProvider.notifier).acknowledgeAutoStop();
+      noticeReducedQuality(context, stopped);
       unawaited(router.push('/record-flow', extra: stopped));
     });
   }

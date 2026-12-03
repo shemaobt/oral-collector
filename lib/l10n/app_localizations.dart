@@ -4382,10 +4382,16 @@ abstract class AppLocalizations {
   /// **'COMPRESSING'**
   String get recording_stageShortCompressing;
 
+  /// Quick notice when a stopped recording was saved with reduced sound quality
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. The sound may have lost quality.'**
+  String get recording_savedQualityReduced;
+
   /// Snackbar shown when the user taps a navigation tab while audio is being finalized
   ///
   /// In en, this message translates to:
-  /// **'Saving your recording — please wait a moment.'**
+  /// **'Saving the recording. Wait a moment.'**
   String get recording_savingPleaseWait;
 
   /// No description provided for @profile_defaultMicrophone.

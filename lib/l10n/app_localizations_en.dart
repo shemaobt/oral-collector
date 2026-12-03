@@ -2545,8 +2545,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_stageShortCompressing => 'COMPRESSING';
 
   @override
+  String get recording_savedQualityReduced =>
+      'Saved. The sound may have lost quality.';
+
+  @override
   String get recording_savingPleaseWait =>
-      'Saving your recording — please wait a moment.';
+      'Saving the recording. Wait a moment.';
 
   @override
   String get profile_defaultMicrophone => 'Default microphone';
