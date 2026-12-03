@@ -17,6 +17,7 @@ import '../domain/repositories/recording_api_repository.dart';
 import 'repositories/local_recording_repository.dart';
 import 'repositories/recording_api_repository_impl.dart';
 import 'repositories/recording_session_repository.dart';
+import 'services/audio_probe.dart';
 import 'services/direct_recording_uploader.dart';
 
 final recordingApiRepositoryProvider = Provider<RecordingApiRepository>((ref) {
@@ -126,3 +127,5 @@ final compressToM4aProvider =
     Provider<Future<bool> Function(String input, String output)>(
       (_) => ffmpeg_ops.compressToM4a,
     );
+
+final audioProbeProvider = Provider<AudioProbe>((_) => const AudioProbe());

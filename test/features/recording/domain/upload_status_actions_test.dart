@@ -1,4 +1,4 @@
-/// Which upload statuses the two retry affordances answer to.
+/// Which upload statuses a bare retry answers to.
 ///
 /// Both used to treat `uploading` as a failure: Retry would fire a second
 /// upload over the live one, and the list's bulk action would appear — and
@@ -16,21 +16,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/recording/domain/upload_status_actions.dart';
 
 void main() {
-  group('canRetryUpload', () {
-    const cases = <({String status, int retryCount, bool expected})>[
-      (status: 'uploading', retryCount: 0, expected: false),
-      (status: 'failed', retryCount: 0, expected: true),
-      (status: 'failed_exhausted', retryCount: 5, expected: true),
-      (status: 'failed_refused', retryCount: 5, expected: true),
-      (status: 'failed_refused_size_mismatch', retryCount: 5, expected: true),
-      (status: 'local', retryCount: 0, expected: false),
-      (status: 'local', retryCount: 1, expected: true),
-      (status: 'uploaded', retryCount: 0, expected: false),
+  group('isRetryableFailure', () {
+    const cases = <({String status, bool expected})>[
+      (status: 'uploading', expected: false),
+      (status: 'failed', expected: true),
+      (status: 'failed_exhausted', expected: true),
+      (status: 'failed_refused', expected: true),
+      (status: 'failed_refused_size_mismatch', expected: true),
+      (status: 'local', expected: false),
+      (status: 'uploaded', expected: false),
     ];
 
     for (final c in cases) {
-      test('${c.status} at retryCount ${c.retryCount} -> ${c.expected}', () {
-        expect(canRetryUpload(c.status, c.retryCount), c.expected);
+      test('${c.status} -> ${c.expected}', () {
+        expect(isRetryableFailure(c.status), c.expected);
       });
     }
   });

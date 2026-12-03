@@ -22,6 +22,7 @@ import 'app_shell/tab_item.dart';
 import 'app_shell/web_sidebar.dart';
 import 'brush_sign.dart';
 import 'hand_cut_button_style.dart';
+import 'pinned_foot.dart';
 import 'quick_notice.dart';
 
 final recordTabActionProvider = StateProvider<Future<void> Function()?>(
@@ -93,6 +94,15 @@ class _AppShellState extends ConsumerState<AppShell> {
   late Map<ShellTab, int> _visits = {_tabInUse: 1};
   Map<ShellTab, int> _arrivals = const {};
   bool _tapping = false;
+  final _pinned = PinnedFootRegistry();
+
+  void _onPinnedFoot() => setState(() {});
+
+  @override
+  void dispose() {
+    _pinned.dispose();
+    super.dispose();
+  }
 
   ShellTab get _tabInUse =>
       ShellTab.values[widget.navigationShell.currentIndex];
@@ -100,6 +110,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
+    _pinned.addListener(_onPinnedFoot);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(recordTabActionProvider.notifier).state = _recordFromTab;
@@ -249,58 +260,65 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
 
     if (isWide) {
-      return Scaffold(
-        body: Row(
-          children: [
-            WebSidebar(
-              tabs: tabs,
-              selectedIndex: selectedIndex,
-              onTabTapped: (index) => _navigateToTab(tabs[index]),
-              onRecord: () => _navigateToTab(AppShell._recordTab(l10n)),
-              recordOff: recordOff,
-              onOpenProfile: () => _navigateToTab(AppShell._profileTab(l10n)),
-            ),
-            Expanded(
-              child: Semantics(container: true, child: _shellWithVisits()),
-            ),
-          ],
+      return _hosted(
+        Scaffold(
+          body: Row(
+            children: [
+              WebSidebar(
+                tabs: tabs,
+                selectedIndex: selectedIndex,
+                onTabTapped: (index) => _navigateToTab(tabs[index]),
+                onRecord: () => _navigateToTab(AppShell._recordTab(l10n)),
+                recordOff: recordOff,
+                onOpenProfile: () => _navigateToTab(AppShell._profileTab(l10n)),
+              ),
+              Expanded(
+                child: Semantics(container: true, child: _shellWithVisits()),
+              ),
+            ],
+          ),
         ),
       );
     }
 
-    final barShown = !formUp && !_onRecordingScreen(context);
+    final barShown = !formUp && !_onRecordingScreen(context) && !_pinned.any;
     final elapsed = ref.watch(
       recordingSessionNotifierProvider.select(
         (s) => s.isInProgress ? s.elapsed : null,
       ),
     );
 
-    return Scaffold(
-      extendBody: true,
-      body: _PillGap(
-        gap: FloatingNavBar.bottomGap(MediaQuery.of(context)),
-        child: QuickNoticeFloor(
-          child: Builder(
-            builder: (context) => _underBand(
-              MediaQuery.of(context),
-              barShown ? elapsed : null,
-              () => _navigateToTab(mobileTabs[1]),
+    return _hosted(
+      Scaffold(
+        extendBody: true,
+        body: _PillGap(
+          gap: FloatingNavBar.bottomGap(MediaQuery.of(context)),
+          child: QuickNoticeFloor(
+            child: Builder(
+              builder: (context) => _underBand(
+                MediaQuery.of(context),
+                barShown ? elapsed : null,
+                () => _navigateToTab(mobileTabs[1]),
+              ),
             ),
           ),
         ),
+        bottomNavigationBar: barShown
+            ? FloatingNavBar(
+                tabs: mobileTabs,
+                selectedIndex: _currentIndexFrom(context, mobileTabs),
+                onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
+                colors: colors,
+                recordOff: recordOff,
+                recording: elapsed != null,
+              )
+            : null,
       ),
-      bottomNavigationBar: barShown
-          ? FloatingNavBar(
-              tabs: mobileTabs,
-              selectedIndex: _currentIndexFrom(context, mobileTabs),
-              onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
-              colors: colors,
-              recordOff: recordOff,
-              recording: elapsed != null,
-            )
-          : null,
     );
   }
+
+  Widget _hosted(Widget child) =>
+      PinnedFootHost(registry: _pinned, child: child);
 
   Widget _underBand(
     MediaQueryData media,

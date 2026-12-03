@@ -560,6 +560,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectSettings_team => 'Équipe';
 
   @override
+  String get projectSettings_takeOutTitle => 'Retirer de l’équipe ?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name ne verra plus le projet.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name ne fait plus partie de l’équipe';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => 'Retrait impossible. Réessayez.';
+
+  @override
+  String get projectSettings_teamEmpty =>
+      'Il n’y a encore personne dans l’équipe.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (vous)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Retirer';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Retirer $name de l’équipe';
+  }
+
+  @override
   String get projectSettings_removeMember => 'Retirer le Membre';
 
   @override
@@ -759,9 +792,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_notFound => 'Enregistrement introuvable';
 
   @override
-  String get recording_unknownGenre => 'Genre inconnu';
-
-  @override
   String get recording_splitRecording => 'Modifier l\'Enregistrement';
 
   @override
@@ -900,6 +930,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recordings_noRecordingsSubtitle =>
       'Appuyez sur le micro pour enregistrer votre première histoire, ou importez un fichier audio.';
+
+  @override
+  String get recordings_import => 'Importer';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'Aucun enregistrement dans ce projet pour le moment.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Enregistrez ou faites glisser un audio sur cet écran.';
 
   @override
   String get recordings_offlineFilterTitle => 'Indisponible hors ligne';
@@ -1278,11 +1319,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'accéder au fichier sélectionné';
 
   @override
-  String import_pickError(String error) {
-    return 'Erreur de sélection du fichier : $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Erreur de sauvegarde du fichier : $error';
   }
@@ -1319,18 +1355,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String import_supportedFormats(String formats) {
     return 'Formats pris en charge : $formats. Les fichiers non pris en charge ou illisibles sont ignorés.';
-  }
-
-  @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count fichiers non pris en charge ou illisibles ont été ignorés : $names',
-      one: '1 fichier non pris en charge ou illisible a été ignoré : $names',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1376,36 +1400,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String get import_dropActive => 'Relâcher pour importer';
 
   @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fichiers de plus de 10 Go ignorés : $names',
-      one: '1 fichier de plus de 10 Go ignoré : $names',
-    );
-    return '$_temp0';
+  String get import_pickFailed => 'Impossible d\'ouvrir les fichiers.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name n\'a pas été ajouté.';
   }
 
   @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
+  String import_didNotOpen(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          '$count fichiers avec des codecs audio non pris en charge ignorés : $names. Réexportez-les en PCM WAV ou M4A.',
+          '$count fichiers ne se sont pas ouverts : $names. Utilisez MP3, WAV, M4A ou OGG.',
       one:
-          '1 fichier avec un codec audio non pris en charge ignoré : $names. Réexportez-le en PCM WAV ou M4A.',
+          '1 fichier ne s\'est pas ouvert : $names. Utilisez MP3, WAV, M4A ou OGG.',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnreadable(int count, String names) {
+  String import_cannotPlay(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count fichiers illisibles ignorés : $names',
-      one: '1 fichier illisible ignoré : $names',
+      other:
+          '$count fichiers ne se sont pas ouverts : $names. Enregistrez-les de nouveau en WAV simple ou M4A.',
+      one:
+          '$names ne s\'est pas ouvert. Enregistrez-le de nouveau en WAV simple ou M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fichiers dépassaient 2 Go : $names.',
+      one: '1 fichier dépassait 2 Go : $names.',
     );
     return '$_temp0';
   }
@@ -2414,10 +2448,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recording_secondaryRemoved =>
       'Classification alternative supprimée';
-
-  @override
-  String get recording_secondaryUpdated =>
-      'Classification alternative mise à jour';
 
   @override
   String get recording_secondaryCollisionBanner =>
@@ -3504,5 +3534,30 @@ class AppLocalizationsFr extends AppLocalizations {
       one: 'Enregistrement supprimé',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get recording_aboutTitle => 'À propos';
+
+  @override
+  String get recording_fileDetails => 'Détails du fichier';
+
+  @override
+  String get recording_recordedOn => 'Enregistré le';
+
+  @override
+  String get recording_part => 'Partie';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index sur $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Issu de la division de';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Aussi classé comme $classification';
   }
 }

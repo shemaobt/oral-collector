@@ -527,6 +527,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectSettings_team => '团队';
 
   @override
+  String get projectSettings_takeOutTitle => '移出团队？';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name 将无法再看到此项目。';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name 已离开团队';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => '移出失败。请重试。';
+
+  @override
+  String get projectSettings_teamEmpty => '团队里还没有人。';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name（你）';
+  }
+
+  @override
+  String get projectSettings_takeOut => '移出';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return '将 $name 移出团队';
+  }
+
+  @override
   String get projectSettings_removeMember => '移除成员';
 
   @override
@@ -719,9 +751,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_notFound => '未找到录音';
 
   @override
-  String get recording_unknownGenre => '未知体裁';
-
-  @override
   String get recording_splitRecording => '编辑录音';
 
   @override
@@ -846,6 +875,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recordings_noRecordingsSubtitle => '点击麦克风录制您的第一个故事，或导入音频文件。';
+
+  @override
+  String get recordings_import => '导入';
+
+  @override
+  String get recordings_emptyProjectTitle => '此项目中还没有录音。';
+
+  @override
+  String get recordings_emptyProjectHint => '录音，或将音频拖到此屏幕。';
 
   @override
   String get recordings_offlineFilterTitle => '离线时不可用';
@@ -1195,11 +1233,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_accessFailed => '无法访问所选文件';
 
   @override
-  String import_pickError(String error) {
-    return '选择文件出错：$error';
-  }
-
-  @override
   String import_saveError(String error) {
     return '保存文件出错：$error';
   }
@@ -1236,17 +1269,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String import_supportedFormats(String formats) {
     return '支持的格式：$formats。不支持或无法读取的文件将被跳过。';
-  }
-
-  @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已跳过 $count 个不支持或无法读取的文件：$names',
-      one: '已跳过 1 个不支持或无法读取的文件：$names',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1292,34 +1314,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_dropActive => '释放以导入';
 
   @override
-  String import_rejectedTooLarge(int count, String names) {
+  String get import_pickFailed => '无法打开文件。';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name 未能导入。';
+  }
+
+  @override
+  String import_didNotOpen(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已跳过 $count 个超过 10 GB 的文件：$names',
-      one: '已跳过 1 个超过 10 GB 的文件：$names',
+      other: '$count 个文件未能打开：$names。请使用 MP3、WAV、M4A 或 OGG。',
+      one: '1 个文件未能打开：$names。请使用 MP3、WAV、M4A 或 OGG。',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
+  String import_cannotPlay(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已跳过 $count 个使用不支持的音频编解码器的文件：$names。请重新导出为 PCM WAV 或 M4A。',
-      one: '已跳过 1 个使用不支持的音频编解码器的文件：$names。请重新导出为 PCM WAV 或 M4A。',
+      other: '$count 个文件未能打开：$names。请重新保存为普通 WAV 或 M4A。',
+      one: '$names 未能打开。请重新保存为普通 WAV 或 M4A。',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnreadable(int count, String names) {
+  String import_tooLarge(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已跳过 $count 个无法读取的文件：$names',
-      one: '已跳过 1 个无法读取的文件：$names',
+      other: '$count 个文件超过 2 GB：$names。',
+      one: '1 个文件超过 2 GB：$names。',
     );
     return '$_temp0';
   }
@@ -2275,9 +2305,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_secondaryRemoved => '替代分类已移除';
-
-  @override
-  String get recording_secondaryUpdated => '替代分类已更新';
 
   @override
   String get recording_secondaryCollisionBanner =>
@@ -3281,5 +3308,30 @@ class AppLocalizationsZh extends AppLocalizations {
       one: '录音已丢弃',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get recording_aboutTitle => '简介';
+
+  @override
+  String get recording_fileDetails => '文件详情';
+
+  @override
+  String get recording_recordedOn => '录制时间';
+
+  @override
+  String get recording_part => '部分';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '第 $index 部分，共 $count 部分';
+  }
+
+  @override
+  String get recording_splitOrigin => '拆分自';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return '同时归类为$classification';
   }
 }
