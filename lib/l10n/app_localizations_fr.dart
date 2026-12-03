@@ -36,6 +36,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_undo => 'Annuler';
 
   @override
+  String get common_undoFailed => 'Impossible d’annuler.';
+
+  @override
   String get common_back => 'Retour';
 
   @override

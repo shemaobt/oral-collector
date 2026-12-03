@@ -36,6 +36,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_undo => 'Deshacer';
 
   @override
+  String get common_undoFailed => 'No se pudo deshacer.';
+
+  @override
   String get common_back => 'Volver';
 
   @override

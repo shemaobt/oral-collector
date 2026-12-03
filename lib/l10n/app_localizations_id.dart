@@ -36,6 +36,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_undo => 'Urungkan';
 
   @override
+  String get common_undoFailed => 'Tidak bisa mengurungkan.';
+
+  @override
   String get common_back => 'Kembali';
 
   @override

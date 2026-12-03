@@ -9,11 +9,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
@@ -57,6 +57,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/notice_fill.dart';
 import '../../support/refused_microphone.dart';
+import '../../support/reported_sessions.dart';
 import '../../support/router_app.dart';
 
 class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
@@ -76,20 +77,24 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
 
   bool _newPart = false;
   final _newPartGivenBack = <String>[];
+  int _refusals = 0;
+
+  bool _gives() => _refusals-- <= 0;
 
   @override
   Future<bool> giveBackNewPart(String sessionId) async {
     _newPartGivenBack.add(sessionId);
-    return true;
+    return _gives();
   }
 
   @override
-  Future<RecordingResult?> giveBackDiscarded(String sessionId) async =>
-      RecordingResult(
-        filePath: '/docs/recording_$sessionId.m4a',
-        durationSeconds: 192,
-        sessionId: sessionId,
-      );
+  Future<RecordingResult?> giveBackDiscarded(String sessionId) async => _gives()
+      ? RecordingResult(
+          filePath: '/docs/recording_$sessionId.m4a',
+          durationSeconds: 192,
+          sessionId: sessionId,
+        )
+      : null;
 
   void stopFromOutside(RecordingResult result) =>
       state = RecordingState(autoStoppedResult: result);
@@ -1485,7 +1490,48 @@ void main() {
       await settle(tester);
 
       expect(find.text('Who told it?'), findsOneWidget);
+      expect(find.text('Could not undo.'), findsNothing);
     });
+
+    for (final newPart in [false, true]) {
+      testWidgets('an «Undo» that gives nothing back says so, reports the '
+          'session and «Retry» asks again (new part: $newPart)', (
+        tester,
+      ) async {
+        final reported = ReportedSessions();
+        rec
+          .._newPart = newPart
+          .._refusals = 1;
+        await minimisedAt(
+          tester,
+          '/home',
+          overrides: [errorReporterProvider.overrideWithValue(reported)],
+        );
+        await openRecordingScreen(tester);
+        await tester.tap(find.text('Discard'));
+        await settle(tester);
+
+        await tester.tap(find.text('Undo'));
+        await settle(tester);
+
+        expect(
+          noticeFill(tester, 'Could not undo.'),
+          AppColors.of(tester.element(find.byType(HomeScreen))).error,
+        );
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(reported.ids, ['sess-1']);
+
+        await tester.tap(find.text('Retry'));
+        await settle(tester);
+
+        expect(
+          find.text('Who told it?'),
+          newPart ? findsNothing : findsOneWidget,
+        );
+        expect(rec._newPartGivenBack, newPart ? ['sess-1', 'sess-1'] : isEmpty);
+        expect(find.text('Could not undo.'), findsNothing);
+      });
+    }
 
     testWidgets('«Discard» while going on from a finished recording says «New '
         'part discarded», and «Undo» gives that part back', (tester) async {

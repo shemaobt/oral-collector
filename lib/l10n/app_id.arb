@@ -1108,6 +1108,7 @@
   "common_discard": "Buang",
   "common_resume": "Lanjutkan",
   "common_undo": "Urungkan",
+  "common_undoFailed": "Tidak bisa mengurungkan.",
   "common_back": "Kembali",
   "import_dropActive": "Lepaskan untuk mengimpor",
   "import_pickFailed": "Berkas tidak bisa dibuka.",
