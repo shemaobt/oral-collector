@@ -341,7 +341,8 @@ Path: @/lib/shared/widgets
   one taps to pick: `AppField`'s look (`onCard` too), at least 48 high, the
   `value` at 17/500 or the `placeholder` in `secondary`, the `next` sign turned
   down at its end. A button in semantics read as what it shows; it takes the
-  press of `Pressable`. The caller opens the picker.
+  press of `Pressable`. The caller opens the picker. One line, cut with «…»;
+  `wraps: true` lets a narrow field wrap its text instead (web import list).
 
 - **`AppPasswordField`** ([app_password_field.dart](app_password_field.dart))
   is an `AppField` for a password: the lock (18) at the start, the text hidden,
