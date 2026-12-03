@@ -1265,6 +1265,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_stretchTakenHere => 'Di sini satu bagian dibuang';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Pembagian di $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Bagian $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Awal bagian';
 
   @override
@@ -1531,6 +1541,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profile_nameUpdated => 'Nama diperbarui';
+
+  @override
+  String get profile_uploadingPhoto => 'Mengunggah foto';
+
+  @override
+  String get profile_photoFailed => 'Foto tidak bisa diganti. Coba lagi.';
 
   @override
   String get profile_syncStorage => 'Sinkronisasi & Penyimpanan';
