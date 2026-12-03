@@ -1141,6 +1141,53 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_cutEndDisc => '끝: 끌어서 끝을 잘라 내기';
 
   @override
+  String get trim_takeOutStretch => '구간 잘라 내기';
+
+  @override
+  String get trim_divideIntoParts => '여러 부분으로 나누기';
+
+  @override
+  String trim_stretchStarts(String time) {
+    return '시작 $time';
+  }
+
+  @override
+  String trim_stretchLength(String time) {
+    return '구간 길이 $time';
+  }
+
+  @override
+  String trim_stretchEnds(String time) {
+    return '끝 $time';
+  }
+
+  @override
+  String get trim_markStretchHint => '두 원판을 끌어 잘라 낼 구간을 표시하세요.';
+
+  @override
+  String get trim_takeOut => '구간 잘라 내기';
+
+  @override
+  String trim_takenOut(String start, String end) {
+    return '$start부터 $end까지 잘라 냄';
+  }
+
+  @override
+  String get trim_takeOutAnother => '다른 구간 잘라 내기';
+
+  @override
+  String get trim_stretchTakenHere => '여기서 구간을 잘라 냈습니다';
+
+  @override
+  String get trim_stretchStartDisc => '구간 시작';
+
+  @override
+  String get trim_stretchEndDisc => '구간 끝';
+
+  @override
+  String get trim_somethingMustRemain => '녹음의 일부는 남아 있어야 합니다.';
+
+  @override
   String trim_recordedOn(String date) {
     return '$date에 녹음';
   }
