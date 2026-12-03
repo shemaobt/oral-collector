@@ -18,31 +18,28 @@ class RecordingEditButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: SpacingScale.s12,
-        children: [
-          Expanded(
-            child: AppButton(
-              label: l10n.recording_editAudio,
-              sign: Sign.scissors,
-              tone: HandCutButtonTone.quiet,
-              size: HandCutButtonSize.small,
-              onPressed: onEditAudio,
-            ),
+    return Row(
+      spacing: SpacingScale.s12,
+      children: [
+        Expanded(
+          child: AppButton(
+            label: l10n.recording_editAudio,
+            sign: Sign.scissors,
+            tone: HandCutButtonTone.quiet,
+            size: HandCutButtonSize.small,
+            onPressed: onEditAudio,
           ),
-          Expanded(
-            child: AppButton(
-              label: l10n.recording_editDetails,
-              sign: Sign.pencil,
-              tone: HandCutButtonTone.quiet,
-              size: HandCutButtonSize.small,
-              onPressed: onEditDetails,
-            ),
+        ),
+        Expanded(
+          child: AppButton(
+            label: l10n.recording_editDetails,
+            sign: Sign.pencil,
+            tone: HandCutButtonTone.quiet,
+            size: HandCutButtonSize.small,
+            onPressed: onEditDetails,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
