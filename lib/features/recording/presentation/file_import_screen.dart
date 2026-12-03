@@ -36,7 +36,6 @@ import '../../storyteller/domain/entities/storyteller.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../data/repositories/local_recording_repository.dart';
-import '../data/services/audio_probe.dart';
 import '../data/services/direct_recording_uploader.dart';
 import '../data/supported_audio_formats.dart';
 import '../domain/entities/classification.dart';
@@ -44,6 +43,7 @@ import 'file_import_entry.dart';
 import 'file_import_rejection.dart';
 import 'file_import_validation.dart';
 import 'import_save_runner.dart';
+import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/recordings_list_notifier.dart';
 import 'widgets/file_metadata_editor.dart';
 import 'widgets/import_drop_zone.dart';
@@ -122,6 +122,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     _picking = true;
     try {
       final candidates = <_Candidate>[];
+      final unread = <RejectedFile>[];
 
       if (kIsWeb) {
         final sources = await web_picker.pickAudioFiles(
@@ -147,7 +148,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         if (result == null || result.files.isEmpty) return;
         for (final f in result.files) {
           final path = f.path;
-          if (path == null) continue;
+          if (path == null) {
+            unread.add(_unread(f.name));
+            continue;
+          }
           candidates.add(
             _Candidate(
               source: FileSource.fromPath(path, name: f.name, length: f.size),
@@ -156,7 +160,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         }
       }
 
-      await _analyzeCandidates(candidates);
+      await _analyzeCandidates(candidates, unread);
     } catch (e, st) {
       _log.severe('_pickFile failed', e, st);
       if (mounted) {
@@ -177,11 +181,17 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     setState(() => _isAnalyzing = true);
     try {
       final candidates = <_Candidate>[];
+      final unread = <RejectedFile>[];
       for (final f in files) {
-        final source = await FileSource.fromXFile(f);
-        candidates.add(_Candidate(source: source));
+        try {
+          final source = await FileSource.fromXFile(f);
+          candidates.add(_Candidate(source: source));
+        } on Exception catch (e, st) {
+          _log.warning('cannot read ${f.name}', e, st);
+          unread.add(_unread(f.name));
+        }
       }
-      await _analyzeCandidates(candidates);
+      await _analyzeCandidates(candidates, unread);
     } catch (e, st) {
       _log.severe('_handleDrop failed', e, st);
       if (mounted) {
@@ -195,16 +205,22 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     }
   }
 
-  Future<void> _analyzeCandidates(List<_Candidate> candidates) async {
-    if (!mounted || candidates.isEmpty) return;
+  RejectedFile _unread(String name) =>
+      RejectedFile(name: name, reason: RejectionReason.missingBytes);
+
+  Future<void> _analyzeCandidates(
+    List<_Candidate> candidates,
+    List<RejectedFile> unread,
+  ) async {
+    if (!mounted || (candidates.isEmpty && unread.isEmpty)) return;
     setState(() {
       _isAnalyzing = true;
       _readingCount = candidates.length;
     });
 
     final newEntries = <FileImportEntry>[];
-    final rejected = <RejectedFile>[];
-    const probe = AudioProbe();
+    final rejected = [...unread];
+    final probe = ref.read(audioProbeProvider);
 
     for (var i = 0; i < candidates.length; i++) {
       final c = candidates[i];
@@ -227,7 +243,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         );
         continue;
       }
-      if (kIsWeb && c.size > kMaxImportFileBytesWeb) {
+      if (isImportFileTooLarge(c.size)) {
         c.source.dispose();
         rejected.add(
           RejectedFile(name: c.name, reason: RejectionReason.tooLarge),
@@ -251,9 +267,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             ? RejectionReason.unsupportedCodec
             : RejectionReason.unreadableContainer;
         c.source.dispose();
-        rejected.add(
-          RejectedFile(name: c.name, reason: reason, codec: probeResult.codec),
-        );
+        rejected.add(RejectedFile(name: c.name, reason: reason));
         continue;
       }
 
@@ -281,32 +295,28 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
     if (!mounted) return;
 
-    if (newEntries.isEmpty) {
-      _showRejectedSnack(rejected);
-      if (_entries.isEmpty) {
-        popOrGo(context, '/recordings');
-      } else {
-        setState(() => _isAnalyzing = false);
-      }
-      return;
-    }
-
     setState(() {
       _entries.addAll(newEntries);
       _isAnalyzing = false;
     });
-    if (rejected.isNotEmpty) _showRejectedSnack(rejected);
-    if (!kIsWeb) await _save();
+    _showRejections(rejected);
+    if (!kIsWeb && newEntries.isNotEmpty) await _save();
   }
 
-  void _showRejectedSnack(List<RejectedFile> rejected) {
-    if (rejected.isEmpty) return;
-    final l10n = AppLocalizations.of(context);
-    showQuickNotice(
-      context,
-      localizeRejectionGroup(l10n, rejected),
-      tone: QuickNoticeTone.failed,
+  void _showRejections(List<RejectedFile> rejected) {
+    final sentences = rejectionSentences(
+      AppLocalizations.of(context),
+      rejected,
+      onWeb: ref.read(isWebPlatformProvider),
     );
+    for (final sentence in sentences) {
+      showQuickNotice(
+        context,
+        sentence,
+        tone: QuickNoticeTone.failed,
+        uncut: true,
+      );
+    }
   }
 
   bool _isEntryValid(FileImportEntry e) =>

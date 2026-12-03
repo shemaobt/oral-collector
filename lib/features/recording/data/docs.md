@@ -189,8 +189,8 @@ Path: @/lib/features/recording/data
   (`gcsUrl`, `uploadStatus`) are adopted whenever the server reports a
   `gcsUrl`, independent of the corruption marker.
 - `supported_audio_formats.dart` is a static list of mime types and file
-  extensions used by the file-import flow, plus `kMaxImportFileBytesWeb` (the
-  10 GB web import ceiling enforced in
+  extensions used by the file-import flow, plus `kMaxImportFileBytes` (the
+  2,000,000,000-byte ceiling, on the phone and the web, enforced in
   [../presentation/file_import_screen.dart](../presentation/file_import_screen.dart)).
 - The `repositories/` subfolder hosts `LocalRecordingRepository`,
   `RecordingApiRepositoryImpl`, and `RecordingSessionRepository`. See

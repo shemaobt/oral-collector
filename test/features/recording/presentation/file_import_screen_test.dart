@@ -13,11 +13,13 @@ import 'package:go_router/go_router.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
+import 'package:oral_collector/core/theme/tokens.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/data/services/audio_probe.dart';
 import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -103,11 +105,21 @@ void main() {
   final sources = Directory.systemTemp.createTempSync('eng3190_');
   final wav = '${sources.path}/relato-aldeia.wav';
   final m4a = '${sources.path}/canto-roca.m4a';
+  final wma = '${sources.path}/a.wma';
+  final mulaw = '${sources.path}/c.wav';
+  final huge = '${sources.path}/entrevista.wav';
   late AppDatabase db;
 
   setUpAll(() async {
     await runSystemFFmpeg('-y -f lavfi -i "sine=duration=1" "$wav"');
     await writeToneM4a(m4a, seconds: 2);
+    await runSystemFFmpeg(
+      '-y -f lavfi -i "sine=duration=1" -c:a pcm_mulaw "$mulaw"',
+    );
+    File(wma).writeAsStringSync('wma');
+    File(huge).openSync(mode: FileMode.write)
+      ..truncateSync(2000000001)
+      ..closeSync();
   });
 
   tearDownAll(() => sources.deleteSync(recursive: true));
@@ -155,6 +167,13 @@ void main() {
         recordingsListNotifierProvider.overrideWith(_FakeRecordingsList.new),
         localRecordingRepositoryProvider.overrideWithValue(
           repo ?? LocalRecordingRepository(db),
+        ),
+        audioProbeProvider.overrideWithValue(
+          AudioProbe(
+            player:
+                ({required source, required extension, required mime}) async =>
+                    const AudioProbeResult(),
+          ),
         ),
         compressToM4aProvider.overrideWithValue(
           (input, output) =>
@@ -349,5 +368,37 @@ void main() {
       'relato-aldeia',
       'terceiro',
     ]);
+  });
+
+  testWidgets('each kind of refusal is named in turn and the others enter', (
+    tester,
+  ) async {
+    await openImport(tester, [wma, huge, mulaw, m4a]);
+    for (final sentence in [
+      l10nEn.import_didNotOpen(1, 'a.wma'),
+      l10nEn.import_cannotPlay(1, 'c.wav'),
+      l10nEn.import_tooLarge(1, 'entrevista.wav'),
+    ]) {
+      await waitFor(tester, sentence);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    }
+    await waitFor(tester, l10nEn.import_importedCount(1));
+    expect((await rows(tester)).single.title, 'canto-roca');
+    await tester.pump(MotionScale.noticeStayAction);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a choice where nothing enters stays on the screen', (
+    tester,
+  ) async {
+    await openImport(tester, [huge]);
+    await waitFor(tester, l10nEn.import_tooLarge(1, 'entrevista.wav'));
+
+    expect(find.text(l10nEn.import_chooseFiles), findsOneWidget);
+    expect(find.text('list'), findsNothing);
+    expect(await rows(tester), isEmpty);
+    await tester.pump(MotionScale.noticeStay);
+    await tester.pumpAndSettle();
   });
 }
