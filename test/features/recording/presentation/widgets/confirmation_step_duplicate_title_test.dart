@@ -135,7 +135,6 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
       throw UnimplementedError('${invocation.memberName} not expected in test');
 }
 
-/// The create call refuses the first [refusals] names it is sent.
 class _RefusingUploader implements DirectRecordingUploader {
   _RefusingUploader(this.refusals);
 
@@ -693,17 +692,21 @@ void main() {
     testWidgets('with the seconds taken too it takes the clock second', (
       tester,
     ) async {
-      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      final second = (DateTime.now().second + 30) % 60;
+      final start = DateTime(2026, 11, 23, 14, 32, second);
+      final startName = recordingTitleWithSeconds('23 Nov, 14:32', start);
+      await startedAt(start);
       await pumpReady(
         tester,
         result: started,
-        takenTitles: {'23 Nov, 14:32', '23 Nov, 14:32:07'},
+        takenTitles: {'23 Nov, 14:32', startName},
       );
       final from = DateTime.now();
 
       final saved = await saveAndReadBack(tester);
 
       expect(clockNames(from), contains(saved.title));
+      expect(saved.title, isNot(startName));
       expect(saved.automaticTitle, '23 Nov, 14:32');
     });
 
@@ -718,8 +721,6 @@ void main() {
 
       tearDown(() => audio.parent.deleteSync(recursive: true));
 
-      /// The file stays empty until the form is up, so the player, which no
-      /// widget test can load, skips it.
       Future<void> pumpOnWeb(
         WidgetTester tester,
         _RefusingUploader uploader,

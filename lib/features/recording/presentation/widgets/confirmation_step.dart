@@ -503,8 +503,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
         refused == automatic ? _startedAt : DateTime.now(),
       );
 
-  /// Null when the server has the name and only the person can change it.
-  Future<String?> _titleToSave(
+  Future<String?> _titleToSaveOrWarn(
     String projectId,
     String title,
     String? automatic,
@@ -555,7 +554,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     );
     final automatic = _automaticTitle(localeTag);
 
-    final title = await _titleToSave(projectId, resolvedTitle, automatic);
+    final title = await _titleToSaveOrWarn(projectId, resolvedTitle, automatic);
     if (!mounted) return;
     if (title == null) {
       setState(() => _isSaving = false);
