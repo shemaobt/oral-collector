@@ -68,9 +68,10 @@ class RecordingFileDetails extends ConsumerWidget {
 
   List<(String, String)> _lines(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
+    final locale = l10n.localeName;
     final r = recording;
-    final originId = r.splitFromId;
+    final pieces = r.splitSegmentCount ?? 0;
+    final originId = pieces > 1 ? r.splitFromId : null;
     final origin = originId == null
         ? null
         : ref.watch(splitOriginTitleProvider(originId)).valueOrNull?.trim();
@@ -85,13 +86,10 @@ class RecordingFileDetails extends ConsumerWidget {
       (l10n.detail_recordedBy, _recordedBy(ref) ?? l10n.recording_unknownUser),
       (
         l10n.detail_size,
-        formatSizeAndFormat(r.fileSizeBytes, r.format, locale: l10n.localeName),
+        formatSizeAndFormat(r.fileSizeBytes, r.format, locale: locale),
       ),
-      if ((r.splitIndex, r.splitSegmentCount) case (
-        final int index,
-        final int count,
-      ))
-        (l10n.recording_part, l10n.recording_partOfCount(index + 1, count)),
+      if (r.splitIndex case final index? when pieces > 1)
+        (l10n.recording_part, l10n.recording_partOfCount(index + 1, pieces)),
       if (origin != null && origin.isNotEmpty)
         (l10n.recording_splitOrigin, origin),
       if (cleaning.isFlagged) (l10n.detail_cleaning, cleaning.label),
