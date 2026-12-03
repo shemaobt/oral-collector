@@ -472,7 +472,7 @@
   "profile_adminSubtitle": "Statistiques système, projets et gestion des genres",
   "profile_account": "Compte",
   "profile_logOut": "Se Déconnecter",
-  "profile_deleteAccount": "Supprimer le Compte",
+  "profile_deleteAccount": "Supprimer le compte",
   "profile_deleteAccountConfirm": "Confirmer la Suppression",
   "profile_deleteAccountWarning": "Cette action est permanente et irréversible. Votre compte sera supprimé, mais vos enregistrements téléchargés seront conservés pour les projets linguistiques.",
   "profile_typeDelete": "Tapez DELETE pour confirmer la suppression du compte :",

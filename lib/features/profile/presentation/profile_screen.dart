@@ -36,6 +36,7 @@ import '../../recording/presentation/widgets/finish_recording_first.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../sync/presentation/notifiers/sync_state.dart';
 import 'notifiers/profile_notifier.dart';
+import 'widgets/account_group.dart';
 import 'widgets/clear_cache_notice.dart';
 import 'widgets/device_space_group.dart';
 import 'widgets/invitations_section.dart';
@@ -217,44 +218,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     final showAdmin =
         ref.read(isWebPlatformProvider) && ref.read(isPlatformAdminProvider);
 
-    final accountSection = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l10n.profile_account),
-        const SizedBox(height: SpacingScale.s8),
-        Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RadiusScale.r16),
-          ),
-          child: Column(
-            children: [
-              ListTile(
-                leading: IconBox(icon: LucideIcons.logOut, color: colors.error),
-                title: Text(
-                  l10n.profile_logOut,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: colors.error,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                onTap: () => signOut(context, ref),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: IconBox(icon: LucideIcons.trash2, color: colors.error),
-                title: Text(
-                  l10n.profile_deleteAccount,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: colors.error,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                onTap: () => _showDeleteAccountDialog(context),
-              ),
-            ],
-          ),
-        ),
-      ],
+    final accountSection = AccountGroup(
+      onSignOut: () => signOut(context, ref),
+      onDeleteAccount: () => _showDeleteAccountDialog(context),
     );
 
     final onPhone = !ref.watch(isWebPlatformProvider);

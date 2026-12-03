@@ -472,7 +472,7 @@
   "profile_adminSubtitle": "Statistik sistem, proyek & manajemen genre",
   "profile_account": "Akun",
   "profile_logOut": "Keluar",
-  "profile_deleteAccount": "Hapus Akun",
+  "profile_deleteAccount": "Hapus akun",
   "profile_deleteAccountConfirm": "Konfirmasi Penghapusan",
   "profile_deleteAccountWarning": "Tindakan ini bersifat permanen dan tidak dapat dibatalkan. Akun Anda akan dihapus, tetapi rekaman yang telah diunggah akan dipertahankan untuk proyek bahasa.",
   "profile_typeDelete": "Ketik DELETE untuk mengonfirmasi penghapusan akun:",

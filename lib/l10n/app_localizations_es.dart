@@ -1590,7 +1590,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profile_logOut => 'Cerrar Sesión';
 
   @override
-  String get profile_deleteAccount => 'Eliminar Cuenta';
+  String get profile_deleteAccount => 'Eliminar cuenta';
 
   @override
   String get profile_deleteAccountConfirm => 'Confirmar Eliminación';

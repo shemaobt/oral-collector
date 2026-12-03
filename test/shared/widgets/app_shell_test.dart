@@ -1754,7 +1754,7 @@ void main() {
       return app;
     }
 
-    for (final door in ['Log Out', 'Delete Account', 'Sync Now']) {
+    for (final door in ['Log Out', 'Delete account', 'Sync Now']) {
       testWidgets('«$door» in Profile says to finish first, asks nothing, and '
           'the person stays signed in', (tester) async {
         final app = await tapInProfile(tester, door);
@@ -1770,7 +1770,7 @@ void main() {
 
     for (final (door, today) in [
       ('Log Out', 'signs out'),
-      ('Delete Account', 'asks first'),
+      ('Delete account', 'asks first'),
       ('Sync Now', 'sends the uploads'),
     ]) {
       testWidgets('with no session «$door» in Profile $today', (tester) async {
@@ -1780,7 +1780,7 @@ void main() {
         expect(find.text(_finishFirst), findsNothing);
         expect(switch (door) {
           'Log Out' => !app.read(authNotifierProvider).isAuthenticated,
-          'Delete Account' => find.byType(AlertDialog).evaluate().length == 1,
+          'Delete account' => find.byType(AlertDialog).evaluate().length == 1,
           _ => sync._sent == 1,
         }, isTrue);
       });

@@ -472,7 +472,7 @@
   "profile_adminSubtitle": "Sistem stets, ol projek na lukautim ol kain",
   "profile_account": "Akaun",
   "profile_logOut": "Lusim",
-  "profile_deleteAccount": "Rausim Akaun",
+  "profile_deleteAccount": "Rausim akaun",
   "profile_deleteAccountConfirm": "Orait Long Rausim",
   "profile_deleteAccountWarning": "Dispela samting i stap oltaim na yu no inap senisim bek. Akaun bilong yu bai lus, tasol ol rekoding yu bin salim bai stap yet long ol projek bilong tok ples.",
   "profile_typeDelete": "Taitim DELETE bilong orait long rausim akaun:",
