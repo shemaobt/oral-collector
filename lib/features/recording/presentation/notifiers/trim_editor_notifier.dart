@@ -204,7 +204,11 @@ class TrimEditorNotifier
     required double endFraction,
   }) {
     final minGap = minSplitGapFraction(state.totalDuration);
-    final points = boundaryPointsOf(state.splitPoints, state.excludedRanges);
+    final points = [
+      ...boundaryPointsOf(state.splitPoints, state.excludedRanges),
+      state.startFraction,
+      state.endFraction,
+    ];
     final start = snapToBoundary(startFraction, points, minGap);
     final end = snapToBoundary(endFraction, points, minGap);
     if (end <= start) return true;
@@ -218,10 +222,25 @@ class TrimEditorNotifier
     );
   }
 
+  void bringBack(ExcludedRange stretch) {
+    state = state.copyWith(
+      excludedRanges: [
+        for (final r in state.excludedRanges)
+          if (r.endFraction < stretch.startFraction ||
+              r.startFraction > stretch.endFraction)
+            r,
+      ],
+    );
+  }
+
   void setStart(double fraction) {
     final latest = state.endFraction - minSplitGapFraction(state.totalDuration);
     _applyIfSomethingStaysKept(
-      state.copyWith(startFraction: fraction.clamp(0.0, math.max(0.0, latest))),
+      state.copyWith(
+        startFraction: _snapToRangeEdge(
+          fraction,
+        ).clamp(0.0, math.max(0.0, latest)),
+      ),
     );
   }
 
@@ -229,9 +248,19 @@ class TrimEditorNotifier
     final earliest =
         state.startFraction + minSplitGapFraction(state.totalDuration);
     _applyIfSomethingStaysKept(
-      state.copyWith(endFraction: fraction.clamp(math.min(1.0, earliest), 1.0)),
+      state.copyWith(
+        endFraction: _snapToRangeEdge(
+          fraction,
+        ).clamp(math.min(1.0, earliest), 1.0),
+      ),
     );
   }
+
+  double _snapToRangeEdge(double fraction) => snapToBoundary(
+    fraction,
+    boundaryPointsOf(const [], state.excludedRanges),
+    minSplitGapFraction(state.totalDuration),
+  );
 
   bool _applyIfSomethingStaysKept(TrimEditorState next) {
     if (next.keptParts.isEmpty) return false;
