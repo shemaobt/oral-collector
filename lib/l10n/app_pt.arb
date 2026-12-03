@@ -473,6 +473,7 @@
   "import_largeFileWarning": "Arquivo grande ({size}). Mantenha esta aba aberta até o envio terminar.",
   "common_resume": "Retomar",
   "common_undo": "Desfazer",
+  "common_undoFailed": "Não deu para desfazer.",
   "common_back": "Voltar",
   "common_discard": "Descartar",
   "moveCategory_title": "Mover Categoria",

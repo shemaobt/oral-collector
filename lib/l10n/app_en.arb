@@ -9,6 +9,7 @@
   "common_cancel": "Cancel",
   "common_resume": "Resume",
   "common_undo": "Undo",
+  "common_undoFailed": "Could not undo.",
   "common_back": "Back",
   "common_discard": "Discard",
   "common_save": "Save",

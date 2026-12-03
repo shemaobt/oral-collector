@@ -36,6 +36,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_undo => '撤销';
 
   @override
+  String get common_undoFailed => '无法撤销。';
+
+  @override
   String get common_back => '返回';
 
   @override

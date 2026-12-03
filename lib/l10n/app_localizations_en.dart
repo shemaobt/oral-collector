@@ -36,6 +36,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_undo => 'Undo';
 
   @override
+  String get common_undoFailed => 'Could not undo.';
+
+  @override
   String get common_back => 'Back';
 
   @override

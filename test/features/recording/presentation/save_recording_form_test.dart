@@ -13,6 +13,7 @@ import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
@@ -47,6 +48,7 @@ import 'package:oral_collector/shared/widgets/quick_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
+import '../../../support/reported_sessions.dart';
 import '../../../support/system_back.dart';
 
 const _projectId = 'proj-1';
@@ -126,6 +128,7 @@ void main() {
   late AppDatabase db;
   late RecordingSessionRepository sessions;
   late ProviderContainer container;
+  late ReportedSessions reported;
 
   setUpAll(initializeDateFormatting);
 
@@ -140,8 +143,10 @@ void main() {
 
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = RecordingSessionRepository(db);
+    reported = ReportedSessions();
     container = ProviderContainer(
       overrides: [
+        errorReporterProvider.overrideWithValue(reported),
         appDatabaseProvider.overrideWithValue(db),
         authNotifierProvider.overrideWith(_SignedIn.new),
         projectNotifierProvider.overrideWith(_ActiveProject.new),
@@ -553,6 +558,37 @@ void main() {
         result.filePath,
         reason: 'step 1 is up again, so the phone bar stays hidden',
       );
+    });
+
+    testWidgets('a Desfazer that gives nothing back says so, reports the '
+        'session and Tentar de novo gives it back', (tester) async {
+      final result = await openForm(tester);
+      await tap(tester, 'Descartar gravação', until: () => discarded == 1);
+      final trashed = Directory('${docs.path}/.trash')
+          .listSync()
+          .singleWhere((f) => f.path.endsWith('recording_sess-1.m4a'))
+          .path;
+      File(trashed).renameSync('$trashed.away');
+
+      await tap(
+        tester,
+        'Desfazer',
+        until: () => find.text('Não deu para desfazer.').evaluate().isNotEmpty,
+      );
+
+      expect(
+        [givenBack, reported.ids],
+        [
+          0,
+          ['sess-1'],
+        ],
+      );
+
+      File('$trashed.away').renameSync(trashed);
+      await tap(tester, 'Tentar de novo', until: () => givenBack == 1);
+
+      expect(File(result.filePath).existsSync(), isTrue);
+      expect(find.text('Quem contou?'), findsOneWidget);
     });
 
     testWidgets('4a — a notice from elsewhere after Descartar gravação '
