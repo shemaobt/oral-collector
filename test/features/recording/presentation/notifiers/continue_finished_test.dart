@@ -19,6 +19,7 @@ import 'package:oral_collector/features/recording/data/services/recording_concat
 import 'package:oral_collector/features/recording/data/services/recording_finalization_service.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -97,6 +98,7 @@ void main() {
   late StreamController<Uint8List> pcm;
   late RecordPlatform realPlatform;
   late _Reported reported;
+  final anchorsWhenDeleting = <String?>[];
   const paths = MethodChannel('plugins.flutter.io/path_provider');
   const notices = MethodChannel('dexterous.com/flutter/local_notifications');
   final messenger =
@@ -109,6 +111,29 @@ void main() {
     );
   }
 
+  ProviderContainer start() => ProviderContainer(
+    overrides: [
+      deleteFileProvider.overrideWithValue((path) async {
+        final session = await db.select(db.recordingSessions).getSingle();
+        anchorsWhenDeleting.add(session.finalizedAudioPath);
+        await File(path).delete();
+      }),
+      appDatabaseProvider.overrideWithValue(db),
+      isWebPlatformProvider.overrideWithValue(false),
+      signedInAs('u1'),
+      recordingFinalizationServiceProvider.overrideWithValue(
+        RecordingFinalizationService(
+          concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
+          compressFn: (src, dst) =>
+              compressToM4a(src, dst, runner: runSystemFFmpeg),
+        ),
+      ),
+      storageGuardProvider.overrideWithValue(
+        StorageGuard(freeBytes: () async => 1 << 30),
+      ),
+    ],
+  );
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     docs = await Directory.systemTemp.createTemp('eng3382_');
@@ -116,6 +141,7 @@ void main() {
     realPlatform = RecordPlatform.instance;
     useMicrophone(permitted: true);
     reported = _Reported();
+    anchorsWhenDeleting.clear();
     installLogging(reporter: reported, level: Level.SEVERE);
 
     messenger
@@ -124,23 +150,7 @@ void main() {
     AndroidFlutterLocalNotificationsPlugin.registerWith();
 
     db = AppDatabase.forTesting(NativeDatabase.memory());
-    container = ProviderContainer(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(db),
-        isWebPlatformProvider.overrideWithValue(false),
-        signedInAs('u1'),
-        recordingFinalizationServiceProvider.overrideWithValue(
-          RecordingFinalizationService(
-            concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
-            compressFn: (src, dst) =>
-                compressToM4a(src, dst, runner: runSystemFFmpeg),
-          ),
-        ),
-        storageGuardProvider.overrideWithValue(
-          StorageGuard(freeBytes: () async => 1 << 30),
-        ),
-      ],
-    );
+    container = start();
   });
 
   tearDown(() async {
@@ -192,6 +202,10 @@ void main() {
     }
   }
 
+  Future<void> tone(String path) => runSystemFFmpeg(
+    '-y -f lavfi -i "sine=frequency=440:duration=2" -ac 1 -ar 16000 "$path"',
+  );
+
   Future<double> loudness(String path, String range) async {
     final cut = '${docs.path}/cut.wav';
     await runSystemFFmpeg('-y -i "$path" $range "$cut"');
@@ -203,10 +217,7 @@ void main() {
         'stop gives one file of both lengths, its audio first, under the same '
         'recording', () async {
       final head = await keepFinished(kind, const []);
-      await runSystemFFmpeg(
-        '-y -f lavfi -i "sine=frequency=440:duration=2" -ac 1 -ar 16000 '
-        '"$head"',
-      );
+      await tone(head);
       expect(await notifier().loadInterruptedSession('s1'), isTrue);
       expect(
         container.read(recordingSessionNotifierProvider).elapsed,
@@ -222,6 +233,46 @@ void main() {
       expect(File(head).existsSync(), isFalse);
     });
   }
+
+  test('a blocked microphone at the tap leaves the finished recording as it '
+      'was', () async {
+    useMicrophone(permitted: false);
+    final head = await keepFinished('recording_s1.m4a', utf8.encode('OLD'));
+    final before = await row();
+
+    await goOnFor(0);
+
+    expect(notifier().isMicrophoneBlocked(), isTrue);
+    expect(await row(), before);
+    expect(File(head).readAsStringSync(), 'OLD');
+  });
+
+  test('the app closed while going on: at the next start the recording is in '
+      '«Para salvar» with both parts, and «Salvar» keeps all of it', () async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    await goOnFor(2);
+
+    final next = start();
+    addTearDown(next.dispose);
+    await next.read(recoveryCoordinatorProvider).scanOnStartup();
+    final kept = next.read(interruptedSessionsProvider).single;
+    expect(kept.totalDuration, const Duration(seconds: 4));
+    final saving = next.read(interruptedSessionsNotifierProvider.notifier);
+    final result = await saving.save('s1');
+    await saving.confirmRecovery(
+      's1',
+      keepPath: result!.filePath,
+      durationSeconds: result.durationSeconds,
+    );
+
+    expect(await measuredDurationSeconds(result.filePath), closeTo(4, 0.2));
+    expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+    expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
+    expect(File(head).existsSync(), isFalse);
+    expect(anchorsWhenDeleting, isNotEmpty);
+    expect(anchorsWhenDeleting, everyElement(result.filePath));
+  });
 
   test('a join that fails leaves the finished file untouched, keeps the '
       'recording in «Para salvar» with it, and is reported once', () async {

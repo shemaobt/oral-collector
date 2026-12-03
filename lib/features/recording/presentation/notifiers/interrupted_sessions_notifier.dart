@@ -286,19 +286,20 @@ class InterruptedSessionsNotifier extends Notifier<void> {
   }) async {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
     final session = await sessionRepo.getById(sessionId);
-    if (session != null) {
-      for (final p in sessionRepo.decodeSegmentPaths(session)) {
-        if (p != keepPath) await _deleteFileSafe(p);
-      }
-    }
     // [keepPath] is the finalized recording, so the row can point at it
     // (ENG-420) instead of leaving a recovered session that finished with
-    // audio look identical to one that never finalized.
+    // audio look identical to one that never finalized. It points there before
+    // any source goes: a source may be a finished recording's only copy.
     await sessionRepo.recoverWithFinalizedAudio(
       sessionId,
       filePath: keepPath,
       durationSeconds: durationSeconds,
     );
+    if (session != null) {
+      for (final p in sessionRepo.decodeSegmentPaths(session)) {
+        if (p != keepPath) await _deleteFileSafe(p);
+      }
+    }
     await ref.read(recoveryCoordinatorProvider).refresh();
   }
 

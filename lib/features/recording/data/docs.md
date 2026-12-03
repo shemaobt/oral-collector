@@ -767,4 +767,13 @@ Path: @/lib/features/recording/data
   missing fields into the displayed state, blanking the UI even if the user did
   not change anything (the heal companion fills, never blanks).
 
+- **Going on from a finished recording keeps the finished file as the session's
+  first piece (ENG-3382).** The row drops its anchor and lists the finished
+  file followed by the new pieces, so every interrupted-session path applies.
+  The stop joins them into a new file: an M4A by copy after the new pieces are
+  compressed once (up to ~200 ms of added silence at the join, no second
+  compression of the old audio), a WAV losslessly then compressed once. The
+  finished file is deleted only after the row points at the joined file; a
+  failed join throws and changes nothing.
+
 Created and maintained by Nori.
