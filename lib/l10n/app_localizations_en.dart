@@ -476,35 +476,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get project_selectLanguageTitle => 'Language';
 
   @override
-  String get project_addLanguageTitle => 'Add Language';
+  String get project_addLanguageTitle => 'New language';
 
   @override
   String get project_addLanguageSubtitle =>
-      'Can\'t find your language? Add it here.';
+      'Didn\'t find the language? Write the name and the code.';
 
   @override
-  String get project_languageName => 'Language Name';
+  String get project_languageName => 'Name';
 
   @override
   String get project_languageNameHint => 'e.g. Kosraean';
 
   @override
-  String get project_languageNameRequired => 'Name is required';
+  String get project_languageNameRequired => 'Write the language name.';
 
   @override
-  String get project_languageCode => 'Language Code';
+  String get project_languageCode => 'Code';
 
   @override
-  String get project_languageCodeHint => 'e.g. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'E.g.: kos';
 
   @override
-  String get project_languageCodeRequired => 'Code is required';
+  String get project_languageCodeHelp => '1 to 3 letters.';
 
   @override
-  String get project_languageCodeTooLong => 'Code must be 1-3 characters';
+  String get project_languageCodeRequired => 'Write the code.';
 
   @override
-  String get project_addLanguage => 'Add Language';
+  String get project_languageCodeTooLong => 'The code has 1 to 3 letters.';
+
+  @override
+  String get project_addLanguage => 'Add';
 
   @override
   String get project_noLanguagesFound => 'No language with that name.';

@@ -478,36 +478,38 @@ class AppLocalizationsPt extends AppLocalizations {
   String get project_selectLanguageTitle => 'Idioma';
 
   @override
-  String get project_addLanguageTitle => 'Adicionar Idioma';
+  String get project_addLanguageTitle => 'Novo idioma';
 
   @override
   String get project_addLanguageSubtitle =>
-      'Não encontrou seu idioma? Adicione aqui.';
+      'Não achou o idioma? Escreva o nome e o código.';
 
   @override
-  String get project_languageName => 'Nome do Idioma';
+  String get project_languageName => 'Nome';
 
   @override
   String get project_languageNameHint => 'ex. Kosraeano';
 
   @override
-  String get project_languageNameRequired => 'O nome é obrigatório';
+  String get project_languageNameRequired => 'Escreva o nome do idioma.';
 
   @override
-  String get project_languageCode => 'Código do Idioma';
+  String get project_languageCode => 'Código';
 
   @override
-  String get project_languageCodeHint => 'ex. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Ex.: kos';
 
   @override
-  String get project_languageCodeRequired => 'O código é obrigatório';
+  String get project_languageCodeHelp => 'De 1 a 3 letras.';
 
   @override
-  String get project_languageCodeTooLong =>
-      'O código deve ter de 1 a 3 caracteres';
+  String get project_languageCodeRequired => 'Escreva o código.';
 
   @override
-  String get project_addLanguage => 'Adicionar Idioma';
+  String get project_languageCodeTooLong => 'O código tem de 1 a 3 letras.';
+
+  @override
+  String get project_addLanguage => 'Adicionar';
 
   @override
   String get project_noLanguagesFound => 'Nenhum idioma com esse nome.';

@@ -299,7 +299,9 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(fields.evaluate().length - 2), 'Kosraean');
     await tester.enterText(fields.last, 'kos');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Add Language'));
+    await tester.tap(
+      find.widgetWithText(ElevatedButton, _l10n.project_addLanguage),
+    );
     await tester.pump();
 
     tester.state<NavigatorState>(find.byType(Navigator)).pop();

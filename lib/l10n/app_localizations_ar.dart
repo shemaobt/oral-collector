@@ -470,34 +470,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_selectLanguageTitle => 'اللغة';
 
   @override
-  String get project_addLanguageTitle => 'إضافة لغة';
+  String get project_addLanguageTitle => 'لغة جديدة';
 
   @override
-  String get project_addLanguageSubtitle => 'لم تجد لغتك؟ أضفها هنا.';
+  String get project_addLanguageSubtitle => 'لم تجد اللغة؟ اكتب الاسم والرمز.';
 
   @override
-  String get project_languageName => 'اسم اللغة';
+  String get project_languageName => 'الاسم';
 
   @override
   String get project_languageNameHint => 'مثال: كوسراي';
 
   @override
-  String get project_languageNameRequired => 'الاسم مطلوب';
+  String get project_languageNameRequired => 'اكتب اسم اللغة.';
 
   @override
-  String get project_languageCode => 'رمز اللغة';
+  String get project_languageCode => 'الرمز';
 
   @override
-  String get project_languageCodeHint => 'مثال: kos (ISO 639-3)';
+  String get project_languageCodeHint => 'مثال: kos';
 
   @override
-  String get project_languageCodeRequired => 'الرمز مطلوب';
+  String get project_languageCodeHelp => 'من ١ إلى ٣ أحرف.';
 
   @override
-  String get project_languageCodeTooLong => 'يجب أن يكون الرمز من ١ إلى ٣ أحرف';
+  String get project_languageCodeRequired => 'اكتب الرمز.';
 
   @override
-  String get project_addLanguage => 'إضافة اللغة';
+  String get project_languageCodeTooLong => 'الرمز من ١ إلى ٣ أحرف.';
+
+  @override
+  String get project_addLanguage => 'إضافة';
 
   @override
   String get project_noLanguagesFound => 'لا توجد لغة بهذا الاسم.';
