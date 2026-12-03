@@ -47,7 +47,7 @@ UpdateRecordingRequest buildPendingMetadataRequest(
       PendingMetadataField.cleaningStatus,
       row.cleaningStatus,
     ),
-    // A removed storyteller leaves a null column, and the wire says "nobody"
+    // A removed storyteller leaves a null column, and the request says "nobody"
     // with an empty id: a null would be omitted from the body and the server
     // would keep the storyteller the user removed. The online path words the
     // clear the same way (ENG-411).

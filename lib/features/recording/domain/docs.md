@@ -80,10 +80,10 @@ Path: @/lib/features/recording/domain
   detail screen's metadata mutations that own the other tokens.
   `storyteller` (ENG-411) names which storyteller the recording is assigned
   to, not the storyteller record itself — that entity has its own table and
-  its own queue. It is the one token whose cleared state the wire cannot say
-  with a null: an unassigned storyteller goes up as an empty id, because a
-  null would be omitted from the PATCH body and leave the server's copy
-  standing.
+  its own queue. A cleared storyteller goes up as an explicit
+  null: the request holds an empty id, which `toJson` writes as `null`, because
+  an omitted key would keep the server's copy and the server answers 404 to
+  `""`.
   `encodePendingMetadataFields`/`decodePendingMetadataFields` are the
   JSON-text codec for the Drift column (`pendingMetadataJson`), mirroring
   `decodeReviewFlags`'s tolerance of an unknown token or invalid JSON — a
