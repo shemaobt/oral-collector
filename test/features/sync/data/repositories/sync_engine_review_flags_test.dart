@@ -126,6 +126,8 @@ void main() {
     Map<String, dynamic>? held,
     int patchStatus = 200,
     List<String>? calls,
+    String? uploadedAt,
+    DateTime Function() now = DateTime.now,
   }) {
     var creates = 0;
     final client = MockClient((request) async {
@@ -172,6 +174,7 @@ void main() {
         return http.Response(
           jsonEncode({
             'gcs_url': 'https://storage.googleapis.com/bucket/file.m4a',
+            'uploaded_at': uploadedAt,
           }),
           200,
         );
@@ -188,8 +191,33 @@ void main() {
       recordingApi: apiRepoFor(authClient),
       signedInUserId: () => 'user-a',
       uploadDownloader: const _AlwaysOkDownloader(),
+      now: now,
     );
   }
+
+  group('the send time', () {
+    test('is the one the server answered the confirm with', () async {
+      await seedUnclassified();
+
+      await buildEngine(
+        const [],
+        uploadedAt: '2026-12-02T10:15:00Z',
+      ).processQueue();
+
+      final saved = await repo.getRecordingEntityById('rec-1');
+      expect(saved!.uploadedAt!.toUtc(), DateTime.utc(2026, 12, 2, 10, 15));
+    });
+
+    test('is the device clock when the answer carries none', () async {
+      await seedUnclassified();
+      final clock = DateTime(2026, 12, 2, 11, 40);
+
+      await buildEngine(const [], now: () => clock).processQueue();
+
+      final saved = await repo.getRecordingEntityById('rec-1');
+      expect(saved!.uploadedAt, clock);
+    });
+  });
 
   test('an unclassified recording still owes a classification after its own '
       'upload', () async {

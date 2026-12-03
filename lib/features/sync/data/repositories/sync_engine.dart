@@ -494,7 +494,12 @@ class SyncEngineImpl implements SyncEngine {
       final confirmData = decodeObject(confirmResponse);
       final gcsUrl = readStringOrNull(confirmData, 'gcs_url');
 
-      await _recordingRepo.markAsUploaded(id, serverId, gcsUrl);
+      await _recordingRepo.markAsUploaded(
+        id,
+        serverId,
+        gcsUrl,
+        readDateOrNull(confirmData, 'uploaded_at') ?? _now(),
+      );
 
       if (deleteAfterUpload && !kIsWeb) {
         await file_ops.deleteFile(resolvedPath);

@@ -74,6 +74,7 @@ class LocalRecordings extends Table {
   DateTimeColumn get metadataLastRetryAt => dateTime().nullable()();
   TextColumn get metadataEditedByUserId => text().nullable()();
   TextColumn get automaticTitle => text().nullable()();
+  DateTimeColumn get uploadedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -175,7 +176,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration =>
@@ -345,6 +346,12 @@ Future<void> _upgrade(Migrator m, int from, int to) => m.database.transaction(
         await m.addColumn(
           schema.localRecordings,
           schema.localRecordings.automaticTitle,
+        );
+      },
+      from16To17: (m, schema) async {
+        await m.addColumn(
+          schema.localRecordings,
+          schema.localRecordings.uploadedAt,
         );
       },
     ),

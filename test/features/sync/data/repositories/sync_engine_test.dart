@@ -274,7 +274,7 @@ void main() {
     when(() => mockRepo.getRecordingById(id)).thenAnswer((_) async => rec);
     when(() => mockRepo.markAsUploading(id)).thenAnswer((_) async => true);
     when(
-      () => mockRepo.markAsUploaded(id, any(), any()),
+      () => mockRepo.markAsUploaded(id, any(), any(), any()),
     ).thenAnswer((_) async => true);
     when(() => mockRepo.markAsFailed(id)).thenAnswer((_) async => true);
     when(() => mockRepo.updateRecording(id, any())).thenAnswer((
@@ -415,7 +415,9 @@ void main() {
       await engine.processQueue();
 
       verify(() => mockRepo.markAsUploading('rec-1')).called(1);
-      verify(() => mockRepo.markAsUploaded('rec-1', 'srv-1', any())).called(1);
+      verify(
+        () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+      ).called(1);
       expect(engine.isProcessing, isFalse);
       httpClient.close();
     });
@@ -443,7 +445,7 @@ void main() {
 
       verify(() => mockRepo.markAsUploading('rec-1')).called(1);
       // No markAsUploaded and no markAsFailed — the row reverts to local.
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       verifyNever(() => mockRepo.markAsFailed(any()));
       httpClient.close();
     });
@@ -474,9 +476,15 @@ void main() {
         await engine.processQueue();
 
         // All three eligible recordings are still uploaded ...
-        verify(() => mockRepo.markAsUploaded('rec-1', any(), any())).called(1);
-        verify(() => mockRepo.markAsUploaded('rec-2', any(), any())).called(1);
-        verify(() => mockRepo.markAsUploaded('rec-3', any(), any())).called(1);
+        verify(
+          () => mockRepo.markAsUploaded('rec-1', any(), any(), any()),
+        ).called(1);
+        verify(
+          () => mockRepo.markAsUploaded('rec-2', any(), any(), any()),
+        ).called(1);
+        verify(
+          () => mockRepo.markAsUploaded('rec-3', any(), any(), any()),
+        ).called(1);
         // ... while connectivity is probed a single time for the whole pass,
         // not once per item.
         verify(() => mockConnectivity.isOnline).called(1);
@@ -813,7 +821,7 @@ void main() {
       await engine.processQueue();
 
       verify(() => mockRepo.markAsFailed('rec-1')).called(1);
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       httpClient.close();
     });
 
@@ -840,7 +848,7 @@ void main() {
       await engine.processQueue();
 
       verify(() => mockRepo.markAsFailed('rec-1')).called(1);
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       httpClient.close();
     });
 
@@ -860,7 +868,7 @@ void main() {
       await engine.processQueue();
 
       verify(() => mockRepo.markAsFailed('rec-1')).called(1);
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       httpClient.close();
     });
 
@@ -880,7 +888,7 @@ void main() {
       await engine.processQueue();
 
       verifyNever(() => mockRepo.markAsFailed('rec-1'));
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       expectPermanentFailRec1();
       httpClient.close();
     });
@@ -901,7 +909,7 @@ void main() {
       await engine.processQueue();
 
       verifyNever(() => mockRepo.markAsFailed('rec-1'));
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
 
       final written =
           verify(() => mockRepo.updateRecording('rec-1', captureAny())).captured
@@ -979,7 +987,7 @@ void main() {
           expect(sent, ['23 Nov, 14:32', '23 Nov, 14:32:07']);
           expect(storedTitle(), '23 Nov, 14:32:07');
           verify(
-            () => mockRepo.markAsUploaded('rec-1', 'srv-1', any()),
+            () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
           ).called(1);
         },
       );
@@ -990,7 +998,7 @@ void main() {
         expect(sent, ['23 Nov, 14:32', '23 Nov, 14:32:07', '23 Nov, 14:32:41']);
         expect(storedTitle(), '23 Nov, 14:32:41');
         verify(
-          () => mockRepo.markAsUploaded('rec-1', 'srv-1', any()),
+          () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
         ).called(1);
       });
 
@@ -1002,7 +1010,9 @@ void main() {
           expect(sent, hasLength(3));
           expect(capturedStatusesForRec1(), isNot(contains('failed_conflict')));
           verify(() => mockRepo.markAsFailed('rec-1')).called(1);
-          verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+          verifyNever(
+            () => mockRepo.markAsUploaded(any(), any(), any(), any()),
+          );
         },
       );
 
@@ -1045,7 +1055,7 @@ void main() {
           expect(sent, ['23 Nov, 14:32']);
           expect(renamedTitles, isEmpty);
           verify(
-            () => mockRepo.markAsUploaded('rec-1', 'srv-own', any()),
+            () => mockRepo.markAsUploaded('rec-1', 'srv-own', any(), any()),
           ).called(1);
         },
       );
@@ -1144,7 +1154,7 @@ void main() {
               hasLength(1),
             );
             verify(
-              () => mockRepo.markAsUploaded('rec-1', any(), any()),
+              () => mockRepo.markAsUploaded('rec-1', any(), any(), any()),
             ).called(1);
             expect(
               capturedStatusesForRec1(),
@@ -1238,7 +1248,7 @@ void main() {
 
       await engine.processQueue();
 
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
 
       final written =
           verify(() => mockRepo.updateRecording('rec-1', captureAny())).captured
@@ -1293,7 +1303,7 @@ void main() {
           0,
           reason: 'o create é recusado localmente, sem round-trip',
         );
-        verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+        verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
 
         final written = capturedStatusesForRec1();
         expect(written, contains('failed_description'));
@@ -1351,7 +1361,9 @@ void main() {
       await engine.processQueue();
 
       expect(createCalls, 1);
-      verify(() => mockRepo.markAsUploaded('rec-1', 'srv-1', any())).called(1);
+      verify(
+        () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+      ).called(1);
       expect(capturedStatusesForRec1(), isNot(contains('failed_description')));
       httpClient.close();
     });
@@ -1373,7 +1385,7 @@ void main() {
 
       await engine.processQueue();
 
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       final written = capturedStatusesForRec1();
       expect(written, contains('failed_exhausted'));
       expect(written, isNot(contains('failed_description')));
@@ -1396,7 +1408,7 @@ void main() {
       await engine.processQueue();
 
       verifyNever(() => mockRepo.markAsFailed('rec-1'));
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       expectPermanentFailRec1();
       httpClient.close();
     });
@@ -1422,7 +1434,7 @@ void main() {
 
       await engine.processQueue();
 
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       expectPermanentFailRec1();
       httpClient.close();
     });
@@ -1573,7 +1585,9 @@ void main() {
 
       await engine.processQueue();
 
-      verify(() => mockRepo.markAsUploaded('rec-1', 'srv-1', any())).called(1);
+      verify(
+        () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+      ).called(1);
       httpClient.close();
     });
 
@@ -1627,7 +1641,7 @@ void main() {
 
         await engine.processQueue();
 
-        verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+        verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
         // Verify the permanently-failed update happened.
         final captured = verify(
           () => mockRepo.updateRecording('rec-1', captureAny()),
@@ -1693,7 +1707,7 @@ void main() {
       await engine.processQueue();
 
       verify(() => mockRepo.markAsFailed('rec-1')).called(1);
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       httpClient.close();
     });
   });
@@ -1715,7 +1729,9 @@ void main() {
         () => mockRepo.getRecordingById('rec-1'),
       ).called(greaterThanOrEqualTo(1));
       verify(() => mockRepo.markAsUploading('rec-1')).called(1);
-      verify(() => mockRepo.markAsUploaded('rec-1', 'srv-1', any())).called(1);
+      verify(
+        () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+      ).called(1);
       verifyNever(() => mockRepo.getPendingUploadsOf('user-a'));
       httpClient.close();
     });

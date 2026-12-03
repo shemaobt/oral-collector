@@ -390,7 +390,7 @@ Path: @/lib/features/recording/data/repositories
   lands while a send is in flight is never overwritten by the next automatic
   name.
 - Lifecycle helpers: `markAsUploading`, `markAsUploaded(id, serverId,
-  gcsUrl)`, `markAsFailed`, `resetRetryCount`, `resetStuckUploading`, and
+  gcsUrl, uploadedAt)`, `markAsFailed`, `resetRetryCount`, `resetStuckUploading`, and
   `normalizeExhaustedUploads`. These mutate only upload-state columns; they
   never touch user-content metadata, which is the contract that makes the
   offline-edit story safe. `markAsFailed(id)` records one failed attempt **and
@@ -853,8 +853,9 @@ Path: @/lib/features/recording/data/repositories
   constructor. This keeps them testable with an in-memory
   `AppDatabase.forTesting(NativeDatabase.memory())`, which is how the
   repository test suites are wired.
-- **`markAsUploaded` writes `serverId` and `gcsUrl` but not other
-  metadata.** After upload, server-side enrichment (e.g. `user_id`
+- **`markAsUploaded` writes `serverId`, `gcsUrl` and `uploadedAt` but not
+  other metadata.** `uploadedAt` is the confirm answer's `uploaded_at`, or the
+  device clock when the answer carries none (ENG-3379). After upload, server-side enrichment (e.g. `user_id`
   resolution) is reconciled later by the detail screen's heal path
   (`buildHealMetadataCompanion`), not by the upload pipeline.
 - **`resetStuckUploading` is the non-destructive crash-recovery path, and it
