@@ -544,6 +544,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectSettings_team => 'الفريق';
 
   @override
+  String get projectSettings_teamEmpty => 'لا يوجد أحد في الفريق بعد.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (أنت)';
   }

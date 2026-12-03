@@ -163,6 +163,7 @@
   "projectSettings_editTitle": "Modifier le projet",
   "projectSettings_saveFailed": "Enregistrement impossible. Réessayez.",
   "projectSettings_team": "Équipe",
+  "projectSettings_teamEmpty": "Il n’y a encore personne dans l’équipe.",
   "projectSettings_memberYou": "{name} (vous)",
   "projectSettings_takeOut": "Retirer",
   "projectSettings_takeOutLabel": "Retirer {name} de l’équipe",

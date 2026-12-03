@@ -163,6 +163,7 @@
   "projectSettings_editTitle": "Ubah proyek",
   "projectSettings_saveFailed": "Tidak bisa menyimpan. Coba lagi.",
   "projectSettings_team": "Tim",
+  "projectSettings_teamEmpty": "Belum ada orang di tim ini.",
   "projectSettings_memberYou": "{name} (Anda)",
   "projectSettings_takeOut": "Keluarkan",
   "projectSettings_takeOutLabel": "Keluarkan {name} dari tim",

@@ -527,6 +527,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectSettings_team => '团队';
 
   @override
+  String get projectSettings_teamEmpty => '团队里还没有人。';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name（你）';
   }

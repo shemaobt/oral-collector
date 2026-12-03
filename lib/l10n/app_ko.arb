@@ -163,6 +163,7 @@
   "projectSettings_editTitle": "프로젝트 편집",
   "projectSettings_saveFailed": "저장하지 못했습니다. 다시 시도해 주세요.",
   "projectSettings_team": "팀",
+  "projectSettings_teamEmpty": "아직 팀에 아무도 없습니다.",
   "projectSettings_memberYou": "{name} (나)",
   "projectSettings_takeOut": "내보내기",
   "projectSettings_takeOutLabel": "팀에서 {name} 내보내기",

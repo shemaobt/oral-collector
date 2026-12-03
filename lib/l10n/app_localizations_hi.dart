@@ -543,6 +543,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectSettings_team => 'टीम';
 
   @override
+  String get projectSettings_teamEmpty => 'टीम में अभी कोई नहीं है।';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (आप)';
   }
