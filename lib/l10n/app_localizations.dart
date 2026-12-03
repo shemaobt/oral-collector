@@ -2777,7 +2777,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_send.
   ///
   /// In en, this message translates to:
-  /// **'Sending'**
+  /// **'Upload'**
   String get profile_send;
 
   /// No description provided for @profile_waitingToSend.

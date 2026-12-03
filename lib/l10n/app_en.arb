@@ -938,7 +938,7 @@
       }
     }
   },
-  "profile_send": "Sending",
+  "profile_send": "Upload",
   "profile_waitingToSend": "{count, plural, one{{count} waiting to send} other{{count} waiting to send}}",
   "@profile_waitingToSend": {
     "placeholders": {

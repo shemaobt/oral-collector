@@ -1661,7 +1661,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profile_send => 'Sending';
+  String get profile_send => 'Upload';
 
   @override
   String profile_waitingToSend(int count) {
