@@ -23,6 +23,8 @@ class ProjectNotifier extends Notifier<ProjectState> {
   static const _activeProjectIdKey = 'active_project_id';
   static const _lookTimeout = Duration(seconds: 30);
 
+  ({String name, String languageId, Set<String> listedBefore})? _unanswered;
+
   ProjectRepository get _repo => ref.read(projectRepositoryProvider);
   ProjectCache get _cache => ref.read(projectCacheProvider);
 
@@ -121,8 +123,28 @@ class ProjectNotifier extends Notifier<ProjectState> {
     required String languageId,
     String? description,
   }) async {
-    final listedBefore = {for (final p in state.projects) p.id};
+    final unanswered = _unanswered;
+    final retried =
+        unanswered != null &&
+            unanswered.name == name &&
+            unanswered.languageId == languageId
+        ? unanswered.listedBefore
+        : null;
+    final listedBefore = retried ?? _listedFromServer;
     state = state.copyWith(isLoading: true, clearError: true);
+
+    if (retried != null) {
+      try {
+        final created = await _createdWithoutAnswer(
+          name: name,
+          languageId: languageId,
+          listedBefore: retried,
+        );
+        if (created != null) return _adopt(created);
+      } on Exception catch (e, st) {
+        return _fail(e, st);
+      }
+    }
 
     try {
       return await _adopt(
@@ -133,21 +155,33 @@ class ProjectNotifier extends Notifier<ProjectState> {
         ),
       );
     } on Exception catch (e, st) {
-      if (e is app.TimeoutException || e is app.NetworkException) {
-        final created = await _createdWithoutAnswer(
+      final noAnswer = e is app.TimeoutException || e is app.NetworkException;
+      if (noAnswer && listedBefore != null) {
+        _unanswered = (
           name: name,
           languageId: languageId,
           listedBefore: listedBefore,
         );
-        if (created != null) return _adopt(created);
+        try {
+          final created = await _createdWithoutAnswer(
+            name: name,
+            languageId: languageId,
+            listedBefore: listedBefore,
+          );
+          if (created != null) return _adopt(created);
+        } on Exception catch (lookError, lookStack) {
+          ref.read(errorReporterProvider).reportError(lookError, lookStack);
+        }
       }
-      ref.read(errorReporterProvider).reportError(e, st);
-      state = state.copyWith(isLoading: false, error: e);
-      return e;
+      return _fail(e, st);
     }
   }
 
+  Set<String>? get _listedFromServer =>
+      state.lastFetched == null ? null : {for (final p in state.projects) p.id};
+
   Future<Object?> _adopt(Project project) async {
+    _unanswered = null;
     state = state.copyWith(
       projects: [
         for (final p in state.projects)
@@ -160,25 +194,26 @@ class ProjectNotifier extends Notifier<ProjectState> {
     return null;
   }
 
+  Object _fail(Exception e, StackTrace st) {
+    ref.read(errorReporterProvider).reportError(e, st);
+    state = state.copyWith(isLoading: false, error: e);
+    return e;
+  }
+
   Future<Project?> _createdWithoutAnswer({
     required String name,
     required String languageId,
     required Set<String> listedBefore,
   }) async {
-    try {
-      final onServer = await _repo.listProjects().timeout(_lookTimeout);
-      return onServer
-          .where(
-            (p) =>
-                !listedBefore.contains(p.id) &&
-                p.name == name &&
-                p.languageId == languageId,
-          )
-          .firstOrNull;
-    } on Exception catch (e, st) {
-      ref.read(errorReporterProvider).reportError(e, st);
-      return null;
-    }
+    final onServer = await _repo.listProjects().timeout(_lookTimeout);
+    return onServer
+        .where(
+          (p) =>
+              !listedBefore.contains(p.id) &&
+              p.name == name &&
+              p.languageId == languageId,
+        )
+        .firstOrNull;
   }
 
   Future<void> updateProject(String id, ProjectUpdate update) async {
