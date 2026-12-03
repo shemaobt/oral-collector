@@ -1279,14 +1279,22 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       divisions,
       locale: localeName,
-      other: '$divisions تقسيمات',
+      other: '$divisions تقسيم',
+      many: '$divisions تقسيمًا',
+      few: '$divisions تقسيمات',
+      two: 'تقسيمان',
       one: 'تقسيم واحد',
+      zero: 'لا تقسيم',
     );
     String _temp1 = intl.Intl.pluralLogic(
       parts,
       locale: localeName,
-      other: '$parts أجزاء',
+      other: '$parts جزء',
+      many: '$parts جزءًا',
+      few: '$parts أجزاء',
+      two: 'جزءان',
       one: 'جزء واحد',
+      zero: 'لا أجزاء',
     );
     return '$_temp0 · $_temp1';
   }
