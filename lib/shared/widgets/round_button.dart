@@ -8,6 +8,7 @@ import 'pressable.dart';
 
 enum RoundButtonSize {
   small(DiscSize.medium),
+  player(DiscSize.player),
   medium(DiscSize.large),
   big(DiscSize.big),
   huge(DiscSize.huge);

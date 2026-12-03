@@ -28,6 +28,7 @@ class RecordingPageHeader extends ConsumerWidget {
     this.registerName,
     required this.onBack,
     this.menu,
+    this.now = DateTime.now,
   });
 
   final LocalRecordingEntity recording;
@@ -37,6 +38,7 @@ class RecordingPageHeader extends ConsumerWidget {
   final String? registerName;
   final VoidCallback onBack;
   final Widget? menu;
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,10 +59,11 @@ class RecordingPageHeader extends ConsumerWidget {
       ),
       sendingPercent: percent,
     );
-    final storyteller =
-        resolvedStoryteller?.name ??
-        r.storytellerName ??
-        ref.watch(storytellerNamesProvider).valueOrNull?[r.storytellerId];
+    final storyteller = storytellerNameOf(
+      r,
+      resolved: resolvedStoryteller,
+      names: ref.watch(storytellerNamesProvider).valueOrNull,
+    );
     final title = r.title?.trim() ?? '';
     final hasGenre = recordingHasGenre(r.genreId);
     final genreLine = [
@@ -129,7 +132,7 @@ class RecordingPageHeader extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     final (sign, color, word) = switch (state) {
-      RecordingRowState.sent => (Sign.check, colors.info, l10n.sendState_sent),
+      RecordingRowState.sent => (Sign.check, colors.info, _sent(context)),
       RecordingRowState.sending => (
         Sign.up,
         colors.deep,
@@ -180,5 +183,18 @@ class RecordingPageHeader extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _sent(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final at = recording.uploadedAt;
+    if (at == null) return l10n.sendState_sent;
+    final when = formatWhen(
+      at.toLocal(),
+      now: now(),
+      locale: Localizations.localeOf(context).languageCode,
+      l10n: l10n,
+    );
+    return '${l10n.sendState_sent} · $when';
   }
 }

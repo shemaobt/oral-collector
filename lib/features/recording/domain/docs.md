@@ -103,10 +103,6 @@ Path: @/lib/features/recording/domain
   storyteller fields, into the ordered list of steps the guided completion
   flow walks the user through
   ([../presentation/widgets/complete_ficha_sheet.dart](../presentation/widgets/complete_ficha_sheet.dart)).
-  `RecordingCard` (card V3, ENG-374 PR-C) is a second consumer: the list card's
-  pendency chip names the list's length the same way the sheet's step list
-  does, collapsing to a count once more than one field is open (see
-  [../presentation/widgets/docs.md](../presentation/widgets/docs.md)).
   The rule: once a recording has a `serverId`, the server's flags decide what
   it owes — even where they disagree with the local fields, since the server
   may apply a rule this build predates — and a flag `code` this build has no
@@ -129,9 +125,6 @@ Path: @/lib/features/recording/domain
   translated string out means `domain/` never imports `AppLocalizations`, and
   so never imports Flutter — the layer rule in
   [/docs/adr/ADR-0011-architecture-dependency-rules.md](../../../../docs/adr/ADR-0011-architecture-dependency-rules.md).
-  (`RecordingCard`'s footer keeps its own version — it collapses two or more
-  pendencies into a count, which is a different sentence, not a different
-  name.)
 - [`UpdateRecordingRequest`](entities/update_recording_request.dart) (ENG-205)
   is the PATCH-body params object for `updateRecording`: a plain `const` class
   with the thirteen optional update fields and a `toJson()` that builds the
@@ -172,8 +165,8 @@ Path: @/lib/features/recording/domain
   and re-typed `saveRecording` onto the entity (see
   [../data/docs.md](../data/docs.md) and
   [../data/repositories/docs.md](../data/repositories/docs.md)). ENG-196 migrated
-  the list's leaf widgets: `RecordingCard` and the per-item pending-web-upload
-  card now take the entity, and the temporary list-screen adapter that
+  the list's leaf widgets: the per-item pending-web-upload
+  card now takes the entity, and the temporary list-screen adapter that
   re-hydrated a row for the card was deleted (see
   [../presentation/docs.md](../presentation/docs.md)). The recording-detail watch
   stream is repointed in a later task (F5b), and the detail-screen section
@@ -188,7 +181,7 @@ Path: @/lib/features/recording/domain
 - `LocalRecordingEntityClassification` (in
   [./entities/local_recording_entity_classification.dart](entities/local_recording_entity_classification.dart))
   adds `isUnclassified` and `hasSecondary` to `LocalRecordingEntity`.
-  `hasSecondary` (added by ENG-196 once `RecordingCard` switched to the entity)
+  `hasSecondary` (added by ENG-196)
   delegates directly to the pure predicate `recordingHasSecondary` in
   [./entities/classification.dart](entities/classification.dart). As of
   ENG-374, `isUnclassified` no longer calls `recordingIsUnclassified`

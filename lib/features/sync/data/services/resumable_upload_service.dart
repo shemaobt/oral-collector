@@ -8,7 +8,8 @@ import 'package:logging/logging.dart';
 
 import '../../../../core/config/url_policy.dart';
 import '../../../../core/database/app_database.dart';
-import '../../../../core/errors/app_exception.dart' show UnauthorizedException;
+import '../../../../core/errors/app_exception.dart'
+    show NetworkException, ParseException, UnauthorizedException;
 import '../../../../core/network/authenticated_client.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/platform/file_source.dart';
@@ -29,15 +30,25 @@ class ResumableUploadResult {
   final String? error;
   final String? clientCrc32c;
   final String? gcsCrc32c;
+  final bool failedForNetwork;
 
   const ResumableUploadResult({
     required this.success,
     this.error,
     this.clientCrc32c,
     this.gcsCrc32c,
+    this.failedForNetwork = false,
   });
 
   bool get pausedByRecording => error == pausedByRecordingError;
+
+  Exception get failure => failedForNetwork
+      ? const NetworkException()
+      : Exception('Upload failed: $error');
+}
+
+class UploadAddressRefused implements Exception {
+  const UploadAddressRefused();
 }
 
 class ResumableUploadService {
@@ -222,6 +233,7 @@ class ResumableUploadService {
         success: false,
         error:
             'GCS PUT failed (${result.statusCode}): ${result.responseBody ?? result.errorReason ?? ''}',
+        failedForNetwork: result.lostConnection,
       );
     }
 
@@ -374,6 +386,7 @@ class ResumableUploadService {
           success: false,
           error:
               'Chunk upload failed (${result.statusCode}): ${result.errorReason ?? result.responseBody ?? ''}',
+          failedForNetwork: result.lostConnection,
         );
       }
       chunkIndex++;
@@ -693,15 +706,16 @@ class ResumableUploadService {
         return null;
       }
       return sessionUri;
-    } on UnauthorizedException {
-      rethrow;
-    } on Exception {
+    } on FormatException {
+      return null;
+    } on ParseException {
       return null;
     }
   }
 
   void _throwIfSessionRefused(http.Response response) {
     if (response.statusCode == 401) throw const UnauthorizedException();
+    if (response.statusCode == 403) throw const UploadAddressRefused();
   }
 
   Future<int?> _queryUploadOffset(String sessionUri, int totalSize) async {

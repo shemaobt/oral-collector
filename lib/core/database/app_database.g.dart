@@ -406,6 +406,39 @@ class $LocalRecordingsTable extends LocalRecordings
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _automaticTitleMeta = const VerificationMeta(
+    'automaticTitle',
+  );
+  @override
+  late final GeneratedColumn<String> automaticTitle = GeneratedColumn<String>(
+    'automatic_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _uploadedAtMeta = const VerificationMeta(
+    'uploadedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> uploadedAt = GeneratedColumn<DateTime>(
+    'uploaded_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _uploadStopCauseMeta = const VerificationMeta(
+    'uploadStopCause',
+  );
+  @override
+  late final GeneratedColumn<String> uploadStopCause = GeneratedColumn<String>(
+    'upload_stop_cause',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -444,6 +477,9 @@ class $LocalRecordingsTable extends LocalRecordings
     metadataRetryCount,
     metadataLastRetryAt,
     metadataEditedByUserId,
+    automaticTitle,
+    uploadedAt,
+    uploadStopCause,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -746,6 +782,30 @@ class $LocalRecordingsTable extends LocalRecordings
         ),
       );
     }
+    if (data.containsKey('automatic_title')) {
+      context.handle(
+        _automaticTitleMeta,
+        automaticTitle.isAcceptableOrUnknown(
+          data['automatic_title']!,
+          _automaticTitleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('uploaded_at')) {
+      context.handle(
+        _uploadedAtMeta,
+        uploadedAt.isAcceptableOrUnknown(data['uploaded_at']!, _uploadedAtMeta),
+      );
+    }
+    if (data.containsKey('upload_stop_cause')) {
+      context.handle(
+        _uploadStopCauseMeta,
+        uploadStopCause.isAcceptableOrUnknown(
+          data['upload_stop_cause']!,
+          _uploadStopCauseMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -899,6 +959,18 @@ class $LocalRecordingsTable extends LocalRecordings
         DriftSqlType.string,
         data['${effectivePrefix}metadata_edited_by_user_id'],
       ),
+      automaticTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}automatic_title'],
+      ),
+      uploadedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}uploaded_at'],
+      ),
+      uploadStopCause: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upload_stop_cause'],
+      ),
     );
   }
 
@@ -962,6 +1034,9 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
   final int metadataRetryCount;
   final DateTime? metadataLastRetryAt;
   final String? metadataEditedByUserId;
+  final String? automaticTitle;
+  final DateTime? uploadedAt;
+  final String? uploadStopCause;
   const LocalRecording({
     required this.id,
     required this.projectId,
@@ -999,6 +1074,9 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
     required this.metadataRetryCount,
     this.metadataLastRetryAt,
     this.metadataEditedByUserId,
+    this.automaticTitle,
+    this.uploadedAt,
+    this.uploadStopCause,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1081,6 +1159,15 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
         metadataEditedByUserId,
       );
     }
+    if (!nullToAbsent || automaticTitle != null) {
+      map['automatic_title'] = Variable<String>(automaticTitle);
+    }
+    if (!nullToAbsent || uploadedAt != null) {
+      map['uploaded_at'] = Variable<DateTime>(uploadedAt);
+    }
+    if (!nullToAbsent || uploadStopCause != null) {
+      map['upload_stop_cause'] = Variable<String>(uploadStopCause);
+    }
     return map;
   }
 
@@ -1160,6 +1247,15 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
       metadataEditedByUserId: metadataEditedByUserId == null && nullToAbsent
           ? const Value.absent()
           : Value(metadataEditedByUserId),
+      automaticTitle: automaticTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(automaticTitle),
+      uploadedAt: uploadedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(uploadedAt),
+      uploadStopCause: uploadStopCause == null && nullToAbsent
+          ? const Value.absent()
+          : Value(uploadStopCause),
     );
   }
 
@@ -1219,6 +1315,9 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
       metadataEditedByUserId: serializer.fromJson<String?>(
         json['metadataEditedByUserId'],
       ),
+      automaticTitle: serializer.fromJson<String?>(json['automaticTitle']),
+      uploadedAt: serializer.fromJson<DateTime?>(json['uploadedAt']),
+      uploadStopCause: serializer.fromJson<String?>(json['uploadStopCause']),
     );
   }
   @override
@@ -1265,6 +1364,9 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
       'metadataEditedByUserId': serializer.toJson<String?>(
         metadataEditedByUserId,
       ),
+      'automaticTitle': serializer.toJson<String?>(automaticTitle),
+      'uploadedAt': serializer.toJson<DateTime?>(uploadedAt),
+      'uploadStopCause': serializer.toJson<String?>(uploadStopCause),
     };
   }
 
@@ -1305,6 +1407,9 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
     int? metadataRetryCount,
     Value<DateTime?> metadataLastRetryAt = const Value.absent(),
     Value<String?> metadataEditedByUserId = const Value.absent(),
+    Value<String?> automaticTitle = const Value.absent(),
+    Value<DateTime?> uploadedAt = const Value.absent(),
+    Value<String?> uploadStopCause = const Value.absent(),
   }) => LocalRecording(
     id: id ?? this.id,
     projectId: projectId ?? this.projectId,
@@ -1360,6 +1465,13 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
     metadataEditedByUserId: metadataEditedByUserId.present
         ? metadataEditedByUserId.value
         : this.metadataEditedByUserId,
+    automaticTitle: automaticTitle.present
+        ? automaticTitle.value
+        : this.automaticTitle,
+    uploadedAt: uploadedAt.present ? uploadedAt.value : this.uploadedAt,
+    uploadStopCause: uploadStopCause.present
+        ? uploadStopCause.value
+        : this.uploadStopCause,
   );
   LocalRecording copyWithCompanion(LocalRecordingsCompanion data) {
     return LocalRecording(
@@ -1451,6 +1563,15 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
       metadataEditedByUserId: data.metadataEditedByUserId.present
           ? data.metadataEditedByUserId.value
           : this.metadataEditedByUserId,
+      automaticTitle: data.automaticTitle.present
+          ? data.automaticTitle.value
+          : this.automaticTitle,
+      uploadedAt: data.uploadedAt.present
+          ? data.uploadedAt.value
+          : this.uploadedAt,
+      uploadStopCause: data.uploadStopCause.present
+          ? data.uploadStopCause.value
+          : this.uploadStopCause,
     );
   }
 
@@ -1492,7 +1613,10 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
           ..write('pendingMetadataJson: $pendingMetadataJson, ')
           ..write('metadataRetryCount: $metadataRetryCount, ')
           ..write('metadataLastRetryAt: $metadataLastRetryAt, ')
-          ..write('metadataEditedByUserId: $metadataEditedByUserId')
+          ..write('metadataEditedByUserId: $metadataEditedByUserId, ')
+          ..write('automaticTitle: $automaticTitle, ')
+          ..write('uploadedAt: $uploadedAt, ')
+          ..write('uploadStopCause: $uploadStopCause')
           ..write(')'))
         .toString();
   }
@@ -1535,6 +1659,9 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
     metadataRetryCount,
     metadataLastRetryAt,
     metadataEditedByUserId,
+    automaticTitle,
+    uploadedAt,
+    uploadStopCause,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1575,7 +1702,10 @@ class LocalRecording extends DataClass implements Insertable<LocalRecording> {
           other.pendingMetadataJson == this.pendingMetadataJson &&
           other.metadataRetryCount == this.metadataRetryCount &&
           other.metadataLastRetryAt == this.metadataLastRetryAt &&
-          other.metadataEditedByUserId == this.metadataEditedByUserId);
+          other.metadataEditedByUserId == this.metadataEditedByUserId &&
+          other.automaticTitle == this.automaticTitle &&
+          other.uploadedAt == this.uploadedAt &&
+          other.uploadStopCause == this.uploadStopCause);
 }
 
 class LocalRecordingsCompanion extends UpdateCompanion<LocalRecording> {
@@ -1615,6 +1745,9 @@ class LocalRecordingsCompanion extends UpdateCompanion<LocalRecording> {
   final Value<int> metadataRetryCount;
   final Value<DateTime?> metadataLastRetryAt;
   final Value<String?> metadataEditedByUserId;
+  final Value<String?> automaticTitle;
+  final Value<DateTime?> uploadedAt;
+  final Value<String?> uploadStopCause;
   final Value<int> rowid;
   const LocalRecordingsCompanion({
     this.id = const Value.absent(),
@@ -1653,6 +1786,9 @@ class LocalRecordingsCompanion extends UpdateCompanion<LocalRecording> {
     this.metadataRetryCount = const Value.absent(),
     this.metadataLastRetryAt = const Value.absent(),
     this.metadataEditedByUserId = const Value.absent(),
+    this.automaticTitle = const Value.absent(),
+    this.uploadedAt = const Value.absent(),
+    this.uploadStopCause = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalRecordingsCompanion.insert({
@@ -1692,6 +1828,9 @@ class LocalRecordingsCompanion extends UpdateCompanion<LocalRecording> {
     this.metadataRetryCount = const Value.absent(),
     this.metadataLastRetryAt = const Value.absent(),
     this.metadataEditedByUserId = const Value.absent(),
+    this.automaticTitle = const Value.absent(),
+    this.uploadedAt = const Value.absent(),
+    this.uploadStopCause = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        projectId = Value(projectId),
@@ -1735,6 +1874,9 @@ class LocalRecordingsCompanion extends UpdateCompanion<LocalRecording> {
     Expression<int>? metadataRetryCount,
     Expression<DateTime>? metadataLastRetryAt,
     Expression<String>? metadataEditedByUserId,
+    Expression<String>? automaticTitle,
+    Expression<DateTime>? uploadedAt,
+    Expression<String>? uploadStopCause,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1782,6 +1924,9 @@ class LocalRecordingsCompanion extends UpdateCompanion<LocalRecording> {
         'metadata_last_retry_at': metadataLastRetryAt,
       if (metadataEditedByUserId != null)
         'metadata_edited_by_user_id': metadataEditedByUserId,
+      if (automaticTitle != null) 'automatic_title': automaticTitle,
+      if (uploadedAt != null) 'uploaded_at': uploadedAt,
+      if (uploadStopCause != null) 'upload_stop_cause': uploadStopCause,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1823,6 +1968,9 @@ class LocalRecordingsCompanion extends UpdateCompanion<LocalRecording> {
     Value<int>? metadataRetryCount,
     Value<DateTime?>? metadataLastRetryAt,
     Value<String?>? metadataEditedByUserId,
+    Value<String?>? automaticTitle,
+    Value<DateTime?>? uploadedAt,
+    Value<String?>? uploadStopCause,
     Value<int>? rowid,
   }) {
     return LocalRecordingsCompanion(
@@ -1864,6 +2012,9 @@ class LocalRecordingsCompanion extends UpdateCompanion<LocalRecording> {
       metadataLastRetryAt: metadataLastRetryAt ?? this.metadataLastRetryAt,
       metadataEditedByUserId:
           metadataEditedByUserId ?? this.metadataEditedByUserId,
+      automaticTitle: automaticTitle ?? this.automaticTitle,
+      uploadedAt: uploadedAt ?? this.uploadedAt,
+      uploadStopCause: uploadStopCause ?? this.uploadStopCause,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1991,6 +2142,15 @@ class LocalRecordingsCompanion extends UpdateCompanion<LocalRecording> {
         metadataEditedByUserId.value,
       );
     }
+    if (automaticTitle.present) {
+      map['automatic_title'] = Variable<String>(automaticTitle.value);
+    }
+    if (uploadedAt.present) {
+      map['uploaded_at'] = Variable<DateTime>(uploadedAt.value);
+    }
+    if (uploadStopCause.present) {
+      map['upload_stop_cause'] = Variable<String>(uploadStopCause.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2036,6 +2196,9 @@ class LocalRecordingsCompanion extends UpdateCompanion<LocalRecording> {
           ..write('metadataRetryCount: $metadataRetryCount, ')
           ..write('metadataLastRetryAt: $metadataLastRetryAt, ')
           ..write('metadataEditedByUserId: $metadataEditedByUserId, ')
+          ..write('automaticTitle: $automaticTitle, ')
+          ..write('uploadedAt: $uploadedAt, ')
+          ..write('uploadStopCause: $uploadStopCause, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4758,6 +4921,9 @@ typedef $$LocalRecordingsTableCreateCompanionBuilder =
       Value<int> metadataRetryCount,
       Value<DateTime?> metadataLastRetryAt,
       Value<String?> metadataEditedByUserId,
+      Value<String?> automaticTitle,
+      Value<DateTime?> uploadedAt,
+      Value<String?> uploadStopCause,
       Value<int> rowid,
     });
 typedef $$LocalRecordingsTableUpdateCompanionBuilder =
@@ -4798,6 +4964,9 @@ typedef $$LocalRecordingsTableUpdateCompanionBuilder =
       Value<int> metadataRetryCount,
       Value<DateTime?> metadataLastRetryAt,
       Value<String?> metadataEditedByUserId,
+      Value<String?> automaticTitle,
+      Value<DateTime?> uploadedAt,
+      Value<String?> uploadStopCause,
       Value<int> rowid,
     });
 
@@ -4987,6 +5156,21 @@ class $$LocalRecordingsTableFilterComposer
 
   ColumnFilters<String> get metadataEditedByUserId => $composableBuilder(
     column: $table.metadataEditedByUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get automaticTitle => $composableBuilder(
+    column: $table.automaticTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get uploadedAt => $composableBuilder(
+    column: $table.uploadedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uploadStopCause => $composableBuilder(
+    column: $table.uploadStopCause,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5179,6 +5363,21 @@ class $$LocalRecordingsTableOrderingComposer
     column: $table.metadataEditedByUserId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get automaticTitle => $composableBuilder(
+    column: $table.automaticTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get uploadedAt => $composableBuilder(
+    column: $table.uploadedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get uploadStopCause => $composableBuilder(
+    column: $table.uploadStopCause,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalRecordingsTableAnnotationComposer
@@ -5349,6 +5548,21 @@ class $$LocalRecordingsTableAnnotationComposer
     column: $table.metadataEditedByUserId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get automaticTitle => $composableBuilder(
+    column: $table.automaticTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get uploadedAt => $composableBuilder(
+    column: $table.uploadedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get uploadStopCause => $composableBuilder(
+    column: $table.uploadStopCause,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalRecordingsTableTableManager
@@ -5424,6 +5638,9 @@ class $$LocalRecordingsTableTableManager
                 Value<int> metadataRetryCount = const Value.absent(),
                 Value<DateTime?> metadataLastRetryAt = const Value.absent(),
                 Value<String?> metadataEditedByUserId = const Value.absent(),
+                Value<String?> automaticTitle = const Value.absent(),
+                Value<DateTime?> uploadedAt = const Value.absent(),
+                Value<String?> uploadStopCause = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalRecordingsCompanion(
                 id: id,
@@ -5462,6 +5679,9 @@ class $$LocalRecordingsTableTableManager
                 metadataRetryCount: metadataRetryCount,
                 metadataLastRetryAt: metadataLastRetryAt,
                 metadataEditedByUserId: metadataEditedByUserId,
+                automaticTitle: automaticTitle,
+                uploadedAt: uploadedAt,
+                uploadStopCause: uploadStopCause,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5502,6 +5722,9 @@ class $$LocalRecordingsTableTableManager
                 Value<int> metadataRetryCount = const Value.absent(),
                 Value<DateTime?> metadataLastRetryAt = const Value.absent(),
                 Value<String?> metadataEditedByUserId = const Value.absent(),
+                Value<String?> automaticTitle = const Value.absent(),
+                Value<DateTime?> uploadedAt = const Value.absent(),
+                Value<String?> uploadStopCause = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalRecordingsCompanion.insert(
                 id: id,
@@ -5540,6 +5763,9 @@ class $$LocalRecordingsTableTableManager
                 metadataRetryCount: metadataRetryCount,
                 metadataLastRetryAt: metadataLastRetryAt,
                 metadataEditedByUserId: metadataEditedByUserId,
+                automaticTitle: automaticTitle,
+                uploadedAt: uploadedAt,
+                uploadStopCause: uploadStopCause,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
