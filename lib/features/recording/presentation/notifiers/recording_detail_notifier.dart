@@ -319,8 +319,8 @@ class RecordingDetailNotifier
     if (kIsWeb || hasServerId) {
       final write = await _pushMetadata(
         recording.serverId ?? recording.id,
-        // An empty id is how the wire says "no storyteller"; a null would be
-        // omitted and leave the server's copy standing.
+        // An empty id asks for "no storyteller"; a null would be omitted and
+        // leave the server's copy standing.
         UpdateRecordingRequest(storytellerId: storyteller?.id ?? ''),
       );
       final refusal = _refusal(write.status);

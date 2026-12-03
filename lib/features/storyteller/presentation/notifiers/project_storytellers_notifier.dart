@@ -153,12 +153,13 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
       final row = await _local.getRowById(id);
-      if (row != null && row.syncStatus != 'synced') {
-        if (!await _local.deleteUnsent(id)) {
-          state = state.copyWith(isMutating: false);
-          return false;
-        }
-      } else {
+      final renamed = row == null && id.startsWith(localStorytellerIdPrefix);
+      final unsent = row != null && row.syncStatus != 'synced';
+      if (renamed || (unsent && !await _local.deleteUnsent(id))) {
+        state = state.copyWith(isMutating: false);
+        return false;
+      }
+      if (!unsent) {
         await _api.delete(row?.serverId ?? id);
         await _local.delete(id);
       }

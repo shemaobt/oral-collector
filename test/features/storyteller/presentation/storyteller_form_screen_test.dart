@@ -3,15 +3,22 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/network/authenticated_client.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
+import 'package:oral_collector/features/storyteller/data/repositories/storyteller_api_repository_impl.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
@@ -55,8 +62,10 @@ class _Server extends _EmptyServer {
   }
 }
 
-final _iraci = Storyteller(
-  id: 's1',
+final _iraci = _iraciAs('s1');
+
+Storyteller _iraciAs(String id) => Storyteller(
+  id: id,
   projectId: 'p1',
   name: 'Dona Iraci',
   sex: StorytellerSex.female,
@@ -102,14 +111,15 @@ List<LocalRecording> _withNobody(List<LocalRecording> rows) => [
 
 Future<(LocalStorytellerRepository, ProviderContainer)> _openEdit(
   WidgetTester tester,
-  _Server server, {
+  StorytellerRepository server, {
   String syncStatus = 'synced',
+  Storyteller? held,
 }) async {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   addTearDown(db.close);
   final phone = LocalStorytellerRepository(db);
   _recordings = LocalRecordingRepository(db);
-  await phone.insertLocal(_iraci, syncStatus: syncStatus);
+  await phone.insertLocal(held ?? _iraci, syncStatus: syncStatus);
   final app = await pumpApp(
     tester,
     at: '/project/p1/storytellers',
@@ -127,6 +137,30 @@ List<String> _listed(ProviderContainer app) => [
   for (final s in app.read(projectStorytellersNotifierProvider).storytellers)
     s.id,
 ];
+
+class _Storage extends Mock implements FlutterSecureStorage {}
+
+const _listedIraci =
+    '{"id": "s1", "project_id": "p1", "name": "Dona Iraci", "sex": "female", '
+    '"created_by_user_id": "u1", "created_at": "2026-01-01T00:00:00Z"}';
+
+StorytellerRepository _serverThatNoLongerHolds({String listed = _listedIraci}) {
+  final storage = _Storage();
+  when(
+    () => storage.read(key: any(named: 'key')),
+  ).thenAnswer((_) async => 'token');
+  return StorytellerApiRepositoryImpl(
+    client: AuthenticatedClient(
+      client: MockClient(
+        (request) async => request.method == 'GET'
+            ? http.Response('[$listed]', 200)
+            : http.Response('{"detail": "Storyteller not found"}', 404),
+      ),
+      storage: storage,
+    ),
+    reporter: const NoopErrorReporter(),
+  );
+}
 
 class _FullPhone extends LocalStorytellerRepository {
   _FullPhone(super.db);
@@ -399,6 +433,43 @@ void main() {
     expect(_listed(app), ['s1']);
     expect(await phone.getById('s1'), isNotNull);
   });
+
+  testWidgets('a delete the server already did is done on the phone too', (
+    tester,
+  ) async {
+    final (phone, _) = await _openEdit(tester, _serverThatNoLongerHolds());
+    final before = await _seedRecordings(['s1']);
+
+    await _tap(tester, 'Delete storyteller');
+    await _tap(tester, 'Delete');
+
+    expect(find.text('Storyteller deleted'), findsOneWidget);
+    expect(await phone.getById('s1'), isNull);
+    expect(await _rows(1), _withNobody(before));
+  });
+
+  testWidgets(
+    'a storyteller the list renamed to the server\'s id while open is '
+    'not reported deleted',
+    (tester) async {
+      final local = _iraciAs('${localStorytellerIdPrefix}1');
+      final (phone, _) = await _openEdit(
+        tester,
+        _serverThatNoLongerHolds(listed: ''),
+        syncStatus: 'local',
+        held: local,
+      );
+      await phone.markUploaded(local.id, 'srv-1');
+      await phone.upsertAll([_iraciAs('srv-1')], 'p1');
+
+      await _tap(tester, 'Delete storyteller');
+      await _tap(tester, 'Delete');
+
+      expect(find.text('Could not delete. Try again.'), findsOneWidget);
+      expect(find.byType(StorytellerFormScreen), findsOneWidget);
+      expect(await phone.getById('srv-1'), isNotNull);
+    },
+  );
 
   testWidgets('«Cancel» in the question deletes nothing', (tester) async {
     final server = _Server([_iraci]);
