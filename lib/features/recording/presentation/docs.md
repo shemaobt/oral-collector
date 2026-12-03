@@ -157,7 +157,9 @@ Path: @/lib/features/recording/presentation
   With a division that counts, «Continuar» pushes «As partes»
   (`parts_screen.dart`, `/recording/:id/trim/divide/parts`): one row per
   part with its times and its own classification or «Igual à gravação»,
-  a part taken out marked «Tirada».
+  a part taken out marked «Tirada». «Salvar N partes» asks once, then
+  `saveParts`; after it Gravações replaces the whole stack, with the quick
+  notice «Dividida em N gravações».
   The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the

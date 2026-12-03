@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/l10n/content_l10n.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/utils/error_helpers.dart';
 import '../../../shared/utils/format.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
+import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/row_group.dart';
 import '../../../shared/widgets/screen_foot.dart';
@@ -15,6 +22,7 @@ import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../domain/entities/register.dart';
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
+import 'notifiers/trim_player_provider.dart';
 import 'widgets/part_row.dart';
 
 class PartsScreen extends ConsumerWidget {
@@ -102,7 +110,14 @@ class PartsScreen extends ConsumerWidget {
             ),
             ScreenFoot(
               children: [
-                AppButton(label: l10n.trim_saveParts(kept), onPressed: null),
+                AppButton(
+                  label: l10n.trim_saveParts(kept),
+                  onPressed: kept == 0 || state.isSaving
+                      ? null
+                      : () => unawaited(
+                          _divide(context, ref, kept, parts.length - kept),
+                        ),
+                ),
               ],
             ),
           ],
@@ -131,5 +146,55 @@ class PartsScreen extends ConsumerWidget {
       if (sub != null) localizedSubcategoryName(l10n, sub, id: subId!),
       if (register != null) localizedRegisterName(l10n, register),
     ].join(' · ');
+  }
+
+  Future<void> _divide(
+    BuildContext context,
+    WidgetRef ref,
+    int kept,
+    int out,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final yes = await showAppQuestion<bool>(
+      context: context,
+      title: l10n.trim_divideQuestion(kept),
+      message: out == 0
+          ? l10n.trim_divideBody(kept)
+          : l10n.trim_divideBodyTakenOut(kept, out),
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: l10n.trim_divide,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    );
+    if (yes != true || !context.mounted) return;
+
+    unawaited(ref.read(trimPlayerProvider(recordingId)).pause());
+    final outcome = await ref
+        .read(trimEditorProvider(recordingId).notifier)
+        .saveParts(localeTag: Localizations.localeOf(context).toString());
+    if (!context.mounted) return;
+    switch (outcome) {
+      case TrimSaveSucceeded(:final keptCount):
+        unawaited(HapticFeedback.mediumImpact());
+        showQuickNotice(context, l10n.trim_dividedInto(keptCount));
+        context.go('/recordings');
+      case TrimSaveFailed(:final error):
+        showQuickNotice(
+          context,
+          l10n.trim_splitError(friendlyErrorFor(error, l10n)),
+          tone: QuickNoticeTone.failed,
+        );
+      case TrimSaveAborted():
+        break;
+    }
   }
 }

@@ -24,6 +24,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
     show isWebPlatformProvider;
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_state.dart';
+import 'package:oral_collector/features/recording/presentation/parts_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -40,14 +41,20 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     required LocalRecordingEntity recording,
     required TrimSaveOutcome outcome,
     bool isSaving = false,
+    List<double> splitPoints = const [0.5],
+    Set<int> excludedSegments = const {},
   }) : _recording = recording,
        _outcome = outcome,
-       _isSaving = isSaving;
+       _isSaving = isSaving,
+       _splitPoints = splitPoints,
+       _excludedSegments = excludedSegments;
 
   // Private to satisfy avoid_public_notifier_properties; read in-file by tests.
   final LocalRecordingEntity _recording;
   final TrimSaveOutcome _outcome;
   final bool _isSaving;
+  final List<double> _splitPoints;
+  final Set<int> _excludedSegments;
   int _saveCalls = 0;
 
   @override
@@ -56,7 +63,8 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     isLoading: false,
     isSaving: _isSaving,
     totalDuration: const Duration(seconds: 10),
-    splitPoints: const [0.5],
+    splitPoints: _splitPoints,
+    excludedSegments: _excludedSegments,
   );
 
   @override
@@ -76,6 +84,12 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     TrimSaveMode? mode,
     bool withDivisions = true,
   }) async {
+    _saveCalls++;
+    return _outcome;
+  }
+
+  @override
+  Future<TrimSaveOutcome> saveParts({required String localeTag}) async {
     _saveCalls++;
     return _outcome;
   }
@@ -182,6 +196,37 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('«Salvar 2 partes» › «Cancelar» saves nothing and «As partes» '
+      'still lists the three parts', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveAborted(),
+      splitPoints: const [0.3, 0.6],
+      excludedSegments: const {2},
+    );
+    await pumpAtTextScale(
+      tester,
+      overrides: [trimEditorProvider.overrideWith(() => fake)],
+      child: const PartsScreen(recordingId: _recordingId),
+    );
+
+    await tester.tap(find.text(l10n.trim_saveParts(2)));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.trim_divideQuestion(2)), findsOneWidget);
+
+    await tester.tap(find.text(l10n.common_cancel));
+    await tester.pumpAndSettle();
+
+    expect(fake._saveCalls, 0);
+    expect(find.text(l10n.trim_divideQuestion(2)), findsNothing);
+    for (final n in [1, 2, 3]) {
+      expect(
+        find.textContaining(l10n.trim_partNumber(n), findRichText: true),
+        findsOneWidget,
+      );
+    }
   });
 
   testWidgets('while saving, the action button is disabled and shows the '
