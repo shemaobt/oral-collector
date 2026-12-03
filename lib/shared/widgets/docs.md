@@ -266,7 +266,8 @@ Path: @/lib/shared/widgets
 
 - **`showAppSheet`** ([app_sheet.dart](app_sheet.dart)) is the one way a sheet
   opens: its own route. The frame (corner 26, grab) is the helper's; content
-  leaves the top 24 free. The keyboard's insets are never read. `constraints`
+  leaves the top 24 free. The keyboard's insets are never read. A `PopScope` that
+  refuses the pop also holds against the swipe: the sheet springs back. `constraints`
   caps the sheet's width; `useRootNavigator` pushes it on the root navigator.
   Content asks `AppSheet.contains(context)` to know it sits on the phone sheet.
   From `AppShell.wideBreakpoint` the same call opens an **`AppWindow`**
@@ -315,7 +316,8 @@ Path: @/lib/shared/widgets
 
 - **`AppField`** ([app_field.dart](app_field.dart)) is the one text field a screen
   may use. It wraps `TextFormField` and takes its whole look from the theme; it
-  has no style of its own. `onCard` gives the on-a-card field.
+  has no style of its own. `onCard` gives the on-a-card field; `lineHeight`
+  opens up the lines of a long text.
   `enabled: false` switches it off. `helper` is one sentence under the box,
   flush with its start edge, in the secondary style; an error takes its place,
   one sentence at a time, same slot.
