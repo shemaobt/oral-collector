@@ -6,6 +6,7 @@ import '../../../../shared/widgets/app_active_filter.dart';
 import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/app_filter_choice.dart';
+import '../../../../shared/widgets/app_labelled.dart';
 import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/app_option.dart';
 import '../../../../shared/widgets/app_password_field.dart';
@@ -28,7 +29,7 @@ class KitFields extends StatelessWidget {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: SpacingScale.s24,
-      children: [_Fields(), _Marks(), _Options(), _Filters(), _Dots()],
+      children: [_Fields(), _Marks(), _Form(), _Options(), _Filters(), _Dots()],
     );
   }
 }
@@ -183,6 +184,36 @@ class _Marks extends StatelessWidget {
               ],
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Form extends StatelessWidget {
+  const _Form();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SpacingScale.s12,
+      children: [
+        AppLabelled(
+          label: 'Sexo',
+          child: AppSelector(
+            labels: const ['Feminino', 'Masculino'],
+            selectedIndex: null,
+            onChanged: _ignoreIndex,
+          ),
+        ),
+        const AppTick(
+          marked: false,
+          onChanged: _ignore,
+          label:
+              'Confirmo que a pessoa aceitou ser gravada, com um termo '
+              'assinado ou o aceite dito e gravado.',
+          sentence: true,
         ),
       ],
     );

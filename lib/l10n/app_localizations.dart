@@ -2786,6 +2786,30 @@ abstract class AppLocalizations {
   /// **'Syncing... {percent}%'**
   String profile_syncingProgress(int percent);
 
+  /// No description provided for @profile_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get profile_send;
+
+  /// No description provided for @profile_waitingToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} waiting to send} other{{count} waiting to send}}'**
+  String profile_waitingToSend(int count);
+
+  /// No description provided for @profile_sendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Sending {count} recording} other{Sending {count} recordings}}'**
+  String profile_sendingCount(int count);
+
+  /// No description provided for @profile_allSent.
+  ///
+  /// In en, this message translates to:
+  /// **'All sent'**
+  String get profile_allSent;
+
   /// No description provided for @profile_syncNow.
   ///
   /// In en, this message translates to:
@@ -4787,7 +4811,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyteller_speakerName.
   ///
   /// In en, this message translates to:
-  /// **'Speaker name'**
+  /// **'Name'**
   String get storyteller_speakerName;
 
   /// No description provided for @storyteller_sex.
@@ -4811,19 +4835,19 @@ abstract class AppLocalizations {
   /// No description provided for @storyteller_age.
   ///
   /// In en, this message translates to:
-  /// **'Age'**
+  /// **'Age (optional)'**
   String get storyteller_age;
 
   /// No description provided for @storyteller_location.
   ///
   /// In en, this message translates to:
-  /// **'Location'**
+  /// **'Place (optional)'**
   String get storyteller_location;
 
   /// No description provided for @storyteller_dialect.
   ///
   /// In en, this message translates to:
-  /// **'Dialect'**
+  /// **'Dialect (optional)'**
   String get storyteller_dialect;
 
   /// No description provided for @storyteller_externalAcceptanceTitle.
@@ -4835,13 +4859,13 @@ abstract class AppLocalizations {
   /// No description provided for @storyteller_externalAcceptanceDescription.
   ///
   /// In en, this message translates to:
-  /// **'I confirm that external acceptance validation has been performed for this speaker.'**
+  /// **'I confirm that the person agreed to be recorded, with a signed form or consent spoken and recorded.'**
   String get storyteller_externalAcceptanceDescription;
 
   /// No description provided for @storyteller_externalAcceptanceInfo.
   ///
   /// In en, this message translates to:
-  /// **'Before registering a storyteller, the project manager must obtain the speaker\'s consent outside the app (for example, through a signed release form or recorded verbal agreement). This checkbox records that this step was completed.'**
+  /// **'Before recording, ask for the person\'s consent: a signed form, or consent spoken aloud and recorded. Keep that record with whoever looks after the project.'**
   String get storyteller_externalAcceptanceInfo;
 
   /// No description provided for @storyteller_createRequiresConnection.
@@ -4949,8 +4973,26 @@ abstract class AppLocalizations {
   /// No description provided for @storyteller_ageValidator.
   ///
   /// In en, this message translates to:
-  /// **'Enter an age between 1 and 120'**
+  /// **'Write an age between 1 and 120.'**
   String get storyteller_ageValidator;
+
+  /// No description provided for @storyteller_howToRecordConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'How to record consent'**
+  String get storyteller_howToRecordConsent;
+
+  /// No description provided for @storyteller_gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get storyteller_gotIt;
+
+  /// No description provided for @storyteller_dialectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Kaingang from Paraná'**
+  String get storyteller_dialectHint;
 
   /// No description provided for @storyteller_ageYearsShort.
   ///

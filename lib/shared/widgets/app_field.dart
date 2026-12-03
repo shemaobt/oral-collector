@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shadows.dart';
@@ -19,6 +20,7 @@ class AppField extends StatelessWidget {
     this.onChanged,
     this.onFieldSubmitted,
     this.keyboardType,
+    this.inputFormatters,
     this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
     this.autofocus = false,
@@ -43,6 +45,7 @@ class AppField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
   final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
   final TextInputAction? textInputAction;
   final TextCapitalization textCapitalization;
   final bool autofocus;
@@ -75,6 +78,7 @@ class AppField extends StatelessWidget {
         onChanged: onChanged,
         onFieldSubmitted: onFieldSubmitted,
         keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
         textInputAction: textInputAction,
         textCapitalization: textCapitalization,
         autofocus: autofocus,

@@ -61,4 +61,41 @@ void main() {
 
     expect(_focusedPart(), 'Esperando · 3');
   });
+
+  testWidgets('with no part chosen none is marked until one is tapped', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    int? chosen;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (_, setState) => AppSelector(
+              labels: _labels,
+              selectedIndex: chosen,
+              onChanged: (index) => setState(() => chosen = index),
+            ),
+          ),
+        ),
+      ),
+    );
+    for (final label in _labels) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        isSemantics(isChecked: false),
+      );
+    }
+
+    await tester.tap(find.text(_labels[1]));
+    await tester.pumpAndSettle();
+
+    expect(chosen, 1);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(_labels[1])),
+      isSemantics(isChecked: true),
+    );
+    handle.dispose();
+  });
 }
