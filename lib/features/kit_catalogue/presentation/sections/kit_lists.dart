@@ -11,6 +11,7 @@ import '../../../../shared/widgets/app_share_bar.dart';
 import '../../../../shared/widgets/app_switch.dart';
 import '../../../../shared/widgets/app_table.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/person_row.dart';
 import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/row_group.dart';
 import '../../../../shared/widgets/section_header.dart';
@@ -36,6 +37,7 @@ class KitLists extends StatelessWidget {
         _Settings(),
         _Headers(),
         _Choosers(),
+        _People(),
         _Numbers(),
       ],
     );
@@ -253,7 +255,13 @@ class _Numbers extends StatelessWidget {
           children: [
             StatTile(value: '128', label: 'gravações'),
             StatTile(value: '12:40', label: 'gravado'),
-            StatTile(value: '6', label: 'sem ficha', hot: true),
+            StatTile(
+              value: '6',
+              label: 'sem ficha',
+              hot: true,
+              opens: true,
+              onTap: _nothing,
+            ),
           ],
         ),
         AppTable(
@@ -271,6 +279,32 @@ class _Numbers extends StatelessWidget {
             ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+class _People extends StatelessWidget {
+  const _People();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      children: [
+        PersonRow(
+          name: 'Seu Joaquim',
+          initials: 'SJ',
+          place: 'Nonoai',
+          chosen: true,
+          onTap: _nothing,
+        ),
+        PersonRow(
+          name: 'Dona Iraci',
+          initials: 'DI',
+          place: 'Rio da Várzea',
+          onTap: _nothing,
+        ),
+        PersonRow(name: 'Seu Jorge', initials: 'SJ', onTap: _nothing),
       ],
     );
   }

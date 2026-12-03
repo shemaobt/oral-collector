@@ -794,12 +794,6 @@ abstract class AppLocalizations {
   /// **'This project has no genres yet.'**
   String get home_noGenres;
 
-  /// No description provided for @home_browseProjects.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse Projects'**
-  String get home_browseProjects;
-
   /// No description provided for @stats_recordings.
   ///
   /// In en, this message translates to:
@@ -935,7 +929,7 @@ abstract class AppLocalizations {
   /// No description provided for @project_selectLanguageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select Language'**
+  /// **'Language'**
   String get project_selectLanguageTitle;
 
   /// No description provided for @project_addLanguageTitle.
@@ -1001,25 +995,25 @@ abstract class AppLocalizations {
   /// No description provided for @project_noLanguagesFound.
   ///
   /// In en, this message translates to:
-  /// **'No languages found'**
+  /// **'No language with that name.'**
   String get project_noLanguagesFound;
 
   /// No description provided for @project_addNewLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Add new language'**
+  /// **'Add another language'**
   String get project_addNewLanguage;
 
   /// No description provided for @project_addAsNewLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Add \"{query}\" as a new language'**
+  /// **'Add «{query}»'**
   String project_addAsNewLanguage(String query);
 
   /// No description provided for @project_searchLanguages.
   ///
   /// In en, this message translates to:
-  /// **'Search languages...'**
+  /// **'Search language'**
   String get project_searchLanguages;
 
   /// No description provided for @project_backToList.
@@ -1285,6 +1279,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recording discarded'**
   String get saveForm_discarded;
+
+  /// No description provided for @recording_newPartDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'New part discarded'**
+  String get recording_newPartDiscarded;
 
   /// No description provided for @saveForm_later.
   ///
@@ -1610,6 +1610,12 @@ abstract class AppLocalizations {
   /// **'Choose a project to view its recordings'**
   String get recordings_selectProjectSubtitle;
 
+  /// No description provided for @recordings_chooseProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose project'**
+  String get recordings_chooseProject;
+
   /// No description provided for @recordings_noRecordings.
   ///
   /// In en, this message translates to:
@@ -1664,41 +1670,17 @@ abstract class AppLocalizations {
   /// **'The server didn\'t answer, so we can\'t say which recordings still need details. Try again, or remove the filter to browse everything on this device.'**
   String get recordings_filterErrorDescription;
 
-  /// No description provided for @recordings_dropToImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Tip: drag audio files onto this window to import.'**
-  String get recordings_dropToImport;
-
   /// No description provided for @recordings_count.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
   String recordings_count(int count);
 
-  /// No description provided for @recording_statusUploaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploaded'**
-  String get recording_statusUploaded;
-
   /// No description provided for @recording_statusUploading.
   ///
   /// In en, this message translates to:
   /// **'Uploading'**
   String get recording_statusUploading;
-
-  /// No description provided for @recording_statusFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed'**
-  String get recording_statusFailed;
-
-  /// No description provided for @recording_statusLocal.
-  ///
-  /// In en, this message translates to:
-  /// **'Local'**
-  String get recording_statusLocal;
 
   /// No description provided for @sendState_onDevice.
   ///
@@ -1808,12 +1790,6 @@ abstract class AppLocalizations {
   /// **'This recording can\'t be uploaded until you add a longer description.'**
   String get recording_descriptionGapMessage;
 
-  /// No description provided for @recording_statusRetriesExhausted.
-  ///
-  /// In en, this message translates to:
-  /// **'Attempts used up'**
-  String get recording_statusRetriesExhausted;
-
   /// No description provided for @recording_statusFileMissing.
   ///
   /// In en, this message translates to:
@@ -1849,6 +1825,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The upload stopped after several attempts. You can try again.'**
   String get recording_uploadExhaustedMessage;
+
+  /// No description provided for @recording_uploadStoppedNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'There was no internet.'**
+  String get recording_uploadStoppedNoNetwork;
+
+  /// No description provided for @recording_uploadStoppedProjectRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The project did not let it be sent.'**
+  String get recording_uploadStoppedProjectRefused;
 
   /// No description provided for @recording_fileMissingMessage.
   ///
@@ -2072,11 +2060,83 @@ abstract class AppLocalizations {
   /// **'Louder'**
   String get trim_volumeLouder;
 
+  /// No description provided for @trim_cutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get trim_cutTitle;
+
+  /// No description provided for @trim_listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get trim_listen;
+
+  /// No description provided for @trim_lookCloser.
+  ///
+  /// In en, this message translates to:
+  /// **'Look closer'**
+  String get trim_lookCloser;
+
+  /// No description provided for @trim_lookCloserGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the wave closer'**
+  String get trim_lookCloserGroup;
+
+  /// No description provided for @trim_recordedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'recorded on {date}'**
+  String trim_recordedOn(String date);
+
+  /// No description provided for @trim_zoomLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'{level}×'**
+  String trim_zoomLevel(int level);
+
   /// No description provided for @import_title.
   ///
   /// In en, this message translates to:
   /// **'Import Audio'**
   String get import_title;
+
+  /// No description provided for @import_introTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring audio from this device'**
+  String get import_introTitle;
+
+  /// No description provided for @import_introNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You fill in the details later.'**
+  String get import_introNote;
+
+  /// No description provided for @import_chooseFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose files'**
+  String get import_chooseFiles;
+
+  /// No description provided for @import_formatsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'MP3, WAV, M4A or OGG · up to 2 GB each'**
+  String get import_formatsLine;
+
+  /// No description provided for @import_reading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Reading 1 audio…} other{Reading {count} audios…}}'**
+  String import_reading(int count);
+
+  /// No description provided for @import_readingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the audios'**
+  String get import_readingLabel;
 
   /// No description provided for @import_selectGenre.
   ///
@@ -3602,12 +3662,6 @@ abstract class AppLocalizations {
   /// **'Missing description'**
   String get filter_missingDescription;
 
-  /// No description provided for @filter_allGenres.
-  ///
-  /// In en, this message translates to:
-  /// **'All genres'**
-  String get filter_allGenres;
-
   /// No description provided for @detail_duration.
   ///
   /// In en, this message translates to:
@@ -3767,7 +3821,7 @@ abstract class AppLocalizations {
   /// No description provided for @projectPage_incompleteSpoken.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recording without a complete record} other{{count} recordings without a complete record}}'**
+  /// **'{count, plural, =1{1 recording without a complete record. See which} other{{count} recordings without a complete record. See which}}'**
   String projectPage_incompleteSpoken(int count);
 
   /// No description provided for @projectStats_recordings.
@@ -3986,12 +4040,6 @@ abstract class AppLocalizations {
   /// **'Also classified as'**
   String get recording_alsoClassifiedAs;
 
-  /// No description provided for @recording_alsoClassifiedAsTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Has alternative classification'**
-  String get recording_alsoClassifiedAsTooltip;
-
   /// No description provided for @recording_addAlternative.
   ///
   /// In en, this message translates to:
@@ -4123,6 +4171,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record'**
   String get recording_storageRecord;
+
+  /// No description provided for @recording_micBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is blocked'**
+  String get recording_micBlockedTitle;
+
+  /// No description provided for @recording_micBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone in your device settings to record.'**
+  String get recording_micBlockedBody;
+
+  /// No description provided for @recording_micBlockedOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get recording_micBlockedOpenSettings;
 
   /// No description provided for @recording_storageBandTitle.
   ///
@@ -4619,8 +4685,32 @@ abstract class AppLocalizations {
   /// No description provided for @storyteller_offlineNoCache.
   ///
   /// In en, this message translates to:
-  /// **'Storytellers haven\'t been synced yet. Connect to the internet to load them.'**
+  /// **'No internet. Storytellers appear when you connect.'**
   String get storyteller_offlineNoCache;
+
+  /// No description provided for @storyteller_searchByNameOrPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or place'**
+  String get storyteller_searchByNameOrPlace;
+
+  /// No description provided for @storyteller_recent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get storyteller_recent;
+
+  /// No description provided for @storyteller_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get storyteller_all;
+
+  /// No description provided for @storyteller_newOne.
+  ///
+  /// In en, this message translates to:
+  /// **'New storyteller'**
+  String get storyteller_newOne;
 
   /// No description provided for @storyteller_assign.
   ///
@@ -4645,12 +4735,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{age}y'**
   String storyteller_ageYearsShort(int age);
-
-  /// No description provided for @filters_buttonLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters'**
-  String get filters_buttonLabel;
 
   /// No description provided for @filters_sheetTitle.
   ///
@@ -4735,6 +4819,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any user'**
   String get filter_userAll;
+
+  /// No description provided for @filter_userSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or email'**
+  String get filter_userSearchHint;
+
+  /// No description provided for @filter_userYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You · {email}'**
+  String filter_userYou(String email);
 
   /// No description provided for @filter_storytellerAll.
   ///
@@ -4963,6 +5059,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set your name'**
   String get profile_setYourName;
+
+  /// No description provided for @profile_changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get profile_changePhoto;
+
+  /// No description provided for @profile_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get profile_edit;
 
   /// No description provided for @profile_inviteAcceptFailed.
   ///
@@ -5258,12 +5366,6 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get recovery_backToList;
 
-  /// Hint shown on a recording card when the upload is paused because a recording is currently active (ENG-48 §1 mutex).
-  ///
-  /// In en, this message translates to:
-  /// **'Upload paused while recording'**
-  String get upload_pausedWhileRecording;
-
   /// No description provided for @upload_inProgressNotificationTitle.
   ///
   /// In en, this message translates to:
@@ -5365,12 +5467,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who tells this story.'**
   String get recording_pendencyStorytellerContext;
-
-  /// List card chip when a recording owes more than one field. Counts the gap instead of naming each one, so the card keeps a single chip.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, other{{count} fields to fill}}'**
-  String recording_pendencyCount(int count);
 
   /// No description provided for @trim_excludeRange.
   ///

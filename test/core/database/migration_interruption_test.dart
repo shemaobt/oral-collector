@@ -54,7 +54,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase(dbFile));
       try {
-        expect(await _userVersionOf(db), 15);
+        expect(await _userVersionOf(db), 18);
 
         final rows = await db.select(db.localRecordings).get();
         expect(rows, hasLength(1));
@@ -78,7 +78,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase(dbFile));
       try {
-        expect(await _userVersionOf(db), 15);
+        expect(await _userVersionOf(db), 18);
 
         final recording = await db.select(db.localRecordings).getSingle();
         expect(recording.id, 'rec-1');
@@ -113,7 +113,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase(dbFile));
       try {
-        expect(await _userVersionOf(db), 15);
+        expect(await _userVersionOf(db), 18);
 
         final rows = await db.select(db.localRecordings).get();
         expect(rows, hasLength(1));

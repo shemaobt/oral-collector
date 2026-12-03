@@ -111,6 +111,66 @@ class RecordingTrash {
     return true;
   }
 
+  static Future<void> putNewPartInTrash(
+    RecordingSessionRepository sessions,
+    RecordingSession before, {
+    required List<String> pieces,
+    required List<String> segments,
+    required double seconds,
+  }) async {
+    final dir = await _trashDir();
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    final moves = [
+      for (final (i, from) in pieces.indexed)
+        (from: from, to: '${dir.path}/${stamp}_${i}_${p.basename(from)}'),
+    ];
+    final now = DateTime.now();
+    await Future.wait([for (final f in pieces) File(f).setLastModified(now)]);
+    final meta = File('${dir.path}/$stamp${_partMetaSuffix(before.id)}');
+    await meta.writeAsString(
+      jsonEncode({
+        'segments': segments,
+        'seconds': seconds,
+        'files': [
+          for (final m in moves) {'from': m.from, 'to': m.to},
+        ],
+      }),
+    );
+    if (!await _moveAll(moves)) {
+      await meta.delete();
+      throw FileSystemException('could not trash the new part', before.id);
+    }
+    await sessions.restore(before);
+  }
+
+  static Future<bool> giveBackNewPart(
+    RecordingSessionRepository sessions,
+    String sessionId,
+  ) async {
+    final meta = await _latestMeta(_partMetaSuffix(sessionId));
+    if (meta == null) return false;
+    final data = jsonDecode(await meta.readAsString());
+    if (data case {
+      'segments': final List segments,
+      'seconds': final num seconds,
+      'files': final List files,
+    }) {
+      final back = [
+        for (final f in files)
+          if (f case {'from': final String from, 'to': final String to})
+            (from: to, to: from),
+      ];
+      if (back.length != files.length || !await _canMove(back)) return false;
+      if (!await _moveAll(back)) return false;
+      await sessions.continueFrom(sessionId, [
+        for (final s in segments) '$s',
+      ], seconds.toDouble());
+      await meta.delete();
+      return true;
+    }
+    return false;
+  }
+
   static Future<void> tidyAtLaunch(
     RecordingSessionRepository sessions, {
     required Future<void> Function() thenScan,
@@ -203,8 +263,13 @@ class RecordingTrash {
   static String _sessionMetaSuffix(String sessionId) =>
       '_$sessionId$_sessionSuffix';
 
-  static Future<File?> _sessionMeta(String sessionId) async {
-    final suffix = _sessionMetaSuffix(sessionId);
+  static String _partMetaSuffix(String sessionId) =>
+      '_$sessionId.part$_metadataSuffix';
+
+  static Future<File?> _sessionMeta(String sessionId) =>
+      _latestMeta(_sessionMetaSuffix(sessionId));
+
+  static Future<File?> _latestMeta(String suffix) async {
     final found = [
       await for (final entity in (await _trashDir()).list())
         if (entity is File && entity.path.endsWith(suffix)) entity.path,

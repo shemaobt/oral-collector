@@ -20,6 +20,9 @@ import 'package:oral_collector/features/recording/presentation/notifiers/interru
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/refused_microphone.dart';
 import '../../../../support/signed_in.dart';
 
 class _MockSessionRepo extends Mock implements RecordingSessionRepository {}
@@ -428,6 +431,27 @@ void main() {
       expect(audioOf('yesterday'), isNull);
       expect(trash(), isEmpty);
     });
+    test('«Continuar gravando» with the microphone blocked says so and leaves '
+        'the 3:12 in the list with all its audio', () async {
+      SharedPreferences.setMockInitialValues({});
+      refuseMicrophone(addTearDown);
+      final recording = app.read(recordingSessionNotifierProvider.notifier);
+      await recording.loadInterruptedSession('today');
+
+      await recording.resumeRecording();
+
+      expect(recording.isMicrophoneBlocked(), isTrue);
+      final state = app.read(recordingSessionNotifierProvider);
+      expect(state.isInProgress, isFalse);
+      expect(state.sessionId, isNull);
+      expect(listed(), containsAll(['today', 'yesterday']));
+      expect(audioOf('today'), audio['today']);
+      expect(
+        (await RecordingSessionRepository(db).getById('today'))?.status,
+        'crashed',
+      );
+    });
+
     test('«Continuar gravando» on the 3:12 waits paused at 3:12 on that '
         'session, its audio kept', () async {
       final recording = app.read(recordingSessionNotifierProvider.notifier);

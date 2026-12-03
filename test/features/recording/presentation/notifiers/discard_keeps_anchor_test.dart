@@ -242,7 +242,7 @@ void main() {
         'sess-resume',
       );
 
-      expect(resumed, isFalse, reason: 'there is nothing to resume from');
+      expect(resumed, isTrue, reason: 'it goes on from its finished audio');
       expect(unsavedIds(), contains('sess-resume'));
       expect(File(anchorFor('sess-resume')).existsSync(), isTrue);
     });
@@ -365,7 +365,7 @@ void main() {
         for (var i = 0; i < taps; i++) sessionNotifier().discardRecording(),
       ]);
 
-      expect(ids.first, sessionId);
+      expect(ids.first, (sessionId: sessionId, newPart: false));
       expect(
         container.read(recordingSessionNotifierProvider).isInProgress,
         isFalse,

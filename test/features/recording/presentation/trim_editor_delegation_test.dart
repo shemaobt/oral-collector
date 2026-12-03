@@ -20,6 +20,8 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/services/waveform_loader.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart'
+    show isWebPlatformProvider;
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_state.dart';
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
@@ -140,6 +142,7 @@ void main() {
           (path, {required int targetCount}) async =>
               List<double>.filled(targetCount, 0.5),
         ),
+        isWebPlatformProvider.overrideWithValue(true),
         trimEditorProvider.overrideWith(() => fake),
       ],
       child: const TrimEditorScreen(recordingId: _recordingId),

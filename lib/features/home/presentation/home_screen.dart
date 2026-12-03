@@ -19,7 +19,6 @@ import '../../../shared/widgets/locale_picker_sheet.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
-import '../../project/presentation/create_project_dialog.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../project/presentation/notifiers/project_state.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
@@ -174,23 +173,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
       return;
     }
     _fetchStatsIfNeeded();
-  }
-
-  Future<void> _createProject(BuildContext context) async {
-    final created = await showCreateProjectSheet(context);
-    if (created == true && mounted) {
-      unawaited(ref.read(projectNotifierProvider.notifier).fetchProjects());
-    }
-  }
-
-  void _showProjectSwitcher(BuildContext context) {
-    showAppSheet(
-      context: context,
-      scrollable: false,
-      constraints: const BoxConstraints(maxWidth: 600),
-      builder: (_) =>
-          ProjectSwitcherSheet(onNewProject: () => _createProject(context)),
-    );
   }
 
   FaltaFazer _falta(
@@ -363,8 +345,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   displayName: user?.displayName,
                   email: user?.email,
                   avatarUrl: user?.avatarUrl,
-                  onSwitchProject: () => _showProjectSwitcher(context),
-                  onOpenProfile: () => context.go('/profile'),
+                  onSwitchProject: () => showProjectSwitcher(context, ref),
+                  onOpenProfile: () => openScreen(context, ref, '/profile'),
                   standIn: waiting
                       ? const Align(
                           alignment: AlignmentDirectional.centerStart,
@@ -426,7 +408,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                     bottom: AppShell.scrollPaddingFor(context),
                   ),
                   child: NoProjectHome(
-                    onNewProject: () => _createProject(context),
+                    onNewProject: () =>
+                        unawaited(createProjectAndRefresh(context, ref)),
                   ),
                 ),
               ),

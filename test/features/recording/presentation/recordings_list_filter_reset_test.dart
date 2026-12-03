@@ -25,6 +25,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
@@ -80,8 +81,29 @@ class _FakeApi implements RecordingApiRepository {
 
 class _FakeLocal implements LocalRecordingRepository {
   @override
-  Future<List<LocalRecording>> getAllRecordings(String projectId) async =>
-      const [];
+  Future<List<LocalRecording>> getAllRecordings(String projectId) async => [
+    LocalRecording(
+      id: 'r1',
+      serverId: 'srv1',
+      reviewFlagsJson: '[]',
+      projectId: projectId,
+      genreId: 'g1',
+      title: 'Story',
+      durationSeconds: 30,
+      fileSizeBytes: 1024,
+      format: 'm4a',
+      localFilePath: '/tmp/r1.m4a',
+      uploadStatus: 'uploaded',
+      cleaningStatus: 'none',
+      recordedAt: DateTime(2026, 1, 1),
+      createdAt: DateTime(2026, 1, 1),
+      retryCount: 0,
+      uploadedBytes: 0,
+      metadataSyncStatus: MetadataSyncStatus.pending,
+      pendingMetadataJson: '[]',
+      metadataRetryCount: 0,
+    ),
+  ];
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

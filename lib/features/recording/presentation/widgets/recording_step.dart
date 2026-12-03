@@ -127,19 +127,27 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         (!await showBlockNavigationDialog(context) || !mounted)) {
       return;
     }
-    final discarded = AppLocalizations.of(context).saveForm_discarded;
+    final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
     final trashed = await notifier.discardRecording();
-    if (trashed != null) {
+    if (trashed case (:final sessionId, newPart: true)) {
+      notice.show(
+        l10n.recording_newPartDiscarded,
+        sign: Sign.trash,
+        action: QuickNoticeAction.undo(
+          () => unawaited(notifier.giveBackNewPart(sessionId)),
+        ),
+      );
+    } else if (trashed case (:final sessionId, newPart: false)) {
       Future<void> giveBack() async {
-        final result = await notifier.giveBackDiscarded(trashed);
+        final result = await notifier.giveBackDiscarded(sessionId);
         if (result != null)
           unawaited(router.push('/record-flow', extra: result));
       }
 
       notice.show(
-        discarded,
+        l10n.saveForm_discarded,
         sign: Sign.trash,
         action: QuickNoticeAction.undo(() => unawaited(giveBack())),
       );
@@ -184,6 +192,18 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           TickerMode.getValuesNotifier(context).value.enabled &&
           ModalRoute.of(context)?.isActive != false,
     );
+    _openBlockedScreenIfRefused(notifier);
+  }
+
+  Future<void> _handleResume(RecordingSessionNotifier notifier) async {
+    await notifier.resumeRecording();
+    _openBlockedScreenIfRefused(notifier);
+  }
+
+  void _openBlockedScreenIfRefused(RecordingSessionNotifier notifier) {
+    if (mounted && notifier.isMicrophoneBlocked()) {
+      unawaited(context.push('/microphone-blocked'));
+    }
   }
 
   Future<void> _showRefuseDialog() async {
@@ -201,7 +221,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         ),
       ],
     );
-    if (freeSpace == true && mounted) context.go('/profile');
+    if (freeSpace == true && mounted) {
+      unawaited(openScreen(context, ref, '/profile'));
+    }
   }
 
   Future<bool?> _showWarnDialog(int estimatedSeconds) {
@@ -555,7 +577,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                         : l10n.recording_pause,
                     semanticLabel: paused ? l10n.recording_resumeSpoken : null,
                     onTap: () => paused
-                        ? notifier.resumeRecording()
+                        ? _handleResume(notifier)
                         : notifier.pauseRecording(),
                   ),
                   ControlButton.stop(
