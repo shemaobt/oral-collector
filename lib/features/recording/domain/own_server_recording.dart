@@ -1,5 +1,6 @@
 import '../../../core/errors/app_exception.dart';
 import '../../../core/network/error_boundary.dart';
+import 'entities/pending_metadata_field.dart';
 import 'entities/server_recording.dart';
 import 'repositories/recording_api_repository.dart';
 
@@ -37,6 +38,27 @@ bool isOwnServerRecording(ServerRecording server, OwnRecordingClaim claim) =>
         server.recordedAt.isAtSameMomentAs(claim.recordedAt)) &&
     server.fileSizeBytes == claim.fileSizeBytes &&
     server.gcsUrl == null;
+
+Set<PendingMetadataField> detailsToChange(
+  Map<String, dynamic> sent,
+  ServerRecording held,
+) => !_isCutShort(held)
+    ? const {}
+    : {
+        if (sent['description'] != held.description)
+          PendingMetadataField.description,
+        if (sent['genre_id'] != held.genreId) PendingMetadataField.genre,
+        if (sent['subcategory_id'] != held.subcategoryId)
+          PendingMetadataField.subcategory,
+        if (sent['register_id'] != held.registerId)
+          PendingMetadataField.register,
+        if (sent['secondary_genre_id'] != held.secondaryGenreId ||
+            sent['secondary_subcategory_id'] != held.secondarySubcategoryId ||
+            sent['secondary_register_id'] != held.secondaryRegisterId)
+          PendingMetadataField.secondary,
+        if (sent['storyteller_id'] != held.storytellerId)
+          PendingMetadataField.storyteller,
+      };
 
 /// Null on any doubt: a recording is never taken over on a failed lookup.
 Future<ServerRecording?> findOwnServerRecording(

@@ -124,10 +124,13 @@ void main() {
     List<Map<String, dynamic>>? patches,
     int refusals = 0,
     Map<String, dynamic>? held,
+    int patchStatus = 200,
+    List<String>? calls,
   }) {
     var creates = 0;
     final client = MockClient((request) async {
       final path = request.url.path;
+      calls?.add('${request.method} $path');
 
       if (request.method == 'GET' && path == '/api/oc/recordings') {
         final inState =
@@ -144,7 +147,7 @@ void main() {
 
       if (request.method == 'PATCH' && path == '/api/oc/recordings/srv-1') {
         patches?.add(jsonDecode(request.body) as Map<String, dynamic>);
-        return http.Response('{}', 200);
+        return http.Response('{}', patchStatus);
       }
       if (request.method == 'POST' && path == '/api/oc/recordings') {
         await whileCreating?.call();
@@ -266,12 +269,19 @@ void main() {
   });
 
   group('continuing the own recording a cut send left with no audio', () {
-    Map<String, dynamic> held() => {
+    Map<String, dynamic> held({
+      String genreId = 'unclassified',
+      String description = 'A description with enough substance to be accepted',
+      String? storytellerId,
+    }) => {
       'id': 'srv-1',
       'project_id': 'proj-1',
       'user_id': 'user-a',
       'title': 'Story',
-      'genre_id': 'unclassified',
+      'genre_id': genreId,
+      'subcategory_id': 'unclassified',
+      'description': description,
+      'storyteller_id': storytellerId,
       'duration_seconds': 60.0,
       'file_size_bytes': 3,
       'format': 'm4a',
@@ -281,6 +291,79 @@ void main() {
       'recorded_at': '2026-04-30T08:00:00.000Z',
       'review_flags': <Object>[],
     };
+    final cutAttempt = held(
+      genreId: 'g-old',
+      description: 'What the cut-short attempt carried, long enough',
+      storytellerId: 'st-old',
+    );
+
+    test('ends with the details of this attempt, after its audio', () async {
+      await seedUnclassified();
+      final patches = <Map<String, dynamic>>[];
+      final calls = <String>[];
+
+      await buildEngine(
+        const [],
+        held: cutAttempt,
+        patches: patches,
+        calls: calls,
+      ).processQueue();
+
+      expect(patches.single, {
+        'genre_id': 'unclassified',
+        'description': 'A description with enough substance to be accepted',
+        'storyteller_id': '',
+      });
+      expect(
+        calls.indexOf('PATCH /api/oc/recordings/srv-1'),
+        greaterThan(
+          calls.indexOf('POST /api/oc/recordings/srv-1/confirm-upload'),
+        ),
+      );
+      final row = (await repo.getRecordingById('rec-1'))!;
+      expect(row.uploadStatus, 'uploaded');
+      expect(row.pendingMetadataJson, '[]');
+    });
+
+    test(
+      'a refused change of details leaves it sent and owed as an edit',
+      () async {
+        await seedUnclassified();
+        final calls = <String>[];
+
+        await buildEngine(
+          const [],
+          held: cutAttempt,
+          patches: [],
+          patchStatus: 503,
+          calls: calls,
+        ).processQueue();
+
+        final row = (await repo.getRecordingById('rec-1'))!;
+        expect(row.uploadStatus, 'uploaded');
+        expect(row.serverId, 'srv-1');
+        expect(row.metadataSyncStatus, 'pending');
+        expect(
+          jsonDecode(row.pendingMetadataJson),
+          unorderedEquals(['genre', 'description', 'storyteller']),
+        );
+        expect(calls.where((c) => c.contains('confirm-upload')), hasLength(1));
+      },
+    );
+
+    test('details the recording already holds send no change', () async {
+      await seedUnclassified();
+      final patches = <Map<String, dynamic>>[];
+
+      await buildEngine(
+        const [],
+        held: held(),
+        patches: patches,
+      ).processQueue();
+
+      expect(patches, isEmpty);
+      expect((await repo.getRecordingById('rec-1'))!.uploadStatus, 'uploaded');
+    });
 
     test(
       'a recording another row on this device carries is not continued',

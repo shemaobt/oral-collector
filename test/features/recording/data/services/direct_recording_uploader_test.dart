@@ -175,10 +175,14 @@ void main() {
     String uploadStatus = 'local',
     String recordedAt = '2026-04-15T10:00:00.000Z',
     String? gcsUrl,
+    String genreId = 'unclassified',
+    String storytellerId = 'st-1',
   }) => {
     'id': 'srv-own',
     'project_id': 'proj-1',
-    'genre_id': 'unclassified',
+    'genre_id': genreId,
+    'subcategory_id': 'unclassified',
+    'storyteller_id': storytellerId,
     'user_id': userId,
     'title': 'Web recording',
     'duration_seconds': 12.3,
@@ -190,37 +194,45 @@ void main() {
     'recorded_at': recordedAt,
   };
 
-  MockClient conflictHeldBy(Map<String, dynamic> held, List<String> calls) =>
-      MockClient((request) async {
-        final path = request.url.path;
-        calls.add('${request.method} $path');
-        if (path == '/api/oc/recordings') {
-          return request.method == 'POST'
-              ? http.Response('title already used', 409)
-              : http.Response(
-                  jsonEncode(
-                    request.url.queryParameters['upload_status'] ==
-                            held['upload_status']
-                        ? [held]
-                        : [],
-                  ),
-                  200,
-                );
-        }
-        if (path == '/api/oc/recordings/upload-url') {
-          return http.Response(
-            jsonEncode({
-              'upload_url': 'https://storage.googleapis.com/bucket/object',
-            }),
-            200,
-          );
-        }
-        if (request.method == 'PUT') return http.Response('', 200);
-        if (path == '/api/oc/recordings/srv-own/confirm-upload') {
-          return http.Response('{}', 200);
-        }
-        return http.Response('unexpected', 500);
-      });
+  MockClient conflictHeldBy(
+    Map<String, dynamic> held,
+    List<String> calls, {
+    List<Object?>? patches,
+    int patchStatus = 200,
+  }) => MockClient((request) async {
+    final path = request.url.path;
+    calls.add('${request.method} $path');
+    if (request.method == 'PATCH' && path == '/api/oc/recordings/srv-own') {
+      patches?.add(jsonDecode(request.body));
+      return http.Response('{}', patchStatus);
+    }
+    if (path == '/api/oc/recordings') {
+      return request.method == 'POST'
+          ? http.Response('title already used', 409)
+          : http.Response(
+              jsonEncode(
+                request.url.queryParameters['upload_status'] ==
+                        held['upload_status']
+                    ? [held]
+                    : [],
+              ),
+              200,
+            );
+    }
+    if (path == '/api/oc/recordings/upload-url') {
+      return http.Response(
+        jsonEncode({
+          'upload_url': 'https://storage.googleapis.com/bucket/object',
+        }),
+        200,
+      );
+    }
+    if (request.method == 'PUT') return http.Response('', 200);
+    if (path == '/api/oc/recordings/srv-own/confirm-upload') {
+      return http.Response('{}', 200);
+    }
+    return http.Response('unexpected', 500);
+  });
 
   DirectRecordingUploader uploaderAgainst(MockClient client) {
     final auth = AuthenticatedClient(client: client, storage: storage);
@@ -258,9 +270,60 @@ void main() {
           calls.where((c) => c == 'POST /api/oc/recordings'),
           hasLength(1),
         );
+        expect(calls.where((c) => c.startsWith('PATCH')), isEmpty);
       },
     );
   }
+
+  final cutAttempt = holder(
+    uploadStatus: 'uploading',
+    genreId: 'g-old',
+    storytellerId: 'st-old',
+  );
+
+  test(
+    'a continued recording takes this attempt\'s details after its audio',
+    () async {
+      final calls = <String>[];
+      final patches = <Object?>[];
+
+      await uploaderAgainst(
+        conflictHeldBy(cutAttempt, calls, patches: patches),
+      ).upload(source: sampleSource(Uint8List(10)), meta: sampleMeta());
+
+      expect(patches.single, {
+        'genre_id': 'unclassified',
+        'storyteller_id': 'st-1',
+      });
+      expect(
+        calls.indexOf('PATCH /api/oc/recordings/srv-own'),
+        greaterThan(
+          calls.indexOf('POST /api/oc/recordings/srv-own/confirm-upload'),
+        ),
+      );
+    },
+  );
+
+  test(
+    'a refused change of details leaves the recording sent and says so',
+    () async {
+      final calls = <String>[];
+      var told = 0;
+
+      final serverId =
+          await uploaderAgainst(
+            conflictHeldBy(cutAttempt, calls, patchStatus: 503),
+          ).upload(
+            source: sampleSource(Uint8List(10)),
+            meta: sampleMeta(),
+            onDetailsNotSaved: () => told++,
+          );
+
+      expect(serverId, 'srv-own');
+      expect(told, 1);
+      expect(calls.where((c) => c.contains('confirm-upload')), hasLength(1));
+    },
+  );
 
   final takenBy = <String, Map<String, dynamic>>{
     'another person': holder(userId: 'user-2'),
