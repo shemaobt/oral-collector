@@ -25,7 +25,11 @@ class MemberNotifier extends Notifier<MemberState> {
       return;
     }
     final ask = ++_ask;
-    state = state.copyWith(isLoading: true, clearError: true);
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearFailed: true,
+    );
 
     try {
       final members = await _repo.listMembers(projectId);
@@ -38,7 +42,7 @@ class MemberNotifier extends Notifier<MemberState> {
     } on Exception catch (e, st) {
       _reportUnexpected(e, st);
       if (ask != _ask) return;
-      state = state.copyWith(isLoading: false, error: e);
+      state = state.copyWith(isLoading: false, failedFor: projectId, error: e);
     }
   }
 
