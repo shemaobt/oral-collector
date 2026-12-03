@@ -6,6 +6,7 @@
 /// deduping under `.distinct()` (which compares by `==`). See ENG-195.
 library;
 
+import '../upload_stop_cause.dart';
 import 'pending_metadata_field.dart';
 import 'review_flag.dart';
 
@@ -31,6 +32,7 @@ class LocalRecordingEntity {
   final String? serverId;
   final String? gcsUrl;
   final DateTime? uploadedAt;
+  final UploadStopCause? uploadStopCause;
   final String? registerId;
   final String? secondaryGenreId;
   final String? secondarySubcategoryId;
@@ -94,6 +96,7 @@ class LocalRecordingEntity {
     this.serverId,
     this.gcsUrl,
     this.uploadedAt,
+    this.uploadStopCause,
     this.registerId,
     this.secondaryGenreId,
     this.secondarySubcategoryId,
@@ -144,6 +147,7 @@ class LocalRecordingEntity {
     Object? serverId = _sentinel,
     Object? gcsUrl = _sentinel,
     Object? uploadedAt = _sentinel,
+    Object? uploadStopCause = _sentinel,
     Object? registerId = _sentinel,
     Object? secondaryGenreId = _sentinel,
     Object? secondarySubcategoryId = _sentinel,
@@ -182,6 +186,7 @@ class LocalRecordingEntity {
       serverId: _orKeep(serverId, this.serverId),
       gcsUrl: _orKeep(gcsUrl, this.gcsUrl),
       uploadedAt: _orKeep(uploadedAt, this.uploadedAt),
+      uploadStopCause: _orKeep(uploadStopCause, this.uploadStopCause),
       registerId: _orKeep(registerId, this.registerId),
       secondaryGenreId: _orKeep(secondaryGenreId, this.secondaryGenreId),
       secondarySubcategoryId: _orKeep(
@@ -264,6 +269,7 @@ class LocalRecordingEntity {
       other.serverId == serverId &&
       other.gcsUrl == gcsUrl &&
       other.uploadedAt == uploadedAt &&
+      other.uploadStopCause == uploadStopCause &&
       other.cleaningStatus == cleaningStatus &&
       other.retryCount == retryCount &&
       other.resumableSessionUri == resumableSessionUri &&
@@ -319,6 +325,7 @@ class LocalRecordingEntity {
     serverId,
     gcsUrl,
     uploadedAt,
+    uploadStopCause,
     registerId,
     secondaryGenreId,
     secondarySubcategoryId,

@@ -53,6 +53,10 @@ Path: @/lib/core/database
   nullable, no back-fill): the last time the server accepted an audio for the
   recording. Rows from before v17 come out `null` and the page says «Enviada»
   alone; the app never invents a time.
+- ENG-3380 added `LocalRecordings.uploadStopCause` at v18 (additive
+  `from17To18`, nullable, no back-fill): why the last upload attempt failed
+  (`no_network`, `project_refused`, `other`). Rows from before v18 come out
+  `null`, and the page says only that the send stopped.
 
 ### How it fits into the larger codebase
 
@@ -87,7 +91,7 @@ Path: @/lib/core/database
 ### Core Implementation
 
 - `AppDatabase` is annotated with `@DriftDatabase(tables: [...])` and exposes
-  the current `schemaVersion` (17). `AppDatabase.forTesting(e)` takes an
+  the current `schemaVersion` (18). `AppDatabase.forTesting(e)` takes an
   explicit executor and is the entry point the migration tests and an in-memory
   `NativeDatabase.memory()` use.
 - `MigrationStrategy` has two callbacks:
@@ -150,6 +154,8 @@ Path: @/lib/core/database
     `failed_conflict` row keeps every value at v16, none marked automatic.
     (ENG-3379) a v16 database holding a local, a sent and a failed row keeps
     every field at v17, none with a send time.
+    (ENG-3380) a v17 database holding a local, a failed and a stopped row
+    keeps every field at v18, none with a stop cause.
   - [/test/core/database/migration_interruption_test.dart](../../../test/core/database/migration_interruption_test.dart) —
     the durability half (ENG-425). It seeds a real file at an old version, kills
     the migration mid-flight with a `QueryInterceptor` that throws on a chosen

@@ -2,6 +2,7 @@ import '../../../core/database/app_database.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/pending_metadata_field.dart';
 import '../domain/entities/review_flag.dart';
+import '../domain/upload_stop_cause.dart';
 
 /// Single source of truth for the Drift row → domain entity projection. The
 /// repository watch streams and the list notifier both go through this so they
@@ -23,6 +24,7 @@ LocalRecordingEntity localRecordingToEntity(LocalRecording row) {
     serverId: row.serverId,
     gcsUrl: row.gcsUrl,
     uploadedAt: row.uploadedAt,
+    uploadStopCause: uploadStopCauseOf(row.uploadStopCause),
     registerId: row.registerId,
     secondaryGenreId: row.secondaryGenreId,
     secondarySubcategoryId: row.secondarySubcategoryId,
