@@ -569,6 +569,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get projectSettings_teamEmpty => 'I no gat man yet long tim.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'Nogat intanet. Tim bai kamap taim yu konek.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'I no inap lodim tim.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (yu)';
   }

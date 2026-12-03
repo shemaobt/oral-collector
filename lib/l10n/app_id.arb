@@ -169,6 +169,8 @@
   "projectSettings_memberLeft": "{name} keluar dari tim",
   "projectSettings_takeOutFailed": "Tidak bisa mengeluarkan. Coba lagi.",
   "projectSettings_teamEmpty": "Belum ada orang di tim ini.",
+  "projectSettings_teamOffline": "Tidak ada internet. Tim muncul saat Anda terhubung.",
+  "projectSettings_teamLoadFailed": "Tim tidak dapat dimuat.",
   "projectSettings_memberYou": "{name} (Anda)",
   "projectSettings_takeOut": "Keluarkan",
   "projectSettings_takeOutLabel": "Keluarkan {name} dari tim",

@@ -176,6 +176,8 @@
   "projectSettings_memberLeft": "{name} 已离开团队",
   "projectSettings_takeOutFailed": "移出失败。请重试。",
   "projectSettings_teamEmpty": "团队里还没有人。",
+  "projectSettings_teamOffline": "没有网络。连接后会显示团队。",
+  "projectSettings_teamLoadFailed": "无法加载团队。",
   "projectSettings_memberYou": "{name}（你）",
   "projectSettings_takeOut": "移出",
   "projectSettings_takeOutLabel": "将 {name} 移出团队",

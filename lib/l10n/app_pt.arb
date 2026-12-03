@@ -169,6 +169,8 @@
   "projectSettings_memberLeft": "{name} saiu da equipe",
   "projectSettings_takeOutFailed": "Não deu para tirar. Tente de novo.",
   "projectSettings_teamEmpty": "Ainda não há ninguém na equipe.",
+  "projectSettings_teamOffline": "Sem internet. A equipe aparece quando você conectar.",
+  "projectSettings_teamLoadFailed": "Não deu para carregar a equipe.",
   "projectSettings_memberYou": "{name} (você)",
   "projectSettings_takeOut": "Tirar",
   "projectSettings_takeOutLabel": "Tirar {name} da equipe",

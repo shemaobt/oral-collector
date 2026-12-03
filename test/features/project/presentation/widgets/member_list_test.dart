@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
@@ -30,9 +31,13 @@ class _Repo extends Mock implements ProjectRepository {}
 
 class _Reporter extends Mock implements ErrorReporter {}
 
-class _Online extends SyncNotifier {
+class _Sync extends SyncNotifier {
+  _Sync(this._online);
+
+  final bool _online;
+
   @override
-  SyncState build() => const SyncState(isOnline: true);
+  SyncState build() => SyncState(isOnline: _online, connectivityKnown: true);
 }
 
 ProjectMember _member(
@@ -84,15 +89,19 @@ Future<void> _pump(
   bool admin = false,
   VoidCallback? onInvite,
   String fetched = 'p1',
+  bool online = true,
+  bool unreadable = false,
 }) async {
-  when(
-    () => _repo.listMembers(fetched),
-  ).thenAnswer((_) async => members ?? [_marta, _paulo, _joana]);
+  when(() => _repo.listMembers(fetched)).thenAnswer(
+    (_) async => unreadable
+        ? throw const ServerException(statusCode: 500)
+        : members ?? [_marta, _paulo, _joana],
+  );
   final container = ProviderContainer(
     overrides: [
       projectRepositoryProvider.overrideWithValue(_repo),
       errorReporterProvider.overrideWithValue(_Reporter()),
-      syncNotifierProvider.overrideWith(_Online.new),
+      syncNotifierProvider.overrideWith(() => _Sync(online)),
       admin
           ? authNotifierProvider.overrideWith(_Admin.new)
           : signedInAs('marta'),
@@ -142,6 +151,44 @@ Future<void> _removal() => _repo.removeMember('p1', 'paulo');
 
 void main() {
   setUp(() => _repo = _Repo());
+
+  testWidgets('a team that cannot be read says so and is asked again', (
+    tester,
+  ) async {
+    await _pump(tester, canManage: true, unreadable: true);
+    when(
+      () => _repo.inviteMember(projectId: 'p1', email: 'a@b.c', role: 'member'),
+    ).thenThrow(const ServerException(statusCode: 500));
+    await ProviderScope.containerOf(tester.element(find.byType(MemberList)))
+        .read(memberNotifierProvider.notifier)
+        .inviteMember(projectId: 'p1', email: 'a@b.c', role: 'member');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Não deu para carregar a equipe.'), findsOneWidget);
+    expect(find.byType(StillRows), findsNothing);
+    expect(find.text('Ainda não há ninguém na equipe.'), findsNothing);
+
+    when(() => _repo.listMembers('p1')).thenAnswer((_) async => [_paulo]);
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Paulo Kaingang'), findsOneWidget);
+    expect(find.text('Não deu para carregar a equipe.'), findsNothing);
+  });
+
+  testWidgets('with no internet and no team held it says it will come', (
+    tester,
+  ) async {
+    await _pump(tester, canManage: false, online: false);
+
+    expect(
+      find.text('Sem internet. A equipe aparece quando você conectar.'),
+      findsOneWidget,
+    );
+    expect(find.text('Tentar de novo'), findsNothing);
+    expect(find.byType(StillRows), findsNothing);
+    expect(find.text('Ainda não há ninguém na equipe.'), findsNothing);
+  });
 
   testWidgets("another project's team never shows, still rows do", (
     tester,

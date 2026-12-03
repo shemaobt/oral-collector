@@ -169,6 +169,8 @@
   "projectSettings_memberLeft": "{name} 님이 팀에서 나갔습니다",
   "projectSettings_takeOutFailed": "내보내지 못했습니다. 다시 시도해 주세요.",
   "projectSettings_teamEmpty": "아직 팀에 아무도 없습니다.",
+  "projectSettings_teamOffline": "인터넷이 없습니다. 연결하면 팀이 나타납니다.",
+  "projectSettings_teamLoadFailed": "팀을 불러오지 못했습니다.",
   "projectSettings_memberYou": "{name} (나)",
   "projectSettings_takeOut": "내보내기",
   "projectSettings_takeOutLabel": "팀에서 {name} 내보내기",

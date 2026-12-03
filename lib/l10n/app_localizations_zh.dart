@@ -555,6 +555,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectSettings_teamEmpty => '团队里还没有人。';
 
   @override
+  String get projectSettings_teamOffline => '没有网络。连接后会显示团队。';
+
+  @override
+  String get projectSettings_teamLoadFailed => '无法加载团队。';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name（你）';
   }

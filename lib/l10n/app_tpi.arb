@@ -169,6 +169,8 @@
   "projectSettings_memberLeft": "{name} i lusim tim pinis",
   "projectSettings_takeOutFailed": "I no inap rausim. Traim gen.",
   "projectSettings_teamEmpty": "I no gat man yet long tim.",
+  "projectSettings_teamOffline": "Nogat intanet. Tim bai kamap taim yu konek.",
+  "projectSettings_teamLoadFailed": "I no inap lodim tim.",
   "projectSettings_memberYou": "{name} (yu)",
   "projectSettings_takeOut": "Rausim",
   "projectSettings_takeOutLabel": "Rausim {name} long tim",

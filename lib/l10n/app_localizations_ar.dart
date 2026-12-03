@@ -572,6 +572,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectSettings_teamEmpty => 'لا يوجد أحد في الفريق بعد.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'لا يوجد إنترنت. يظهر الفريق عند اتصالك.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'تعذّر تحميل الفريق.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (أنت)';
   }

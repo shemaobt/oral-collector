@@ -589,6 +589,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Il n’y a encore personne dans l’équipe.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'Pas d’internet. L’équipe apparaît dès que vous êtes connecté.';
+
+  @override
+  String get projectSettings_teamLoadFailed =>
+      'Impossible de charger l’équipe.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (vous)';
   }

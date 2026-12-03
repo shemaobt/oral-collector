@@ -169,6 +169,8 @@
   "projectSettings_memberLeft": "{name} टीम से बाहर हो गए",
   "projectSettings_takeOutFailed": "हटाया नहीं जा सका। फिर से कोशिश करें।",
   "projectSettings_teamEmpty": "टीम में अभी कोई नहीं है।",
+  "projectSettings_teamOffline": "इंटरनेट नहीं है। जुड़ने पर टीम दिखेगी।",
+  "projectSettings_teamLoadFailed": "टीम लोड नहीं हो सकी।",
   "projectSettings_memberYou": "{name} (आप)",
   "projectSettings_takeOut": "हटाएँ",
   "projectSettings_takeOutLabel": "{name} को टीम से हटाएँ",

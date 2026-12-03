@@ -169,6 +169,8 @@
   "projectSettings_memberLeft": "{name} ameondoka kwenye timu",
   "projectSettings_takeOutFailed": "Imeshindwa kuondoa. Jaribu tena.",
   "projectSettings_teamEmpty": "Bado hakuna mtu kwenye timu.",
+  "projectSettings_teamOffline": "Hakuna intaneti. Timu itaonekana ukiunganishwa.",
+  "projectSettings_teamLoadFailed": "Imeshindwa kupakia timu.",
   "projectSettings_memberYou": "{name} (wewe)",
   "projectSettings_takeOut": "Ondoa",
   "projectSettings_takeOutLabel": "Ondoa {name} kwenye timu",

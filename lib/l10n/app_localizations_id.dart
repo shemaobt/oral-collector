@@ -569,6 +569,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get projectSettings_teamEmpty => 'Belum ada orang di tim ini.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'Tidak ada internet. Tim muncul saat Anda terhubung.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'Tim tidak dapat dimuat.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (Anda)';
   }
