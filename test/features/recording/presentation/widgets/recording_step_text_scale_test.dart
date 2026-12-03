@@ -19,6 +19,12 @@ class _ReadyRecordingNotifier extends RecordingSessionNotifier {
   RecordingState build() => const RecordingState();
 }
 
+class _SavingRecordingNotifier extends RecordingSessionNotifier {
+  @override
+  RecordingState build() =>
+      const RecordingState(finalizationStage: FinalizationStage.finalizing);
+}
+
 class _FakeInputDeviceNotifier extends InputDeviceNotifier {
   @override
   InputDeviceState build() => const InputDeviceState();
@@ -57,6 +63,31 @@ void main() {
   for (final scale in const [1.0, 1.3, 2.0]) {
     testWidgets('ready state has no overflow at ${scale}x', (tester) async {
       await _pumpReady(tester, scale);
+      expectNoOverflow(tester);
+      await _unmount(tester);
+    });
+  }
+
+  for (final scale in const [1.0, 2.0]) {
+    testWidgets('saving has no overflow at ${scale}x', (tester) async {
+      await pumpAtTextScale(
+        tester,
+        scale: scale,
+        overrides: [
+          recordingSessionNotifierProvider.overrideWith(
+            _SavingRecordingNotifier.new,
+          ),
+          inputDeviceNotifierProvider.overrideWith(
+            _FakeInputDeviceNotifier.new,
+          ),
+        ],
+        child: RecordingStep(
+          genreId: 'g1',
+          subcategoryId: 's1',
+          onRecordingComplete: (_) {},
+        ),
+      );
+      await tester.pump();
       expectNoOverflow(tester);
       await _unmount(tester);
     });
