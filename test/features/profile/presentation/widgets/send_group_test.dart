@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/send_group.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_switch.dart';
 import 'package:oral_collector/shared/widgets/progress_beads.dart';
 
@@ -17,11 +18,12 @@ Future<void> _pump(
   VoidCallback? onSendNow,
   ValueChanged<bool>? onWifiOnlyChanged,
   double scale = 1,
+  Locale locale = const Locale('pt'),
 }) => pumpAtTextScale(
   tester,
   scale: scale,
   theme: AppTheme.lightTheme,
-  locale: const Locale('pt'),
+  locale: locale,
   child: SingleChildScrollView(
     child: SendGroup(
       syncState: state,
@@ -102,22 +104,36 @@ void main() {
     expect(find.textContaining('Último envio'), findsNothing);
   });
 
-  for (final (name, state) in [
-    ('with nothing waiting', SyncState(isOnline: true, lastSyncAt: _lastRun)),
-    (
-      'with nothing left of an upload still closing',
-      SyncState(isOnline: true, uploadingId: 'r1', lastSyncAt: _lastRun),
-    ),
-  ]) {
-    testWidgets('$name it says all was sent', (tester) async {
+  testWidgets('with nothing waiting it says all was sent', (tester) async {
+    for (final closing in [null, 'r1']) {
+      final state = SyncState(uploadingId: closing, lastSyncAt: _lastRun);
       await _pump(tester, state);
-
       expect(find.text('Tudo enviado'), findsOneWidget);
       expect(find.text(_last), findsOneWidget);
       expect(_sendNow, findsNothing);
       expect(find.byType(ProgressBeads), findsNothing);
-    });
-  }
+    }
+  });
+
+  testWidgets('every language shows the share and an older last upload', (
+    tester,
+  ) async {
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final uploading in ['r1', null]) {
+        await _pump(
+          tester,
+          SyncState(
+            pendingCount: 3,
+            uploadingId: uploading,
+            lastSyncAt: _lastRun,
+          ),
+          locale: locale,
+        );
+        tester.takeException();
+        expect(find.byType(ErrorWidget), findsNothing, reason: '$locale');
+      }
+    }
+  });
 
   testWidgets('before any run has ended there is no «Último envio»', (
     tester,
@@ -149,19 +165,20 @@ void main() {
     );
     await tester.tap(find.byType(AppSwitch));
     expect(chosen, isFalse);
+    chosen = null;
+    await tester.tap(find.text('Enviar só no Wi-Fi'));
+    expect(chosen, isFalse);
     semantics.dispose();
   });
 
-  for (final state in [
-    SyncState(isOnline: true, pendingCount: 3, lastSyncAt: _lastRun),
-    SyncState(pendingCount: 3, lastSyncAt: _lastRun),
-    const SyncState(isOnline: true, pendingCount: 3, uploadingId: 'r1'),
-  ]) {
-    testWidgets('at 2x nothing overflows (online ${state.isOnline}, '
-        'uploading ${state.uploadingId != null})', (tester) async {
+  testWidgets('at 2x nothing overflows in any state', (tester) async {
+    for (final state in [
+      SyncState(isOnline: true, pendingCount: 3, lastSyncAt: _lastRun),
+      SyncState(pendingCount: 3, lastSyncAt: _lastRun),
+      const SyncState(isOnline: true, pendingCount: 3, uploadingId: 'r1'),
+    ]) {
       await _pump(tester, state, scale: 2);
-
       expectNoOverflow(tester);
-    });
-  }
+    }
+  });
 }
