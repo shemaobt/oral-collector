@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/errors/app_exception.dart' as app;
 import 'package:oral_collector/features/project/data/project_cache.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
@@ -14,6 +15,19 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:shared_preferences/shared_preferences.dart';
 
 class MockProjectRepository extends Mock implements ProjectRepository {}
+
+class _Reported extends NoopErrorReporter {
+  final errors = <Object>[];
+
+  @override
+  void reportError(
+    Object error,
+    StackTrace? stackTrace, {
+    Map<String, String>? tags,
+    Map<String, Object?>? context,
+    ErrorLevel level = ErrorLevel.error,
+  }) => errors.add(error);
+}
 
 /// Cache fake whose [read] can be gated on a [Completer], forcing the
 /// interleaving (fetch completes before hydration) that the static
@@ -62,9 +76,11 @@ void main() {
   setUpAll(() => registerFallbackValue(const ProjectUpdate()));
 
   late MockProjectRepository repo;
+  late _Reported reported;
 
   setUp(() {
     repo = MockProjectRepository();
+    reported = _Reported();
     SharedPreferences.setMockInitialValues({});
   });
 
@@ -73,6 +89,7 @@ void main() {
       overrides: [
         projectRepositoryProvider.overrideWithValue(repo),
         projectCacheProvider.overrideWithValue(cache),
+        errorReporterProvider.overrideWithValue(reported),
       ],
     );
     addTearDown(container.dispose);
@@ -253,10 +270,13 @@ void main() {
         () => repo.listProjects(),
       ).thenAnswer((_) async => [sameNameListedBefore, terena]);
 
-      await notifier.createProject(name: 'Terena', languageId: 'ter');
+      final failure = await notifier.createProject(
+        name: 'Terena',
+        languageId: 'ter',
+      );
 
       final state = container.read(projectNotifierProvider);
-      expect(state.error, isNull);
+      expect(failure, isNull);
       expect(state.isLoading, isFalse);
       expect(state.projects.map((p) => p.id), ['p-old', 'p-new']);
       expect(state.activeProject?.id, 'p-new');
@@ -267,11 +287,21 @@ void main() {
       (tester) async {
         final container = makeContainer(FakeProjectCache());
         final notifier = await listedBefore(container, [sameNameListedBefore]);
+        when(() => repo.listProjects()).thenAnswer(
+          (_) async => [
+            sameNameListedBefore,
+            const Project(id: 'p-kgp', name: 'Terena', languageId: 'kgp'),
+            const Project(id: 'p-atos', name: 'Atos', languageId: 'ter'),
+          ],
+        );
 
-        await notifier.createProject(name: 'Terena', languageId: 'ter');
+        final failure = await notifier.createProject(
+          name: 'Terena',
+          languageId: 'ter',
+        );
 
         var state = container.read(projectNotifierProvider);
-        expect(state.error, isA<app.TimeoutException>());
+        expect(failure, isA<app.TimeoutException>());
         expect(state.isLoading, isFalse);
         expect(state.projects.map((p) => p.id), ['p-old']);
         expect(state.activeProject?.id, 'p-old');
@@ -279,10 +309,13 @@ void main() {
         when(
           () => repo.createProject(name: 'Terena', languageId: 'ter'),
         ).thenAnswer((_) async => terena);
-        await notifier.createProject(name: 'Terena', languageId: 'ter');
+        final retried = await notifier.createProject(
+          name: 'Terena',
+          languageId: 'ter',
+        );
 
         state = container.read(projectNotifierProvider);
-        expect(state.error, isNull);
+        expect(retried, isNull);
         expect(state.projects.map((p) => p.id), ['p-old', 'p-new']);
       },
     );
@@ -296,7 +329,12 @@ void main() {
         () => repo.listProjects(),
       ).thenAnswer((_) => Completer<List<Project>>().future);
 
-      unawaited(notifier.createProject(name: 'Terena', languageId: 'ter'));
+      Object? failure;
+      unawaited(
+        notifier
+            .createProject(name: 'Terena', languageId: 'ter')
+            .then((outcome) => failure = outcome),
+      );
       await tester.pump(const Duration(seconds: 29));
       expect(container.read(projectNotifierProvider).isLoading, isTrue);
       await tester.pump(const Duration(seconds: 1));
@@ -304,8 +342,108 @@ void main() {
 
       final state = container.read(projectNotifierProvider);
       expect(state.isLoading, isFalse);
-      expect(state.error, isA<app.TimeoutException>());
+      expect(failure, isA<app.TimeoutException>());
       expect(state.projects.map((p) => p.id), ['a']);
+      expect(reported.errors, [
+        isA<TimeoutException>(),
+        isA<app.TimeoutException>(),
+      ]);
+    });
+
+    testWidgets('a connection lost after sending is looked up too', (
+      tester,
+    ) async {
+      final container = makeContainer(FakeProjectCache());
+      final notifier = await listedBefore(container, [_project('a')]);
+      when(
+        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+      ).thenThrow(const app.NetworkException());
+      when(
+        () => repo.listProjects(),
+      ).thenAnswer((_) async => [_project('a'), terena]);
+
+      final failure = await notifier.createProject(
+        name: 'Terena',
+        languageId: 'ter',
+      );
+
+      final state = container.read(projectNotifierProvider);
+      expect(failure, isNull);
+      expect(state.projects.map((p) => p.id), ['a', 'p-new']);
+      expect(state.activeProject?.id, 'p-new');
+    });
+
+    testWidgets('a refusal is not looked up', (tester) async {
+      final container = makeContainer(FakeProjectCache());
+      final notifier = await listedBefore(container, [_project('a')]);
+      when(
+        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+      ).thenThrow(const app.ServerException(statusCode: 500));
+      when(
+        () => repo.listProjects(),
+      ).thenAnswer((_) async => [_project('a'), terena]);
+
+      final failure = await notifier.createProject(
+        name: 'Terena',
+        languageId: 'ter',
+      );
+
+      expect(failure, isA<app.ServerException>());
+      final state = container.read(projectNotifierProvider);
+      expect(state.projects.map((p) => p.id), ['a']);
+    });
+
+    testWidgets('another read failing meanwhile does not fail the create', (
+      tester,
+    ) async {
+      final container = makeContainer(FakeProjectCache());
+      final notifier = await listedBefore(container, [_project('a')]);
+      final answer = Completer<Project>();
+      when(
+        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+      ).thenAnswer((_) => answer.future);
+      when(() => repo.listLanguages()).thenThrow(const app.NetworkException());
+      when(
+        () => repo.listProjects(),
+      ).thenAnswer((_) async => [_project('a'), terena]);
+
+      final creating = notifier.createProject(
+        name: 'Terena',
+        languageId: 'ter',
+      );
+      await notifier.fetchLanguages();
+      answer.completeError(const app.TimeoutException());
+
+      expect(await creating, isNull);
+      expect(
+        container.read(projectNotifierProvider).activeProject?.id,
+        'p-new',
+      );
+    });
+
+    testWidgets('a refresh during the create does not list it twice', (
+      tester,
+    ) async {
+      final container = makeContainer(FakeProjectCache());
+      final notifier = await listedBefore(container, [_project('a')]);
+      final answer = Completer<Project>();
+      when(
+        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+      ).thenAnswer((_) => answer.future);
+      when(
+        () => repo.listProjects(),
+      ).thenAnswer((_) async => [_project('a'), terena]);
+
+      final creating = notifier.createProject(
+        name: 'Terena',
+        languageId: 'ter',
+      );
+      await notifier.fetchProjects();
+      answer.completeError(const app.TimeoutException());
+      await creating;
+
+      final state = container.read(projectNotifierProvider);
+      expect(state.projects.map((p) => p.id), ['a', 'p-new']);
     });
   });
 

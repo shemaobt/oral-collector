@@ -116,7 +116,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
     }
   }
 
-  Future<void> createProject({
+  Future<Object?> createProject({
     required String name,
     required String languageId,
     String? description,
@@ -125,33 +125,39 @@ class ProjectNotifier extends Notifier<ProjectState> {
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      final project = await _repo.createProject(
-        name: name,
-        languageId: languageId,
-        description: description,
+      return await _adopt(
+        await _repo.createProject(
+          name: name,
+          languageId: languageId,
+          description: description,
+        ),
       );
-      await _addCreated(project);
-    } on app.TimeoutException catch (e, st) {
-      final created = await _createdWithoutAnswer(
-        name: name,
-        languageId: languageId,
-        listedBefore: listedBefore,
-      );
-      if (created != null) return _addCreated(created);
-      ref.read(errorReporterProvider).reportError(e, st);
-      state = state.copyWith(isLoading: false, error: e);
     } on Exception catch (e, st) {
+      if (e is app.TimeoutException || e is app.NetworkException) {
+        final created = await _createdWithoutAnswer(
+          name: name,
+          languageId: languageId,
+          listedBefore: listedBefore,
+        );
+        if (created != null) return _adopt(created);
+      }
       ref.read(errorReporterProvider).reportError(e, st);
       state = state.copyWith(isLoading: false, error: e);
+      return e;
     }
   }
 
-  Future<void> _addCreated(Project project) async {
+  Future<Object?> _adopt(Project project) async {
     state = state.copyWith(
-      projects: [...state.projects, project],
+      projects: [
+        for (final p in state.projects)
+          if (p.id != project.id) p,
+        project,
+      ],
       isLoading: false,
     );
     await setActiveProject(project);
+    return null;
   }
 
   Future<Project?> _createdWithoutAnswer({
@@ -169,7 +175,8 @@ class ProjectNotifier extends Notifier<ProjectState> {
                 p.languageId == languageId,
           )
           .firstOrNull;
-    } on Exception {
+    } on Exception catch (e, st) {
+      ref.read(errorReporterProvider).reportError(e, st);
       return null;
     }
   }
