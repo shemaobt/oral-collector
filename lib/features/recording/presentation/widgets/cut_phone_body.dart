@@ -294,6 +294,9 @@ class CutPhoneBody extends ConsumerWidget {
   }
 }
 
+const _fromMark = '\uE000';
+const _toMark = '\uE001';
+
 class _TakenOutRow extends StatelessWidget {
   const _TakenOutRow({
     required this.from,
@@ -312,22 +315,20 @@ class _TakenOutRow extends StatelessWidget {
     final style = Theme.of(
       context,
     ).textTheme.bodyLarge!.copyWith(fontSize: 15, color: colors.foreground);
-    final text = l10n.trim_takenOut(from, to);
-    final times = RegExp('${RegExp.escape(from)}|${RegExp.escape(to)}');
-    final spans = <TextSpan>[];
-    var cursor = 0;
-    for (final m in times.allMatches(text)) {
-      spans
-        ..add(TextSpan(text: text.substring(cursor, m.start)))
-        ..add(
-          TextSpan(
-            text: m[0],
-            style: style.copyWith(fontWeight: FontWeight.w600),
-          ),
-        );
-      cursor = m.end;
-    }
-    spans.add(TextSpan(text: text.substring(cursor)));
+    final bold = style.copyWith(fontWeight: FontWeight.w600);
+    final spans = [
+      for (final piece
+          in l10n
+              .trim_takenOut(_fromMark, _toMark)
+              .split(
+                RegExp('(?=[$_fromMark$_toMark])|(?<=[$_fromMark$_toMark])'),
+              ))
+        switch (piece) {
+          _fromMark => TextSpan(text: from, style: bold),
+          _toMark => TextSpan(text: to, style: bold),
+          _ => TextSpan(text: piece),
+        },
+    ];
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 44),
       child: Padding(
