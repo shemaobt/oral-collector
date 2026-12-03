@@ -163,6 +163,11 @@ class _Projects extends ProjectNotifier {
   Future<void> fetchProjects() async {}
 }
 
+class _Listing extends Fake implements RecoveryCoordinator {
+  @override
+  Future<void> refresh() async {}
+}
+
 class _Recorder extends Mock implements AudioRecorder {}
 
 class _Medium extends NoiseSensitivityNotifier {
@@ -1540,7 +1545,13 @@ void main() {
     testWidgets('an «Undo» whose join fails says the recording is in «To '
         'save», with no «Retry»', (tester) async {
       rec._refusals = 1;
-      final app = await minimisedAt(tester, '/home');
+      final app = await minimisedAt(
+        tester,
+        '/home',
+        overrides: [
+          recoveryCoordinatorProvider.overrideWith((_) => _Listing()),
+        ],
+      );
       await openRecordingScreen(tester);
       await tester.tap(find.text('Discard'));
       await settle(tester);
@@ -1593,6 +1604,41 @@ void main() {
       expect(find.text('Could not undo.'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
       expect(reported.ids, ['sess-1']);
+    });
+
+    testWidgets('an «Undo» of a new part that fails while its recording is '
+        'listed in «To save» still offers «Retry»', (tester) async {
+      rec
+        .._newPart = true
+        .._refusals = 1;
+      final app = await minimisedAt(
+        tester,
+        '/home',
+        overrides: [
+          recoveryCoordinatorProvider.overrideWith((_) => _Listing()),
+        ],
+      );
+      await openRecordingScreen(tester);
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+      app.read(interruptedSessionsProvider.notifier).state = [
+        InterruptedSession(
+          sessionId: 'sess-1',
+          genreId: 'g',
+          subcategoryId: null,
+          totalDuration: const Duration(seconds: 192),
+          startedAt: DateTime(2026),
+          segmentCount: 1,
+          finished: false,
+        ),
+      ];
+
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+
+      expect(find.text('Could not undo.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.textContaining('The recording is back'), findsNothing);
     });
 
     testWidgets('«Discard» while going on from a finished recording says «New '

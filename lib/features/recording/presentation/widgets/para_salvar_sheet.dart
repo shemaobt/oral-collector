@@ -108,6 +108,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
     }
     final notice = quickNoticeOf(context);
     final reporter = ref.read(errorReporterProvider);
+    final kept = keptForLater(ref);
     setState(() => _gone.add(id));
     try {
       await sessions.putInTrash(id);
@@ -134,6 +135,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
             l10n: l10n,
             reporter: reporter,
             sessionIds: discarded,
+            kept: kept,
             giveBack: (id) async {
               final given = await sessions.giveBack(id);
               if (given && mounted) setState(() => _gone.remove(id));

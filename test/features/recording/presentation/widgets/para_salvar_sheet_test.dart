@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,9 +49,15 @@ class _Player extends Fake implements AudioPlayer {
 
 final _saving = Completer<void>();
 
+class _Listing extends Fake implements RecoveryCoordinator {
+  @override
+  Future<void> refresh() async {}
+}
+
 class _Phone extends InterruptedSessionsNotifier {
   final _trash = <InterruptedSession>[];
   final _refusing = <String>{};
+  var _throwsOnceBack = false;
 
   @override
   Future<RecordingResult?> save(String sessionId) async {
@@ -75,6 +82,7 @@ class _Phone extends InterruptedSessionsNotifier {
   Future<bool> giveBack(String sessionId) async {
     if (_refusing.remove(sessionId)) return false;
     _kept = [..._kept, ..._trash.where((s) => s.sessionId == sessionId)];
+    if (_throwsOnceBack) throw const FileSystemException('note stuck');
     return true;
   }
 
@@ -119,6 +127,7 @@ Future<_Player> _open(
         interruptedSessionsNotifierProvider.overrideWith(_Phone.new),
         isWebPlatformProvider.overrideWithValue(web),
         errorReporterProvider.overrideWithValue(reporter),
+        recoveryCoordinatorProvider.overrideWith((_) => _Listing()),
         interruptedSessionsProvider.overrideWith(
           (_) => [
             _kept('today', 192, DateTime(now.year, now.month, now.day, 14, 32)),
@@ -275,6 +284,26 @@ void main() {
 
     expect(kept(), ['today', 'yesterday']);
     expect(reported.ids, ['yesterday']);
+  });
+
+  testWidgets('a «Desfazer» that throws after the recording is back says it '
+      'is in «para salvar», with no «Tentar de novo»', (tester) async {
+    final reported = ReportedSessions();
+    await _open(tester, reporter: reported);
+    (_app(tester).read(interruptedSessionsNotifierProvider.notifier) as _Phone)
+            ._throwsOnceBack =
+        true;
+    await _discard(tester, '0:45');
+
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('A gravação voltou. Está em «para salvar».'),
+      findsOneWidget,
+    );
+    expect(find.text('Tentar de novo'), findsNothing);
+    expect(reported.errors, [isA<FileSystemException>()]);
   });
 
   testWidgets('a «Descartar» after closing and reopening the sheet within 6 s '
