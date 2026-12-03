@@ -3063,6 +3063,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filters_otherStoryteller => 'Otro';
 
   @override
+  String get filters_anyStoryteller => 'Cualquiera';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Buscar otro narrador';
+
+  @override
   String get filters_anyone => 'Cualquier persona';
 
   @override

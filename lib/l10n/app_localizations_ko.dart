@@ -2916,6 +2916,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filters_otherStoryteller => '다른 화자';
 
   @override
+  String get filters_anyStoryteller => '누구나';
+
+  @override
+  String get filters_searchOtherStoryteller => '다른 화자 찾기';
+
+  @override
   String get filters_anyone => '누구나';
 
   @override

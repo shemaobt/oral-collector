@@ -1610,6 +1610,8 @@
   },
   "filters_anySubcategory": "Any",
   "filters_otherStoryteller": "Other",
+  "filters_anyStoryteller": "Anyone",
+  "filters_searchOtherStoryteller": "Search for another storyteller",
   "filters_anyone": "Anyone",
   "filters_onlyNeedsCleaning": "Only the ones marked for cleaning",
   "filters_show": "{count, plural, =0{See {count} recordings} =1{See 1 recording} other{See {count} recordings}}",

@@ -958,6 +958,8 @@
   "filters_subcategoryOf": "Sous-catégorie de {genre}",
   "filters_anySubcategory": "N'importe laquelle",
   "filters_otherStoryteller": "Autre",
+  "filters_anyStoryteller": "N'importe qui",
+  "filters_searchOtherStoryteller": "Chercher un autre narrateur",
   "filters_anyone": "N'importe qui",
   "filters_onlyNeedsCleaning": "Seulement ceux marqués pour le nettoyage",
   "filters_show": "{count, plural, =0{Voir {count} enregistrements} =1{Voir 1 enregistrement} other{Voir {count} enregistrements}}",

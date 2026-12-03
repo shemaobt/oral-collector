@@ -3037,6 +3037,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get filters_otherStoryteller => 'अन्य';
 
   @override
+  String get filters_anyStoryteller => 'कोई भी';
+
+  @override
+  String get filters_searchOtherStoryteller => 'दूसरा कथावाचक खोजें';
+
+  @override
   String get filters_anyone => 'कोई भी व्यक्ति';
 
   @override

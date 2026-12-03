@@ -1135,6 +1135,8 @@
   "filters_subcategoryOf": "{genre}子类别",
   "filters_anySubcategory": "任意",
   "filters_otherStoryteller": "其他",
+  "filters_anyStoryteller": "任何人",
+  "filters_searchOtherStoryteller": "查找其他讲述者",
   "filters_anyone": "任何人",
   "filters_onlyNeedsCleaning": "仅标记为待清理的",
   "filters_show": "{count, plural, =0{查看 {count} 条录音} =1{查看 1 条录音} other{查看 {count} 条录音}}",

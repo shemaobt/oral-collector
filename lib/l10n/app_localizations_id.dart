@@ -3027,6 +3027,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get filters_otherStoryteller => 'Lainnya';
 
   @override
+  String get filters_anyStoryteller => 'Siapa saja';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Cari pencerita lain';
+
+  @override
   String get filters_anyone => 'Siapa saja';
 
   @override

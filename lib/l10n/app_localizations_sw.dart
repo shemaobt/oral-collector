@@ -3035,6 +3035,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get filters_otherStoryteller => 'Mwingine';
 
   @override
+  String get filters_anyStoryteller => 'Yeyote';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Tafuta msimulizi mwingine';
+
+  @override
   String get filters_anyone => 'Mtu yeyote';
 
   @override

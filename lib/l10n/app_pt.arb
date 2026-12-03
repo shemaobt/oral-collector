@@ -987,6 +987,8 @@
   "filters_subcategoryOf": "Subcategoria de {genre}",
   "filters_anySubcategory": "Qualquer uma",
   "filters_otherStoryteller": "Outro",
+  "filters_anyStoryteller": "Qualquer um",
+  "filters_searchOtherStoryteller": "Buscar outro narrador",
   "filters_anyone": "Qualquer pessoa",
   "filters_onlyNeedsCleaning": "Só as marcadas para limpeza",
   "filters_show": "{count, plural, =0{Ver {count} gravações} =1{Ver 1 gravação} other{Ver {count} gravações}}",

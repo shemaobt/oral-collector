@@ -3035,6 +3035,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filters_otherStoryteller => 'آخر';
 
   @override
+  String get filters_anyStoryteller => 'أي شخص';
+
+  @override
+  String get filters_searchOtherStoryteller => 'البحث عن راوٍ آخر';
+
+  @override
   String get filters_anyone => 'أي شخص';
 
   @override

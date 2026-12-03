@@ -3016,6 +3016,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get filters_otherStoryteller => 'Narapela';
 
   @override
+  String get filters_anyStoryteller => 'Wanem man';
+
+  @override
+  String get filters_searchOtherStoryteller =>
+      'Painim narapela man bilong stori';
+
+  @override
   String get filters_anyone => 'Olgeta man';
 
   @override

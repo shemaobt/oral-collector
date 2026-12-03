@@ -5204,6 +5204,18 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get filters_otherStoryteller;
 
+  /// No description provided for @filters_anyStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get filters_anyStoryteller;
+
+  /// No description provided for @filters_searchOtherStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for another storyteller'**
+  String get filters_searchOtherStoryteller;
+
   /// No description provided for @filters_anyone.
   ///
   /// In en, this message translates to:
