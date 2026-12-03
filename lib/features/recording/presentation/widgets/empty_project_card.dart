@@ -19,7 +19,10 @@ class EmptyProjectCard extends ConsumerWidget {
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     return AppTile(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+      padding: const EdgeInsets.symmetric(
+        horizontal: SpacingScale.s20,
+        vertical: 30,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: SpacingScale.s12,
