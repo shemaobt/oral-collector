@@ -203,6 +203,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
         Expanded(
           child: EmptyState.sign(
             sign: Sign.offline,
+            tone: EmptyTone.failed,
             title: l10n.projectSettings_noInternet,
             description: l10n.projectSettings_noInternetDescription,
             padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
