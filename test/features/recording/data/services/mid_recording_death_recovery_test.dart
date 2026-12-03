@@ -230,6 +230,11 @@ void main() {
         await failing.dispose();
       } catch (_) {}
     });
+    final threeClosed = Completer<void>();
+    var closed = 0;
+    failing.onCheckpoint = (_) {
+      if (++closed == 3) threeClosed.complete();
+    };
     await failing.startSession(sessionId: 'hole', amplitudeMapper: (_) => 0.0);
 
     const streamedBytes = _bytesPerSecond * 3;
@@ -239,7 +244,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
     }
-    await waitForSegments('hole', 2);
+    await threeClosed.future;
 
     await container.read(recoveryCoordinatorProvider).scanOnStartup();
     await container
@@ -299,6 +304,8 @@ void main() {
     final recovered = repo.decodeSegmentPaths((await repo.getById('gap'))!);
     expect(recovered, [segment(0), segment(2)]);
 
+    final oneClosed = Completer<void>();
+    rec.onCheckpoint = (_) => oneClosed.complete();
     await rec.startSession(
       sessionId: 'gap',
       amplitudeMapper: (_) => 0.0,
@@ -311,7 +318,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
     }
-    await waitForSegments('gap', 3);
+    await oneClosed.future;
 
     expect(await File(segment(2)).readAsBytes(), third);
     expect(repo.decodeSegmentPaths((await repo.getById('gap'))!), [
