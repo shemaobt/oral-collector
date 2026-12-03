@@ -1285,6 +1285,37 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => 'Bai yu brukim we?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'Brukim hia · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions bruk',
+      one: '1 bruk',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts hap',
+      one: '1 hap',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'I no gat bruk';
+
+  @override
+  String get trim_undoLastDivision => 'Rausim las bruk';
+
+  @override
   String get trim_stretchStartDisc => 'Stat bilong hap';
 
   @override
@@ -1568,6 +1599,11 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector long Shema';
+
+  @override
+  String profile_version(String version) {
+    return 'Vesen $version';
+  }
 
   @override
   String get profile_administration => 'Administresen';
@@ -3037,6 +3073,12 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => 'Narapela';
+
+  @override
+  String get filters_anyStoryteller => 'Olgeta man';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Painim narapela stori man';
 
   @override
   String get filters_anyone => 'Olgeta man';

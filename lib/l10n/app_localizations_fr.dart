@@ -1323,6 +1323,37 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => 'Où diviser ?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'Diviser ici · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions divisions',
+      one: '1 division',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts parties',
+      one: '1 partie',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'Aucune division';
+
+  @override
+  String get trim_undoLastDivision => 'Annuler la dernière';
+
+  @override
   String get trim_stretchStartDisc => 'Début du passage';
 
   @override
@@ -1612,6 +1643,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector par Shema';
+
+  @override
+  String profile_version(String version) {
+    return 'Version $version';
+  }
 
   @override
   String get profile_administration => 'Administration';
@@ -3109,6 +3145,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => 'Autre';
+
+  @override
+  String get filters_anyStoryteller => 'N\'importe qui';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Chercher un autre narrateur';
 
   @override
   String get filters_anyone => 'N\'importe qui';

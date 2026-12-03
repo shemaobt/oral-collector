@@ -1301,6 +1301,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => 'Where to divide?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'Divide here · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions divisions',
+      one: '1 division',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts parts',
+      one: '1 part',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'No division';
+
+  @override
+  String get trim_undoLastDivision => 'Undo the last one';
+
+  @override
   String get trim_stretchStartDisc => 'Start of the stretch';
 
   @override
@@ -1583,6 +1614,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector by Shema';
+
+  @override
+  String profile_version(String version) {
+    return 'Version $version';
+  }
 
   @override
   String get profile_administration => 'Administration';
@@ -3060,6 +3096,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => 'Other';
+
+  @override
+  String get filters_anyStoryteller => 'Anyone';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Search for another storyteller';
 
   @override
   String get filters_anyone => 'Anyone';

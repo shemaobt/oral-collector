@@ -381,7 +381,7 @@ Path: @/lib/shared/widgets
   chosen. The active filter sits in the list: 36 high in 44, `primary`, no
   shadow, the name then a «close» sign; one tap on it calls `onRemove`, and a
   screen reader hears «Tirar o filtro {name}». The genre's subcategories use the
-  choice. The
+  choice, and so do the storytellers of «Filtrar» in a window. The
   theme's Material chips (`card`, no line, corners 12) and tabs (`primary` line
   of 2 under the chosen tab, a `border` line under the row) wear the same look
   until each screen moves.

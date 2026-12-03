@@ -1302,6 +1302,37 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => 'कहाँ बाँटें?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'यहाँ बाँटें · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions विभाजन',
+      one: '1 विभाजन',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts भाग',
+      one: '1 भाग',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'कोई विभाजन नहीं';
+
+  @override
+  String get trim_undoLastDivision => 'आख़िरी वाला वापस लें';
+
+  @override
   String get trim_stretchStartDisc => 'अंश की शुरुआत';
 
   @override
@@ -1585,6 +1616,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector, Shema द्वारा';
+
+  @override
+  String profile_version(String version) {
+    return 'संस्करण $version';
+  }
 
   @override
   String get profile_administration => 'प्रशासन';
@@ -3059,6 +3095,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => 'अन्य';
+
+  @override
+  String get filters_anyStoryteller => 'कोई भी';
+
+  @override
+  String get filters_searchOtherStoryteller => 'दूसरा कथावाचक खोजें';
 
   @override
   String get filters_anyone => 'कोई भी व्यक्ति';

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -148,7 +149,7 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
-  Future<void> uploadAvatar(String filePath, {void Function()? onSent}) async {
+  Future<void> uploadAvatar(XFile photo, {void Function()? onSent}) async {
     state = state.copyWith(isLoading: true, clearError: true);
     final session = _session;
 
@@ -156,7 +157,7 @@ class AuthNotifier extends Notifier<AuthState> {
       final accessToken = await _storage.read(key: _accessTokenKey);
       if (accessToken == null) throw Exception('Not authenticated');
 
-      final imageUrl = await _repo.uploadImage(accessToken, filePath);
+      final imageUrl = await _repo.uploadImage(accessToken, photo);
       onSent?.call();
       final user = await _repo.updateMe(accessToken, avatarUrl: imageUrl);
       if (!await _writeIfCurrent(session, () => _storeUser(user))) return;

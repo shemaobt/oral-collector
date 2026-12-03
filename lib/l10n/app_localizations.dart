@@ -2294,6 +2294,36 @@ abstract class AppLocalizations {
   /// **'Part {n}'**
   String trim_partNumber(int n);
 
+  /// No description provided for @trim_divideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to divide?'**
+  String get trim_divideTitle;
+
+  /// No description provided for @trim_divideHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide here · {time}'**
+  String trim_divideHere(String time);
+
+  /// No description provided for @trim_divisionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{divisions, plural, =1{1 division} other{{divisions} divisions}} · {parts, plural, =1{1 part} other{{parts} parts}}'**
+  String trim_divisionCount(int divisions, int parts);
+
+  /// No description provided for @trim_noDivision.
+  ///
+  /// In en, this message translates to:
+  /// **'No division'**
+  String get trim_noDivision;
+
+  /// No description provided for @trim_undoLastDivision.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last one'**
+  String get trim_undoLastDivision;
+
   /// No description provided for @trim_stretchStartDisc.
   ///
   /// In en, this message translates to:
@@ -2689,6 +2719,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Oral Collector by Shema'**
   String get profile_byShema;
+
+  /// No description provided for @profile_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String profile_version(String version);
 
   /// No description provided for @profile_administration.
   ///
@@ -5239,6 +5275,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get filters_otherStoryteller;
+
+  /// No description provided for @filters_anyStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get filters_anyStoryteller;
+
+  /// No description provided for @filters_searchOtherStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for another storyteller'**
+  String get filters_searchOtherStoryteller;
 
   /// No description provided for @filters_anyone.
   ///
