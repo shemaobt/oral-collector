@@ -350,6 +350,7 @@ void main() {
       ).processQueue();
 
       expect(patches, isEmpty);
+      expect((await repo.getRecordingById('rec-1'))!.uploadStatus, 'uploaded');
     });
 
     test(
