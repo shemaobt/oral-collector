@@ -989,7 +989,7 @@ void main() {
 
       final later = app.read(recordingSessionNotifierProvider);
       expect(find.byType(RecordingsListScreen), findsOneWidget);
-      expect(find.text("Leave without saving?"), findsNothing);
+      expect(find.text('Leave without saving?'), findsNothing);
       expect(later.isRecording, isTrue);
       expect(later.sessionId, recording.sessionId);
       expect(later.elapsed, greaterThan(recording.elapsed));
