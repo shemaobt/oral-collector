@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show immutable;
 
 import '../../domain/entities/local_recording_entity.dart';
+import '../exclude_range_draft.dart';
 import '../excluded_range.dart';
 import '../trim_edit_decision.dart';
 
@@ -77,6 +80,51 @@ class TrimEditorState {
     Duration.zero,
     (sum, part) => sum + partEnd(part) - partStart(part),
   );
+
+  List<ExcludedRange> get takenOut => mergedRanges(excludedRanges);
+
+  Duration get keptShown => takenOut.fold(
+    shownLength((start: startFraction, end: endFraction)),
+    (kept, stretch) =>
+        kept -
+        shownLength((
+          start: stretch.startFraction.clamp(startFraction, endFraction),
+          end: stretch.endFraction.clamp(startFraction, endFraction),
+        )),
+  );
+
+  Duration shownLength(ExcludeRangeDraft draft) =>
+      Duration(seconds: _atFraction(draft.end).inSeconds) -
+      Duration(seconds: _atFraction(draft.start).inSeconds);
+
+  ExcludeRangeDraft offeredStretch(Duration playhead) {
+    final at = playhead.inMilliseconds / totalDuration.inMilliseconds;
+    double distance(KeptPart p) => at < p.startFraction
+        ? p.startFraction - at
+        : math.max(0.0, at - p.endFraction);
+    final nearest = _keptStretches.reduce(
+      (a, b) => distance(b) < distance(a) ? b : a,
+    );
+    return initialExcludeDraft(
+      playhead: playhead,
+      total: totalDuration,
+      boundaryPoints: boundaryPointsOf(splitPoints, excludedRanges),
+      from: nearest.startFraction,
+      to: nearest.endFraction,
+    );
+  }
+
+  List<KeptPart> get _keptStretches => keptParts.fold([], (joined, part) {
+    if (joined.isNotEmpty && joined.last.endFraction == part.startFraction) {
+      final last = joined.removeLast();
+      part = KeptPart(
+        segmentIndex: last.segmentIndex,
+        startFraction: last.startFraction,
+        endFraction: part.endFraction,
+      );
+    }
+    return joined..add(part);
+  });
 
   List<int> get keptSegmentIndices => [
     for (var i = 0; i < segmentCount; i++)

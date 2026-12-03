@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/features/recording/presentation/exclude_range_draft.dart';
+import 'package:oral_collector/features/recording/presentation/excluded_range.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_card.dart';
 import 'package:oral_collector/shared/widgets/app_selector.dart';
 
@@ -12,6 +14,7 @@ void main() {
   final bars = List<double>.filled(2000, 0.5);
   late List<double> starts;
   late List<double> ends;
+  late List<ExcludeRangeDraft> marks;
 
   Future<List<double>> pumpCard(
     WidgetTester tester, {
@@ -21,10 +24,13 @@ void main() {
     Locale locale = const Locale('en'),
     double scale = 1.0,
     Size size = kPhoneSize,
+    ExcludeRangeDraft? marking,
+    List<ExcludedRange> takenOut = const [],
   }) async {
     final seeks = <double>[];
     starts = [];
     ends = [];
+    marks = [];
     await pumpAtTextScale(
       tester,
       theme: AppTheme.lightTheme,
@@ -43,6 +49,10 @@ void main() {
           kept: const Duration(seconds: 192),
           onStartChanged: starts.add,
           onEndChanged: ends.add,
+          marking: marking,
+          markedLength: const Duration(seconds: 22),
+          onMarkingChanged: marks.add,
+          takenOut: takenOut,
         ),
       ),
     );
@@ -247,4 +257,73 @@ void main() {
       expect(find.semantics.byLabel(startLabel), findsNothing);
     });
   }
+
+  double at(num seconds) => seconds / 192;
+
+  testWidgets('marking 70-92 s shows «Começa 1:10», «Trecho de 0:22» and '
+      '«Acaba 1:32», and the two discs of the stretch instead of the ends', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      locale: const Locale('pt'),
+      marking: (start: at(70), end: at(92)),
+    );
+
+    expect(find.text('Começa 1:10'), findsOneWidget);
+    expect(find.text('Trecho de 0:22'), findsOneWidget);
+    expect(find.text('Acaba 1:32'), findsOneWidget);
+    expect(find.bySemanticsLabel('Começo do trecho'), findsOneWidget);
+    expect(find.bySemanticsLabel('Fim do trecho'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Começo: arraste para tirar o começo'),
+      findsNothing,
+    );
+    expect(find.text('Fica com 3:12'), findsNothing);
+  });
+
+  testWidgets('while marking, a disc cannot be dragged past either end', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      locale: const Locale('pt'),
+      start: at(12),
+      end: at(178),
+      marking: (start: at(20), end: at(40)),
+    );
+    final wave = tester.getRect(find.byType(SingleChildScrollView));
+
+    await tester.drag(
+      find.bySemanticsLabel('Começo do trecho'),
+      Offset(-wave.width / 4, 0),
+    );
+    final startStop = marks.last.start * 192;
+    await tester.drag(
+      find.bySemanticsLabel('Fim do trecho'),
+      Offset(wave.width, 0),
+    );
+
+    expect(startStop, closeTo(12, 0.01));
+    expect(marks.last.end * 192, closeTo(178, 0.01));
+  });
+
+  testWidgets(
+    'each stretch taken out is heard as «Aqui um trecho foi tirado»',
+    (tester) async {
+      await pumpCard(
+        tester,
+        locale: const Locale('pt'),
+        takenOut: [
+          ExcludedRange(startFraction: at(70), endFraction: at(92)),
+          ExcludedRange(startFraction: at(120), endFraction: at(130)),
+        ],
+      );
+
+      expect(
+        find.bySemanticsLabel('Aqui um trecho foi tirado'),
+        findsNWidgets(2),
+      );
+    },
+  );
 }

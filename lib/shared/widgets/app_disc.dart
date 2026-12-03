@@ -12,6 +12,7 @@ enum DiscSize {
   medium(44),
   player(52),
   large(56),
+  notice(64),
   big(68),
   sign(72),
   empty(88),
