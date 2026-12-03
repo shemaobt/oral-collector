@@ -1278,11 +1278,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_accessFailed => 'تعذر الوصول إلى الملف المحدد';
 
   @override
-  String import_pickError(String error) {
-    return 'خطأ في اختيار الملف: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'خطأ في حفظ الملف: $error';
   }
@@ -1373,6 +1368,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_dropActive => 'حرر للاستيراد';
+
+  @override
+  String get import_pickFailed => 'تعذّر فتح الملفات.';
+
+  @override
+  String import_writeFailed(String name) {
+    return 'لم يُضَف $name.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {

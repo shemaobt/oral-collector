@@ -1227,11 +1227,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_accessFailed => '无法访问所选文件';
 
   @override
-  String import_pickError(String error) {
-    return '选择文件出错：$error';
-  }
-
-  @override
   String import_saveError(String error) {
     return '保存文件出错：$error';
   }
@@ -1322,6 +1317,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_dropActive => '释放以导入';
+
+  @override
+  String get import_pickFailed => '无法打开文件。';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name 未能导入。';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {

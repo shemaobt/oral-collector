@@ -1289,11 +1289,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_accessFailed => 'चयनित फ़ाइल तक पहुँच नहीं हो सकी';
 
   @override
-  String import_pickError(String error) {
-    return 'फ़ाइल चुनने में त्रुटि: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'फ़ाइल सहेजने में त्रुटि: $error';
   }
@@ -1384,6 +1379,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get import_dropActive => 'आयात के लिए छोड़ें';
+
+  @override
+  String get import_pickFailed => 'फ़ाइलें नहीं खुल सकीं।';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name शामिल नहीं हुई।';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {

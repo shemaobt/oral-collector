@@ -1272,11 +1272,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_accessFailed => 'No inap opim fail yu makim';
 
   @override
-  String import_pickError(String error) {
-    return 'Hevi long makim fail: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Hevi long sevim fail: $error';
   }
@@ -1367,6 +1362,14 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Lusim na imotim';
+
+  @override
+  String get import_pickFailed => 'Mipela i no inap opim ol fail.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name i no go insait.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {

@@ -2276,12 +2276,6 @@ abstract class AppLocalizations {
   /// **'Could not access selected file'**
   String get import_accessFailed;
 
-  /// No description provided for @import_pickError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error picking file: {error}'**
-  String import_pickError(String error);
-
   /// No description provided for @import_saveError.
   ///
   /// In en, this message translates to:
@@ -2377,6 +2371,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Release to import'**
   String get import_dropActive;
+
+  /// No description provided for @import_pickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the files.'**
+  String get import_pickFailed;
+
+  /// No description provided for @import_writeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} didn\'t go in.'**
+  String import_writeFailed(String name);
 
   /// No description provided for @import_didNotOpen.
   ///

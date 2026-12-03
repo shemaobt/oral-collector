@@ -1236,11 +1236,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_accessFailed => '선택한 파일에 접근할 수 없습니다';
 
   @override
-  String import_pickError(String error) {
-    return '파일 선택 오류: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return '파일 저장 오류: $error';
   }
@@ -1331,6 +1326,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get import_dropActive => '가져오려면 놓으세요';
+
+  @override
+  String get import_pickFailed => '파일을 열 수 없습니다.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name 파일이 추가되지 않았습니다.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {

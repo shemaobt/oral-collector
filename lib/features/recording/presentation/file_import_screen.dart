@@ -26,7 +26,6 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/brush_sign.dart';
-import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../../shared/widgets/still_rows.dart';
@@ -163,21 +162,15 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       await _analyzeCandidates(candidates, unread);
     } catch (e, st) {
       _log.severe('_pickFile failed', e, st);
-      if (mounted) {
-        setState(() => _isAnalyzing = false);
-        final l10n = AppLocalizations.of(context);
-        showErrorNotice(context, e, template: l10n.import_pickError);
-        if (_entries.isEmpty) {
-          popOrGo(context, '/recordings');
-        }
-      }
+      _showOpenFailed(_pickFile);
     } finally {
       _picking = false;
     }
   }
 
   Future<void> _handleDrop(List<XFile> files) async {
-    if (!mounted || files.isEmpty) return;
+    if (!mounted || files.isEmpty || _picking) return;
+    _picking = true;
     setState(() => _isAnalyzing = true);
     try {
       final candidates = <_Candidate>[];
@@ -194,15 +187,24 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       await _analyzeCandidates(candidates, unread);
     } catch (e, st) {
       _log.severe('_handleDrop failed', e, st);
-      if (mounted) {
-        setState(() => _isAnalyzing = false);
-        final l10n = AppLocalizations.of(context);
-        showErrorNotice(context, e, template: l10n.import_pickError);
-        if (_entries.isEmpty) {
-          popOrGo(context, '/recordings');
-        }
-      }
+      _showOpenFailed(() => _handleDrop(files));
+    } finally {
+      _picking = false;
     }
+  }
+
+  void _showOpenFailed(Future<void> Function() retry) {
+    if (!mounted) return;
+    setState(() => _isAnalyzing = false);
+    final l10n = AppLocalizations.of(context);
+    showQuickNotice(
+      context,
+      l10n.import_pickFailed,
+      tone: QuickNoticeTone.failed,
+      action: QuickNoticeAction(l10n.common_retry, () {
+        if (mounted) unawaited(retry());
+      }),
+    );
   }
 
   RejectedFile _unread(String name) =>
@@ -223,7 +225,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final probe = ref.read(audioProbeProvider);
     final compress = ref.read(compressToM4aProvider);
 
-    for (var i = 0; i < candidates.length; i++) {
+    for (var i = 0; i < candidates.length && mounted; i++) {
       final c = candidates[i];
       final ext = p.extension(c.name).replaceFirst('.', '').toLowerCase();
 
@@ -306,7 +308,15 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       newEntries.add(entry);
     }
 
-    if (!mounted) return;
+    if (!mounted) {
+      for (final e in newEntries) {
+        e.dispose();
+      }
+      for (final c in candidates) {
+        c.source.dispose();
+      }
+      return;
+    }
 
     setState(() {
       _entries.addAll(newEntries);
@@ -501,6 +511,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
+    final onWeb = ref.read(isWebPlatformProvider);
     final entries = _entries.toList();
 
     late final Future<void> Function() run;
@@ -527,12 +538,18 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             if (mounted) setState(() => _saveProgress = count);
           },
         );
-      } catch (e) {
+      } catch (e, st) {
+        _log.severe('import save failed', e, st);
         _setSaving(false);
+        final failed = entries.firstWhere(
+          (entry) => !_completedEntryIds.contains(entry.id),
+        );
         notice.show(
-          l10n.import_saveError(friendlyErrorFor(e, l10n)),
+          onWeb
+              ? l10n.import_saveError(friendlyErrorFor(e, l10n))
+              : l10n.import_writeFailed(failed.fileName),
           tone: QuickNoticeTone.failed,
-          action: kIsWeb
+          action: onWeb
               ? null
               : QuickNoticeAction(l10n.common_retry, () => unawaited(run())),
         );
