@@ -624,6 +624,26 @@ void main() {
       expect(find.text('Quem contou?'), findsOneWidget);
     });
 
+    testWidgets('a Desfazer that throws on a session listed in para salvar '
+        'says it is there, with no Tentar de novo', (tester) async {
+      await openForm(tester);
+      await tap(tester, 'Descartar gravação', until: () => discarded == 1);
+      await tester.runAsync(() => sessions.markCrashed('sess-1'));
+      final trash = '${docs.path}/.trash';
+      Directory(trash).renameSync('$trash.away');
+      File(trash).writeAsStringSync('');
+      const back = 'A gravação voltou. Está em «para salvar».';
+
+      await tap(
+        tester,
+        'Desfazer',
+        until: () => find.text(back).evaluate().isNotEmpty,
+      );
+
+      expect(find.text('Tentar de novo'), findsNothing);
+      expect(reported.errors, [isA<FileSystemException>()]);
+    });
+
     testWidgets('on the web the discarded notice offers no Desfazer', (
       tester,
     ) async {

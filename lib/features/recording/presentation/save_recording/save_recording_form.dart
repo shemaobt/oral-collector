@@ -24,6 +24,7 @@ import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
+import '../widgets/para_salvar_sheet.dart';
 import '../widgets/undo_discard.dart';
 import 'genre_step.dart';
 import 'register_step.dart';
@@ -336,6 +337,11 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final onGivenBack = widget.onGivenBack;
     final reporter = ref.read(errorReporterProvider);
     final web = ref.read(isWebPlatformProvider);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final kept = keptForLater(
+      ref,
+      show: () => unawaited(ParaSalvarSheet.show(navigator.context)),
+    );
     try {
       await RecordingTrash.putRecordingInTrash(sessions, sessionId);
     } on FileSystemException catch (e) {
@@ -375,6 +381,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
                   reporter: reporter,
                   sessionIds: [sessionId],
                   giveBack: giveBack,
+                  kept: kept,
                 ),
               ),
             ),
