@@ -152,16 +152,19 @@ class InterruptedSessionsNotifier extends Notifier<void> {
 
   Future<RecordingResult?> save(String sessionId) async {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
-    final session = await sessionRepo.getById(sessionId);
-    if (session == null) return null;
+    final stored = await sessionRepo.getById(sessionId);
+    if (stored == null) return null;
     final userId = ref.read(authNotifierProvider).currentUser?.id;
-    if (userId == null || session.userId != userId) return null;
+    if (userId == null || stored.userId != userId) return null;
 
     // Pelo provider, não por `kIsWeb`: um ramo decidido pela constante de
     // compilação é, por construção, um ramo que nenhum teste na VM percorre —
     // foi assim que o caso da fatia 2 ficou verde afirmando algo que no
     // navegador era falso (ENG-519, fatia 3).
-    if (ref.read(isWebPlatformProvider)) return _saveWeb(session);
+    if (ref.read(isWebPlatformProvider)) return _saveWeb(stored);
+    final session = await ref
+        .read(recoveryCoordinatorProvider)
+        .attachUnlistedSegments(stored);
 
     final continued = isContinued(session);
     final finished = continued ? null : await _finishedAudio(session);

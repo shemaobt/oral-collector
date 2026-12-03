@@ -275,12 +275,20 @@ Path: @/lib/features/recording/presentation/notifiers
     segments, so the widget surfaces the snackbar),
     `setStart`/`setEnd` (the ends of the recording, kept at least 250 ms
     apart; they join the decision's `removedRanges` only when the save is
-    decided, never `excludedRanges`),
+    decided, never `excludedRanges`; a division they leave within 250 ms of
+    an end, or outside them, is taken away),
     `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `clearAllSplits`
     (marks and excluded segments; excluded ranges stay) and
     `restoreAllExcluded` (excluded segments and ranges), and `bringBack`
     (one merged stretch of `takenOut`). `keptShown` and `shownLength` add up
     the times cut to the second, as shown; the save keeps the exact times.
+  - **Parts and stretches are different things.** `divisionParts` gives the
+    parts the divisions make; a stretch taken out never makes a part, it
+    removes audio from inside its part, and a part left with no audio is
+    out. On the phone «Cortar» saves `cutDecision`, which leaves the
+    divisions out until the parts are saved on their own screen, so a
+    division never makes «Cortar» savable or changes how it saves
+    (`saveSplit(withDivisions: false)`).
   - **`saveSplit`**, which returns a sealed `TrimSaveOutcome`
     (`TrimSaveSucceeded` / `TrimSaveAborted` / `TrimSaveFailed`) so the
     **widget**, not the notifier, picks the snackbar and navigates. Its

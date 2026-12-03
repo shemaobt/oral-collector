@@ -63,6 +63,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     required bool isWeb,
     required String localeTag,
     TrimSaveMode? mode,
+    bool withDivisions = true,
   }) async {
     _savedWith.add(mode);
     return const TrimSaveAborted();

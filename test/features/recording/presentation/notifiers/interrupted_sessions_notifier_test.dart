@@ -74,6 +74,9 @@ void main() {
     ).thenAnswer((_) async {});
     when(() => repo.markDiscarded(any())).thenAnswer((_) async {});
     when(() => coordinator.refresh()).thenAnswer((_) async {});
+    when(
+      () => coordinator.attachUnlistedSegments(session),
+    ).thenAnswer((_) async => session);
   });
 
   tearDown(() {

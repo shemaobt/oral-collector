@@ -189,8 +189,11 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     if (state.isRecording) return false;
 
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
-    final session = await sessionRepo.getById(sessionId);
-    if (session == null) return false;
+    final stored = await sessionRepo.getById(sessionId);
+    if (stored == null) return false;
+    final session = await ref
+        .read(recoveryCoordinatorProvider)
+        .attachUnlistedSegments(stored);
 
     // Resolvidos, não conferidos literalmente: o contêiner muda de lugar numa
     // reinstalação ou num restore, e um caminho absoluto guardado numa execução
