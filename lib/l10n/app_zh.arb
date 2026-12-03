@@ -249,7 +249,6 @@
   },
   "recording_serviceNotificationStopAction": "停止",
   "recording_notFound": "未找到录音",
-  "recording_unknownGenre": "未知体裁",
   "recording_splitRecording": "编辑录音",
   "recording_moveCategory": "移动分类",
   "recording_downloadAudio": "下载音频",
@@ -898,7 +897,6 @@
   "recording_addAlternative": "添加替代分类",
   "recording_removeSecondary": "移除替代分类",
   "recording_secondaryRemoved": "替代分类已移除",
-  "recording_secondaryUpdated": "替代分类已更新",
   "recording_secondaryCollisionBanner": "此录音的主要和次要分类相同。清除次要分类或更改主要分类以进行同步。",
   "recording_clearSecondary": "清除次要",
   "recording_unclassified": "未分类",
@@ -1339,5 +1337,6 @@
   "recording_recordedOn": "录制时间",
   "recording_part": "部分",
   "recording_partOfCount": "第 {index} 部分，共 {count} 部分",
-  "recording_splitOrigin": "拆分自"
+  "recording_splitOrigin": "拆分自",
+  "recording_alsoClassifiedAsLine": "同时归类为{classification}"
 }
