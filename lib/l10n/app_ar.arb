@@ -786,6 +786,8 @@
   "recording_notSavedTitle": "تعذّر الحفظ",
   "recording_notSavedKept": "بقي الصوت في «للحفظ». يمكنك حفظه من هناك.",
   "recording_seeKept": "عرض «للحفظ»",
+  "recording_nothingKept": "لم يُحفظ أي صوت.",
+  "recording_recordAnew": "سجّل من جديد",
   "recording_finalizationFailed": "تعذر حفظ هذا التسجيل",
   "recording_finalizationFailedBody": "حاولنا استرداد الصوت لكن لم تكن هناك أجزاء متاحة.",
   "recording_finalizationFailedBodyNoAudio": "لم يرجع أي صوت من المسجل.",

@@ -6,6 +6,8 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_disc.dart';
+import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../notifiers/recording_session_state.dart';
@@ -45,6 +47,13 @@ class FinalizingOverlay extends StatelessWidget {
       );
     }
 
+    if (errorKind == FinalizationErrorKind.noSegments) {
+      return Semantics(
+        liveRegion: true,
+        child: _NothingKept(onRecordAgain: onDiscard),
+      );
+    }
+
     return Semantics(
       container: true,
       liveRegion: true,
@@ -68,6 +77,52 @@ class FinalizingOverlay extends StatelessWidget {
                   onDiscard: onDiscard,
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NothingKept extends StatelessWidget {
+  const _NothingKept({required this.onRecordAgain});
+
+  final VoidCallback onRecordAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(SpacingScale.s16),
+        child: SizedBox(
+          width: double.infinity,
+          child: AppTile(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
+            child: Column(
+              spacing: 14,
+              children: [
+                const AppDisc(
+                  size: DiscSize.notice,
+                  tone: DiscTone.failed,
+                  child: BrushSign(Sign.info),
+                ),
+                Text(
+                  l10n.recording_nothingKept,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(fontSize: 17),
+                ),
+                AppButton(
+                  label: l10n.recording_recordAnew,
+                  sign: Sign.mic,
+                  tone: HandCutButtonTone.quietOnCard,
+                  size: HandCutButtonSize.small,
+                  onPressed: onRecordAgain,
+                ),
+              ],
             ),
           ),
         ),
@@ -135,10 +190,7 @@ String _errorBody(AppLocalizations l10n, FinalizationErrorKind kind) {
     // Generic and true beats specific and wrong (ENG-408, ENG-421).
     case FinalizationErrorKind.storageUnavailable:
       return l10n.error_generic;
-    case FinalizationErrorKind.captureInterrupted:
+    default:
       return l10n.recording_finalizationFailedBodyCaptureInterrupted;
-    case FinalizationErrorKind.finalizationFailed:
-    case FinalizationErrorKind.noSegments:
-      return l10n.recording_finalizationFailedBody;
   }
 }

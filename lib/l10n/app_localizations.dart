@@ -4316,6 +4316,18 @@ abstract class AppLocalizations {
   /// **'See To save'**
   String get recording_seeKept;
 
+  /// No description provided for @recording_nothingKept.
+  ///
+  /// In en, this message translates to:
+  /// **'No audio was kept.'**
+  String get recording_nothingKept;
+
+  /// No description provided for @recording_recordAnew.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get recording_recordAnew;
+
   /// No description provided for @recording_finalizationFailed.
   ///
   /// In en, this message translates to:

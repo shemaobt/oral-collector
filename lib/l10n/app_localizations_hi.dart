@@ -2505,6 +2505,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_seeKept => '«सहेजने के लिए» देखें';
 
   @override
+  String get recording_nothingKept => 'कोई ऑडियो नहीं रखा गया।';
+
+  @override
+  String get recording_recordAnew => 'फिर से रिकॉर्ड करें';
+
+  @override
   String get recording_finalizationFailed =>
       'इस रिकॉर्डिंग को सहेजा नहीं जा सका';
 

@@ -2495,6 +2495,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_seeKept => 'Lihat Untuk disimpan';
 
   @override
+  String get recording_nothingKept => 'Tidak ada audio yang tersimpan.';
+
+  @override
+  String get recording_recordAnew => 'Rekam lagi';
+
+  @override
   String get recording_finalizationFailed =>
       'Tidak dapat menyimpan rekaman ini';
 

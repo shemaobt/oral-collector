@@ -1275,6 +1275,8 @@
   "recording_notSavedTitle": "Couldn't save",
   "recording_notSavedKept": "The audio was kept in «To save». You can save it from there.",
   "recording_seeKept": "See To save",
+  "recording_nothingKept": "No audio was kept.",
+  "recording_recordAnew": "Record again",
   "recording_finalizationFailed": "Couldn't save this recording",
   "recording_finalizationFailedBody": "We tried to recover the audio but no segments were available.",
   "recording_finalizationFailedBodyNoAudio": "No audio came back from the recorder.",

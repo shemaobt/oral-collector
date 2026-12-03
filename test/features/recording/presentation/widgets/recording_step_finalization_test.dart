@@ -170,6 +170,7 @@ void _failedSaves() {
   Future<void> failToSave(
     WidgetTester tester, {
     required bool finished,
+    String owner = 'u1',
     Future<void> Function(RecordingSessionNotifier recording)? beforeStop,
   }) async {
     await tester.runAsync(() async {
@@ -183,7 +184,7 @@ void _failedSaves() {
               projectId: 'p1',
               genreId: 'g1',
               startedAt: DateTime(2026, 12, 2),
-              userId: const Value('u1'),
+              userId: Value(owner),
               status: const Value('crashed'),
               totalDurationSeconds: const Value(192),
               segmentPathsJson: Value(jsonEncode(finished ? [] : [audio])),
@@ -256,6 +257,21 @@ void _failedSaves() {
     );
 
     await expectListedBehindTheButton(tester);
+  });
+
+  testWidgets('a save that fails on a recording «To save» does not list says '
+      'no audio was kept and offers to record again', (tester) async {
+    await failToSave(tester, finished: false, owner: 'u2');
+
+    expect(find.text('No audio was kept.'), findsOneWidget);
+    expect(find.textContaining('To save'), findsNothing);
+
+    await tester.tap(find.text('Record again'));
+    await tester.pump();
+
+    expect(find.text('No audio was kept.'), findsNothing);
+    expect(find.text('Tap to Record'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 }
 
@@ -376,7 +392,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(FinalizingOverlay), findsOneWidget);
-    expect(find.text("Couldn't save this recording"), findsOneWidget);
+    expect(find.text('No audio was kept.'), findsOneWidget);
     // Inline finalization widgets should NOT render in error state.
     expect(find.text(_dontClose), findsNothing);
   });
