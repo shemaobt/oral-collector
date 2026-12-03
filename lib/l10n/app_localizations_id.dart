@@ -538,6 +538,39 @@ class AppLocalizationsId extends AppLocalizations {
   String get projectSettings_team => 'Tim';
 
   @override
+  String get projectSettings_takeOutTitle => 'Keluarkan dari tim?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name tidak lagi melihat proyek ini.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name keluar dari tim';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'Tidak bisa mengeluarkan. Coba lagi.';
+
+  @override
+  String get projectSettings_teamEmpty => 'Belum ada orang di tim ini.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (Anda)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Keluarkan';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Keluarkan $name dari tim';
+  }
+
+  @override
   String get projectSettings_removeMember => 'Hapus Anggota';
 
   @override
@@ -734,9 +767,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_notFound => 'Rekaman tidak ditemukan';
 
   @override
-  String get recording_unknownGenre => 'Genre tidak dikenal';
-
-  @override
   String get recording_splitRecording => 'Edit Rekaman';
 
   @override
@@ -874,6 +904,16 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recordings_noRecordingsSubtitle =>
       'Ketuk mikrofon untuk merekam cerita pertama Anda, atau impor file audio.';
+
+  @override
+  String get recordings_import => 'Impor';
+
+  @override
+  String get recordings_emptyProjectTitle => 'Belum ada rekaman di proyek ini.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Rekam atau seret audio ke layar ini.';
 
   @override
   String get recordings_offlineFilterTitle => 'Tidak tersedia offline';
@@ -1285,11 +1325,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_accessFailed => 'Tidak dapat mengakses file yang dipilih';
 
   @override
-  String import_pickError(String error) {
-    return 'Kesalahan memilih file: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Kesalahan menyimpan file: $error';
   }
@@ -1326,19 +1361,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String import_supportedFormats(String formats) {
     return 'Format yang didukung: $formats. File yang tidak didukung atau tidak dapat dibaca akan dilewati.';
-  }
-
-  @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Melewati $count file yang tidak didukung atau tidak dapat dibaca: $names',
-      one:
-          'Melewati 1 file yang tidak didukung atau tidak dapat dibaca: $names',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1384,36 +1406,44 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_dropActive => 'Lepaskan untuk mengimpor';
 
   @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count berkas di atas 10 GB dilewati: $names',
-      one: '1 berkas di atas 10 GB dilewati: $names',
-    );
-    return '$_temp0';
+  String get import_pickFailed => 'Berkas tidak bisa dibuka.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name tidak masuk.';
   }
 
   @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
+  String import_didNotOpen(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          '$count berkas dengan codec audio tak didukung dilewati: $names. Ekspor ulang sebagai PCM WAV atau M4A.',
-      one:
-          '1 berkas dengan codec audio tak didukung dilewati: $names. Ekspor ulang sebagai PCM WAV atau M4A.',
+          '$count berkas tidak terbuka: $names. Gunakan MP3, WAV, M4A, atau OGG.',
+      one: '1 berkas tidak terbuka: $names. Gunakan MP3, WAV, M4A, atau OGG.',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnreadable(int count, String names) {
+  String import_cannotPlay(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count berkas tak terbaca dilewati: $names',
-      one: '1 berkas tak terbaca dilewati: $names',
+      other:
+          '$count berkas tidak terbuka: $names. Simpan lagi sebagai WAV biasa atau M4A.',
+      one: '$names tidak terbuka. Simpan lagi sebagai WAV biasa atau M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count berkas melebihi 2 GB: $names.',
+      one: '1 berkas melebihi 2 GB: $names.',
     );
     return '$_temp0';
   }
@@ -2414,9 +2444,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_secondaryRemoved => 'Klasifikasi alternatif dihapus';
 
   @override
-  String get recording_secondaryUpdated => 'Klasifikasi alternatif diperbarui';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'Rekaman ini memiliki klasifikasi primer dan sekunder yang sama. Hapus yang sekunder atau ubah yang primer untuk sinkronisasi.';
 
@@ -2600,14 +2627,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_discardAndReturn => 'Buang dan kembali';
 
   @override
-  String get recording_savingRecording => 'Menyimpan rekaman…';
+  String get recording_savingRecording => 'Menyimpan';
 
   @override
   String get recording_processingYourAudio => 'Memproses audio Anda';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Jangan tutup — kami akan membuka layar simpan setelah ini.';
+      'Jangan tutup aplikasi. Formulir segera terbuka.';
 
   @override
   String get recording_stageShortFinalizing => 'MENYELESAIKAN';
@@ -2619,8 +2646,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_stageShortCompressing => 'MENGOMPRES';
 
   @override
+  String get recording_savedQualityReduced =>
+      'Tersimpan. Kualitas suara mungkin menurun.';
+
+  @override
   String get recording_savingPleaseWait =>
-      'Menyimpan rekaman Anda — mohon tunggu sebentar.';
+      'Menyimpan rekaman. Tunggu sebentar.';
 
   @override
   String get profile_defaultMicrophone => 'Mikrofon default';
@@ -3475,5 +3506,30 @@ class AppLocalizationsId extends AppLocalizations {
       one: 'Rekaman dibuang',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get recording_aboutTitle => 'Tentang';
+
+  @override
+  String get recording_fileDetails => 'Detail berkas';
+
+  @override
+  String get recording_recordedOn => 'Direkam pada';
+
+  @override
+  String get recording_part => 'Bagian';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index dari $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Dipisah dari';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Juga diklasifikasikan sebagai $classification';
   }
 }

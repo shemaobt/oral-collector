@@ -163,6 +163,14 @@
   "projectSettings_editTitle": "Editar proyecto",
   "projectSettings_saveFailed": "No se pudo guardar. Inténtelo de nuevo.",
   "projectSettings_team": "Equipo",
+  "projectSettings_takeOutTitle": "¿Sacar del equipo?",
+  "projectSettings_takeOutMessage": "{name} deja de ver el proyecto.",
+  "projectSettings_memberLeft": "{name} salió del equipo",
+  "projectSettings_takeOutFailed": "No se pudo sacar. Inténtelo de nuevo.",
+  "projectSettings_teamEmpty": "Todavía no hay nadie en el equipo.",
+  "projectSettings_memberYou": "{name} (usted)",
+  "projectSettings_takeOut": "Sacar",
+  "projectSettings_takeOutLabel": "Sacar a {name} del equipo",
   "projectSettings_removeMember": "Quitar Miembro",
   "projectSettings_removeMemberConfirm": "¿Quitar a {name} de este proyecto?",
   "projectSettings_memberRemoved": "Miembro eliminado",
@@ -227,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "Detener",
   "recording_notFound": "Grabación no encontrada",
-  "recording_unknownGenre": "Género desconocido",
   "recording_splitRecording": "Editar Grabación",
   "recording_moveCategory": "Mover Categoría",
   "recording_downloadAudio": "Descargar Audio",
@@ -276,6 +283,9 @@
   "recordings_chooseProject": "Elegir proyecto",
   "recordings_noRecordings": "Aún no hay grabaciones",
   "recordings_noRecordingsSubtitle": "Toca el micrófono para grabar tu primera historia, o importa un archivo de audio.",
+  "recordings_import": "Importar",
+  "recordings_emptyProjectTitle": "Aún no hay grabaciones en este proyecto.",
+  "recordings_emptyProjectHint": "Graba o arrastra un audio a esta pantalla.",
   "recordings_count": "{count, plural, =1{1 grabación} other{{count} grabaciones}}",
   "recording_statusUploading": "Subiendo",
   "sendState_onDevice": "En el dispositivo",
@@ -388,7 +398,6 @@
   "import_selectFile": "Selecciona un archivo de audio para importar",
   "import_chooseFile": "Elegir Archivo",
   "import_accessFailed": "No se pudo acceder al archivo seleccionado",
-  "import_pickError": "Error al seleccionar archivo: {error}",
   "import_saveError": "Error al guardar archivo: {error}",
   "import_unknownFile": "Archivo desconocido",
   "import_importAndSave": "Importar y Guardar",
@@ -408,17 +417,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{Se omitió 1 archivo no compatible o ilegible: {names}} other{Se omitieron {count} archivos no compatibles o ilegibles: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -735,7 +733,6 @@
   "recording_addAlternative": "Añadir clasificación alternativa",
   "recording_removeSecondary": "Eliminar clasificación alternativa",
   "recording_secondaryRemoved": "Clasificación alternativa eliminada",
-  "recording_secondaryUpdated": "Clasificación alternativa actualizada",
   "recording_secondaryCollisionBanner": "Esta grabación tiene la misma clasificación primaria y secundaria. Borra la secundaria o cambia la primaria para sincronizar.",
   "recording_clearSecondary": "Borrar secundaria",
   "recording_unclassified": "Sin clasificar",
@@ -814,13 +811,14 @@
   "recording_finalizationFailedBodyPipeline": "No pudimos terminar de procesar esta grabación. Queda en tus grabaciones sin guardar.",
   "recording_finalizationErrorBack": "Volver",
   "recording_discardAndReturn": "Descartar y volver",
-  "recording_savingRecording": "Guardando grabación…",
+  "recording_savingRecording": "Guardando",
   "recording_processingYourAudio": "Procesando tu audio",
-  "recording_dontCloseSaveNext": "No cierres — abriremos la pantalla de guardado a continuación.",
+  "recording_dontCloseSaveNext": "No cierres la app. La ficha se abre enseguida.",
   "recording_stageShortFinalizing": "FINALIZANDO",
   "recording_stageShortCombining": "COMBINANDO",
   "recording_stageShortCompressing": "COMPRIMIENDO",
-  "recording_savingPleaseWait": "Guardando tu grabación — espera un momento.",
+  "recording_savedQualityReduced": "Guardada. El sonido puede haber perdido calidad.",
+  "recording_savingPleaseWait": "Guardando la grabación. Espera un poco.",
   "profile_defaultMicrophone": "Micrófono predeterminado",
   "profile_systemDefault": "Predeterminado del sistema",
   "settings_deviceStorageTitle": "Almacenamiento del dispositivo",
@@ -1098,11 +1096,13 @@
   "common_undo": "Deshacer",
   "common_back": "Volver",
   "import_dropActive": "Suelta para importar",
+  "import_pickFailed": "No se pudieron abrir los archivos.",
+  "import_writeFailed": "{name} no entró.",
+  "import_didNotOpen": "{count, plural, =1{1 archivo no se abrió: {names}. Usa MP3, WAV, M4A u OGG.} other{{count} archivos no se abrieron: {names}. Usa MP3, WAV, M4A u OGG.}}",
+  "import_cannotPlay": "{count, plural, =1{{names} no se abrió. Guárdalo de nuevo como WAV común o M4A.} other{{count} archivos no se abrieron: {names}. Guárdalos de nuevo como WAV común o M4A.}}",
+  "import_tooLarge": "{count, plural, =1{1 archivo pasó de 2 GB: {names}.} other{{count} archivos pasaron de 2 GB: {names}.}}",
   "import_dropHint": "Suelta archivos de audio para importar",
   "import_largeFileWarning": "Archivo grande ({size}). Mantén esta pestaña abierta hasta que termine la subida.",
-  "import_rejectedTooLarge": "{count, plural, =1{Se omitió 1 archivo de más de 10 GB: {names}} other{Se omitieron {count} archivos de más de 10 GB: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{Se omitió 1 archivo ilegible: {names}} other{Se omitieron {count} archivos ilegibles: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{Se omitió 1 archivo con códec de audio no compatible: {names}. Vuelve a exportarlo como PCM WAV o M4A.} other{Se omitieron {count} archivos con códecs de audio no compatibles: {names}. Vuelve a exportarlos como PCM WAV o M4A.}}",
   "recording_resumePromptTitle": "Reanudar subida interrumpida",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) no terminó de subirse. Continúa desde donde se detuvo.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) no terminó de subirse. Vuelve a elegir el mismo archivo para continuar.",
@@ -1167,5 +1167,12 @@
   "paraSalvar_sentence": "Se quedan en este dispositivo hasta que digas quién las contó.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{¿Descartar la grabación?} other{¿Descartar las {count} grabaciones?}}",
   "paraSalvar_cannotUndo": "No se puede deshacer.",
-  "paraSalvar_discarded": "{count, plural, =1{Grabación descartada} other{{count} grabaciones descartadas}}"
+  "paraSalvar_discarded": "{count, plural, =1{Grabación descartada} other{{count} grabaciones descartadas}}",
+  "recording_aboutTitle": "Acerca de",
+  "recording_fileDetails": "Detalles del archivo",
+  "recording_recordedOn": "Grabado el",
+  "recording_part": "Parte",
+  "recording_partOfCount": "{index} de {count}",
+  "recording_splitOrigin": "Dividida de",
+  "recording_alsoClassifiedAsLine": "También clasificada como {classification}"
 }

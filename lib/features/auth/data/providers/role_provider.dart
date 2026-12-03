@@ -37,6 +37,16 @@ final roleNotifierProvider = NotifierProvider<RoleNotifier, RoleState>(
   RoleNotifier.new,
 );
 
+final canManageProjectProvider = Provider.family<bool, String>((
+  ref,
+  projectId,
+) {
+  ref
+    ..watch(isPlatformAdminProvider)
+    ..watch(roleNotifierProvider);
+  return ref.read(roleNotifierProvider.notifier).canManageProject(projectId);
+});
+
 final canCreateProjectProvider = Provider<bool>(
   (ref) =>
       ref.watch(isPlatformAdminProvider) ||

@@ -37,6 +37,20 @@ void main() {
     );
   }
 
+  group('reading rows back', () {
+    test('a storyteller keeps who created it', () async {
+      await repo.insertLocal(
+        makeStoryteller(id: 's1', createdByUserId: 'user-a'),
+      );
+
+      final listed = await repo.getByProject('proj-1', 'user-a');
+      final found = await repo.getById('s1');
+
+      expect(listed.single.createdByUserId, 'user-a');
+      expect(found?.createdByUserId, 'user-a');
+    });
+  });
+
   group('insertLocal + getPendingSyncs', () {
     test(
       'storyteller inserted with syncStatus=local appears in getPendingSyncs',

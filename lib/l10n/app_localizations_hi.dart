@@ -543,6 +543,39 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectSettings_team => 'टीम';
 
   @override
+  String get projectSettings_takeOutTitle => 'टीम से हटाएँ?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name को अब यह प्रोजेक्ट नहीं दिखेगा।';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name टीम से बाहर हो गए';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'हटाया नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
+  String get projectSettings_teamEmpty => 'टीम में अभी कोई नहीं है।';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (आप)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'हटाएँ';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return '$name को टीम से हटाएँ';
+  }
+
+  @override
   String get projectSettings_removeMember => 'सदस्य हटाएँ';
 
   @override
@@ -741,9 +774,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_notFound => 'रिकॉर्डिंग नहीं मिली';
 
   @override
-  String get recording_unknownGenre => 'अज्ञात विधा';
-
-  @override
   String get recording_splitRecording => 'रिकॉर्डिंग संपादित करें';
 
   @override
@@ -881,6 +911,17 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recordings_noRecordingsSubtitle =>
       'अपनी पहली कहानी रिकॉर्ड करने के लिए माइक्रोफ़ोन पर टैप करें, या एक ऑडियो फ़ाइल आयात करें।';
+
+  @override
+  String get recordings_import => 'आयात करें';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'इस प्रोजेक्ट में अभी कोई रिकॉर्डिंग नहीं है।';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'रिकॉर्ड करें या कोई ऑडियो इस स्क्रीन पर खींचें।';
 
   @override
   String get recordings_offlineFilterTitle => 'ऑफ़लाइन उपलब्ध नहीं';
@@ -1304,11 +1345,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_accessFailed => 'चयनित फ़ाइल तक पहुँच नहीं हो सकी';
 
   @override
-  String import_pickError(String error) {
-    return 'फ़ाइल चुनने में त्रुटि: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'फ़ाइल सहेजने में त्रुटि: $error';
   }
@@ -1345,17 +1381,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String import_supportedFormats(String formats) {
     return 'समर्थित प्रारूप: $formats. असमर्थित या पठन न योग्य फ़ाइलें छोड़ दी गई हैं।';
-  }
-
-  @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count असमर्थित या पठन न योग्य फ़ाइलें छोड़ दी गईं: $names',
-      one: '1 असमर्थित या पठन न योग्य फ़ाइल छोड़ दी: $names',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1401,36 +1426,44 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_dropActive => 'आयात के लिए छोड़ें';
 
   @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '10 जीबी से बड़ी $count फ़ाइलें छोड़ दी गईं: $names',
-      one: '10 जीबी से बड़ी 1 फ़ाइल छोड़ दी गई: $names',
-    );
-    return '$_temp0';
+  String get import_pickFailed => 'फ़ाइलें नहीं खुल सकीं।';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name शामिल नहीं हुई।';
   }
 
   @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
+  String import_didNotOpen(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'असमर्थित ऑडियो कोडेक वाली $count फ़ाइलें छोड़ दी गईं: $names. उन्हें PCM WAV या M4A के रूप में पुनः निर्यात करें.',
-      one:
-          'असमर्थित ऑडियो कोडेक वाली 1 फ़ाइल छोड़ दी गई: $names. इसे PCM WAV या M4A के रूप में पुनः निर्यात करें.',
+          '$count फ़ाइलें नहीं खुलीं: $names. MP3, WAV, M4A या OGG इस्तेमाल करें।',
+      one: '1 फ़ाइल नहीं खुली: $names. MP3, WAV, M4A या OGG इस्तेमाल करें।',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnreadable(int count, String names) {
+  String import_cannotPlay(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count अपठनीय फ़ाइलें छोड़ दी गईं: $names',
-      one: '1 अपठनीय फ़ाइल छोड़ दी गई: $names',
+      other:
+          '$count फ़ाइलें नहीं खुलीं: $names. इन्हें सामान्य WAV या M4A के रूप में फिर से सहेजें।',
+      one: '$names नहीं खुली। इसे सामान्य WAV या M4A के रूप में फिर से सहेजें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फ़ाइलें 2 GB से बड़ी थीं: $names.',
+      one: '1 फ़ाइल 2 GB से बड़ी थी: $names.',
     );
     return '$_temp0';
   }
@@ -2422,9 +2455,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_secondaryRemoved => 'वैकल्पिक वर्गीकरण हटा दिया गया';
 
   @override
-  String get recording_secondaryUpdated => 'वैकल्पिक वर्गीकरण अद्यतन किया गया';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'इस रिकॉर्डिंग की प्राथमिक और द्वितीयक वर्गीकरण समान हैं। समन्वयित करने के लिए द्वितीयक को साफ करें या प्राथमिक को बदलें।';
 
@@ -2610,14 +2640,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_discardAndReturn => 'त्यागें और लौटें';
 
   @override
-  String get recording_savingRecording => 'रिकॉर्डिंग सहेजी जा रही है…';
+  String get recording_savingRecording => 'सहेजा जा रहा है';
 
   @override
   String get recording_processingYourAudio => 'आपका ऑडियो प्रोसेस हो रहा है';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'बंद न करें — इसके बाद हम सहेजने की स्क्रीन खोलेंगे।';
+      'ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।';
 
   @override
   String get recording_stageShortFinalizing => 'समापन';
@@ -2629,8 +2659,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_stageShortCompressing => 'संपीड़न';
 
   @override
+  String get recording_savedQualityReduced =>
+      'सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।';
+
+  @override
   String get recording_savingPleaseWait =>
-      'आपकी रिकॉर्डिंग सहेजी जा रही है — कृपया एक क्षण प्रतीक्षा करें।';
+      'रिकॉर्डिंग सहेजी जा रही है। थोड़ा रुकें।';
 
   @override
   String get profile_defaultMicrophone => 'डिफ़ॉल्ट माइक्रोफ़ोन';
@@ -3492,5 +3526,30 @@ class AppLocalizationsHi extends AppLocalizations {
       one: 'रिकॉर्डिंग हटाई गई',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get recording_aboutTitle => 'परिचय';
+
+  @override
+  String get recording_fileDetails => 'फ़ाइल का विवरण';
+
+  @override
+  String get recording_recordedOn => 'रिकॉर्ड करने का समय';
+
+  @override
+  String get recording_part => 'भाग';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$count में से $index';
+  }
+
+  @override
+  String get recording_splitOrigin => 'इससे विभाजित';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'इस रूप में भी वर्गीकृत: $classification';
   }
 }
