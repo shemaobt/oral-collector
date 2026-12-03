@@ -229,5 +229,50 @@ void main() {
       expect(await file_ops.fileExists(key), isFalse);
       expect(await notifier().giveBackDiscarded(sessionId), isNull);
     });
+
+    void leaveNoAudioBehind() => addTearDown(() async {
+      for (final row in await db.select(db.recordingSessions).get()) {
+        final leftover = File(row.finalizedAudioPath ?? '');
+        if (leftover.existsSync()) leftover.deleteSync();
+      }
+    });
+
+    test('while «Descartar» is storing the audio, record starts no second '
+        'recording', () async {
+      leaveNoAudioBehind();
+      await startRecording();
+      final held = Completer<http.Response>();
+      final discarding = http.runWithClient(
+        notifier().discardRecording,
+        () => MockClient((_) => held.future),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      await notifier().startRecording('genre-1', 'sub-1');
+      held.complete(http.Response.bytes(audio, 200));
+      await discarding;
+
+      expect(await db.select(db.recordingSessions).get(), hasLength(1));
+      expect(state().isRecording, isFalse);
+    });
+
+    test(
+      'a start nobody wants any more leaves no audio in the browser',
+      () async {
+        leaveNoAudioBehind();
+        await http.runWithClient(
+          () => notifier().startRecording(
+            'genre-1',
+            'sub-1',
+            stillWanted: () => false,
+          ),
+          () => MockClient((_) async => http.Response.bytes(audio, 200)),
+        );
+
+        final key = (await db.select(db.recordingSessions).getSingle())
+            .finalizedAudioPath;
+        expect(key == null || !await file_ops.fileExists(key), isTrue);
+      },
+    );
   });
 }

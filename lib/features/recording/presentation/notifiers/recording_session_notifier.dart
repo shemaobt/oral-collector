@@ -362,7 +362,8 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   Future<bool> _keepIfStillWanted(Future<bool> start) async {
     if (!await start) return false;
     if (_startStillWanted.any((wanted) => wanted())) return true;
-    await discardRecording();
+    final dropped = await discardRecording();
+    if (dropped != null) await forgetDiscarded(dropped.sessionId);
     return false;
   }
 
@@ -1009,13 +1010,15 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     await _disposeWebRecorder();
 
     await const RecordingActiveFlag().markInactive();
-    state = state.copyWith(
-      isRecording: false,
-      isPaused: false,
-      clearAmplitudeStream: true,
-      clearSessionId: true,
-      clearLastCheckpoint: true,
-    );
+    if (!discarding) {
+      state = state.copyWith(
+        isRecording: false,
+        isPaused: false,
+        clearAmplitudeStream: true,
+        clearSessionId: true,
+        clearLastCheckpoint: true,
+      );
+    }
 
     if (url == null || url.isEmpty) {
       await _abandonWebSession(sessionId);
@@ -1156,6 +1159,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   }
 
   Future<void> forgetDiscarded(String sessionId) async {
+    if (!ref.read(isWebPlatformProvider)) return;
     final key = await _discardedWebAudio(sessionId);
     if (key != null) await _deleteFileSafe(key);
   }
