@@ -4,8 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/network/authenticated_client.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
+import 'package:oral_collector/features/project/data/repositories/project_repository_impl.dart';
 import 'package:oral_collector/features/project/domain/entities/language.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
@@ -16,6 +20,8 @@ import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 
 class _MockProjectRepository extends Mock implements ProjectRepository {}
+
+class _MockClient extends Mock implements AuthenticatedClient {}
 
 final _l10n = AppLocalizationsEn();
 const _kosraean = Language(id: 'k1', name: 'Kosraean', code: 'kos');
@@ -33,6 +39,7 @@ void main() {
   Future<Completer<Language>> openSheet(
     WidgetTester tester, {
     String name = '',
+    ProjectRepository? repository,
   }) async {
     final held = Completer<Language>();
     when(
@@ -42,7 +49,9 @@ void main() {
       ),
     ).thenAnswer((_) => held.future);
     container = ProviderContainer(
-      overrides: [projectRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        projectRepositoryProvider.overrideWithValue(repository ?? repo),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -124,5 +133,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(closed, [_kosraean]);
     expect(container.read(projectNotifierProvider).languages, [_kosraean]);
+  });
+
+  testWidgets('no answer in 30 s: the sheet unlocks with what was typed and '
+      'says so', (tester) async {
+    final client = _MockClient();
+    when(
+      () => client.post(any(), body: any(named: 'body')),
+    ).thenAnswer((_) => Completer<http.Response>().future);
+    await openSheet(
+      tester,
+      name: 'Kosraean',
+      repository: ProjectRepositoryImpl(
+        client: client,
+        reporter: const NoopErrorReporter(),
+      ),
+    );
+    await tester.enterText(field(1), 'kos');
+    await tester.tap(find.text(_l10n.project_addLanguage));
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+
+    expect(find.text(_l10n.error_timeout), findsOneWidget);
+    expect(find.text('Kosraean'), findsOneWidget);
+    expect(find.text('kos'), findsOneWidget);
+    expect(
+      tester.widget<AppButton>(find.byType(AppButton)).onPressed,
+      isNotNull,
+    );
+    expect(
+      tester.widget<RoundButton>(find.byType(RoundButton)).onPressed,
+      isNotNull,
+    );
+    expect(closed, isEmpty);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
   });
 }
