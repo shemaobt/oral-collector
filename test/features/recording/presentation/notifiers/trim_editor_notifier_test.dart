@@ -80,8 +80,9 @@ class _FakeApiRepo implements RecordingApiRepository {
 class _ExporterSpy {
   _ExporterSpy.throwing() : cannedSpecs = const [], throwOnCall = true;
   _ExporterSpy.returning(this.cannedSpecs) : throwOnCall = false;
+  _ExporterSpy.writing() : cannedSpecs = null, throwOnCall = false;
 
-  final List<SplitSegmentSpec> cannedSpecs;
+  final List<SplitSegmentSpec>? cannedSpecs;
   final bool throwOnCall;
 
   String? sourceFilePath;
@@ -101,7 +102,20 @@ class _ExporterSpy {
     originalTitle = request.originalTitle;
     parentGenreId = request.parentGenreId;
     if (throwOnCall) throw Exception('ffmpeg failed');
-    return cannedSpecs;
+    return cannedSpecs ??
+        [
+          for (final (k, s) in request.segments.indexed)
+            SplitSegmentSpec(
+              id: 'c$k',
+              title: request.originalTitle,
+              localFilePath: '/out/$k.m4a',
+              durationSeconds: s.endSeconds - s.startSeconds,
+              fileSizeBytes: 10,
+              genreOverride: s.genreOverride,
+              subcategoryOverride: s.subcategoryOverride,
+              registerOverride: s.registerOverride,
+            ),
+        ];
   }
 }
 
@@ -166,6 +180,8 @@ void main() {
         subcategoryId: const Value('sub0'),
         registerId: const Value('reg0'),
         title: const Value('Story'),
+        description: const Value('By the river'),
+        storytellerId: const Value('teller-1'),
         durationSeconds: const Value(30.0),
         fileSizeBytes: const Value(1000),
         format: const Value('m4a'),
@@ -874,6 +890,93 @@ void main() {
       final all = await repo.getAllLocalRecordings();
       expect(all.map((r) => r.id), unorderedEquals(['c0', 'c1']));
       expect(api.serverRecordings, isEmpty);
+    });
+
+    List<List<Object>> exported(_ExporterSpy e) => [
+      for (final s in e.segments!)
+        [
+          s.startSeconds.round(),
+          s.endSeconds.round(),
+          for (final r in s.removed)
+            [r.startSeconds.round(), r.endSeconds.round()],
+        ],
+    ];
+
+    test('saved as parts, a cut start and a part taken out leave the parts '
+        'kept in place of the original, with its details unless a part has '
+        'its own', () async {
+      await seed(serverId: 'srv-1');
+      final api = _FakeApiRepo(serverRecordings: {'srv-1'});
+      final exporter = _ExporterSpy.writing();
+      final c = makeContainer(
+        api: api,
+        useRealSplitPersister: true,
+        exporter: exporter,
+      );
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c)
+        ..completeLoad(totalDuration: const Duration(seconds: 192))
+        ..setStart(12 / 192)
+        ..divideAt(const Duration(seconds: 72))
+        ..divideAt(const Duration(seconds: 125))
+        ..toggleExclude(2)
+        ..setSegmentTaxonomy(
+          index: 1,
+          applyToAll: false,
+          genreId: 'g1',
+          subcategoryId: 'sub1',
+          registerId: 'reg1',
+        );
+
+      final outcome = await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect(exported(exporter), [
+        [12, 72],
+        [72, 125],
+      ]);
+      final all = await repo.getAllLocalRecordings();
+      expect(
+        [
+          for (final r in all)
+            (
+              r.id,
+              r.description,
+              r.storytellerId,
+              r.genreId,
+              r.subcategoryId,
+              r.registerId,
+            ),
+        ],
+        unorderedEquals([
+          ('c0', 'By the river', 'teller-1', 'g0', 'sub0', 'reg0'),
+          ('c1', 'By the river', 'teller-1', 'g1', 'sub1', 'reg1'),
+        ]),
+      );
+      expect(api.serverRecordings, isEmpty);
+      expect((outcome as TrimSaveSucceeded).keptCount, 2);
+    });
+
+    test('saved as parts, a stretch taken out stays inside its part', () async {
+      await seed();
+      final exporter = _ExporterSpy.writing();
+      final c = makeContainer(exporter: exporter, useRealSplitPersister: true);
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c)
+        ..completeLoad(totalDuration: const Duration(minutes: 3))
+        ..divideAt(const Duration(seconds: 90))
+        ..confirmExcludedRange(startFraction: 30 / 180, endFraction: 50 / 180);
+
+      await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect(exported(exporter), [
+        [
+          0,
+          90,
+          [30, 50],
+        ],
+        [90, 180],
+      ]);
+      expect(await repo.getAllLocalRecordings(), hasLength(2));
     });
 
     test('aborts when there is nothing to save', () async {
