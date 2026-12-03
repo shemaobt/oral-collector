@@ -8,15 +8,19 @@ import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_labelled.dart';
+import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_selector.dart';
+import '../../../shared/widgets/app_tick.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../domain/entities/storyteller.dart';
 import 'notifiers/project_storytellers_notifier.dart';
 
 const double _partGap = 18;
+const double _sentenceInset = 38;
 const _sexes = [StorytellerSex.female, StorytellerSex.male];
 
 class StorytellerFormScreen extends ConsumerStatefulWidget {
@@ -230,7 +234,11 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
               ),
             ),
             const SizedBox(height: SpacingScale.s24),
-            if (!widget.isEdit) _buildAcceptanceBlock(context, l10n),
+            if (!widget.isEdit)
+              _Consent(
+                confirmed: _acceptanceChecked,
+                onChanged: (v) => setState(() => _acceptanceChecked = v),
+              ),
             const SizedBox(height: SpacingScale.s32),
             SizedBox(
               width: double.infinity,
@@ -271,65 +279,55 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
       ),
     );
   }
+}
 
-  Widget _buildAcceptanceBlock(BuildContext context, AppLocalizations l10n) {
-    final colors = AppColors.of(context);
-    final theme = Theme.of(context);
+class _Consent extends StatelessWidget {
+  const _Consent({required this.confirmed, required this.onChanged});
 
-    return Container(
-      padding: const EdgeInsets.all(SpacingScale.s16),
-      decoration: BoxDecoration(
-        color: colors.info.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(RadiusScale.r12),
-        border: Border.all(color: colors.info.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(LucideIcons.shieldCheck, size: 18, color: colors.info),
-              const SizedBox(width: SpacingScale.s8),
-              Expanded(
-                child: Text(
-                  l10n.storyteller_externalAcceptanceTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.storyteller_externalAcceptanceInfo,
-                iconSize: 18,
-                onPressed: () {
-                  showAppDialog<void>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: Text(l10n.storyteller_externalAcceptanceTitle),
-                      content: Text(l10n.storyteller_externalAcceptanceInfo),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(ctx).pop(),
-                          child: Text(l10n.common_close),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-                icon: const Icon(LucideIcons.info),
-              ),
-            ],
+  final bool confirmed;
+  final ValueChanged<bool> onChanged;
+
+  void _explain(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    showAppQuestion<void>(
+      context: context,
+      title: l10n.storyteller_howToRecordConsent,
+      message: l10n.storyteller_externalAcceptanceInfo,
+      actionsBuilder: (dialog) => [
+        AppButton(
+          label: l10n.storyteller_gotIt,
+          tone: HandCutButtonTone.quietOnCard,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(dialog).pop(),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        AppTick(
+          marked: confirmed,
+          onChanged: onChanged,
+          label: l10n.storyteller_externalAcceptanceDescription,
+          sentence: true,
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: _sentenceInset - AppLink.flushInset,
           ),
-          const SizedBox(height: SpacingScale.s4),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: _acceptanceChecked,
-            onChanged: (v) => setState(() => _acceptanceChecked = v ?? false),
-            title: Text(l10n.storyteller_externalAcceptanceDescription),
+          child: AppLink(
+            label: l10n.storyteller_howToRecordConsent,
+            flush: true,
+            onPressed: () => _explain(context),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
