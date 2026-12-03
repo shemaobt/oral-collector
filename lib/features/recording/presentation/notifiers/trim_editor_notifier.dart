@@ -287,7 +287,7 @@ class TrimEditorNotifier
   );
 
   bool _applyIfSomethingStaysKept(TrimEditorState next) {
-    if (next.keptParts.isEmpty) return false;
+    if (next.divisionParts.every((p) => p.out)) return false;
     state = next;
     return true;
   }
