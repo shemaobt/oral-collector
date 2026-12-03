@@ -999,6 +999,16 @@ void main() {
       expect(later.isRecording, isTrue);
       expect(later.sessionId, recording.sessionId);
       expect(later.elapsed, greaterThan(recording.elapsed));
+
+      await tester.tap(find.widgetWithText(AppButton, 'Record'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expect(
+        app.read(recordingSessionNotifierProvider).sessionId,
+        recording.sessionId,
+      );
+      expect(await sessions(), hasLength(1));
       await leave(tester, app);
     });
 

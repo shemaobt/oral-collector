@@ -300,7 +300,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final showsLive = recState.isRecording || isFinalizing;
 
     final nothingBeneath = !Navigator.of(context).canPop();
-    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    final wide =
+        ref.watch(isWebPlatformProvider) &&
+        MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
 
     return PopScope<Object?>(
       canPop: !isFinalizingOrError && !nothingBeneath,
