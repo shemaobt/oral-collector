@@ -619,6 +619,7 @@ void main() {
       await tap(tester, 'Tentar de novo', until: () => givenBack == 1);
 
       expect(File(result.filePath).existsSync(), isTrue);
+      expect(find.text('Quem contou?'), findsOneWidget);
     });
 
     testWidgets('on the web the discarded notice offers no Desfazer', (
