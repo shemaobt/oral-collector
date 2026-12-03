@@ -15,6 +15,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_file_details.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_needs_block.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -76,28 +77,29 @@ void main() {
     await db.close();
   });
 
-  Future<void> seedRecording() => repo.insertRecording(
-    localRecordingEntityToCompanion(
-      LocalRecordingEntity(
-        id: recordingId,
-        projectId: 'p1',
-        genreId: 'g1',
-        userId: 'owner',
-        serverId: 'srv-1',
-        title: 'The hunter and the river',
-        durationSeconds: 482,
-        fileSizeBytes: 2048,
-        format: 'm4a',
-        localFilePath: '',
-        uploadStatus: 'uploaded',
-        cleaningStatus: 'none',
-        recordedAt: DateTime(2026, 1, 1),
-        createdAt: DateTime(2026, 1, 1),
-        retryCount: 0,
-        uploadedBytes: 0,
-      ),
-    ).copyWith(gcsUrl: const Value('https://example.com/rec.m4a')),
-  );
+  Future<void> seedRecording({String uploadStatus = 'uploaded'}) =>
+      repo.insertRecording(
+        localRecordingEntityToCompanion(
+          LocalRecordingEntity(
+            id: recordingId,
+            projectId: 'p1',
+            genreId: 'g1',
+            userId: 'owner',
+            serverId: 'srv-1',
+            title: 'The hunter and the river',
+            durationSeconds: 482,
+            fileSizeBytes: 2048,
+            format: 'm4a',
+            localFilePath: '',
+            uploadStatus: uploadStatus,
+            cleaningStatus: 'none',
+            recordedAt: DateTime(2026, 1, 1),
+            createdAt: DateTime(2026, 1, 1),
+            retryCount: 0,
+            uploadedBytes: 0,
+          ),
+        ).copyWith(gcsUrl: const Value('https://example.com/rec.m4a')),
+      );
 
   Future<void> pumpScreen(WidgetTester tester, {String as = 'owner'}) async {
     await pumpAtTextScale(
@@ -124,8 +126,12 @@ void main() {
     await tester.pump(Duration.zero);
   }
 
-  Future<void> pumpLoaded(WidgetTester tester, {String as = 'owner'}) async {
-    await seedRecording();
+  Future<void> pumpLoaded(
+    WidgetTester tester, {
+    String as = 'owner',
+    String uploadStatus = 'uploaded',
+  }) async {
+    await seedRecording(uploadStatus: uploadStatus);
     await pumpScreen(tester, as: as);
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 20));
@@ -190,14 +196,33 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('with no banner, the sections start 18 under the buttons', (
+  testWidgets('with nothing missing, the sections start 18 under the buttons', (
     tester,
   ) async {
     await pumpLoaded(tester);
 
+    expect(find.text(l10n.recording_needsTitle), findsNothing);
+
     final buttons = tester.getRect(find.byType(RecordingEditButtons));
     final sections = tester.getRect(find.byType(RecordingFileDetails));
     expect(sections.top - buttons.bottom, 18);
+    await unmount(tester);
+  });
+
+  testWidgets('a name taken on sending shows «Falta» 18 under the buttons, '
+      'and «Trocar o nome» opens the details', (tester) async {
+    await pumpLoaded(tester, uploadStatus: 'failed_conflict');
+
+    final buttons = tester.getRect(find.byType(RecordingEditButtons));
+    final block = tester.getRect(find.byType(RecordingNeedsBlock));
+    expect(block.top - buttons.bottom, 18);
+    expect(find.text(l10n.recording_needNameTaken), findsOneWidget);
+
+    await tester.tap(find.text(l10n.recording_needRename));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text(l10n.recording_saveChanges), findsOneWidget);
     await unmount(tester);
   });
 }
