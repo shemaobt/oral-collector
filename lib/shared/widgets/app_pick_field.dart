@@ -18,12 +18,14 @@ class AppPickField extends StatelessWidget {
     required this.onTap,
     this.value,
     this.onCard = false,
+    this.wraps = false,
   });
 
   final String placeholder;
   final String? value;
   final VoidCallback? onTap;
   final bool onCard;
+  final bool wraps;
 
   @override
   Widget build(BuildContext context) {
@@ -43,8 +45,8 @@ class AppPickField extends StatelessWidget {
       ),
       child: Text(
         shown,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+        maxLines: wraps ? null : 1,
+        overflow: wraps ? null : TextOverflow.ellipsis,
         style: theme.textTheme.bodyLarge?.copyWith(
           fontSize: _textSize,
           fontWeight: FontWeight.w500,

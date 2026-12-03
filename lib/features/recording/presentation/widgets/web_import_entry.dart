@@ -132,6 +132,7 @@ class _Pick extends StatelessWidget {
         value: value,
         onTap: null,
         onCard: true,
+        wraps: true,
       ),
     ),
   );
