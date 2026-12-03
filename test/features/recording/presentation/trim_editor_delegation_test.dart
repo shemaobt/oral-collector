@@ -20,6 +20,7 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/services/waveform_loader.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/volume_step.dart';
+import 'package:oral_collector/features/recording/presentation/excluded_range.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart'
     show isWebPlatformProvider;
@@ -46,7 +47,9 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     List<double> splitPoints = const [0.5],
     Set<int> excludedSegments = const {},
     double gainDb = 0,
+    List<ExcludedRange> excludedRanges = const [],
   }) : _recording = recording,
+       _excludedRanges = excludedRanges,
        _gainDb = gainDb,
        _outcome = outcome,
        _isSaving = isSaving,
@@ -60,6 +63,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
   final List<double> _splitPoints;
   final Set<int> _excludedSegments;
   final double _gainDb;
+  final List<ExcludedRange> _excludedRanges;
   int _saveCalls = 0;
 
   @override
@@ -71,6 +75,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     splitPoints: _splitPoints,
     excludedSegments: _excludedSegments,
     gainDb: _gainDb,
+    excludedRanges: _excludedRanges,
   );
 
   @override
@@ -237,6 +242,26 @@ void main() {
         findsOneWidget,
       );
     }
+  });
+
+  testWidgets('«As partes» lists a part with under a second left as taken '
+      'out, and saves the others', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveAborted(),
+      splitPoints: const [0.3, 0.6],
+      excludedRanges: const [
+        ExcludedRange(startFraction: 0.34, endFraction: 0.6),
+      ],
+    );
+    await pumpAtTextScale(
+      tester,
+      overrides: [trimEditorProvider.overrideWith(() => fake)],
+      child: const PartsScreen(recordingId: _recordingId),
+    );
+
+    expect(find.text(l10n.trim_partTakenOut), findsOneWidget);
+    expect(find.text(l10n.trim_saveParts(2)), findsOneWidget);
   });
 
   testWidgets('on the phone, «Salvar» with only the volume changed saves '
