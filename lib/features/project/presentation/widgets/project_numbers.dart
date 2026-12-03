@@ -4,6 +4,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/stat_tile.dart';
 import '../../domain/entities/project.dart';
+import 'project_still_shapes.dart';
 
 class ProjectNumbers extends StatelessWidget {
   const ProjectNumbers({
@@ -11,6 +12,7 @@ class ProjectNumbers extends StatelessWidget {
     required this.project,
     required this.withoutRecord,
     required this.onIncomplete,
+    this.waiting = false,
   });
 
   final Project project;
@@ -19,6 +21,7 @@ class ProjectNumbers extends StatelessWidget {
   /// (a recording missing two fields is under two codes). Null if stats failed.
   final int? withoutRecord;
   final VoidCallback onIncomplete;
+  final bool waiting;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +62,9 @@ class ProjectNumbers extends StatelessWidget {
                 onTap: onIncomplete,
                 semanticLabel: l10n.projectPage_incompleteSpoken(incomplete),
               ),
-            ),
+            )
+          else if (waiting)
+            const Expanded(flex: 100, child: ProjectStillNumber()),
         ],
       ),
     );
