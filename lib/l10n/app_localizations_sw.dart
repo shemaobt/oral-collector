@@ -1260,17 +1260,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ziliruka faili $count zisizotumika au zisizosomeka: $names',
-      one: 'Iliruka faili 1 isiyotumika au isiyosomeka: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1350,41 +1339,6 @@ class AppLocalizationsSw extends AppLocalizations {
       locale: localeName,
       other: 'Faili $count zilizidi GB 2: $names.',
       one: 'Faili 1 ilizidi GB 2: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Imeruka faili $count zenye zaidi ya GB 10: $names',
-      one: 'Imeruka faili 1 yenye zaidi ya GB 10: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Imeruka faili $count zenye kodeki za sauti zisizotegemewa: $names. Hamisha tena kama PCM WAV au M4A.',
-      one:
-          'Imeruka faili 1 yenye kodeki ya sauti isiyotegemewa: $names. Hamisha tena kama PCM WAV au M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Imeruka faili $count zisizoweza kusomeka: $names',
-      one: 'Imeruka faili 1 isiyoweza kusomeka: $names',
     );
     return '$_temp0';
   }

@@ -388,17 +388,6 @@
       }
     }
   },
-  "import_rejectedFiles": "{count, plural, =1{1 fichier non pris en charge ou illisible a été ignoré : {names}} other{{count} fichiers non pris en charge ou illisibles ont été ignorés : {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 fichier} other{{count} fichiers}}",
   "@import_countFiles": {
     "placeholders": {
@@ -1081,9 +1070,6 @@
   "import_tooLarge": "{count, plural, =1{1 fichier dépassait 2 Go : {names}.} other{{count} fichiers dépassaient 2 Go : {names}.}}",
   "import_dropHint": "Déposez des fichiers audio à importer",
   "import_largeFileWarning": "Fichier volumineux ({size}). Gardez cet onglet ouvert jusqu'à la fin du téléversement.",
-  "import_rejectedTooLarge": "{count, plural, =1{1 fichier de plus de 10 Go ignoré : {names}} other{{count} fichiers de plus de 10 Go ignorés : {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{1 fichier illisible ignoré : {names}} other{{count} fichiers illisibles ignorés : {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{1 fichier avec un codec audio non pris en charge ignoré : {names}. Réexportez-le en PCM WAV ou M4A.} other{{count} fichiers avec des codecs audio non pris en charge ignorés : {names}. Réexportez-les en PCM WAV ou M4A.}}",
   "recording_resumePromptTitle": "Reprendre le téléversement interrompu",
   "recording_resumePromptBodyStored": "« {name} » ({size}) n'a pas fini d'être téléversé. Reprenez là où ça s'est arrêté.",
   "recording_resumePromptBodyPickFile": "« {name} » ({size}) n'a pas fini d'être téléversé. Sélectionnez à nouveau le même fichier pour continuer.",

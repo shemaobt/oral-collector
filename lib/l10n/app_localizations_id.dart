@@ -1239,19 +1239,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Melewati $count file yang tidak didukung atau tidak dapat dibaca: $names',
-      one:
-          'Melewati 1 file yang tidak didukung atau tidak dapat dibaca: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1332,41 +1319,6 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other: '$count berkas melebihi 2 GB: $names.',
       one: '1 berkas melebihi 2 GB: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count berkas di atas 10 GB dilewati: $names',
-      one: '1 berkas di atas 10 GB dilewati: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count berkas dengan codec audio tak didukung dilewati: $names. Ekspor ulang sebagai PCM WAV atau M4A.',
-      one:
-          '1 berkas dengan codec audio tak didukung dilewati: $names. Ekspor ulang sebagai PCM WAV atau M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count berkas tak terbaca dilewati: $names',
-      one: '1 berkas tak terbaca dilewati: $names',
     );
     return '$_temp0';
   }

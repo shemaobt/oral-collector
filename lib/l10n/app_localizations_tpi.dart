@@ -1242,17 +1242,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Lusim $count fail i no orait o i no redim: $names',
-      one: 'Lusim 1 fail i no orait o i no redim: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1332,41 +1321,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       locale: localeName,
       other: '$count fail i winim 2 GB: $names.',
       one: '1 fail i winim 2 GB: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Skipim $count fail bikpela tumas long 10 GB: $names',
-      one: 'Skipim 1 fail bikpela tumas long 10 GB: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Skipim $count fail wantaim odio kodek i no inap: $names. Ekspot gen olsem PCM WAV o M4A.',
-      one:
-          'Skipim 1 fail wantaim odio kodek i no inap: $names. Ekspot gen olsem PCM WAV o M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Skipim $count fail i no inap kaunim: $names',
-      one: 'Skipim 1 fail i no inap kaunim: $names',
     );
     return '$_temp0';
   }

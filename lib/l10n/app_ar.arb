@@ -388,17 +388,6 @@
       }
     }
   },
-  "import_rejectedFiles": "{count, plural, =1{تم تخطي ملف واحد غير مدعوم أو غير قابل للقراءة: {names}} other{تم تخطي {count} ملفات غير مدعومة أو غير قابلة للقراءة: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{ملف واحد} other{{count} ملفات}}",
   "@import_countFiles": {
     "placeholders": {
@@ -1079,9 +1068,6 @@
   "import_tooLarge": "{count, plural, =1{تجاوز ملف واحد 2 GB: {names}.} =2{تجاوز ملفان 2 GB: {names}.} few{تجاوزت {count} ملفات 2 GB: {names}.} many{تجاوز {count} ملفًا 2 GB: {names}.} other{تجاوز {count} ملفًا 2 GB: {names}.}}",
   "import_dropHint": "أسقط ملفات الصوت للاستيراد",
   "import_largeFileWarning": "ملف كبير ({size}). أبقِ هذه التبويبة مفتوحة حتى ينتهي الرفع.",
-  "import_rejectedTooLarge": "{count, plural, =1{تم تخطي ملف واحد يتجاوز 10 غيغابايت: {names}} other{تم تخطي {count} ملفات تتجاوز 10 غيغابايت: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{تم تخطي ملف واحد غير قابل للقراءة: {names}} other{تم تخطي {count} ملفات غير قابلة للقراءة: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{تم تخطي ملف واحد بترميز صوتي غير مدعوم: {names}. أعد تصديره بصيغة PCM WAV أو M4A.} other{تم تخطي {count} ملفات بترميزات صوتية غير مدعومة: {names}. أعد تصديرها بصيغة PCM WAV أو M4A.}}",
   "recording_resumePromptTitle": "استئناف الرفع المتوقف",
   "recording_resumePromptBodyStored": "لم يكتمل رفع \"{name}\" ({size}). تابع من حيث توقف.",
   "recording_resumePromptBodyPickFile": "لم يكتمل رفع \"{name}\" ({size}). اختر الملف نفسه مرة أخرى للمتابعة.",

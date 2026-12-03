@@ -440,17 +440,6 @@
       }
     }
   },
-  "import_rejectedFiles": "{count, plural, =1{已跳过 1 个不支持或无法读取的文件：{names}} other{已跳过 {count} 个不支持或无法读取的文件：{names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 个文件} other{{count} 个文件}}",
   "@import_countFiles": {
     "placeholders": {
@@ -1256,9 +1245,6 @@
   "import_tooLarge": "{count, plural, =1{1 个文件超过 2 GB：{names}。} other{{count} 个文件超过 2 GB：{names}。}}",
   "import_dropHint": "拖放音频文件以导入",
   "import_largeFileWarning": "大文件（{size}）。请保持此标签页打开,直至上传完成。",
-  "import_rejectedTooLarge": "{count, plural, =1{已跳过 1 个超过 10 GB 的文件：{names}} other{已跳过 {count} 个超过 10 GB 的文件：{names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{已跳过 1 个无法读取的文件：{names}} other{已跳过 {count} 个无法读取的文件：{names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{已跳过 1 个使用不支持的音频编解码器的文件：{names}。请重新导出为 PCM WAV 或 M4A。} other{已跳过 {count} 个使用不支持的音频编解码器的文件：{names}。请重新导出为 PCM WAV 或 M4A。}}",
   "recording_resumePromptTitle": "继续中断的上传",
   "recording_resumePromptBodyStored": "“{name}”（{size}）尚未上传完成。将从中断处继续。",
   "recording_resumePromptBodyPickFile": "“{name}”（{size}）尚未上传完成。请重新选择同一个文件以继续。",
