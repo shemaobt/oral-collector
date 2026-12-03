@@ -1501,6 +1501,89 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'اسحب الملفات الصوتية إلى هنا';
+
+  @override
+  String get import_needsDescription =>
+      'يحتاج كل ملف صوتي إلى وصف قبل الإرسال.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملفات صوتية للإرسال',
+      one: 'ملف صوتي واحد للإرسال',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'إزالة $name من القائمة';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'عمّ يتحدث هذا الملف الصوتي، في 20 حرفًا على الأقل';
+
+  @override
+  String get import_genreField => 'النوع والفئة الفرعية';
+
+  @override
+  String get import_speechField => 'كيف كان الكلام';
+
+  @override
+  String get import_toldByField => 'من رواه';
+
+  @override
+  String get import_chooseLater => 'اختر لاحقًا';
+
+  @override
+  String get import_dropMore => 'اسحب المزيد من الملفات الصوتية إلى هنا';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملفات صوتية',
+      one: 'ملف صوتي واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'يحتاج كل ملف صوتي إلى وصف. من دون النوع أو الفئة الفرعية أو كيف كان الكلام أو من رواه، يُرفع الملف ويبقى في «ينقصه شيء» حتى يكتمل. عند الضغط على «إرسال»، تُرفع الملفات فورًا.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إرسال $count ملفات صوتية',
+      one: 'إرسال ملف صوتي واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'اكتب عمّ يتحدث هذا الملف الصوتي، في 20 حرفًا على الأقل.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملفات صوتية بلا وصف.',
+      one: 'ملف صوتي واحد بلا وصف.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'نقل الفئة';
 
   @override

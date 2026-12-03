@@ -1502,6 +1502,89 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'Drag the audios here';
+
+  @override
+  String get import_needsDescription =>
+      'Each audio needs a description before sending.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios to send',
+      one: '1 audio to send',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Take $name off the list';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'What this audio is about, in at least 20 letters';
+
+  @override
+  String get import_genreField => 'Genre and subcategory';
+
+  @override
+  String get import_speechField => 'How the speech was';
+
+  @override
+  String get import_toldByField => 'Who told it';
+
+  @override
+  String get import_chooseLater => 'Choose later';
+
+  @override
+  String get import_dropMore => 'Drag more audios here';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios',
+      one: '1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Each audio needs a description. Without a genre, subcategory, how the speech was or who told it, the audio goes up and stays in «Missing something» until it is complete. When you tap «Send», the audios go up right away.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Send $count audios',
+      one: 'Send 1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Write what this audio is about, in at least 20 letters.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios have no description.',
+      one: '1 audio has no description.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'Move Category';
 
   @override

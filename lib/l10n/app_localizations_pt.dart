@@ -1510,6 +1510,89 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'Arraste os áudios para cá';
+
+  @override
+  String get import_needsDescription =>
+      'Cada áudio precisa de uma descrição antes de enviar.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count áudios para enviar',
+      one: '1 áudio para enviar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Tirar $name da lista';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'Do que trata este áudio, em pelo menos 20 letras';
+
+  @override
+  String get import_genreField => 'Gênero e subcategoria';
+
+  @override
+  String get import_speechField => 'Como foi a fala';
+
+  @override
+  String get import_toldByField => 'Quem contou';
+
+  @override
+  String get import_chooseLater => 'Escolher depois';
+
+  @override
+  String get import_dropMore => 'Arraste mais áudios para cá';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count áudios',
+      one: '1 áudio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Cada áudio precisa de uma descrição. Sem gênero, subcategoria, como foi a fala ou quem contou, o áudio sobe e fica em «Falta algo» até completar. Ao tocar em «Enviar», os áudios sobem na hora.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enviar $count áudios',
+      one: 'Enviar 1 áudio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Escreva do que trata este áudio, em pelo menos 20 letras.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count áudios estão sem descrição.',
+      one: '1 áudio está sem descrição.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'Mover Categoria';
 
   @override
