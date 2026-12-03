@@ -98,7 +98,7 @@ class _EditProjectSheetState extends ConsumerState<_EditProjectSheet> {
               spacing: 14,
               children: [
                 _Labelled(
-                  label: l10n.project_projectName,
+                  label: l10n.admin_projectName,
                   child: AppField(
                     controller: _name,
                     textCapitalization: TextCapitalization.words,
