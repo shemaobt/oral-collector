@@ -531,7 +531,6 @@
   "profile_nameUpdated": "名称已更新",
   "profile_uploadingPhoto": "正在上传照片",
   "profile_photoFailed": "无法更换照片。请重试。",
-  "profile_syncStorage": "同步与存储",
   "profile_about": "关于",
   "profile_appVersion": "应用版本",
   "profile_byShema": "Oral Collector 由 Shema 提供",
@@ -561,30 +560,11 @@
   },
   "profile_inviteDeclined": "邀请已拒绝",
   "profile_language": "语言",
-  "profile_online": "在线",
-  "profile_offline": "离线",
   "profile_lastSync": "上次同步：{time}",
   "@profile_lastSync": {
     "placeholders": {
       "time": {
         "type": "String"
-      }
-    }
-  },
-  "profile_neverSynced": "从未同步",
-  "profile_pendingCount": "{count} 待处理",
-  "@profile_pendingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profile_syncingProgress": "同步中... {percent}%",
-  "@profile_syncingProgress": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
       }
     }
   },
@@ -594,9 +574,7 @@
   "profile_allSent": "全部已发送",
   "profile_syncNow": "立即同步",
   "profile_wifiOnly": "仅在 Wi-Fi 下上传",
-  "profile_wifiOnlySubtitle": "防止通过移动数据上传",
   "profile_autoRemove": "从设备上删除已发送的录音",
-  "profile_autoRemoveSubtitle": "上传成功后删除本地文件",
   "profile_clearCache": "立即释放空间",
   "profile_device": "设备",
   "profile_deviceSpace": "设备空间",
@@ -605,7 +583,6 @@
   "profile_freeSpaceUnknown": "可用空间",
   "profile_cannotMeasure": "暂时无法测量",
   "profile_freeUp": "释放",
-  "profile_clearCacheSubtitle": "删除服务器已有的本地副本",
   "profile_invitations": "邀请",
   "profile_refreshInvitations": "刷新邀请",
   "profile_noInvitations": "暂无待处理的邀请",
@@ -613,9 +590,6 @@
   "profile_roleMember": "角色：成员",
   "profile_decline": "拒绝",
   "profile_accept": "接受",
-  "profile_storage": "存储",
-  "profile_status": "状态",
-  "profile_pendingLabel": "待处理",
   "admin_title": "管理面板",
   "admin_overview": "概览",
   "admin_projects": "项目",

@@ -1580,9 +1580,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_photoFailed => 'Foto tidak bisa diganti. Coba lagi.';
 
   @override
-  String get profile_syncStorage => 'Sinkronisasi & Penyimpanan';
-
-  @override
   String get profile_about => 'Tentang';
 
   @override
@@ -1683,27 +1680,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_language => 'Bahasa';
 
   @override
-  String get profile_online => 'Online';
-
-  @override
-  String get profile_offline => 'Offline';
-
-  @override
   String profile_lastSync(String time) {
     return 'Sinkronisasi terakhir: $time';
-  }
-
-  @override
-  String get profile_neverSynced => 'Belum pernah disinkronkan';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count tertunda';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return 'Menyinkronkan... $percent%';
   }
 
   @override
@@ -1739,15 +1717,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_wifiOnly => 'Unggah hanya melalui Wi-Fi';
 
   @override
-  String get profile_wifiOnlySubtitle =>
-      'Cegah pengunggahan melalui data seluler';
-
-  @override
   String get profile_autoRemove => 'Hapus dari perangkat yang sudah terkirim';
-
-  @override
-  String get profile_autoRemoveSubtitle =>
-      'Hapus file lokal setelah pengunggahan berhasil';
 
   @override
   String get profile_clearCache => 'Kosongkan ruang sekarang';
@@ -1778,10 +1748,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_freeUp => 'Kosongkan';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Hapus salinan lokal yang sudah ada di server';
-
-  @override
   String get profile_invitations => 'Undangan';
 
   @override
@@ -1801,15 +1767,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profile_accept => 'Terima';
-
-  @override
-  String get profile_storage => 'Penyimpanan';
-
-  @override
-  String get profile_status => 'Status';
-
-  @override
-  String get profile_pendingLabel => 'Tertunda';
 
   @override
   String get admin_title => 'Dasbor Admin';

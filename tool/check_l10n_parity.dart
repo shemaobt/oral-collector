@@ -191,18 +191,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['id', 'pt'],
     reason: '"Status" é dicionarizado em português e está no KBBI.',
   ),
-  'profile_status': (
-    locales: ['id', 'pt'],
-    reason: '"Status" é dicionarizado em português e está no KBBI.',
-  ),
-  'profile_offline': (
-    locales: ['id', 'pt'],
-    reason: 'Empréstimo corrente em português e indonésio.',
-  ),
-  'profile_online': (
-    locales: ['id', 'pt'],
-    reason: 'Empréstimo corrente em português e indonésio.',
-  ),
 
   // Ambíguas, declaradas como tal (ENG-524). Todas em indonésio: o empréstimo
   // já é ortograficamente indonésio, então adaptá-lo como sw e tpi fizeram

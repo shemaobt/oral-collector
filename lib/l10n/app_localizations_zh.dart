@@ -1530,9 +1530,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_photoFailed => '无法更换照片。请重试。';
 
   @override
-  String get profile_syncStorage => '同步与存储';
-
-  @override
   String get profile_about => '关于';
 
   @override
@@ -1628,27 +1625,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_language => '语言';
 
   @override
-  String get profile_online => '在线';
-
-  @override
-  String get profile_offline => '离线';
-
-  @override
   String profile_lastSync(String time) {
     return '上次同步：$time';
-  }
-
-  @override
-  String get profile_neverSynced => '从未同步';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count 待处理';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return '同步中... $percent%';
   }
 
   @override
@@ -1684,13 +1662,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_wifiOnly => '仅在 Wi-Fi 下上传';
 
   @override
-  String get profile_wifiOnlySubtitle => '防止通过移动数据上传';
-
-  @override
   String get profile_autoRemove => '从设备上删除已发送的录音';
-
-  @override
-  String get profile_autoRemoveSubtitle => '上传成功后删除本地文件';
 
   @override
   String get profile_clearCache => '立即释放空间';
@@ -1721,9 +1693,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_freeUp => '释放';
 
   @override
-  String get profile_clearCacheSubtitle => '删除服务器已有的本地副本';
-
-  @override
   String get profile_invitations => '邀请';
 
   @override
@@ -1743,15 +1712,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profile_accept => '接受';
-
-  @override
-  String get profile_storage => '存储';
-
-  @override
-  String get profile_status => '状态';
-
-  @override
-  String get profile_pendingLabel => '待处理';
 
   @override
   String get admin_title => '管理面板';

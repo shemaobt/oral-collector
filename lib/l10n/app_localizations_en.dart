@@ -1597,9 +1597,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_photoFailed => 'Couldn\'t change the photo. Try again.';
 
   @override
-  String get profile_syncStorage => 'Sync & Storage';
-
-  @override
   String get profile_about => 'About';
 
   @override
@@ -1699,27 +1696,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_language => 'Language';
 
   @override
-  String get profile_online => 'Online';
-
-  @override
-  String get profile_offline => 'Offline';
-
-  @override
   String profile_lastSync(String time) {
     return 'Last sync: $time';
-  }
-
-  @override
-  String get profile_neverSynced => 'Never synced';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count pending';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return 'Syncing... $percent%';
   }
 
   @override
@@ -1757,14 +1735,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_wifiOnly => 'Upload on Wi-Fi only';
 
   @override
-  String get profile_wifiOnlySubtitle => 'Prevent uploads over cellular data';
-
-  @override
   String get profile_autoRemove => 'Delete from the device what has been sent';
-
-  @override
-  String get profile_autoRemoveSubtitle =>
-      'Delete local files after successful upload';
 
   @override
   String get profile_clearCache => 'Free up space now';
@@ -1795,10 +1766,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_freeUp => 'Free up';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Delete the local copies the server already has';
-
-  @override
   String get profile_invitations => 'Invitations';
 
   @override
@@ -1818,15 +1785,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_accept => 'Accept';
-
-  @override
-  String get profile_storage => 'Storage';
-
-  @override
-  String get profile_status => 'Status';
-
-  @override
-  String get profile_pendingLabel => 'Pending';
 
   @override
   String get admin_title => 'Admin Dashboard';

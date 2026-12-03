@@ -1600,9 +1600,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Imeshindikana kubadilisha picha. Jaribu tena.';
 
   @override
-  String get profile_syncStorage => 'Usawazishaji na Hifadhi';
-
-  @override
   String get profile_about => 'Kuhusu';
 
   @override
@@ -1701,27 +1698,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_language => 'Lugha';
 
   @override
-  String get profile_online => 'Mtandaoni';
-
-  @override
-  String get profile_offline => 'Nje ya mtandao';
-
-  @override
   String profile_lastSync(String time) {
     return 'Usawazishaji wa mwisho: $time';
-  }
-
-  @override
-  String get profile_neverSynced => 'Haijawahi kusawazishwa';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count zinasubiri';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return 'Inasawazisha... $percent%';
   }
 
   @override
@@ -1759,14 +1737,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_wifiOnly => 'Pakia kupitia Wi-Fi pekee';
 
   @override
-  String get profile_wifiOnlySubtitle => 'Zuia upakiaji kupitia data ya simu';
-
-  @override
   String get profile_autoRemove => 'Futa kwenye kifaa zilizokwisha tumwa';
-
-  @override
-  String get profile_autoRemoveSubtitle =>
-      'Futa faili za ndani baada ya kupakiwa';
 
   @override
   String get profile_clearCache => 'Futa ili kupata nafasi sasa';
@@ -1797,10 +1768,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_freeUp => 'Futa';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Futa nakala za ndani ambazo seva tayari inazo';
-
-  @override
   String get profile_invitations => 'Mialiko';
 
   @override
@@ -1820,15 +1787,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get profile_accept => 'Kubali';
-
-  @override
-  String get profile_storage => 'Hifadhi';
-
-  @override
-  String get profile_status => 'Hali';
-
-  @override
-  String get profile_pendingLabel => 'Inasubiri';
 
   @override
   String get admin_title => 'Dashibodi ya Msimamizi';
