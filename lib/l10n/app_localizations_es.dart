@@ -39,6 +39,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_undoFailed => 'No se pudo deshacer.';
 
   @override
+  String get common_undoKept => 'La grabación volvió. Está en «Por guardar».';
+
+  @override
   String get common_back => 'Volver';
 
   @override

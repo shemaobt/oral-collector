@@ -29,6 +29,7 @@ import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
@@ -40,6 +41,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -78,12 +80,14 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
   bool _newPart = false;
   final _newPartGivenBack = <String>[];
   int _refusals = 0;
+  Exception? _throws;
 
   bool _gives() => _refusals-- <= 0;
 
   @override
   Future<bool> giveBackNewPart(String sessionId) async {
     _newPartGivenBack.add(sessionId);
+    if (_throws case final error?) throw error;
     return _gives();
   }
 
@@ -1532,6 +1536,64 @@ void main() {
         expect(find.text('Could not undo.'), findsNothing);
       });
     }
+
+    testWidgets('an «Undo» whose join fails says the recording is in «To '
+        'save», with no «Retry»', (tester) async {
+      rec._refusals = 1;
+      final app = await minimisedAt(tester, '/home');
+      await openRecordingScreen(tester);
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+      app.read(interruptedSessionsProvider.notifier).state = [
+        InterruptedSession(
+          sessionId: 'sess-1',
+          genreId: 'g',
+          subcategoryId: null,
+          totalDuration: const Duration(seconds: 192),
+          startedAt: DateTime(2026),
+          segmentCount: 1,
+          finished: false,
+        ),
+      ];
+
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+
+      const back = 'The recording is back. It is in “To save”.';
+      expect(
+        noticeFill(tester, back),
+        AppColors.of(tester.element(find.byType(HomeScreen))).primary,
+      );
+      expect(find.text('Retry'), findsNothing);
+
+      await tester.tap(find.text('See To save'));
+      await settle(tester);
+
+      expect(find.byType(ParaSalvarSheet), findsOneWidget);
+    });
+
+    testWidgets('an «Undo» of a new part that cannot read its note says so '
+        'and reports it', (tester) async {
+      final reported = ReportedSessions();
+      rec
+        .._newPart = true
+        .._throws = const FormatException('corrupt trash note');
+      await minimisedAt(
+        tester,
+        '/home',
+        overrides: [errorReporterProvider.overrideWithValue(reported)],
+      );
+      await openRecordingScreen(tester);
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+
+      expect(find.text('Could not undo.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(reported.ids, ['sess-1']);
+    });
 
     testWidgets('«Discard» while going on from a finished recording says «New '
         'part discarded», and «Undo» gives that part back', (tester) async {

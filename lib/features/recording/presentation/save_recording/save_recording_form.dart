@@ -335,6 +335,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final result = _result;
     final onGivenBack = widget.onGivenBack;
     final reporter = ref.read(errorReporterProvider);
+    final web = ref.read(isWebPlatformProvider);
     try {
       await RecordingTrash.putRecordingInTrash(sessions, sessionId);
     } on FileSystemException catch (e) {
@@ -364,17 +365,19 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
 
     notice.show(
       l10n.saveForm_discarded,
-      action: QuickNoticeAction.undo(
-        () => unawaited(
-          undoDiscard(
-            notice: notice,
-            l10n: l10n,
-            reporter: reporter,
-            sessionIds: [sessionId],
-            giveBack: giveBack,
-          ),
-        ),
-      ),
+      action: web
+          ? null
+          : QuickNoticeAction.undo(
+              () => unawaited(
+                undoDiscard(
+                  notice: notice,
+                  l10n: l10n,
+                  reporter: reporter,
+                  sessionIds: [sessionId],
+                  giveBack: giveBack,
+                ),
+              ),
+            ),
     );
     if (mounted) widget.onDiscarded();
   }

@@ -1113,6 +1113,7 @@
   "common_resume": "استئناف",
   "common_undo": "تراجع",
   "common_undoFailed": "تعذّر التراجع.",
+  "common_undoKept": "عاد التسجيل. تجده في «للحفظ».",
   "common_back": "رجوع",
   "import_dropActive": "حرر للاستيراد",
   "import_pickFailed": "تعذّر فتح الملفات.",

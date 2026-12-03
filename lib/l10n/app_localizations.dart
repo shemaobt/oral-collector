@@ -176,6 +176,12 @@ abstract class AppLocalizations {
   /// **'Could not undo.'**
   String get common_undoFailed;
 
+  /// No description provided for @common_undoKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording is back. It is in “To save”.'**
+  String get common_undoKept;
+
   /// No description provided for @common_back.
   ///
   /// In en, this message translates to:

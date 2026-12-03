@@ -39,6 +39,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_undoFailed => 'Tidak bisa mengurungkan.';
 
   @override
+  String get common_undoKept =>
+      'Rekaman sudah kembali. Ada di «Untuk disimpan».';
+
+  @override
   String get common_back => 'Kembali';
 
   @override

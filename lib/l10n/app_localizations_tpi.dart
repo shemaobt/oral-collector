@@ -39,6 +39,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get common_undoFailed => 'I no inap bekim.';
 
   @override
+  String get common_undoKept =>
+      'Rekoding i kam bek. Em i stap long «Long seivim».';
+
+  @override
   String get common_back => 'Go bek';
 
   @override

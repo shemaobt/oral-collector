@@ -20,6 +20,7 @@ import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/recording_clock.dart';
 import '../../../../shared/widgets/status_banner.dart';
+import '../../data/services/recovery_coordinator.dart';
 import '../../data/services/storage_guard.dart';
 import '../notifiers/input_device_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
@@ -134,17 +135,27 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
     final reporter = ref.read(errorReporterProvider);
+    final unsaved = ref.read(interruptedSessionsProvider.notifier);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final KeptForLater kept = (
+      holds: (id) => unsaved.state.any((s) => s.sessionId == id),
+      show: () => unawaited(ParaSalvarSheet.show(navigator.context)),
+    );
     final trashed = await notifier.discardRecording();
-    void undo(String sessionId, Future<bool> Function(String) giveBack) =>
-        unawaited(
-          undoDiscard(
-            notice: notice,
-            l10n: l10n,
-            reporter: reporter,
-            sessionIds: [sessionId],
-            giveBack: giveBack,
-          ),
-        );
+    void undo(
+      String sessionId,
+      Future<bool> Function(String) giveBack, [
+      KeptForLater? kept,
+    ]) => unawaited(
+      undoDiscard(
+        notice: notice,
+        l10n: l10n,
+        reporter: reporter,
+        sessionIds: [sessionId],
+        giveBack: giveBack,
+        kept: kept,
+      ),
+    );
     if (trashed case (:final sessionId, newPart: true)) {
       notice.show(
         l10n.recording_newPartDiscarded,
@@ -164,7 +175,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       notice.show(
         l10n.saveForm_discarded,
         sign: Sign.trash,
-        action: QuickNoticeAction.undo(() => undo(sessionId, giveBack)),
+        action: QuickNoticeAction.undo(() => undo(sessionId, giveBack, kept)),
       );
     }
     if (!mounted) return;

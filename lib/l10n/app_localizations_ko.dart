@@ -39,6 +39,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_undoFailed => '실행 취소하지 못했어요.';
 
   @override
+  String get common_undoKept => '녹음이 돌아왔어요. «저장할 녹음»에 있어요.';
+
+  @override
   String get common_back => '뒤로';
 
   @override
