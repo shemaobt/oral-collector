@@ -39,6 +39,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_undoFailed => 'Não deu para desfazer.';
 
   @override
+  String get common_undoKept => 'A gravação voltou. Está em «para salvar».';
+
+  @override
   String get common_back => 'Voltar';
 
   @override
@@ -1597,14 +1600,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Digite DELETE para confirmar a exclusao da conta:';
 
   @override
-  String get profile_clearCacheTitle => 'Limpar cache local?';
+  String get profile_clearCacheTitle => 'Liberar espaço?';
 
   @override
   String get profile_clearCacheMessage =>
-      'Isso excluirá as gravações armazenadas localmente que o servidor já tem. As gravações que ainda não foram enviadas serão mantidas neste aparelho.';
+      'Apaga do aparelho as gravações que já foram enviadas. As que ainda não foram enviadas ficam aqui.';
 
   @override
-  String get profile_cacheCleared => 'Cache local limpo';
+  String get profile_cacheCleared => 'Espaço liberado';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1612,9 +1615,8 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Cache local limpo. $count gravações foram mantidas porque ainda não foram enviadas.',
-      one:
-          'Cache local limpo. 1 gravação foi mantida porque ainda não foi enviada.',
+          'Espaço liberado. $count gravações ficaram, porque ainda não foram enviadas.',
+      one: 'Espaço liberado. 1 gravação ficou, porque ainda não foi enviada.',
     );
     return '$_temp0';
   }
@@ -1624,8 +1626,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count gravações foram mantidas porque ainda não foram enviadas.',
-      one: '1 gravação foi mantida porque ainda não foi enviada.',
+      other: '$count gravações ficaram, porque ainda não foram enviadas.',
+      one: '1 gravação ficou, porque ainda não foi enviada.',
     );
     return '$_temp0';
   }
@@ -1636,9 +1638,8 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count gravações não puderam ser excluídas, então esse espaço não foi liberado.',
-      one:
-          '1 gravação não pôde ser excluída, então esse espaço não foi liberado.',
+          '$count gravações não puderam ser apagadas. Esse espaço não foi liberado.',
+      one: '1 gravação não pôde ser apagada. Esse espaço não foi liberado.',
     );
     return '$_temp0';
   }
@@ -1716,14 +1717,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_wifiOnlySubtitle => 'Impedir envios por dados móveis';
 
   @override
-  String get profile_autoRemove => 'Remover automaticamente após envio';
+  String get profile_autoRemove => 'Apagar do aparelho o que já foi enviado';
 
   @override
   String get profile_autoRemoveSubtitle =>
       'Excluir arquivos locais após envio bem-sucedido';
 
   @override
-  String get profile_clearCache => 'Limpar cache local';
+  String get profile_clearCache => 'Liberar espaço agora';
+
+  @override
+  String get profile_deviceSpace => 'Espaço no aparelho';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '$size livres';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'As gravações usam $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'Espaço livre';
+
+  @override
+  String get profile_cannotMeasure => 'Não deu para medir agora';
+
+  @override
+  String get profile_freeUp => 'Liberar';
 
   @override
   String get profile_clearCacheSubtitle =>
