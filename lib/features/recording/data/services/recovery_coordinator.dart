@@ -62,6 +62,13 @@ class RecoveryCoordinator {
   final RecoveryDisk _disk;
   bool _disposed = false;
   Future<void> _refreshes = Future.value();
+  final Set<String> _sessionsOfThisRun = {};
+
+  void spareFromStartupScan(String sessionId) =>
+      _sessionsOfThisRun.add(sessionId);
+
+  bool _leftByEarlierRun(RecordingSession session) =>
+      !_sessionsOfThisRun.contains(session.id);
 
   Future<void> scanOnStartup() async {
     final repo = _ref.read(recordingSessionRepositoryProvider);
@@ -70,7 +77,7 @@ class RecoveryCoordinator {
       if (active.isNotEmpty) {
         _log.info('scanOnStartup found ${active.length} active session(s)');
       }
-      for (final session in active) {
+      for (final session in active.where(_leftByEarlierRun)) {
         await _disk.repairInFlightSegments(session, repo);
         await repo.markCrashed(session.id);
       }
@@ -155,7 +162,7 @@ class RecoveryCoordinator {
 
     final localRecordings = await localRepo.getAllLocalRecordings();
 
-    for (final session in finished) {
+    for (final session in finished.where(_leftByEarlierRun)) {
       final dot = '_${session.id}.';
       final under = '_${session.id}_';
       final saved = localRecordings.any(

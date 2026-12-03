@@ -1233,6 +1233,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_cutEndDisc => 'End: drag to take off the end';
 
   @override
+  String get trim_takeOutStretch => 'Take out a stretch';
+
+  @override
+  String get trim_divideIntoParts => 'Divide into parts';
+
+  @override
+  String trim_stretchStarts(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String trim_stretchLength(String time) {
+    return 'Stretch of $time';
+  }
+
+  @override
+  String trim_stretchEnds(String time) {
+    return 'Ends $time';
+  }
+
+  @override
+  String get trim_markStretchHint =>
+      'Drag the two discs to mark the stretch that goes.';
+
+  @override
+  String get trim_takeOut => 'Take out';
+
+  @override
+  String trim_takenOut(String start, String end) {
+    return 'Taken out $start to $end';
+  }
+
+  @override
+  String get trim_takeOutAnother => 'Take out another stretch';
+
+  @override
+  String get trim_stretchTakenHere => 'A stretch was taken out here';
+
+  @override
+  String get trim_stretchStartDisc => 'Start of the stretch';
+
+  @override
+  String get trim_stretchEndDisc => 'End of the stretch';
+
+  @override
+  String get trim_somethingMustRemain =>
+      'A piece of the recording has to remain.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'recorded on $date';
   }

@@ -18,8 +18,10 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_concat_service.dart';
 import 'package:oral_collector/features/recording/data/services/recording_finalization_service.dart';
+import 'package:oral_collector/features/recording/data/services/recording_trash.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
+import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -145,8 +147,10 @@ void main() {
   ProviderContainer start({bool compresses = true}) => ProviderContainer(
     overrides: [
       deleteFileProvider.overrideWithValue((path) async {
-        final session = await db.select(db.recordingSessions).getSingle();
-        anchorsWhenDeleting.add(session.finalizedAudioPath);
+        final session = await (db.select(
+          db.recordingSessions,
+        )..where((t) => t.id.equals('s1'))).getSingleOrNull();
+        anchorsWhenDeleting.add(session?.finalizedAudioPath);
         await File(path).delete();
       }),
       appDatabaseProvider.overrideWithValue(db),
@@ -589,5 +593,133 @@ void main() {
     expect(discarded, (sessionId: 's1', newPart: false));
     expect((await row())!.status, 'discarded');
     expect(File(piece).existsSync(), isFalse);
+  });
+
+  group('the startup scan, run late', () {
+    Future<void> scan() =>
+        container.read(recoveryCoordinatorProvider).scanOnStartup();
+
+    Future<String> startNew() async {
+      await notifier().startRecording('gen_narrative', '', projectId: 'p1');
+      return container.read(recordingSessionNotifierProvider).sessionId!;
+    }
+
+    Future<void> speak(int seconds) async {
+      for (var i = 0; i < seconds; i++) {
+        pcm.add(Uint8List(32000));
+        await pumpEventQueue();
+      }
+    }
+
+    Future<RecordingSession?> rowOf(String id) =>
+        container.read(recordingSessionRepositoryProvider).getById(id);
+
+    Future<void> leftActiveByEarlierRun(String id) async {
+      await tone(SegmentPaths.forSegment(docs.path, id, 0));
+      await db
+          .into(db.recordingSessions)
+          .insert(
+            RecordingSessionsCompanion.insert(
+              id: id,
+              projectId: 'p1',
+              genreId: 'gen_narrative',
+              startedAt: DateTime(2026, 12, 1),
+              userId: const Value('u1'),
+            ),
+          );
+    }
+
+    test('leaves a recording started in this run going, and «Parar e salvar» '
+        'keeps all its audio', () async {
+      final id = await startNew();
+      await speak(2);
+      final before = await rowOf(id);
+
+      await scan();
+
+      expect(await rowOf(id), before);
+      await speak(1);
+      final result = await notifier().stopRecording();
+      expect(await measuredDurationSeconds(result!.filePath), closeTo(3, 0.1));
+    });
+
+    test('leaves going on from a finished recording going, and the stop joins '
+        'the new part after the first', () async {
+      final head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      await goOnFor(2);
+      final before = await row();
+
+      await scan();
+
+      expect(await row(), before);
+      final result = await notifier().stopRecording();
+      expect(await measuredDurationSeconds(result!.filePath), closeTo(4, 0.2));
+      expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+      expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
+    });
+
+    test('leaves a recording stopped in this run alone while its save form '
+        'is open', () async {
+      final id = await startNew();
+      await speak(2);
+      await notifier().stopRecording();
+      final before = await rowOf(id);
+
+      await scan();
+
+      expect(await rowOf(id), before);
+      expect(container.read(interruptedSessionsProvider), isEmpty);
+    });
+
+    test('still repairs a recording left by an earlier run and offers it in '
+        '«Para salvar», and leaves the new one alone', () async {
+      await leftActiveByEarlierRun('old');
+      final id = await startNew();
+      await speak(1);
+      final before = await rowOf(id);
+
+      await scan();
+
+      final offered = container.read(interruptedSessionsProvider).single;
+      expect(offered.sessionId, 'old');
+      expect(offered.segmentCount, 1);
+      expect(await rowOf(id), before);
+      expect(
+        container.read(recordingSessionNotifierProvider).isRecording,
+        true,
+      );
+    });
+
+    final launchesGoneWrong = <String, Future<void> Function()>{
+      'a scan that throws': () async {
+        await leftActiveByEarlierRun('old');
+        disk.fails = true;
+        await expectLater(scan(), throwsStateError);
+      },
+      'a trash tidy that returns early': () async {
+        File('${docs.path}/.trash').writeAsStringSync('not a folder');
+        await RecordingTrash.tidyAtLaunch(
+          container.read(recordingSessionRepositoryProvider),
+          thenScan: scan,
+          reporter: reported,
+        );
+      },
+    };
+    for (final MapEntry(key: launch, value: goWrong)
+        in launchesGoneWrong.entries) {
+      test('after $launch, a recording still starts and is saved', () async {
+        await goWrong();
+
+        await startNew();
+        await speak(2);
+        final result = await notifier().stopRecording();
+
+        expect(
+          await measuredDurationSeconds(result!.filePath),
+          closeTo(2, 0.1),
+        );
+      });
+    }
   });
 }
