@@ -26,6 +26,22 @@ void main() {
     expect(text.size.height, greaterThan(text.preferredLineHeight * 1.5));
   });
 
+  testWidgets('a choice row of a name alone is 56 high, padding included', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [AppRow(kind: AppRowKind.choice, title: 'Informal')],
+          ),
+        ),
+      ),
+    );
+
+    expect(t.getSize(find.byType(AppRow)).height, 56);
+  });
+
   testWidgets('a status row wraps its words and sets what is below', (t) async {
     const title = 'Three files waiting for internet';
     const below = Key('below');

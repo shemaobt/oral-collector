@@ -36,6 +36,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_undo => 'Urungkan';
 
   @override
+  String get common_undoFailed => 'Tidak bisa mengurungkan.';
+
+  @override
   String get common_back => 'Kembali';
 
   @override
@@ -733,6 +736,9 @@ class AppLocalizationsId extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return 'Jenis $genre apa?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'Bagaimana tuturannya?';
 
   @override
   String get saveForm_saved => 'Tersimpan';
@@ -1565,14 +1571,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Ketik DELETE untuk mengonfirmasi penghapusan akun:';
 
   @override
-  String get profile_clearCacheTitle => 'Bersihkan cache lokal?';
+  String get profile_clearCacheTitle => 'Kosongkan ruang?';
 
   @override
   String get profile_clearCacheMessage =>
-      'Ini akan menghapus rekaman tersimpan lokal yang sudah ada di server. Rekaman yang belum diunggah tetap disimpan di perangkat ini.';
+      'Menghapus dari perangkat rekaman yang sudah terkirim. Yang belum terkirim tetap di sini.';
 
   @override
-  String get profile_cacheCleared => 'Cache lokal dibersihkan';
+  String get profile_cacheCleared => 'Ruang sudah dikosongkan';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1580,9 +1586,9 @@ class AppLocalizationsId extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Cache lokal dibersihkan. $count rekaman tetap disimpan karena belum diunggah.',
+          'Ruang sudah dikosongkan. $count rekaman tetap ada, karena belum terkirim.',
       one:
-          'Cache lokal dibersihkan. 1 rekaman tetap disimpan karena belum diunggah.',
+          'Ruang sudah dikosongkan. 1 rekaman tetap ada, karena belum terkirim.',
     );
     return '$_temp0';
   }
@@ -1592,8 +1598,8 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rekaman tetap disimpan karena belum diunggah.',
-      one: '1 rekaman tetap disimpan karena belum diunggah.',
+      other: '$count rekaman tetap ada, karena belum terkirim.',
+      one: '1 rekaman tetap ada, karena belum terkirim.',
     );
     return '$_temp0';
   }
@@ -1603,9 +1609,8 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count rekaman tidak dapat dihapus, jadi ruang itu tidak dibebaskan.',
-      one: '1 rekaman tidak dapat dihapus, jadi ruang itu tidak dibebaskan.',
+      other: '$count rekaman tidak dapat dihapus. Ruang itu tidak dikosongkan.',
+      one: '1 rekaman tidak dapat dihapus. Ruang itu tidak dikosongkan.',
     );
     return '$_temp0';
   }
@@ -1682,14 +1687,36 @@ class AppLocalizationsId extends AppLocalizations {
       'Cegah pengunggahan melalui data seluler';
 
   @override
-  String get profile_autoRemove => 'Hapus otomatis setelah unggah';
+  String get profile_autoRemove => 'Hapus dari perangkat yang sudah terkirim';
 
   @override
   String get profile_autoRemoveSubtitle =>
       'Hapus file lokal setelah pengunggahan berhasil';
 
   @override
-  String get profile_clearCache => 'Bersihkan cache lokal';
+  String get profile_clearCache => 'Kosongkan ruang sekarang';
+
+  @override
+  String get profile_deviceSpace => 'Ruang di perangkat';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '$size kosong';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'Rekaman memakai $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'Ruang kosong';
+
+  @override
+  String get profile_cannotMeasure => 'Tidak bisa diukur sekarang';
+
+  @override
+  String get profile_freeUp => 'Kosongkan';
 
   @override
   String get profile_clearCacheSubtitle =>
