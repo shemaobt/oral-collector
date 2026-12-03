@@ -40,6 +40,7 @@ import 'widgets/invitations_section.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/quick_stats_row.dart';
 import 'widgets/recording_settings_card.dart';
+import 'widgets/send_group.dart';
 import 'widgets/sign_out_warning.dart';
 import 'widgets/sync_settings_card.dart';
 
@@ -175,13 +176,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     final syncSection = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(title: l10n.profile_syncStorage),
-        const SizedBox(height: SpacingScale.s8),
-        SyncSettingsCard(
+        SendGroup(
           syncState: syncState,
-          theme: theme,
-          colors: colors,
-          onSyncNow: () {
+          onSendNow: () {
             if (refusedWhileRecording(context, ref)) return;
             syncNowWithFeedback(context, ref);
           },
@@ -195,6 +192,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   ),
                 );
           },
+        ),
+        const SizedBox(height: SpacingScale.s24),
+        SectionHeader(title: l10n.profile_syncStorage),
+        const SizedBox(height: SpacingScale.s8),
+        SyncSettingsCard(
+          syncState: syncState,
+          theme: theme,
+          colors: colors,
           onAutoRemoveChanged: (value) {
             ref
                 .read(syncNotifierProvider.notifier)
