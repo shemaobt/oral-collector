@@ -503,7 +503,7 @@ void main() {
         playerOpens: 'm4a',
         uploader: uploader,
       );
-      final names = ['relato-aldeia', 'canto-roca', 'conversa'];
+      final names = ['relato-aldeia', 'cantiga', 'conversa'];
       final dropped = [
         for (final name in names.take(count))
           XFile(File(m4a).copySync('${sources.path}/$name.m4a').path),
@@ -545,10 +545,7 @@ void main() {
       await send(tester, 2);
       await waitFor(tester, 'list');
 
-      expect(uploader.sent.map((m) => m.title), [
-        'relato-aldeia',
-        'canto-roca',
-      ]);
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
       for (final meta in uploader.sent) {
         expect(meta.projectId, _projectId);
         expect(
