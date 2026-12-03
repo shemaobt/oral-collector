@@ -166,7 +166,8 @@ void main() {
     await _quiet(tester);
 
     expectStillSignedInOnProfile(app);
-    expect(find.text('Continuar'), findsNothing);
+    expect(find.text('Excluir sua conta?'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('«Cancelar» in the question with the field changes nothing', (
