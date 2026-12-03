@@ -2630,6 +2630,18 @@ abstract class AppLocalizations {
   /// **'Name updated'**
   String get profile_nameUpdated;
 
+  /// No description provided for @profile_uploadingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo'**
+  String get profile_uploadingPhoto;
+
+  /// No description provided for @profile_photoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the photo. Try again.'**
+  String get profile_photoFailed;
+
   /// No description provided for @profile_syncStorage.
   ///
   /// In en, this message translates to:

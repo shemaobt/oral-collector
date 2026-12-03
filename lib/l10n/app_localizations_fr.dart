@@ -1577,6 +1577,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_nameUpdated => 'Nom mis à jour';
 
   @override
+  String get profile_uploadingPhoto => 'Envoi de la photo';
+
+  @override
+  String get profile_photoFailed =>
+      'Impossible de changer la photo. Réessayez.';
+
+  @override
   String get profile_syncStorage => 'Synchronisation et Stockage';
 
   @override

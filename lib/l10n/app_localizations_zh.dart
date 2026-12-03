@@ -1483,6 +1483,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_nameUpdated => '名称已更新';
 
   @override
+  String get profile_uploadingPhoto => '正在上传照片';
+
+  @override
+  String get profile_photoFailed => '无法更换照片。请重试。';
+
+  @override
   String get profile_syncStorage => '同步与存储';
 
   @override

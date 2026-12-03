@@ -863,6 +863,8 @@
   "profile_editName": "Edit display name",
   "profile_nameHint": "Your name",
   "profile_nameUpdated": "Name updated",
+  "profile_uploadingPhoto": "Uploading photo",
+  "profile_photoFailed": "Couldn't change the photo. Try again.",
   "profile_syncStorage": "Sync & Storage",
   "profile_about": "About",
   "profile_appVersion": "App version",

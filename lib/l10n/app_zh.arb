@@ -522,6 +522,8 @@
   "profile_editName": "编辑显示名称",
   "profile_nameHint": "您的姓名",
   "profile_nameUpdated": "名称已更新",
+  "profile_uploadingPhoto": "正在上传照片",
+  "profile_photoFailed": "无法更换照片。请重试。",
   "profile_syncStorage": "同步与存储",
   "profile_about": "关于",
   "profile_appVersion": "应用版本",

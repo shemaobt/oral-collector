@@ -1493,6 +1493,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_nameUpdated => '이름이 업데이트되었습니다';
 
   @override
+  String get profile_uploadingPhoto => '사진 보내는 중';
+
+  @override
+  String get profile_photoFailed => '사진을 바꾸지 못했어요. 다시 시도해 주세요.';
+
+  @override
   String get profile_syncStorage => '동기화 및 저장소';
 
   @override
