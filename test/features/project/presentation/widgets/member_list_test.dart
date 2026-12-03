@@ -21,6 +21,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 
 import '../../../../support/notice_fill.dart';
 import '../../../../support/signed_in.dart';
@@ -82,9 +83,10 @@ Future<void> _pump(
   List<ProjectMember>? members,
   bool admin = false,
   VoidCallback? onInvite,
+  String fetched = 'p1',
 }) async {
   when(
-    () => _repo.listMembers('p1'),
+    () => _repo.listMembers(fetched),
   ).thenAnswer((_) async => members ?? [_marta, _paulo, _joana]);
   final container = ProviderContainer(
     overrides: [
@@ -115,7 +117,7 @@ Future<void> _pump(
       ),
     ),
   );
-  await container.read(memberNotifierProvider.notifier).fetchMembers('p1');
+  await container.read(memberNotifierProvider.notifier).fetchMembers(fetched);
   await tester.pumpAndSettle();
 }
 
@@ -140,6 +142,16 @@ Future<void> _removal() => _repo.removeMember('p1', 'paulo');
 
 void main() {
   setUp(() => _repo = _Repo());
+
+  testWidgets("another project's team never shows, still rows do", (
+    tester,
+  ) async {
+    await _pump(tester, canManage: false, fetched: 'p2');
+
+    expect(find.byType(StillRows), findsOneWidget);
+    expect(find.text('Paulo Kaingang'), findsNothing);
+    expect(find.byType(MemberTile), findsNothing);
+  });
 
   testWidgets('whoever cares for the project takes out anyone but themselves', (
     tester,

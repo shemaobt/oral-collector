@@ -26,7 +26,11 @@ class MemberNotifier extends Notifier<MemberState> {
 
     try {
       final members = await _repo.listMembers(projectId);
-      state = state.copyWith(members: members, isLoading: false);
+      state = state.copyWith(
+        members: members,
+        listedFor: projectId,
+        isLoading: false,
+      );
     } on Exception catch (e, st) {
       _reportUnexpected(e, st);
       state = state.copyWith(isLoading: false, error: e);

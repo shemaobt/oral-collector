@@ -1,4 +1,3 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +13,7 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/leaving_row.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/section_header.dart';
+import '../../../../shared/widgets/still_rows.dart';
 import '../../../auth/data/providers/role_provider.dart';
 import '../../domain/entities/project_member.dart';
 import '../../presentation/notifiers/member_notifier.dart';
@@ -118,13 +118,8 @@ class _MemberListState extends ConsumerState<MemberList> {
     final platformAdmin = ref.watch(isPlatformAdminProvider);
     final members = _shown = _withLeaving(memberState.members);
 
-    if (memberState.isLoading && members.isEmpty) {
-      return const Card(
-        child: Padding(
-          padding: EdgeInsets.all(SpacingScale.s24),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      );
+    if (memberState.listedFor != widget.projectId) {
+      return const AppTile(padding: EdgeInsets.all(18), child: StillRows());
     }
 
     if (members.every((m) => m.userId == me)) {
