@@ -428,11 +428,19 @@ void main() {
       return result;
     }
 
-    Future<void> tap(WidgetTester tester, String text) async {
+    Future<void> tap(
+      WidgetTester tester,
+      String text, {
+      bool Function()? until,
+    }) async {
       await tester.runAsync(() async {
         await tester.tap(find.text(text));
         await Future<void>.delayed(Durations.short4);
       });
+      for (var i = 0; i < 250 && until != null && !until(); i++) {
+        await tester.runAsync(() => Future<void>.delayed(Durations.short1));
+        await tester.pump(Durations.short1);
+      }
       await settle(tester);
     }
 
@@ -521,7 +529,7 @@ void main() {
         'Desfazer gives the same recording back to step 1', (tester) async {
       final result = await openForm(tester);
 
-      await tap(tester, 'Descartar gravação');
+      await tap(tester, 'Descartar gravação', until: () => discarded == 1);
 
       expect(File(result.filePath).existsSync(), isFalse);
       final trash = Directory('${docs.path}/.trash').listSync();
@@ -530,7 +538,7 @@ void main() {
       ]);
       expect([discarded, unsaved()], [1, isEmpty]);
 
-      await tap(tester, 'Desfazer');
+      await tap(tester, 'Desfazer', until: () => givenBack == 1);
 
       expect(File(result.filePath).existsSync(), isTrue);
       expect(
@@ -549,12 +557,12 @@ void main() {
     testWidgets('4a — a notice from elsewhere after Descartar gravação '
         'waits, and Desfazer still gives the recording back', (tester) async {
       final result = await openForm(tester);
-      await tap(tester, 'Descartar gravação');
+      await tap(tester, 'Descartar gravação', until: () => discarded == 1);
 
       showQuickNotice(tester.element(find.byType(Scaffold).first), 'Enviado');
       await tester.pump(const Duration(seconds: 5));
       expect(find.text('Enviado'), findsNothing);
-      await tap(tester, 'Desfazer');
+      await tap(tester, 'Desfazer', until: () => givenBack == 1);
 
       expect(File(result.filePath).existsSync(), isTrue);
       expect(givenBack, 1);
@@ -573,7 +581,7 @@ void main() {
       expect(unsaved(), contains('sess-1'));
       await openForm(tester, result);
 
-      await tap(tester, 'Descartar gravação');
+      await tap(tester, 'Descartar gravação', until: () => discarded == 1);
 
       expect(unsaved(), isEmpty);
     });
