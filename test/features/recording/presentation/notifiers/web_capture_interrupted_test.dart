@@ -1,11 +1,16 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/platform/file_ops.dart' as file_ops;
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
@@ -166,4 +171,63 @@ void main() {
       );
     },
   );
+
+  group('«Descartar» keeps the audio in the browser until its notice '
+      'closes', () {
+    final audio = Uint8List.fromList([0x1a, 0x45, 0xdf, 0xa3, 0x01]);
+
+    setUp(() {
+      when(
+        () => recorder.stop(),
+      ).thenAnswer((_) async => 'https://recorder.invalid/captured-blob');
+    });
+
+    RecordingSessionNotifier notifier() =>
+        container.read(recordingSessionNotifierProvider.notifier);
+
+    Future<({String sessionId, String key})> discard() async {
+      await startRecording();
+      final discarded = await http.runWithClient(
+        notifier().discardRecording,
+        () => MockClient((_) async => http.Response.bytes(audio, 200)),
+      );
+      final key = (await db.select(db.recordingSessions).getSingle())
+          .finalizedAudioPath;
+      expect(key, isNotNull, reason: 'the discarded row still names its audio');
+      addTearDown(() {
+        final leftover = File(key!);
+        if (leftover.existsSync()) leftover.deleteSync();
+      });
+      expect(await file_ops.readFileBytes(key!), equals(audio));
+      return (sessionId: discarded!.sessionId, key: key);
+    }
+
+    test('«Desfazer» gives the recording back to its form', () async {
+      final (:sessionId, :key) = await discard();
+
+      final back = await notifier().giveBackDiscarded(sessionId);
+      await notifier().forgetDiscarded(sessionId);
+
+      expect(back?.filePath, key);
+      expect(back?.sessionId, sessionId);
+      expect(container.read(pendingRecordingDecisionProvider), back);
+      expect(
+        await file_ops.readFileBytes(key),
+        equals(audio),
+        reason:
+            'the notice still closes after «Desfazer»; that must not '
+            'take the audio the form now plays',
+      );
+    });
+
+    test('with no «Desfazer», the audio leaves the browser once the notice '
+        'closes', () async {
+      final (:sessionId, :key) = await discard();
+
+      await notifier().forgetDiscarded(sessionId);
+
+      expect(await file_ops.fileExists(key), isFalse);
+      expect(await notifier().giveBackDiscarded(sessionId), isNull);
+    });
+  });
 }

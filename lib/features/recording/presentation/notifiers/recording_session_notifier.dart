@@ -979,7 +979,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     );
   }
 
-  Future<RecordingResult?> _stopWeb(Duration fallbackElapsed) async {
+  Future<RecordingResult?> _stopWeb(
+    Duration fallbackElapsed, {
+    bool discarding = false,
+  }) async {
     final recorder = _webRecorder;
     final pendingKey = _webPendingKey;
     final sessionId = _webSessionId;
@@ -992,7 +995,9 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       return null;
     }
 
-    state = state.copyWith(finalizationStage: FinalizationStage.finalizing);
+    if (!discarding) {
+      state = state.copyWith(finalizationStage: FinalizationStage.finalizing);
+    }
 
     String? url;
     try {
@@ -1090,6 +1095,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
 
   Future<RecordingResult?> giveBackDiscarded(String sessionId) async {
     final sessions = ref.read(recordingSessionRepositoryProvider);
+    if (ref.read(isWebPlatformProvider)) return _giveBackWeb(sessionId);
     if (!await RecordingTrash.giveBackRecording(sessions, sessionId)) {
       return null;
     }
@@ -1131,6 +1137,34 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     if (head != null) await _dropSourcesOf(result, [head, ...sources]);
     ref.read(pendingRecordingDecisionProvider.notifier).state = result;
     return result;
+  }
+
+  Future<RecordingResult?> _giveBackWeb(String sessionId) async {
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    final key = await _discardedWebAudio(sessionId);
+    if (key == null || !await ref.read(fileExistsProvider)(key)) return null;
+    await sessions.restoreStatus(sessionId, 'completed');
+    final session = await sessions.getById(sessionId);
+    final result = RecordingResult(
+      filePath: key,
+      durationSeconds: session?.finalizedDurationSeconds ?? 0,
+      format: 'webm',
+      sessionId: sessionId,
+    );
+    ref.read(pendingRecordingDecisionProvider.notifier).state = result;
+    return result;
+  }
+
+  Future<void> forgetDiscarded(String sessionId) async {
+    final key = await _discardedWebAudio(sessionId);
+    if (key != null) await _deleteFileSafe(key);
+  }
+
+  Future<String?> _discardedWebAudio(String sessionId) async {
+    final session = await ref
+        .read(recordingSessionRepositoryProvider)
+        .getById(sessionId);
+    return session?.status == 'discarded' ? session?.finalizedAudioPath : null;
   }
 
   Future<Discarded?> _putNewPartInTrash(
@@ -1208,10 +1242,13 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     Discarded? trashed;
 
     if (ref.read(isWebPlatformProvider)) {
-      // Nada foi escrito no armazenamento ainda — os bytes só chegam lá no
-      // stop —, então não há áudio alcançável a preservar (ENG-521).
-      await _abandonWebSession(_webSessionId);
-      await _disposeWebRecorder();
+      final kept = await _stopWeb(state.elapsed, discarding: true);
+      if (kept?.sessionId case final sessionId?) {
+        await ref
+            .read(recordingSessionRepositoryProvider)
+            .markDiscarded(sessionId);
+        trashed = (sessionId: sessionId, newPart: false);
+      }
     } else {
       final pendingSessionId = _pendingResumeSessionId;
       if (pendingSessionId != null && _segRecorder == null) {

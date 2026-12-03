@@ -1503,7 +1503,7 @@ void main() {
       expect(find.text('Who told it?'), findsNothing);
     });
 
-    testWidgets('on the web «Discard» still asks before discarding', (
+    testWidgets('on the web «Discard» asks nothing and lands on Home', (
       tester,
     ) async {
       final app = await minimisedAt(
@@ -1514,9 +1514,6 @@ void main() {
       await openRecordingScreen(tester);
 
       await tester.tap(find.text('Discard'));
-      await settle(tester);
-      expect(find.text('Recording in progress'), findsOneWidget);
-      await tester.tap(find.text('Discard and leave'));
       await settle(tester);
 
       expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);

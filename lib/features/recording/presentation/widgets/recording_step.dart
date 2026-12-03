@@ -23,7 +23,6 @@ import '../../data/services/storage_guard.dart';
 import '../notifiers/input_device_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
-import 'block_navigation_dialog.dart';
 import 'control_button.dart';
 import 'finalizing_overlay.dart';
 import 'para_salvar_sheet.dart';
@@ -124,10 +123,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   }
 
   Future<void> _handleDiscard(RecordingSessionNotifier notifier) async {
-    if (ref.read(isWebPlatformProvider) &&
-        (!await showBlockNavigationDialog(context) || !mounted)) {
-      return;
-    }
+    final onWeb = ref.read(isWebPlatformProvider);
     final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
@@ -141,16 +137,24 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         ),
       );
     } else if (trashed case (:final sessionId, newPart: false)) {
+      var givenBack = false;
       Future<void> giveBack() async {
+        givenBack = true;
         final result = await notifier.giveBackDiscarded(sessionId);
-        if (result != null)
-          unawaited(router.push('/record-flow', extra: result));
+        if (result == null) return;
+        if (onWeb) return router.go('/record', extra: result);
+        unawaited(router.push('/record-flow', extra: result));
       }
 
       notice.show(
         l10n.saveForm_discarded,
         sign: Sign.trash,
         action: QuickNoticeAction.undo(() => unawaited(giveBack())),
+        onGone: onWeb
+            ? () {
+                if (!givenBack) unawaited(notifier.forgetDiscarded(sessionId));
+              }
+            : null,
       );
     }
     if (!mounted) return;
