@@ -2270,6 +2270,24 @@ abstract class AppLocalizations {
   /// **'Release to import'**
   String get import_dropActive;
 
+  /// No description provided for @import_didNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file didn\'t open: {names}. Use MP3, WAV, M4A or OGG.} other{{count} files didn\'t open: {names}. Use MP3, WAV, M4A or OGG.}}'**
+  String import_didNotOpen(int count, String names);
+
+  /// No description provided for @import_cannotPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} didn\'t open. Save it again as a plain WAV or M4A.} other{{count} files didn\'t open: {names}. Save them again as a plain WAV or M4A.}}'**
+  String import_cannotPlay(int count, String names);
+
+  /// No description provided for @import_tooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file was over 2 GB: {names}.} other{{count} files were over 2 GB: {names}.}}'**
+  String import_tooLarge(int count, String names);
+
   /// No description provided for @import_rejectedTooLarge.
   ///
   /// In en, this message translates to:

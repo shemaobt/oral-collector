@@ -566,7 +566,9 @@ Path: @/lib/features/recording/data
   the codec but no duration, so the `hasDuration && playable` gate fails and
   the platform player still runs. This preserves native playback of formats
   the browser refuses, and lets `file_import_screen.dart` distinguish
-  `unsupportedCodec` from `unreadableContainer` in its rejection message.
+  `unsupportedCodec` from `unreadableContainer` in its rejection message. The WAV header
+  does the same for anything but PCM and float, so only the platform's player
+  keeps such a file out; there is no list of codecs taken as unplayable.
 - **The ffmpeg concat scratch list path is per-invocation unique (ENG-139
   F7).** `RecordingConcatService.concatSegments` writes the ffmpeg
   `-f concat` input list to a temp file named `concat_<ms>_<rand>.txt` — a

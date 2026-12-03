@@ -1265,6 +1265,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_dropActive => '가져오려면 놓으세요';
 
   @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '파일 $count개가 열리지 않았습니다: $names. MP3, WAV, M4A 또는 OGG를 사용하세요.',
+      one: '파일 1개가 열리지 않았습니다: $names. MP3, WAV, M4A 또는 OGG를 사용하세요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '파일 $count개가 열리지 않았습니다: $names. 일반 WAV 또는 M4A로 다시 저장하세요.',
+      one: '$names 파일이 열리지 않았습니다. 일반 WAV 또는 M4A로 다시 저장하세요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '파일 $count개가 2GB를 넘었습니다: $names.',
+      one: '파일 1개가 2GB를 넘었습니다: $names.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String import_rejectedTooLarge(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

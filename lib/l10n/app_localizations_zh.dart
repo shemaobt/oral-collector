@@ -1256,6 +1256,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_dropActive => '释放以导入';
 
   @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件未能打开：$names。请使用 MP3、WAV、M4A 或 OGG。',
+      one: '1 个文件未能打开：$names。请使用 MP3、WAV、M4A 或 OGG。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件未能打开：$names。请重新保存为普通 WAV 或 M4A。',
+      one: '$names 未能打开。请重新保存为普通 WAV 或 M4A。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件超过 2 GB：$names。',
+      one: '1 个文件超过 2 GB：$names。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String import_rejectedTooLarge(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

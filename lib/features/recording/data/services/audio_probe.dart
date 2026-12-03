@@ -15,8 +15,17 @@ export 'audio_probe_native.dart'
     show createPlayableBlobUrl, revokePlayableBlobUrl;
 export 'audio_probe_result.dart';
 
+typedef SourcePlayerProbe =
+    Future<AudioProbeResult> Function({
+      required FileSource source,
+      required String extension,
+      required String mime,
+    });
+
 class AudioProbe {
-  const AudioProbe();
+  const AudioProbe({this.player = probeWithPlayerFromSource});
+
+  final SourcePlayerProbe player;
 
   static final _log = Logger('AudioProbe');
 
@@ -82,7 +91,7 @@ class AudioProbe {
 
     AudioProbeResult playerResult;
     try {
-      playerResult = await probeWithPlayerFromSource(
+      playerResult = await player(
         source: source,
         extension: extension,
         mime: mime,
@@ -184,7 +193,7 @@ class AudioProbe {
       final playable = _isWavPlayableCodec(formatTag, subFormatCodec);
 
       return AudioProbeResult(
-        durationSeconds: dataSize / byteRate,
+        durationSeconds: playable ? dataSize / byteRate : null,
         codec: codec,
         playable: playable,
         diagnostic:

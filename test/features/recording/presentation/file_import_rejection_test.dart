@@ -5,6 +5,11 @@ import 'package:oral_collector/l10n/app_localizations_en.dart';
 void main() {
   final l10n = AppLocalizationsEn();
 
+  test('a file is too large only above 2,000,000,000 bytes', () {
+    expect(isImportFileTooLarge(2000000000), isFalse);
+    expect(isImportFileTooLarge(2000000001), isTrue);
+  });
+
   test('single tooLarge uses tooLarge-specific message', () {
     final rejects = [
       const RejectedFile(name: 'big.wav', reason: RejectionReason.tooLarge),
