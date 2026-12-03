@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/domain/entities/project_update.dart';
@@ -9,6 +13,8 @@ import 'package:oral_collector/features/project/domain/repositories/project_repo
 import 'package:oral_collector/features/project/presentation/widgets/edit_project_sheet.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+
+import '../../../../support/notice_fill.dart';
 
 class _MockProjectRepository extends Mock implements ProjectRepository {}
 
@@ -18,17 +24,23 @@ const _project = Project(
   name: 'Original Name',
   languageId: 'l1',
   description: 'Old description',
+  languageName: 'Terena',
+  recordingCount: 7,
 );
 
 void main() {
   late _MockProjectRepository repo;
+  late List<Project> saved;
 
   setUpAll(() => registerFallbackValue(const ProjectUpdate()));
 
-  setUp(() => repo = _MockProjectRepository());
+  setUp(() {
+    repo = _MockProjectRepository();
+    saved = [];
+  });
 
-  Future<void> openSheet(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+  Future<void> openSheet(WidgetTester tester, {double width = 390}) async {
+    tester.view.physicalSize = Size(width, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -40,8 +52,11 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
-                onPressed: () =>
-                    showEditProjectSheet(context, project: _project),
+                onPressed: () => showEditProjectSheet(
+                  context,
+                  project: _project,
+                  onSaved: saved.add,
+                ),
                 child: const Text('open'),
               ),
             ),
@@ -93,6 +108,107 @@ void main() {
     await openSheet(tester);
 
     await save(tester);
+
+    expect(find.text(_l10n.projectSettings_editTitle), findsNothing);
+    verifyNever(() => repo.updateProject(any(), any()));
+  });
+
+  testWidgets('a saved change says so and hands back the new details', (
+    tester,
+  ) async {
+    when(() => repo.updateProject(any(), any())).thenAnswer(
+      (_) async => const Project(id: 'p1', name: 'New Name', languageId: 'l1'),
+    );
+    await openSheet(tester);
+
+    await tester.enterText(find.byType(TextFormField).first, 'New Name');
+    await save(tester);
+
+    expect(
+      noticeFill(tester, _l10n.projectSettings_updated),
+      AppColors.light.primary,
+    );
+    expect(saved.single.name, 'New Name');
+    expect(saved.single.languageName, 'Terena');
+    expect(saved.single.recordingCount, 7);
+  });
+
+  testWidgets('a refused save keeps the sheet and what was typed', (
+    tester,
+  ) async {
+    when(
+      () => repo.updateProject(any(), any()),
+    ).thenThrow(const ServerException(statusCode: 500));
+    await openSheet(tester);
+
+    await tester.enterText(find.byType(TextFormField).first, 'New Name');
+    await save(tester);
+
+    expect(find.text(_l10n.projectSettings_editTitle), findsOneWidget);
+    expect(find.text('New Name'), findsOneWidget);
+    expect(
+      noticeFill(tester, _l10n.projectSettings_saveFailed),
+      AppColors.light.error,
+    );
+    expect(find.text(_l10n.projectSettings_updated), findsNothing);
+    expect(saved, isEmpty);
+  });
+
+  testWidgets('while it saves, «Salvar» is off and nothing spins', (
+    tester,
+  ) async {
+    final answer = Completer<Project>();
+    when(
+      () => repo.updateProject(any(), any()),
+    ).thenAnswer((_) => answer.future);
+    await openSheet(tester);
+
+    await tester.enterText(find.byType(TextFormField).first, 'New Name');
+    await tester.tap(find.text(_l10n.common_save));
+    await tester.pump();
+
+    await tester.tap(find.text(_l10n.common_save));
+    await tester.pump();
+
+    verify(() => repo.updateProject(any(), any())).called(1);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    answer.complete(_project);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('dragged away while saving, the page under it stays', (
+    tester,
+  ) async {
+    final answer = Completer<Project>();
+    when(
+      () => repo.updateProject(any(), any()),
+    ).thenAnswer((_) => answer.future);
+    await openSheet(tester);
+    await tester.enterText(find.byType(TextFormField).first, 'New Name');
+    await tester.tap(find.text(_l10n.common_save));
+    await tester.pump();
+
+    await tester.fling(
+      find.text(_l10n.projectSettings_editTitle),
+      const Offset(0, 500),
+      2000,
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    answer.complete(_project);
+    await tester.pumpAndSettle();
+
+    expect(find.text('open'), findsOneWidget);
+    expect(saved, hasLength(1));
+  });
+
+  testWidgets('the wide window closes by «Cancelar», with no close disc', (
+    tester,
+  ) async {
+    await openSheet(tester, width: 1280);
+    expect(find.bySemanticsLabel(_l10n.common_close), findsNothing);
+
+    await tester.tap(find.text(_l10n.common_cancel));
+    await tester.pumpAndSettle();
 
     expect(find.text(_l10n.projectSettings_editTitle), findsNothing);
     verifyNever(() => repo.updateProject(any(), any()));
