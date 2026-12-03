@@ -219,6 +219,18 @@ class ProjectNotifier extends Notifier<ProjectState> {
         .firstOrNull;
   }
 
+  Future<void> holdFromServer(Project project) async {
+    if (!state.projects.any((p) => p.id == project.id)) return;
+    Project latest(Project p) => p.id == project.id ? project : p;
+    final projects = state.projects.map(latest).toList();
+    final active = state.activeProject;
+    state = state.copyWith(
+      projects: projects,
+      activeProject: active == null ? null : latest(active),
+    );
+    await _cache.write(projects, state.languages);
+  }
+
   Future<void> updateProject(String id, ProjectUpdate update) async {
     state = state.copyWith(isLoading: true, clearError: true);
 
