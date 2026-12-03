@@ -264,7 +264,12 @@ Path: @/lib/features/recording/presentation/notifiers
   - **Editing mutations**: `setSplitPoints` (re-derives boundaries and
     remaps per-segment taxonomy via the top-level `remapTaxonomyBySig`
     so a small edit keeps a segment's overrides while a re-split drops
-    them), `toggleExclude` and `confirmExcludedRange` (which first snaps
+    them; a part taken out follows the part, not its position: a moved
+    division keeps removals by order, and after a division is added or
+    taken back a part is out only when all the audio it covers was out, so
+    a division never changes which audio is kept), `divideAt` (at the
+    playhead, refused within 250 ms of a division or the kept ends, or
+    inside a stretch taken out) and `undoLastDivision`, `toggleExclude` and `confirmExcludedRange` (which first snaps
     each range edge to a boundary within 250 ms; both return `false`
     when nothing would be kept, counting excluded ranges as well as excluded
     segments, so the widget surfaces the snackbar),

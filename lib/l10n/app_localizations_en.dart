@@ -1284,6 +1284,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_stretchTakenHere => 'A stretch was taken out here';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Division at $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Part $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Start of the stretch';
 
   @override
@@ -1548,6 +1558,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_nameUpdated => 'Name updated';
+
+  @override
+  String get profile_uploadingPhoto => 'Uploading photo';
+
+  @override
+  String get profile_photoFailed => 'Couldn\'t change the photo. Try again.';
 
   @override
   String get profile_syncStorage => 'Sync & Storage';
