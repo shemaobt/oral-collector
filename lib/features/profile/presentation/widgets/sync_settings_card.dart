@@ -23,8 +23,6 @@ class SyncSettingsCard extends ConsumerWidget {
     required this.syncState,
     required this.theme,
     required this.colors,
-    required this.onSyncNow,
-    required this.onWifiOnlyChanged,
     required this.onAutoRemoveChanged,
     required this.onClearCache,
   });
@@ -32,8 +30,6 @@ class SyncSettingsCard extends ConsumerWidget {
   final SyncState syncState;
   final ThemeData theme;
   final AppColorSet colors;
-  final VoidCallback onSyncNow;
-  final ValueChanged<bool> onWifiOnlyChanged;
   final ValueChanged<bool> onAutoRemoveChanged;
   final VoidCallback onClearCache;
 
@@ -46,94 +42,6 @@ class SyncSettingsCard extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          ListTile(
-            leading: IconBox(
-              icon: syncState.isOnline ? LucideIcons.wifi : LucideIcons.wifiOff,
-            ),
-            title: Text(
-              syncState.isOnline ? l10n.profile_online : l10n.profile_offline,
-            ),
-            subtitle: syncState.lastSyncAt != null
-                ? Text(
-                    l10n.profile_lastSync(
-                      formatTimeAgo(syncState.lastSyncAt!, l10n),
-                    ),
-                  )
-                : Text(l10n.profile_neverSynced),
-            trailing: syncState.pendingCount > 0
-                ? Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: SpacingScale.s8,
-                      vertical: SpacingScale.s4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.accent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(RadiusScale.r8),
-                    ),
-                    child: Text(
-                      l10n.profile_pendingCount(syncState.pendingCount),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colors.accent,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  )
-                : null,
-          ),
-          const Divider(height: 1),
-
-          ListTile(
-            leading: syncState.uploadingId != null
-                ? SizedBox(
-                    width: 28,
-                    child: Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: colors.foreground,
-                        ),
-                      ),
-                    ),
-                  )
-                : const IconBox(icon: LucideIcons.refreshCw),
-            title: Text(
-              syncState.uploadingId != null
-                  ? l10n.profile_syncingProgress(syncState.syncProgress)
-                  : l10n.profile_syncNow,
-            ),
-            subtitle: syncState.uploadingId != null
-                ? Padding(
-                    padding: const EdgeInsets.only(top: SpacingScale.s8),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(RadiusScale.r4),
-                      child: LinearProgressIndicator(
-                        value: syncState.syncProgress / 100,
-                        backgroundColor: colors.border.withValues(alpha: 0.2),
-                        color: colors.accent,
-                        minHeight: 4,
-                      ),
-                    ),
-                  )
-                : null,
-            enabled:
-                syncState.isOnline &&
-                syncState.uploadingId == null &&
-                syncState.pendingCount > 0,
-            onTap: onSyncNow,
-          ),
-          const Divider(height: 1),
-
-          SwitchListTile(
-            secondary: const IconBox(icon: LucideIcons.signal),
-            title: Text(l10n.profile_wifiOnly),
-            subtitle: Text(l10n.profile_wifiOnlySubtitle),
-            value: syncState.autoUploadWifiOnly,
-            onChanged: onWifiOnlyChanged,
-          ),
-          const Divider(height: 1),
-
           SwitchListTile(
             secondary: const IconBox(icon: LucideIcons.trash2),
             title: Text(l10n.profile_autoRemove),
