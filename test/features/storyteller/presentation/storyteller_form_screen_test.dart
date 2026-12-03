@@ -1,11 +1,11 @@
 import 'package:drift/native.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
+import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 import 'package:oral_collector/shared/widgets/app_field.dart';
 
 import '../../../support/router_app.dart';
@@ -23,10 +23,24 @@ class _EmptyServer implements StorytellerRepository {
       throw UnimplementedError('${invocation.memberName} not expected in test');
 }
 
-Future<LocalStorytellerRepository> _openForm(WidgetTester tester) async {
+class _FullPhone extends LocalStorytellerRepository {
+  _FullPhone(super.db);
+
+  @override
+  Future<void> insertLocal(
+    Storyteller storyteller, {
+    String syncStatus = 'local',
+  }) async => throw Exception('disk full');
+}
+
+Future<LocalStorytellerRepository> _openForm(
+  WidgetTester tester, {
+  LocalStorytellerRepository Function(AppDatabase) store =
+      LocalStorytellerRepository.new,
+}) async {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   addTearDown(db.close);
-  final phone = LocalStorytellerRepository(db);
+  final phone = store(db);
   await pumpApp(
     tester,
     at: '/project/p1/storytellers/new',
@@ -35,8 +49,6 @@ Future<LocalStorytellerRepository> _openForm(WidgetTester tester) async {
       storytellerApiRepositoryProvider.overrideWithValue(_EmptyServer()),
     ],
   );
-  tester.view.physicalSize = const Size(1170, 4500);
-  await tester.pump();
   return phone;
 }
 
@@ -49,6 +61,61 @@ Future<void> _tap(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('«Save» waits for the tick, then keeps the storyteller on the '
+      'phone once and returns to the list', (tester) async {
+    final phone = await _openForm(tester);
+
+    await tester.enterText(_name, 'Beto Nzinga');
+    await _tap(tester, 'Female');
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Save')),
+      isSemantics(isEnabled: false),
+    );
+    await _tap(tester, 'Save');
+    expect(await phone.getPendingSyncs(), isEmpty);
+
+    await _tap(tester, _consent);
+    await _tap(tester, 'Save');
+
+    final [saved] = await phone.getPendingSyncs();
+    expect(saved.name, 'Beto Nzinga');
+    expect(saved.syncStatus, 'local');
+    expect(saved.externalAcceptanceConfirmed, isTrue);
+    expect(find.byType(StorytellerFormScreen), findsNothing);
+    expect(find.text('Beto Nzinga'), findsOneWidget);
+  });
+
+  testWidgets('a save that fails keeps what was typed and says so', (
+    tester,
+  ) async {
+    await _openForm(tester, store: _FullPhone.new);
+
+    await tester.enterText(_name, 'Beto Nzinga');
+    await _tap(tester, 'Female');
+    await _tap(tester, _consent);
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Could not save. Try again.'), findsOneWidget);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(find.text('Beto Nzinga'), findsOneWidget);
+    await settle(tester);
+  });
+
+  testWidgets('the close disc returns to the list and creates nothing', (
+    tester,
+  ) async {
+    final phone = await _openForm(tester);
+
+    await tester.enterText(_name, 'Beto Nzinga');
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await settle(tester);
+
+    expect(find.byType(StorytellerFormScreen), findsNothing);
+    expect(await phone.getPendingSyncs(), isEmpty);
+  });
+
   testWidgets('an age of 150 is refused under its field and creates nothing', (
     tester,
   ) async {
@@ -58,7 +125,7 @@ void main() {
     await _tap(tester, 'Female');
     await tester.enterText(_age, '150');
     await _tap(tester, _consent);
-    await _tap(tester, 'Create');
+    await _tap(tester, 'Save');
 
     expect(find.text('Write an age between 1 and 120.'), findsOneWidget);
     expect(await phone.getPendingSyncs(), isEmpty);

@@ -466,7 +466,7 @@ void main() {
     expect(addressOf(app), '/project/p1/storytellers/new');
     expect(find.byType(StorytellerFormScreen), findsOneWidget);
 
-    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await settle(tester);
     expect(addressOf(app), '/project/p1/storytellers');
 
@@ -474,7 +474,7 @@ void main() {
     await settle(tester);
     expect(addressOf(app), '/project/p1/storytellers/s1/edit');
 
-    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await settle(tester);
     await tester.tap(find.bySemanticsLabel('Back'));
     await settle(tester);
@@ -582,9 +582,8 @@ void main() {
     await tester.enterText(find.byType(AppField).first, 'Beto Nzinga');
     await tester.tap(find.text('Male'));
     await tester.tap(find.byType(AppTick));
-    tester.view.physicalSize = const Size(1170, 4500);
     await tester.pump();
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.text('Save'));
     await settle(tester);
 
     expect(addressOf(app), '/project/p1/storytellers');

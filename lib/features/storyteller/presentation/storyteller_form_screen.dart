@@ -1,12 +1,8 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/router/navigation.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
@@ -15,7 +11,10 @@ import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_tick.dart';
-import '../../../shared/widgets/error_notice.dart';
+import '../../../shared/widgets/pinned_foot.dart';
+import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/screen_foot.dart';
+import '../../../shared/widgets/screen_header.dart';
 import '../domain/entities/storyteller.dart';
 import 'notifiers/project_storytellers_notifier.dart';
 
@@ -143,9 +142,12 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
         );
       }
       if (!mounted) return;
-      final error = ref.read(projectStorytellersNotifierProvider).error;
-      if (error != null) {
-        showErrorNotice(context, error);
+      if (ref.read(projectStorytellersNotifierProvider).error != null) {
+        showQuickNotice(
+          context,
+          AppLocalizations.of(context).projectSettings_saveFailed,
+          tone: QuickNoticeTone.failed,
+        );
       } else {
         popOrGo(context, '/project/${widget.projectId}/storytellers', created);
       }
@@ -157,122 +159,107 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft),
-          onPressed: () =>
-              popOrGo(context, '/project/${widget.projectId}/storytellers'),
-        ),
-        title: Text(
-          widget.isEdit
+    return PinnedFoot(
+      child: Scaffold(
+        appBar: ScreenHeader(
+          title: widget.isEdit
               ? l10n.storyteller_editTitle
               : l10n.storyteller_createTitle,
+          onClose: () =>
+              popOrGo(context, '/project/${widget.projectId}/storytellers'),
         ),
-      ),
-      body: Form(
-        key: _formKey,
-        onChanged: () => setState(() {}),
-        child: ListView(
-          padding: const EdgeInsets.all(SpacingScale.s20),
+        body: Column(
           children: [
-            AppLabelled(
-              label: l10n.storyteller_speakerName,
-              child: AppField(
-                controller: _nameCtrl,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
-            const SizedBox(height: _partGap),
-            AppLabelled(
-              label: l10n.storyteller_sex,
-              child: AppSelector(
-                labels: [l10n.storyteller_sexFemale, l10n.storyteller_sexMale],
-                selectedIndex: switch (_sex) {
-                  StorytellerSex.female => 0,
-                  StorytellerSex.male => 1,
-                  StorytellerSex.unknown || null => null,
-                },
-                onChanged: (i) => setState(() => _sex = _sexes[i]),
-              ),
-            ),
-            const SizedBox(height: _partGap),
-            AppLabelled(
-              label: l10n.storyteller_age,
-              child: AppField(
-                controller: _ageCtrl,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return null;
-                  final n = int.tryParse(v.trim());
-                  if (n == null || n < 1 || n > 120) {
-                    return l10n.storyteller_ageValidator;
-                  }
-                  return null;
-                },
-              ),
-            ),
-            const SizedBox(height: _partGap),
-            AppLabelled(
-              label: l10n.storyteller_location,
-              child: AppField(
-                controller: _locationCtrl,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
-            const SizedBox(height: _partGap),
-            AppLabelled(
-              label: l10n.storyteller_dialect,
-              child: AppField(
-                controller: _dialectCtrl,
-                hint: l10n.storyteller_dialectHint,
-              ),
-            ),
-            const SizedBox(height: SpacingScale.s24),
-            if (!widget.isEdit)
-              _Consent(
-                confirmed: _acceptanceChecked,
-                onChanged: (v) => setState(() => _acceptanceChecked = v),
-              ),
-            const SizedBox(height: SpacingScale.s32),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _canSubmit ? _submit : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: colors.accent,
-                  foregroundColor: AppColors.white,
-                  disabledBackgroundColor: colors.accent.withValues(alpha: 0.3),
-                  disabledForegroundColor: AppColors.white.withValues(
-                    alpha: 0.8,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(RadiusScale.r16),
-                  ),
-                  elevation: 0,
-                  textStyle: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                child: _isSaving
-                    ? const SizedBox(
-                        height: SpacingScale.s20,
-                        width: SpacingScale.s20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.white,
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, _partGap, 16, 16),
+                child: Form(
+                  key: _formKey,
+                  onChanged: () => setState(() {}),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppLabelled(
+                        label: l10n.storyteller_speakerName,
+                        child: AppField(
+                          controller: _nameCtrl,
+                          textCapitalization: TextCapitalization.words,
+                          textInputAction: TextInputAction.next,
                         ),
-                      )
-                    : Text(
-                        widget.isEdit ? l10n.common_save : l10n.common_create,
                       ),
+                      const SizedBox(height: _partGap),
+                      AppLabelled(
+                        label: l10n.storyteller_sex,
+                        child: AppSelector(
+                          labels: [
+                            l10n.storyteller_sexFemale,
+                            l10n.storyteller_sexMale,
+                          ],
+                          selectedIndex: switch (_sex) {
+                            StorytellerSex.female => 0,
+                            StorytellerSex.male => 1,
+                            StorytellerSex.unknown || null => null,
+                          },
+                          onChanged: (i) => setState(() => _sex = _sexes[i]),
+                        ),
+                      ),
+                      const SizedBox(height: _partGap),
+                      AppLabelled(
+                        label: l10n.storyteller_age,
+                        child: AppField(
+                          controller: _ageCtrl,
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.next,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) return null;
+                            final n = int.tryParse(v.trim());
+                            if (n == null || n < 1 || n > 120) {
+                              return l10n.storyteller_ageValidator;
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: _partGap),
+                      AppLabelled(
+                        label: l10n.storyteller_location,
+                        child: AppField(
+                          controller: _locationCtrl,
+                          textInputAction: TextInputAction.next,
+                        ),
+                      ),
+                      const SizedBox(height: _partGap),
+                      AppLabelled(
+                        label: l10n.storyteller_dialect,
+                        child: AppField(
+                          controller: _dialectCtrl,
+                          hint: l10n.storyteller_dialectHint,
+                        ),
+                      ),
+                      if (!widget.isEdit) ...[
+                        const SizedBox(height: _partGap),
+                        _Consent(
+                          confirmed: _acceptanceChecked,
+                          onChanged: (v) =>
+                              setState(() => _acceptanceChecked = v),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
+            ),
+            ScreenFoot(
+              children: [
+                AppButton(
+                  label: l10n.common_save,
+                  onPressed: _canSubmit ? _submit : null,
+                ),
+              ],
             ),
           ],
         ),
