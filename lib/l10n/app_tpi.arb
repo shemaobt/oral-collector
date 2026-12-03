@@ -1081,6 +1081,7 @@
   "common_discard": "Rausim",
   "common_resume": "Statim gen",
   "common_undo": "Rausim bek",
+  "common_undoFailed": "I no inap bekim.",
   "common_back": "Go bek",
   "import_dropActive": "Lusim na imotim",
   "import_pickFailed": "Mipela i no inap opim ol fail.",

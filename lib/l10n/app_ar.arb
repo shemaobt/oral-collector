@@ -1079,6 +1079,7 @@
   "common_discard": "تجاهل",
   "common_resume": "استئناف",
   "common_undo": "تراجع",
+  "common_undoFailed": "تعذّر التراجع.",
   "common_back": "رجوع",
   "import_dropActive": "حرر للاستيراد",
   "import_pickFailed": "تعذّر فتح الملفات.",

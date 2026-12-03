@@ -36,6 +36,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_undo => 'Tendua';
 
   @override
+  String get common_undoFailed => 'Imeshindwa kutendua.';
+
+  @override
   String get common_back => 'Rudi';
 
   @override

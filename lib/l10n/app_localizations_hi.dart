@@ -36,6 +36,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_undo => 'पूर्ववत करें';
 
   @override
+  String get common_undoFailed => 'पूर्ववत नहीं हो सका।';
+
+  @override
   String get common_back => 'वापस';
 
   @override

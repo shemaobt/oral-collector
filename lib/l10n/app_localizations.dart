@@ -170,6 +170,12 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get common_undo;
 
+  /// No description provided for @common_undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo.'**
+  String get common_undoFailed;
+
   /// No description provided for @common_back.
   ///
   /// In en, this message translates to:

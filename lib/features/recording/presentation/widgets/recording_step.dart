@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/router/navigation.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
@@ -28,6 +29,7 @@ import 'control_button.dart';
 import 'finalizing_overlay.dart';
 import 'reduced_quality_notice.dart';
 import 'scrolling_waveform.dart';
+import 'undo_discard.dart';
 
 class RecordingStep extends ConsumerStatefulWidget {
   const RecordingStep({
@@ -130,26 +132,38 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
+    final reporter = ref.read(errorReporterProvider);
     final trashed = await notifier.discardRecording();
+    void undo(String sessionId, Future<bool> Function(String) giveBack) =>
+        unawaited(
+          undoDiscard(
+            notice: notice,
+            l10n: l10n,
+            reporter: reporter,
+            sessionIds: [sessionId],
+            giveBack: giveBack,
+          ),
+        );
     if (trashed case (:final sessionId, newPart: true)) {
       notice.show(
         l10n.recording_newPartDiscarded,
         sign: Sign.trash,
         action: QuickNoticeAction.undo(
-          () => unawaited(notifier.giveBackNewPart(sessionId)),
+          () => undo(sessionId, notifier.giveBackNewPart),
         ),
       );
     } else if (trashed case (:final sessionId, newPart: false)) {
-      Future<void> giveBack() async {
-        final result = await notifier.giveBackDiscarded(sessionId);
-        if (result != null)
-          unawaited(router.push('/record-flow', extra: result));
+      Future<bool> giveBack(String id) async {
+        final result = await notifier.giveBackDiscarded(id);
+        if (result == null) return false;
+        unawaited(router.push('/record-flow', extra: result));
+        return true;
       }
 
       notice.show(
         l10n.saveForm_discarded,
         sign: Sign.trash,
-        action: QuickNoticeAction.undo(() => unawaited(giveBack())),
+        action: QuickNoticeAction.undo(() => undo(sessionId, giveBack)),
       );
     }
     if (!mounted) return;

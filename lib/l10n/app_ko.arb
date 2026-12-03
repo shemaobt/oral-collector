@@ -1081,6 +1081,7 @@
   "common_discard": "삭제",
   "common_resume": "계속",
   "common_undo": "실행 취소",
+  "common_undoFailed": "실행 취소하지 못했어요.",
   "common_back": "뒤로",
   "import_dropActive": "가져오려면 놓으세요",
   "import_pickFailed": "파일을 열 수 없습니다.",

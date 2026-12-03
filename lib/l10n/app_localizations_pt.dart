@@ -36,6 +36,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_undo => 'Desfazer';
 
   @override
+  String get common_undoFailed => 'Não deu para desfazer.';
+
+  @override
   String get common_back => 'Voltar';
 
   @override

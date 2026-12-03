@@ -36,6 +36,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_undo => '실행 취소';
 
   @override
+  String get common_undoFailed => '실행 취소하지 못했어요.';
+
+  @override
   String get common_back => '뒤로';
 
   @override

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_l10n.dart';
+import '../../../../core/observability/error_reporter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -23,6 +24,7 @@ import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
+import '../widgets/undo_discard.dart';
 import 'genre_step.dart';
 import 'save_recording_notifier.dart';
 import 'save_step_frame.dart';
@@ -280,6 +282,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final notice = quickNoticeOf(context);
     final result = _result;
     final onGivenBack = widget.onGivenBack;
+    final reporter = ref.read(errorReporterProvider);
     try {
       await RecordingTrash.putRecordingInTrash(sessions, sessionId);
     } on FileSystemException catch (e) {
@@ -289,8 +292,8 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     await coordinator.refresh();
     if (_decision.mounted) _decision.state = null;
 
-    Future<void> giveBack() async {
-      if (!await RecordingTrash.giveBackRecording(sessions, sessionId)) return;
+    Future<bool> giveBack(String id) async {
+      if (!await RecordingTrash.giveBackRecording(sessions, id)) return false;
       await coordinator.refresh();
       pending.state = PendingRecovery(
         result: RecordingResult(
@@ -304,11 +307,22 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
         subcategoryId: kUnclassifiedSubcategoryId,
       );
       onGivenBack();
+      return true;
     }
 
     notice.show(
       l10n.saveForm_discarded,
-      action: QuickNoticeAction.undo(() => unawaited(giveBack())),
+      action: QuickNoticeAction.undo(
+        () => unawaited(
+          undoDiscard(
+            notice: notice,
+            l10n: l10n,
+            reporter: reporter,
+            sessionIds: [sessionId],
+            giveBack: giveBack,
+          ),
+        ),
+      ),
     );
     if (mounted) widget.onDiscarded();
   }
