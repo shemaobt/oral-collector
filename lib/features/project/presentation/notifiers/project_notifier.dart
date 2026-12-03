@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/errors/app_exception.dart' as app;
+import '../../../../core/network/error_boundary.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../data/project_cache.dart';
 import '../../data/providers.dart';
@@ -205,7 +206,9 @@ class ProjectNotifier extends Notifier<ProjectState> {
     required String languageId,
     required Set<String> listedBefore,
   }) async {
-    final onServer = await _repo.listProjects().timeout(_lookTimeout);
+    final onServer = await guard(
+      () => _repo.listProjects().timeout(_lookTimeout),
+    );
     return onServer
         .where(
           (p) =>

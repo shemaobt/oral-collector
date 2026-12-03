@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/errors/app_exception.dart' as app;
 import 'package:oral_collector/core/observability/error_reporter.dart';
@@ -345,7 +346,7 @@ void main() {
       expect(failure, isA<app.TimeoutException>());
       expect(state.projects.map((p) => p.id), ['a']);
       expect(reported.errors, [
-        isA<TimeoutException>(),
+        isA<app.TimeoutException>(),
         isA<app.TimeoutException>(),
       ]);
     });
@@ -444,9 +445,14 @@ void main() {
         );
 
         expect(failure, isNull);
-        final state = container.read(projectNotifierProvider);
+        var state = container.read(projectNotifierProvider);
         expect(state.projects.map((p) => p.id), ['a', 'p-new']);
         expect(state.activeProject?.id, 'p-new');
+
+        await notifier.createProject(name: 'Terena', languageId: 'ter');
+
+        state = container.read(projectNotifierProvider);
+        expect(state.projects.map((p) => p.id), ['a', 'p-new', 'p-twice']);
       },
     );
 
@@ -455,7 +461,9 @@ void main() {
     ) async {
       final container = makeContainer(FakeProjectCache());
       final notifier = await listedBefore(container, [_project('a')]);
-      when(() => repo.listProjects()).thenThrow(const app.NetworkException());
+      when(
+        () => repo.listProjects(),
+      ).thenThrow(http.ClientException('offline'));
       await notifier.createProject(name: 'Terena', languageId: 'ter');
       when(
         () => repo.createProject(name: 'Terena', languageId: 'ter'),
