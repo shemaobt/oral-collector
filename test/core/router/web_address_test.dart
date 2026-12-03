@@ -398,7 +398,12 @@ void main() {
     await tester.pump();
     expect(find.byType(ProjectSettingsScreen), findsOneWidget);
 
-    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ProjectSettingsScreen),
+        matching: find.byType(RoundButton),
+      ),
+    );
     await tester.pump();
     await tester.pump();
 
@@ -442,7 +447,12 @@ void main() {
     await tester.pump();
     expect(find.byType(ProjectSettingsScreen), findsOneWidget);
 
-    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ProjectSettingsScreen),
+        matching: find.byType(RoundButton),
+      ),
+    );
     await tester.pump();
     await tester.pump();
 
