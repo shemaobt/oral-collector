@@ -7,8 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/app_version.dart';
 import '../../../core/auth/auth_notifier.dart';
+import '../../../core/config/env.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/router/tab_visits.dart';
 import '../../../core/theme/app_colors.dart';
@@ -261,7 +261,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       ],
                       accountSection,
                     ],
-                    if (appVersion.isNotEmpty)
+                    if (Env.appVersion.isNotEmpty)
                       Padding(
                         padding: EdgeInsets.only(
                           top:
@@ -269,7 +269,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                               SpacingScale.s4,
                         ),
                         child: Text(
-                          l10n.profile_version(appVersion),
+                          l10n.profile_version(Env.appVersion),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.secondary,
