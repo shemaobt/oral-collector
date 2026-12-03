@@ -201,6 +201,18 @@ class RecoveryCoordinator {
     return _disk.hasOrphanSegmentFiles(session.id);
   }
 
+  /// Only a session with no finished file: once there is one, a leftover
+  /// piece already joined into it has a name no different from a piece
+  /// recorded after it, so attaching it could double audio.
+  Future<RecordingSession> attachUnlistedSegments(
+    RecordingSession session,
+  ) async {
+    if (session.finalizedAudioPath != null) return session;
+    final repo = _ref.read(recordingSessionRepositoryProvider);
+    await _disk.repairInFlightSegments(session, repo);
+    return await repo.getById(session.id) ?? session;
+  }
+
   Future<void> refresh() => _refreshes = _refreshes.then(
     (_) => _refreshOnce(),
     onError: (Object _) => _refreshOnce(),

@@ -1,7 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_filter_choice.dart';
+import '../../../../shared/widgets/app_link.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/big_choice.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../domain/entities/storyteller.dart';
@@ -47,6 +51,9 @@ class RecentStorytellerChoices extends ConsumerWidget {
               .storytellers
               .where((s) => s.id == chosenId)
               .firstOrNull;
+    if (AppWindow.contains(context)) {
+      return _chips(context, [...recents, ?picked]);
+    }
     BigChoice choice(Storyteller s) => BigChoice.person(
       label: s.name,
       initials: _initials(s.name),
@@ -65,6 +72,39 @@ class RecentStorytellerChoices extends ConsumerWidget {
             chosen: false,
             onTap: () => _pickOther(context),
           ),
+      ],
+    );
+  }
+
+  Widget _chips(BuildContext context, List<Storyteller> storytellers) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Wrap(
+          spacing: SpacingScale.s8,
+          runSpacing: SpacingScale.s8,
+          children: [
+            AppFilterChoice(
+              label: l10n.filters_anyStoryteller,
+              chosen: chosenId == null,
+              onTap: () => onChanged(null),
+            ),
+            for (final s in storytellers)
+              AppFilterChoice(
+                label: s.name,
+                chosen: s.id == chosenId,
+                onTap: () => onChanged(s.id),
+              ),
+          ],
+        ),
+        AppLink(
+          label: l10n.filters_searchOtherStoryteller,
+          sign: Sign.search,
+          flush: true,
+          onPressed: () => _pickOther(context),
+        ),
       ],
     );
   }

@@ -62,9 +62,9 @@ class CutWaveCard extends StatefulWidget {
     required this.total,
     required this.start,
     required this.end,
-    required this.kept,
-    required this.onStartChanged,
-    required this.onEndChanged,
+    this.kept = Duration.zero,
+    this.onStartChanged,
+    this.onEndChanged,
     this.marking,
     this.markedLength = Duration.zero,
     this.onMarkingChanged,
@@ -79,8 +79,8 @@ class CutWaveCard extends StatefulWidget {
   final double start;
   final double end;
   final Duration kept;
-  final ValueChanged<double> onStartChanged;
-  final ValueChanged<double> onEndChanged;
+  final ValueChanged<double>? onStartChanged;
+  final ValueChanged<double>? onEndChanged;
   final ExcludeRangeDraft? marking;
   final Duration markedLength;
   final ValueChanged<ExcludeRangeDraft>? onMarkingChanged;
@@ -125,7 +125,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
     required double content,
     required double viewport,
     required bool rtl,
-    required ValueChanged<double> onChanged,
+    required ValueChanged<double>? onChanged,
   }) {
     final offset = _scroll.hasClients ? _scroll.offset : 0.0;
     final fromStart = fraction * content - offset;
@@ -155,7 +155,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
               HapticFeedback.selectionClick();
               _grab = _fractionAt(d.globalPosition, rtl) - fraction;
             },
-            onHorizontalDragUpdate: (d) => onChanged(
+            onHorizontalDragUpdate: (d) => onChanged?.call(
               (_fractionAt(d.globalPosition, rtl) - _grab).clamp(0.0, 1.0),
             ),
             child: Stack(

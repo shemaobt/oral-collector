@@ -181,6 +181,26 @@ void main() {
     expect(parts, [(0.0, 18.0, 'g9'), (32.0, 40.0, 'g9'), (40.0, 60.0, 'g0')]);
   });
 
+  test('A division made on «Onde divide?» changes nothing «Cortar» saves: '
+      'keeping the parts separate still makes 0-18 s and 32-60 s', () async {
+    final n = await openEditor();
+    n.divideAt(const Duration(seconds: 40));
+    exclude(n, 18, 32);
+
+    final outcome = await n.saveSplit(
+      isWeb: false,
+      localeTag: 'pt',
+      mode: TrimSaveMode.split,
+      withDivisions: false,
+    );
+
+    expect((outcome as TrimSaveSucceeded).keptCount, 2);
+    expect(
+      [for (final s in exportRequest!.segments) (s.startSeconds, s.endSeconds)],
+      [(0.0, 18.0), (32.0, 60.0)],
+    );
+  });
+
   test('Two overlapping ranges count as one excluded stretch', () async {
     final n = await openEditor();
     exclude(n, 10, 30);

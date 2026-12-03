@@ -1304,6 +1304,37 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => 'Ugawanye wapi?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'Gawanya hapa · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: 'migawanyo $divisions',
+      one: 'mgawanyo 1',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: 'sehemu $parts',
+      one: 'sehemu 1',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'Hakuna mgawanyo';
+
+  @override
+  String get trim_undoLastDivision => 'Tendua wa mwisho';
+
+  @override
   String get trim_stretchStartDisc => 'Mwanzo wa kipande';
 
   @override
@@ -1586,6 +1617,11 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector na Shema';
+
+  @override
+  String profile_version(String version) {
+    return 'Toleo $version';
+  }
 
   @override
   String get profile_administration => 'Utawala';
@@ -3057,6 +3093,12 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => 'Mwingine';
+
+  @override
+  String get filters_anyStoryteller => 'Yeyote';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Tafuta msimulizi mwingine';
 
   @override
   String get filters_anyone => 'Mtu yeyote';
