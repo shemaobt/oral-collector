@@ -12,6 +12,7 @@ const double _radius = 6;
 const double _signSize = 16;
 const double _minHeight = 44;
 const double _gap = 12;
+const double _sentenceTop = 2;
 
 class AppTick extends StatelessWidget {
   const AppTick({
@@ -19,11 +20,13 @@ class AppTick extends StatelessWidget {
     required this.marked,
     required this.onChanged,
     this.label,
+    this.sentence = false,
   });
 
   final bool marked;
   final ValueChanged<bool>? onChanged;
   final String? label;
+  final bool sentence;
 
   @override
   Widget build(BuildContext context) {
@@ -53,23 +56,32 @@ class AppTick extends StatelessWidget {
       ),
     );
     final text = label;
+    final style = Theme.of(
+      context,
+    ).textTheme.bodyLarge?.copyWith(color: colors.foreground);
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: _minHeight),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: _gap,
-        children: [
-          box,
-          if (text != null)
-            Expanded(
-              child: Text(
-                text,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(color: colors.foreground),
+      child: Padding(
+        padding: EdgeInsets.only(top: sentence ? _sentenceTop : 0),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: sentence
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          spacing: _gap,
+          children: [
+            box,
+            if (text != null)
+              Expanded(
+                child: Text(
+                  text,
+                  style: sentence
+                      ? style?.copyWith(fontSize: 15, height: 1.4)
+                      : style,
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
     return Align(

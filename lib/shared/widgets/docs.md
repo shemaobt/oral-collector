@@ -52,6 +52,8 @@ Path: @/lib/shared/widgets
   content is its own semantics container, so its route barrier does not hide
   the menu from a screen reader.
 - The kit catalogue ([/lib/features/kit_catalogue](/lib/features/kit_catalogue)) lays out every piece beside its kit board, light and dark, in development builds only. It opens only with a session: sign in first. On the web, type `/kit` in the address bar after signing in. On a phone, `flutter run --route=/kit` goes to login and then Home when logged out, so sign in and restart with the route, or navigate to `/kit` once signed in. A release build has no such route. A new piece adds its section there.
+- `ScreenHeader(onClose:)` is the top of a screen one closes: nothing at the
+  row's start, the close disc at its end, the title below.
 - `ScreenHeader` / `ScreenHeaderSliver` are the standard per-screen `AppBar`,
   used by the home, recordings, profile, and recording-flow screens.
 - `EmptyState` is the shared "no content yet" placeholder for the recordings
@@ -306,7 +308,11 @@ Path: @/lib/shared/widgets
   printed shadow and puts a `PrintedShadowScope` around its content. The caller
   owns the selection and the gap between options; a screen reader hears each as
   one choice of a group, with title and explanation.
-- **`AppSelector`** ([app_selector.dart](app_selector.dart)) switches between up
+- **`AppLabelled`** ([app_labelled.dart](app_labelled.dart)) is a form group:
+  its label (13/500, `secondary`) 8px over its piece.
+
+- **`AppSelector`** ([app_selector.dart](app_selector.dart)) takes a null
+  `selectedIndex` for a choice not made yet. It switches between up
   to three views of one list (asserted): a `tint` track, the chosen part
   hand-cut (`card`, `pale` in dark). Parts are equal while every label fits its
   share on one line; otherwise no part is narrower than its label at the chosen
@@ -336,6 +342,9 @@ Path: @/lib/shared/widgets
   is an `AppField` for a password: the lock (18) at the start, the text hidden,
   and an eye (18) plus the word Mostrar/Ocultar at the end that gives way to the
   typed text at large type. It takes `helper` as `AppField` does.
+
+- `AppTick(sentence: true)` is a consent: the tick at the top of a sentence at
+  15, line height 1.4.
 
 - **`AppTick` and `AppSwitch`** ([app_tick.dart](app_tick.dart),
   [app_switch.dart](app_switch.dart)) are the kit's hand-cut tick (26 square,
