@@ -1200,5 +1200,20 @@
   "recording_part": "Bagian",
   "recording_partOfCount": "{index} dari {count}",
   "recording_splitOrigin": "Dipisah dari",
-  "recording_alsoClassifiedAsLine": "Juga diklasifikasikan sebagai {classification}"
+  "recording_alsoClassifiedAsLine": "Juga diklasifikasikan sebagai {classification}",
+  "recording_needsTitle": "Kurang",
+  "recording_needNameTaken": "Sudah ada rekaman dengan nama ini.",
+  "recording_needDescriptionShort": "Tulis sedikit lagi di deskripsi agar bisa dikirim.",
+  "recording_needSendStopped": "Pengiriman berhenti setelah beberapa kali mencoba.",
+  "recording_needAudioRefused": "Proyek tidak menerima audionya.",
+  "recording_needEditedAudioRefused": "Proyek tidak menerima audio yang diedit. Yang sebelumnya tetap ada di proyek.",
+  "recording_needAudioGone": "Audio rekaman ini sudah tidak ada di perangkat ini.",
+  "recording_needSecondaryEqual": "Klasifikasi lainnya sama dengan yang utama.",
+  "recording_needDetailsNotSent": "Perubahan pada detail tidak terkirim.",
+  "recording_needRename": "Ganti nama",
+  "recording_needWriteDescription": "Tulis deskripsi",
+  "recording_needRemoveSecondary": "Hapus yang lain",
+  "recording_needEditAgain": "Edit lagi",
+  "recording_fichaIncomplete": "Data belum lengkap",
+  "recording_fichaSign": "Data"
 }

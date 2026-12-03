@@ -1200,5 +1200,20 @@
   "recording_part": "भाग",
   "recording_partOfCount": "{count} में से {index}",
   "recording_splitOrigin": "इससे विभाजित",
-  "recording_alsoClassifiedAsLine": "इस रूप में भी वर्गीकृत: {classification}"
+  "recording_alsoClassifiedAsLine": "इस रूप में भी वर्गीकृत: {classification}",
+  "recording_needsTitle": "बाकी है",
+  "recording_needNameTaken": "इस नाम की एक रिकॉर्डिंग पहले से है।",
+  "recording_needDescriptionShort": "भेजने के लिए विवरण में थोड़ा और लिखें।",
+  "recording_needSendStopped": "कई कोशिशों के बाद भेजना रुक गया।",
+  "recording_needAudioRefused": "प्रोजेक्ट ने ऑडियो स्वीकार नहीं किया।",
+  "recording_needEditedAudioRefused": "प्रोजेक्ट ने संपादित ऑडियो स्वीकार नहीं किया। पिछला ऑडियो प्रोजेक्ट में बना रहेगा।",
+  "recording_needAudioGone": "इस रिकॉर्डिंग का ऑडियो अब इस डिवाइस पर नहीं है।",
+  "recording_needSecondaryEqual": "दूसरा वर्गीकरण मुख्य वर्गीकरण जैसा ही है।",
+  "recording_needDetailsNotSent": "विवरण में किया गया बदलाव नहीं भेजा गया।",
+  "recording_needRename": "नाम बदलें",
+  "recording_needWriteDescription": "विवरण लिखें",
+  "recording_needRemoveSecondary": "दूसरा हटाएँ",
+  "recording_needEditAgain": "फिर से संपादित करें",
+  "recording_fichaIncomplete": "ब्योरा अधूरा है",
+  "recording_fichaSign": "ब्योरा"
 }

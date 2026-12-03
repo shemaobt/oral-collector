@@ -1200,5 +1200,20 @@
   "recording_part": "Hap",
   "recording_partOfCount": "{index} bilong {count}",
   "recording_splitOrigin": "Brukim long",
-  "recording_alsoClassifiedAsLine": "Tu ol i klasifaim olsem {classification}"
+  "recording_alsoClassifiedAsLine": "Tu ol i klasifaim olsem {classification}",
+  "recording_needsTitle": "I sot",
+  "recording_needNameTaken": "Wanpela rekoding i gat dispela nem pinis.",
+  "recording_needDescriptionShort": "Raitim liklik moa long stori bilong salim.",
+  "recording_needSendStopped": "Salim i stop bihain long planti traim.",
+  "recording_needAudioRefused": "Projek i no kisim odio.",
+  "recording_needEditedAudioRefused": "Projek i no kisim odio yu bin senisim. Odio bipo i stap yet long projek.",
+  "recording_needAudioGone": "Odio bilong dispela rekoding i no stap moa long dispela masin.",
+  "recording_needSecondaryEqual": "Narapela kain i wankain olsem namba wan kain.",
+  "recording_needDetailsNotSent": "Senis long ol save i no go.",
+  "recording_needRename": "Senisim nem",
+  "recording_needWriteDescription": "Raitim stori",
+  "recording_needRemoveSecondary": "Rausim narapela",
+  "recording_needEditAgain": "Senisim gen",
+  "recording_fichaIncomplete": "Ol save i no pinis",
+  "recording_fichaSign": "Ol save"
 }

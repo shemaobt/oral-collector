@@ -3649,4 +3649,55 @@ class AppLocalizationsSw extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'Pia imeainishwa kama $classification';
   }
+
+  @override
+  String get recording_needsTitle => 'Kinakosekana';
+
+  @override
+  String get recording_needNameTaken => 'Tayari kuna rekodi yenye jina hili.';
+
+  @override
+  String get recording_needDescriptionShort =>
+      'Andika zaidi kidogo kwenye maelezo ili kuituma.';
+
+  @override
+  String get recording_needSendStopped =>
+      'Kutuma kulisimama baada ya majaribio kadhaa.';
+
+  @override
+  String get recording_needAudioRefused => 'Mradi haukukubali sauti.';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      'Mradi haukukubali sauti iliyohaririwa. Ile ya awali inabaki kwenye mradi.';
+
+  @override
+  String get recording_needAudioGone =>
+      'Sauti ya rekodi hii haipo tena kwenye kifaa hiki.';
+
+  @override
+  String get recording_needSecondaryEqual =>
+      'Uainishaji mwingine ni sawa na ule mkuu.';
+
+  @override
+  String get recording_needDetailsNotSent =>
+      'Mabadiliko ya maelezo hayakutumwa.';
+
+  @override
+  String get recording_needRename => 'Badilisha jina';
+
+  @override
+  String get recording_needWriteDescription => 'Andika maelezo';
+
+  @override
+  String get recording_needRemoveSecondary => 'Ondoa ule mwingine';
+
+  @override
+  String get recording_needEditAgain => 'Hariri tena';
+
+  @override
+  String get recording_fichaIncomplete => 'Taarifa hazijakamilika';
+
+  @override
+  String get recording_fichaSign => 'Taarifa';
 }

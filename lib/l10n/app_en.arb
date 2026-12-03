@@ -2019,5 +2019,20 @@
     "placeholders": {
       "classification": { "type": "String" }
     }
-  }
+  },
+  "recording_needsTitle": "Missing",
+  "recording_needNameTaken": "A recording with this name already exists.",
+  "recording_needDescriptionShort": "Write a little more in the description to send it.",
+  "recording_needSendStopped": "Sending stopped after several tries.",
+  "recording_needAudioRefused": "The project did not accept the audio.",
+  "recording_needEditedAudioRefused": "The project did not accept the edited audio. The previous one stays in the project.",
+  "recording_needAudioGone": "The audio of this recording is no longer on this device.",
+  "recording_needSecondaryEqual": "The other classification is the same as the main one.",
+  "recording_needDetailsNotSent": "The change to the details was not sent.",
+  "recording_needRename": "Change the name",
+  "recording_needWriteDescription": "Write description",
+  "recording_needRemoveSecondary": "Remove the other",
+  "recording_needEditAgain": "Edit again",
+  "recording_fichaIncomplete": "Details incomplete",
+  "recording_fichaSign": "Details"
 }

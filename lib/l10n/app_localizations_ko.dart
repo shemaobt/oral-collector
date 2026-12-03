@@ -3503,4 +3503,50 @@ class AppLocalizationsKo extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return '추가 분류: $classification';
   }
+
+  @override
+  String get recording_needsTitle => '남은 일';
+
+  @override
+  String get recording_needNameTaken => '이 이름의 녹음이 이미 있어요.';
+
+  @override
+  String get recording_needDescriptionShort => '보내려면 설명을 조금 더 써 주세요.';
+
+  @override
+  String get recording_needSendStopped => '여러 번 시도한 뒤 전송이 멈췄어요.';
+
+  @override
+  String get recording_needAudioRefused => '프로젝트가 오디오를 받지 않았어요.';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      '프로젝트가 편집한 오디오를 받지 않았어요. 이전 오디오는 프로젝트에 그대로 있어요.';
+
+  @override
+  String get recording_needAudioGone => '이 녹음의 오디오가 더 이상 이 기기에 없어요.';
+
+  @override
+  String get recording_needSecondaryEqual => '다른 분류가 기본 분류와 같아요.';
+
+  @override
+  String get recording_needDetailsNotSent => '세부 정보 변경이 전송되지 않았어요.';
+
+  @override
+  String get recording_needRename => '이름 바꾸기';
+
+  @override
+  String get recording_needWriteDescription => '설명 쓰기';
+
+  @override
+  String get recording_needRemoveSecondary => '다른 분류 빼기';
+
+  @override
+  String get recording_needEditAgain => '다시 편집';
+
+  @override
+  String get recording_fichaIncomplete => '정보가 덜 채워짐';
+
+  @override
+  String get recording_fichaSign => '정보';
 }

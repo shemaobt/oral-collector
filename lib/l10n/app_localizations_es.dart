@@ -3678,4 +3678,56 @@ class AppLocalizationsEs extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'También clasificada como $classification';
   }
+
+  @override
+  String get recording_needsTitle => 'Falta';
+
+  @override
+  String get recording_needNameTaken =>
+      'Ya existe una grabación con ese nombre.';
+
+  @override
+  String get recording_needDescriptionShort =>
+      'Escribe un poco más en la descripción para enviarla.';
+
+  @override
+  String get recording_needSendStopped =>
+      'El envío se detuvo después de varios intentos.';
+
+  @override
+  String get recording_needAudioRefused => 'El proyecto no aceptó el audio.';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      'El proyecto no aceptó el audio editado. El anterior sigue en el proyecto.';
+
+  @override
+  String get recording_needAudioGone =>
+      'El audio de esta grabación ya no está en este dispositivo.';
+
+  @override
+  String get recording_needSecondaryEqual =>
+      'La otra clasificación es igual a la principal.';
+
+  @override
+  String get recording_needDetailsNotSent =>
+      'El cambio en los detalles no se envió.';
+
+  @override
+  String get recording_needRename => 'Cambiar el nombre';
+
+  @override
+  String get recording_needWriteDescription => 'Escribir descripción';
+
+  @override
+  String get recording_needRemoveSecondary => 'Quitar la otra';
+
+  @override
+  String get recording_needEditAgain => 'Editar de nuevo';
+
+  @override
+  String get recording_fichaIncomplete => 'Ficha incompleta';
+
+  @override
+  String get recording_fichaSign => 'Ficha';
 }

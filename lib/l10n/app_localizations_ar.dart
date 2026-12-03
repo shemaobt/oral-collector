@@ -3655,4 +3655,53 @@ class AppLocalizationsAr extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'مصنّف أيضًا كـ $classification';
   }
+
+  @override
+  String get recording_needsTitle => 'ينقص';
+
+  @override
+  String get recording_needNameTaken => 'يوجد تسجيل بهذا الاسم بالفعل.';
+
+  @override
+  String get recording_needDescriptionShort =>
+      'اكتب المزيد قليلًا في الوصف لإرساله.';
+
+  @override
+  String get recording_needSendStopped => 'توقف الإرسال بعد عدة محاولات.';
+
+  @override
+  String get recording_needAudioRefused => 'لم يقبل المشروع الصوت.';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      'لم يقبل المشروع الصوت المعدَّل. يبقى الصوت السابق في المشروع.';
+
+  @override
+  String get recording_needAudioGone =>
+      'لم يعد صوت هذا التسجيل على هذا الجهاز.';
+
+  @override
+  String get recording_needSecondaryEqual =>
+      'التصنيف الآخر مطابق للتصنيف الرئيسي.';
+
+  @override
+  String get recording_needDetailsNotSent => 'لم يُرسَل التغيير في التفاصيل.';
+
+  @override
+  String get recording_needRename => 'غيّر الاسم';
+
+  @override
+  String get recording_needWriteDescription => 'اكتب الوصف';
+
+  @override
+  String get recording_needRemoveSecondary => 'أزل الآخر';
+
+  @override
+  String get recording_needEditAgain => 'عدّل مرة أخرى';
+
+  @override
+  String get recording_fichaIncomplete => 'البطاقة غير مكتملة';
+
+  @override
+  String get recording_fichaSign => 'البطاقة';
 }

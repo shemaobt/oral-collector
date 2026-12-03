@@ -3651,4 +3651,55 @@ class AppLocalizationsHi extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'इस रूप में भी वर्गीकृत: $classification';
   }
+
+  @override
+  String get recording_needsTitle => 'बाकी है';
+
+  @override
+  String get recording_needNameTaken => 'इस नाम की एक रिकॉर्डिंग पहले से है।';
+
+  @override
+  String get recording_needDescriptionShort =>
+      'भेजने के लिए विवरण में थोड़ा और लिखें।';
+
+  @override
+  String get recording_needSendStopped => 'कई कोशिशों के बाद भेजना रुक गया।';
+
+  @override
+  String get recording_needAudioRefused =>
+      'प्रोजेक्ट ने ऑडियो स्वीकार नहीं किया।';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      'प्रोजेक्ट ने संपादित ऑडियो स्वीकार नहीं किया। पिछला ऑडियो प्रोजेक्ट में बना रहेगा।';
+
+  @override
+  String get recording_needAudioGone =>
+      'इस रिकॉर्डिंग का ऑडियो अब इस डिवाइस पर नहीं है।';
+
+  @override
+  String get recording_needSecondaryEqual =>
+      'दूसरा वर्गीकरण मुख्य वर्गीकरण जैसा ही है।';
+
+  @override
+  String get recording_needDetailsNotSent =>
+      'विवरण में किया गया बदलाव नहीं भेजा गया।';
+
+  @override
+  String get recording_needRename => 'नाम बदलें';
+
+  @override
+  String get recording_needWriteDescription => 'विवरण लिखें';
+
+  @override
+  String get recording_needRemoveSecondary => 'दूसरा हटाएँ';
+
+  @override
+  String get recording_needEditAgain => 'फिर से संपादित करें';
+
+  @override
+  String get recording_fichaIncomplete => 'ब्योरा अधूरा है';
+
+  @override
+  String get recording_fichaSign => 'ब्योरा';
 }

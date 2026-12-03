@@ -3480,4 +3480,49 @@ class AppLocalizationsZh extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return '同时归类为$classification';
   }
+
+  @override
+  String get recording_needsTitle => '还缺';
+
+  @override
+  String get recording_needNameTaken => '已有同名的录音。';
+
+  @override
+  String get recording_needDescriptionShort => '请在描述中再多写一些才能发送。';
+
+  @override
+  String get recording_needSendStopped => '多次尝试后发送已停止。';
+
+  @override
+  String get recording_needAudioRefused => '项目没有接受这段音频。';
+
+  @override
+  String get recording_needEditedAudioRefused => '项目没有接受编辑后的音频。之前的音频仍在项目中。';
+
+  @override
+  String get recording_needAudioGone => '这条录音的音频已不在这台设备上。';
+
+  @override
+  String get recording_needSecondaryEqual => '另一个分类与主分类相同。';
+
+  @override
+  String get recording_needDetailsNotSent => '详情的修改没有发送。';
+
+  @override
+  String get recording_needRename => '改名';
+
+  @override
+  String get recording_needWriteDescription => '写描述';
+
+  @override
+  String get recording_needRemoveSecondary => '去掉另一个';
+
+  @override
+  String get recording_needEditAgain => '再次编辑';
+
+  @override
+  String get recording_fichaIncomplete => '信息不完整';
+
+  @override
+  String get recording_fichaSign => '信息';
 }
