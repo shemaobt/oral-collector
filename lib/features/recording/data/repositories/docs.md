@@ -398,6 +398,10 @@ Path: @/lib/features/recording/data/repositories
   `retryCount`, and writes `failed_exhausted` instead of `failed` when the new
   count reaches `kMaxUploadRetries`. It takes no `incrementRetry` flag — that
   branch existed for the missing-file case, which now writes its own terminal
+  status. It also stores the attempt's `uploadStopCause` (ENG-3380, default
+  `other`), so a stopped row keeps the cause of its last attempt; the cause
+  never moves the retry decision. `markAsUploading`, `markAsUploaded` and
+  every requeue clear it.
   status. `resetStuckUploading` is the startup crash-recovery
   helper: it flips every row orphaned in `uploading` back to `local`,
   rewriting **only** `uploadStatus` so `retryCount`, `lastRetryAt`,

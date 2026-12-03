@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/config/upload_retry_policy.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/upload_stop_cause.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 
@@ -188,5 +189,89 @@ void main() {
         expect((await repo.getRecordingById('lost'))!.retryCount, 0);
       },
     );
+  });
+  group('the cause of the stop', () {
+    Future<UploadStopCause?> causeOf(String id) async =>
+        (await repo.getRecordingEntityById(id))!.uploadStopCause;
+
+    Future<void> failUntilStopped(String id, List<UploadStopCause> causes) =>
+        Future.forEach(causes, (c) => repo.markAsFailed(id, cause: c));
+
+    test('the stopped recording keeps the cause of its last attempt', () async {
+      await insert('rec-1', 'uploading');
+
+      await failUntilStopped('rec-1', [
+        for (var i = 1; i < kMaxUploadRetries; i++) UploadStopCause.other,
+        UploadStopCause.noNetwork,
+      ]);
+
+      final row = (await repo.getRecordingById('rec-1'))!;
+      expect(row.uploadStatus, 'failed_exhausted');
+      expect(await causeOf('rec-1'), UploadStopCause.noNetwork);
+    });
+
+    test('a failure that names no cause is kept as other', () async {
+      await insert('rec-1', 'uploading', retryCount: kMaxUploadRetries - 1);
+
+      await repo.markAsFailed('rec-1');
+
+      expect(await causeOf('rec-1'), UploadStopCause.other);
+    });
+
+    test('a cause changes neither the status nor the attempts spent', () async {
+      for (final cause in UploadStopCause.values) {
+        await insert(cause.name, 'uploading');
+        for (var i = 0; i < kMaxUploadRetries - 1; i++) {
+          await repo.markAsFailed(cause.name, cause: cause);
+        }
+      }
+
+      final rows = [
+        for (final cause in UploadStopCause.values)
+          (await repo.getRecordingById(cause.name))!,
+      ];
+      expect(rows.map((r) => (r.uploadStatus, r.retryCount)).toSet(), {
+        ('failed', kMaxUploadRetries - 1),
+      });
+    });
+
+    test('a new attempt clears the cause', () async {
+      await insert('rec-1', 'uploading', retryCount: kMaxUploadRetries - 1);
+      await repo.markAsFailed('rec-1', cause: UploadStopCause.noNetwork);
+
+      await repo.markAsUploading('rec-1');
+
+      expect(await causeOf('rec-1'), isNull);
+    });
+
+    for (final (name, requeue) in <(String, Future<void> Function())>[
+      ('the list', () => repo.requeueFailedUploads('proj-1', 'A')),
+      ('the retry button', () => repo.resetRetryCount('rec-1')),
+      ('the sign-in claim', () => repo.requeueExhaustedOf('A')),
+    ]) {
+      test(
+        'putting it back in the queue from $name clears the cause',
+        () async {
+          await insert('rec-1', 'uploading', retryCount: kMaxUploadRetries - 1);
+          await repo.markAsFailed(
+            'rec-1',
+            cause: UploadStopCause.projectRefused,
+          );
+
+          await requeue();
+
+          expect(await causeOf('rec-1'), isNull);
+        },
+      );
+    }
+
+    test('a recording that was sent has no cause', () async {
+      await insert('rec-1', 'failed', retryCount: 1);
+      await repo.markAsFailed('rec-1', cause: UploadStopCause.noNetwork);
+
+      await repo.markAsUploaded('rec-1', 'srv-1', null, DateTime.utc(2026, 5));
+
+      expect(await causeOf('rec-1'), isNull);
+    });
   });
 }

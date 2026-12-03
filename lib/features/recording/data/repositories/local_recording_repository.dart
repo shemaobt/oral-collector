@@ -8,6 +8,7 @@ import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/pending_metadata_field.dart';
 import '../../domain/entities/review_flag.dart';
 import '../../domain/upload_refusal.dart';
+import '../../domain/upload_stop_cause.dart';
 import '../local_recording_entity_to_companion.dart';
 import '../local_recording_to_entity.dart';
 import '../shown_to.dart';
@@ -24,6 +25,7 @@ const _requeueCompanion = LocalRecordingsCompanion(
   uploadStatus: Value('local'),
   retryCount: Value(0),
   lastRetryAt: Value(null),
+  uploadStopCause: Value(null),
 );
 
 bool owesAudio(LocalRecording row) => decodePendingMetadataFields(
@@ -398,7 +400,10 @@ class LocalRecordingRepository {
         await (_db.update(
           _db.localRecordings,
         )..where((t) => t.id.equals(id))).write(
-          const LocalRecordingsCompanion(uploadStatus: Value('uploading')),
+          const LocalRecordingsCompanion(
+            uploadStatus: Value('uploading'),
+            uploadStopCause: Value(null),
+          ),
         );
     return rows > 0;
   }
@@ -418,6 +423,7 @@ class LocalRecordingRepository {
             serverId: Value(serverId),
             gcsUrl: Value(gcsUrl),
             uploadedAt: Value(uploadedAt),
+            uploadStopCause: const Value(null),
           ),
         );
     return rows > 0;
@@ -1160,7 +1166,10 @@ class LocalRecordingRepository {
   /// with a spent budget — queued by [getPendingUploadsOf], refused by the drain,
   /// forever (ENG-377). `failed` therefore always means a retry is still
   /// coming, whatever threw and wherever.
-  Future<bool> markAsFailed(String id) async {
+  Future<bool> markAsFailed(
+    String id, {
+    UploadStopCause cause = UploadStopCause.other,
+  }) async {
     final recording = await getRecordingById(id);
     if (recording == null) return false;
 
@@ -1175,6 +1184,7 @@ class LocalRecordingRepository {
             ),
             retryCount: Value(spent),
             lastRetryAt: Value(DateTime.now()),
+            uploadStopCause: Value(cause.stored),
           ),
         );
     return rows > 0;
