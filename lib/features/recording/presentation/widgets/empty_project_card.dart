@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/router/navigation.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -10,11 +8,13 @@ import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 
-class EmptyProjectCard extends ConsumerWidget {
-  const EmptyProjectCard({super.key});
+class EmptyProjectCard extends StatelessWidget {
+  const EmptyProjectCard({super.key, required this.onRecord});
+
+  final VoidCallback onRecord;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
@@ -51,7 +51,7 @@ class EmptyProjectCard extends ConsumerWidget {
           AppButton(
             label: l10n.nav_record,
             size: HandCutButtonSize.small,
-            onPressed: () => openScreen<void>(context, ref, '/record'),
+            onPressed: onRecord,
           ),
         ],
       ),
