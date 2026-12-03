@@ -73,6 +73,7 @@ class WebImportList extends StatelessWidget {
       ],
     );
     final side = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
         WebImportDrop(onChoose: sending ? null : onChoose, more: true),
@@ -95,7 +96,7 @@ class WebImportList extends StatelessWidget {
                 SizedBox(
                   width: 360,
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 138),
+                    padding: const EdgeInsets.only(top: 36),
                     child: side,
                   ),
                 ),
