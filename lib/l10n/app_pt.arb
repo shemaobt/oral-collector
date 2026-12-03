@@ -197,6 +197,7 @@
   "saveForm_whoTold": "Quem contou?",
   "saveForm_discard": "Descartar gravação",
   "saveForm_discarded": "Gravação descartada",
+  "recording_newPartDiscarded": "Trecho novo descartado",
   "saveForm_later": "Depois",
   "saveForm_laterSpoken": "Depois. A gravação fica em «para salvar»",
   "saveForm_other": "Outro",

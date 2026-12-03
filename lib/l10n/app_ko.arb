@@ -197,6 +197,7 @@
   "saveForm_whoTold": "누가 이야기했나요?",
   "saveForm_discard": "녹음 버리기",
   "saveForm_discarded": "녹음을 버렸어요",
+  "recording_newPartDiscarded": "새 부분을 버렸습니다",
   "saveForm_later": "나중에",
   "saveForm_laterSpoken": "나중에. 녹음은 «저장 대기»에 남아요",
   "saveForm_other": "기타",

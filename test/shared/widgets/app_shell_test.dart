@@ -69,10 +69,10 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
   RecordingState build() => _initial;
 
   @override
-  Future<String?> discardRecording() async {
+  Future<Discarded?> discardRecording() async {
     _discardCallCount++;
     state = const RecordingState();
-    return 'sess-1';
+    return (sessionId: 'sess-1', newPart: false);
   }
 
   @override

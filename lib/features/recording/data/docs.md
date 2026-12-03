@@ -771,6 +771,10 @@ Path: @/lib/features/recording/data
   ~200 ms of added silence at the join, no second compression of the old
   audio), a WAV losslessly then compressed once. The finished file is never
   written over, and is deleted only after the row points at the joined file;
-  a failed join throws and changes nothing.
+  a failed join throws and changes nothing. «Descartar» while it goes on drops only the
+  new part: its pieces go to the trash under a `.part.json` note that the
+  launch reconcile ignores, the row returns to what it was before «Continuar
+  gravando», and «Desfazer» moves the pieces back and lists them after it
+  again. A continued interrupted recording still goes whole to the trash.
 
 Created and maintained by Nori.

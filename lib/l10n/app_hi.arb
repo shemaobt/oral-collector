@@ -197,6 +197,7 @@
   "saveForm_whoTold": "किसने सुनाया?",
   "saveForm_discard": "रिकॉर्डिंग हटाएँ",
   "saveForm_discarded": "रिकॉर्डिंग हटाई गई",
+  "recording_newPartDiscarded": "नया हिस्सा हटा दिया गया",
   "saveForm_later": "बाद में",
   "saveForm_laterSpoken": "बाद में। रिकॉर्डिंग «सहेजने के लिए» में रहेगी",
   "saveForm_other": "अन्य",

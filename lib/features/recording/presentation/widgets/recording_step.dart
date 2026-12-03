@@ -127,19 +127,27 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         (!await showBlockNavigationDialog(context) || !mounted)) {
       return;
     }
-    final discarded = AppLocalizations.of(context).saveForm_discarded;
+    final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
     final trashed = await notifier.discardRecording();
-    if (trashed != null) {
+    if (trashed case (:final sessionId, newPart: true)) {
+      notice.show(
+        l10n.recording_newPartDiscarded,
+        sign: Sign.trash,
+        action: QuickNoticeAction.undo(
+          () => unawaited(notifier.giveBackNewPart(sessionId)),
+        ),
+      );
+    } else if (trashed case (:final sessionId, newPart: false)) {
       Future<void> giveBack() async {
-        final result = await notifier.giveBackDiscarded(trashed);
+        final result = await notifier.giveBackDiscarded(sessionId);
         if (result != null)
           unawaited(router.push('/record-flow', extra: result));
       }
 
       notice.show(
-        discarded,
+        l10n.saveForm_discarded,
         sign: Sign.trash,
         action: QuickNoticeAction.undo(() => unawaited(giveBack())),
       );

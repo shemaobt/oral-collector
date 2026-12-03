@@ -197,6 +197,7 @@
   "saveForm_whoTold": "Siapa yang bercerita?",
   "saveForm_discard": "Buang rekaman",
   "saveForm_discarded": "Rekaman dibuang",
+  "recording_newPartDiscarded": "Bagian baru dibuang",
   "saveForm_later": "Nanti",
   "saveForm_laterSpoken": "Nanti. Rekaman tetap di «untuk disimpan»",
   "saveForm_other": "Lainnya",

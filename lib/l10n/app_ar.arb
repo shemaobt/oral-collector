@@ -197,6 +197,7 @@
   "saveForm_whoTold": "من روى؟",
   "saveForm_discard": "تجاهل التسجيل",
   "saveForm_discarded": "تم تجاهل التسجيل",
+  "recording_newPartDiscarded": "تم تجاهل الجزء الجديد",
   "saveForm_later": "لاحقًا",
   "saveForm_laterSpoken": "لاحقًا. يبقى التسجيل في «للحفظ»",
   "saveForm_other": "آخر",

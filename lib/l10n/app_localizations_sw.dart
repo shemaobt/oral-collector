@@ -655,6 +655,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get saveForm_discarded => 'Rekodi imefutwa';
 
   @override
+  String get recording_newPartDiscarded => 'Sehemu mpya imetupwa';
+
+  @override
   String get saveForm_later => 'Baadaye';
 
   @override

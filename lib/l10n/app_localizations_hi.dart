@@ -651,6 +651,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveForm_discarded => 'रिकॉर्डिंग हटाई गई';
 
   @override
+  String get recording_newPartDiscarded => 'नया हिस्सा हटा दिया गया';
+
+  @override
   String get saveForm_later => 'बाद में';
 
   @override

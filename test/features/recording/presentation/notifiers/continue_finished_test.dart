@@ -176,7 +176,11 @@ void main() {
   Future<RecordingSession?> row() =>
       container.read(recordingSessionRepositoryProvider).getById('s1');
 
-  Future<String> keepFinished(String name, List<int> audio) async {
+  Future<String> keepFinished(
+    String name,
+    List<int> audio, {
+    bool finished = true,
+  }) async {
     final head = '${docs.path}/$name';
     File(head).writeAsBytesSync(audio);
     await db
@@ -190,8 +194,9 @@ void main() {
             userId: const Value('u1'),
             status: const Value('crashed'),
             totalDurationSeconds: const Value(2),
-            finalizedAudioPath: Value(head),
-            finalizedDurationSeconds: const Value(2),
+            segmentPathsJson: Value(jsonEncode(finished ? [] : [head])),
+            finalizedAudioPath: Value(finished ? head : null),
+            finalizedDurationSeconds: Value(finished ? 2 : null),
           ),
         );
     return head;
@@ -337,5 +342,63 @@ void main() {
     final kept = container.read(interruptedSessionsProvider).single;
     expect(kept.totalDuration, const Duration(seconds: 4));
     expect(reported.errors.whereType<FinishedJoinFailed>(), hasLength(1));
+  });
+
+  test(
+    '«Descartar» while going on from a finished recording drops only the '
+    'new part: the recording stays as it was, nothing of it in the trash',
+    () async {
+      final head = await keepFinished('recording_s1.m4a', utf8.encode('OLD'));
+      final before = await row();
+      await goOnFor(2);
+
+      final discarded = await notifier().discardRecording();
+
+      expect(discarded, (sessionId: 's1', newPart: true));
+      expect(await row(), before);
+      expect(File(head).readAsStringSync(), 'OLD');
+      final kept = container.read(interruptedSessionsProvider).single;
+      expect(kept.totalDuration, const Duration(seconds: 2));
+      final trash = Directory('${docs.path}/.trash').listSync();
+      expect(
+        trash.map((f) => f.path),
+        everyElement(isNot(contains('recording_'))),
+      );
+    },
+  );
+
+  test('«Desfazer» gives back the new part, and «Salvar» keeps both', () async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    await goOnFor(2);
+    final discarded = await notifier().discardRecording();
+
+    expect(await notifier().giveBackNewPart(discarded!.sessionId), isTrue);
+
+    final kept = container.read(interruptedSessionsProvider).single;
+    expect(kept.totalDuration, const Duration(seconds: 4));
+    final result = await container
+        .read(interruptedSessionsNotifierProvider.notifier)
+        .save('s1');
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(4, 0.2));
+    expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+    expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
+  });
+
+  test('«Descartar» while going on from an interrupted recording still sends '
+      'all of it to the trash', () async {
+    final piece = await keepFinished(
+      'rec_s1_000.wav',
+      const [],
+      finished: false,
+    );
+    await tone(piece);
+    await goOnFor(2);
+
+    final discarded = await notifier().discardRecording();
+
+    expect(discarded, (sessionId: 's1', newPart: false));
+    expect((await row())!.status, 'discarded');
+    expect(File(piece).existsSync(), isFalse);
   });
 }

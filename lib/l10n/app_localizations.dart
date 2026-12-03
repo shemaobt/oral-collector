@@ -1280,6 +1280,12 @@ abstract class AppLocalizations {
   /// **'Recording discarded'**
   String get saveForm_discarded;
 
+  /// No description provided for @recording_newPartDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'New part discarded'**
+  String get recording_newPartDiscarded;
+
   /// No description provided for @saveForm_later.
   ///
   /// In en, this message translates to:

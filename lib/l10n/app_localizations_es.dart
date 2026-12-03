@@ -666,6 +666,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveForm_discarded => 'Grabación descartada';
 
   @override
+  String get recording_newPartDiscarded => 'Parte nueva descartada';
+
+  @override
   String get saveForm_later => 'Después';
 
   @override
