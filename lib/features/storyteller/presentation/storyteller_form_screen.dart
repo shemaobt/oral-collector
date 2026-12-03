@@ -8,10 +8,16 @@ import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/app_field.dart';
+import '../../../shared/widgets/app_labelled.dart';
 import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../domain/entities/storyteller.dart';
 import 'notifiers/project_storytellers_notifier.dart';
+
+const double _partGap = 18;
+const _sexes = [StorytellerSex.female, StorytellerSex.male];
 
 class StorytellerFormScreen extends ConsumerStatefulWidget {
   const StorytellerFormScreen({
@@ -168,62 +174,60 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(SpacingScale.s20),
           children: [
-            TextFormField(
-              controller: _nameCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.storyteller_speakerName,
+            AppLabelled(
+              label: l10n.storyteller_speakerName,
+              child: AppField(
+                controller: _nameCtrl,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
               ),
-              textCapitalization: TextCapitalization.words,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? l10n.error_generic : null,
             ),
-            const SizedBox(height: SpacingScale.s20),
-            Text(
-              l10n.storyteller_sex,
-              style: Theme.of(context).textTheme.labelLarge,
+            const SizedBox(height: _partGap),
+            AppLabelled(
+              label: l10n.storyteller_sex,
+              child: AppSelector(
+                labels: [l10n.storyteller_sexFemale, l10n.storyteller_sexMale],
+                selectedIndex: switch (_sex) {
+                  StorytellerSex.female => 0,
+                  StorytellerSex.male => 1,
+                  StorytellerSex.unknown || null => null,
+                },
+                onChanged: (i) => setState(() => _sex = _sexes[i]),
+              ),
             ),
-            const SizedBox(height: SpacingScale.s8),
-            SegmentedButton<StorytellerSex>(
-              segments: [
-                ButtonSegment(
-                  value: StorytellerSex.male,
-                  label: Text(l10n.storyteller_sexMale),
-                ),
-                ButtonSegment(
-                  value: StorytellerSex.female,
-                  label: Text(l10n.storyteller_sexFemale),
-                ),
-              ],
-              selected: _sex != null ? {_sex!} : <StorytellerSex>{},
-              emptySelectionAllowed: true,
-              onSelectionChanged: (s) {
-                setState(() => _sex = s.isEmpty ? null : s.first);
-              },
+            const SizedBox(height: _partGap),
+            AppLabelled(
+              label: l10n.storyteller_age,
+              child: AppField(
+                controller: _ageCtrl,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.next,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return null;
+                  final n = int.tryParse(v.trim());
+                  if (n == null || n < 1 || n > 120) {
+                    return l10n.storyteller_ageValidator;
+                  }
+                  return null;
+                },
+              ),
             ),
-            const SizedBox(height: SpacingScale.s20),
-            TextFormField(
-              controller: _ageCtrl,
-              decoration: InputDecoration(labelText: l10n.storyteller_age),
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) return null;
-                final n = int.tryParse(v.trim());
-                if (n == null || n < 1 || n > 120) {
-                  return l10n.storyteller_ageValidator;
-                }
-                return null;
-              },
+            const SizedBox(height: _partGap),
+            AppLabelled(
+              label: l10n.storyteller_location,
+              child: AppField(
+                controller: _locationCtrl,
+                textInputAction: TextInputAction.next,
+              ),
             ),
-            const SizedBox(height: SpacingScale.s20),
-            TextFormField(
-              controller: _locationCtrl,
-              decoration: InputDecoration(labelText: l10n.storyteller_location),
-            ),
-            const SizedBox(height: SpacingScale.s20),
-            TextFormField(
-              controller: _dialectCtrl,
-              decoration: InputDecoration(labelText: l10n.storyteller_dialect),
+            const SizedBox(height: _partGap),
+            AppLabelled(
+              label: l10n.storyteller_dialect,
+              child: AppField(
+                controller: _dialectCtrl,
+                hint: l10n.storyteller_dialectHint,
+              ),
             ),
             const SizedBox(height: SpacingScale.s24),
             if (!widget.isEdit) _buildAcceptanceBlock(context, l10n),
