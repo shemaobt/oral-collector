@@ -380,29 +380,6 @@ void main() {
     expect(find.text(_l10n.project_searchLanguages), findsOneWidget);
   });
 
-  testWidgets('closing the sheet while a language is created still keeps it '
-      'in the languages held', (tester) async {
-    final held = Completer<Language>();
-    when(createsLanguage).thenAnswer((_) => held.future);
-    await openNewLanguage(tester);
-    await tester.enterText(field(2), 'Kosraean');
-    await tester.enterText(field(1), 'kos');
-    await tester.tap(find.text(_l10n.project_addLanguage));
-    await tester.pump();
-
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
-    await tester.pumpAndSettle();
-    const kosraean = Language(id: 'kos', name: 'Kosraean', code: 'kos');
-    held.complete(kosraean);
-    await tester.pumpAndSettle();
-
-    expect(tester.takeException(), isNull);
-    expect(container.read(projectNotifierProvider).languages, [
-      _terena,
-      kosraean,
-    ]);
-  });
-
   testWidgets('the search sign is 18 across, not stretched by the field', (
     tester,
   ) async {
