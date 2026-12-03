@@ -1,21 +1,23 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/router/navigation.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/arrive.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/error_notice.dart';
+import '../../../shared/widgets/row_group.dart';
+import '../../../shared/widgets/screen_foot.dart';
+import '../../../shared/widgets/screen_header.dart';
+import '../../../shared/widgets/still_rows.dart';
+import '../../../shared/widgets/updating_line.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/storyteller.dart';
 import 'notifiers/project_storytellers_notifier.dart';
-import 'widgets/storyteller_tile.dart';
+import 'widgets/storyteller_row.dart';
 
 class StorytellersListScreen extends ConsumerStatefulWidget {
   const StorytellersListScreen({super.key, required this.projectId});
@@ -41,53 +43,47 @@ class _StorytellersListScreenState
     return userId != null && st.createdByUserId == userId;
   }
 
+  bool _arriving = false;
+  bool _asking = true;
+
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      ref
+    Future.microtask(() async {
+      await ref
           .read(projectStorytellersNotifierProvider.notifier)
           .fetch(widget.projectId);
+      if (mounted) setState(() => _asking = false);
     });
-  }
-
-  Future<void> _confirmDelete(Storyteller st) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.storyteller_deleteTitle),
-        content: Text(l10n.storyteller_deleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.common_remove),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    final success = await ref
-        .read(projectStorytellersNotifierProvider.notifier)
-        .delete(st.id);
-
-    if (!mounted) return;
-    if (!success) {
-      final error = ref.read(projectStorytellersNotifierProvider).error;
-      showErrorNotice(context, error ?? l10n.error_generic);
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectStorytellersNotifierProvider);
+    final held = state.projectId == widget.projectId
+        ? state.storytellers
+        : const <Storyteller>[];
+
+    ref.listen<String?>(
+      projectStorytellersNotifierProvider.select((s) => s.projectId),
+      (_, next) {
+        if (next == widget.projectId) return;
+        if (!TickerMode.valuesOf(context).enabled) return;
+        ref
+            .read(projectStorytellersNotifierProvider.notifier)
+            .fetch(widget.projectId);
+      },
+    );
+
+    ref.listen<bool>(
+      projectStorytellersNotifierProvider.select((s) => s.isLoading),
+      (wasLoading, loading) {
+        if (wasLoading != true || loading) return;
+        _arriving = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _arriving = false);
+      },
+    );
 
     ref.listen<bool>(syncNotifierProvider.select((s) => s.isOnline), (
       prev,
@@ -100,83 +96,80 @@ class _StorytellersListScreenState
       }
     });
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft),
-          onPressed: () => popOrGo(context, '/home'),
+    return UpdatingLine(
+      checking: state.isLoading && held.isNotEmpty,
+      child: Scaffold(
+        appBar: ScreenHeader(
+          title: l10n.storyteller_title,
+          onBack: () =>
+              popOrGo(context, '/project/${widget.projectId}/settings'),
         ),
-        title: Text(l10n.storyteller_title),
-        actions: [
-          IconButton(
-            tooltip: l10n.storyteller_addNew,
-            onPressed: () => openScreen<void>(
-              context,
-              ref,
-              '/project/${widget.projectId}/storytellers/new',
+        body: Column(
+          children: [
+            Expanded(child: _body(context, held, state.isLoading, l10n)),
+            ScreenFoot(
+              children: [
+                AppButton(
+                  label: l10n.storyteller_createTitle,
+                  sign: Sign.plus,
+                  onPressed: () => openScreen<void>(
+                    context,
+                    ref,
+                    '/project/${widget.projectId}/storytellers/new',
+                  ),
+                ),
+              ],
             ),
-            icon: const Icon(LucideIcons.plus),
-          ),
-        ],
+          ],
+        ),
       ),
-      body: _buildBody(context, state, l10n),
     );
   }
 
-  Widget _buildBody(
+  Widget _body(
     BuildContext context,
-    dynamic state,
+    List<Storyteller> held,
+    bool loading,
     AppLocalizations l10n,
   ) {
-    if (state.isLoading && state.storytellers.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (state.storytellers.isEmpty) {
-      return EmptyState(
-        icon: LucideIcons.users,
+    final waiting = held.isEmpty && (loading || _asking);
+    if (held.isEmpty && !waiting) {
+      return EmptyState.sign(
+        sign: Sign.people,
         title: l10n.storyteller_empty,
         description: l10n.storyteller_emptyDescription,
+        padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
       );
     }
-
-    return RefreshIndicator(
+    return RefreshIndicator.noSpinner(
       onRefresh: () => ref
           .read(projectStorytellersNotifierProvider.notifier)
           .fetch(widget.projectId),
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(vertical: SpacingScale.s12),
-        itemCount: state.storytellers.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (_, i) {
-          final st = state.storytellers[i] as Storyteller;
-          final canEdit = _canEdit(st);
-          final tile = StorytellerTile(
-            storyteller: st,
-            onTap: canEdit
-                ? () => openScreen<void>(
-                    context,
-                    ref,
-                    '/project/${widget.projectId}/storytellers/${st.id}/edit',
-                  )
-                : null,
-          );
-          if (!canEdit) return tile;
-          return Dismissible(
-            key: ValueKey('storyteller-${st.id}'),
-            direction: DismissDirection.endToStart,
-            confirmDismiss: (_) async {
-              await _confirmDelete(st);
-              return false;
-            },
-            background: Container(
-              color: Theme.of(context).colorScheme.error,
-              alignment: Alignment.centerRight,
-              padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s24),
-              child: const Icon(LucideIcons.trash2, color: AppColors.white),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+        children: [
+          ArriveSwap(waiting: waiting, shapes: const StillRows()),
+          if (held.isNotEmpty)
+            RowGroup(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              children: [
+                for (final (i, st) in held.indexed)
+                  Arrive(
+                    turn: _arriving ? i : null,
+                    child: StorytellerRow(
+                      storyteller: st,
+                      onTap: _canEdit(st)
+                          ? () => openScreen<void>(
+                              context,
+                              ref,
+                              '/project/${widget.projectId}/storytellers/${st.id}/edit',
+                            )
+                          : null,
+                    ),
+                  ),
+              ],
             ),
-            child: tile,
-          );
-        },
+        ],
       ),
     );
   }
