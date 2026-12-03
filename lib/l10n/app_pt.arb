@@ -235,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "Parar",
   "recording_notFound": "Gravação não encontrada",
-  "recording_unknownGenre": "Gênero desconhecido",
   "recording_splitRecording": "Editar Gravação",
   "recording_moveCategory": "Mover Categoria",
   "recording_downloadAudio": "Baixar Áudio",
@@ -420,17 +419,6 @@
       }
     }
   },
-  "import_rejectedFiles": "{count, plural, =1{Ignorado 1 arquivo não suportado ou ilegível: {names}} other{Ignorados {count} arquivos não suportados ou ilegíveis: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 arquivo} other{{count} arquivos}}",
   "@import_countFiles": {
     "placeholders": {
@@ -463,9 +451,6 @@
   "import_didNotOpen": "{count, plural, =1{1 arquivo não abriu: {names}. Use MP3, WAV, M4A ou OGG.} other{{count} arquivos não abriram: {names}. Use MP3, WAV, M4A ou OGG.}}",
   "import_cannotPlay": "{count, plural, =1{{names} não abriu. Salve de novo como WAV comum ou M4A.} other{{count} arquivos não abriram: {names}. Salve de novo como WAV comum ou M4A.}}",
   "import_tooLarge": "{count, plural, =1{1 arquivo passou de 2 GB: {names}.} other{{count} arquivos passaram de 2 GB: {names}.}}",
-  "import_rejectedTooLarge": "{count, plural, =1{Ignorado 1 arquivo maior que 10 GB: {names}} other{Ignorados {count} arquivos maiores que 10 GB: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{Ignorado 1 arquivo com codec de áudio não suportado: {names}. Reexporte como PCM WAV ou M4A.} other{Ignorados {count} arquivos com codec de áudio não suportado: {names}. Reexporte como PCM WAV ou M4A.}}",
-  "import_rejectedUnreadable": "{count, plural, =1{Ignorado 1 arquivo ilegível: {names}} other{Ignorados {count} arquivos ilegíveis: {names}}}",
   "recording_resumePromptTitle": "Retomar envio interrompido",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) não terminou de subir. Continue de onde parou.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) não terminou de subir. Escolha o mesmo arquivo de novo para continuar.",
@@ -762,7 +747,6 @@
   "recording_addAlternative": "Adicionar classificação alternativa",
   "recording_removeSecondary": "Remover classificação alternativa",
   "recording_secondaryRemoved": "Classificação alternativa removida",
-  "recording_secondaryUpdated": "Classificação alternativa atualizada",
   "recording_secondaryCollisionBanner": "Esta gravação tem as classificações primária e secundária iguais. Limpe a secundária ou altere a primária para sincronizar.",
   "recording_clearSecondary": "Limpar secundária",
   "recording_unclassified": "Não Classificado",
@@ -841,13 +825,14 @@
   "recording_finalizationFailedBodyPipeline": "Não foi possível terminar de processar esta gravação. Ela está guardada nas suas gravações não salvas.",
   "recording_finalizationErrorBack": "Voltar",
   "recording_discardAndReturn": "Descartar e voltar",
-  "recording_savingRecording": "Salvando gravação…",
+  "recording_savingRecording": "Salvando",
   "recording_processingYourAudio": "Processando seu áudio",
-  "recording_dontCloseSaveNext": "Não feche — vamos abrir a tela de salvar em seguida.",
+  "recording_dontCloseSaveNext": "Não feche o app. A ficha abre em seguida.",
   "recording_stageShortFinalizing": "FINALIZANDO",
   "recording_stageShortCombining": "COMBINANDO",
   "recording_stageShortCompressing": "COMPRIMINDO",
-  "recording_savingPleaseWait": "Salvando sua gravação — aguarde um momento.",
+  "recording_savedQualityReduced": "Salva. O som pode ter perdido qualidade.",
+  "recording_savingPleaseWait": "Salvando a gravação. Espere um pouco.",
   "profile_defaultMicrophone": "Microfone padrão",
   "profile_systemDefault": "Padrão do sistema",
   "settings_deviceStorageTitle": "Armazenamento do dispositivo",
@@ -1126,5 +1111,6 @@
   "recording_recordedOn": "Gravado em",
   "recording_part": "Parte",
   "recording_partOfCount": "{index} de {count}",
-  "recording_splitOrigin": "Dividida de"
+  "recording_splitOrigin": "Dividida de",
+  "recording_alsoClassifiedAsLine": "Também classificada como {classification}"
 }

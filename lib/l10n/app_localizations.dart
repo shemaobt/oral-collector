@@ -1466,12 +1466,6 @@ abstract class AppLocalizations {
   /// **'Recording not found'**
   String get recording_notFound;
 
-  /// No description provided for @recording_unknownGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown genre'**
-  String get recording_unknownGenre;
-
   /// No description provided for @recording_splitRecording.
   ///
   /// In en, this message translates to:
@@ -2348,12 +2342,6 @@ abstract class AppLocalizations {
   /// **'Supported formats: {formats}. Unsupported or unreadable files are skipped.'**
   String import_supportedFormats(String formats);
 
-  /// No description provided for @import_rejectedFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Skipped 1 unsupported or unreadable file: {names}} other{Skipped {count} unsupported or unreadable files: {names}}}'**
-  String import_rejectedFiles(int count, String names);
-
   /// No description provided for @import_countFiles.
   ///
   /// In en, this message translates to:
@@ -2419,24 +2407,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 file was over 2 GB: {names}.} other{{count} files were over 2 GB: {names}.}}'**
   String import_tooLarge(int count, String names);
-
-  /// No description provided for @import_rejectedTooLarge.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Skipped 1 file over 10 GB: {names}} other{Skipped {count} files over 10 GB: {names}}}'**
-  String import_rejectedTooLarge(int count, String names);
-
-  /// No description provided for @import_rejectedUnsupportedCodec.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Skipped 1 file with an unsupported audio codec: {names}. Re-export as PCM WAV or M4A.} other{Skipped {count} files with unsupported audio codecs: {names}. Re-export as PCM WAV or M4A.}}'**
-  String import_rejectedUnsupportedCodec(int count, String names);
-
-  /// No description provided for @import_rejectedUnreadable.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Skipped 1 unreadable file: {names}} other{Skipped {count} unreadable files: {names}}}'**
-  String import_rejectedUnreadable(int count, String names);
 
   /// No description provided for @recording_resumePromptTitle.
   ///
@@ -4190,12 +4160,6 @@ abstract class AppLocalizations {
   /// **'Alternative classification removed'**
   String get recording_secondaryRemoved;
 
-  /// No description provided for @recording_secondaryUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Alternative classification updated'**
-  String get recording_secondaryUpdated;
-
   /// No description provided for @recording_secondaryCollisionBanner.
   ///
   /// In en, this message translates to:
@@ -4499,7 +4463,7 @@ abstract class AppLocalizations {
   /// Headline shown under the timer while audio is being finalized after stop
   ///
   /// In en, this message translates to:
-  /// **'Saving recording…'**
+  /// **'Saving'**
   String get recording_savingRecording;
 
   /// Title of the inline status card shown in place of pause/stop controls during finalization
@@ -4511,7 +4475,7 @@ abstract class AppLocalizations {
   /// Body copy reassuring the user that the save screen will appear automatically
   ///
   /// In en, this message translates to:
-  /// **'Don\'t close — we\'ll open the save screen next.'**
+  /// **'Don\'t close the app. The form opens next.'**
   String get recording_dontCloseSaveNext;
 
   /// Short uppercase tag shown on the right of the inline finalization card
@@ -4532,10 +4496,16 @@ abstract class AppLocalizations {
   /// **'COMPRESSING'**
   String get recording_stageShortCompressing;
 
+  /// Quick notice when a stopped recording was saved with reduced sound quality
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. The sound may have lost quality.'**
+  String get recording_savedQualityReduced;
+
   /// Snackbar shown when the user taps a navigation tab while audio is being finalized
   ///
   /// In en, this message translates to:
-  /// **'Saving your recording — please wait a moment.'**
+  /// **'Saving the recording. Wait a moment.'**
   String get recording_savingPleaseWait;
 
   /// No description provided for @profile_defaultMicrophone.
@@ -5893,6 +5863,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Split from'**
   String get recording_splitOrigin;
+
+  /// No description provided for @recording_alsoClassifiedAsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Also classified as {classification}'**
+  String recording_alsoClassifiedAsLine(String classification);
 }
 
 class _AppLocalizationsDelegate

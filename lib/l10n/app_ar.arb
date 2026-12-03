@@ -235,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "إيقاف",
   "recording_notFound": "التسجيل غير موجود",
-  "recording_unknownGenre": "نوع غير معروف",
   "recording_splitRecording": "تحرير التسجيل",
   "recording_moveCategory": "نقل الفئة",
   "recording_downloadAudio": "تحميل الصوت",
@@ -405,17 +404,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{تم تخطي ملف واحد غير مدعوم أو غير قابل للقراءة: {names}} other{تم تخطي {count} ملفات غير مدعومة أو غير قابلة للقراءة: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -732,7 +720,6 @@
   "recording_addAlternative": "إضافة تصنيف بديل",
   "recording_removeSecondary": "إزالة التصنيف البديل",
   "recording_secondaryRemoved": "تمت إزالة التصنيف البديل",
-  "recording_secondaryUpdated": "تم تحديث التصنيف البديل",
   "recording_secondaryCollisionBanner": "هذا التسجيل له نفس التصنيف الأساسي والثانوي. امسح الثانوي أو غيّر الأساسي للمزامنة.",
   "recording_clearSecondary": "مسح الثانوي",
   "recording_unclassified": "غير مصنف",
@@ -811,13 +798,14 @@
   "recording_finalizationFailedBodyPipeline": "لم نتمكن من إنهاء معالجة هذا التسجيل. إنه محفوظ ضمن تسجيلاتك غير المحفوظة.",
   "recording_finalizationErrorBack": "رجوع",
   "recording_discardAndReturn": "تجاهل والعودة",
-  "recording_savingRecording": "جارٍ حفظ التسجيل…",
+  "recording_savingRecording": "جارٍ الحفظ",
   "recording_processingYourAudio": "جارٍ معالجة الصوت",
-  "recording_dontCloseSaveNext": "لا تغلق التطبيق — سنفتح شاشة الحفظ بعد قليل.",
+  "recording_dontCloseSaveNext": "لا تغلق التطبيق. ستُفتح البطاقة بعد ذلك.",
   "recording_stageShortFinalizing": "الإنهاء",
   "recording_stageShortCombining": "الدمج",
   "recording_stageShortCompressing": "الضغط",
-  "recording_savingPleaseWait": "جارٍ حفظ تسجيلك — يرجى الانتظار لحظة.",
+  "recording_savedQualityReduced": "تم الحفظ. ربما فقد الصوت بعض جودته.",
+  "recording_savingPleaseWait": "جارٍ حفظ التسجيل. انتظر قليلاً.",
   "profile_defaultMicrophone": "الميكروفون الافتراضي",
   "profile_systemDefault": "الافتراضي للنظام",
   "settings_deviceStorageTitle": "مساحة تخزين الجهاز",
@@ -1103,9 +1091,6 @@
   "import_tooLarge": "{count, plural, =1{تجاوز ملف واحد 2 GB: {names}.} =2{تجاوز ملفان 2 GB: {names}.} few{تجاوزت {count} ملفات 2 GB: {names}.} many{تجاوز {count} ملفًا 2 GB: {names}.} other{تجاوز {count} ملفًا 2 GB: {names}.}}",
   "import_dropHint": "أسقط ملفات الصوت للاستيراد",
   "import_largeFileWarning": "ملف كبير ({size}). أبقِ هذه التبويبة مفتوحة حتى ينتهي الرفع.",
-  "import_rejectedTooLarge": "{count, plural, =1{تم تخطي ملف واحد يتجاوز 10 غيغابايت: {names}} other{تم تخطي {count} ملفات تتجاوز 10 غيغابايت: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{تم تخطي ملف واحد غير قابل للقراءة: {names}} other{تم تخطي {count} ملفات غير قابلة للقراءة: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{تم تخطي ملف واحد بترميز صوتي غير مدعوم: {names}. أعد تصديره بصيغة PCM WAV أو M4A.} other{تم تخطي {count} ملفات بترميزات صوتية غير مدعومة: {names}. أعد تصديرها بصيغة PCM WAV أو M4A.}}",
   "recording_resumePromptTitle": "استئناف الرفع المتوقف",
   "recording_resumePromptBodyStored": "لم يكتمل رفع \"{name}\" ({size}). تابع من حيث توقف.",
   "recording_resumePromptBodyPickFile": "لم يكتمل رفع \"{name}\" ({size}). اختر الملف نفسه مرة أخرى للمتابعة.",
@@ -1178,5 +1163,6 @@
   "recording_recordedOn": "تاريخ التسجيل",
   "recording_part": "الجزء",
   "recording_partOfCount": "{index} من {count}",
-  "recording_splitOrigin": "مقسّم من"
+  "recording_splitOrigin": "مقسّم من",
+  "recording_alsoClassifiedAsLine": "مصنّف أيضًا كـ {classification}"
 }

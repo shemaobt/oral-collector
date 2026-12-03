@@ -232,6 +232,21 @@ class _QuickNoticeFloorState extends State<QuickNoticeFloor> {
   Widget build(BuildContext context) => widget.child;
 }
 
+Duration _stayFor(String sentence, bool acts) {
+  final extra = math.max(
+    0,
+    sentence.characters.length - MotionScale.noticeShortLength,
+  );
+  final read =
+      MotionScale.noticeStay + MotionScale.noticeStayPerCharacter * extra;
+  final capped = read > MotionScale.noticeStayMax
+      ? MotionScale.noticeStayMax
+      : read;
+  return acts && capped < MotionScale.noticeStayAction
+      ? MotionScale.noticeStayAction
+      : capped;
+}
+
 class _QuickNotice extends StatefulWidget {
   const _QuickNotice({
     required this.sentence,
@@ -283,12 +298,7 @@ class _QuickNoticeState extends State<_QuickNotice>
 
   void _onStatus(AnimationStatus status) {
     if (status == AnimationStatus.completed) {
-      _stay = Timer(
-        widget.onAct == null
-            ? MotionScale.noticeStay
-            : MotionScale.noticeStayAction,
-        _leave,
-      );
+      _stay = Timer(_stayFor(widget.sentence, widget.onAct != null), _leave);
     } else if (status == AnimationStatus.dismissed) {
       widget.onGone();
     }

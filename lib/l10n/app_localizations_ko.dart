@@ -753,9 +753,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_notFound => '녹음을 찾을 수 없습니다';
 
   @override
-  String get recording_unknownGenre => '알 수 없는 장르';
-
-  @override
   String get recording_splitRecording => '녹음 편집';
 
   @override
@@ -1284,17 +1281,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '지원되지 않거나 읽을 수 없는 파일 $count개 건너뜀: $names',
-      one: '지원되지 않거나 읽을 수 없는 파일 1개 건너뜀: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1373,40 +1359,6 @@ class AppLocalizationsKo extends AppLocalizations {
       locale: localeName,
       other: '파일 $count개가 2GB를 넘었습니다: $names.',
       one: '파일 1개가 2GB를 넘었습니다: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '10GB가 넘는 파일 $count개 건너뜀: $names',
-      one: '10GB가 넘는 파일 1개 건너뜀: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '지원되지 않는 오디오 코덱이 포함된 파일 $count개 건너뜀: $names. PCM WAV 또는 M4A로 다시 내보내세요.',
-      one: '지원되지 않는 오디오 코덱이 포함된 파일 1개 건너뜀: $names. PCM WAV 또는 M4A로 다시 내보내세요.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '읽을 수 없는 파일 $count개 건너뜀: $names',
-      one: '읽을 수 없는 파일 1개 건너뜀: $names',
     );
     return '$_temp0';
   }
@@ -2367,9 +2319,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_secondaryRemoved => '대체 분류가 제거되었습니다';
 
   @override
-  String get recording_secondaryUpdated => '대체 분류가 업데이트되었습니다';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       '이 녹음의 기본 및 보조 분류가 동일합니다. 동기화하려면 보조를 지우거나 기본을 변경하세요.';
 
@@ -2542,13 +2491,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_discardAndReturn => '버리고 돌아가기';
 
   @override
-  String get recording_savingRecording => '녹음 저장 중…';
+  String get recording_savingRecording => '저장 중';
 
   @override
   String get recording_processingYourAudio => '오디오 처리 중';
 
   @override
-  String get recording_dontCloseSaveNext => '닫지 마세요 — 곧 저장 화면이 열립니다.';
+  String get recording_dontCloseSaveNext => '앱을 닫지 마세요. 곧 기록지가 열려요.';
 
   @override
   String get recording_stageShortFinalizing => '마무리 중';
@@ -2560,7 +2509,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_stageShortCompressing => '압축 중';
 
   @override
-  String get recording_savingPleaseWait => '녹음을 저장하는 중입니다 — 잠시만 기다려 주세요.';
+  String get recording_savedQualityReduced => '저장했어요. 음질이 떨어졌을 수 있어요.';
+
+  @override
+  String get recording_savingPleaseWait => '녹음을 저장하는 중이에요. 잠시만 기다려 주세요.';
 
   @override
   String get profile_defaultMicrophone => '기본 마이크';
@@ -3410,4 +3362,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => '분할 원본';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return '추가 분류: $classification';
+  }
 }

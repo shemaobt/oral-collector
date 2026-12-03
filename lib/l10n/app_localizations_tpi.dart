@@ -769,9 +769,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_notFound => 'Rekoding i no stap';
 
   @override
-  String get recording_unknownGenre => 'Kain i no save';
-
-  @override
   String get recording_splitRecording => 'Stretim Rekoding';
 
   @override
@@ -1322,17 +1319,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Lusim $count fail i no orait o i no redim: $names',
-      one: 'Lusim 1 fail i no orait o i no redim: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1412,41 +1398,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       locale: localeName,
       other: '$count fail i winim 2 GB: $names.',
       one: '1 fail i winim 2 GB: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Skipim $count fail bikpela tumas long 10 GB: $names',
-      one: 'Skipim 1 fail bikpela tumas long 10 GB: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Skipim $count fail wantaim odio kodek i no inap: $names. Ekspot gen olsem PCM WAV o M4A.',
-      one:
-          'Skipim 1 fail wantaim odio kodek i no inap: $names. Ekspot gen olsem PCM WAV o M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Skipim $count fail i no inap kaunim: $names',
-      one: 'Skipim 1 fail i no inap kaunim: $names',
     );
     return '$_temp0';
   }
@@ -2437,9 +2388,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_secondaryRemoved => 'Rausim pinis narapela klasifikesen';
 
   @override
-  String get recording_secondaryUpdated => 'Narapela klasifikesen i nupela';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'Dispela rekoding i gat wankain primary na sekondari klasifikesen. Klinim sekondari o senisim primary bilong sinkronaisim.';
 
@@ -2622,7 +2570,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_discardAndReturn => 'Lusim na go bek';
 
   @override
-  String get recording_savingRecording => 'Wok long sevim rekoding…';
+  String get recording_savingRecording => 'I sevim';
 
   @override
   String get recording_processingYourAudio =>
@@ -2630,7 +2578,7 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_dontCloseSaveNext =>
-      'No ken pasim — bihain mipela bai opim skrin bilong sevim.';
+      'Noken pasim ep. Pom bai i op bihain liklik.';
 
   @override
   String get recording_stageShortFinalizing => 'PINISIM';
@@ -2642,8 +2590,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_stageShortCompressing => 'PRESIM';
 
   @override
+  String get recording_savedQualityReduced =>
+      'Em i sevim pinis. Ating saun i no gutpela olsem bipo.';
+
+  @override
   String get recording_savingPleaseWait =>
-      'Wok long sevim rekoding bilong yu — plis wet liklik.';
+      'Mipela i sevim rekoding. Wet liklik.';
 
   @override
   String get profile_defaultMicrophone => 'Defolt maikrofon';
@@ -3524,4 +3476,9 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Brukim long';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Tu ol i klasifaim olsem $classification';
+  }
 }
