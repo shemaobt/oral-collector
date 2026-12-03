@@ -19,6 +19,7 @@ LocalRecordingEntity _recording(
   String uploadStatus = 'uploaded',
   String? title,
   String genreId = 'g',
+  DateTime? uploadedAt,
 }) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
@@ -35,12 +36,14 @@ LocalRecordingEntity _recording(
   createdAt: recordedAt,
   retryCount: 0,
   uploadedBytes: 0,
+  uploadedAt: uploadedAt,
 );
 
 Future<void> _pump(
   WidgetTester tester,
   LocalRecordingEntity recording, {
   String? register,
+  DateTime Function() now = DateTime.now,
 }) async {
   await pumpAtTextScale(
     tester,
@@ -52,6 +55,7 @@ Future<void> _pump(
       subcategoryName: 'Assembly',
       registerName: register,
       onBack: () {},
+      now: now,
     ),
   );
   await tester.pump();
@@ -67,6 +71,21 @@ void main() {
     );
 
     expect(find.text(en.sendState_onDevice), findsOneWidget);
+  });
+
+  group('a sent recording says when it was sent', () {
+    for (final (name, sentAt, line) in [
+      ('hours ago', DateTime(2026, 12, 2, 13).toUtc(), 'Sent · 2 h ago'),
+      ('days ago, by its date', DateTime(2026, 11, 3, 9), 'Sent · Nov 3'),
+      ('alone when the time is unknown', null, 'Sent'),
+    ]) {
+      testWidgets(name, (tester) async {
+        final recording = _recording(DateTime(2026, 11, 2), uploadedAt: sentAt);
+        await _pump(tester, recording, now: () => DateTime(2026, 12, 2, 15));
+
+        expect(find.text(line), findsOneWidget);
+      });
+    }
   });
 
   testWidgets('a recording that needs the person has no state line', (

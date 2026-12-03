@@ -22,6 +22,7 @@ LocalRecordingEntity localRecordingToEntity(LocalRecording row) {
     uploadStatus: row.uploadStatus,
     serverId: row.serverId,
     gcsUrl: row.gcsUrl,
+    uploadedAt: row.uploadedAt,
     registerId: row.registerId,
     secondaryGenreId: row.secondaryGenreId,
     secondarySubcategoryId: row.secondarySubcategoryId,

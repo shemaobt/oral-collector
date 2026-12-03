@@ -407,6 +407,7 @@ class LocalRecordingRepository {
     String id,
     String serverId,
     String? gcsUrl,
+    DateTime uploadedAt,
   ) async {
     final rows =
         await (_db.update(
@@ -416,6 +417,7 @@ class LocalRecordingRepository {
             uploadStatus: const Value('uploaded'),
             serverId: Value(serverId),
             gcsUrl: Value(gcsUrl),
+            uploadedAt: Value(uploadedAt),
           ),
         );
     return rows > 0;

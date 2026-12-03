@@ -30,6 +30,7 @@ class LocalRecordingEntity {
   final String uploadStatus;
   final String? serverId;
   final String? gcsUrl;
+  final DateTime? uploadedAt;
   final String? registerId;
   final String? secondaryGenreId;
   final String? secondarySubcategoryId;
@@ -92,6 +93,7 @@ class LocalRecordingEntity {
     required this.uploadStatus,
     this.serverId,
     this.gcsUrl,
+    this.uploadedAt,
     this.registerId,
     this.secondaryGenreId,
     this.secondarySubcategoryId,
@@ -141,6 +143,7 @@ class LocalRecordingEntity {
     String? uploadStatus,
     Object? serverId = _sentinel,
     Object? gcsUrl = _sentinel,
+    Object? uploadedAt = _sentinel,
     Object? registerId = _sentinel,
     Object? secondaryGenreId = _sentinel,
     Object? secondarySubcategoryId = _sentinel,
@@ -178,6 +181,7 @@ class LocalRecordingEntity {
       uploadStatus: uploadStatus ?? this.uploadStatus,
       serverId: _orKeep(serverId, this.serverId),
       gcsUrl: _orKeep(gcsUrl, this.gcsUrl),
+      uploadedAt: _orKeep(uploadedAt, this.uploadedAt),
       registerId: _orKeep(registerId, this.registerId),
       secondaryGenreId: _orKeep(secondaryGenreId, this.secondaryGenreId),
       secondarySubcategoryId: _orKeep(
@@ -259,6 +263,7 @@ class LocalRecordingEntity {
       other.storytellerName == storytellerName &&
       other.serverId == serverId &&
       other.gcsUrl == gcsUrl &&
+      other.uploadedAt == uploadedAt &&
       other.cleaningStatus == cleaningStatus &&
       other.retryCount == retryCount &&
       other.resumableSessionUri == resumableSessionUri &&
@@ -313,6 +318,7 @@ class LocalRecordingEntity {
     storytellerName,
     serverId,
     gcsUrl,
+    uploadedAt,
     registerId,
     secondaryGenreId,
     secondarySubcategoryId,

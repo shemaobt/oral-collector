@@ -494,7 +494,12 @@ class SyncEngineImpl implements SyncEngine {
       final confirmData = decodeObject(confirmResponse);
       final gcsUrl = readStringOrNull(confirmData, 'gcs_url');
 
-      await _recordingRepo.markAsUploaded(id, serverId, gcsUrl);
+      await _recordingRepo.markAsUploaded(
+        id,
+        serverId,
+        gcsUrl,
+        _sendTimeOf(confirmData) ?? _now(),
+      );
 
       if (deleteAfterUpload && !kIsWeb) {
         await file_ops.deleteFile(resolvedPath);
@@ -530,6 +535,14 @@ class SyncEngineImpl implements SyncEngine {
     }
     return _UploadOutcome.failed;
   }
+
+  /// Only shown to the person, so an answer that does not parse falls back to
+  /// the device clock instead of failing a send the server already accepted.
+  static DateTime? _sendTimeOf(Map<String, dynamic> confirmData) =>
+      switch (confirmData['uploaded_at']) {
+        final String at => DateTime.tryParse(at),
+        _ => null,
+      };
 
   /// Each new automatic name is stored before it is sent, so a lost answer is
   /// still found as this device's own recording.

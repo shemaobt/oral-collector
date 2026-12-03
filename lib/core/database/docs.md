@@ -49,6 +49,10 @@ Path: @/lib/core/database
   seconds, while the person has not changed it; the send queue renames from it
   when the server refuses that name. Rows from before v16 come out `null`, so
   they keep the person's path.
+- ENG-3379 added `LocalRecordings.uploadedAt` at v17 (additive `from16To17`,
+  nullable, no back-fill): the last time the server accepted an audio for the
+  recording. Rows from before v17 come out `null` and the page says «Enviada»
+  alone; the app never invents a time.
 
 ### How it fits into the larger codebase
 
@@ -83,7 +87,7 @@ Path: @/lib/core/database
 ### Core Implementation
 
 - `AppDatabase` is annotated with `@DriftDatabase(tables: [...])` and exposes
-  the current `schemaVersion` (16). `AppDatabase.forTesting(e)` takes an
+  the current `schemaVersion` (17). `AppDatabase.forTesting(e)` takes an
   explicit executor and is the entry point the migration tests and an in-memory
   `NativeDatabase.memory()` use.
 - `MigrationStrategy` has two callbacks:
@@ -144,6 +148,8 @@ Path: @/lib/core/database
     status keeps every value at v15, with both owner columns `null`.
     (ENG-3289) a v15 database holding a typed name, a minute-only name and a
     `failed_conflict` row keeps every value at v16, none marked automatic.
+    (ENG-3379) a v16 database holding a local, a sent and a failed row keeps
+    every field at v17, none with a send time.
   - [/test/core/database/migration_interruption_test.dart](../../../test/core/database/migration_interruption_test.dart) —
     the durability half (ENG-425). It seeds a real file at an old version, kills
     the migration mid-flight with a `QueryInterceptor` that throws on a chosen
