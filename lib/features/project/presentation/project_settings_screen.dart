@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
@@ -24,10 +25,10 @@ import '../data/providers.dart';
 import '../domain/entities/project.dart';
 import '../domain/entities/project_member.dart';
 import '../domain/entities/project_stats.dart';
-import '../domain/entities/project_update.dart';
 import 'notifiers/member_notifier.dart';
 import 'notifiers/project_notifier.dart';
 import 'open_with_project_active.dart';
+import 'widgets/edit_project_sheet.dart';
 import 'widgets/member_list.dart';
 import 'widgets/project_doors.dart';
 import 'widgets/project_numbers.dart';
@@ -44,12 +45,6 @@ class ProjectSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
-
-  bool _isEdited = false;
-  bool _isSaving = false;
   Project? _project;
 
   /// Kept apart from [_project] because the review-flag counters have no home
@@ -124,82 +119,10 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       setState(() {
         _project = enriched;
         _stats = stats;
-        _nameController.text = enriched.name;
-        _descriptionController.text = enriched.description ?? '';
       });
     } on Exception catch (e) {
       if (!mounted) return;
       showErrorNotice(context, e);
-    }
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    super.dispose();
-  }
-
-  void _onFieldChanged() {
-    if (_project == null) return;
-    final nameChanged = _nameController.text.trim() != _project!.name;
-    final descChanged =
-        _descriptionController.text.trim() != (_project!.description ?? '');
-    setState(() {
-      _isEdited = nameChanged || descChanged;
-    });
-  }
-
-  Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _isSaving = true);
-
-    final newName = _nameController.text.trim();
-    final newDesc = _descriptionController.text.trim();
-    final descChanged = newDesc != (_project!.description ?? '');
-
-    final update = ProjectUpdate(
-      name: newName != _project!.name ? newName : null,
-      description: descChanged && newDesc.isNotEmpty ? newDesc : null,
-      clearDescription: descChanged && newDesc.isEmpty,
-    );
-
-    if (update.isEmpty) {
-      setState(() => _isSaving = false);
-      return;
-    }
-
-    try {
-      await ref
-          .read(projectNotifierProvider.notifier)
-          .updateProject(widget.projectId, update);
-      if (!mounted) return;
-
-      final updatedState = ref.read(projectNotifierProvider);
-      if (updatedState.error != null) {
-        showErrorNotice(context, updatedState.error!);
-        return;
-      }
-
-      final updated = updatedState.projects
-          .where((p) => p.id == widget.projectId)
-          .firstOrNull;
-      if (updated != null) {
-        setState(() {
-          _project = updated;
-          _isEdited = false;
-        });
-      }
-
-      showQuickNotice(
-        context,
-        AppLocalizations.of(context).projectSettings_updated,
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
     }
   }
 
@@ -275,6 +198,24 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     }
   }
 
+  void _edit() {
+    unawaited(
+      showEditProjectSheet(
+        context,
+        project: _project!,
+        onSaved: (name, description) {
+          if (!mounted) return;
+          setState(
+            () => _project = _project!.withDetails(
+              name: name,
+              description: description,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -304,74 +245,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
             : const Center(child: CircularProgressIndicator()),
       );
     }
-
-    final detailsColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (_isManager) ...[
-          Text(
-            l10n.projectSettings_details,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s12),
-          TextFormField(
-            controller: _nameController,
-            decoration: InputDecoration(
-              labelText: l10n.project_projectName,
-              prefixIcon: const Icon(LucideIcons.folderOpen, size: 18),
-            ),
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return l10n.project_projectNameRequired;
-              }
-              return null;
-            },
-            onChanged: (_) => _onFieldChanged(),
-          ),
-          const SizedBox(height: SpacingScale.s12),
-          TextFormField(
-            controller: _descriptionController,
-            decoration: InputDecoration(
-              labelText: l10n.project_description,
-              prefixIcon: const Icon(LucideIcons.fileText, size: 18),
-              alignLabelWithHint: true,
-            ),
-            maxLines: 3,
-            onChanged: (_) => _onFieldChanged(),
-          ),
-          const SizedBox(height: SpacingScale.s16),
-          AnimatedOpacity(
-            opacity: _isEdited ? 1.0 : 0.0,
-            duration: context.motion.fast,
-            child: SizedBox(
-              height: 44,
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _isEdited && !_isSaving ? _save : null,
-                icon: _isSaving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.white,
-                        ),
-                      )
-                    : const Icon(LucideIcons.save, size: 16),
-                label: Text(
-                  _isSaving
-                      ? l10n.projectSettings_saving
-                      : l10n.projectSettings_saveChanges,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
 
     final teamColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,63 +287,72 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     final project = _project!;
     return Scaffold(
       body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, SpacingScale.s48),
-            children: [
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, SpacingScale.s48),
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(4),
+              child: SizedBox(
+                height: 48,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: RoundButton.sign(
+                    sign: Sign.back,
+                    semanticLabel: MaterialLocalizations.of(
+                      context,
+                    ).backButtonTooltip,
+                    onPressed: () => popOrGo(context, '/home'),
+                    size: RoundButtonSize.small,
+                    tone: RoundButtonTone.resting,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            ProjectPageHead(project: project),
+            if (_isManager) ...[
+              const SizedBox(height: SpacingScale.s4),
               Padding(
-                padding: const EdgeInsets.all(4),
-                child: SizedBox(
-                  height: 48,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: RoundButton.sign(
-                      sign: Sign.back,
-                      semanticLabel: MaterialLocalizations.of(
-                        context,
-                      ).backButtonTooltip,
-                      onPressed: () => popOrGo(context, '/home'),
-                      size: RoundButtonSize.small,
-                      tone: RoundButtonTone.resting,
-                    ),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AppButton(
+                    label: l10n.projectSettings_edit,
+                    sign: Sign.pencil,
+                    tone: HandCutButtonTone.quiet,
+                    size: HandCutButtonSize.small,
+                    onPressed: _edit,
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
-              ProjectPageHead(project: project),
-              const SizedBox(height: 18),
-              ProjectNumbers(
-                project: project,
-                withoutRecord: _stats?.recordingsWithReviewFlags,
-                onIncomplete: () => unawaited(
-                  openWithProjectActive(
-                    context,
-                    ref,
-                    project,
-                    '/recordings?view=missing',
-                    backTo: '/project/${project.id}/settings',
-                    beforeOpen: _showEveryMissing,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              ProjectDoors(
-                storytellerCount: project.storytellerCount,
-                onStorytellers: () => openScreen<void>(
+            ],
+            const SizedBox(height: 18),
+            ProjectNumbers(
+              project: project,
+              withoutRecord: _stats?.recordingsWithReviewFlags,
+              onIncomplete: () => unawaited(
+                openWithProjectActive(
                   context,
                   ref,
-                  '/project/${widget.projectId}/storytellers',
+                  project,
+                  '/recordings?view=missing',
+                  backTo: '/project/${project.id}/settings',
+                  beforeOpen: _showEveryMissing,
                 ),
               ),
-              if (_isManager) ...[
-                const SizedBox(height: SpacingScale.s28),
-                detailsColumn,
-              ],
-              const SizedBox(height: SpacingScale.s28),
-              teamColumn,
-            ],
-          ),
+            ),
+            const SizedBox(height: 18),
+            ProjectDoors(
+              storytellerCount: project.storytellerCount,
+              onStorytellers: () => openScreen<void>(
+                context,
+                ref,
+                '/project/${widget.projectId}/storytellers',
+              ),
+            ),
+            const SizedBox(height: SpacingScale.s28),
+            teamColumn,
+          ],
         ),
       ),
     );
