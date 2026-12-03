@@ -1155,7 +1155,7 @@
   "paraSalvar_discardAllTitle": "{count, plural, =1{Rausim dispela rekoding?} other{Rausim {count} rekoding?}}",
   "paraSalvar_cannotUndo": "Yu no inap senisim bek.",
   "paraSalvar_discarded": "{count, plural, =1{Rekoding i go pinis} other{{count} rekoding i go pinis}}",
-  "recording_aboutTitle": "Tok piksa",
+  "recording_aboutTitle": "Toktok long en",
   "recording_fileDetails": "Ol samting bilong fail",
   "recording_recordedOn": "Rekodim long",
   "recording_part": "Hap",
