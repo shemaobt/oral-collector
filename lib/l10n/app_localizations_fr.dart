@@ -1661,12 +1661,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_deleteAccountConfirm => 'Confirmer la Suppression';
 
   @override
+  String get profile_deleteAccountTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'Impossible de supprimer le compte. Réessayez.';
+
+  @override
   String get profile_deleteAccountWarning =>
       'Cette action est permanente et irréversible. Votre compte sera supprimé, mais vos enregistrements téléchargés seront conservés pour les projets linguistiques.';
 
   @override
-  String get profile_typeDelete =>
-      'Tapez DELETE pour confirmer la suppression du compte :';
+  String profile_typeDelete(String word) {
+    return 'Tapez $word pour confirmer';
+  }
 
   @override
   String get profile_clearCacheTitle => 'Libérer de l\'espace ?';

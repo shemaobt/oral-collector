@@ -1616,12 +1616,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_deleteAccountConfirm => 'Konfirmasi Penghapusan';
 
   @override
+  String get profile_deleteAccountTitle => 'Hapus akun Anda?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'Akun tidak bisa dihapus. Coba lagi.';
+
+  @override
   String get profile_deleteAccountWarning =>
       'Tindakan ini bersifat permanen dan tidak dapat dibatalkan. Akun Anda akan dihapus, tetapi rekaman yang telah diunggah akan dipertahankan untuk proyek bahasa.';
 
   @override
-  String get profile_typeDelete =>
-      'Ketik DELETE untuk mengonfirmasi penghapusan akun:';
+  String profile_typeDelete(String word) {
+    return 'Ketik $word untuk mengonfirmasi';
+  }
 
   @override
   String get profile_clearCacheTitle => 'Kosongkan ruang?';

@@ -1636,11 +1636,20 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_deleteAccountConfirm => 'Thibitisha Kufuta';
 
   @override
+  String get profile_deleteAccountTitle => 'Futa akaunti yako?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'Imeshindwa kufuta akaunti. Jaribu tena.';
+
+  @override
   String get profile_deleteAccountWarning =>
       'Kitendo hiki ni cha kudumu na hakiwezi kutenduliwa. Akaunti yako itafutwa, lakini rekodi zako zilizopakiwa zitahifadhiwa kwa miradi ya lugha.';
 
   @override
-  String get profile_typeDelete => 'Andika DELETE kuthibitisha kufuta akaunti:';
+  String profile_typeDelete(String word) {
+    return 'Andika $word kuthibitisha';
+  }
 
   @override
   String get profile_clearCacheTitle => 'Upate nafasi?';

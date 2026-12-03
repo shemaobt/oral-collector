@@ -2750,6 +2750,18 @@ abstract class AppLocalizations {
   /// **'Confirm Deletion'**
   String get profile_deleteAccountConfirm;
 
+  /// No description provided for @profile_deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get profile_deleteAccountTitle;
+
+  /// No description provided for @profile_deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the account. Try again.'**
+  String get profile_deleteAccountFailed;
+
   /// No description provided for @profile_deleteAccountWarning.
   ///
   /// In en, this message translates to:
@@ -2759,8 +2771,8 @@ abstract class AppLocalizations {
   /// No description provided for @profile_typeDelete.
   ///
   /// In en, this message translates to:
-  /// **'Type DELETE to confirm account deletion:'**
-  String get profile_typeDelete;
+  /// **'Type {word} to confirm'**
+  String profile_typeDelete(String word);
 
   /// No description provided for @profile_clearCacheTitle.
   ///

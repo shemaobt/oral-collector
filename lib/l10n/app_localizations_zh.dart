@@ -1565,11 +1565,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_deleteAccountConfirm => '确认删除';
 
   @override
+  String get profile_deleteAccountTitle => '删除您的账户？';
+
+  @override
+  String get profile_deleteAccountFailed => '无法删除账户。请重试。';
+
+  @override
   String get profile_deleteAccountWarning =>
       '此操作是永久性的，无法撤消。您的账户将被删除，但已上传的录音将为语言项目保留。';
 
   @override
-  String get profile_typeDelete => '输入 DELETE 以确认删除账户：';
+  String profile_typeDelete(String word) {
+    return '输入 $word 以确认';
+  }
 
   @override
   String get profile_clearCacheTitle => '释放空间？';

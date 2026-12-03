@@ -1642,12 +1642,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_deleteAccountConfirm => 'Confirmar Exclusao';
 
   @override
-  String get profile_deleteAccountWarning =>
-      'Esta acao e permanente e nao pode ser desfeita. Sua conta sera excluida, mas suas gravacoes enviadas serao preservadas para os projetos de idiomas.';
+  String get profile_deleteAccountTitle => 'Excluir sua conta?';
 
   @override
-  String get profile_typeDelete =>
-      'Digite DELETE para confirmar a exclusao da conta:';
+  String get profile_deleteAccountFailed =>
+      'Não deu para excluir a conta. Tente de novo.';
+
+  @override
+  String get profile_deleteAccountWarning =>
+      'Não dá para desfazer. Sua conta some, mas as gravações que você já enviou ficam nos projetos.';
+
+  @override
+  String profile_typeDelete(String word) {
+    return 'Digite $word para confirmar';
+  }
 
   @override
   String get profile_clearCacheTitle => 'Liberar espaço?';
