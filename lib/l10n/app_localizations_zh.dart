@@ -2411,13 +2411,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_discardAndReturn => '放弃并返回';
 
   @override
-  String get recording_savingRecording => '正在保存录音…';
+  String get recording_savingRecording => '正在保存';
 
   @override
   String get recording_processingYourAudio => '正在处理您的音频';
 
   @override
-  String get recording_dontCloseSaveNext => '请勿关闭，接下来会打开保存界面。';
+  String get recording_dontCloseSaveNext => '请不要关闭应用，表单马上打开。';
 
   @override
   String get recording_stageShortFinalizing => '完成中';

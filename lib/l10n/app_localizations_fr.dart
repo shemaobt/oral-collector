@@ -2568,14 +2568,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_discardAndReturn => 'Ignorer et revenir';
 
   @override
-  String get recording_savingRecording => 'Sauvegarde de l\'enregistrement…';
+  String get recording_savingRecording => 'Sauvegarde';
 
   @override
   String get recording_processingYourAudio => 'Traitement de votre audio';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Ne fermez pas — l\'écran de sauvegarde s\'ouvrira juste après.';
+      'Ne fermez pas l\'application. La fiche s\'ouvre ensuite.';
 
   @override
   String get recording_stageShortFinalizing => 'FINALISATION';

@@ -2525,14 +2525,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_discardAndReturn => 'त्यागें और लौटें';
 
   @override
-  String get recording_savingRecording => 'रिकॉर्डिंग सहेजी जा रही है…';
+  String get recording_savingRecording => 'सहेजा जा रहा है';
 
   @override
   String get recording_processingYourAudio => 'आपका ऑडियो प्रोसेस हो रहा है';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'बंद न करें — इसके बाद हम सहेजने की स्क्रीन खोलेंगे।';
+      'ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।';
 
   @override
   String get recording_stageShortFinalizing => 'समापन';

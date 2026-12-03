@@ -2526,14 +2526,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_discardAndReturn => 'Discard and return';
 
   @override
-  String get recording_savingRecording => 'Saving recording…';
+  String get recording_savingRecording => 'Saving';
 
   @override
   String get recording_processingYourAudio => 'Processing your audio';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Don\'t close — we\'ll open the save screen next.';
+      'Don\'t close the app. The form opens next.';
 
   @override
   String get recording_stageShortFinalizing => 'FINALIZING';

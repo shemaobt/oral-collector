@@ -4349,7 +4349,7 @@ abstract class AppLocalizations {
   /// Headline shown under the timer while audio is being finalized after stop
   ///
   /// In en, this message translates to:
-  /// **'Saving recording…'**
+  /// **'Saving'**
   String get recording_savingRecording;
 
   /// Title of the inline status card shown in place of pause/stop controls during finalization
@@ -4361,7 +4361,7 @@ abstract class AppLocalizations {
   /// Body copy reassuring the user that the save screen will appear automatically
   ///
   /// In en, this message translates to:
-  /// **'Don\'t close — we\'ll open the save screen next.'**
+  /// **'Don\'t close the app. The form opens next.'**
   String get recording_dontCloseSaveNext;
 
   /// Short uppercase tag shown on the right of the inline finalization card

@@ -2429,13 +2429,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_discardAndReturn => '버리고 돌아가기';
 
   @override
-  String get recording_savingRecording => '녹음 저장 중…';
+  String get recording_savingRecording => '저장 중';
 
   @override
   String get recording_processingYourAudio => '오디오 처리 중';
 
   @override
-  String get recording_dontCloseSaveNext => '닫지 마세요 — 곧 저장 화면이 열립니다.';
+  String get recording_dontCloseSaveNext => '앱을 닫지 마세요. 곧 기록지가 열려요.';
 
   @override
   String get recording_stageShortFinalizing => '마무리 중';
