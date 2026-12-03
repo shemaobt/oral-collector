@@ -3585,4 +3585,24 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'À propos';
+
+  @override
+  String get recording_fileDetails => 'Détails du fichier';
+
+  @override
+  String get recording_recordedOn => 'Enregistré le';
+
+  @override
+  String get recording_part => 'Partie';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index sur $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Issu de la division de';
 }

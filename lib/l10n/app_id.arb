@@ -1169,5 +1169,11 @@
   "paraSalvar_sentence": "Rekaman tetap di perangkat ini sampai Anda menyebutkan siapa yang menceritakannya.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Buang rekaman ini?} other{Buang {count} rekaman?}}",
   "paraSalvar_cannotUndo": "Ini tidak bisa dibatalkan.",
-  "paraSalvar_discarded": "{count, plural, =1{Rekaman dibuang} other{{count} rekaman dibuang}}"
+  "paraSalvar_discarded": "{count, plural, =1{Rekaman dibuang} other{{count} rekaman dibuang}}",
+  "recording_aboutTitle": "Tentang",
+  "recording_fileDetails": "Detail berkas",
+  "recording_recordedOn": "Direkam pada",
+  "recording_part": "Bagian",
+  "recording_partOfCount": "{index} dari {count}",
+  "recording_splitOrigin": "Dipisah dari"
 }

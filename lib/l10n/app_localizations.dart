@@ -5839,6 +5839,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Recording discarded} other{{count} recordings discarded}}'**
   String paraSalvar_discarded(int count);
+
+  /// No description provided for @recording_aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get recording_aboutTitle;
+
+  /// No description provided for @recording_fileDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'File details'**
+  String get recording_fileDetails;
+
+  /// No description provided for @recording_recordedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded on'**
+  String get recording_recordedOn;
+
+  /// No description provided for @recording_part.
+  ///
+  /// In en, this message translates to:
+  /// **'Part'**
+  String get recording_part;
+
+  /// No description provided for @recording_partOfCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} of {count}'**
+  String recording_partOfCount(int index, int count);
+
+  /// No description provided for @recording_splitOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Split from'**
+  String get recording_splitOrigin;
 }
 
 class _AppLocalizationsDelegate

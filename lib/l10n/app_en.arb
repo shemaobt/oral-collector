@@ -1938,5 +1938,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "recording_aboutTitle": "About",
+  "recording_fileDetails": "File details",
+  "recording_recordedOn": "Recorded on",
+  "recording_part": "Part",
+  "recording_partOfCount": "{index} of {count}",
+  "@recording_partOfCount": {
+    "placeholders": {
+      "index": { "type": "int" },
+      "count": { "type": "int" }
+    }
+  },
+  "recording_splitOrigin": "Split from"
 }

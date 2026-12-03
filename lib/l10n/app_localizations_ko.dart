@@ -3381,4 +3381,24 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => '소개';
+
+  @override
+  String get recording_fileDetails => '파일 정보';
+
+  @override
+  String get recording_recordedOn => '녹음 일시';
+
+  @override
+  String get recording_part => '부분';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$count개 중 $index번째';
+  }
+
+  @override
+  String get recording_splitOrigin => '분할 원본';
 }
