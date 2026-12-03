@@ -431,6 +431,9 @@
   "recordings_chooseProject": "Choose project",
   "recordings_noRecordings": "No recordings yet",
   "recordings_noRecordingsSubtitle": "Tap the microphone to record your first story, or import an audio file.",
+  "recordings_import": "Import",
+  "recordings_emptyProjectTitle": "No recordings in this project yet.",
+  "recordings_emptyProjectHint": "Record or drag an audio file onto this screen.",
   "recordings_offlineFilterTitle": "Not available offline",
   "@recordings_offlineFilterTitle": {
     "description": "Empty-state title when a review-flag filter is applied but the device is offline; the filter is server-computed and has no local equivalent (ENG-381)."

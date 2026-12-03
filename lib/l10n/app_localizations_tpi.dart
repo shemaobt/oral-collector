@@ -911,6 +911,17 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Presim maikorofon bilong rekodim fes stori bilong yu, o importim wanpela audio fail.';
 
   @override
+  String get recordings_import => 'Importim';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'I no gat rekoding long dispela projek yet.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Rekodim o pulim wanpela audio i kam long dispela skrin.';
+
+  @override
   String get recordings_offlineFilterTitle => 'I no stap taim yu no gat net';
 
   @override

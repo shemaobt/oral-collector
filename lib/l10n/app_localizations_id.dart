@@ -909,6 +909,16 @@ class AppLocalizationsId extends AppLocalizations {
       'Ketuk mikrofon untuk merekam cerita pertama Anda, atau impor file audio.';
 
   @override
+  String get recordings_import => 'Impor';
+
+  @override
+  String get recordings_emptyProjectTitle => 'Belum ada rekaman di proyek ini.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Rekam atau seret audio ke layar ini.';
+
+  @override
   String get recordings_offlineFilterTitle => 'Tidak tersedia offline';
 
   @override

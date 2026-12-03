@@ -298,6 +298,9 @@
   "recordings_chooseProject": "选择项目",
   "recordings_noRecordings": "暂无录音",
   "recordings_noRecordingsSubtitle": "点击麦克风录制您的第一个故事，或导入音频文件。",
+  "recordings_import": "导入",
+  "recordings_emptyProjectTitle": "此项目中还没有录音。",
+  "recordings_emptyProjectHint": "录音，或将音频拖到此屏幕。",
   "recordings_count": "{count, plural, =1{1 条录音} other{{count} 条录音}}",
   "@recordings_count": {
     "placeholders": {

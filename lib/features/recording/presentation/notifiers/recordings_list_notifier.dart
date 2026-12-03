@@ -307,6 +307,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         hasMore: false,
         // Offline is its own story, and the screen tells it differently.
         fetchFailed: false,
+        searchAnswered: '',
         clearMissingOnServer: true,
         clearAllOnServer: true,
       );
@@ -324,6 +325,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         isRefreshing: false,
         hasMore: result.hasMore,
         fetchFailed: false,
+        searchAnswered: question.search,
       );
       _keepUnsearched(question);
     } catch (e, st) {
@@ -341,6 +343,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         // Without this the screen cannot tell "nothing to do" from "I could
         // not find out", and it picks the reassuring one.
         fetchFailed: true,
+        searchAnswered: '',
       );
     }
   }

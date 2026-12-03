@@ -919,6 +919,17 @@ class AppLocalizationsSw extends AppLocalizations {
       'Gusa maikrofoni ili kurekodi hadithi yako ya kwanza, au ingiza faili ya sauti.';
 
   @override
+  String get recordings_import => 'Ingiza';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'Bado hakuna rekodi katika mradi huu.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Rekodi au buruta sauti kwenye skrini hii.';
+
+  @override
   String get recordings_offlineFilterTitle => 'Haipatikani nje ya mtandao';
 
   @override
