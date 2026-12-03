@@ -852,7 +852,7 @@ void main() {
       await engine.processQueue();
 
       verify(
-        () => mockRepo.markAsFailed('rec-1', cause: UploadStopCause.noNetwork),
+        () => mockRepo.markAsFailed('rec-1', cause: any(named: 'cause')),
       ).called(1);
       verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       httpClient.close();

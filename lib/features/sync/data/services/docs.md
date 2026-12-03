@@ -153,9 +153,12 @@ Path: @/lib/features/sync/data/services
   set `UploadResult.lostConnection` when no answer came back (socket, client
   or timeout error; `TaskConnectionException` on iOS), and the service
   carries it out as `ResumableUploadResult.failedForNetwork`; the engine then
-  stores the stop cause `noNetwork`. `_requestResumableSession` rethrows
-  those same transport errors instead of returning `null`, so the engine
-  classifies them; the retry decision is the same either way.
+  stores the stop cause `noNetwork`. A 403 from the app's server on the
+  upload address or session throws `UploadAddressRefused` (stored as
+  «the project refused», still retried); a 403 from the storage itself is a
+  plain failed transfer. `_requestResumableSession` returns `null` only for a
+  malformed answer and lets transport errors through, so the engine's
+  `guard()` classifies them; the retry decision is the same either way.
 
 - **A malformed upload-response body now also fails closed instead of crashing
   (ENG-153).** The transport reads the server's `upload_url` / `session_uri` /

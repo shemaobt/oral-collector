@@ -8,7 +8,8 @@ import 'package:logging/logging.dart';
 
 import '../../../../core/config/url_policy.dart';
 import '../../../../core/database/app_database.dart';
-import '../../../../core/errors/app_exception.dart' show UnauthorizedException;
+import '../../../../core/errors/app_exception.dart'
+    show NetworkException, ParseException, UnauthorizedException;
 import '../../../../core/network/authenticated_client.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/platform/file_source.dart';
@@ -40,6 +41,14 @@ class ResumableUploadResult {
   });
 
   bool get pausedByRecording => error == pausedByRecordingError;
+
+  Exception get failure => failedForNetwork
+      ? const NetworkException()
+      : Exception('Upload failed: $error');
+}
+
+class UploadAddressRefused implements Exception {
+  const UploadAddressRefused();
 }
 
 class ResumableUploadService {
@@ -697,21 +706,16 @@ class ResumableUploadService {
         return null;
       }
       return sessionUri;
-    } on UnauthorizedException {
-      rethrow;
-    } on SocketException {
-      rethrow;
-    } on http.ClientException {
-      rethrow;
-    } on TimeoutException {
-      rethrow;
-    } on Exception {
+    } on FormatException {
+      return null;
+    } on ParseException {
       return null;
     }
   }
 
   void _throwIfSessionRefused(http.Response response) {
     if (response.statusCode == 401) throw const UnauthorizedException();
+    if (response.statusCode == 403) throw const UploadAddressRefused();
   }
 
   Future<int?> _queryUploadOffset(String sessionUri, int totalSize) async {

@@ -148,6 +148,13 @@ void main() {
       ),
     );
 
+    expect(
+      find.text(
+        'The audio file for this recording is no longer on this device, so '
+        'it can\'t be uploaded.',
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('There was no internet.'), findsNothing);
   });
 

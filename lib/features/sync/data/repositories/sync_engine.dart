@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'dart:async' as async;
 import 'dart:io';
 import 'dart:math';
 
@@ -17,10 +17,8 @@ import '../../../../core/errors/app_exception.dart'
         ConflictException,
         ForbiddenException,
         NetworkException,
+        TimeoutException,
         UnauthorizedException;
-import '../../../../core/errors/app_exception.dart'
-    as app
-    show TimeoutException;
 import '../../../../core/network/authenticated_client.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
@@ -471,10 +469,7 @@ class SyncEngineImpl implements SyncEngine {
         return _UploadOutcome.skipped;
       }
 
-      if (!uploadResult.success) {
-        if (uploadResult.failedForNetwork) throw const NetworkException();
-        throw Exception('Upload failed: ${uploadResult.error}');
-      }
+      if (!uploadResult.success) throw uploadResult.failure;
 
       if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
       final confirmBody = <String, dynamic>{};
@@ -545,11 +540,13 @@ class SyncEngineImpl implements SyncEngine {
 
   static UploadStopCause _stopCauseOf(Exception e) => switch (e) {
     NetworkException() ||
-    app.TimeoutException() ||
+    TimeoutException() ||
     SocketException() ||
+    TlsException() ||
     http.ClientException() ||
-    TimeoutException() => UploadStopCause.noNetwork,
-    ForbiddenException() => UploadStopCause.projectRefused,
+    async.TimeoutException() => UploadStopCause.noNetwork,
+    ForbiddenException() ||
+    UploadAddressRefused() => UploadStopCause.projectRefused,
     _ => UploadStopCause.other,
   };
 
@@ -685,7 +682,7 @@ class SyncEngineImpl implements SyncEngine {
           fromId: row.id,
           toId: serverId,
         );
-      } on TimeoutException catch (e) {
+      } on async.TimeoutException catch (e) {
         _log.warning('timeout syncing storyteller ${row.id}', e);
         await _storytellerRepo.markFailed(row.id);
       } on SocketException catch (e) {
@@ -922,13 +919,13 @@ class SyncEngineImpl implements SyncEngine {
   Future<void> _markPermanentlyFailed(
     String id, {
     String status = 'failed_exhausted',
-    UploadStopCause cause = UploadStopCause.other,
+    UploadStopCause? cause,
   }) async {
     await _recordingRepo.updateRecording(
       id,
       LocalRecordingsCompanion(
         uploadStatus: Value(status),
-        uploadStopCause: Value(cause.stored),
+        uploadStopCause: Value(cause?.stored),
         retryCount: const Value(kMaxUploadRetries),
         lastRetryAt: Value(DateTime.now()),
       ),
