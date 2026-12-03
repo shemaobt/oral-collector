@@ -739,6 +739,26 @@ void main() {
       expect([saved, find.text('Gravações').evaluate().length], [1, 1]);
     });
 
+    testWidgets('offline, a list already open shows the recording that '
+        'Depois on step 3 leaves', (tester) async {
+      await openForm(tester);
+      await tester.runAsync(
+        container.read(recordingsListNotifierProvider.notifier).fetchRecordings,
+      );
+      List<String?> listed() => [
+        for (final r
+            in container.read(recordingsListNotifierProvider).recordings)
+          r.description,
+      ];
+      expect(listed(), isEmpty);
+      await saveThroughStepTwo(tester);
+
+      await tap(tester, 'Depois');
+      await pumpUntil(tester, () => listed().isNotEmpty);
+
+      expect(listed(), [_thirtyTwoLetters]);
+    });
+
     testWidgets('a list already open shows the register as soon as it is '
         'tapped', (tester) async {
       await openForm(tester);

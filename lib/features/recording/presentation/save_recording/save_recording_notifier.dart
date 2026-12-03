@@ -123,6 +123,7 @@ class SaveRecordingNotifier
     final projectId = ref.read(projectNotifierProvider).activeProject?.id ?? '';
     final repo = ref.read(localRecordingRepositoryProvider);
     final sync = ref.read(syncNotifierProvider.notifier);
+    final list = ref.read(recordingsListNotifierProvider.notifier);
     final userId = ref.read(authNotifierProvider).currentUser?.id;
     final sessionId = result.sessionId;
     final (:title, :startedAt, :kept) = await recording(locale);
@@ -163,6 +164,7 @@ class SaveRecordingNotifier
     final owner = _owner;
     if (owner != null) await _drafts.clear(owner, result.filePath);
     _savedId = id;
+    unawaited(list.fetchRecordings());
     unawaited(sync.processQueue());
   }
 
