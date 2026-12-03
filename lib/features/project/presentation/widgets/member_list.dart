@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../shared/widgets/app_rule.dart';
+import '../../../../shared/widgets/app_tile.dart';
 import '../../domain/entities/project_member.dart';
 import '../../presentation/notifiers/member_notifier.dart';
 import 'member_tile.dart';
@@ -17,6 +20,7 @@ class MemberList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final memberState = ref.watch(memberNotifierProvider);
+    final me = ref.watch(authNotifierProvider.select((s) => s.currentUser?.id));
 
     if (memberState.isLoading && memberState.members.isEmpty) {
       return const Card(
@@ -40,18 +44,18 @@ class MemberList extends ConsumerWidget {
       );
     }
 
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RadiusScale.r16),
-      ),
+    return AppTile(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (int i = 0; i < memberState.members.length; i++) ...[
-            if (i > 0) const Divider(height: 1),
+          for (final (i, member) in memberState.members.indexed) ...[
+            if (i > 0) const AppRule(),
             MemberTile(
-              member: memberState.members[i],
-              onRemove: onRemove != null
-                  ? () => onRemove!(memberState.members[i])
+              member: member,
+              isSelf: member.userId == me,
+              onRemove: onRemove != null && member.userId != me
+                  ? () => onRemove!(member)
                   : null,
             ),
           ],

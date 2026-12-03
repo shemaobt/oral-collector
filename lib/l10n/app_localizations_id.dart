@@ -538,6 +538,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get projectSettings_team => 'Tim';
 
   @override
+  String projectSettings_memberYou(String name) {
+    return '$name (Anda)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Keluarkan';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Keluarkan $name dari tim';
+  }
+
+  @override
   String get projectSettings_removeMember => 'Hapus Anggota';
 
   @override

@@ -527,6 +527,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectSettings_team => '팀';
 
   @override
+  String projectSettings_memberYou(String name) {
+    return '$name (나)';
+  }
+
+  @override
+  String get projectSettings_takeOut => '내보내기';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return '팀에서 $name 내보내기';
+  }
+
+  @override
   String get projectSettings_removeMember => '구성원 제거';
 
   @override
