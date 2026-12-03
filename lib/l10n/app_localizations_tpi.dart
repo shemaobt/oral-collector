@@ -1216,6 +1216,55 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_cutEndDisc => 'Pinis: pulim long rausim pinis';
 
   @override
+  String get trim_takeOutStretch => 'Rausim wanpela hap';
+
+  @override
+  String get trim_divideIntoParts => 'Brukim long ol hap';
+
+  @override
+  String trim_stretchStarts(String time) {
+    return 'I stat $time';
+  }
+
+  @override
+  String trim_stretchLength(String time) {
+    return 'Hap i longpela $time';
+  }
+
+  @override
+  String trim_stretchEnds(String time) {
+    return 'I pinis $time';
+  }
+
+  @override
+  String get trim_markStretchHint =>
+      'Pulim tupela raun samting long makim hap i go.';
+
+  @override
+  String get trim_takeOut => 'Rausim hap';
+
+  @override
+  String trim_takenOut(String start, String end) {
+    return 'Rausim $start i go $end';
+  }
+
+  @override
+  String get trim_takeOutAnother => 'Rausim narapela hap';
+
+  @override
+  String get trim_stretchTakenHere => 'Long hia wanpela hap i go pinis';
+
+  @override
+  String get trim_stretchStartDisc => 'Stat bilong hap';
+
+  @override
+  String get trim_stretchEndDisc => 'Pinis bilong hap';
+
+  @override
+  String get trim_somethingMustRemain =>
+      'Sampela hap bilong rekoding i mas stap.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'i rekodim long $date';
   }
