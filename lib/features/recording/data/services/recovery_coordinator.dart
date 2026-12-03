@@ -201,9 +201,9 @@ class RecoveryCoordinator {
     return _disk.hasOrphanSegmentFiles(session.id);
   }
 
-  /// Only a session with no finished file: in a continued one, a leftover
-  /// piece already joined into the finished file has a name no different from
-  /// a piece recorded after it went on, so attaching it could double audio.
+  /// Only a session with no finished file: once there is one, a leftover
+  /// piece already joined into it has a name no different from a piece
+  /// recorded after it, so attaching it could double audio.
   Future<RecordingSession> attachUnlistedSegments(
     RecordingSession session,
   ) async {
