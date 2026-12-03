@@ -1285,6 +1285,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_stretchTakenHere => 'यहाँ एक अंश हटाया गया';
 
   @override
+  String trim_divisionAt(String time) {
+    return '$time पर विभाजन';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'भाग $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'अंश की शुरुआत';
 
   @override

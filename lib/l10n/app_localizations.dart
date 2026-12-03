@@ -2270,6 +2270,18 @@ abstract class AppLocalizations {
   /// **'A stretch was taken out here'**
   String get trim_stretchTakenHere;
 
+  /// No description provided for @trim_divisionAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Division at {time}'**
+  String trim_divisionAt(String time);
+
+  /// No description provided for @trim_partNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {n}'**
+  String trim_partNumber(int n);
+
   /// No description provided for @trim_stretchStartDisc.
   ///
   /// In en, this message translates to:

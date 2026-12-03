@@ -28,10 +28,10 @@ import '../domain/entities/classification.dart';
 import '../domain/entities/register.dart';
 import '../domain/volume_step.dart';
 import 'exclude_range_draft.dart';
-import 'notifiers/recording_player_notifier.dart';
 import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
+import 'notifiers/trim_player_provider.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_phone_body.dart';
 import 'widgets/edit_transport_bar.dart';
@@ -59,7 +59,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   AudioPlayer? _player;
 
   int? _playingSegment;
-  List<double> _waveformBars = [];
 
   StreamSubscription<Duration>? _previewSub;
   StreamSubscription<Duration>? _transportPositionSub;
@@ -82,7 +81,9 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   @override
   void initState() {
     super.initState();
-    _player = ref.read(audioPlayerFactoryProvider)();
+    _player = ref
+        .listenManual(trimPlayerProvider(widget.recordingId), (_, _) {})
+        .read();
     Future.microtask(_load);
   }
 
@@ -91,7 +92,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _previewSub?.cancel();
     _transportPositionSub?.cancel();
     _transportStateSub?.cancel();
-    _player?.dispose();
     super.dispose();
   }
 
@@ -171,8 +171,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       }
       if (!mounted) return;
 
-      setState(() => _waveformBars = bars);
-      _notifier.completeLoad(totalDuration: duration);
+      _notifier.completeLoad(totalDuration: duration, bars: bars);
       _attachTransportListeners();
     } catch (_) {
       if (mounted) _notifier.loadFailed();
@@ -838,7 +837,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           total: state.totalDuration,
           position: _transportPosition,
           playing: _isTransportPlaying,
-          bars: _waveformBars,
+          bars: state.bars,
           playheadFraction: playheadFraction,
           volume: _volumeSection(state),
           onLeave: _leave,
@@ -907,7 +906,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           ),
         ),
         TrimWaveformPanel(
-          waveformBars: _waveformBars,
+          waveformBars: state.bars,
           splitPoints: state.splitPoints,
           totalDuration: state.totalDuration,
           onSplitPointsChanged: _notifier.setSplitPoints,

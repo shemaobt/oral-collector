@@ -384,6 +384,8 @@
   "trim_takenOut": "Tirado {start} a {end}",
   "trim_takeOutAnother": "Tirar outro trecho",
   "trim_stretchTakenHere": "Aqui um trecho foi tirado",
+  "trim_divisionAt": "Divisão em {time}",
+  "trim_partNumber": "Parte {n}",
   "trim_stretchStartDisc": "Começo do trecho",
   "trim_stretchEndDisc": "Fim do trecho",
   "trim_somethingMustRemain": "Precisa sobrar um pedaço da gravação.",

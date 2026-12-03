@@ -669,6 +669,22 @@
   },
   "trim_takeOutAnother": "Take out another stretch",
   "trim_stretchTakenHere": "A stretch was taken out here",
+  "trim_divisionAt": "Division at {time}",
+  "@trim_divisionAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trim_partNumber": "Part {n}",
+  "@trim_partNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "trim_stretchStartDisc": "Start of the stretch",
   "trim_stretchEndDisc": "End of the stretch",
   "trim_somethingMustRemain": "A piece of the recording has to remain.",

@@ -373,6 +373,8 @@
   "trim_takenOut": "{start} से {end} तक हटाया",
   "trim_takeOutAnother": "एक और अंश हटाएँ",
   "trim_stretchTakenHere": "यहाँ एक अंश हटाया गया",
+  "trim_divisionAt": "{time} पर विभाजन",
+  "trim_partNumber": "भाग {n}",
   "trim_stretchStartDisc": "अंश की शुरुआत",
   "trim_stretchEndDisc": "अंश का अंत",
   "trim_somethingMustRemain": "रिकॉर्डिंग का कुछ हिस्सा बचना चाहिए।",

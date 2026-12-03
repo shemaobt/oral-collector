@@ -373,6 +373,8 @@
   "trim_takenOut": "حُذف من {start} إلى {end}",
   "trim_takeOutAnother": "حذف مقطع آخر",
   "trim_stretchTakenHere": "هنا حُذف مقطع",
+  "trim_divisionAt": "تقسيم عند {time}",
+  "trim_partNumber": "الجزء {n}",
   "trim_stretchStartDisc": "بداية المقطع",
   "trim_stretchEndDisc": "نهاية المقطع",
   "trim_somethingMustRemain": "يجب أن يبقى جزء من التسجيل.",

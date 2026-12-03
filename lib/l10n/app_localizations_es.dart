@@ -1294,6 +1294,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_stretchTakenHere => 'Aquí se quitó un tramo';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'División en $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Parte $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Inicio del tramo';
 
   @override

@@ -1284,6 +1284,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_stretchTakenHere => 'A stretch was taken out here';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Division at $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Part $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Start of the stretch';
 
   @override
