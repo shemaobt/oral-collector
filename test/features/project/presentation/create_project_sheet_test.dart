@@ -283,38 +283,101 @@ void main() {
     expect(find.text('ter'), findsOneWidget);
   });
 
-  testWidgets('closing the sheet while a language is created still keeps it '
-      'in the languages held', (tester) async {
-    final held = Completer<Language>();
-    when(
-      () => repo.createLanguage(
-        name: any(named: 'name'),
-        code: any(named: 'code'),
-      ),
-    ).thenAnswer((_) => held.future);
+  Finder field(int fromEnd) {
+    final fields = find.byType(TextFormField);
+    return fields.at(fields.evaluate().length - fromEnd);
+  }
+
+  Future<void> add(WidgetTester tester, {String? name, String? code}) async {
+    if (name != null) await tester.enterText(field(2), name);
+    if (code != null) await tester.enterText(field(1), code);
+    await tester.tap(find.text(_l10n.project_addLanguage));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openNewLanguage(WidgetTester tester) async {
     await openSheet(tester);
     await openLanguages(tester);
     await tester.tap(find.text(_l10n.project_addNewLanguage));
     await tester.pumpAndSettle();
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(fields.evaluate().length - 2), 'Kosraean');
-    await tester.enterText(fields.last, 'kos');
-    await tester.tap(
-      find.widgetWithText(ElevatedButton, _l10n.project_addLanguage),
+  }
+
+  Future<Language> createsLanguage() => repo.createLanguage(
+    name: any(named: 'name'),
+    code: any(named: 'code'),
+  );
+
+  testWidgets('«Add «Kosraeano»» opens the sheet with that name, and «Add» '
+      'returns to the new project with the language chosen', (tester) async {
+    const kosraean = Language(id: 'k1', name: 'Kosraeano', code: 'kos');
+    when(createsLanguage).thenAnswer((_) async => kosraean);
+    await openSheet(tester);
+    await openLanguages(tester);
+    await search(tester, 'Kosraeano');
+
+    await tester.tap(find.text(_l10n.project_addAsNewLanguage('Kosraeano')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextFormField>(field(2)).controller!.text,
+      'Kosraeano',
     );
-    await tester.pump();
+    await add(tester, name: ' Kosraeano ', code: ' KOS ');
 
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
-    await tester.pumpAndSettle();
-    const kosraean = Language(id: 'kos', name: 'Kosraean', code: 'kos');
-    held.complete(kosraean);
-    await tester.pumpAndSettle();
-
-    expect(tester.takeException(), isNull);
+    verify(() => repo.createLanguage(name: 'Kosraeano', code: 'kos')).called(1);
+    expect(find.text(_l10n.project_addLanguageTitle), findsNothing);
+    expect(find.text(_l10n.project_searchLanguages), findsNothing);
+    expect(find.text(_l10n.project_createProject), findsOneWidget);
+    expect(find.text('Kosraeano'), findsOneWidget);
     expect(container.read(projectNotifierProvider).languages, [
       _terena,
       kosraean,
     ]);
+  });
+
+  testWidgets('a code too long says so under the field and nothing is sent', (
+    tester,
+  ) async {
+    await openNewLanguage(tester);
+    expect(tester.widget<TextFormField>(field(2)).controller!.text, isEmpty);
+
+    await add(tester, name: 'Kosraeano', code: 'kaing');
+    await add(tester, code: 'kain');
+
+    expect(find.text(_l10n.project_languageCodeTooLong), findsOneWidget);
+    expect(find.text(_l10n.project_languageCodeHelp), findsNothing);
+    verifyNever(createsLanguage);
+  });
+
+  testWidgets('the server refuses a language: the sheet keeps what was typed', (
+    tester,
+  ) async {
+    const refusal = ServerException(statusCode: 500);
+    when(createsLanguage).thenThrow(refusal);
+    await openNewLanguage(tester);
+
+    await add(tester, name: 'Kosraeano', code: 'kos');
+
+    expect(find.text(_l10n.project_addLanguageTitle), findsOneWidget);
+    expect(find.text('Kosraeano'), findsOneWidget);
+    expect(find.text('kos'), findsOneWidget);
+    expect(
+      noticeFill(tester, friendlyErrorFor(refusal, _l10n)),
+      AppColors.light.error,
+    );
+    await add(tester);
+    verify(createsLanguage).called(2);
+  });
+
+  testWidgets('the close disc of a new language goes back to the list', (
+    tester,
+  ) async {
+    await openNewLanguage(tester);
+
+    await tester.tap(find.byType(RoundButton).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.project_addLanguageTitle), findsNothing);
+    expect(find.text(_l10n.project_searchLanguages), findsOneWidget);
   });
 
   testWidgets('the search sign is 18 across, not stretched by the field', (
