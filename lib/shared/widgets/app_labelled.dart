@@ -15,14 +15,16 @@ class AppLabelled extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SpacingScale.s8,
       children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w500,
-            color: AppColors.of(context).secondary,
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w500,
+              color: AppColors.of(context).secondary,
+            ),
           ),
         ),
-        child,
+        Semantics(label: label, child: child),
       ],
     );
   }
