@@ -281,9 +281,9 @@ Path: @/lib/shared/widgets
   `onCard` disc as `resting` (card with the printed paper shadow).
 - **`showQuickNotice`** ([quick_notice.dart](quick_notice.dart)) says a short
   message on a hand-cut bar on the root `Overlay`, margin to margin. A new
-  notice replaces a plain one on screen at once; one with an `action` is never
-  cut short: newcomers wait (all with an action, in order; of the plain ones
-  only the latest) and show when it has left. A `key` makes a notice replace
+  notice replaces a plain one on screen at once; one with an `action`, or asked
+  `uncut`, is never cut short: newcomers wait (all of those, in order; of the
+  plain ones only the latest) and show when it has left. A `key` makes a notice replace
   the showing or waiting one with the same key at once. Plain over plain is
   immediate only when nothing waits: the line holds. Tones:
   calm and failed (`error`). It jumps in (`base`, `noticeJump`), stays
