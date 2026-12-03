@@ -2613,14 +2613,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_discardAndReturn => 'Descartar e voltar';
 
   @override
-  String get recording_savingRecording => 'Salvando gravação…';
+  String get recording_savingRecording => 'Salvando';
 
   @override
   String get recording_processingYourAudio => 'Processando seu áudio';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Não feche — vamos abrir a tela de salvar em seguida.';
+      'Não feche o app. A ficha abre em seguida.';
 
   @override
   String get recording_stageShortFinalizing => 'FINALIZANDO';

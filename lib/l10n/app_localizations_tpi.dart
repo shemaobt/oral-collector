@@ -2576,7 +2576,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_discardAndReturn => 'Lusim na go bek';
 
   @override
-  String get recording_savingRecording => 'Wok long sevim rekoding…';
+  String get recording_savingRecording => 'I sevim';
 
   @override
   String get recording_processingYourAudio =>
@@ -2584,7 +2584,7 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_dontCloseSaveNext =>
-      'No ken pasim — bihain mipela bai opim skrin bilong sevim.';
+      'Noken pasim ep. Pom bai i op bihain liklik.';
 
   @override
   String get recording_stageShortFinalizing => 'PINISIM';

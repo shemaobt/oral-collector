@@ -2594,14 +2594,14 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_discardAndReturn => 'Tupa na urudi';
 
   @override
-  String get recording_savingRecording => 'Inahifadhi rekodi…';
+  String get recording_savingRecording => 'Inahifadhi';
 
   @override
   String get recording_processingYourAudio => 'Inachakata sauti yako';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Usifunge — tutafungua skrini ya kuhifadhi baada ya hapa.';
+      'Usifunge programu. Fomu itafunguka mara moja.';
 
   @override
   String get recording_stageShortFinalizing => 'KUKAMILISHA';

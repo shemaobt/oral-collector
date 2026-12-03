@@ -2584,14 +2584,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_discardAndReturn => 'Buang dan kembali';
 
   @override
-  String get recording_savingRecording => 'Menyimpan rekaman…';
+  String get recording_savingRecording => 'Menyimpan';
 
   @override
   String get recording_processingYourAudio => 'Memproses audio Anda';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Jangan tutup — kami akan membuka layar simpan setelah ini.';
+      'Jangan tutup aplikasi. Formulir segera terbuka.';
 
   @override
   String get recording_stageShortFinalizing => 'MENYELESAIKAN';

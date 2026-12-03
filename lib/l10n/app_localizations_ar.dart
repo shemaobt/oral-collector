@@ -2594,14 +2594,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_discardAndReturn => 'تجاهل والعودة';
 
   @override
-  String get recording_savingRecording => 'جارٍ حفظ التسجيل…';
+  String get recording_savingRecording => 'جارٍ الحفظ';
 
   @override
   String get recording_processingYourAudio => 'جارٍ معالجة الصوت';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'لا تغلق التطبيق — سنفتح شاشة الحفظ بعد قليل.';
+      'لا تغلق التطبيق. ستُفتح البطاقة بعد ذلك.';
 
   @override
   String get recording_stageShortFinalizing => 'الإنهاء';
