@@ -149,7 +149,12 @@ Path: @/lib/features/recording/presentation
   the cut's one `AudioPlayer` per recording, which every screen of the
   cut shares and which is freed when the editor is left; the transport
   playback/seek listeners; and the playhead. The wave's bars live in the
-  editor state. The load is split deliberately —
+  editor state. «Dividir em partes» pushes «Onde divide?»
+  (`divide_screen.dart`, `/recording/:id/trim/divide`), which shares the
+  editor state and the player; its close disc pops back and «Cortar» then
+  leaves as its own close does, keeping the history below. With a division
+  made, «Dividir em partes» stays on «Cortar» even while a stretch is out.
+  The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the
   player, runs the `fileExistsProvider` availability check, loads the
@@ -253,7 +258,11 @@ Path: @/lib/features/recording/presentation
   title is already taken (`listRecordings(..., title:, limit: 1)` plus
   `isTitleTaken` from
   [../../../shared/utils/recording_title.dart](../../../shared/utils/recording_title.dart))
-  and stops with a snackbar so the user can rename. **That lookup is
+  and stops with a snackbar so the user can rename. **Only a typed name stops
+  the save (ENG-3290).** A taken automatic name gets seconds as in the send
+  queue (ENG-3289): two lookups, and on web three create calls. On web a
+  finished copy of this same recording is a save that worked, not a clash, and
+  the name the last press sent is looked up first. **That lookup is
   best-effort by contract**: offline, with no active project, or on any API
   failure it answers `false` and the save proceeds exactly as before — losing a
   recording to a flaky lookup would be far worse than a late 409. That includes
@@ -263,8 +272,8 @@ Path: @/lib/features/recording/presentation
   spinner up forever. The form keeps one recording instant across every
   press of the same recording (ENG-3288), so after a lost create answer the
   web uploader can recognise the server's copy as its own and continue in it. The web
-  direct-upload path additionally catches `ConflictException` from the create
-  call and shows the same message. On native the create happens later in the
+  direct-upload path additionally catches the create call's name clash and,
+  for a typed name, shows the same message. On native the create happens later in the
   sync engine, which parks the row in `uploadStatus='failed_conflict'`; the
   detail screen then renders a `RecordingActionBanner` whose action opens the
   edit-details sheet, and `RecordingDetailNotifier.saveDetails` requeues the

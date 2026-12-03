@@ -87,6 +87,47 @@ void main() {
     );
   });
 
+  test(
+    'a finished copy is adopted only from this person, size and instant',
+    () {
+      final at = DateTime.utc(2026, 4, 15);
+      final claim = OwnRecordingClaim(
+        projectId: 'proj-1',
+        title: 'Title',
+        userId: 'user-1',
+        recordedAt: at,
+        fileSizeBytes: 10,
+      );
+      bool adopts({
+        String userId = 'user-1',
+        int size = 10,
+        String status = 'uploaded',
+      }) => isOwnFinishedRecording(
+        ServerRecording(
+          id: 'srv-1',
+          projectId: 'proj-1',
+          genreId: 'unclassified',
+          userId: userId,
+          title: 'Title',
+          durationSeconds: 1,
+          fileSizeBytes: size,
+          format: 'm4a',
+          uploadStatus: status,
+          cleaningStatus: 'none',
+          recordedAt: at,
+        ),
+        claim,
+      );
+
+      expect(adopts(), isTrue);
+      expect(adopts(status: 'verified'), isTrue);
+      expect(adopts(userId: 'user-2'), isFalse);
+      expect(adopts(size: 11), isFalse);
+      expect(adopts(status: 'local'), isFalse);
+      expect(adopts(status: 'uploading'), isFalse);
+    },
+  );
+
   test('only a cut-short recording owes the details of this attempt', () {
     ServerRecording heldIn(String uploadStatus) => ServerRecording(
       id: 'srv-1',

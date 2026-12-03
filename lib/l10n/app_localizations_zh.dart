@@ -1236,6 +1236,37 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => '在哪里分开？';
+
+  @override
+  String trim_divideHere(String time) {
+    return '在这里分开 · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions 处分开',
+      one: '1 处分开',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts 段',
+      one: '1 段',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => '没有分开';
+
+  @override
+  String get trim_undoLastDivision => '撤销最后一处';
+
+  @override
   String get trim_stretchStartDisc => '片段开头';
 
   @override
@@ -1515,6 +1546,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector 由 Shema 提供';
+
+  @override
+  String profile_version(String version) {
+    return '版本 $version';
+  }
 
   @override
   String get profile_administration => '管理';
@@ -2918,6 +2954,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => '其他';
+
+  @override
+  String get filters_anyStoryteller => '任何人';
+
+  @override
+  String get filters_searchOtherStoryteller => '查找其他讲述者';
 
   @override
   String get filters_anyone => '任何人';

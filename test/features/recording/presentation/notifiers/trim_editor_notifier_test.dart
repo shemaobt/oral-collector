@@ -462,6 +462,87 @@ void main() {
       expect(stateOf(c).splitPoints, isEmpty);
     });
 
+    test('a start moved past a division takes the division away', () async {
+      final c = await opened(const Duration(minutes: 3));
+      notifierOf(c)
+        ..divideAt(const Duration(seconds: 30))
+        ..setStart(60 / 180);
+
+      expect(stateOf(c).splitPoints, isEmpty);
+      expect(keptOf(c), [(60, 180)]);
+    });
+
+    test('an end moved within 250 ms of a division takes it away', () async {
+      final c = await opened(const Duration(minutes: 3));
+      notifierOf(c)
+        ..divideAt(const Duration(minutes: 2))
+        ..setEnd(120.1 / 180);
+
+      expect(stateOf(c).splitPoints, isEmpty);
+      expect(stateOf(c).keptParts, hasLength(1));
+    });
+
+    test('a division leaves «Cortar» nothing to save, and with a stretch out '
+        'it still removes the stretch', () async {
+      final c = await opened(const Duration(minutes: 3));
+      notifierOf(c).divideAt(const Duration(minutes: 1));
+
+      expect(stateOf(c).cutDecision.canSave, isFalse);
+
+      notifierOf(
+        c,
+      ).confirmExcludedRange(startFraction: 120 / 180, endFraction: 1);
+      expect(
+        stateOf(c).cutDecision.localModeFor(TrimSaveMode.split),
+        TrimSaveMode.removeStretch,
+      );
+    });
+
+    List<List<(int, int)>> keptByPart(ProviderContainer c) => [
+      for (final part in stateOf(c).divisionParts)
+        [
+          for (final k in part.kept)
+            (
+              stateOf(c).partStart(k).inSeconds,
+              stateOf(c).partEnd(k).inSeconds,
+            ),
+        ],
+    ];
+
+    List<bool> outByPart(ProviderContainer c) => [
+      for (final part in stateOf(c).divisionParts) part.out,
+    ];
+
+    test('a stretch taken out never makes a part: it leaves its part '
+        'shorter', () async {
+      final c = await opened(const Duration(minutes: 3));
+      notifierOf(c)
+        ..divideAt(const Duration(seconds: 90))
+        ..confirmExcludedRange(startFraction: 30 / 180, endFraction: 50 / 180);
+
+      expect(keptByPart(c), [
+        [(0, 30), (50, 90)],
+        [(90, 180)],
+      ]);
+      expect(outByPart(c), [false, false]);
+    });
+
+    test('a stretch across a division is taken from each part, and a part '
+        'left with no audio is out', () async {
+      final c = await opened(const Duration(minutes: 3));
+      notifierOf(c)
+        ..divideAt(const Duration(seconds: 90))
+        ..divideAt(const Duration(seconds: 100))
+        ..confirmExcludedRange(startFraction: 80 / 180, endFraction: 110 / 180);
+
+      expect(keptByPart(c), [
+        [(0, 80)],
+        <(int, int)>[],
+        [(110, 180)],
+      ]);
+      expect(outByPart(c), [false, true, false]);
+    });
+
     test('toggleExclude refuses to exclude the last kept segment', () async {
       await seed();
       final c = makeContainer();

@@ -66,7 +66,7 @@ class _GrowingStorage extends OnlineSync {
   @override
   Future<({int usedBytes, int freeBytes, int totalBytes})>
   getStorageSnapshot() async =>
-      (usedBytes: _bytes(), freeBytes: 0, totalBytes: 0);
+      (usedBytes: _bytes(), freeBytes: 0, totalBytes: 8192);
 }
 
 class _OneGenre extends FakeGenreNotifier {
@@ -311,7 +311,7 @@ void main() {
     unawaited(router.push('/profile'));
     await tester.pump();
     await tester.pump();
-    expect(find.text('2.0 KB'), findsOneWidget);
+    expect(find.textContaining('2.0 KB'), findsOneWidget);
 
     router.pop();
     await tester.pump();
@@ -321,7 +321,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('4.0 KB'), findsOneWidget);
+    expect(find.textContaining('4.0 KB'), findsOneWidget);
   });
 
   testWidgets('a second recovery opens on its own recording', (tester) async {

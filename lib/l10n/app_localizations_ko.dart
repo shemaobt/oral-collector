@@ -1245,6 +1245,37 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get trim_divideTitle => '어디서 나눌까요?';
+
+  @override
+  String trim_divideHere(String time) {
+    return '여기서 나누기 · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '나눔 $divisions개',
+      one: '나눔 1개',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts부분',
+      one: '1부분',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => '나눔 없음';
+
+  @override
+  String get trim_undoLastDivision => '마지막 나눔 취소';
+
+  @override
   String get trim_stretchStartDisc => '구간 시작';
 
   @override
@@ -1525,6 +1556,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector, Shema 제공';
+
+  @override
+  String profile_version(String version) {
+    return '버전 $version';
+  }
 
   @override
   String get profile_administration => '관리';
@@ -2936,6 +2972,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => '다른 화자';
+
+  @override
+  String get filters_anyStoryteller => '누구나';
+
+  @override
+  String get filters_searchOtherStoryteller => '다른 화자 찾기';
 
   @override
   String get filters_anyone => '누구나';
