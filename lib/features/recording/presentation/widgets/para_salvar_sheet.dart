@@ -25,6 +25,7 @@ import '../notifiers/recording_session_notifier.dart';
 import 'para_salvar_row.dart';
 
 final _discardedLately = StateProvider<List<String>>((_) => const []);
+const _discardedNotice = #paraSalvarDiscarded;
 
 class ParaSalvarSheet extends ConsumerStatefulWidget {
   const ParaSalvarSheet({super.key, this.onSessionResumed});
@@ -117,6 +118,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
     notice.show(
       l10n.paraSalvar_discarded(discarded.length),
       sign: Sign.trash,
+      key: _discardedNotice,
       onGone: () {
         if (identical(lately.state, discarded)) lately.state = const [];
       },
