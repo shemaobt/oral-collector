@@ -716,6 +716,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get saveForm_howWasSpeech => '说话方式是怎样的？';
+
+  @override
   String get saveForm_saved => '已保存';
 
   @override

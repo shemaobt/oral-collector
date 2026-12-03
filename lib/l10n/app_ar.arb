@@ -220,6 +220,7 @@
   "saveForm_whatAbout": "عمّ تتحدث؟",
   "saveForm_whatGenre": "ما النوع الأدبي؟",
   "saveForm_whatKind": "ما نوع {genre}؟",
+  "saveForm_howWasSpeech": "كيف كان الكلام؟",
   "saveForm_saved": "محفوظ",
   "saveForm_laterSavedSpoken": "لاحقًا. التسجيل محفوظ بالفعل وينتظر في «ينقصه شيء»",
   "saveForm_atLeastLetters": "{count} حرفًا على الأقل.",

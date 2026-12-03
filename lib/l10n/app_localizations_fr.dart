@@ -755,6 +755,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get saveForm_howWasSpeech => 'Comment était la parole ?';
+
+  @override
   String get saveForm_saved => 'Enregistrée';
 
   @override

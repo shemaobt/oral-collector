@@ -220,6 +220,7 @@
   "saveForm_whatAbout": "De quoi ça parle ?",
   "saveForm_whatGenre": "Quel genre ?",
   "saveForm_whatKind": "Quel type de {genre} ?",
+  "saveForm_howWasSpeech": "Comment était la parole ?",
   "saveForm_saved": "Enregistrée",
   "saveForm_laterSavedSpoken": "Plus tard. L'enregistrement est déjà sauvegardé et attend dans «À compléter»",
   "saveForm_atLeastLetters": "Au moins {count} lettres.",

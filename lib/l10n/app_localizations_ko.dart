@@ -718,6 +718,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get saveForm_howWasSpeech => '말투는 어땠나요?';
+
+  @override
   String get saveForm_saved => '저장됨';
 
   @override

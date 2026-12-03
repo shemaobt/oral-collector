@@ -168,6 +168,7 @@ class SaveRecordingNotifier
   Future<RecordingMutationResult> classify({
     required String genreId,
     String? subcategoryId,
+    String? registerId,
   }) async {
     final id = _savedId;
     if (id == null || state.classifying) return RecordingMutationResult.failed;
@@ -184,7 +185,11 @@ class SaveRecordingNotifier
             .read(detail.notifier)
             .classify(
               recording,
-              ClassifyResult(genreId: genreId, subcategoryId: subcategoryId),
+              ClassifyResult(
+                genreId: genreId,
+                subcategoryId: subcategoryId,
+                registerId: registerId,
+              ),
             );
       } finally {
         kept.close();

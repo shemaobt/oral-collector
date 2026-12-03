@@ -748,6 +748,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get saveForm_howWasSpeech => 'Como foi a fala?';
+
+  @override
   String get saveForm_saved => 'Salva';
 
   @override

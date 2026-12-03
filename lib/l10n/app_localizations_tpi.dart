@@ -732,6 +732,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get saveForm_howWasSpeech => 'Toktok i bin olsem wanem?';
+
+  @override
   String get saveForm_saved => 'Sevim pinis';
 
   @override

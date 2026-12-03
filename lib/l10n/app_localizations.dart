@@ -1418,6 +1418,12 @@ abstract class AppLocalizations {
   /// **'What kind of {genre} is it?'**
   String saveForm_whatKind(String genre);
 
+  /// No description provided for @saveForm_howWasSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'How was the speech?'**
+  String get saveForm_howWasSpeech;
+
   /// No description provided for @saveForm_saved.
   ///
   /// In en, this message translates to:

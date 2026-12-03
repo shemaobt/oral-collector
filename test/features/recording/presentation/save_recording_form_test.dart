@@ -25,6 +25,7 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
@@ -649,6 +650,15 @@ void main() {
 
       await tap(tester, 'História de Origem / Criação');
 
+      expect(find.text('Como foi a fala?'), findsOneWidget);
+      expect(
+        find.text('3:12 · Dona Iraci · História de Origem / Criação'),
+        findsOneWidget,
+      );
+      expect(saved, 0);
+
+      await tap(tester, 'Informal');
+
       final row = await savedRow(tester);
       expect(
         [row.genreId, row.subcategoryId, row.storytellerId, row.description],
@@ -658,6 +668,11 @@ void main() {
         [row.serverId, row.uploadStatus, row.metadataSyncStatus],
         [null, 'local', MetadataSyncStatus.synced],
         reason: 'the create still to come carries the classification',
+      );
+      expect(row.registerId, 'casual');
+      expect(
+        recordingIsClassified(genreId: row.genreId, registerId: row.registerId),
+        isTrue,
       );
       expect([saved, left], [1, 0]);
       expect(find.text('Gravações'), findsOneWidget);
@@ -706,6 +721,35 @@ void main() {
       expect(find.text('Gravações'), findsOneWidget);
     });
 
+    testWidgets('Depois on step 5 keeps genre and subcategory and leaves '
+        'the register empty', (tester) async {
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+      await tap(tester, 'Narrativa');
+      await tap(tester, 'História de Origem / Criação');
+
+      await tap(tester, 'Depois');
+
+      final row = await savedRow(tester);
+      expect(
+        [row.genreId, row.subcategoryId, row.registerId],
+        ['g-narrative', 's-origin', null],
+      );
+      expect([saved, find.text('Gravações').evaluate().length], [1, 1]);
+    });
+
+    testWidgets('going back on step 5 returns to step 4', (tester) async {
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+      await tap(tester, 'Narrativa');
+      await tap(tester, 'História de Origem / Criação');
+
+      await back(tester);
+
+      expect(find.text('Que tipo de narrativa é?'), findsOneWidget);
+      expect(saved, 0);
+    });
+
     testWidgets('while a genre is being written, another choice, Depois and '
         'back wait for it, so the phone and the server agree', (tester) async {
       _slowClassify = Completer<void>();
@@ -723,20 +767,31 @@ void main() {
       expect(saved, 0);
 
       _slowClassify!.complete();
+      await pumpUntil(
+        tester,
+        () => find.text('Como foi a fala?').evaluate().isNotEmpty,
+      );
       await settle(tester);
 
       expect((await savedRow(tester)).genreId, 'g-discourse');
-      expect([saved, find.text('Gravações').evaluate().length], [1, 1]);
+      expect([saved, find.text('Como foi a fala?').evaluate().length], [0, 1]);
     });
 
-    testWidgets('3 — a genre with no subcategory is saved in one tap and the '
-        'form ends', (tester) async {
+    testWidgets('3 — a genre with no subcategory is saved in one tap and '
+        'passes to step 5, where the register keeps it', (tester) async {
+      await tester.runAsync(
+        () => LocalStorytellerRepository(db).upsertAll([_iraci], _projectId),
+      );
       await openForm(tester);
       await saveThroughStepTwo(tester);
 
       await tap(tester, 'Discurso Oral');
 
+      expect(find.text('3:12 · Dona Iraci · Discurso Oral'), findsOneWidget);
+      await tap(tester, 'Informal');
+
       final row = await savedRow(tester);
+      expect(row.registerId, 'casual');
       expect(
         [row.genreId, row.subcategoryId, row.storytellerId, row.description],
         ['g-discourse', null, 'st-iraci', _thirtyTwoLetters],

@@ -220,6 +220,7 @@
   "saveForm_whatAbout": "Do que fala?",
   "saveForm_whatGenre": "Que gênero é?",
   "saveForm_whatKind": "Que tipo de {genre} é?",
+  "saveForm_howWasSpeech": "Como foi a fala?",
   "saveForm_saved": "Salva",
   "saveForm_laterSavedSpoken": "Depois. A gravação já está salva e espera em «Falta algo»",
   "saveForm_atLeastLetters": "Pelo menos {count} letras.",

@@ -220,6 +220,7 @@
   "saveForm_whatAbout": "Em i toktok long wanem?",
   "saveForm_whatGenre": "Em i wanem kain?",
   "saveForm_whatKind": "Em i wanem kain {genre}?",
+  "saveForm_howWasSpeech": "Toktok i bin olsem wanem?",
   "saveForm_saved": "Sevim pinis",
   "saveForm_laterSavedSpoken": "Bihain. Rekoding i sevim pinis na i wet long «I no pinis»",
   "saveForm_atLeastLetters": "Liklik {count} leta.",

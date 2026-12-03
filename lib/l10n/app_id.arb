@@ -220,6 +220,7 @@
   "saveForm_whatAbout": "Tentang apa?",
   "saveForm_whatGenre": "Genre apa?",
   "saveForm_whatKind": "Jenis {genre} apa?",
+  "saveForm_howWasSpeech": "Bagaimana tuturannya?",
   "saveForm_saved": "Tersimpan",
   "saveForm_laterSavedSpoken": "Nanti. Rekaman sudah tersimpan dan menunggu di «Belum lengkap»",
   "saveForm_atLeastLetters": "Minimal {count} huruf.",

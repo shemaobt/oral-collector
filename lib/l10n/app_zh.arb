@@ -234,6 +234,7 @@
   "saveForm_whatAbout": "讲的是什么？",
   "saveForm_whatGenre": "是什么体裁？",
   "saveForm_whatKind": "是哪种{genre}？",
+  "saveForm_howWasSpeech": "说话方式是怎样的？",
   "saveForm_saved": "已保存",
   "saveForm_laterSavedSpoken": "稍后。录音已保存，在「缺少信息」中等待",
   "saveForm_atLeastLetters": "至少 {count} 个字。",

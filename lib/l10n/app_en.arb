@@ -343,6 +343,7 @@
       }
     }
   },
+  "saveForm_howWasSpeech": "How was the speech?",
   "saveForm_saved": "Saved",
   "saveForm_laterSavedSpoken": "Later. The recording is already saved and waits in «Missing something»",
   "saveForm_atLeastLetters": "At least {count} letters.",

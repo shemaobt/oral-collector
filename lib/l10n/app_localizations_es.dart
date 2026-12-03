@@ -752,6 +752,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get saveForm_howWasSpeech => '¿Cómo fue el habla?';
+
+  @override
   String get saveForm_saved => 'Guardada';
 
   @override
