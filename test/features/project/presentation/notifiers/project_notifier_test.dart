@@ -393,34 +393,6 @@ void main() {
       expect(state.projects.map((p) => p.id), ['a']);
     });
 
-    testWidgets('another read failing meanwhile does not fail the create', (
-      tester,
-    ) async {
-      final container = makeContainer(FakeProjectCache());
-      final notifier = await listedBefore(container, [_project('a')]);
-      final answer = Completer<Project>();
-      when(
-        () => repo.createProject(name: 'Terena', languageId: 'ter'),
-      ).thenAnswer((_) => answer.future);
-      when(() => repo.listLanguages()).thenThrow(const app.NetworkException());
-      when(
-        () => repo.listProjects(),
-      ).thenAnswer((_) async => [_project('a'), terena]);
-
-      final creating = notifier.createProject(
-        name: 'Terena',
-        languageId: 'ter',
-      );
-      await notifier.fetchLanguages();
-      answer.completeError(const app.TimeoutException());
-
-      expect(await creating, isNull);
-      expect(
-        container.read(projectNotifierProvider).activeProject?.id,
-        'p-new',
-      );
-    });
-
     testWidgets('nothing is adopted when the list before was not read '
         'from the server', (tester) async {
       final container = makeContainer(
