@@ -546,6 +546,19 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectSettings_team => 'Timu';
 
   @override
+  String projectSettings_memberYou(String name) {
+    return '$name (wewe)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Ondoa';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Ondoa $name kwenye timu';
+  }
+
+  @override
   String get projectSettings_removeMember => 'Ondoa Mwanachama';
 
   @override

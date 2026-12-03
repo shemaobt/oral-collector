@@ -543,6 +543,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectSettings_team => 'टीम';
 
   @override
+  String projectSettings_memberYou(String name) {
+    return '$name (आप)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'हटाएँ';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return '$name को टीम से हटाएँ';
+  }
+
+  @override
   String get projectSettings_removeMember => 'सदस्य हटाएँ';
 
   @override

@@ -560,6 +560,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectSettings_team => 'Équipe';
 
   @override
+  String projectSettings_memberYou(String name) {
+    return '$name (vous)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Retirer';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Retirer $name de l’équipe';
+  }
+
+  @override
   String get projectSettings_removeMember => 'Retirer le Membre';
 
   @override

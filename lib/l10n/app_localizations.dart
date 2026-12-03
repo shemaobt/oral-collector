@@ -1076,6 +1076,24 @@ abstract class AppLocalizations {
   /// **'Team'**
   String get projectSettings_team;
 
+  /// No description provided for @projectSettings_memberYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String projectSettings_memberYou(String name);
+
+  /// No description provided for @projectSettings_takeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out'**
+  String get projectSettings_takeOut;
+
+  /// No description provided for @projectSettings_takeOutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {name} out of the team'**
+  String projectSettings_takeOutLabel(String name);
+
   /// No description provided for @projectSettings_removeMember.
   ///
   /// In en, this message translates to:
