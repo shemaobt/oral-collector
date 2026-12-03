@@ -1261,6 +1261,85 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_undoLastDivision => '撤销最后一处';
 
   @override
+  String get trim_partsTitle => '各段';
+
+  @override
+  String get trim_partsBack => '返回分开处';
+
+  @override
+  String get trim_partsLead => '每一段都会成为一条录音。点一段来听或修改。';
+
+  @override
+  String get trim_partSameAsRecording => '与录音相同';
+
+  @override
+  String get trim_partTakenOut => '已去掉：不会成为录音';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保存 $count 段',
+      one: '保存 1 段',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '分成 $count 条录音？',
+      one: '分成 1 条录音？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '原录音会移除，$count 段各自保留为一条录音。此操作无法撤消。',
+      one: '原录音会移除，这一段保留为一条录音。此操作无法撤消。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '原录音会移除，$count 段各自保留为一条录音。',
+      one: '原录音会移除，这一段保留为一条录音。',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: '去掉的各段会被丢弃。',
+      one: '去掉的那段会被丢弃。',
+    );
+    return '$_temp0$_temp1此操作无法撤消。';
+  }
+
+  @override
+  String get trim_divide => '分开';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已分成 $count 条录音',
+      one: '已分成 1 条录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => '片段开头';
 
   @override

@@ -1318,6 +1318,116 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_undoLastDivision => 'تراجع عن الأخير';
 
   @override
+  String get trim_partsTitle => 'الأجزاء';
+
+  @override
+  String get trim_partsBack => 'العودة إلى التقسيمات';
+
+  @override
+  String get trim_partsLead =>
+      'كل جزء يصبح تسجيلًا. انقر على أحدها للاستماع إليه أو تغييره.';
+
+  @override
+  String get trim_partSameAsRecording => 'مثل التسجيل';
+
+  @override
+  String get trim_partTakenOut => 'مُزال: لا يصبح تسجيلًا';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حفظ $count جزء',
+      many: 'حفظ $count جزءًا',
+      few: 'حفظ $count أجزاء',
+      two: 'حفظ جزأين',
+      one: 'حفظ جزء واحد',
+      zero: 'حفظ $count جزء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تقسيم إلى $count تسجيل؟',
+      many: 'تقسيم إلى $count تسجيلًا؟',
+      few: 'تقسيم إلى $count تسجيلات؟',
+      two: 'تقسيم إلى تسجيلين؟',
+      one: 'تقسيم إلى تسجيل واحد؟',
+      zero: 'تقسيم إلى $count تسجيل؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'يُحذف التسجيل الأصلي ويبقى $count جزء، كل منها كتسجيل. لا يمكن التراجع عن هذا الإجراء.',
+      many:
+          'يُحذف التسجيل الأصلي ويبقى $count جزءًا، كل منها كتسجيل. لا يمكن التراجع عن هذا الإجراء.',
+      few:
+          'يُحذف التسجيل الأصلي وتبقى $count أجزاء، كل منها كتسجيل. لا يمكن التراجع عن هذا الإجراء.',
+      two:
+          'يُحذف التسجيل الأصلي ويبقى الجزآن، كل منهما كتسجيل. لا يمكن التراجع عن هذا الإجراء.',
+      one:
+          'يُحذف التسجيل الأصلي ويبقى الجزء كتسجيل. لا يمكن التراجع عن هذا الإجراء.',
+      zero:
+          'يُحذف التسجيل الأصلي ويبقى $count جزء، كل منها كتسجيل. لا يمكن التراجع عن هذا الإجراء.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يُحذف التسجيل الأصلي ويبقى $count جزء، كل منها كتسجيل.',
+      many: 'يُحذف التسجيل الأصلي ويبقى $count جزءًا، كل منها كتسجيل.',
+      few: 'يُحذف التسجيل الأصلي وتبقى $count أجزاء، كل منها كتسجيل.',
+      two: 'يُحذف التسجيل الأصلي ويبقى الجزآن، كل منهما كتسجيل.',
+      one: 'يُحذف التسجيل الأصلي ويبقى الجزء كتسجيل.',
+      zero: 'يُحذف التسجيل الأصلي ويبقى $count جزء، كل منها كتسجيل.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'تُستبعد الأجزاء المُزالة.',
+      many: 'تُستبعد الأجزاء المُزالة.',
+      few: 'تُستبعد الأجزاء المُزالة.',
+      two: 'يُستبعد الجزآن المُزالان.',
+      one: 'يُستبعد الجزء المُزال.',
+      zero: 'تُستبعد الأجزاء المُزالة.',
+    );
+    return '$_temp0 $_temp1 لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get trim_divide => 'تقسيم';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قُسّم إلى $count تسجيل',
+      many: 'قُسّم إلى $count تسجيلًا',
+      few: 'قُسّم إلى $count تسجيلات',
+      two: 'قُسّم إلى تسجيلين',
+      one: 'قُسّم إلى تسجيل واحد',
+      zero: 'قُسّم إلى $count تسجيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'بداية المقطع';
 
   @override

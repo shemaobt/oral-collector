@@ -2312,6 +2312,72 @@ abstract class AppLocalizations {
   /// **'Undo the last one'**
   String get trim_undoLastDivision;
 
+  /// No description provided for @trim_partsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The parts'**
+  String get trim_partsTitle;
+
+  /// No description provided for @trim_partsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the divisions'**
+  String get trim_partsBack;
+
+  /// No description provided for @trim_partsLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Each part becomes a recording. Tap one to listen or change it.'**
+  String get trim_partsLead;
+
+  /// No description provided for @trim_partSameAsRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the recording'**
+  String get trim_partSameAsRecording;
+
+  /// No description provided for @trim_partTakenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out: does not become a recording'**
+  String get trim_partTakenOut;
+
+  /// No description provided for @trim_saveParts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Save 1 part} other{Save {count} parts}}'**
+  String trim_saveParts(int count);
+
+  /// No description provided for @trim_divideQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Divide into 1 recording?} other{Divide into {count} recordings?}}'**
+  String trim_divideQuestion(int count);
+
+  /// No description provided for @trim_divideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The original recording goes, and the part stays as a recording. This cannot be undone.} other{The original recording goes, and the {count} parts stay, each as a recording. This cannot be undone.}}'**
+  String trim_divideBody(int count);
+
+  /// No description provided for @trim_divideBodyTakenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The original recording goes, and the part stays as a recording.} other{The original recording goes, and the {count} parts stay, each as a recording.}} {out, plural, =1{The part taken out is discarded.} other{The parts taken out are discarded.}} This cannot be undone.'**
+  String trim_divideBodyTakenOut(int count, int out);
+
+  /// No description provided for @trim_divide.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide'**
+  String get trim_divide;
+
+  /// No description provided for @trim_dividedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Divided into 1 recording} other{Divided into {count} recordings}}'**
+  String trim_dividedInto(int count);
+
   /// No description provided for @trim_stretchStartDisc.
   ///
   /// In en, this message translates to:

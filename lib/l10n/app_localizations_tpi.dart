@@ -1309,6 +1309,89 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_undoLastDivision => 'Rausim las bruk';
 
   @override
+  String get trim_partsTitle => 'Ol hap';
+
+  @override
+  String get trim_partsBack => 'Go bek long ol bruk';
+
+  @override
+  String get trim_partsLead =>
+      'Olgeta hap i kamap wanpela rekoding. Presim wanpela long harim o senisim.';
+
+  @override
+  String get trim_partSameAsRecording => 'Wankain olsem rekoding';
+
+  @override
+  String get trim_partTakenOut => 'Rausim pinis: i no kamap rekoding';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sevim $count hap',
+      one: 'Sevim 1 hap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Brukim i go long $count rekoding?',
+      one: 'Brukim i go long 1 rekoding?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Orijinel rekoding i go na $count hap i stap, wanwan olsem rekoding. Yu no inap tanim bek.',
+      one:
+          'Orijinel rekoding i go na hap i stap olsem wanpela rekoding. Yu no inap tanim bek.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Orijinel rekoding i go na $count hap i stap, wanwan olsem rekoding.',
+      one: 'Orijinel rekoding i go na hap i stap olsem wanpela rekoding.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Ol hap yu rausim i lus olgeta.',
+      one: 'Hap yu rausim i lus olgeta.',
+    );
+    return '$_temp0 $_temp1 Yu no inap tanim bek.';
+  }
+
+  @override
+  String get trim_divide => 'Brukim';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Brukim i go long $count rekoding',
+      one: 'Brukim i go long 1 rekoding',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Stat bilong hap';
 
   @override

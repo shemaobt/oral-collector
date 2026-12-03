@@ -1346,6 +1346,90 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_undoLastDivision => 'Annuler la dernière';
 
   @override
+  String get trim_partsTitle => 'Les parties';
+
+  @override
+  String get trim_partsBack => 'Retour aux divisions';
+
+  @override
+  String get trim_partsLead =>
+      'Chaque partie devient un enregistrement. Touchez-en une pour l\'écouter ou la modifier.';
+
+  @override
+  String get trim_partSameAsRecording => 'Comme l\'enregistrement';
+
+  @override
+  String get trim_partTakenOut => 'Retirée : ne devient pas un enregistrement';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enregistrer $count parties',
+      one: 'Enregistrer 1 partie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Diviser en $count enregistrements ?',
+      one: 'Diviser en 1 enregistrement ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'L\'enregistrement original disparaît et les $count parties restent, chacune comme un enregistrement. Cette action est irréversible.',
+      one:
+          'L\'enregistrement original disparaît et la partie reste, comme un enregistrement. Cette action est irréversible.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'L\'enregistrement original disparaît et les $count parties restent, chacune comme un enregistrement.',
+      one:
+          'L\'enregistrement original disparaît et la partie reste, comme un enregistrement.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Les parties retirées sont supprimées.',
+      one: 'La partie retirée est supprimée.',
+    );
+    return '$_temp0 $_temp1 Cette action est irréversible.';
+  }
+
+  @override
+  String get trim_divide => 'Diviser';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Divisé en $count enregistrements',
+      one: 'Divisé en 1 enregistrement',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Début du passage';
 
   @override

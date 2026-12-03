@@ -707,6 +707,55 @@
   },
   "trim_noDivision": "No division",
   "trim_undoLastDivision": "Undo the last one",
+  "trim_partsTitle": "The parts",
+  "trim_partsBack": "Back to the divisions",
+  "trim_partsLead": "Each part becomes a recording. Tap one to listen or change it.",
+  "trim_partSameAsRecording": "Same as the recording",
+  "trim_partTakenOut": "Taken out: does not become a recording",
+  "trim_saveParts": "{count, plural, =1{Save 1 part} other{Save {count} parts}}",
+  "@trim_saveParts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divideQuestion": "{count, plural, =1{Divide into 1 recording?} other{Divide into {count} recordings?}}",
+  "@trim_divideQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divideBody": "{count, plural, =1{The original recording goes, and the part stays as a recording. This cannot be undone.} other{The original recording goes, and the {count} parts stay, each as a recording. This cannot be undone.}}",
+  "@trim_divideBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divideBodyTakenOut": "{count, plural, =1{The original recording goes, and the part stays as a recording.} other{The original recording goes, and the {count} parts stay, each as a recording.}} {out, plural, =1{The part taken out is discarded.} other{The parts taken out are discarded.}} This cannot be undone.",
+  "@trim_divideBodyTakenOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "out": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divide": "Divide",
+  "trim_dividedInto": "{count, plural, =1{Divided into 1 recording} other{Divided into {count} recordings}}",
+  "@trim_dividedInto": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "trim_stretchStartDisc": "Start of the stretch",
   "trim_stretchEndDisc": "End of the stretch",
   "trim_somethingMustRemain": "A piece of the recording has to remain.",

@@ -1306,6 +1306,89 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_undoLastDivision => 'Batalkan yang terakhir';
 
   @override
+  String get trim_partsTitle => 'Bagian-bagian';
+
+  @override
+  String get trim_partsBack => 'Kembali ke pembagian';
+
+  @override
+  String get trim_partsLead =>
+      'Setiap bagian menjadi rekaman. Ketuk salah satu untuk mendengar atau mengubahnya.';
+
+  @override
+  String get trim_partSameAsRecording => 'Sama dengan rekaman';
+
+  @override
+  String get trim_partTakenOut => 'Dikeluarkan: tidak menjadi rekaman';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Simpan $count bagian',
+      one: 'Simpan 1 bagian',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bagi menjadi $count rekaman?',
+      one: 'Bagi menjadi 1 rekaman?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekaman asli dihapus dan $count bagian tetap, masing-masing sebagai rekaman. Tindakan ini tidak dapat dibatalkan.',
+      one:
+          'Rekaman asli dihapus dan bagian itu tetap sebagai rekaman. Tindakan ini tidak dapat dibatalkan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekaman asli dihapus dan $count bagian tetap, masing-masing sebagai rekaman.',
+      one: 'Rekaman asli dihapus dan bagian itu tetap sebagai rekaman.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Bagian-bagian yang dikeluarkan dibuang.',
+      one: 'Bagian yang dikeluarkan dibuang.',
+    );
+    return '$_temp0 $_temp1 Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String get trim_divide => 'Bagi';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dibagi menjadi $count rekaman',
+      one: 'Dibagi menjadi 1 rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Awal bagian';
 
   @override
