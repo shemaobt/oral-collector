@@ -1154,5 +1154,11 @@
   "paraSalvar_sentence": "ये इस डिवाइस पर तब तक रहेंगी जब तक आप नहीं बताते कि इन्हें किसने सुनाया।",
   "paraSalvar_discardAllTitle": "{count, plural, =1{रिकॉर्डिंग हटाएँ?} other{{count} रिकॉर्डिंग्स हटाएँ?}}",
   "paraSalvar_cannotUndo": "इसे पूर्ववत नहीं किया जा सकता।",
-  "paraSalvar_discarded": "{count, plural, =1{रिकॉर्डिंग हटाई गई} other{{count} रिकॉर्डिंग्स हटाई गईं}}"
+  "paraSalvar_discarded": "{count, plural, =1{रिकॉर्डिंग हटाई गई} other{{count} रिकॉर्डिंग्स हटाई गईं}}",
+  "recording_aboutTitle": "परिचय",
+  "recording_fileDetails": "फ़ाइल का विवरण",
+  "recording_recordedOn": "रिकॉर्ड करने का समय",
+  "recording_part": "भाग",
+  "recording_partOfCount": "{count} में से {index}",
+  "recording_splitOrigin": "इससे विभाजित"
 }

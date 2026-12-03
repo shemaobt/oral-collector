@@ -3445,4 +3445,24 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'परिचय';
+
+  @override
+  String get recording_fileDetails => 'फ़ाइल का विवरण';
+
+  @override
+  String get recording_recordedOn => 'रिकॉर्ड करने का समय';
+
+  @override
+  String get recording_part => 'भाग';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$count में से $index';
+  }
+
+  @override
+  String get recording_splitOrigin => 'इससे विभाजित';
 }

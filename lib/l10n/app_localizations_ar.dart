@@ -3438,4 +3438,24 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'حول';
+
+  @override
+  String get recording_fileDetails => 'تفاصيل الملف';
+
+  @override
+  String get recording_recordedOn => 'تاريخ التسجيل';
+
+  @override
+  String get recording_part => 'الجزء';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index من $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'مقسّم من';
 }

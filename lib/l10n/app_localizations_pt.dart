@@ -1430,16 +1430,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get moveCategory_selectSubcategory => 'Selecionar subcategoria';
 
   @override
-  String get cleaning_needsCleaning => 'Precisa de Limpeza';
+  String get cleaning_needsCleaning => 'Na fila';
 
   @override
-  String get cleaning_cleaning => 'Limpando...';
+  String get cleaning_cleaning => 'Limpando';
 
   @override
-  String get cleaning_cleaned => 'Limpo';
+  String get cleaning_cleaned => 'Limpa';
 
   @override
-  String get cleaning_cleanFailed => 'Falha na Limpeza';
+  String get cleaning_cleanFailed => 'A limpeza falhou';
 
   @override
   String get sync_uploading => 'Enviando...';
@@ -3462,4 +3462,24 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'Sobre';
+
+  @override
+  String get recording_fileDetails => 'Detalhes do arquivo';
+
+  @override
+  String get recording_recordedOn => 'Gravado em';
+
+  @override
+  String get recording_part => 'Parte';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index de $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Dividida de';
 }

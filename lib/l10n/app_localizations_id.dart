@@ -3427,4 +3427,24 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'Tentang';
+
+  @override
+  String get recording_fileDetails => 'Detail berkas';
+
+  @override
+  String get recording_recordedOn => 'Direkam pada';
+
+  @override
+  String get recording_part => 'Bagian';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index dari $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Dipisah dari';
 }

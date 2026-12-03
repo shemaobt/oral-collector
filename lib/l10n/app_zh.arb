@@ -1338,5 +1338,11 @@
   "paraSalvar_sentence": "在你说明是谁讲述之前，它们会留在这台设备上。",
   "paraSalvar_discardAllTitle": "{count, plural, =1{丢弃这条录音？} other{丢弃这 {count} 条录音？}}",
   "paraSalvar_cannotUndo": "此操作无法撤销。",
-  "paraSalvar_discarded": "{count, plural, =1{录音已丢弃} other{已丢弃 {count} 条录音}}"
+  "paraSalvar_discarded": "{count, plural, =1{录音已丢弃} other{已丢弃 {count} 条录音}}",
+  "recording_aboutTitle": "简介",
+  "recording_fileDetails": "文件详情",
+  "recording_recordedOn": "录制时间",
+  "recording_part": "部分",
+  "recording_partOfCount": "第 {index} 部分，共 {count} 部分",
+  "recording_splitOrigin": "拆分自"
 }

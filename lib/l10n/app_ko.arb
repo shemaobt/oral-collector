@@ -1154,5 +1154,11 @@
   "paraSalvar_sentence": "누가 이야기했는지 알려 줄 때까지 이 기기에 남아 있어요.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{녹음을 삭제할까요?} other{녹음 {count}개를 삭제할까요?}}",
   "paraSalvar_cannotUndo": "되돌릴 수 없어요.",
-  "paraSalvar_discarded": "{count, plural, =1{녹음을 버렸어요} other{녹음 {count}개를 버렸어요}}"
+  "paraSalvar_discarded": "{count, plural, =1{녹음을 버렸어요} other{녹음 {count}개를 버렸어요}}",
+  "recording_aboutTitle": "소개",
+  "recording_fileDetails": "파일 정보",
+  "recording_recordedOn": "녹음 일시",
+  "recording_part": "부분",
+  "recording_partOfCount": "{count}개 중 {index}번째",
+  "recording_splitOrigin": "분할 원본"
 }

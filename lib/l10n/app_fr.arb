@@ -1154,5 +1154,11 @@
   "paraSalvar_sentence": "Elles restent sur cet appareil jusqu'à ce que vous disiez qui les a racontées.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Supprimer l'enregistrement ?} other{Supprimer les {count} enregistrements ?}}",
   "paraSalvar_cannotUndo": "C'est irréversible.",
-  "paraSalvar_discarded": "{count, plural, =1{Enregistrement supprimé} other{{count} enregistrements supprimés}}"
+  "paraSalvar_discarded": "{count, plural, =1{Enregistrement supprimé} other{{count} enregistrements supprimés}}",
+  "recording_aboutTitle": "À propos",
+  "recording_fileDetails": "Détails du fichier",
+  "recording_recordedOn": "Enregistré le",
+  "recording_part": "Partie",
+  "recording_partOfCount": "{index} sur {count}",
+  "recording_splitOrigin": "Issu de la division de"
 }

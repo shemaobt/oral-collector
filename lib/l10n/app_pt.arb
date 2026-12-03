@@ -464,10 +464,10 @@
   "moveCategory_genre": "Gênero",
   "moveCategory_subcategory": "Subcategoria",
   "moveCategory_selectSubcategory": "Selecionar subcategoria",
-  "cleaning_needsCleaning": "Precisa de Limpeza",
-  "cleaning_cleaning": "Limpando...",
-  "cleaning_cleaned": "Limpo",
-  "cleaning_cleanFailed": "Falha na Limpeza",
+  "cleaning_needsCleaning": "Na fila",
+  "cleaning_cleaning": "Limpando",
+  "cleaning_cleaned": "Limpa",
+  "cleaning_cleanFailed": "A limpeza falhou",
   "sync_uploading": "Enviando...",
   "sync_pending": "{count} pendente(s)",
   "sync_waitingForWifi": "Os envios estão esperando Wi-Fi. Desative \"Enviar apenas por Wi-Fi\" para enviar por dados móveis.",
@@ -1102,5 +1102,11 @@
   "paraSalvar_sentence": "Ficam guardadas neste aparelho até você dizer quem contou.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Descartar a gravação?} other{Descartar as {count} gravações?}}",
   "paraSalvar_cannotUndo": "Não dá para desfazer.",
-  "paraSalvar_discarded": "{count, plural, =1{Gravação descartada} other{{count} gravações descartadas}}"
+  "paraSalvar_discarded": "{count, plural, =1{Gravação descartada} other{{count} gravações descartadas}}",
+  "recording_aboutTitle": "Sobre",
+  "recording_fileDetails": "Detalhes do arquivo",
+  "recording_recordedOn": "Gravado em",
+  "recording_part": "Parte",
+  "recording_partOfCount": "{index} de {count}",
+  "recording_splitOrigin": "Dividida de"
 }

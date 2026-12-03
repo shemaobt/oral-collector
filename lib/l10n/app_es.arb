@@ -1154,5 +1154,11 @@
   "paraSalvar_sentence": "Se quedan en este dispositivo hasta que digas quién las contó.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{¿Descartar la grabación?} other{¿Descartar las {count} grabaciones?}}",
   "paraSalvar_cannotUndo": "No se puede deshacer.",
-  "paraSalvar_discarded": "{count, plural, =1{Grabación descartada} other{{count} grabaciones descartadas}}"
+  "paraSalvar_discarded": "{count, plural, =1{Grabación descartada} other{{count} grabaciones descartadas}}",
+  "recording_aboutTitle": "Acerca de",
+  "recording_fileDetails": "Detalles del archivo",
+  "recording_recordedOn": "Grabado el",
+  "recording_part": "Parte",
+  "recording_partOfCount": "{index} de {count}",
+  "recording_splitOrigin": "Dividida de"
 }
