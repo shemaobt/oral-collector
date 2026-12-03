@@ -235,7 +235,12 @@ void main() {
       storytellerCount: 4,
     );
     when(() => repo.updateProject('p1', any())).thenAnswer(
-      (_) async => const Project(id: 'p1', name: 'New', languageId: 'l1'),
+      (_) async => const Project(
+        id: 'p1',
+        name: 'New',
+        description: 'Before',
+        languageId: 'l1',
+      ),
     );
     final container = makeContainer(
       FakeProjectCache(
@@ -251,7 +256,7 @@ void main() {
     final state = container.read(projectNotifierProvider);
     for (final p in [state.projects.single, state.activeProject!]) {
       expect(p.name, 'New');
-      expect(p.description, isNull);
+      expect(p.description, 'Before');
       expect(p.languageName, 'Kaingang');
       expect(p.languageCode, 'kgp');
       expect(
