@@ -137,9 +137,11 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
             sessionIds: discarded,
             kept: kept,
             giveBack: (id) async {
-              final given = await sessions.giveBack(id);
-              if (given && mounted) setState(() => _gone.remove(id));
-              return given;
+              try {
+                return await sessions.giveBack(id);
+              } finally {
+                if (mounted) setState(() => _gone.remove(id));
+              }
             },
           ),
         );

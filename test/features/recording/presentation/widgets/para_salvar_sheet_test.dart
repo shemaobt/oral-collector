@@ -302,6 +302,7 @@ void main() {
       find.text('A gravação voltou. Está em «para salvar».'),
       findsOneWidget,
     );
+    expect(find.text('0:45').hitTestable(), findsOneWidget);
     expect(find.text('Tentar de novo'), findsNothing);
     expect(reported.errors, [isA<FileSystemException>()]);
   });
