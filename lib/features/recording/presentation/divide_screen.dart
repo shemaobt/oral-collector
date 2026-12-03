@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
-import 'excluded_range.dart';
+import '../../../core/router/navigation.dart';
+
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_player_provider.dart';
 import 'widgets/divide_phone_body.dart';
@@ -64,7 +64,8 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
           position: _position,
           playing: _playing,
           bars: state.bars,
-          onLeave: () => context.go('/recording/${widget.recordingId}'),
+          onLeave: () =>
+              popOrGo(context, '/recording/${widget.recordingId}', true),
           onToggle: () =>
               unawaited(_playing ? _player.pause() : _player.play()),
           onSeek: (f) {
@@ -76,16 +77,8 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
           end: state.endFraction,
           takenOut: state.takenOut,
           parts: [
-            for (final part in keptPartsOf(
-              splitPoints: state.splitPoints,
-              excludedSegments: const {},
-              excludedRanges: state.decision.removedRanges,
-            ))
-              (
-                start: part.startFraction,
-                end: part.endFraction,
-                out: state.excludedSegments.contains(part.segmentIndex),
-              ),
+            for (final part in state.divisionParts)
+              (start: part.start, end: part.end, out: part.out),
           ],
           divisions: state.splitPoints.length,
           onDivideHere: state.canDivideAt(_position)

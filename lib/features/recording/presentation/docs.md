@@ -149,7 +149,12 @@ Path: @/lib/features/recording/presentation
   the cut's one `AudioPlayer` per recording, which every screen of the
   cut shares and which is freed when the editor is left; the transport
   playback/seek listeners; and the playhead. The wave's bars live in the
-  editor state. The load is split deliberately —
+  editor state. «Dividir em partes» pushes «Onde divide?»
+  (`divide_screen.dart`, `/recording/:id/trim/divide`), which shares the
+  editor state and the player; its close disc pops back and «Cortar» then
+  leaves as its own close does, keeping the history below. With a division
+  made, «Dividir em partes» stays on «Cortar» even while a stretch is out.
+  The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the
   player, runs the `fileExistsProvider` availability check, loads the

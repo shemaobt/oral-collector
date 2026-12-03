@@ -38,6 +38,7 @@ class CutPhoneBody extends StatelessWidget {
     this.takenOut = const [],
     this.onTakeOut,
     this.onDivide,
+    this.divided = false,
     this.onCancelMarking,
     this.onConfirmMarking,
     this.onBringBack,
@@ -65,6 +66,7 @@ class CutPhoneBody extends StatelessWidget {
   final List<ExcludedRange> takenOut;
   final VoidCallback? onTakeOut;
   final VoidCallback? onDivide;
+  final bool divided;
   final VoidCallback? onCancelMarking;
   final VoidCallback? onConfirmMarking;
   final ValueChanged<ExcludedRange>? onBringBack;
@@ -172,6 +174,12 @@ class CutPhoneBody extends StatelessWidget {
                     tone: HandCutButtonTone.quiet,
                     onPressed: onTakeOut,
                   ),
+                  if (divided)
+                    AppButton(
+                      label: l10n.trim_divideIntoParts,
+                      tone: HandCutButtonTone.quiet,
+                      onPressed: onDivide,
+                    ),
                 ],
                 volume,
               ],

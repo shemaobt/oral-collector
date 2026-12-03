@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -15,9 +17,11 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_card.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 
 const _recordingId = 'rec-1';
 const _total = Duration(minutes: 3);
@@ -78,8 +82,9 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final router = GoRouter(
-      initialLocation: '/recording/$_recordingId/trim',
+      initialLocation: '/',
       routes: [
+        GoRoute(path: '/', builder: (_, _) => const Text('the list')),
         GoRoute(
           path: '/recording/:id',
           builder: (_, _) => const Text('the recording'),
@@ -125,7 +130,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    unawaited(router.push('/recording/$_recordingId'));
+    await tester.pumpAndSettle();
+    unawaited(router.push('/recording/$_recordingId/trim'));
+    await tester.pumpAndSettle();
   }
+
+  VoidCallback? saveOnCut(WidgetTester tester) => tester
+      .widget<AppButton>(find.widgetWithText(AppButton, 'Salvar').first)
+      .onPressed;
 
   Future<void> tapWaveAt(WidgetTester tester, Duration at) async {
     final wave = tester.getRect(
@@ -174,5 +187,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('the recording'), findsOneWidget);
     verify(() => player.dispose()).called(1);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('the list'), findsOneWidget);
+  });
+
+  testWidgets('a division leaves «Salvar» off on «Cortar», and with a stretch '
+      'out «Dividir em partes» stays there', (tester) async {
+    await openCut(tester);
+    await tapWaveAt(tester, const Duration(minutes: 1));
+    await tapText(tester, 'Dividir em partes');
+    await tapText(tester, 'Dividir aqui · 1:00');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(saveOnCut(tester), isNull);
+
+    ProviderScope.containerOf(tester.element(find.byType(TrimEditorScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 0.1, endFraction: 0.2);
+    await tester.pumpAndSettle();
+
+    expect(saveOnCut(tester), isNotNull);
+    await tapText(tester, 'Dividir em partes');
+    expect(find.text('1 divisão · 2 partes'), findsOneWidget);
+    expect(find.text('Parte 2'), findsOneWidget);
+    expect(find.text('Parte 3'), findsNothing);
   });
 }
