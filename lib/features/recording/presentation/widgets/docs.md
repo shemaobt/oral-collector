@@ -6,9 +6,8 @@ Path: @/lib/features/recording/presentation/widgets
 
 - Shared widgets used by the recording feature screens: dialogs (move
   category, classify, replace audio, edit details, leave-without-saving),
-  sections of the
-  detail screen (status, info grid, storyteller,
-  about, upload progress), the guided ficha-completion overlay/pill/sheet
+  the detail screen's
+  header, needs block and file details, the guided ficha-completion overlay/pill/sheet
   (`CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`, ENG-374),
   recording flow widgets
   (segment cards, waveforms, finalizing overlays, recording step), the list
@@ -265,24 +264,10 @@ Path: @/lib/features/recording/presentation/widgets
   locally" invariant in one place — see
   [../docs.md](../docs.md) and
   [../../data/repositories/docs.md](../../data/repositories/docs.md).
-- **The detail-screen sections do not decide who may edit.** The
-  `canEdit` flag passed into `RecordingAboutSection`
-  and `RecordingStorytellerSection` only toggles
-  control visibility; the actual role/ownership decision is the screen's
-  `_canEditRecording` getter delegating to the policy in
-  [../../domain/docs.md](../../domain/docs.md). A section showing its
-  edit buttons therefore implies the screen already granted edit rights.
 - **Cleaning-status presentation has one source of truth.**
-  `RecordingStatusSection`'s cleaning row no longer maps the status String
-  (none / needs_cleaning / cleaning / cleaned / failed) to its icon / color /
-  label itself; it calls `CleaningStatusStyle.forStatus` from
-  [/lib/shared/utils/cleaning_status_style.dart](/lib/shared/utils/cleaning_status_style.dart).
-  The status section renders a neutral "not flagged" row for
-  non-flagged (none / unknown) statuses. Colors come from the resolved
-  `AppColorSet` (`needs_cleaning` → `accent`, `cleaning` → `info`,
-  `cleaned` → `info`, `failed` → `error`), so it is theme-aware in dark
-  mode. Three private cleaning-mapping helpers
-  on the status section were deleted in favor of `CleaningStatusStyle`.
+  `CleaningStatusStyle.forStatus`
+  ([/lib/shared/utils/cleaning_status_style.dart](/lib/shared/utils/cleaning_status_style.dart))
+  maps the status String to its icon, colour and label.
 - **Waveform widgets are isolated from the player.**
   `scrolling_waveform.dart` and `trim_waveform.dart` consume the
   `WaveformExtractor` service from

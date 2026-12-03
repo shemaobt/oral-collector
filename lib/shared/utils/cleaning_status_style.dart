@@ -5,7 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Single source of truth mapping a recording's cleaning-status string to its
-/// presentation. Consumed by the cleaning row of RecordingStatusSection.
+/// presentation. Consumed by RecordingFileDetails.
 /// Statuses: none, needs_cleaning, cleaning, cleaned, failed.
 @immutable
 class CleaningStatusStyle {
@@ -20,8 +20,7 @@ class CleaningStatusStyle {
   final Color color;
   final String label;
 
-  /// `none` and unknown values are not flagged: the badge hides them while the
-  /// status section renders a neutral "not flagged" row.
+  /// `none` and unknown values are not flagged.
   final bool isFlagged;
 
   factory CleaningStatusStyle.forStatus(
