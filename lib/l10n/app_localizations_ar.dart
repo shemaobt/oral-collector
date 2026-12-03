@@ -738,6 +738,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get saveForm_howWasSpeech => 'كيف كان الكلام؟';
+
+  @override
   String get saveForm_saved => 'محفوظ';
 
   @override

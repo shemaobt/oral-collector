@@ -735,6 +735,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get saveForm_howWasSpeech => 'Bagaimana tuturannya?';
+
+  @override
   String get saveForm_saved => 'Tersimpan';
 
   @override

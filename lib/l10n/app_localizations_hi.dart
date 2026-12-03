@@ -739,6 +739,9 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get saveForm_howWasSpeech => 'बोलने का ढंग कैसा था?';
+
+  @override
   String get saveForm_saved => 'सहेजी गई';
 
   @override

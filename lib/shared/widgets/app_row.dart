@@ -7,7 +7,7 @@ enum AppRowKind {
   recording(height: 44, leadWidth: 44, pad: 11),
   setting(height: 40, leadWidth: 28, pad: 9),
   compact(height: 38, leadWidth: 28, pad: 8),
-  choice(height: 56, leadWidth: 28, pad: 8, detailGap: 2, detailLines: 2),
+  choice(height: 40, leadWidth: 28, pad: 8, detailGap: 2, detailLines: 2),
   status(
     height: 40,
     leadWidth: 28,

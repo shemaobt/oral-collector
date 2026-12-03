@@ -744,6 +744,9 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get saveForm_howWasSpeech => 'Usemi ulikuwaje?';
+
+  @override
   String get saveForm_saved => 'Imehifadhiwa';
 
   @override
