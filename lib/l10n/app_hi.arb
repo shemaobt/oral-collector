@@ -163,6 +163,14 @@
   "projectSettings_editTitle": "प्रोजेक्ट संपादित करें",
   "projectSettings_saveFailed": "सहेजा नहीं जा सका। फिर से कोशिश करें।",
   "projectSettings_team": "टीम",
+  "projectSettings_takeOutTitle": "टीम से हटाएँ?",
+  "projectSettings_takeOutMessage": "{name} को अब यह प्रोजेक्ट नहीं दिखेगा।",
+  "projectSettings_memberLeft": "{name} टीम से बाहर हो गए",
+  "projectSettings_takeOutFailed": "हटाया नहीं जा सका। फिर से कोशिश करें।",
+  "projectSettings_teamEmpty": "टीम में अभी कोई नहीं है।",
+  "projectSettings_memberYou": "{name} (आप)",
+  "projectSettings_takeOut": "हटाएँ",
+  "projectSettings_takeOutLabel": "{name} को टीम से हटाएँ",
   "projectSettings_removeMember": "सदस्य हटाएँ",
   "projectSettings_removeMemberConfirm": "{name} को इस प्रोजेक्ट से हटाएँ?",
   "projectSettings_memberRemoved": "सदस्य हटाया गया",
@@ -227,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "बंद करें",
   "recording_notFound": "रिकॉर्डिंग नहीं मिली",
-  "recording_unknownGenre": "अज्ञात विधा",
   "recording_splitRecording": "रिकॉर्डिंग संपादित करें",
   "recording_moveCategory": "श्रेणी बदलें",
   "recording_downloadAudio": "ऑडियो डाउनलोड करें",
@@ -276,6 +283,9 @@
   "recordings_chooseProject": "प्रोजेक्ट चुनें",
   "recordings_noRecordings": "अभी कोई रिकॉर्डिंग नहीं",
   "recordings_noRecordingsSubtitle": "अपनी पहली कहानी रिकॉर्ड करने के लिए माइक्रोफ़ोन पर टैप करें, या एक ऑडियो फ़ाइल आयात करें।",
+  "recordings_import": "आयात करें",
+  "recordings_emptyProjectTitle": "इस प्रोजेक्ट में अभी कोई रिकॉर्डिंग नहीं है।",
+  "recordings_emptyProjectHint": "रिकॉर्ड करें या कोई ऑडियो इस स्क्रीन पर खींचें।",
   "recordings_count": "{count, plural, =0{कोई रिकॉर्डिंग नहीं} =1{1 रिकॉर्डिंग} other{{count} रिकॉर्डिंग्स}}",
   "recording_statusUploading": "अपलोड हो रहा है",
   "sendState_onDevice": "डिवाइस पर",
@@ -388,7 +398,6 @@
   "import_selectFile": "आयात करने के लिए एक ऑडियो फ़ाइल चुनें",
   "import_chooseFile": "फ़ाइल चुनें",
   "import_accessFailed": "चयनित फ़ाइल तक पहुँच नहीं हो सकी",
-  "import_pickError": "फ़ाइल चुनने में त्रुटि: {error}",
   "import_saveError": "फ़ाइल सहेजने में त्रुटि: {error}",
   "import_unknownFile": "अज्ञात फ़ाइल",
   "import_importAndSave": "आयात करें और सहेजें",
@@ -408,17 +417,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{1 असमर्थित या पठन न योग्य फ़ाइल छोड़ दी: {names}} other{{count} असमर्थित या पठन न योग्य फ़ाइलें छोड़ दी गईं: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -735,7 +733,6 @@
   "recording_addAlternative": "वैकल्पिक वर्गीकरण जोड़ें",
   "recording_removeSecondary": "वैकल्पिक वर्गीकरण हटाएँ",
   "recording_secondaryRemoved": "वैकल्पिक वर्गीकरण हटा दिया गया",
-  "recording_secondaryUpdated": "वैकल्पिक वर्गीकरण अद्यतन किया गया",
   "recording_secondaryCollisionBanner": "इस रिकॉर्डिंग की प्राथमिक और द्वितीयक वर्गीकरण समान हैं। समन्वयित करने के लिए द्वितीयक को साफ करें या प्राथमिक को बदलें।",
   "recording_clearSecondary": "द्वितीयक साफ करें",
   "recording_unclassified": "अवर्गीकृत",
@@ -814,13 +811,14 @@
   "recording_finalizationFailedBodyPipeline": "हम इस रिकॉर्डिंग की प्रोसेसिंग पूरी नहीं कर सके। यह आपकी बिना सहेजी रिकॉर्डिंग में रखी है।",
   "recording_finalizationErrorBack": "वापस",
   "recording_discardAndReturn": "त्यागें और लौटें",
-  "recording_savingRecording": "रिकॉर्डिंग सहेजी जा रही है…",
+  "recording_savingRecording": "सहेजा जा रहा है",
   "recording_processingYourAudio": "आपका ऑडियो प्रोसेस हो रहा है",
-  "recording_dontCloseSaveNext": "बंद न करें — इसके बाद हम सहेजने की स्क्रीन खोलेंगे।",
+  "recording_dontCloseSaveNext": "ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।",
   "recording_stageShortFinalizing": "समापन",
   "recording_stageShortCombining": "संयोजन",
   "recording_stageShortCompressing": "संपीड़न",
-  "recording_savingPleaseWait": "आपकी रिकॉर्डिंग सहेजी जा रही है — कृपया एक क्षण प्रतीक्षा करें।",
+  "recording_savedQualityReduced": "सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।",
+  "recording_savingPleaseWait": "रिकॉर्डिंग सहेजी जा रही है। थोड़ा रुकें।",
   "profile_defaultMicrophone": "डिफ़ॉल्ट माइक्रोफ़ोन",
   "profile_systemDefault": "सिस्टम डिफ़ॉल्ट",
   "settings_deviceStorageTitle": "डिवाइस स्टोरेज",
@@ -1098,11 +1096,13 @@
   "common_undo": "पूर्ववत करें",
   "common_back": "वापस",
   "import_dropActive": "आयात के लिए छोड़ें",
+  "import_pickFailed": "फ़ाइलें नहीं खुल सकीं।",
+  "import_writeFailed": "{name} शामिल नहीं हुई।",
+  "import_didNotOpen": "{count, plural, =1{1 फ़ाइल नहीं खुली: {names}. MP3, WAV, M4A या OGG इस्तेमाल करें।} other{{count} फ़ाइलें नहीं खुलीं: {names}. MP3, WAV, M4A या OGG इस्तेमाल करें।}}",
+  "import_cannotPlay": "{count, plural, =1{{names} नहीं खुली। इसे सामान्य WAV या M4A के रूप में फिर से सहेजें।} other{{count} फ़ाइलें नहीं खुलीं: {names}. इन्हें सामान्य WAV या M4A के रूप में फिर से सहेजें।}}",
+  "import_tooLarge": "{count, plural, =1{1 फ़ाइल 2 GB से बड़ी थी: {names}.} other{{count} फ़ाइलें 2 GB से बड़ी थीं: {names}.}}",
   "import_dropHint": "आयात करने के लिए ऑडियो फ़ाइलें छोड़ें",
   "import_largeFileWarning": "बड़ी फ़ाइल ({size})। अपलोड पूरा होने तक यह टैब खुला रखें।",
-  "import_rejectedTooLarge": "{count, plural, =1{10 जीबी से बड़ी 1 फ़ाइल छोड़ दी गई: {names}} other{10 जीबी से बड़ी {count} फ़ाइलें छोड़ दी गईं: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{1 अपठनीय फ़ाइल छोड़ दी गई: {names}} other{{count} अपठनीय फ़ाइलें छोड़ दी गईं: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{असमर्थित ऑडियो कोडेक वाली 1 फ़ाइल छोड़ दी गई: {names}. इसे PCM WAV या M4A के रूप में पुनः निर्यात करें.} other{असमर्थित ऑडियो कोडेक वाली {count} फ़ाइलें छोड़ दी गईं: {names}. उन्हें PCM WAV या M4A के रूप में पुनः निर्यात करें.}}",
   "recording_resumePromptTitle": "रुका हुआ अपलोड फिर से शुरू करें",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) का अपलोड पूरा नहीं हुआ। जहाँ रुका था वहीं से जारी रखें।",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) का अपलोड पूरा नहीं हुआ। जारी रखने के लिए वही फ़ाइल फिर से चुनें।",
@@ -1167,5 +1167,12 @@
   "paraSalvar_sentence": "ये इस डिवाइस पर तब तक रहेंगी जब तक आप नहीं बताते कि इन्हें किसने सुनाया।",
   "paraSalvar_discardAllTitle": "{count, plural, =1{रिकॉर्डिंग हटाएँ?} other{{count} रिकॉर्डिंग्स हटाएँ?}}",
   "paraSalvar_cannotUndo": "इसे पूर्ववत नहीं किया जा सकता।",
-  "paraSalvar_discarded": "{count, plural, =1{रिकॉर्डिंग हटाई गई} other{{count} रिकॉर्डिंग्स हटाई गईं}}"
+  "paraSalvar_discarded": "{count, plural, =1{रिकॉर्डिंग हटाई गई} other{{count} रिकॉर्डिंग्स हटाई गईं}}",
+  "recording_aboutTitle": "परिचय",
+  "recording_fileDetails": "फ़ाइल का विवरण",
+  "recording_recordedOn": "रिकॉर्ड करने का समय",
+  "recording_part": "भाग",
+  "recording_partOfCount": "{count} में से {index}",
+  "recording_splitOrigin": "इससे विभाजित",
+  "recording_alsoClassifiedAsLine": "इस रूप में भी वर्गीकृत: {classification}"
 }
