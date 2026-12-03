@@ -743,7 +743,7 @@ Path: @/lib/features/recording/presentation
   complete an identical triple instead of letting the user build it and
   then complaining:
   [./widgets/secondary_classification_fields.dart](widgets/secondary_classification_fields.dart)
-  for classify / move / the detail screen's `_SecondaryEditDialog`, and
+  for classify / move, and
   [./widgets/segment_taxonomy_sheet.dart](widgets/segment_taxonomy_sheet.dart)
   for per-segment overrides in the trim editor. There is no inline "same
   as primary" error and the segment sheet's save button is never

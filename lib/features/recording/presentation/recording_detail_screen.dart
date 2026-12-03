@@ -849,8 +849,13 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
                     onEditAudio: _canEditRecording ? _handleTrim : null,
                     onEditDetails: _canEditRecording ? _openEditDetails : null,
                   ),
-                  banners,
-                  RecordingFileDetails(recording: recording),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      banners,
+                      RecordingFileDetails(recording: recording),
+                    ],
+                  ),
                 ],
               ),
             ),
