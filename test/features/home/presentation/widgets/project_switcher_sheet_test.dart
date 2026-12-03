@@ -62,6 +62,11 @@ class _Online extends SyncNotifier {
   SyncState build() => const SyncState(isOnline: true);
 }
 
+class _Offline extends SyncNotifier {
+  @override
+  SyncState build() => const SyncState(connectivityKnown: true);
+}
+
 class _Server implements ProjectRepository {
   _Server(this.listed);
 
@@ -119,6 +124,7 @@ Future<ProviderContainer> _openSheet(
   _Server? server,
   List<Project> onDevice = const [],
   bool online = false,
+  bool offline = false,
   bool settle = true,
   bool warm = false,
 }) async {
@@ -134,6 +140,7 @@ Future<ProviderContainer> _openSheet(
         projectCacheProvider.overrideWithValue(_Device(onDevice)),
       ],
       if (online) syncNotifierProvider.overrideWith(_Online.new),
+      if (offline) syncNotifierProvider.overrideWith(_Offline.new),
       recordingSessionNotifierProvider.overrideWith(
         () => _Recording(recording),
       ),
@@ -254,7 +261,12 @@ void main() {
 
   for (final (list, held, shows) in [
     ('on its way', const ProjectState(isLoading: true), true),
-    ('failed', ProjectState(error: Exception('offline')), false),
+    ('not answered yet', const ProjectState(cacheRead: true), true),
+    (
+      'failed',
+      ProjectState(error: Exception('offline'), cacheRead: true),
+      false,
+    ),
   ]) {
     testWidgets(
       'nothing held, the list $list: still rows ${shows ? 'show' : 'gone'}',
@@ -274,7 +286,7 @@ void main() {
     ) async {
       await _openSheet(
         tester,
-        held: const ProjectState(cacheRead: true),
+        held: ProjectState(cacheRead: true, lastFetched: DateTime(2026)),
         canCreate: canCreate,
       );
 
@@ -287,12 +299,24 @@ void main() {
     });
   }
 
-  testWidgets('a person with projects is not told they have none', (
-    tester,
-  ) async {
-    await _openSheet(tester);
-    expect(find.text('Você ainda não está em um projeto'), findsNothing);
-  });
+  for (final (how, server, online) in [
+    ('the fetch fails', _Server(const [_p1])..down = true, true),
+    ('the device is offline', _Server(const [_p1]), false),
+  ]) {
+    testWidgets('nothing held and $how: Home\'s not-loaded line, not "no '
+        'project"', (tester) async {
+      await _openSheet(
+        tester,
+        server: server,
+        online: online,
+        offline: !online,
+      );
+
+      expect(find.text('Não deu para carregar o projeto.'), findsOneWidget);
+      expect(find.text('Você ainda não está em um projeto'), findsNothing);
+      expect(find.byType(StillRows), findsNothing);
+    });
+  }
 
   testWidgets('nothing held and the fetch pending: no words, still rows', (
     tester,

@@ -82,10 +82,16 @@ class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectNotifierProvider);
-    final unknown =
-        _asking ||
-        state.isLoading ||
-        !(state.cacheRead || state.lastFetched != null || state.error != null);
+    final offline = ref.watch(
+      syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
+    );
+    final answered = state.lastFetched != null;
+    final running = _asking || state.isLoading;
+    final failed =
+        !running &&
+        !answered &&
+        state.cacheRead &&
+        (state.error != null || offline);
     final canCreate = ref.watch(canCreateProjectProvider);
     final active = state.activeProject;
     final window = AppWindow.contains(context);
@@ -107,10 +113,13 @@ class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
           spacing: 10,
           children: [
             const _Title(),
-            if (state.projects.isEmpty && unknown)
+            if (state.projects.isEmpty && failed)
+              _Words(title: l10n.home_loadFailed)
+            else if (state.projects.isEmpty && (running || !answered))
               const StillRows()
             else if (state.projects.isEmpty)
-              _NoProject(
+              _Words(
+                title: l10n.home_noProject,
                 description: canCreate
                     ? l10n.home_noProjectCreateOrAsk
                     : l10n.home_noProjectAskInvite,
@@ -203,10 +212,11 @@ class _Title extends StatelessWidget {
   }
 }
 
-class _NoProject extends StatelessWidget {
-  const _NoProject({required this.description});
+class _Words extends StatelessWidget {
+  const _Words({required this.title, this.description});
 
-  final String description;
+  final String title;
+  final String? description;
 
   @override
   Widget build(BuildContext context) {
@@ -217,13 +227,14 @@ class _NoProject extends StatelessWidget {
       spacing: 1,
       children: [
         Text(
-          AppLocalizations.of(context).home_noProject,
+          title,
           style: text.bodyLarge?.copyWith(fontSize: 17, height: 1.25),
         ),
-        Text(
-          description,
-          style: text.bodySmall?.copyWith(color: colors.secondary),
-        ),
+        if (description case final description?)
+          Text(
+            description,
+            style: text.bodySmall?.copyWith(color: colors.secondary),
+          ),
       ],
     );
   }
