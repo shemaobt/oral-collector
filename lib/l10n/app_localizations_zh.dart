@@ -453,34 +453,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_selectLanguageTitle => '语言';
 
   @override
-  String get project_addLanguageTitle => '添加语言';
+  String get project_addLanguageTitle => '新语言';
 
   @override
-  String get project_addLanguageSubtitle => '找不到您的语言？在这里添加。';
+  String get project_addLanguageSubtitle => '没有找到语言？请填写名称和代码。';
 
   @override
-  String get project_languageName => '语言名称';
+  String get project_languageName => '名称';
 
   @override
   String get project_languageNameHint => '例如：科斯雷语';
 
   @override
-  String get project_languageNameRequired => '名称为必填项';
+  String get project_languageNameRequired => '请填写语言名称。';
 
   @override
-  String get project_languageCode => '语言代码';
+  String get project_languageCode => '代码';
 
   @override
-  String get project_languageCodeHint => '例如：kos (ISO 639-3)';
+  String get project_languageCodeHint => '例如：kos';
 
   @override
-  String get project_languageCodeRequired => '代码为必填项';
+  String get project_languageCodeHelp => '1到3个字母。';
 
   @override
-  String get project_languageCodeTooLong => '代码必须为1-3个字符';
+  String get project_languageCodeRequired => '请填写代码。';
 
   @override
-  String get project_addLanguage => '添加语言';
+  String get project_languageCodeTooLong => '代码为1到3个字母。';
+
+  @override
+  String get project_addLanguage => '添加';
 
   @override
   String get project_noLanguagesFound => '没有该名称的语言。';

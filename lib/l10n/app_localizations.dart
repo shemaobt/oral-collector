@@ -935,19 +935,19 @@ abstract class AppLocalizations {
   /// No description provided for @project_addLanguageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Add Language'**
+  /// **'New language'**
   String get project_addLanguageTitle;
 
   /// No description provided for @project_addLanguageSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t find your language? Add it here.'**
+  /// **'Didn\'t find the language? Write the name and the code.'**
   String get project_addLanguageSubtitle;
 
   /// No description provided for @project_languageName.
   ///
   /// In en, this message translates to:
-  /// **'Language Name'**
+  /// **'Name'**
   String get project_languageName;
 
   /// No description provided for @project_languageNameHint.
@@ -959,37 +959,43 @@ abstract class AppLocalizations {
   /// No description provided for @project_languageNameRequired.
   ///
   /// In en, this message translates to:
-  /// **'Name is required'**
+  /// **'Write the language name.'**
   String get project_languageNameRequired;
 
   /// No description provided for @project_languageCode.
   ///
   /// In en, this message translates to:
-  /// **'Language Code'**
+  /// **'Code'**
   String get project_languageCode;
 
   /// No description provided for @project_languageCodeHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. kos (ISO 639-3)'**
+  /// **'E.g.: kos'**
   String get project_languageCodeHint;
+
+  /// No description provided for @project_languageCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 3 letters.'**
+  String get project_languageCodeHelp;
 
   /// No description provided for @project_languageCodeRequired.
   ///
   /// In en, this message translates to:
-  /// **'Code is required'**
+  /// **'Write the code.'**
   String get project_languageCodeRequired;
 
   /// No description provided for @project_languageCodeTooLong.
   ///
   /// In en, this message translates to:
-  /// **'Code must be 1-3 characters'**
+  /// **'The code has 1 to 3 letters.'**
   String get project_languageCodeTooLong;
 
   /// No description provided for @project_addLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Add Language'**
+  /// **'Add'**
   String get project_addLanguage;
 
   /// No description provided for @project_noLanguagesFound.

@@ -463,35 +463,39 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_selectLanguageTitle => 'Bahasa';
 
   @override
-  String get project_addLanguageTitle => 'Tambah Bahasa';
+  String get project_addLanguageTitle => 'Bahasa baru';
 
   @override
   String get project_addLanguageSubtitle =>
-      'Tidak menemukan bahasa Anda? Tambahkan di sini.';
+      'Tidak menemukan bahasanya? Tulis nama dan kodenya.';
 
   @override
-  String get project_languageName => 'Nama Bahasa';
+  String get project_languageName => 'Nama';
 
   @override
   String get project_languageNameHint => 'mis. Kosrae';
 
   @override
-  String get project_languageNameRequired => 'Nama wajib diisi';
+  String get project_languageNameRequired => 'Tulis nama bahasa.';
 
   @override
-  String get project_languageCode => 'Kode Bahasa';
+  String get project_languageCode => 'Kode';
 
   @override
-  String get project_languageCodeHint => 'mis. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Mis.: kos';
 
   @override
-  String get project_languageCodeRequired => 'Kode wajib diisi';
+  String get project_languageCodeHelp => '1 sampai 3 huruf.';
 
   @override
-  String get project_languageCodeTooLong => 'Kode harus 1-3 karakter';
+  String get project_languageCodeRequired => 'Tulis kodenya.';
 
   @override
-  String get project_addLanguage => 'Tambah Bahasa';
+  String get project_languageCodeTooLong =>
+      'Kode terdiri dari 1 sampai 3 huruf.';
+
+  @override
+  String get project_addLanguage => 'Tambah';
 
   @override
   String get project_noLanguagesFound => 'Tidak ada bahasa dengan nama itu.';
