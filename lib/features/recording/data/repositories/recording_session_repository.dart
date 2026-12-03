@@ -177,6 +177,24 @@ class RecordingSessionRepository {
     await _setStatus(sessionId, status);
   }
 
+  Future<void> continueFrom(
+    String sessionId,
+    List<String> segmentPaths,
+    double durationSeconds,
+  ) async {
+    await (_db.update(
+      _db.recordingSessions,
+    )..where((t) => t.id.equals(sessionId))).write(
+      RecordingSessionsCompanion(
+        segmentPathsJson: Value(jsonEncode(segmentPaths)),
+        totalDurationSeconds: Value(durationSeconds),
+        lastSegmentIndex: Value(segmentPaths.length - 1),
+        finalizedAudioPath: const Value(null),
+        finalizedDurationSeconds: const Value(null),
+      ),
+    );
+  }
+
   Future<void> _setStatus(String sessionId, String status) async {
     await (_db.update(_db.recordingSessions)
           ..where((t) => t.id.equals(sessionId)))
