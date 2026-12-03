@@ -532,6 +532,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectSettings_updated => 'تم تحديث المشروع';
 
   @override
+  String get projectSettings_edit => 'تعديل';
+
+  @override
+  String get projectSettings_editTitle => 'تعديل المشروع';
+
+  @override
+  String get projectSettings_saveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
   String get projectSettings_team => 'الفريق';
 
   @override

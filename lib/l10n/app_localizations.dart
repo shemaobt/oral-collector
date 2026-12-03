@@ -1052,6 +1052,24 @@ abstract class AppLocalizations {
   /// **'Project updated'**
   String get projectSettings_updated;
 
+  /// No description provided for @projectSettings_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get projectSettings_edit;
+
+  /// No description provided for @projectSettings_editTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit project'**
+  String get projectSettings_editTitle;
+
+  /// No description provided for @projectSettings_saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get projectSettings_saveFailed;
+
   /// No description provided for @projectSettings_team.
   ///
   /// In en, this message translates to:

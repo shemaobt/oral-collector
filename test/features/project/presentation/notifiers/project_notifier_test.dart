@@ -7,6 +7,7 @@ import 'package:oral_collector/features/project/data/project_cache.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/language.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/domain/entities/project_update.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,6 +58,8 @@ Project _projectWithStorytellers() => Project(
 const _kaingang = Language(id: 'l1', name: 'Kaingang', code: 'kgp');
 
 void main() {
+  setUpAll(() => registerFallbackValue(const ProjectUpdate()));
+
   late MockProjectRepository repo;
 
   setUp(() {
@@ -217,6 +220,51 @@ void main() {
       expect(prefs.getString('active_project_id'), 'new');
     },
   );
+
+  test('a saved edit changes only the name and the description', () async {
+    const listed = Project(
+      id: 'p1',
+      name: 'Old',
+      description: 'Before',
+      languageId: 'l1',
+      languageName: 'Kaingang',
+      languageCode: 'kgp',
+      memberCount: 2,
+      recordingCount: 3,
+      totalDurationSeconds: 90,
+      storytellerCount: 4,
+    );
+    when(() => repo.updateProject('p1', any())).thenAnswer(
+      (_) async => const Project(id: 'p1', name: 'New', languageId: 'l1'),
+    );
+    final container = makeContainer(
+      FakeProjectCache(
+        cached: const ProjectCacheSnapshot(projects: [listed], languages: []),
+      ),
+    );
+    final notifier = container.read(projectNotifierProvider.notifier);
+    await pumpEventQueue();
+    await notifier.setActiveProject(listed);
+
+    await notifier.updateProject('p1', const ProjectUpdate(name: 'New'));
+
+    final state = container.read(projectNotifierProvider);
+    for (final p in [state.projects.single, state.activeProject!]) {
+      expect(p.name, 'New');
+      expect(p.description, isNull);
+      expect(p.languageName, 'Kaingang');
+      expect(p.languageCode, 'kgp');
+      expect(
+        [
+          p.memberCount,
+          p.recordingCount,
+          p.totalDurationSeconds,
+          p.storytellerCount,
+        ],
+        [2, 3, 90, 4],
+      );
+    }
+  });
 
   test('empty cache leaves state empty', () async {
     final cache = FakeProjectCache(cached: null);

@@ -534,6 +534,15 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectSettings_updated => 'Mradi umesasishwa';
 
   @override
+  String get projectSettings_edit => 'Hariri';
+
+  @override
+  String get projectSettings_editTitle => 'Hariri mradi';
+
+  @override
+  String get projectSettings_saveFailed => 'Imeshindwa kuhifadhi. Jaribu tena.';
+
+  @override
   String get projectSettings_team => 'Timu';
 
   @override

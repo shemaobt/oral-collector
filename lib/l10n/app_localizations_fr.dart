@@ -547,6 +547,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectSettings_updated => 'Projet mis à jour';
 
   @override
+  String get projectSettings_edit => 'Modifier';
+
+  @override
+  String get projectSettings_editTitle => 'Modifier le projet';
+
+  @override
+  String get projectSettings_saveFailed =>
+      'Enregistrement impossible. Réessayez.';
+
+  @override
   String get projectSettings_team => 'Équipe';
 
   @override

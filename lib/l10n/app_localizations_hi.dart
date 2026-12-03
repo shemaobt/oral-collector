@@ -530,6 +530,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectSettings_updated => 'प्रोजेक्ट अपडेट हुआ';
 
   @override
+  String get projectSettings_edit => 'संपादित करें';
+
+  @override
+  String get projectSettings_editTitle => 'प्रोजेक्ट संपादित करें';
+
+  @override
+  String get projectSettings_saveFailed =>
+      'सहेजा नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
   String get projectSettings_team => 'टीम';
 
   @override

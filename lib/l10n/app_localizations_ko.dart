@@ -515,6 +515,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectSettings_updated => '프로젝트가 업데이트되었습니다';
 
   @override
+  String get projectSettings_edit => '편집';
+
+  @override
+  String get projectSettings_editTitle => '프로젝트 편집';
+
+  @override
+  String get projectSettings_saveFailed => '저장하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
   String get projectSettings_team => '팀';
 
   @override

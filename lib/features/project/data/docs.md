@@ -87,7 +87,9 @@ Path: @/lib/features/project/data
   `{}`). `ProjectUpdate.toJson` encodes the partial-update distinction: a `null`
   field is omitted (left untouched) while a `clearDescription` flag emits an
   explicit `null` to clear it — the wire cannot otherwise tell "leave alone"
-  from "clear". `ProjectStats.fromJson` reads its totals through the
+  from "clear". The PATCH answer has no language name, code or counts, so
+  `ProjectNotifier.updateProject` takes only the name and the description
+  from it. `ProjectStats.fromJson` reads its totals through the
   safe-readers
   ([/lib/core/serialization](../../../core/serialization/docs.md)) and its fields
   are nullable so a caller can fall back to the project's own counts. The two
