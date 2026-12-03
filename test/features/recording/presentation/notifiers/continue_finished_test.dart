@@ -107,6 +107,37 @@ class _Disk extends RecoveryDisk {
   }
 }
 
+class _SecondAppendFails extends RecordingSessionRepository {
+  _SecondAppendFails(super.db);
+
+  var _appends = 0;
+
+  @override
+  Future<void> appendSegment(
+    String sessionId,
+    String path,
+    double segmentDurationSeconds,
+  ) async {
+    if (++_appends == 2) throw const FileSystemException('disk full');
+    await super.appendSegment(sessionId, path, segmentDurationSeconds);
+  }
+}
+
+class _FullDisk extends RecordingFinalizationService {
+  _FullDisk()
+    : super(concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg));
+
+  @override
+  Future<FinalizationOutcome?> finalize({
+    required String sessionId,
+    required List<String> segmentPaths,
+    required Duration totalDuration,
+    void Function(FinalizationStage stage)? onStage,
+    bool deleteSources = true,
+    String? finishedHead,
+  }) async => throw const FileSystemException('disk full');
+}
+
 class _Reported implements ErrorReporter {
   final errors = <Object>[];
 
@@ -145,35 +176,44 @@ void main() {
     return microphone;
   }
 
-  ProviderContainer start({bool compresses = true, String user = 'u1'}) =>
-      ProviderContainer(
-        overrides: [
-          deleteFileProvider.overrideWithValue((path) async {
-            final session = await (db.select(
-              db.recordingSessions,
-            )..where((t) => t.id.equals('s1'))).getSingleOrNull();
-            anchorsWhenDeleting.add(session?.finalizedAudioPath);
-            await File(path).delete();
-          }),
-          appDatabaseProvider.overrideWithValue(db),
-          isWebPlatformProvider.overrideWithValue(false),
-          signedInAs(user),
-          recordingFinalizationServiceProvider.overrideWithValue(
-            RecordingFinalizationService(
-              concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
-              compressFn: (src, dst) async =>
-                  compresses &&
-                  await compressToM4a(src, dst, runner: runSystemFFmpeg),
-            ),
-          ),
-          storageGuardProvider.overrideWithValue(
-            StorageGuard(freeBytes: () async => 1 << 30),
-          ),
-          recoveryCoordinatorProvider.overrideWith(
-            (ref) => RecoveryCoordinator(ref, disk: disk),
-          ),
-        ],
-      );
+  ProviderContainer start({
+    bool compresses = true,
+    String user = 'u1',
+    bool diskFull = false,
+  }) => ProviderContainer(
+    overrides: [
+      if (diskFull)
+        recordingSessionRepositoryProvider.overrideWith(
+          (ref) => _SecondAppendFails(db),
+        ),
+      deleteFileProvider.overrideWithValue((path) async {
+        final session = await (db.select(
+          db.recordingSessions,
+        )..where((t) => t.id.equals('s1'))).getSingleOrNull();
+        anchorsWhenDeleting.add(session?.finalizedAudioPath);
+        await File(path).delete();
+      }),
+      appDatabaseProvider.overrideWithValue(db),
+      isWebPlatformProvider.overrideWithValue(false),
+      signedInAs(user),
+      recordingFinalizationServiceProvider.overrideWithValue(
+        diskFull
+            ? _FullDisk()
+            : RecordingFinalizationService(
+                concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
+                compressFn: (src, dst) async =>
+                    compresses &&
+                    await compressToM4a(src, dst, runner: runSystemFFmpeg),
+              ),
+      ),
+      storageGuardProvider.overrideWithValue(
+        StorageGuard(freeBytes: () async => 1 << 30),
+      ),
+      recoveryCoordinatorProvider.overrideWith(
+        (ref) => RecoveryCoordinator(ref, disk: disk),
+      ),
+    ],
+  );
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -758,4 +798,39 @@ void main() {
       });
     }
   });
+
+  test(
+    'a piece whose append failed, with the disk still full at the stop, '
+    'is in the recording once and still on the disk once it is loaded',
+    () async {
+      container.dispose();
+      container = start(diskFull: true);
+      await notifier().startRecording('gen_narrative', '', projectId: 'p1');
+      final id = container.read(recordingSessionNotifierProvider).sessionId!;
+      for (var i = 0; i < 121; i++) {
+        pcm.add(Uint8List(32000));
+        await pumpEventQueue();
+      }
+
+      expect(await notifier().stopRecording(), isNull);
+      await container.read(recoveryCoordinatorProvider).refresh();
+      await notifier().loadInterruptedSession(id);
+
+      final pieces = [
+        for (var i = 0; i < 3; i++) SegmentPaths.forSegment(docs.path, id, i),
+      ];
+      final session = await container
+          .read(recordingSessionRepositoryProvider)
+          .getById(id);
+      expect(
+        container
+            .read(recordingSessionRepositoryProvider)
+            .decodeSegmentPaths(session!),
+        pieces,
+      );
+      for (final piece in pieces) {
+        expect(File(piece).existsSync(), isTrue, reason: piece);
+      }
+    },
+  );
 }

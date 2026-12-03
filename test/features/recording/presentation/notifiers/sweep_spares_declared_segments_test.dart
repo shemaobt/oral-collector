@@ -111,6 +111,7 @@ void main() {
     required List<String> declared,
     required int lastSegmentIndex,
     String status = 'active',
+    String? finished,
   }) async {
     await sessions.insertSession(
       RecordingSessionsCompanion.insert(
@@ -123,6 +124,7 @@ void main() {
         segmentPathsJson: Value(jsonEncode(declared)),
         totalDurationSeconds: Value(declared.length.toDouble()),
         lastSegmentIndex: Value(lastSegmentIndex),
+        finalizedAudioPath: Value(finished),
       ),
     );
   }
@@ -196,6 +198,52 @@ void main() {
         [segment('sess-silent', 0)],
       );
       expect(File(segment('sess-silent', 1)).existsSync(), isFalse);
+    });
+
+    test('a piece the old build left unlisted is attached in its place at '
+        'load, and nothing is deleted', () async {
+      await seedSession(
+        'sess-old',
+        declared: [segment('sess-old', 0), segment('sess-old', 2)],
+        lastSegmentIndex: 1,
+        status: 'crashed',
+      );
+      for (var i = 0; i < 3; i++) {
+        await writeRepairableWav(segment('sess-old', i));
+      }
+
+      await load('sess-old');
+
+      final pieces = [for (var i = 0; i < 3; i++) segment('sess-old', i)];
+      expect(
+        sessions.decodeSegmentPaths((await sessions.getById('sess-old'))!),
+        pieces,
+      );
+      for (final piece in pieces) {
+        expect(File(piece).existsSync(), isTrue, reason: piece);
+      }
+    });
+
+    test('going on from a finished recording never attaches a piece the '
+        'finished file may already hold', () async {
+      final finished = '${docs.path}/recording_sess-went-on.m4a';
+      await File(finished).writeAsString('joined audio');
+      await seedSession(
+        'sess-went-on',
+        declared: [finished, segment('sess-went-on', 1)],
+        lastSegmentIndex: 1,
+        status: 'crashed',
+        finished: finished,
+      );
+      await writeRepairableWav(segment('sess-went-on', 0));
+      await writeRepairableWav(segment('sess-went-on', 1));
+
+      await load('sess-went-on');
+
+      expect(
+        sessions.decodeSegmentPaths((await sessions.getById('sess-went-on'))!),
+        [finished, segment('sess-went-on', 1)],
+      );
     });
 
     test('a session whose numbering never diverged is untouched', () async {
