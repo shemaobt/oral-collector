@@ -390,6 +390,8 @@
   "trim_cutKeeps": "保留 {time}",
   "trim_cutEnd": "结尾 {time}",
   "trim_cutEndsHint": "拖动圆盘以去掉开头或结尾。",
+  "trim_cutStartDisc": "开头：拖动以去掉开头",
+  "trim_cutEndDisc": "结尾：拖动以去掉结尾",
   "trim_recordedOn": "录制于 {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "导入音频",

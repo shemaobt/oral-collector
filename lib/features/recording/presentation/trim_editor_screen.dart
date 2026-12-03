@@ -625,6 +625,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
               start: state.startFraction,
               end: state.endFraction,
               kept: state.keptDuration,
+              onStartChanged: _notifier.setStart,
+              onEndChanged: _notifier.setEnd,
             ),
           ),
         ),

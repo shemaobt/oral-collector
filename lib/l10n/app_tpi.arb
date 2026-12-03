@@ -345,6 +345,8 @@
   "trim_cutKeeps": "I stap {time}",
   "trim_cutEnd": "Pinis {time}",
   "trim_cutEndsHint": "Pulim ol raun samting long rausim stat o pinis.",
+  "trim_cutStartDisc": "Stat: pulim long rausim stat",
+  "trim_cutEndDisc": "Pinis: pulim long rausim pinis",
   "trim_recordedOn": "i rekodim long {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "Importim Audio",

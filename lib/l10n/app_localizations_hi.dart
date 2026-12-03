@@ -1174,6 +1174,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_cutEndsHint => 'शुरुआत या अंत हटाने के लिए डिस्क खींचें।';
 
   @override
+  String get trim_cutStartDisc => 'शुरुआत: शुरुआत हटाने के लिए खींचें';
+
+  @override
+  String get trim_cutEndDisc => 'अंत: अंत हटाने के लिए खींचें';
+
+  @override
   String trim_recordedOn(String date) {
     return '$date को रिकॉर्ड की गई';
   }

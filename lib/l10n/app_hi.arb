@@ -345,6 +345,8 @@
   "trim_cutKeeps": "बचा {time}",
   "trim_cutEnd": "अंत {time}",
   "trim_cutEndsHint": "शुरुआत या अंत हटाने के लिए डिस्क खींचें।",
+  "trim_cutStartDisc": "शुरुआत: शुरुआत हटाने के लिए खींचें",
+  "trim_cutEndDisc": "अंत: अंत हटाने के लिए खींचें",
   "trim_recordedOn": "{date} को रिकॉर्ड की गई",
   "trim_zoomLevel": "{level}×",
   "import_title": "ऑडियो आयात",

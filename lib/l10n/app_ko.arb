@@ -345,6 +345,8 @@
   "trim_cutKeeps": "남는 길이 {time}",
   "trim_cutEnd": "끝 {time}",
   "trim_cutEndsHint": "원판을 끌어 시작이나 끝을 잘라 내세요.",
+  "trim_cutStartDisc": "시작: 끌어서 시작을 잘라 내기",
+  "trim_cutEndDisc": "끝: 끌어서 끝을 잘라 내기",
   "trim_recordedOn": "{date}에 녹음",
   "trim_zoomLevel": "{level}×",
   "import_title": "오디오 가져오기",

@@ -1176,6 +1176,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_cutEndsHint => 'Buruta diski ili kuondoa mwanzo au mwisho.';
 
   @override
+  String get trim_cutStartDisc => 'Mwanzo: buruta ili kuondoa mwanzo';
+
+  @override
+  String get trim_cutEndDisc => 'Mwisho: buruta ili kuondoa mwisho';
+
+  @override
   String trim_recordedOn(String date) {
     return 'ilirekodiwa $date';
   }

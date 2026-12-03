@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -9,6 +11,10 @@ import '../../../../shared/widgets/app_selector.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/waveform_visualizer.dart';
+import 'exclude_range_handles.dart';
+
+const Key kCutStartDiscKey = Key('cut_start_disc');
+const Key kCutEndDiscKey = Key('cut_end_disc');
 
 const _zooms = [1, 2, 4];
 const _bandHeight = 72.0;
@@ -19,6 +25,11 @@ const _playheadReach = 4.0;
 const _barPitch = 6.0;
 const _seekStep = 0.05;
 const _selectorWidth = 200.0;
+const _inset = 16.0;
+const _lineReach = 4.0;
+const _discBelow = 18.0;
+const _dimOpacity = 0.72;
+const _areaHeight = _lineReach + _bandHeight + _discBelow;
 
 List<double> _peaksForWidth(List<double> bars, double width) {
   final count = math.min(bars.length, (width / _barPitch).floor());
@@ -43,6 +54,8 @@ class CutWaveCard extends StatefulWidget {
     required this.start,
     required this.end,
     required this.kept,
+    required this.onStartChanged,
+    required this.onEndChanged,
   });
 
   final List<double> bars;
@@ -52,6 +65,8 @@ class CutWaveCard extends StatefulWidget {
   final double start;
   final double end;
   final Duration kept;
+  final ValueChanged<double> onStartChanged;
+  final ValueChanged<double> onEndChanged;
 
   @override
   State<CutWaveCard> createState() => _CutWaveCardState();
@@ -59,7 +74,9 @@ class CutWaveCard extends StatefulWidget {
 
 class _CutWaveCardState extends State<CutWaveCard> {
   final _scroll = ScrollController();
+  final _content = GlobalKey();
   int _zoomIndex = 0;
+  double _grab = 0;
 
   @override
   void dispose() {
@@ -73,6 +90,62 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final x = widget.playheadFraction * content;
     if (x >= _scroll.offset && x <= _scroll.offset + viewport) return;
     _scroll.jumpTo((x - viewport / 2).clamp(0.0, content - viewport));
+  }
+
+  double _fractionAt(Offset global, bool rtl) {
+    final box = _content.currentContext!.findRenderObject()! as RenderBox;
+    final f = box.globalToLocal(global).dx / box.size.width;
+    return rtl ? 1 - f : f;
+  }
+
+  Widget _disc({
+    required Key key,
+    required String label,
+    required double fraction,
+    required bool isStart,
+    required double content,
+    required double viewport,
+    required bool rtl,
+    required ValueChanged<double> onChanged,
+  }) {
+    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+    final x = (rtl ? 1 - fraction : fraction) * content - offset + _inset;
+    if (x < _inset || x > viewport + _inset) return const SizedBox.shrink();
+    final box = (x - kRangeTouchSize / 2).clamp(
+      0.0,
+      viewport + 2 * _inset - kRangeTouchSize,
+    );
+    return Positioned(
+      left: box,
+      bottom: 0,
+      width: kRangeTouchSize,
+      height: kRangeTouchSize,
+      child: Semantics(
+        container: true,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          dragStartBehavior: DragStartBehavior.down,
+          onHorizontalDragStart: (d) {
+            HapticFeedback.selectionClick();
+            _grab = _fractionAt(d.globalPosition, rtl) - fraction;
+          },
+          onHorizontalDragUpdate: (d) => onChanged(
+            (_fractionAt(d.globalPosition, rtl) - _grab).clamp(0.0, 1.0),
+          ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: x - box - kRangeDiscSize / 2,
+                bottom: 0,
+                child: RangeDisc(key: key, turns: isStart != rtl ? 0.5 : 0),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _seekBy(double step) =>
@@ -111,84 +184,165 @@ class _CutWaveCardState extends State<CutWaveCard> {
     );
 
     return AppTile(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+      padding: const EdgeInsets.fromLTRB(0, 18 - _lineReach, 0, 14),
       child: Column(
         spacing: 14,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            container: true,
-            slider: true,
-            value: _percent(widget.playheadFraction),
-            increasedValue: _percent(widget.playheadFraction + _seekStep),
-            decreasedValue: _percent(widget.playheadFraction - _seekStep),
-            onIncrease: () => _seekBy(_seekStep),
-            onDecrease: () => _seekBy(-_seekStep),
-            excludeSemantics: true,
-            child: SizedBox(
-              height: _bandHeight,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final viewport = constraints.maxWidth;
-                  final content = viewport * _zooms[_zoomIndex];
-                  final peaks = _peaksForWidth(widget.bars, content);
-                  final shown = rtl ? peaks.reversed.toList() : peaks;
-                  WidgetsBinding.instance.addPostFrameCallback(
-                    (_) => _keepPlayheadInView(viewport),
-                  );
-                  return SingleChildScrollView(
-                    controller: _scroll,
-                    scrollDirection: Axis.horizontal,
-                    physics: const NeverScrollableScrollPhysics(),
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapUp: (details) {
-                        final fromStart = details.localPosition.dx / content;
-                        widget.onSeek(rtl ? 1 - fromStart : fromStart);
-                      },
-                      child: SizedBox(
-                        width: content,
-                        height: _bandHeight,
-                        child: Stack(
-                          children: [
-                            Positioned(
-                              top: (_bandHeight - _waveHeight) / 2,
-                              left: 0,
-                              right: 0,
-                              child: Opacity(
-                                opacity: _waveOpacity,
-                                child: WaveformVisualizer(
-                                  amplitudes: shown,
-                                  fillWidth: true,
-                                  height: _waveHeight,
-                                  barColor: colors.primary,
-                                ),
+          SizedBox(
+            height: _areaHeight,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final viewport = constraints.maxWidth - 2 * _inset;
+                final content = viewport * _zooms[_zoomIndex];
+                final peaks = _peaksForWidth(widget.bars, content);
+                final shown = rtl ? peaks.reversed.toList() : peaks;
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _keepPlayheadInView(viewport),
+                );
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      top: 0,
+                      left: _inset,
+                      right: _inset,
+                      height: _bandHeight + 2 * _lineReach,
+                      child: Semantics(
+                        container: true,
+                        slider: true,
+                        value: _percent(widget.playheadFraction),
+                        increasedValue: _percent(
+                          widget.playheadFraction + _seekStep,
+                        ),
+                        decreasedValue: _percent(
+                          widget.playheadFraction - _seekStep,
+                        ),
+                        onIncrease: () => _seekBy(_seekStep),
+                        onDecrease: () => _seekBy(-_seekStep),
+                        excludeSemantics: true,
+                        child: SingleChildScrollView(
+                          controller: _scroll,
+                          scrollDirection: Axis.horizontal,
+                          physics: const NeverScrollableScrollPhysics(),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTapUp: (details) {
+                              final fromStart =
+                                  details.localPosition.dx / content;
+                              widget.onSeek(rtl ? 1 - fromStart : fromStart);
+                            },
+                            child: SizedBox(
+                              key: _content,
+                              width: content,
+                              child: Stack(
+                                children: [
+                                  Positioned(
+                                    top: _lineReach,
+                                    left: 0,
+                                    right: 0,
+                                    height: _bandHeight,
+                                    child: Stack(
+                                      children: [
+                                        Positioned(
+                                          top: (_bandHeight - _waveHeight) / 2,
+                                          left: 0,
+                                          right: 0,
+                                          child: Opacity(
+                                            opacity: _waveOpacity,
+                                            child: WaveformVisualizer(
+                                              amplitudes: shown,
+                                              fillWidth: true,
+                                              height: _waveHeight,
+                                              barColor: colors.primary,
+                                            ),
+                                          ),
+                                        ),
+                                        PositionedDirectional(
+                                          start:
+                                              widget.playheadFraction *
+                                                  content -
+                                              _playheadWidth / 2,
+                                          top:
+                                              (_bandHeight - _waveHeight) / 2 -
+                                              _playheadReach,
+                                          bottom:
+                                              (_bandHeight - _waveHeight) / 2 -
+                                              _playheadReach,
+                                          width: _playheadWidth,
+                                          child: ColoredBox(
+                                            color: colors.primary,
+                                          ),
+                                        ),
+                                        for (final (from, to) in [
+                                          (0.0, widget.start),
+                                          (widget.end, 1.0),
+                                        ])
+                                          if (to > from)
+                                            PositionedDirectional(
+                                              start: from * content,
+                                              width: (to - from) * content,
+                                              top: 0,
+                                              bottom: 0,
+                                              child: ColoredBox(
+                                                color: colors.card.withValues(
+                                                  alpha: _dimOpacity,
+                                                ),
+                                              ),
+                                            ),
+                                      ],
+                                    ),
+                                  ),
+                                  for (final f in [widget.start, widget.end])
+                                    PositionedDirectional(
+                                      start: f * content - 1,
+                                      width: kRangeLineWidth,
+                                      top: 0,
+                                      bottom: 0,
+                                      child: ColoredBox(color: colors.accent),
+                                    ),
+                                ],
                               ),
                             ),
-                            PositionedDirectional(
-                              start:
-                                  widget.playheadFraction * content -
-                                  _playheadWidth / 2,
-                              top:
-                                  (_bandHeight - _waveHeight) / 2 -
-                                  _playheadReach,
-                              bottom:
-                                  (_bandHeight - _waveHeight) / 2 -
-                                  _playheadReach,
-                              width: _playheadWidth,
-                              child: ColoredBox(color: colors.primary),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
+                    ListenableBuilder(
+                      listenable: _scroll,
+                      builder: (context, _) => Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          _disc(
+                            key: kCutStartDiscKey,
+                            label: l10n.trim_cutStartDisc,
+                            fraction: widget.start,
+                            isStart: true,
+                            content: content,
+                            viewport: viewport,
+                            rtl: rtl,
+                            onChanged: widget.onStartChanged,
+                          ),
+                          _disc(
+                            key: kCutEndDiscKey,
+                            label: l10n.trim_cutEndDisc,
+                            fraction: widget.end,
+                            isStart: false,
+                            content: content,
+                            viewport: viewport,
+                            rtl: rtl,
+                            onChanged: widget.onEndChanged,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 18),
+            padding: const EdgeInsets.symmetric(horizontal: _inset),
             child: Row(
               spacing: 8,
               children: [
@@ -219,7 +373,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.fromLTRB(_inset, 2, _inset, 0),
             child: Row(
               spacing: 8,
               children: [

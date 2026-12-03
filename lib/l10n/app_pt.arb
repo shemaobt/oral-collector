@@ -356,6 +356,8 @@
   "trim_cutKeeps": "Fica com {time}",
   "trim_cutEnd": "Fim {time}",
   "trim_cutEndsHint": "Arraste os discos para tirar o começo ou o fim.",
+  "trim_cutStartDisc": "Começo: arraste para tirar o começo",
+  "trim_cutEndDisc": "Fim: arraste para tirar o fim",
   "trim_recordedOn": "gravada em {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "Importar",

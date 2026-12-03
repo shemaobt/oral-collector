@@ -1114,6 +1114,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_cutEndsHint => '拖动圆盘以去掉开头或结尾。';
 
   @override
+  String get trim_cutStartDisc => '开头：拖动以去掉开头';
+
+  @override
+  String get trim_cutEndDisc => '结尾：拖动以去掉结尾';
+
+  @override
   String trim_recordedOn(String date) {
     return '录制于 $date';
   }

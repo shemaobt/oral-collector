@@ -2090,6 +2090,18 @@ abstract class AppLocalizations {
   /// **'Drag the discs to take off the start or the end.'**
   String get trim_cutEndsHint;
 
+  /// No description provided for @trim_cutStartDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'Start: drag to take off the start'**
+  String get trim_cutStartDisc;
+
+  /// No description provided for @trim_cutEndDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'End: drag to take off the end'**
+  String get trim_cutEndDisc;
+
   /// No description provided for @trim_recordedOn.
   ///
   /// In en, this message translates to:

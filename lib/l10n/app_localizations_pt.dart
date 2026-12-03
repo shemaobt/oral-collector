@@ -1181,6 +1181,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Arraste os discos para tirar o começo ou o fim.';
 
   @override
+  String get trim_cutStartDisc => 'Começo: arraste para tirar o começo';
+
+  @override
+  String get trim_cutEndDisc => 'Fim: arraste para tirar o fim';
+
+  @override
   String trim_recordedOn(String date) {
     return 'gravada em $date';
   }

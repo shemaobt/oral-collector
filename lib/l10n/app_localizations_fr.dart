@@ -1193,6 +1193,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Faites glisser les disques pour retirer le début ou la fin.';
 
   @override
+  String get trim_cutStartDisc =>
+      'Début : faites glisser pour retirer le début';
+
+  @override
+  String get trim_cutEndDisc => 'Fin : faites glisser pour retirer la fin';
+
+  @override
   String trim_recordedOn(String date) {
     return 'enregistrée le $date';
   }

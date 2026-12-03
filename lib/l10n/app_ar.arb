@@ -345,6 +345,8 @@
   "trim_cutKeeps": "يبقى {time}",
   "trim_cutEnd": "النهاية {time}",
   "trim_cutEndsHint": "اسحب القرصين لحذف البداية أو النهاية.",
+  "trim_cutStartDisc": "البداية: اسحب لحذف البداية",
+  "trim_cutEndDisc": "النهاية: اسحب لحذف النهاية",
   "trim_recordedOn": "سُجّل في {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "استيراد الصوت",

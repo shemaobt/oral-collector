@@ -10,6 +10,8 @@ import '../../../../support/text_scale.dart';
 
 void main() {
   final bars = List<double>.filled(2000, 0.5);
+  late List<double> starts;
+  late List<double> ends;
 
   Future<List<double>> pumpCard(
     WidgetTester tester, {
@@ -19,6 +21,8 @@ void main() {
     Size size = kPhoneSize,
   }) async {
     final seeks = <double>[];
+    starts = [];
+    ends = [];
     await pumpAtTextScale(
       tester,
       theme: AppTheme.lightTheme,
@@ -35,6 +39,8 @@ void main() {
           start: 0,
           end: 1,
           kept: const Duration(seconds: 192),
+          onStartChanged: starts.add,
+          onEndChanged: ends.add,
         ),
       ),
     );
@@ -173,5 +179,36 @@ void main() {
     expect(find.text('Começo 0:00'), findsOneWidget);
     expect(find.text('Fica com 3:12'), findsOneWidget);
     expect(find.text('Fim 3:12'), findsOneWidget);
+  });
+
+  testWidgets('dragging the start disc a quarter of the wave moves the start '
+      'there, and the end disc likewise', (tester) async {
+    await pumpCard(tester, locale: const Locale('pt'));
+    final wave = tester.getRect(find.byType(SingleChildScrollView));
+
+    await tester.drag(
+      find.bySemanticsLabel('Começo: arraste para tirar o começo'),
+      Offset(wave.width / 4, 0),
+    );
+    await tester.drag(
+      find.bySemanticsLabel('Fim: arraste para tirar o fim'),
+      Offset(-wave.width / 4, 0),
+    );
+
+    expect(starts.last, closeTo(0.25, 0.01));
+    expect(ends.last, closeTo(0.75, 0.01));
+  });
+
+  testWidgets('in Arabic the start disc sits at the right end and a drag to '
+      'the left moves the start forward', (tester) async {
+    await pumpCard(tester, locale: const Locale('ar'));
+    final wave = tester.getRect(find.byType(SingleChildScrollView));
+    final disc = find.byKey(kCutStartDiscKey);
+
+    final discAt = tester.getCenter(disc).dx;
+    await tester.drag(disc, Offset(-wave.width / 4, 0));
+
+    expect(discAt, closeTo(wave.right, 1));
+    expect(starts.last, closeTo(0.25, 0.01));
   });
 }

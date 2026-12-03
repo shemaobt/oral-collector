@@ -345,6 +345,8 @@
   "trim_cutKeeps": "Inabaki {time}",
   "trim_cutEnd": "Mwisho {time}",
   "trim_cutEndsHint": "Buruta diski ili kuondoa mwanzo au mwisho.",
+  "trim_cutStartDisc": "Mwanzo: buruta ili kuondoa mwanzo",
+  "trim_cutEndDisc": "Mwisho: buruta ili kuondoa mwisho",
   "trim_recordedOn": "ilirekodiwa {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "Ingiza Sauti",
