@@ -176,9 +176,12 @@ class _Summary extends StatelessWidget {
           percent: ((p.done + share) / entries.length * 100).round(),
         ),
         Text(
-          '${p.done} / ${entries.length} · '
-          '${formatFileSize(p.sent, locale: locale)} / '
-          '${formatFileSize(p.total, locale: locale)}',
+          [
+            '${p.done} / ${entries.length}',
+            if (p.total > 0)
+              '${formatFileSize(p.sent, locale: locale)} / '
+                  '${formatFileSize(p.total, locale: locale)}',
+          ].join(' · '),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: AppColors.of(context).secondary,
           ),
