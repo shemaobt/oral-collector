@@ -17,6 +17,7 @@ class SyncState {
   final String? uploadingId;
   final int syncProgress;
   final DateTime? lastSyncAt;
+  final DateTime? lastSentAt;
   final bool autoUploadWifiOnly;
   final bool autoRemoveAfterUpload;
   final int totalQueueSizeBytes;
@@ -33,6 +34,7 @@ class SyncState {
     this.uploadingId,
     this.syncProgress = 0,
     this.lastSyncAt,
+    this.lastSentAt,
     this.autoUploadWifiOnly = true,
     this.autoRemoveAfterUpload = true,
     this.totalQueueSizeBytes = 0,
@@ -57,6 +59,7 @@ class SyncState {
     String? uploadingId,
     int? syncProgress,
     DateTime? lastSyncAt,
+    DateTime? lastSentAt,
     bool? autoUploadWifiOnly,
     bool? autoRemoveAfterUpload,
     int? totalQueueSizeBytes,
@@ -77,6 +80,7 @@ class SyncState {
       uploadingId: clearUploadingId ? null : (uploadingId ?? this.uploadingId),
       syncProgress: syncProgress ?? this.syncProgress,
       lastSyncAt: clearLastSyncAt ? null : (lastSyncAt ?? this.lastSyncAt),
+      lastSentAt: lastSentAt ?? this.lastSentAt,
       autoUploadWifiOnly: autoUploadWifiOnly ?? this.autoUploadWifiOnly,
       autoRemoveAfterUpload:
           autoRemoveAfterUpload ?? this.autoRemoveAfterUpload,
