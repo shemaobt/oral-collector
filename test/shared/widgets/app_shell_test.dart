@@ -1806,7 +1806,7 @@ void main() {
         final app = await tapInProfile(tester, door);
 
         expect(find.text(_finishFirst), findsOneWidget);
-        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.text('Delete your account?'), findsNothing);
         expect(find.byType(ProfileScreen), findsOneWidget);
         expect(app.read(authNotifierProvider).isAuthenticated, isTrue);
         expect(sync._sent, 0);
@@ -1826,7 +1826,8 @@ void main() {
         expect(find.text(_finishFirst), findsNothing);
         expect(switch (door) {
           'Log Out' => !app.read(authNotifierProvider).isAuthenticated,
-          'Delete account' => find.byType(AlertDialog).evaluate().length == 1,
+          'Delete account' =>
+            find.text('Delete your account?').evaluate().length == 1,
           _ => sync._sent == 1,
         }, isTrue);
       });
