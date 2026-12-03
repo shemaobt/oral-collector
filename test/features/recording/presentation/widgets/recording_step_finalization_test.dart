@@ -1,20 +1,40 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/features/recording/data/services/recording_concat_service.dart';
+import 'package:oral_collector/features/recording/data/services/recording_finalization_service.dart';
+import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/finalizing_overlay.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_row.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/scrolling_waveform.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/brush_number.dart';
+import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/signed_in.dart';
 
 class _MutableRecordingSessionNotifier extends RecordingSessionNotifier {
   _MutableRecordingSessionNotifier(this._initial);
@@ -45,6 +65,214 @@ class _FakeInputDeviceNotifier extends InputDeviceNotifier {
 
   @override
   Future<void> refresh() async {}
+}
+
+class _SilentPlayer extends Fake implements AudioPlayer {
+  @override
+  PlayerState get playerState => PlayerState(false, ProcessingState.idle);
+
+  @override
+  Stream<PlayerState> get playerStateStream => const Stream.empty();
+
+  @override
+  Future<void> dispose() async {}
+}
+
+class _NoPreview extends InterruptedSessionsNotifier {
+  @override
+  Future<List<String>> audioOf(String sessionId) async => const [];
+}
+
+class _DyingMicrophone implements RecordPlatform {
+  @override
+  Future<void> create(String recorderId) async {}
+
+  @override
+  Future<bool> hasPermission(String recorderId, {bool request = true}) async =>
+      true;
+
+  @override
+  Future<Stream<Uint8List>> startStream(
+    String recorderId,
+    RecordConfig config,
+  ) async => const Stream.empty();
+
+  @override
+  Stream<RecordState> onStateChanged(String recorderId) => const Stream.empty();
+
+  @override
+  Future<Amplitude> getAmplitude(String recorderId) async =>
+      Amplitude(current: -30, max: -30);
+
+  @override
+  Future<String?> stop(String recorderId) async => null;
+
+  @override
+  Future<void> dispose(String recorderId) async =>
+      throw StateError('the recorder died');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+void _failedSaves() {
+  const paths = MethodChannel('plugins.flutter.io/path_provider');
+  const notices = MethodChannel('dexterous.com/flutter/local_notifications');
+  late Directory docs;
+  late AppDatabase db;
+  late ProviderContainer container;
+  late RecordPlatform realPlatform;
+  var documentsReadable = true;
+
+  setUp(() {
+    docs = Directory.systemTemp.createTempSync('eng3133_');
+    documentsReadable = true;
+    realPlatform = RecordPlatform.instance;
+    RecordPlatform.instance = _DyingMicrophone();
+    TestWidgetsFlutterBinding.instance.defaultBinaryMessenger
+      ..setMockMethodCallHandler(
+        paths,
+        (_) async => documentsReadable
+            ? docs.path
+            : throw PlatformException(code: 'no_documents'),
+      )
+      ..setMockMethodCallHandler(notices, (_) async => true);
+    AndroidFlutterLocalNotificationsPlugin.registerWith();
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        isWebPlatformProvider.overrideWithValue(false),
+        signedInAs('u1'),
+        inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
+        interruptedSessionsNotifierProvider.overrideWith(_NoPreview.new),
+        audioPlayerFactoryProvider.overrideWithValue(_SilentPlayer.new),
+        storageGuardProvider.overrideWithValue(
+          StorageGuard(freeBytes: () async => 1 << 30),
+        ),
+        recordingFinalizationServiceProvider.overrideWithValue(
+          RecordingFinalizationService(
+            concat: RecordingConcatService(),
+            documentsDirFn: () async => throw const FileSystemException('full'),
+          ),
+        ),
+      ],
+    );
+  });
+
+  tearDown(() async {
+    container.dispose();
+    await db.close();
+    RecordPlatform.instance = realPlatform;
+    docs.deleteSync(recursive: true);
+  });
+
+  Future<void> failToSave(
+    WidgetTester tester, {
+    required bool finished,
+    String owner = 'u1',
+    Future<void> Function(RecordingSessionNotifier recording)? beforeStop,
+  }) async {
+    await tester.runAsync(() async {
+      final audio = '${docs.path}/kept_s1.m4a';
+      File(audio).writeAsStringSync('AUDIO');
+      await db
+          .into(db.recordingSessions)
+          .insert(
+            RecordingSessionsCompanion.insert(
+              id: 's1',
+              projectId: 'p1',
+              genreId: 'g1',
+              startedAt: DateTime(2026, 12, 2),
+              userId: Value(owner),
+              status: const Value('crashed'),
+              totalDurationSeconds: const Value(192),
+              segmentPathsJson: Value(jsonEncode(finished ? [] : [audio])),
+              finalizedAudioPath: Value(finished ? audio : null),
+            ),
+          );
+      final recording = container.read(
+        recordingSessionNotifierProvider.notifier,
+      );
+      await recording.loadInterruptedSession('s1');
+      await beforeStop?.call(recording);
+      await recording.stopRecording();
+    });
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(
+            body: RecordingStep(
+              genreId: 'g1',
+              subcategoryId: 's1',
+              onRecordingComplete: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  Future<void> expectListedBehindTheButton(WidgetTester tester) async {
+    expect(find.text("Couldn't save"), findsOneWidget);
+    expect(
+      find.text('The audio was kept in «To save». You can save it from there.'),
+      findsOneWidget,
+    );
+    expect(find.text('Back'), findsNothing);
+
+    await tester.tap(find.text('See To save'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(ParaSalvarRow), findsOneWidget);
+    expect(find.text('3:12'), findsOneWidget);
+    expect(find.text("Couldn't save"), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  }
+
+  testWidgets(
+    'a save that fails with the audio kept leads to it in «To save»',
+    (tester) async {
+      await failToSave(tester, finished: false);
+
+      await expectListedBehindTheButton(tester);
+    },
+  );
+
+  testWidgets('a continued recording whose new part produced nothing still '
+      'leads to the earlier audio', (tester) async {
+    await failToSave(
+      tester,
+      finished: true,
+      beforeStop: (recording) async {
+        await recording.resumeRecording();
+        documentsReadable = false;
+      },
+    );
+
+    await expectListedBehindTheButton(tester);
+  });
+
+  testWidgets('a save that fails on a recording «To save» does not list says '
+      'no audio was kept and offers to record again', (tester) async {
+    await failToSave(tester, finished: false, owner: 'u2');
+
+    expect(find.text('No audio was kept.'), findsOneWidget);
+    expect(find.textContaining('To save'), findsNothing);
+
+    await tester.tap(find.text('Record again'));
+    await tester.pump();
+
+    expect(find.text('No audio was kept.'), findsNothing);
+    expect(find.text('Tap to Record'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 }
 
 const _dontClose = "Don't close the app. The form opens next.";
@@ -86,6 +314,8 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
+
+  group('a save that fails', _failedSaves);
 
   testWidgets('does not show finalization UI in idle state', (tester) async {
     await tester.pumpWidget(_wrap(state: const RecordingState()));
@@ -162,9 +392,25 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(FinalizingOverlay), findsOneWidget);
-    expect(find.text("Couldn't save this recording"), findsOneWidget);
+    expect(find.text('No audio was kept.'), findsOneWidget);
     // Inline finalization widgets should NOT render in error state.
     expect(find.text(_dontClose), findsNothing);
+  });
+
+  testWidgets('«Record again» starts the clock from zero', (tester) async {
+    const failed = RecordingState(
+      elapsed: Duration(seconds: 192),
+      finalizationErrorKind: FinalizationErrorKind.noSegments,
+    );
+    await tester.pumpWidget(_wrap(state: failed));
+    await tester.pump();
+
+    await tester.tap(find.text('Record again'));
+    await tester.pump();
+
+    expect(find.bySemanticsLabel('0:00'), findsOneWidget);
+    expect(find.bySemanticsLabel('3:12'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('inline UI appears when state transitions idle → finalizing', (

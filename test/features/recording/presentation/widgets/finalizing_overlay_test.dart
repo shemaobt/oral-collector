@@ -25,13 +25,17 @@ Future<void> _pump(
   FinalizationErrorKind kind, {
   VoidCallback? onDiscard,
 }) => tester.pumpWidget(
-  _wrap(FinalizingOverlay(errorKind: kind, onDiscard: onDiscard ?? () {})),
+  _wrap(
+    FinalizingOverlay(
+      errorKind: kind,
+      onDiscard: onDiscard ?? () {},
+      onSeeKept: () {},
+    ),
+  ),
 );
 
 void main() {
   const sentences = {
-    FinalizationErrorKind.noSegments:
-        'We tried to recover the audio but no segments were available.',
     FinalizationErrorKind.noAudio: 'No audio came back from the recorder.',
     FinalizationErrorKind.downloadFailed:
         'The audio was recorded but could not be read back.',
@@ -49,6 +53,21 @@ void main() {
       expect(find.text(sentence), findsOneWidget);
     });
   }
+
+  testWidgets('no audio kept: «Record again» dismisses', (tester) async {
+    var tapped = 0;
+    await _pump(
+      tester,
+      FinalizationErrorKind.noSegments,
+      onDiscard: () => tapped++,
+    );
+
+    expect(find.text('No audio was kept.'), findsOneWidget);
+    expect(find.text('Back'), findsNothing);
+    await tester.tap(find.text('Record again'));
+
+    expect(tapped, 1);
+  });
 
   testWidgets('«Back» dismisses, claiming to discard nothing', (tester) async {
     var tapped = 0;

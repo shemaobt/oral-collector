@@ -2613,6 +2613,22 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऑडियो गुणवत्ता कम हो सकती है।';
 
   @override
+  String get recording_notSavedTitle => 'सहेजा नहीं जा सका';
+
+  @override
+  String get recording_notSavedKept =>
+      'ऑडियो «सहेजने के लिए» में रखा है। आप इसे वहाँ से सहेज सकते हैं।';
+
+  @override
+  String get recording_seeKept => '«सहेजने के लिए» देखें';
+
+  @override
+  String get recording_nothingKept => 'कोई ऑडियो नहीं रखा गया।';
+
+  @override
+  String get recording_recordAnew => 'फिर से रिकॉर्ड करें';
+
+  @override
   String get recording_finalizationFailed =>
       'इस रिकॉर्डिंग को सहेजा नहीं जा सका';
 
