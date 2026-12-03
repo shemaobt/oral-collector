@@ -1340,6 +1340,89 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_undoLastDivision => 'Desfazer a última';
 
   @override
+  String get trim_partsTitle => 'As partes';
+
+  @override
+  String get trim_partsBack => 'Voltar para as divisões';
+
+  @override
+  String get trim_partsLead =>
+      'Cada parte vira uma gravação. Toque numa para ouvir ou mudar.';
+
+  @override
+  String get trim_partSameAsRecording => 'Igual à gravação';
+
+  @override
+  String get trim_partTakenOut => 'Tirada: não vira gravação';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salvar $count partes',
+      one: 'Salvar 1 parte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dividir em $count gravações?',
+      one: 'Dividir em 1 gravação?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'A gravação original sai e ficam as $count partes, cada uma como uma gravação. Não dá para desfazer.',
+      one:
+          'A gravação original sai e fica a parte, como uma gravação. Não dá para desfazer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'A gravação original sai e ficam as $count partes, cada uma como uma gravação.',
+      one: 'A gravação original sai e fica a parte, como uma gravação.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'As partes tiradas são descartadas.',
+      one: 'A parte tirada é descartada.',
+    );
+    return '$_temp0 $_temp1 Não dá para desfazer.';
+  }
+
+  @override
+  String get trim_divide => 'Dividir';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dividida em $count gravações',
+      one: 'Dividida em 1 gravação',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Começo do trecho';
 
   @override

@@ -1335,6 +1335,89 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_undoLastDivision => 'Tendua wa mwisho';
 
   @override
+  String get trim_partsTitle => 'Sehemu';
+
+  @override
+  String get trim_partsBack => 'Rudi kwenye migawanyo';
+
+  @override
+  String get trim_partsLead =>
+      'Kila sehemu inakuwa rekodi. Gusa moja kuisikiliza au kuibadilisha.';
+
+  @override
+  String get trim_partSameAsRecording => 'Sawa na rekodi';
+
+  @override
+  String get trim_partTakenOut => 'Imeondolewa: haiwi rekodi';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hifadhi sehemu $count',
+      one: 'Hifadhi sehemu 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gawanya kuwa rekodi $count?',
+      one: 'Gawanya kuwa rekodi 1?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi ya awali inaondoka na sehemu $count zinabaki, kila moja kama rekodi. Kitendo hiki hakiwezi kubatilishwa.',
+      one:
+          'Rekodi ya awali inaondoka na sehemu inabaki kama rekodi. Kitendo hiki hakiwezi kubatilishwa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi ya awali inaondoka na sehemu $count zinabaki, kila moja kama rekodi.',
+      one: 'Rekodi ya awali inaondoka na sehemu inabaki kama rekodi.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Sehemu zilizoondolewa zinatupwa.',
+      one: 'Sehemu iliyoondolewa inatupwa.',
+    );
+    return '$_temp0 $_temp1 Kitendo hiki hakiwezi kubatilishwa.';
+  }
+
+  @override
+  String get trim_divide => 'Gawanya';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imegawanywa kuwa rekodi $count',
+      one: 'Imegawanywa kuwa rekodi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Mwanzo wa kipande';
 
   @override

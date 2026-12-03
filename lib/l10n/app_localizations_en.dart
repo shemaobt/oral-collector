@@ -1332,6 +1332,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_undoLastDivision => 'Undo the last one';
 
   @override
+  String get trim_partsTitle => 'The parts';
+
+  @override
+  String get trim_partsBack => 'Back to the divisions';
+
+  @override
+  String get trim_partsLead =>
+      'Each part becomes a recording. Tap one to listen or change it.';
+
+  @override
+  String get trim_partSameAsRecording => 'Same as the recording';
+
+  @override
+  String get trim_partTakenOut => 'Taken out: does not become a recording';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count parts',
+      one: 'Save 1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Divide into $count recordings?',
+      one: 'Divide into 1 recording?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The original recording goes, and the $count parts stay, each as a recording. This cannot be undone.',
+      one:
+          'The original recording goes, and the part stays as a recording. This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The original recording goes, and the $count parts stay, each as a recording.',
+      one: 'The original recording goes, and the part stays as a recording.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'The parts taken out are discarded.',
+      one: 'The part taken out is discarded.',
+    );
+    return '$_temp0 $_temp1 This cannot be undone.';
+  }
+
+  @override
+  String get trim_divide => 'Divide';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Divided into $count recordings',
+      one: 'Divided into 1 recording',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Start of the stretch';
 
   @override

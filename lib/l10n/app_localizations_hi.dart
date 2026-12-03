@@ -1333,6 +1333,89 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_undoLastDivision => 'आख़िरी वाला वापस लें';
 
   @override
+  String get trim_partsTitle => 'भाग';
+
+  @override
+  String get trim_partsBack => 'विभाजनों पर वापस';
+
+  @override
+  String get trim_partsLead =>
+      'हर भाग एक रिकॉर्डिंग बनता है। सुनने या बदलने के लिए किसी एक पर टैप करें।';
+
+  @override
+  String get trim_partSameAsRecording => 'रिकॉर्डिंग जैसा ही';
+
+  @override
+  String get trim_partTakenOut => 'निकाला गया: रिकॉर्डिंग नहीं बनेगा';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भाग सहेजें',
+      one: '1 भाग सहेजें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग में बाँटें?',
+      one: '1 रिकॉर्डिंग में बाँटें?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'मूल रिकॉर्डिंग हट जाती है और $count भाग रहते हैं, हर एक अलग रिकॉर्डिंग के रूप में। इसे पूर्ववत नहीं किया जा सकता।',
+      one:
+          'मूल रिकॉर्डिंग हट जाती है और भाग एक रिकॉर्डिंग के रूप में रहता है। इसे पूर्ववत नहीं किया जा सकता।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'मूल रिकॉर्डिंग हट जाती है और $count भाग रहते हैं, हर एक अलग रिकॉर्डिंग के रूप में।',
+      one: 'मूल रिकॉर्डिंग हट जाती है और भाग एक रिकॉर्डिंग के रूप में रहता है।',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'निकाले गए भाग हटा दिए जाते हैं।',
+      one: 'निकाला गया भाग हटा दिया जाता है।',
+    );
+    return '$_temp0 $_temp1 इसे पूर्ववत नहीं किया जा सकता।';
+  }
+
+  @override
+  String get trim_divide => 'बाँटें';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग में बाँटी गई',
+      one: '1 रिकॉर्डिंग में बाँटी गई',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'अंश की शुरुआत';
 
   @override

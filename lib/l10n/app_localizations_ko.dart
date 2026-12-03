@@ -1276,6 +1276,85 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_undoLastDivision => '마지막 나눔 취소';
 
   @override
+  String get trim_partsTitle => '부분들';
+
+  @override
+  String get trim_partsBack => '나눔으로 돌아가기';
+
+  @override
+  String get trim_partsLead => '각 부분이 녹음 하나가 됩니다. 듣거나 바꾸려면 하나를 누르세요.';
+
+  @override
+  String get trim_partSameAsRecording => '녹음과 같음';
+
+  @override
+  String get trim_partTakenOut => '뺌: 녹음이 되지 않음';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count부분 저장',
+      one: '1부분 저장',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개로 나눌까요?',
+      one: '녹음 1개로 나눌까요?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '원래 녹음은 사라지고 $count부분이 각각 녹음으로 남습니다. 이 작업은 취소할 수 없습니다.',
+      one: '원래 녹음은 사라지고 이 부분이 녹음으로 남습니다. 이 작업은 취소할 수 없습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '원래 녹음은 사라지고 $count부분이 각각 녹음으로 남습니다.',
+      one: '원래 녹음은 사라지고 이 부분이 녹음으로 남습니다.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: '뺀 부분들은 버려집니다.',
+      one: '뺀 부분은 버려집니다.',
+    );
+    return '$_temp0 $_temp1 이 작업은 취소할 수 없습니다.';
+  }
+
+  @override
+  String get trim_divide => '나누기';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개로 나눴습니다',
+      one: '녹음 1개로 나눴습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => '구간 시작';
 
   @override
