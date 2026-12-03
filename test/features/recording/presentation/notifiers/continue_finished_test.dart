@@ -18,6 +18,7 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/services/recording_concat_service.dart';
 import 'package:oral_collector/features/recording/data/services/recording_finalization_service.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -100,8 +101,8 @@ void main() {
   late AppDatabase db;
   late ProviderContainer container;
   late StreamController<Uint8List> pcm;
-  late RecordPlatform realPlatform;
   late _Reported reported;
+  Completer<void>? diskHeld;
   final anchorsWhenDeleting = <String?>[];
   const paths = MethodChannel('plugins.flutter.io/path_provider');
   const notices = MethodChannel('dexterous.com/flutter/local_notifications');
@@ -135,6 +136,17 @@ void main() {
       storageGuardProvider.overrideWithValue(
         StorageGuard(freeBytes: () async => 1 << 30),
       ),
+      recoveryCoordinatorProvider.overrideWith(
+        (ref) => RecoveryCoordinator(
+          ref,
+          disk: RecoveryDisk(
+            documentsPath: () async {
+              await diskHeld?.future;
+              return docs.path;
+            },
+          ),
+        ),
+      ),
     ],
   );
 
@@ -142,10 +154,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     docs = await Directory.systemTemp.createTemp('eng3382_');
     pcm = StreamController<Uint8List>.broadcast();
-    realPlatform = RecordPlatform.instance;
     useMicrophone(permitted: true);
     reported = _Reported();
     anchorsWhenDeleting.clear();
+    diskHeld = null;
     installLogging(reporter: reported, level: Level.SEVERE);
 
     messenger
@@ -161,7 +173,6 @@ void main() {
     container.dispose();
     await pumpEventQueue();
     Logger.root.clearListeners();
-    RecordPlatform.instance = realPlatform;
     await pcm.close();
     await db.close();
     if (docs.existsSync()) await docs.delete(recursive: true);
@@ -331,6 +342,31 @@ void main() {
     expect(File(head).existsSync(), isFalse);
     expect(anchorsWhenDeleting, isNotEmpty);
     expect(anchorsWhenDeleting, everyElement(result.filePath));
+  });
+
+  test('a recovery pass already running when going on from a finished '
+      'recording leaves the new part in the recording', () async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    await notifier().loadInterruptedSession('s1');
+
+    diskHeld = Completer<void>();
+    final recovering = container.read(recoveryCoordinatorProvider).refresh();
+    final goingOn = notifier().resumeRecording();
+    await pumpEventQueue();
+    diskHeld!.complete();
+    await recovering;
+    await goingOn;
+    for (var i = 0; i < 2; i++) {
+      pcm.add(Uint8List(32000));
+      await pumpEventQueue();
+    }
+    final result = await notifier().stopRecording();
+
+    expect(result, isNotNull);
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(4, 0.2));
+    expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+    expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
   });
 
   test('a join that fails leaves the finished file untouched, keeps the '

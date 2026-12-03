@@ -600,6 +600,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       );
     }
     await sessionRepo.markActive(sessionId);
+    await ref.read(recoveryCoordinatorProvider).refresh();
 
     await _segRecorder?.dispose();
     final recorder = SegmentedRecorder(
@@ -643,8 +644,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       await _showRecordingNotification();
     }
     await _startForegroundServiceIfAndroid();
-
-    await ref.read(recoveryCoordinatorProvider).refresh();
     return true;
   }
 
