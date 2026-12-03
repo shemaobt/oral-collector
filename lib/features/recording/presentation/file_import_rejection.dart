@@ -20,7 +20,7 @@ class RejectedFile {
   final RejectionReason reason;
 }
 
-bool isImportFileTooLarge(int bytes) => bytes > kMaxImportFileBytes;
+bool isImportFileTooLarge(int bytes) => bytes > kImportFileByteLimit;
 
 enum _Kind { didNotOpen, cannotPlay, tooLarge }
 

@@ -169,7 +169,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   }
 
   Future<void> _handleDrop(List<XFile> files) async {
-    if (!mounted || files.isEmpty) return;
+    if (!mounted || files.isEmpty || _picking) return;
+    _picking = true;
     setState(() => _isAnalyzing = true);
     try {
       final candidates = <_Candidate>[];
@@ -187,6 +188,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     } catch (e, st) {
       _log.severe('_handleDrop failed', e, st);
       _showOpenFailed(() => _handleDrop(files));
+    } finally {
+      _picking = false;
     }
   }
 
@@ -220,6 +223,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final newEntries = <FileImportEntry>[];
     final rejected = [...unread];
     final probe = ref.read(audioProbeProvider);
+    final compress = ref.read(compressToM4aProvider);
 
     for (var i = 0; i < candidates.length; i++) {
       final c = candidates[i];
@@ -257,7 +261,19 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         mime: mime,
       );
 
-      if (!probeResult.hasDuration) {
+      var duration = probeResult.hasDuration
+          ? probeResult.durationSeconds
+          : null;
+      final path = c.source.filePath;
+      if (duration == null && ext == 'wav' && path != null) {
+        duration = await probe.durationOnceConverted(
+          path,
+          compress: compress,
+          workDir: (await getTemporaryDirectory()).path,
+        );
+      }
+
+      if (duration == null) {
         _log.info(
           'Import rejected ${c.name} (.$ext, ${c.size}B): '
           '${probeResult.diagnostic ?? "no diagnostic"}',
@@ -280,7 +296,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         fileName: c.name,
         sizeBytes: c.size,
         format: ext,
-        durationSeconds: probeResult.durationSeconds!,
+        durationSeconds: duration,
         source: c.source,
       );
       // The description has no onChanged of its own in either layout, so the
@@ -487,6 +503,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
+    final onWeb = ref.read(isWebPlatformProvider);
     final entries = _entries.toList();
 
     late final Future<void> Function() run;
@@ -520,11 +537,11 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           (entry) => !_completedEntryIds.contains(entry.id),
         );
         notice.show(
-          kIsWeb
+          onWeb
               ? l10n.import_saveError(friendlyErrorFor(e, l10n))
               : l10n.import_writeFailed(failed.fileName),
           tone: QuickNoticeTone.failed,
-          action: kIsWeb
+          action: onWeb
               ? null
               : QuickNoticeAction(l10n.common_retry, () => unawaited(run())),
         );

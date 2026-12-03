@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:drift/native.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,7 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/services/audio_probe.dart';
 import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -109,6 +111,7 @@ void main() {
   final m4a = '${sources.path}/canto-roca.m4a';
   final wma = '${sources.path}/a.wma';
   final mulaw = '${sources.path}/c.wav';
+  final adpcm = '${sources.path}/gravador.wav';
   final huge = '${sources.path}/entrevista.wav';
   late AppDatabase db;
 
@@ -117,6 +120,9 @@ void main() {
     await writeToneM4a(m4a, seconds: 2);
     await runSystemFFmpeg(
       '-y -f lavfi -i "sine=duration=1" -c:a pcm_mulaw "$mulaw"',
+    );
+    await runSystemFFmpeg(
+      '-y -f lavfi -i "sine=duration=1" -c:a adpcm_ms "$adpcm"',
     );
     File(wma).writeAsStringSync('wma');
     File(huge).openSync(mode: FileMode.write)
@@ -144,6 +150,7 @@ void main() {
     LocalRecordingRepository? repo,
     FilePicker? picker,
     bool choose = true,
+    String? playerOpens,
   }) async {
     FilePicker.platform = picker ?? _Picker(chosen);
     final router = GoRouter(
@@ -174,7 +181,9 @@ void main() {
           AudioProbe(
             player:
                 ({required source, required extension, required mime}) async =>
-                    const AudioProbeResult(),
+                    extension == playerOpens
+                    ? const AudioProbeResult(durationSeconds: 1, playable: true)
+                    : const AudioProbeResult(),
           ),
         ),
         compressToM4aProvider.overrideWithValue(
@@ -386,6 +395,19 @@ void main() {
     expect(await rows(tester), hasLength(1));
   });
 
+  testWidgets('a drop while another is being read is not read too', (
+    tester,
+  ) async {
+    await openImport(tester, [], choose: false);
+    final zone = tester.widget<ImportDropZone>(find.byType(ImportDropZone));
+    zone.onFilesDropped([XFile(wma)]);
+    zone.onFilesDropped([XFile(wma)]);
+    await waitFor(tester, l10nEn.import_didNotOpen(1, 'a.wma'));
+    await tester.pump(MotionScale.noticeStay);
+    await tester.pumpAndSettle();
+    expect(find.text(l10nEn.import_didNotOpen(1, 'a.wma')), findsNothing);
+  });
+
   testWidgets('each kind of refusal is named in turn and the others enter', (
     tester,
   ) async {
@@ -403,6 +425,12 @@ void main() {
     expect((await rows(tester)).single.title, 'canto-roca');
     await tester.pump(MotionScale.noticeStayAction);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a WAV that plays only once converted enters', (tester) async {
+    await openImport(tester, [adpcm], playerOpens: 'm4a');
+    await waitFor(tester, l10nEn.import_importedCount(1));
+    expect((await rows(tester)).single.format, 'm4a');
   });
 
   testWidgets('a choice where nothing enters stays on the screen', (
