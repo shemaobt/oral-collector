@@ -218,7 +218,9 @@ void main() {
   Future<double> loudness(String path, String range) async {
     final cut = '${docs.path}/cut.wav';
     await runSystemFFmpeg('-y -i "$path" $range "$cut"');
-    return measuredMeanVolumeDb(cut);
+    final db = await measuredMeanVolumeDb(cut);
+    await File(cut).delete();
+    return db;
   }
 
   for (final kind in ['recording_s1.m4a', 'concat_s1.wav', 'rec_s1_000.wav']) {
@@ -240,6 +242,9 @@ void main() {
       expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
       expect((await row())!.finalizedAudioPath, result.filePath);
       expect(File(head).existsSync(), isFalse);
+      expect(docs.listSync().map((f) => f.path), [result.filePath]);
+      expect(anchorsWhenDeleting, isNotEmpty);
+      expect(anchorsWhenDeleting, everyElement(result.filePath));
     });
   }
 
@@ -312,9 +317,11 @@ void main() {
     expect(kept.totalDuration, const Duration(seconds: 4));
     final saving = next.read(interruptedSessionsNotifierProvider.notifier);
     final result = await saving.save('s1');
+    expect((await row())!.finalizedAudioPath, result!.filePath);
+    expect(docs.listSync().map((f) => f.path), [result.filePath]);
     await saving.confirmRecovery(
       's1',
-      keepPath: result!.filePath,
+      keepPath: result.filePath,
       durationSeconds: result.durationSeconds,
     );
 

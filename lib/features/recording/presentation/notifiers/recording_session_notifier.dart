@@ -850,12 +850,21 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         filePath: result.filePath,
         durationSeconds: result.durationSeconds,
       );
-      if (head != null && head != result.filePath) {
-        await _deleteFileSafe(head);
+      if (head != null) {
+        await _dropSourcesOf(result, [head, ...sessionResult.segmentPaths]);
       }
       state = const RecordingState();
     }
     return result;
+  }
+
+  Future<void> _dropSourcesOf(
+    RecordingResult result,
+    List<String> sources,
+  ) async {
+    for (final source in {...sources}..remove(result.filePath)) {
+      await _deleteFileSafe(source);
+    }
   }
 
   Future<String?> _finishedHeadOf(String sessionId) async {
@@ -1063,21 +1072,23 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     }
     final session = await sessions.getById(sessionId);
     if (session == null) return null;
+    final head = isContinued(session)
+        ? await resolveRecordingPath(session.finalizedAudioPath!)
+        : null;
+    final sources = await resolveSegmentPaths(
+      sessions.decodeSegmentPaths(session),
+    );
     FinalizationOutcome? outcome;
     try {
       outcome = await ref
           .read(recordingFinalizationServiceProvider)
           .finalize(
             sessionId: sessionId,
-            segmentPaths: await resolveSegmentPaths(
-              sessions.decodeSegmentPaths(session),
-            ),
+            segmentPaths: sources,
             totalDuration: Duration(
               milliseconds: (session.totalDurationSeconds * 1000).round(),
             ),
-            finishedHead: isContinued(session)
-                ? await resolveRecordingPath(session.finalizedAudioPath!)
-                : null,
+            finishedHead: head,
           );
     } on FileSystemException catch (e, st) {
       _platformReporter.reportError(e, st);
@@ -1094,6 +1105,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       filePath: result.filePath,
       durationSeconds: result.durationSeconds,
     );
+    if (head != null) await _dropSourcesOf(result, [head, ...sources]);
     ref.read(pendingRecordingDecisionProvider.notifier).state = result;
     return result;
   }
@@ -1387,7 +1399,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     // (file_ops.deleteFile no-ops on a missing file) instead of swallowing it —
     // mirrors RecordingFinalizationService._deleteFileSafe.
     try {
-      await file_ops.deleteFile(path);
+      await ref.read(deleteFileProvider)(path);
     } catch (e, st) {
       _platformReporter.reportError(e, st);
     }
