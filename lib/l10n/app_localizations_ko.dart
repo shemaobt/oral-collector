@@ -453,34 +453,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_selectLanguageTitle => '언어';
 
   @override
-  String get project_addLanguageTitle => '언어 추가';
+  String get project_addLanguageTitle => '새 언어';
 
   @override
-  String get project_addLanguageSubtitle => '찾는 언어가 없나요? 여기에서 추가하세요.';
+  String get project_addLanguageSubtitle => '언어를 찾지 못했나요? 이름과 코드를 입력하세요.';
 
   @override
-  String get project_languageName => '언어 이름';
+  String get project_languageName => '이름';
 
   @override
   String get project_languageNameHint => '예: 코스라에어';
 
   @override
-  String get project_languageNameRequired => '이름은 필수입니다';
+  String get project_languageNameRequired => '언어 이름을 입력하세요.';
 
   @override
-  String get project_languageCode => '언어 코드';
+  String get project_languageCode => '코드';
 
   @override
-  String get project_languageCodeHint => '예: kos (ISO 639-3)';
+  String get project_languageCodeHint => '예: kos';
 
   @override
-  String get project_languageCodeRequired => '코드는 필수입니다';
+  String get project_languageCodeHelp => '1~3글자.';
 
   @override
-  String get project_languageCodeTooLong => '코드는 1~3자여야 합니다';
+  String get project_languageCodeRequired => '코드를 입력하세요.';
 
   @override
-  String get project_addLanguage => '언어 추가';
+  String get project_languageCodeTooLong => '코드는 1~3글자입니다.';
+
+  @override
+  String get project_addLanguage => '추가';
 
   @override
   String get project_noLanguagesFound => '해당 이름의 언어가 없습니다.';

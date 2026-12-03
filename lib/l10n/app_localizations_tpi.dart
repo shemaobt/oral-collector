@@ -464,35 +464,38 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_selectLanguageTitle => 'Tokples';
 
   @override
-  String get project_addLanguageTitle => 'Putim Tokples';
+  String get project_addLanguageTitle => 'Nupela tokples';
 
   @override
   String get project_addLanguageSubtitle =>
-      'Yu no painim tokples bilong yu? Putim hia.';
+      'Yu no painim tokples? Raitim nem na kod.';
 
   @override
-  String get project_languageName => 'Nem bilong Tokples';
+  String get project_languageName => 'Nem';
 
   @override
   String get project_languageNameHint => 'olsem. Kosrae';
 
   @override
-  String get project_languageNameRequired => 'Nem i mas i stap';
+  String get project_languageNameRequired => 'Raitim nem bilong tokples.';
 
   @override
-  String get project_languageCode => 'Kod bilong Tokples';
+  String get project_languageCode => 'Kod';
 
   @override
-  String get project_languageCodeHint => 'olsem. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Olsem: kos';
 
   @override
-  String get project_languageCodeRequired => 'Kod i mas i stap';
+  String get project_languageCodeHelp => '1 inap 3 leta.';
 
   @override
-  String get project_languageCodeTooLong => 'Kod i mas gat 1 inap 3 leta';
+  String get project_languageCodeRequired => 'Raitim kod.';
 
   @override
-  String get project_addLanguage => 'Putim Tokples';
+  String get project_languageCodeTooLong => 'Kod i gat 1 inap 3 leta.';
+
+  @override
+  String get project_addLanguage => 'Putim';
 
   @override
   String get project_noLanguagesFound =>

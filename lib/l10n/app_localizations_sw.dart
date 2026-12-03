@@ -472,34 +472,38 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_selectLanguageTitle => 'Lugha';
 
   @override
-  String get project_addLanguageTitle => 'Ongeza Lugha';
+  String get project_addLanguageTitle => 'Lugha mpya';
 
   @override
-  String get project_addLanguageSubtitle => 'Hupati lugha yako? Iongeze hapa.';
+  String get project_addLanguageSubtitle =>
+      'Hukuipata lugha? Andika jina na msimbo.';
 
   @override
-  String get project_languageName => 'Jina la Lugha';
+  String get project_languageName => 'Jina';
 
   @override
   String get project_languageNameHint => 'mf. Kikosrae';
 
   @override
-  String get project_languageNameRequired => 'Jina linahitajika';
+  String get project_languageNameRequired => 'Andika jina la lugha.';
 
   @override
-  String get project_languageCode => 'Msimbo wa Lugha';
+  String get project_languageCode => 'Msimbo';
 
   @override
-  String get project_languageCodeHint => 'mf. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Mf.: kos';
 
   @override
-  String get project_languageCodeRequired => 'Msimbo unahitajika';
+  String get project_languageCodeHelp => 'Herufi 1 hadi 3.';
 
   @override
-  String get project_languageCodeTooLong => 'Msimbo lazima uwe herufi 1-3';
+  String get project_languageCodeRequired => 'Andika msimbo.';
 
   @override
-  String get project_addLanguage => 'Ongeza Lugha';
+  String get project_languageCodeTooLong => 'Msimbo una herufi 1 hadi 3.';
+
+  @override
+  String get project_addLanguage => 'Ongeza';
 
   @override
   String get project_noLanguagesFound => 'Hakuna lugha yenye jina hilo.';

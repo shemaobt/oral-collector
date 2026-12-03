@@ -467,35 +467,37 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_selectLanguageTitle => 'भाषा';
 
   @override
-  String get project_addLanguageTitle => 'भाषा जोड़ें';
+  String get project_addLanguageTitle => 'नई भाषा';
 
   @override
-  String get project_addLanguageSubtitle =>
-      'आपकी भाषा नहीं मिल रही? यहाँ जोड़ें।';
+  String get project_addLanguageSubtitle => 'भाषा नहीं मिली? नाम और कोड लिखें।';
 
   @override
-  String get project_languageName => 'भाषा का नाम';
+  String get project_languageName => 'नाम';
 
   @override
   String get project_languageNameHint => 'जैसे कोसरायन';
 
   @override
-  String get project_languageNameRequired => 'नाम आवश्यक है';
+  String get project_languageNameRequired => 'भाषा का नाम लिखें।';
 
   @override
-  String get project_languageCode => 'भाषा कोड';
+  String get project_languageCode => 'कोड';
 
   @override
-  String get project_languageCodeHint => 'जैसे kos (ISO 639-3)';
+  String get project_languageCodeHint => 'जैसे: kos';
 
   @override
-  String get project_languageCodeRequired => 'कोड आवश्यक है';
+  String get project_languageCodeHelp => '1 से 3 अक्षर।';
 
   @override
-  String get project_languageCodeTooLong => 'कोड 1-3 अक्षरों का होना चाहिए';
+  String get project_languageCodeRequired => 'कोड लिखें।';
 
   @override
-  String get project_addLanguage => 'भाषा जोड़ें';
+  String get project_languageCodeTooLong => 'कोड 1 से 3 अक्षरों का होता है।';
+
+  @override
+  String get project_addLanguage => 'जोड़ें';
 
   @override
   String get project_noLanguagesFound => 'इस नाम की कोई भाषा नहीं।';
