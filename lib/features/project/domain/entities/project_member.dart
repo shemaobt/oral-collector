@@ -1,5 +1,7 @@
 import '../../../../core/serialization/safe_read.dart';
 
+const _rolesAManagerTakesOut = {'member', 'facilitator', 'mentor'};
+
 class ProjectMember {
   final String id;
   final String projectId;
@@ -27,6 +29,8 @@ class ProjectMember {
   }
 
   String get name => givenName ?? email;
+
+  bool get managerMayTakeOut => _rolesAManagerTakesOut.contains(role);
 
   factory ProjectMember.fromJson(Map<String, dynamic> json) {
     return ProjectMember(

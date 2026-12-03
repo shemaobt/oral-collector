@@ -14,6 +14,7 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/leaving_row.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/section_header.dart';
+import '../../../auth/data/providers/role_provider.dart';
 import '../../domain/entities/project_member.dart';
 import '../../presentation/notifiers/member_notifier.dart';
 import 'member_tile.dart';
@@ -114,6 +115,7 @@ class _MemberListState extends ConsumerState<MemberList> {
   Widget _card() {
     final memberState = ref.watch(memberNotifierProvider);
     final me = ref.watch(authNotifierProvider.select((s) => s.currentUser?.id));
+    final platformAdmin = ref.watch(isPlatformAdminProvider);
     final members = _shown = _withLeaving(memberState.members);
 
     if (memberState.isLoading && members.isEmpty) {
@@ -153,7 +155,10 @@ class _MemberListState extends ConsumerState<MemberList> {
                   MemberTile(
                     member: member,
                     isSelf: member.userId == me,
-                    onRemove: widget.canManage && member.userId != me
+                    onRemove:
+                        widget.canManage &&
+                            member.userId != me &&
+                            (platformAdmin || member.managerMayTakeOut)
                         ? () => _takeOut(member)
                         : null,
                   ),
