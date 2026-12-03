@@ -305,10 +305,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           child: SafeArea(
             child: hasError
                 ? FinalizingOverlay(
-                    stage: recState.finalizationStage,
-                    hasError: true,
-                    degraded: recState.finalizationDegraded,
-                    errorKind: recState.finalizationErrorKind,
+                    errorKind: recState.finalizationErrorKind!,
                     onDiscard: notifier.dismissFinalizationError,
                   )
                 : showsLive
