@@ -950,6 +950,12 @@ class AppLocalizationsKo extends AppLocalizations {
       '여러 번 시도한 뒤 업로드가 중단되었습니다. 다시 시도할 수 있습니다.';
 
   @override
+  String get recording_uploadStoppedNoNetwork => '인터넷이 없었습니다.';
+
+  @override
+  String get recording_uploadStoppedProjectRefused => '프로젝트에서 보내기를 허용하지 않았습니다.';
+
+  @override
   String get recording_fileMissingMessage =>
       '이 녹음의 오디오 파일이 이 기기에 더 이상 없어 업로드할 수 없습니다.';
 

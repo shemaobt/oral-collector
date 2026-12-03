@@ -298,6 +298,8 @@
   "recording_metadataSyncConflict": "تم رفض التعديل: هناك تسجيل آخر بهذا العنوان",
   "recording_metadataSyncExhausted": "لم يُرسل التعديل — عدّل مرة أخرى لإعادة المحاولة",
   "recording_uploadExhaustedMessage": "توقف الرفع بعد عدة محاولات. يمكنك إعادة المحاولة.",
+  "recording_uploadStoppedNoNetwork": "لم يكن هناك إنترنت.",
+  "recording_uploadStoppedProjectRefused": "لم يسمح المشروع بإرساله.",
   "recording_fileMissingMessage": "لم يعد ملف الصوت لهذا التسجيل موجودًا على هذا الجهاز، لذا لا يمكن رفعه.",
   "recording_duplicateTitleTitle": "الاسم مستخدم بالفعل",
   "recording_duplicateTitleMessage": "يوجد بالفعل تسجيل صوتي باسم \"{title}\" في هذا المشروع. اختر اسماً آخر.",

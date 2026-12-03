@@ -975,6 +975,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Unggahan berhenti setelah beberapa percobaan. Anda dapat mencoba lagi.';
 
   @override
+  String get recording_uploadStoppedNoNetwork => 'Tidak ada internet.';
+
+  @override
+  String get recording_uploadStoppedProjectRefused =>
+      'Proyek tidak mengizinkannya dikirim.';
+
+  @override
   String get recording_fileMissingMessage =>
       'Berkas audio rekaman ini tidak ada lagi di perangkat ini, jadi tidak dapat diunggah.';
 

@@ -283,7 +283,10 @@ Path: @/lib/features/recording/presentation
   meets them. The exhausted banner offers `detail_retry` wired to
   `resetAndRetry` — and unlike the two statuses above, `failed_exhausted` *is*
   included in the status section's plain retry affordance, because a retry is
-  exactly what it is waiting for. The missing-file banner deliberately does
+  exactly what it is waiting for. Under its sentence it says the
+  stored `uploadStopCause` (ENG-3380): «Faltou internet.» for `noNetwork`,
+  «O projeto não deixou enviar.» for `projectRefused`, nothing for `other` or
+  a row from before the cause was kept. The missing-file banner deliberately does
   not offer a retry: `_resolveFilePath` already looked in all three places the
   app puts a recording and the app hard-deletes, so another attempt finds the
   same nothing; the action is `common_delete`, gated on `canEdit` — the same

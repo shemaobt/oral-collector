@@ -298,6 +298,8 @@
   "recording_metadataSyncConflict": "Edición rechazada: otra grabación ya tiene este título",
   "recording_metadataSyncExhausted": "Edición no enviada — edita de nuevo para reintentar",
   "recording_uploadExhaustedMessage": "La subida se detuvo tras varios intentos. Puedes volver a intentarlo.",
+  "recording_uploadStoppedNoNetwork": "Faltó internet.",
+  "recording_uploadStoppedProjectRefused": "El proyecto no dejó enviarla.",
   "recording_fileMissingMessage": "El archivo de audio de esta grabación ya no está en este dispositivo, así que no se puede subir.",
   "recording_duplicateTitleTitle": "Nombre ya usado",
   "recording_duplicateTitleMessage": "Ya existe un audio llamado \"{title}\" en este proyecto. Elige otro nombre.",
