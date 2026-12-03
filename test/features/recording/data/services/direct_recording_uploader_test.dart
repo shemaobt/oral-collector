@@ -304,15 +304,15 @@ void main() {
     },
   );
 
-  test(
-    'a refused change of details leaves the recording sent and says so',
-    () async {
+  for (final patchStatus in [503, 403, 409]) {
+    test('a change of details answered $patchStatus leaves the recording sent '
+        'and says so', () async {
       final calls = <String>[];
       var told = 0;
 
       final serverId =
           await uploaderAgainst(
-            conflictHeldBy(cutAttempt, calls, patchStatus: 503),
+            conflictHeldBy(cutAttempt, calls, patchStatus: patchStatus),
           ).upload(
             source: sampleSource(Uint8List(10)),
             meta: sampleMeta(),
@@ -322,8 +322,8 @@ void main() {
       expect(serverId, 'srv-own');
       expect(told, 1);
       expect(calls.where((c) => c.contains('confirm-upload')), hasLength(1));
-    },
-  );
+    });
+  }
 
   final takenBy = <String, Map<String, dynamic>>{
     'another person': holder(userId: 'user-2'),
