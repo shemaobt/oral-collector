@@ -274,10 +274,8 @@ Path: @/lib/features/recording/presentation/notifiers
     `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `clearAllSplits`
     (marks and excluded segments; excluded ranges stay) and
     `restoreAllExcluded` (excluded segments and ranges), and `bringBack`
-    (one stretch of `takenOut`, the merged ranges, so every range inside it).
-  - **Times as shown**: `keptShown` («Fica com») and `shownLength` («Trecho
-    de») add up the times cut to the second, as the screen prints them;
-    the save keeps the exact times.
+    (one merged stretch of `takenOut`). `keptShown` and `shownLength` add up
+    the times cut to the second, as shown; the save keeps the exact times.
   - **`saveSplit`**, which returns a sealed `TrimSaveOutcome`
     (`TrimSaveSucceeded` / `TrimSaveAborted` / `TrimSaveFailed`) so the
     **widget**, not the notifier, picks the snackbar and navigates. Its
