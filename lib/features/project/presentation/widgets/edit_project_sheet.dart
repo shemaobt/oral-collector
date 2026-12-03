@@ -21,7 +21,7 @@ import '../notifiers/project_notifier.dart';
 Future<void> showEditProjectSheet(
   BuildContext context, {
   required Project project,
-  required ValueChanged<Project> onSaved,
+  required void Function(String name, String? description) onSaved,
 }) {
   return showAppSheet<void>(
     context: context,
@@ -36,7 +36,7 @@ class _EditProjectSheet extends ConsumerStatefulWidget {
   const _EditProjectSheet({required this.project, required this.onSaved});
 
   final Project project;
-  final ValueChanged<Project> onSaved;
+  final void Function(String name, String? description) onSaved;
 
   @override
   ConsumerState<_EditProjectSheet> createState() => _EditProjectSheetState();
@@ -96,17 +96,13 @@ class _EditProjectSheetState extends ConsumerState<_EditProjectSheet> {
 
     final stored = state.projects.where((p) => p.id == project.id).firstOrNull;
     onSaved(
-      project.withDetails(
-        name: stored?.name ?? name,
-        description: stored == null
-            ? (description.isEmpty ? null : description)
-            : stored.description,
-      ),
+      stored?.name ?? name,
+      stored == null
+          ? (description.isEmpty ? null : description)
+          : stored.description,
     );
     notice.show(l10n.projectSettings_updated);
-    if (mounted && ModalRoute.of(context)!.isCurrent) {
-      Navigator.of(context).pop();
-    }
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -166,6 +162,14 @@ class _EditProjectSheetState extends ConsumerState<_EditProjectSheet> {
                         onCard: true,
                       ),
                     ),
+                    if (!window)
+                      Padding(
+                        padding: const EdgeInsets.only(top: SpacingScale.s8),
+                        child: AppButton(
+                          label: l10n.common_save,
+                          onPressed: onSave,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -191,11 +195,6 @@ class _EditProjectSheetState extends ConsumerState<_EditProjectSheet> {
                       ),
                     ],
                   ),
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.only(top: SpacingScale.s8),
-                  child: AppButton(label: l10n.common_save, onPressed: onSave),
                 ),
             ],
           ),
