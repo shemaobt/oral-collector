@@ -3,7 +3,6 @@ import 'dart:async';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +32,7 @@ import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../storyteller/domain/entities/storyteller.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
+import '../data/pick_audio_files.dart';
 import '../data/providers.dart';
 import '../data/repositories/local_recording_repository.dart';
 import '../data/services/direct_recording_uploader.dart';
@@ -138,12 +138,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           candidates.add(_Candidate(source: s));
         }
       } else {
-        final result = await FilePicker.platform.pickFiles(
-          type: FileType.custom,
-          allowedExtensions: kSupportedAudioExtensions.toList(),
-          allowMultiple: true,
-          withData: false,
-        );
+        final result = await pickAudioFilesFromDevice(allowMultiple: true);
         if (result == null || result.files.isEmpty) return;
         for (final f in result.files) {
           final path = f.path;

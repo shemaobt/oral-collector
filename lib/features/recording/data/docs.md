@@ -188,6 +188,9 @@ Path: @/lib/features/recording/data
   `storytellerId=null`) survives a refresh. Server-controlled fields
   (`gcsUrl`, `uploadStatus`) are adopted whenever the server reports a
   `gcsUrl`, independent of the corruption marker.
+- `pick_audio_files.dart` is the one way to open the device's picker for audio.
+  On Android it asks for any file, because the extension filter greys out every
+  `.m4a`; the caller names what it does not take.
 - `supported_audio_formats.dart` is a static list of mime types and file
   extensions used by the file-import flow, plus `kImportFileByteLimit` (the
   2,000,000,000-byte ceiling, on the phone and the web, enforced in
