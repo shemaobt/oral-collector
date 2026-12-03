@@ -603,7 +603,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     if (_entries.isEmpty) {
       return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-        child: WebImportDrop(onChoose: _pickFile),
+        child: SizedBox(
+          width: double.infinity,
+          child: WebImportDrop(onChoose: _pickFile),
+        ),
       );
     }
     return WebImportList(
