@@ -574,12 +574,6 @@
   "admin_cleaningTriggered": "Usafishaji umeanzishwa",
   "admin_cleaningFailed": "Imeshindwa kuanzisha usafishaji",
   "admin_cleaningPartial": "Usafishaji umeanzishwa kwa {success} kati ya {total} rekodi",
-  "format_justNow": "sasa hivi",
-  "format_minutesAgo": "dakika {count} zilizopita",
-  "format_hoursAgo": "saa {count} zilizopita",
-  "format_daysAgo": "siku {count} zilizopita",
-  "format_weeksAgo": "wiki {count} zilizopita",
-  "format_monthsAgo": "miezi {count} iliyopita",
   "format_memberSince": "Mwanachama tangu {date}",
   "format_member": "Mwanachama",
   "format_dateAt": "{date} saa {time}",
@@ -837,18 +831,6 @@
   "recording_savingPleaseWait": "Inahifadhi rekodi. Subiri kidogo.",
   "profile_defaultMicrophone": "Maikrofoni",
   "profile_systemDefault": "Chaguomsingi cha kifaa",
-  "settings_deviceStorageTitle": "Hifadhi ya kifaa",
-  "settings_deviceStorageSubtitle": "Imetumika {used} · Ipo {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "Haiwezi kufikia seva. Tafadhali angalia muunganisho wako wa intaneti na ujaribu tena.",
   "error_secureConnection": "Muunganisho salama haukuweza kuanzishwa. Tafadhali jaribu tena baadaye.",
   "error_timeout": "Ombi limekwisha muda. Tafadhali angalia muunganisho wako na ujaribu tena.",

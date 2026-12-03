@@ -574,12 +574,6 @@
   "admin_cleaningTriggered": "Pembersihan dimulai",
   "admin_cleaningFailed": "Gagal memulai pembersihan",
   "admin_cleaningPartial": "Pembersihan dimulai untuk {success} dari {total} rekaman",
-  "format_justNow": "baru saja",
-  "format_minutesAgo": "{count}m lalu",
-  "format_hoursAgo": "{count}j lalu",
-  "format_daysAgo": "{count}h lalu",
-  "format_weeksAgo": "{count}mg lalu",
-  "format_monthsAgo": "{count}bl lalu",
   "format_memberSince": "Anggota sejak {date}",
   "format_member": "Anggota",
   "format_dateAt": "{date} pukul {time}",
@@ -837,18 +831,6 @@
   "recording_savingPleaseWait": "Menyimpan rekaman. Tunggu sebentar.",
   "profile_defaultMicrophone": "Mikrofon",
   "profile_systemDefault": "Default perangkat",
-  "settings_deviceStorageTitle": "Penyimpanan perangkat",
-  "settings_deviceStorageSubtitle": "Terpakai {used} · Bebas {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "Tidak dapat menghubungi server. Periksa koneksi internet Anda dan coba lagi.",
   "error_secureConnection": "Koneksi aman tidak dapat dibuat. Silakan coba lagi nanti.",
   "error_timeout": "Permintaan telah habis waktu. Periksa koneksi Anda dan coba lagi.",

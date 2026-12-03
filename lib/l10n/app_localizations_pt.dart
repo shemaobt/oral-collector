@@ -1980,34 +1980,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get format_justNow => 'agora mesmo';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '${count}min atrás';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '${count}h atrás';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '${count}d atrás';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '${count}sem atrás';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '${count}m atrás';
-  }
-
-  @override
   String format_memberSince(String date) {
     return 'Membro desde $date';
   }
@@ -2775,14 +2747,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profile_systemDefault => 'Padrão do aparelho';
-
-  @override
-  String get settings_deviceStorageTitle => 'Armazenamento do dispositivo';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'Usado $used · Livre $free';
-  }
 
   @override
   String get error_network =>

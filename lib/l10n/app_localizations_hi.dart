@@ -1973,34 +1973,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get format_justNow => 'अभी';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '$count मिनट पहले';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '$count घंटे पहले';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '$count दिन पहले';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '$count सप्ताह पहले';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '$count महीने पहले';
-  }
-
-  @override
   String format_memberSince(String date) {
     return '$date से सदस्य';
   }
@@ -2761,14 +2733,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profile_systemDefault => 'डिवाइस डिफ़ॉल्ट';
-
-  @override
-  String get settings_deviceStorageTitle => 'डिवाइस स्टोरेज';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'उपयोग $used · उपलब्ध $free';
-  }
 
   @override
   String get error_network =>

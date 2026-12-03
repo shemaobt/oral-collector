@@ -1907,34 +1907,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get format_justNow => '방금 전';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '$count분 전';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '$count시간 전';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '$count일 전';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '$count주 전';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '$count개월 전';
-  }
-
-  @override
   String format_memberSince(String date) {
     return '$date부터 구성원';
   }
@@ -2656,14 +2628,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_systemDefault => '기기 기본값';
-
-  @override
-  String get settings_deviceStorageTitle => '기기 저장 공간';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return '사용 $used · 여유 $free';
-  }
 
   @override
   String get error_network => '서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';

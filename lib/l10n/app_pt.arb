@@ -603,12 +603,6 @@
   "admin_cleaningTriggered": "Limpeza iniciada",
   "admin_cleaningFailed": "Falha ao iniciar limpeza",
   "admin_cleaningPartial": "Limpeza iniciada para {success} de {total} gravações",
-  "format_justNow": "agora mesmo",
-  "format_minutesAgo": "{count}min atrás",
-  "format_hoursAgo": "{count}h atrás",
-  "format_daysAgo": "{count}d atrás",
-  "format_weeksAgo": "{count}sem atrás",
-  "format_monthsAgo": "{count}m atrás",
   "format_memberSince": "Membro desde {date}",
   "format_member": "Membro",
   "format_dateAt": "{date} às {time}",
@@ -866,18 +860,6 @@
   "recording_savingPleaseWait": "Salvando a gravação. Espere um pouco.",
   "profile_defaultMicrophone": "Microfone",
   "profile_systemDefault": "Padrão do aparelho",
-  "settings_deviceStorageTitle": "Armazenamento do dispositivo",
-  "settings_deviceStorageSubtitle": "Usado {used} · Livre {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "Não foi possível acessar o servidor. Verifique sua conexão com a internet e tente novamente.",
   "error_secureConnection": "Não foi possível estabelecer uma conexão segura. Tente novamente mais tarde.",
   "error_timeout": "A solicitação expirou. Verifique sua conexão e tente novamente.",

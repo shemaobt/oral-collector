@@ -574,12 +574,6 @@
   "admin_cleaningTriggered": "تم بدء التنظيف",
   "admin_cleaningFailed": "فشل في بدء التنظيف",
   "admin_cleaningPartial": "تم بدء التنظيف لـ {success} من {total} تسجيلات",
-  "format_justNow": "الآن",
-  "format_minutesAgo": "منذ {count} د",
-  "format_hoursAgo": "منذ {count} س",
-  "format_daysAgo": "منذ {count} ي",
-  "format_weeksAgo": "منذ {count} أ",
-  "format_monthsAgo": "منذ {count} ش",
   "format_memberSince": "عضو منذ {date}",
   "format_member": "عضو",
   "format_dateAt": "{date} الساعة {time}",
@@ -837,18 +831,6 @@
   "recording_savingPleaseWait": "جارٍ حفظ التسجيل. انتظر قليلاً.",
   "profile_defaultMicrophone": "الميكروفون",
   "profile_systemDefault": "الافتراضي للجهاز",
-  "settings_deviceStorageTitle": "مساحة تخزين الجهاز",
-  "settings_deviceStorageSubtitle": "المستخدم {used} · المتاح {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "تعذر الوصول إلى الخادم. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.",
   "error_secureConnection": "تعذر إنشاء اتصال آمن. يرجى المحاولة مرة أخرى لاحقاً.",
   "error_timeout": "انتهت مهلة الطلب. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",

@@ -3296,42 +3296,6 @@ abstract class AppLocalizations {
   /// **'Cleaning triggered for {success} of {total} recordings'**
   String admin_cleaningPartial(int success, int total);
 
-  /// No description provided for @format_justNow.
-  ///
-  /// In en, this message translates to:
-  /// **'just now'**
-  String get format_justNow;
-
-  /// No description provided for @format_minutesAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}m ago'**
-  String format_minutesAgo(int count);
-
-  /// No description provided for @format_hoursAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}h ago'**
-  String format_hoursAgo(int count);
-
-  /// No description provided for @format_daysAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}d ago'**
-  String format_daysAgo(int count);
-
-  /// No description provided for @format_weeksAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}w ago'**
-  String format_weeksAgo(int count);
-
-  /// No description provided for @format_monthsAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}mo ago'**
-  String format_monthsAgo(int count);
-
   /// No description provided for @format_memberSince.
   ///
   /// In en, this message translates to:
@@ -4705,18 +4669,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Device default'**
   String get profile_systemDefault;
-
-  /// No description provided for @settings_deviceStorageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Device storage'**
-  String get settings_deviceStorageTitle;
-
-  /// No description provided for @settings_deviceStorageSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Used {used} · Free {free}'**
-  String settings_deviceStorageSubtitle(String used, String free);
 
   /// No description provided for @error_network.
   ///

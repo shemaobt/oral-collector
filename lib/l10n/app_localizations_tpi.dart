@@ -1953,34 +1953,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get format_justNow => 'nau tasol';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '${count}m i go pinis';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '${count}h i go pinis';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '${count}d i go pinis';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '${count}w i go pinis';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '${count}m i go pinis';
-  }
-
-  @override
   String format_memberSince(String date) {
     return 'Memba stat long $date';
   }
@@ -2739,14 +2711,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_systemDefault => 'Defolt bilong masin';
-
-  @override
-  String get settings_deviceStorageTitle => 'Spes bilong divais';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'Yusim $used · Spes i stap $free';
-  }
 
   @override
   String get error_network =>

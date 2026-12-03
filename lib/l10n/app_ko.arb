@@ -574,12 +574,6 @@
   "admin_cleaningTriggered": "클리닝이 시작되었습니다",
   "admin_cleaningFailed": "클리닝 시작에 실패했습니다",
   "admin_cleaningPartial": "{total}개 녹음 중 {success}개 클리닝이 시작되었습니다",
-  "format_justNow": "방금 전",
-  "format_minutesAgo": "{count}분 전",
-  "format_hoursAgo": "{count}시간 전",
-  "format_daysAgo": "{count}일 전",
-  "format_weeksAgo": "{count}주 전",
-  "format_monthsAgo": "{count}개월 전",
   "format_memberSince": "{date}부터 구성원",
   "format_member": "구성원",
   "format_dateAt": "{date} {time}",
@@ -837,18 +831,6 @@
   "recording_savingPleaseWait": "녹음을 저장하는 중이에요. 잠시만 기다려 주세요.",
   "profile_defaultMicrophone": "마이크",
   "profile_systemDefault": "기기 기본값",
-  "settings_deviceStorageTitle": "기기 저장 공간",
-  "settings_deviceStorageSubtitle": "사용 {used} · 여유 {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.",
   "error_secureConnection": "보안 연결을 설정할 수 없습니다. 나중에 다시 시도해 주세요.",
   "error_timeout": "요청 시간이 초과되었습니다. 연결을 확인하고 다시 시도해 주세요.",

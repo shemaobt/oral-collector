@@ -1115,47 +1115,6 @@
       }
     }
   },
-  "format_justNow": "just now",
-  "format_minutesAgo": "{count}m ago",
-  "@format_minutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_hoursAgo": "{count}h ago",
-  "@format_hoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_daysAgo": "{count}d ago",
-  "@format_daysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_weeksAgo": "{count}w ago",
-  "@format_weeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_monthsAgo": "{count}mo ago",
-  "@format_monthsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "format_memberSince": "Member since {date}",
   "@format_memberSince": {
     "placeholders": {
@@ -1486,18 +1445,6 @@
   },
   "profile_defaultMicrophone": "Microphone",
   "profile_systemDefault": "Device default",
-  "settings_deviceStorageTitle": "Device storage",
-  "settings_deviceStorageSubtitle": "Used {used} · Free {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "Unable to reach the server. Please check your internet connection and try again.",
   "error_secureConnection": "A secure connection could not be established. Please try again later.",
   "error_timeout": "The request timed out. Please check your connection and try again.",
