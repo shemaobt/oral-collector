@@ -292,6 +292,11 @@ Path: @/lib/features/recording/presentation/notifiers
     divisions out until the parts are saved on their own screen, so a
     division never makes «Cortar» savable or changes how it saves
     (`saveSplit(withDivisions: false)`).
+  - **`saveParts`** saves «As partes» on the phone: one recording per
+    part of `divisionParts` not taken out, each the part's audio between
+    the ends with its stretches removed and joined, through the split
+    persister, so the original always leaves (even for one part). Its
+    `TrimSaveSucceeded.keptCount` is the parts saved.
   - **`saveSplit`**, which returns a sealed `TrimSaveOutcome`
     (`TrimSaveSucceeded` / `TrimSaveAborted` / `TrimSaveFailed`) so the
     **widget**, not the notifier, picks the snackbar and navigates. Its

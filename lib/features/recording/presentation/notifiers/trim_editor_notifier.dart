@@ -399,6 +399,63 @@ class TrimEditorNotifier
     }
   }
 
+  Future<TrimSaveOutcome> saveParts({required String localeTag}) async {
+    final recording = state.recording;
+    final parts = state.divisionParts;
+    final kept = [
+      for (final part in parts)
+        if (!part.out) _partSpec(part),
+    ];
+    if (recording == null || kept.isEmpty) return const TrimSaveAborted();
+
+    state = state.copyWith(isSaving: true);
+    try {
+      final save = _localSave(recording, localeTag);
+      final specs = await _exporter(
+        _exportRequest(save, kept, boostOnly: false),
+      );
+      await save.splitInto(specs);
+      return TrimSaveSucceeded(
+        mode: TrimSaveMode.split,
+        keptCount: kept.length,
+        excludedCount: parts.length - kept.length,
+      );
+    } on Object catch (e) {
+      if (!_disposed) state = state.copyWith(isSaving: false);
+      return TrimSaveFailed(e);
+    }
+  }
+
+  SegmentExportSpec _partSpec(DivisionPart part) {
+    final pieces = part.kept;
+    return _keptSpec(
+      KeptPart(
+        segmentIndex: pieces.first.segmentIndex,
+        startFraction: pieces.first.startFraction,
+        endFraction: pieces.last.endFraction,
+      ),
+      removed: [
+        for (var i = 1; i < pieces.length; i++)
+          KeptRange(
+            startSeconds: _seconds(state.partEnd(pieces[i - 1])),
+            endSeconds: _seconds(state.partStart(pieces[i])),
+          ),
+      ],
+    );
+  }
+
+  SegmentExportSpec _keptSpec(
+    KeptPart part, {
+    List<KeptRange> removed = const [],
+  }) => SegmentExportSpec(
+    startSeconds: _seconds(state.partStart(part)),
+    endSeconds: _seconds(state.partEnd(part)),
+    genreOverride: state.effectiveGenre(part.segmentIndex),
+    subcategoryOverride: state.effectiveSubcategory(part.segmentIndex),
+    registerOverride: state.effectiveRegister(part.segmentIndex),
+    removed: removed,
+  );
+
   Future<void> _saveServerSide(LocalRecordingEntity recording) async {
     final apiRepo = _apiRepo;
     final serverId = recording.serverId ?? recording.id;
@@ -435,18 +492,8 @@ class TrimEditorNotifier
     // Capture every dependency before the first await: the notifier is
     // autoDispose, so reading ref after a suspension could throw, yet the save
     // must still commit even if the user navigates away mid-export.
-    final save = _LocalSave(
-      recording: recording,
-      originalTitle:
-          recording.title ?? defaultRecordingTitle(locale: localeTag),
-      localRepo: _localRepo,
-      editedBy: ref.read(authNotifierProvider).currentUser?.id,
-      triggerUpload: ref.read(syncNotifierProvider.notifier).processQueue,
-      boostPersisterFactory: _boostPersisterFactory,
-      saveAsNewPersisterFactory: ref.read(recordingSaveAsNewPersisterProvider),
-      splitPersisterFactory: _persisterFactory,
-      apiRepo: _apiRepo,
-    );
+    final save = _localSave(recording, localeTag);
+    final specs = [for (final part in parts) _keptSpec(part)];
     switch (mode) {
       case TrimSaveMode.removeStretch:
         final joined = await _joiner(_joinRequest(recording, parts));
@@ -456,7 +503,7 @@ class TrimEditorNotifier
         await save.addAsNewRecording(joined);
       case TrimSaveMode.boostOnly:
         final boosted = await _exporter(
-          _exportRequest(save, parts, boostOnly: true),
+          _exportRequest(save, specs, boostOnly: true),
         );
         await save.replaceAudio(
           EditedAudio(
@@ -466,12 +513,27 @@ class TrimEditorNotifier
           ),
         );
       case TrimSaveMode.split:
-        final specs = await _exporter(
-          _exportRequest(save, parts, boostOnly: false),
+        final exported = await _exporter(
+          _exportRequest(save, specs, boostOnly: false),
         );
-        await save.splitInto(specs);
+        await save.splitInto(exported);
     }
   }
+
+  _LocalSave _localSave(
+    LocalRecordingEntity recording,
+    String localeTag,
+  ) => _LocalSave(
+    recording: recording,
+    originalTitle: recording.title ?? defaultRecordingTitle(locale: localeTag),
+    localRepo: _localRepo,
+    editedBy: ref.read(authNotifierProvider).currentUser?.id,
+    triggerUpload: ref.read(syncNotifierProvider.notifier).processQueue,
+    boostPersisterFactory: _boostPersisterFactory,
+    saveAsNewPersisterFactory: ref.read(recordingSaveAsNewPersisterProvider),
+    splitPersisterFactory: _persisterFactory,
+    apiRepo: _apiRepo,
+  );
 
   JoinKeptRangesRequest _joinRequest(
     LocalRecordingEntity recording,
@@ -490,26 +552,19 @@ class TrimEditorNotifier
 
   ExportLocalSegmentsRequest _exportRequest(
     _LocalSave save,
-    List<KeptPart> parts, {
+    List<SegmentExportSpec> segments, {
     required bool boostOnly,
   }) => ExportLocalSegmentsRequest(
     sourceFilePath: save.recording.localFilePath,
-    segments: [
-      for (final part in parts)
-        SegmentExportSpec(
-          startSeconds: state.partStart(part).inMilliseconds / 1000.0,
-          endSeconds: state.partEnd(part).inMilliseconds / 1000.0,
-          genreOverride: state.effectiveGenre(part.segmentIndex),
-          subcategoryOverride: state.effectiveSubcategory(part.segmentIndex),
-          registerOverride: state.effectiveRegister(part.segmentIndex),
-        ),
-    ],
+    segments: segments,
     gainDb: state.gainDb,
     boostOnly: boostOnly,
     originalTitle: save.originalTitle,
     parentGenreId: save.recording.genreId,
   );
 }
+
+double _seconds(Duration d) => d.inMilliseconds / 1000.0;
 
 class _LocalSave {
   const _LocalSave({
