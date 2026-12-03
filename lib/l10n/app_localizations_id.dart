@@ -526,6 +526,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get projectSettings_updated => 'Proyek diperbarui';
 
   @override
+  String get projectSettings_edit => 'Ubah';
+
+  @override
+  String get projectSettings_editTitle => 'Ubah proyek';
+
+  @override
+  String get projectSettings_saveFailed => 'Tidak bisa menyimpan. Coba lagi.';
+
+  @override
   String get projectSettings_team => 'Tim';
 
   @override
@@ -604,6 +613,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_editDetails => 'Edit detail';
+
+  @override
+  String get recording_editAudio => 'Edit audio';
 
   @override
   String get recording_saveChanges => 'Simpan perubahan';
@@ -1134,6 +1146,30 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trim_lookCloserGroup => 'Lihat gelombang dari dekat';
+
+  @override
+  String trim_cutStart(String time) {
+    return 'Awal $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'Tersisa $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'Akhir $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => 'Seret cakram untuk membuang awal atau akhir.';
+
+  @override
+  String get trim_cutStartDisc => 'Awal: seret untuk membuang awal';
+
+  @override
+  String get trim_cutEndDisc => 'Akhir: seret untuk membuang akhir';
 
   @override
   String trim_recordedOn(String date) {

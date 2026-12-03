@@ -531,7 +531,8 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> toggleCleaningStatus(
     LocalRecordingEntity recording,
   ) async {
-    final newStatus = recording.cleaningStatus == 'none'
+    final newStatus =
+        const {'none', 'cleaned'}.contains(recording.cleaningStatus)
         ? 'needs_cleaning'
         : 'none';
 

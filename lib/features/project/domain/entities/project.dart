@@ -27,6 +27,22 @@ class Project {
     this.createdAt,
   });
 
+  Project withDetails({required String name, required String? description}) {
+    return Project(
+      id: id,
+      name: name,
+      languageId: languageId,
+      languageName: languageName,
+      languageCode: languageCode,
+      description: description,
+      memberCount: memberCount,
+      recordingCount: recordingCount,
+      totalDurationSeconds: totalDurationSeconds,
+      storytellerCount: storytellerCount,
+      createdAt: createdAt,
+    );
+  }
+
   factory Project.fromJson(Map<String, dynamic> json) {
     return Project(
       id: json['id'] as String,

@@ -528,6 +528,15 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get projectSettings_updated => 'Projek i apdet pinis';
 
   @override
+  String get projectSettings_edit => 'Editim';
+
+  @override
+  String get projectSettings_editTitle => 'Editim projek';
+
+  @override
+  String get projectSettings_saveFailed => 'I no inap sevim. Traim gen.';
+
+  @override
   String get projectSettings_team => 'Tim';
 
   @override
@@ -606,6 +615,9 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_editDetails => 'Senisim ol detail';
+
+  @override
+  String get recording_editAudio => 'Senisim audio';
 
   @override
   String get recording_saveChanges => 'Sevim ol senis';
@@ -1137,6 +1149,31 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get trim_lookCloserGroup => 'Lukim wev klostu';
+
+  @override
+  String trim_cutStart(String time) {
+    return 'Stat $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'I stap $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'Pinis $time';
+  }
+
+  @override
+  String get trim_cutEndsHint =>
+      'Pulim ol raun samting long rausim stat o pinis.';
+
+  @override
+  String get trim_cutStartDisc => 'Stat: pulim long rausim stat';
+
+  @override
+  String get trim_cutEndDisc => 'Pinis: pulim long rausim pinis';
 
   @override
   String trim_recordedOn(String date) {

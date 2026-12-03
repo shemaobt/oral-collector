@@ -515,6 +515,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectSettings_updated => '프로젝트가 업데이트되었습니다';
 
   @override
+  String get projectSettings_edit => '편집';
+
+  @override
+  String get projectSettings_editTitle => '프로젝트 편집';
+
+  @override
+  String get projectSettings_saveFailed => '저장하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
   String get projectSettings_team => '팀';
 
   @override
@@ -593,6 +602,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_editDetails => '세부 정보 편집';
+
+  @override
+  String get recording_editAudio => '오디오 편집';
 
   @override
   String get recording_saveChanges => '변경사항 저장';
@@ -1103,6 +1115,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trim_lookCloserGroup => '파형을 가까이 보기';
+
+  @override
+  String trim_cutStart(String time) {
+    return '시작 $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return '남는 길이 $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return '끝 $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => '원판을 끌어 시작이나 끝을 잘라 내세요.';
+
+  @override
+  String get trim_cutStartDisc => '시작: 끌어서 시작을 잘라 내기';
+
+  @override
+  String get trim_cutEndDisc => '끝: 끌어서 끝을 잘라 내기';
 
   @override
   String trim_recordedOn(String date) {
