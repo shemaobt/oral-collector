@@ -95,12 +95,6 @@ class _AppShellState extends ConsumerState<AppShell> {
   bool _tapping = false;
   final _pinned = PinnedFootRegistry();
 
-  @override
-  void initState() {
-    super.initState();
-    _pinned.addListener(_onPinnedFoot);
-  }
-
   void _onPinnedFoot() => setState(() {});
 
   @override
@@ -115,6 +109,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
+    _pinned.addListener(_onPinnedFoot);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(recordTabActionProvider.notifier).state = _recordFromTab;
