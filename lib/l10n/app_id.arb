@@ -1118,6 +1118,7 @@
   "common_resume": "Lanjutkan",
   "common_undo": "Urungkan",
   "common_undoFailed": "Tidak bisa mengurungkan.",
+  "common_undoKept": "Rekaman sudah kembali. Ada di «Untuk disimpan».",
   "common_back": "Kembali",
   "import_dropActive": "Lepaskan untuk mengimpor",
   "import_pickFailed": "Berkas tidak bisa dibuka.",

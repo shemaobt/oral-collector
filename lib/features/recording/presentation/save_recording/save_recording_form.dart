@@ -24,6 +24,7 @@ import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
+import '../widgets/para_salvar_sheet.dart';
 import '../widgets/undo_discard.dart';
 import 'genre_step.dart';
 import 'register_step.dart';
@@ -335,6 +336,12 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final result = _result;
     final onGivenBack = widget.onGivenBack;
     final reporter = ref.read(errorReporterProvider);
+    final web = ref.read(isWebPlatformProvider);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final kept = keptForLater(
+      ref,
+      show: () => unawaited(ParaSalvarSheet.show(navigator.context)),
+    );
     try {
       await RecordingTrash.putRecordingInTrash(sessions, sessionId);
     } on FileSystemException catch (e) {
@@ -364,17 +371,20 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
 
     notice.show(
       l10n.saveForm_discarded,
-      action: QuickNoticeAction.undo(
-        () => unawaited(
-          undoDiscard(
-            notice: notice,
-            l10n: l10n,
-            reporter: reporter,
-            sessionIds: [sessionId],
-            giveBack: giveBack,
-          ),
-        ),
-      ),
+      action: web
+          ? null
+          : QuickNoticeAction.undo(
+              () => unawaited(
+                undoDiscard(
+                  notice: notice,
+                  l10n: l10n,
+                  reporter: reporter,
+                  sessionIds: [sessionId],
+                  giveBack: giveBack,
+                  kept: kept,
+                ),
+              ),
+            ),
     );
     if (mounted) widget.onDiscarded();
   }

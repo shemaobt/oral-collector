@@ -39,6 +39,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_undoFailed => 'Impossible d’annuler.';
 
   @override
+  String get common_undoKept =>
+      'L’enregistrement est revenu. Il est dans « À enregistrer ».';
+
+  @override
   String get common_back => 'Retour';
 
   @override

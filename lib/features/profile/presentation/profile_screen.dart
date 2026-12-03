@@ -17,6 +17,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/utils/format.dart';
 import '../../../shared/utils/sync_now.dart';
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
@@ -36,13 +37,13 @@ import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../sync/presentation/notifiers/sync_state.dart';
 import 'notifiers/profile_notifier.dart';
 import 'widgets/clear_cache_notice.dart';
+import 'widgets/device_space_group.dart';
 import 'widgets/invitations_section.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/quick_stats_row.dart';
 import 'widgets/recording_settings_card.dart';
 import 'widgets/send_group.dart';
 import 'widgets/sign_out_warning.dart';
-import 'widgets/sync_settings_card.dart';
 
 const double _pageGap = 18;
 
@@ -62,7 +63,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   ShellTab get tab => ShellTab.profile;
 
   @override
-  void refreshOnReturn() => _refresh();
+  void refreshOnReturn() {
+    ref.invalidate(deviceSpaceProvider);
+    _refresh();
+  }
 
   @override
   void initState() {
@@ -71,7 +75,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   }
 
   void _refresh() {
-    ref.read(profileNotifierProvider.notifier).loadStorageUsed();
     if (ref.read(syncNotifierProvider).isOnline) {
       ref.read(inviteNotifierProvider.notifier).fetchInvites();
     }
@@ -194,12 +197,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           },
         ),
         const SizedBox(height: SpacingScale.s24),
-        SectionHeader(title: l10n.profile_syncStorage),
-        const SizedBox(height: SpacingScale.s8),
-        SyncSettingsCard(
-          syncState: syncState,
-          theme: theme,
-          colors: colors,
+        DeviceSpaceGroup(
+          autoRemove: syncState.autoRemoveAfterUpload,
           onAutoRemoveChanged: (value) {
             ref
                 .read(syncNotifierProvider.notifier)
@@ -210,7 +209,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   ),
                 );
           },
-          onClearCache: () => _showClearCacheConfirmation(context),
+          onFreeUp: () => _showClearCacheConfirmation(context),
         ),
       ],
     );
@@ -298,7 +297,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     SizedBox(height: onPhone ? _pageGap : SpacingScale.s24),
                     QuickStatsRow(
                       storageLabel: formatFileSize(
-                        ref.read(profileNotifierProvider).storageUsedBytes,
+                        ref.watch(deviceSpaceProvider).valueOrNull?.usedBytes ??
+                            0,
                         locale: l10n.localeName,
                       ),
                       isOnline: syncState.isOnline,
@@ -442,25 +442,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     final notice = quickNoticeOf(context);
     final l10n = AppLocalizations.of(context);
 
-    final confirmed = await showAppDialog<bool>(
+    final confirmed = await showAppQuestion<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.profile_clearCacheTitle),
-        content: Text(l10n.profile_clearCacheMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.of(context).error,
-            ),
-            child: Text(l10n.common_clear),
-          ),
-        ],
-      ),
+      title: l10n.profile_clearCacheTitle,
+      message: l10n.profile_clearCacheMessage,
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: l10n.profile_freeUp,
+          tone: HandCutButtonTone.danger,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
     );
 
     if (confirmed == true && mounted) {

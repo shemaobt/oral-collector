@@ -134,17 +134,26 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
     final reporter = ref.read(errorReporterProvider);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final kept = keptForLater(
+      ref,
+      show: () => unawaited(ParaSalvarSheet.show(navigator.context)),
+    );
     final trashed = await notifier.discardRecording();
-    void undo(String sessionId, Future<bool> Function(String) giveBack) =>
-        unawaited(
-          undoDiscard(
-            notice: notice,
-            l10n: l10n,
-            reporter: reporter,
-            sessionIds: [sessionId],
-            giveBack: giveBack,
-          ),
-        );
+    void undo(
+      String sessionId,
+      Future<bool> Function(String) giveBack, [
+      KeptForLater? kept,
+    ]) => unawaited(
+      undoDiscard(
+        notice: notice,
+        l10n: l10n,
+        reporter: reporter,
+        sessionIds: [sessionId],
+        giveBack: giveBack,
+        kept: kept,
+      ),
+    );
     if (trashed case (:final sessionId, newPart: true)) {
       notice.show(
         l10n.recording_newPartDiscarded,
@@ -164,7 +173,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       notice.show(
         l10n.saveForm_discarded,
         sign: Sign.trash,
-        action: QuickNoticeAction.undo(() => undo(sessionId, giveBack)),
+        action: QuickNoticeAction.undo(() => undo(sessionId, giveBack, kept)),
       );
     }
     if (!mounted) return;

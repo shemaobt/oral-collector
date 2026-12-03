@@ -13,6 +13,7 @@ import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/profile/presentation/profile_screen.dart';
+import 'package:oral_collector/features/profile/presentation/widgets/send_group.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/sign_out_warning.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
@@ -240,14 +241,18 @@ void main() {
 
     expect(find.text('3 esperando envio'), findsOneWidget);
     expect(find.text('Enviar agora'), findsOneWidget);
-    await tester.ensureVisible(find.byType(AppSwitch));
-    await tester.tap(find.byType(AppSwitch));
+    final wifiOnly = find.descendant(
+      of: find.byType(SendGroup),
+      matching: find.byType(AppSwitch),
+    );
+    await tester.ensureVisible(wifiOnly);
+    await tester.tap(wifiOnly);
     await _quiet(tester);
 
     final sync = app.read(syncNotifierProvider);
     expect(sync.autoUploadWifiOnly, isFalse);
     expect(sync.autoRemoveAfterUpload, isFalse);
-    expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).on, isFalse);
+    expect(tester.widget<AppSwitch>(wifiOnly).on, isFalse);
   });
 
   testWidgets('with nothing of the person kept, «Sair» leaves at once', (

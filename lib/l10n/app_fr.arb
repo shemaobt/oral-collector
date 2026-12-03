@@ -1118,6 +1118,7 @@
   "common_resume": "Reprendre",
   "common_undo": "Annuler",
   "common_undoFailed": "Impossible d’annuler.",
+  "common_undoKept": "L’enregistrement est revenu. Il est dans « À enregistrer ».",
   "common_back": "Retour",
   "import_dropActive": "Relâcher pour importer",
   "import_pickFailed": "Impossible d'ouvrir les fichiers.",

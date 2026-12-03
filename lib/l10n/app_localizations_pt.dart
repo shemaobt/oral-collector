@@ -39,6 +39,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_undoFailed => 'Não deu para desfazer.';
 
   @override
+  String get common_undoKept => 'A gravação voltou. Está em «para salvar».';
+
+  @override
   String get common_back => 'Voltar';
 
   @override

@@ -1118,6 +1118,7 @@
   "common_resume": "Endelea",
   "common_undo": "Tendua",
   "common_undoFailed": "Imeshindwa kutendua.",
+  "common_undoKept": "Rekodi imerudi. Iko katika «Za kuhifadhi».",
   "common_back": "Rudi",
   "import_dropActive": "Achia ili kuingiza",
   "import_pickFailed": "Imeshindikana kufungua faili.",
