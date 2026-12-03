@@ -2656,6 +2656,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'La qualité audio peut être réduite.';
 
   @override
+  String get recording_notSavedTitle => 'Échec de l\'enregistrement';
+
+  @override
+  String get recording_notSavedKept =>
+      'L\'audio est resté dans «À enregistrer». Vous pouvez l\'enregistrer de là.';
+
+  @override
+  String get recording_seeKept => 'Voir À enregistrer';
+
+  @override
   String get recording_finalizationFailed =>
       'Impossible d\'enregistrer ce contenu';
 

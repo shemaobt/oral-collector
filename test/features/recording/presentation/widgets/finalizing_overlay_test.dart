@@ -25,7 +25,13 @@ Future<void> _pump(
   FinalizationErrorKind kind, {
   VoidCallback? onDiscard,
 }) => tester.pumpWidget(
-  _wrap(FinalizingOverlay(errorKind: kind, onDiscard: onDiscard ?? () {})),
+  _wrap(
+    FinalizingOverlay(
+      errorKind: kind,
+      onDiscard: onDiscard ?? () {},
+      onSeeKept: () {},
+    ),
+  ),
 );
 
 void main() {

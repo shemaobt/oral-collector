@@ -5,6 +5,9 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/empty_state.dart';
 import '../notifiers/recording_session_state.dart';
 
 class FinalizingOverlay extends StatelessWidget {
@@ -12,16 +15,35 @@ class FinalizingOverlay extends StatelessWidget {
     super.key,
     required this.errorKind,
     required this.onDiscard,
+    required this.onSeeKept,
   });
 
   final FinalizationErrorKind errorKind;
   final VoidCallback onDiscard;
+  final VoidCallback onSeeKept;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+
+    if (errorKind == FinalizationErrorKind.finalizationFailed) {
+      return Semantics(
+        liveRegion: true,
+        child: EmptyState.sign(
+          sign: Sign.info,
+          tone: EmptyTone.failed,
+          title: l10n.recording_notSavedTitle,
+          description: l10n.recording_notSavedKept,
+          action: AppButton(
+            label: l10n.recording_seeKept,
+            onPressed: onSeeKept,
+          ),
+          padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
+        ),
+      );
+    }
 
     return Semantics(
       container: true,
@@ -116,7 +138,6 @@ String _errorBody(AppLocalizations l10n, FinalizationErrorKind kind) {
     case FinalizationErrorKind.captureInterrupted:
       return l10n.recording_finalizationFailedBodyCaptureInterrupted;
     case FinalizationErrorKind.finalizationFailed:
-      return l10n.recording_finalizationFailedBodyPipeline;
     case FinalizationErrorKind.noSegments:
       return l10n.recording_finalizationFailedBody;
   }
