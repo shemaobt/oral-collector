@@ -178,11 +178,14 @@ class RecordingResult {
   /// capture that produced no durable audio has nothing to park.
   final String? sessionId;
 
+  final bool degraded;
+
   const RecordingResult({
     required this.filePath,
     required this.durationSeconds,
     this.format = 'm4a',
     this.sessionId,
+    this.degraded = false,
   });
 }
 
