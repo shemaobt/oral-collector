@@ -1,3 +1,5 @@
+import 'package:path/path.dart' as p;
+
 abstract class SegmentPaths {
   static const _suffix = '.wav';
   static const _filePrefix = 'rec_';
@@ -17,4 +19,7 @@ abstract class SegmentPaths {
     final rest = path.substring(prefix.length, path.length - _suffix.length);
     return int.tryParse(rest);
   }
+
+  static int? indexInName(String path, String sessionId) =>
+      parseIndex(p.basename(path), '$_filePrefix${sessionId}_');
 }

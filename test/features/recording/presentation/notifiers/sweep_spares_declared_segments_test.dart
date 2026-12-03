@@ -3,10 +3,10 @@
 ///
 /// The sweep decided by the **index in the file name**: everything above the
 /// session's `lastSegmentIndex` was an orphan. That assumes the recorded index
-/// and the names move together, and they do not — `_repairInFlightSegments`
-/// attaches the orphans it finds by *incrementing* the counter instead of
-/// using the name's index, so one unrepairable orphan in the middle leaves
-/// every later name above the counter. The file the repair just accepted lands
+/// and the names move together, and they do not — before ENG-3382,
+/// `_repairInFlightSegments` attached the orphans it found by *incrementing*
+/// the counter instead of using the name's index, so one unrepairable orphan
+/// in the middle left every later name above the counter. The file the repair just accepted lands
 /// in the deletion range and is erased by the very flow that accepted it.
 ///
 /// Every case lays out real files in a temp directory, drives the production
@@ -178,6 +178,24 @@ void main() {
 
       expect(File(segment('sess-litter', 0)).existsSync(), isTrue);
       expect(File(segment('sess-litter', 5)).existsSync(), isFalse);
+    });
+
+    test('a segment file with no audio is removed by the recovery', () async {
+      await seedSession(
+        'sess-silent',
+        declared: [segment('sess-silent', 0)],
+        lastSegmentIndex: 0,
+      );
+      await writeRepairableWav(segment('sess-silent', 0));
+      await File(segment('sess-silent', 1)).writeAsBytes(Uint8List(44));
+
+      await container.read(recoveryCoordinatorProvider).scanOnStartup();
+
+      expect(
+        sessions.decodeSegmentPaths((await sessions.getById('sess-silent'))!),
+        [segment('sess-silent', 0)],
+      );
+      expect(File(segment('sess-silent', 1)).existsSync(), isFalse);
     });
 
     test('a session whose numbering never diverged is untouched', () async {

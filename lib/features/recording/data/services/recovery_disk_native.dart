@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -50,30 +51,62 @@ class RecoveryDisk {
     }
 
     final prefix = SegmentPaths.prefixFor(documentsPath, session.id);
+    final current = await repo.getById(session.id);
+    if (current == null) return;
+    final declared = repo.decodeSegmentPaths(current);
+    final declaredNames = declared.map(p.basename).toSet();
     final candidates = <_OrphanedFile>[];
     for (final entry in await _list()) {
       if (entry is! File) continue;
       final index = SegmentPaths.parseIndex(entry.path, prefix);
       if (index == null) continue;
-      if (index <= session.lastSegmentIndex) continue;
+      if (declaredNames.contains(p.basename(entry.path))) continue;
       candidates.add(_OrphanedFile(entry, index));
     }
-    candidates.sort((a, b) => a.index.compareTo(b.index));
 
+    final attached = <_OrphanedFile>[];
+    var attachedSeconds = 0.0;
     for (final candidate in candidates) {
       final result = await _wavRepair.repair(candidate.file.path);
       if (result != null && result.duration > Duration.zero) {
-        await repo.appendSegment(
-          session.id,
-          candidate.file.path,
-          result.duration.inMilliseconds / 1000.0,
-        );
+        attached.add(candidate);
+        attachedSeconds += result.duration.inMilliseconds / 1000.0;
       } else {
         try {
           await candidate.file.delete();
         } catch (_) {}
       }
     }
+    if (attached.isEmpty) return;
+
+    await repo.continueFrom(
+      session.id,
+      _inRecordingOrder(
+        declared,
+        attached,
+        (path) => SegmentPaths.indexInName(path, session.id),
+      ),
+      current.totalDurationSeconds + attachedSeconds,
+    );
+  }
+
+  List<String> _inRecordingOrder(
+    List<String> declared,
+    List<_OrphanedFile> attached,
+    int? Function(String path) ownIndex,
+  ) {
+    final pending = [...attached]..sort((a, b) => a.index.compareTo(b.index));
+    final ordered = <String>[];
+    for (final path in declared) {
+      final index = ownIndex(path);
+      while (index != null &&
+          pending.isNotEmpty &&
+          pending.first.index < index) {
+        ordered.add(pending.removeAt(0).file.path);
+      }
+      ordered.add(path);
+    }
+    return [...ordered, ...pending.map((o) => o.file.path)];
   }
 
   Future<List<FileSystemEntity>> _list() async {

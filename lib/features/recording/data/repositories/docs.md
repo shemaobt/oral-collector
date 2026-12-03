@@ -692,7 +692,7 @@ Path: @/lib/features/recording/data/repositories
   above the row's `lastSegmentIndex`. That assumed the counter and the names
   move together, and `appendSegment` breaks the assumption: it *increments*
   `lastSegmentIndex` rather than reading the index out of the name it is given.
-  `RecoveryCoordinator._repairInFlightSegments` attaches the orphans it finds
+  `RecoveryCoordinator._repairInFlightSegments` attached the orphans it found
   through that same call, so one unrepairable file in the middle leaves every
   later name above the counter. Reproduced end to end: a session declaring
   `[rec_x_000]` at `lastSegmentIndex = 0`, with `000` valid, `001` corrupt and
@@ -770,6 +770,18 @@ Path: @/lib/features/recording/data/repositories
   flows over a session whose segments are gone from everywhere, which is still
   written off, and over a session whose stored paths resolve literally, which is
   unchanged.
+- **The repair decides by the declared list too (ENG-3382).** The recovery
+  attached only the segment files whose name carried an index above
+  `lastSegmentIndex`, which counts appends. When one append failed while
+  recording (a full disk) and a later one worked, the count fell behind the
+  names: the failed segment was skipped and then swept away as an orphan, and
+  the one after it was attached a second time. The repair now attaches every
+  segment file with audio whose name the session does not declare, and places
+  it by the index in its name, so the list stays in recording order.
+  `lastSegmentIndex` decides nothing any more. For the same reason a resumed
+  recording numbers its next segment after the highest index among the files
+  it continues, not after their count: a list with a gap would otherwise
+  reopen, and empty, a file it already holds.
 - **What the sweep spares is the *resolved* list, not the declared one
   (ENG-529 over ENG-531).** ENG-529 surfaced the sweep bug that ENG-531 then
   fixed (the bullet above), and the two land on the same call: the resume passes
