@@ -13,6 +13,7 @@ import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/router/navigation.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/core/theme/app_motion.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
@@ -435,6 +436,20 @@ void main() {
     expect(container.read(projectNotifierProvider).activeProject?.id, 'p2');
     expect(find.byType(ProjectSettingsScreen), findsOneWidget);
     expect(find.text(_l10n.recording_finishFirst), findsOneWidget);
+  });
+
+  testWidgets('a second refused tap while recording updates the one notice, '
+      'it does not queue another', (tester) async {
+    await pumpSettings(tester, activeProject: _otherProject, recording: true);
+
+    await tester.tap(_semFicha());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(_semFicha());
+    await tester.pumpAndSettle(const Duration(milliseconds: 10));
+    await tester.pump(MotionScale.noticeStayAction);
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.recording_finishFirst), findsNothing);
   });
 
   testWidgets('the system back from «Falta algo» returns to the project page, '
