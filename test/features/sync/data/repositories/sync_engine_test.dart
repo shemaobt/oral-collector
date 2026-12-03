@@ -169,6 +169,9 @@ void main() {
     when(
       () => mockRepo.oweEditsSince(any(), editedBy: any(named: 'editedBy')),
     ).thenAnswer((_) async => false);
+    when(
+      () => mockRepo.getRecordingByServerId(any()),
+    ).thenAnswer((_) async => null);
   });
 
   tearDown(() {
@@ -1097,57 +1100,49 @@ void main() {
         return calls;
       }
 
-      test(
-        'a gravação do servidor que é esta continua a ser enviada',
-        () async {
-          final calls = await drainAgainst(holder());
+      final sameRecording = <String, Map<String, dynamic>>{
+        'local': holder(),
+        'uploading': holder(
+          uploadStatus: 'uploading',
+          recordedAt: DateTime(2024, 1, 2, 9, 30),
+        ),
+        'upload_failed': holder(
+          uploadStatus: 'upload_failed',
+          recordedAt: DateTime(2024, 1, 2, 9, 30),
+        ),
+      };
+      for (final MapEntry(key: state, value: held) in sameRecording.entries) {
+        test(
+          'a gravação do servidor em $state que é esta continua a ser enviada',
+          () async {
+            final calls = await drainAgainst(held);
 
-          final written = recordedUpdates['rec-1']!;
-          final adopted = written.firstWhere((c) => c.serverId.present);
-          expect(adopted.serverId.value, 'srv-own');
-          expect(
-            adopted.reviewFlagsJson.value,
-            jsonEncode([
-              {'code': 'missing_storyteller', 'origin': 'server'},
-            ]),
-          );
-          expect(
-            calls,
-            contains('POST /api/oc/recordings/srv-own/confirm-upload'),
-          );
-          expect(
-            calls.where((c) => c == 'POST /api/oc/recordings'),
-            hasLength(1),
-          );
-          verify(
-            () => mockRepo.markAsUploaded('rec-1', any(), any()),
-          ).called(1);
-          expect(capturedStatusesForRec1(), isNot(contains('failed_conflict')));
-        },
-      );
-
-      for (final state in ['uploading', 'upload_failed']) {
-        test('a própria em $state sem áudio continua a ser enviada', () async {
-          final calls = await drainAgainst(
-            holder(
-              uploadStatus: state,
-              recordedAt: DateTime(2024, 1, 2, 9, 30),
-            ),
-          );
-
-          expect(
-            calls,
-            contains('POST /api/oc/recordings/srv-own/confirm-upload'),
-          );
-          expect(
-            calls.where((c) => c == 'POST /api/oc/recordings'),
-            hasLength(1),
-          );
-          verify(
-            () => mockRepo.markAsUploaded('rec-1', any(), any()),
-          ).called(1);
-          expect(capturedStatusesForRec1(), isNot(contains('failed_conflict')));
-        });
+            final written = recordedUpdates['rec-1']!;
+            final adopted = written.firstWhere((c) => c.serverId.present);
+            expect(adopted.serverId.value, 'srv-own');
+            expect(
+              adopted.reviewFlagsJson.value,
+              jsonEncode([
+                {'code': 'missing_storyteller', 'origin': 'server'},
+              ]),
+            );
+            expect(
+              calls,
+              contains('POST /api/oc/recordings/srv-own/confirm-upload'),
+            );
+            expect(
+              calls.where((c) => c == 'POST /api/oc/recordings'),
+              hasLength(1),
+            );
+            verify(
+              () => mockRepo.markAsUploaded('rec-1', any(), any()),
+            ).called(1);
+            expect(
+              capturedStatusesForRec1(),
+              isNot(contains('failed_conflict')),
+            );
+          },
+        );
       }
 
       final others = <String, Map<String, dynamic>>{

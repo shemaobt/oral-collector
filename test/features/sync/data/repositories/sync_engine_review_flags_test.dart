@@ -123,17 +123,22 @@ void main() {
     Future<void> Function()? whileCreating,
     List<Map<String, dynamic>>? patches,
     int refusals = 0,
+    Map<String, dynamic>? held,
   }) {
     var creates = 0;
     final client = MockClient((request) async {
       final path = request.url.path;
 
       if (request.method == 'GET' && path == '/api/oc/recordings') {
-        return http.Response('[]', 200);
+        final inState =
+            held != null &&
+            request.url.queryParameters['upload_status'] ==
+                held['upload_status'];
+        return http.Response(jsonEncode(inState ? [held] : []), 200);
       }
       if (request.method == 'POST' &&
           path == '/api/oc/recordings' &&
-          ++creates <= refusals) {
+          (held != null || ++creates <= refusals)) {
         return http.Response('{}', 409);
       }
 
@@ -258,5 +263,53 @@ void main() {
     expect(row.pendingMetadataJson, '[]');
     expect(row.metadataEditedByUserId, isNull);
     expect(patches, isEmpty);
+  });
+
+  group('continuing the own recording a cut send left with no audio', () {
+    Map<String, dynamic> held() => {
+      'id': 'srv-1',
+      'project_id': 'proj-1',
+      'user_id': 'user-a',
+      'title': 'Story',
+      'genre_id': 'unclassified',
+      'duration_seconds': 60.0,
+      'file_size_bytes': 3,
+      'format': 'm4a',
+      'gcs_url': null,
+      'upload_status': 'uploading',
+      'cleaning_status': 'none',
+      'recorded_at': '2026-04-30T08:00:00.000Z',
+      'review_flags': <Object>[],
+    };
+
+    test(
+      'a recording another row on this device carries is not continued',
+      () async {
+        await seedUnclassified();
+        await repo.insertRecording(
+          LocalRecordingsCompanion(
+            id: const Value('rec-0'),
+            projectId: const Value('proj-1'),
+            userId: const Value('user-a'),
+            genreId: const Value('unclassified'),
+            title: const Value('Story'),
+            durationSeconds: const Value(60),
+            fileSizeBytes: const Value(3),
+            format: const Value('m4a'),
+            localFilePath: Value(audioFile.path),
+            serverId: const Value('srv-1'),
+            uploadStatus: const Value('local'),
+            cleaningStatus: const Value('none'),
+            recordedAt: Value(DateTime.utc(2026, 4, 30)),
+          ),
+        );
+
+        await buildEngine(const [], held: held()).processQueue();
+
+        final row = (await repo.getRecordingById('rec-1'))!;
+        expect(row.uploadStatus, 'failed_conflict');
+        expect(row.serverId, isNull);
+      },
+    );
   });
 }

@@ -222,60 +222,45 @@ void main() {
         return http.Response('unexpected', 500);
       });
 
-  test('a 409 held by this same recording continues into it', () async {
-    final calls = <String>[];
-    final auth = AuthenticatedClient(
-      client: conflictHeldBy(holder(), calls),
-      storage: storage,
-    );
-    final uploader = DirectRecordingUploader(
+  DirectRecordingUploader uploaderAgainst(MockClient client) {
+    final auth = AuthenticatedClient(client: client, storage: storage);
+    return DirectRecordingUploader(
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
+  }
 
-    final serverId = await uploader.upload(
-      source: sampleSource(Uint8List(10)),
-      meta: sampleMeta(),
-    );
+  final sameRecording = <String, Map<String, dynamic>>{
+    'local': holder(),
+    'uploading': holder(
+      uploadStatus: 'uploading',
+      recordedAt: '2026-04-16T08:00:00.000Z',
+    ),
+  };
+  for (final MapEntry(key: state, value: held) in sameRecording.entries) {
+    test(
+      'a 409 held by this same recording in $state continues into it',
+      () async {
+        final calls = <String>[];
 
-    expect(serverId, 'srv-own');
-    expect(calls, contains('POST /api/oc/recordings/srv-own/confirm-upload'));
-    expect(calls.where((c) => c == 'POST /api/oc/recordings'), hasLength(1));
-  });
+        final serverId = await uploaderAgainst(
+          conflictHeldBy(held, calls),
+        ).upload(source: sampleSource(Uint8List(10)), meta: sampleMeta());
 
-  test(
-    'a 409 held by this recording left with no audio continues into it',
-    () async {
-      final calls = <String>[];
-      final auth = AuthenticatedClient(
-        client: conflictHeldBy(
-          holder(
-            uploadStatus: 'uploading',
-            recordedAt: '2026-04-16T08:00:00.000Z',
-          ),
+        expect(serverId, 'srv-own');
+        expect(
           calls,
-        ),
-        storage: storage,
-      );
-      final uploader = DirectRecordingUploader(
-        client: auth,
-        recordingApi: apiRepoFor(auth),
-        resumableUploadService: resumable,
-        recordingRepo: repo,
-      );
-
-      final serverId = await uploader.upload(
-        source: sampleSource(Uint8List(10)),
-        meta: sampleMeta(),
-      );
-
-      expect(serverId, 'srv-own');
-      expect(calls, contains('POST /api/oc/recordings/srv-own/confirm-upload'));
-      expect(calls.where((c) => c == 'POST /api/oc/recordings'), hasLength(1));
-    },
-  );
+          contains('POST /api/oc/recordings/srv-own/confirm-upload'),
+        );
+        expect(
+          calls.where((c) => c == 'POST /api/oc/recordings'),
+          hasLength(1),
+        );
+      },
+    );
+  }
 
   final takenBy = <String, Map<String, dynamic>>{
     'another person': holder(userId: 'user-2'),

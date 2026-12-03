@@ -22,7 +22,10 @@ class OwnRecordingClaim {
 }
 
 const _unsentStatus = 'local';
-const _audiolessStatuses = [_unsentStatus, 'uploading', 'upload_failed'];
+const _cutShortStatuses = ['uploading', 'upload_failed'];
+
+bool _isCutShort(ServerRecording server) =>
+    _cutShortStatuses.contains(server.uploadStatus);
 
 bool isOwnServerRecording(ServerRecording server, OwnRecordingClaim claim) =>
     claim.title != null &&
@@ -30,20 +33,18 @@ bool isOwnServerRecording(ServerRecording server, OwnRecordingClaim claim) =>
     server.projectId == claim.projectId &&
     server.title == claim.title &&
     server.userId == claim.userId &&
-    (server.uploadStatus != _unsentStatus ||
+    (_isCutShort(server) ||
         server.recordedAt.isAtSameMomentAs(claim.recordedAt)) &&
     server.fileSizeBytes == claim.fileSizeBytes &&
     server.gcsUrl == null;
 
 /// Null on any doubt: a recording is never taken over on a failed lookup.
-/// A send cut after the server handed out its address leaves the recording
-/// past `local`, and a file picked again may carry another instant.
 Future<ServerRecording?> findOwnServerRecording(
   RecordingApiRepository api,
   OwnRecordingClaim claim,
 ) async {
   try {
-    for (final status in _audiolessStatuses) {
+    for (final status in [_unsentStatus, ..._cutShortStatuses]) {
       final holders = await guard(
         () => api
             .listRecordings(
