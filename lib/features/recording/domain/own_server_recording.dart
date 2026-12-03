@@ -21,13 +21,20 @@ class OwnRecordingClaim {
   final int fileSizeBytes;
 }
 
+const _unsentStatus = 'local';
+const _cutShortStatuses = ['uploading', 'upload_failed'];
+
+bool _isCutShort(ServerRecording server) =>
+    _cutShortStatuses.contains(server.uploadStatus);
+
 bool isOwnServerRecording(ServerRecording server, OwnRecordingClaim claim) =>
     claim.title != null &&
     claim.userId != null &&
     server.projectId == claim.projectId &&
     server.title == claim.title &&
     server.userId == claim.userId &&
-    server.recordedAt.isAtSameMomentAs(claim.recordedAt) &&
+    (_isCutShort(server) ||
+        server.recordedAt.isAtSameMomentAs(claim.recordedAt)) &&
     server.fileSizeBytes == claim.fileSizeBytes &&
     server.gcsUrl == null;
 
@@ -37,17 +44,22 @@ Future<ServerRecording?> findOwnServerRecording(
   OwnRecordingClaim claim,
 ) async {
   try {
-    final holders = await guard(
-      () => api
-          .listRecordings(
-            claim.projectId,
-            title: claim.title,
-            uploadStatus: 'local',
-            limit: 1,
-          )
-          .timeout(_lookupTimeout),
-    );
-    return holders.where((r) => isOwnServerRecording(r, claim)).firstOrNull;
+    for (final status in [_unsentStatus, ..._cutShortStatuses]) {
+      final holders = await guard(
+        () => api
+            .listRecordings(
+              claim.projectId,
+              title: claim.title,
+              uploadStatus: status,
+              limit: 1,
+            )
+            .timeout(_lookupTimeout),
+      );
+      if (holders.isNotEmpty) {
+        return holders.where((r) => isOwnServerRecording(r, claim)).firstOrNull;
+      }
+    }
+    return null;
   } on AppException {
     return null;
   }

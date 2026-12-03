@@ -169,6 +169,9 @@ void main() {
     when(
       () => mockRepo.oweEditsSince(any(), editedBy: any(named: 'editedBy')),
     ).thenAnswer((_) async => false);
+    when(
+      () => mockRepo.getRecordingByServerId(any()),
+    ).thenAnswer((_) async => null);
   });
 
   tearDown(() {
@@ -1047,6 +1050,7 @@ void main() {
         DateTime? recordedAt,
         int fileSizeBytes = 1024,
         String? gcsUrl,
+        String uploadStatus = 'local',
       }) => {
         'id': 'srv-own',
         'project_id': projectId,
@@ -1057,7 +1061,7 @@ void main() {
         'file_size_bytes': fileSizeBytes,
         'format': 'm4a',
         'gcs_url': gcsUrl,
-        'upload_status': 'local',
+        'upload_status': uploadStatus,
         'cleaning_status': 'none',
         'recorded_at': (recordedAt ?? DateTime(2024, 1, 1))
             .toUtc()
@@ -1086,43 +1090,60 @@ void main() {
             return http.Response(jsonEncode({'code': 'CONFLICT'}), 409);
           }
           if (listStatus != 200) return http.Response('error', listStatus);
-          final unsent =
-              request.url.queryParameters['upload_status'] == 'local';
-          return http.Response(jsonEncode(unsent ? [held] : []), 200);
+          final inState =
+              request.url.queryParameters['upload_status'] ==
+              held['upload_status'];
+          return http.Response(jsonEncode(inState ? [held] : []), 200);
         });
         await buildEngine(httpClient).processQueue();
         httpClient.close();
         return calls;
       }
 
-      test(
-        'a gravação do servidor que é esta continua a ser enviada',
-        () async {
-          final calls = await drainAgainst(holder());
+      final sameRecording = <String, Map<String, dynamic>>{
+        'local': holder(),
+        'uploading': holder(
+          uploadStatus: 'uploading',
+          recordedAt: DateTime(2024, 1, 2, 9, 30),
+        ),
+        'upload_failed': holder(
+          uploadStatus: 'upload_failed',
+          recordedAt: DateTime(2024, 1, 2, 9, 30),
+        ),
+      };
+      for (final MapEntry(key: state, value: held) in sameRecording.entries) {
+        test(
+          'a gravação do servidor em $state que é esta continua a ser enviada',
+          () async {
+            final calls = await drainAgainst(held);
 
-          final written = recordedUpdates['rec-1']!;
-          final adopted = written.firstWhere((c) => c.serverId.present);
-          expect(adopted.serverId.value, 'srv-own');
-          expect(
-            adopted.reviewFlagsJson.value,
-            jsonEncode([
-              {'code': 'missing_storyteller', 'origin': 'server'},
-            ]),
-          );
-          expect(
-            calls,
-            contains('POST /api/oc/recordings/srv-own/confirm-upload'),
-          );
-          expect(
-            calls.where((c) => c == 'POST /api/oc/recordings'),
-            hasLength(1),
-          );
-          verify(
-            () => mockRepo.markAsUploaded('rec-1', any(), any()),
-          ).called(1);
-          expect(capturedStatusesForRec1(), isNot(contains('failed_conflict')));
-        },
-      );
+            final written = recordedUpdates['rec-1']!;
+            final adopted = written.firstWhere((c) => c.serverId.present);
+            expect(adopted.serverId.value, 'srv-own');
+            expect(
+              adopted.reviewFlagsJson.value,
+              jsonEncode([
+                {'code': 'missing_storyteller', 'origin': 'server'},
+              ]),
+            );
+            expect(
+              calls,
+              contains('POST /api/oc/recordings/srv-own/confirm-upload'),
+            );
+            expect(
+              calls.where((c) => c == 'POST /api/oc/recordings'),
+              hasLength(1),
+            );
+            verify(
+              () => mockRepo.markAsUploaded('rec-1', any(), any()),
+            ).called(1);
+            expect(
+              capturedStatusesForRec1(),
+              isNot(contains('failed_conflict')),
+            );
+          },
+        );
+      }
 
       final others = <String, Map<String, dynamic>>{
         'outro projeto': holder(projectId: 'proj-2'),
@@ -1135,6 +1156,18 @@ void main() {
         'outro tamanho': holder(fileSizeBytes: 2048),
         'áudio já enviado': holder(
           gcsUrl: 'https://storage.googleapis.com/b/x',
+        ),
+        'áudio já enviado em uploading': holder(
+          uploadStatus: 'uploading',
+          gcsUrl: 'https://storage.googleapis.com/b/x',
+        ),
+        'outra pessoa em uploading': holder(
+          uploadStatus: 'uploading',
+          userId: 'user-b',
+        ),
+        'outro tamanho em upload_failed': holder(
+          uploadStatus: 'upload_failed',
+          fileSizeBytes: 2048,
         ),
       };
       for (final MapEntry(key: difference, value: held) in others.entries) {

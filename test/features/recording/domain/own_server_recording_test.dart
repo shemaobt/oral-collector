@@ -49,4 +49,40 @@ void main() {
     expect(answered, isTrue);
     expect(found, isNull);
   });
+
+  test('another instant is only forgiven in the two cut-short states', () {
+    final claim = OwnRecordingClaim(
+      projectId: 'proj-1',
+      title: 'Title',
+      userId: 'user-1',
+      recordedAt: DateTime.utc(2026, 4, 15),
+      fileSizeBytes: 10,
+    );
+    ServerRecording heldIn(String uploadStatus) => ServerRecording(
+      id: 'srv-1',
+      projectId: 'proj-1',
+      genreId: 'unclassified',
+      userId: 'user-1',
+      title: 'Title',
+      durationSeconds: 1,
+      fileSizeBytes: 10,
+      format: 'm4a',
+      uploadStatus: uploadStatus,
+      cleaningStatus: 'none',
+      recordedAt: DateTime.utc(2026, 4, 16),
+    );
+
+    expect(
+      {
+        for (final state in ['local', 'LOCAL', 'uploading', 'upload_failed'])
+          state: isOwnServerRecording(heldIn(state), claim),
+      },
+      {
+        'local': false,
+        'LOCAL': false,
+        'uploading': true,
+        'upload_failed': true,
+      },
+    );
+  });
 }

@@ -563,7 +563,8 @@ class SyncEngineImpl implements SyncEngine {
           fileSizeBytes: recording.fileSizeBytes,
         ),
       );
-      if (own != null) {
+      if (own != null &&
+          await _recordingRepo.getRecordingByServerId(own.id) == null) {
         return (id: own.id, flags: own.reviewFlags, title: title);
       }
       final automatic = recording.automaticTitle;
