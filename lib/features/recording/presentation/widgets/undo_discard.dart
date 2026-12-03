@@ -1,14 +1,29 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../shared/widgets/quick_notice.dart';
+import '../../data/services/recovery_coordinator.dart';
 
 typedef KeptForLater = ({
-  bool Function(String sessionId) holds,
-  void Function() show,
+  Future<bool> Function(String sessionId) holds,
+  void Function()? show,
 });
+
+KeptForLater keptForLater(WidgetRef ref, {void Function()? show}) {
+  final coordinator = ref.read(recoveryCoordinatorProvider);
+  final unsaved = ref.read(interruptedSessionsProvider.notifier);
+  return (
+    holds: (sessionId) async {
+      await coordinator.refresh();
+      return unsaved.state.any((s) => s.sessionId == sessionId);
+    },
+    show: show,
+  );
+}
 
 Future<void> undoDiscard({
   required QuickNotice notice,
@@ -31,10 +46,13 @@ Future<void> undoDiscard({
       thrown = (e, st);
     }
     if (thrown case (final error, final stack)) report(error, stack);
-    if (kept != null && kept.holds(sessionId)) {
+    if (kept != null && await kept.holds(sessionId)) {
       notice.show(
         l10n.common_undoKept,
-        action: QuickNoticeAction(l10n.recording_seeKept, kept.show),
+        action: switch (kept.show) {
+          final show? => QuickNoticeAction(l10n.recording_seeKept, show),
+          null => null,
+        },
       );
       continue;
     }

@@ -20,7 +20,6 @@ import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/recording_clock.dart';
 import '../../../../shared/widgets/status_banner.dart';
-import '../../data/services/recovery_coordinator.dart';
 import '../../data/services/storage_guard.dart';
 import '../notifiers/input_device_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
@@ -135,10 +134,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
     final reporter = ref.read(errorReporterProvider);
-    final unsaved = ref.read(interruptedSessionsProvider.notifier);
     final navigator = Navigator.of(context, rootNavigator: true);
-    final KeptForLater kept = (
-      holds: (id) => unsaved.state.any((s) => s.sessionId == id),
+    final kept = keptForLater(
+      ref,
       show: () => unawaited(ParaSalvarSheet.show(navigator.context)),
     );
     final trashed = await notifier.discardRecording();
