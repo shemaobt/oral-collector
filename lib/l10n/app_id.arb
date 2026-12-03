@@ -1160,5 +1160,6 @@
   "recording_recordedOn": "Direkam pada",
   "recording_part": "Bagian",
   "recording_partOfCount": "{index} dari {count}",
-  "recording_splitOrigin": "Dipisah dari"
+  "recording_splitOrigin": "Dipisah dari",
+  "recording_alsoClassifiedAsLine": "Juga diklasifikasikan sebagai {classification}"
 }

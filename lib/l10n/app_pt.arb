@@ -1108,5 +1108,6 @@
   "recording_recordedOn": "Gravado em",
   "recording_part": "Parte",
   "recording_partOfCount": "{index} de {count}",
-  "recording_splitOrigin": "Dividida de"
+  "recording_splitOrigin": "Dividida de",
+  "recording_alsoClassifiedAsLine": "Também classificada como {classification}"
 }

@@ -3324,4 +3324,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => '분할 원본';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return '추가 분류: $classification';
+  }
 }

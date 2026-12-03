@@ -1160,5 +1160,6 @@
   "recording_recordedOn": "Ilirekodiwa tarehe",
   "recording_part": "Sehemu",
   "recording_partOfCount": "{index} kati ya {count}",
-  "recording_splitOrigin": "Imegawanywa kutoka"
+  "recording_splitOrigin": "Imegawanywa kutoka",
+  "recording_alsoClassifiedAsLine": "Pia imeainishwa kama {classification}"
 }

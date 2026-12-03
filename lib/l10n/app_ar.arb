@@ -1160,5 +1160,6 @@
   "recording_recordedOn": "تاريخ التسجيل",
   "recording_part": "الجزء",
   "recording_partOfCount": "{index} من {count}",
-  "recording_splitOrigin": "مقسّم من"
+  "recording_splitOrigin": "مقسّم من",
+  "recording_alsoClassifiedAsLine": "مصنّف أيضًا كـ {classification}"
 }

@@ -790,6 +790,24 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
 
     final isUnclassified = recording.isUnclassified;
 
+    final secondaryGenreId = recording.secondaryGenreId;
+    final secondarySubId = recording.secondarySubcategoryId;
+    final secondaryGenre = secondaryGenreId == null
+        ? null
+        : genreNotifier.getGenreName(secondaryGenreId);
+    final secondarySub = secondarySubId == null
+        ? null
+        : genreNotifier.getSubcategoryName(secondarySubId);
+    final secondaryRegister = getRegisterName(recording.secondaryRegisterId);
+    final secondaryLine = [
+      if (secondaryGenre != null)
+        localizedGenreName(l10n, secondaryGenre, id: secondaryGenreId!),
+      if (secondarySub != null)
+        localizedSubcategoryName(l10n, secondarySub, id: secondarySubId!),
+      if (secondaryRegister != null)
+        localizedRegisterName(l10n, secondaryRegister),
+    ].join(' · ');
+
     final banners = RecordingUploadBanners(
       recording: recording,
       canEdit: _canEditRecording,
@@ -841,6 +859,9 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
                     genreName: genreName,
                     subcategoryName: subcategoryName,
                     registerName: registerName,
+                    secondaryLine: isUnclassified || secondaryLine.isEmpty
+                        ? null
+                        : secondaryLine,
                     onBack: () => popOrGo(context, '/recordings'),
                     menu: menuButton,
                   ),

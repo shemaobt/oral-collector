@@ -3469,4 +3469,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Split from';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Also classified as $classification';
+  }
 }

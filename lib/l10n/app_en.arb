@@ -1877,5 +1877,11 @@
       "count": { "type": "int" }
     }
   },
-  "recording_splitOrigin": "Split from"
+  "recording_splitOrigin": "Split from",
+  "recording_alsoClassifiedAsLine": "Also classified as {classification}",
+  "@recording_alsoClassifiedAsLine": {
+    "placeholders": {
+      "classification": { "type": "String" }
+    }
+  }
 }

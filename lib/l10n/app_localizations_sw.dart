@@ -3465,4 +3465,9 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Imegawanywa kutoka';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Pia imeainishwa kama $classification';
+  }
 }

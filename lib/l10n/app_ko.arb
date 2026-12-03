@@ -1160,5 +1160,6 @@
   "recording_recordedOn": "녹음 일시",
   "recording_part": "부분",
   "recording_partOfCount": "{count}개 중 {index}번째",
-  "recording_splitOrigin": "분할 원본"
+  "recording_splitOrigin": "분할 원본",
+  "recording_alsoClassifiedAsLine": "추가 분류: {classification}"
 }

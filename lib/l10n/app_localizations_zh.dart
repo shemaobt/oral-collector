@@ -3299,4 +3299,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => '拆分自';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return '同时归类为$classification';
+  }
 }

@@ -3447,4 +3447,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Dipisah dari';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Juga diklasifikasikan sebagai $classification';
+  }
 }

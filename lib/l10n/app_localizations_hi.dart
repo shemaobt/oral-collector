@@ -3465,4 +3465,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'इससे विभाजित';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'इस रूप में भी वर्गीकृत: $classification';
+  }
 }

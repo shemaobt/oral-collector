@@ -1344,5 +1344,6 @@
   "recording_recordedOn": "录制时间",
   "recording_part": "部分",
   "recording_partOfCount": "第 {index} 部分，共 {count} 部分",
-  "recording_splitOrigin": "拆分自"
+  "recording_splitOrigin": "拆分自",
+  "recording_alsoClassifiedAsLine": "同时归类为{classification}"
 }

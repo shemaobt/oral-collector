@@ -5785,6 +5785,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Split from'**
   String get recording_splitOrigin;
+
+  /// No description provided for @recording_alsoClassifiedAsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Also classified as {classification}'**
+  String recording_alsoClassifiedAsLine(String classification);
 }
 
 class _AppLocalizationsDelegate

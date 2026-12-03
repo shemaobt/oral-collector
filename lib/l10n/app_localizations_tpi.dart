@@ -3434,4 +3434,9 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Brukim long';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Tu ol i klasifaim olsem $classification';
+  }
 }

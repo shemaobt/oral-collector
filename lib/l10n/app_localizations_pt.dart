@@ -3482,4 +3482,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Dividida de';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Também classificada como $classification';
+  }
 }

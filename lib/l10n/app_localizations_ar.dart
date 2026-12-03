@@ -3458,4 +3458,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'مقسّم من';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'مصنّف أيضًا كـ $classification';
+  }
 }

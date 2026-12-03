@@ -1160,5 +1160,6 @@
   "recording_recordedOn": "रिकॉर्ड करने का समय",
   "recording_part": "भाग",
   "recording_partOfCount": "{count} में से {index}",
-  "recording_splitOrigin": "इससे विभाजित"
+  "recording_splitOrigin": "इससे विभाजित",
+  "recording_alsoClassifiedAsLine": "इस रूप में भी वर्गीकृत: {classification}"
 }

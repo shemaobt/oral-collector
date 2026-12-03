@@ -1160,5 +1160,6 @@
   "recording_recordedOn": "Enregistré le",
   "recording_part": "Partie",
   "recording_partOfCount": "{index} sur {count}",
-  "recording_splitOrigin": "Issu de la division de"
+  "recording_splitOrigin": "Issu de la division de",
+  "recording_alsoClassifiedAsLine": "Aussi classé comme {classification}"
 }
