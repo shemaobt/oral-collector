@@ -68,7 +68,7 @@ Path: @/lib/features/recording/data/repositories
   `getRecordingByServerId`, their row-decoupled entity siblings
   `getRecordingEntityById`/`getRecordingEntityByServerId` and
   `watchRecordingEntityById` (the entity stream behind
-  `localRecordingStreamProvider`), `getPendingUploads`, `getPendingUploadsOf`, `getPendingWebUploads`,
+  `localRecordingStreamProvider`), `getPendingUploadsOf`, `getPendingWebUploads`,
   and the aggregate helpers
   `countRecordings`/`totalDuration`/`getLocalUnclassifiedStats`/`getLocalOnlyStats`.
 - `getRecordingEntityById`/`getRecordingEntityByServerId` are the **one-shot,
@@ -91,17 +91,17 @@ Path: @/lib/features/recording/data/repositories
   [../services/web_audio_sweeper.dart](../services/web_audio_sweeper.dart) can
   skip audio a resume still needs, and it is one query per sweep rather than
   one per key.
-- `getPendingUploads` / `getPendingUploadsOf` / `getPendingWebUploads` define
+- `getPendingUploadsOf` / `getPendingWebUploads` define
   the **upload queue order**: they sort `createdAt ASC, id ASC`, and
   [the sync engine](../../../sync/data/repositories/sync_engine.dart) drains
   the list `getPendingUploadsOf` returns for the signed-in person in that
-  order (FIFO). `getPendingUploadsOf` is `getPendingUploads` narrowed to one
-  owner (`userId`); for nobody (null) it returns none (ENG-3300). The plain
-  `getPendingUploads` still holds every person's rows, for the pending count
-  and the queue sheet. `createdAt` is the row-insertion
+  order (FIFO). `getPendingUploadsOf` selects one
+  owner's rows (`userId`) that leaves out a resend owed by another person's edit
+  (the row belongs to the editor's queue); for nobody (null) it returns none
+  (ENG-3300, ENG-3305). `createdAt` is the row-insertion
   timestamp (true enqueue order); `id` is a stable tiebreaker. This is a
   load-bearing ordering invariant — see Things to Know.
-- `getPendingUploads` matches `uploadStatus IN ('local', 'failed',
+- `getPendingUploadsOf` matches `uploadStatus IN ('local', 'failed',
   'uploading')` — it intentionally still surfaces `uploading` rows so the
   upload-queue UI can show in-flight work. The sync engine, however, excludes
   `uploading` from its own eligibility filter so it never re-dispatches a row
@@ -135,7 +135,7 @@ Path: @/lib/features/recording/data/repositories
   ([../../../home/presentation/notifiers/docs.md](../../../home/presentation/notifiers/docs.md))
   can be one non-overlapping set; it deliberately differs from
   `getLocalUnclassifiedStats` (genre/register-scoped) and from
-  `getPendingUploads` (a `List<LocalRecording>` scoped to the retryable subset
+  `getPendingUploadsOf` (a `List<LocalRecording>` scoped to the retryable subset
   `local`/`failed`/`uploading`, used to drive the actual upload queue, not to
   total a pending count).
 - `getStoppedUploadIds(projectId, userId)` (ENG-3090) returns the ids of one person's
@@ -340,8 +340,7 @@ Path: @/lib/features/recording/data/repositories
   replaced a hard delete of the same idea (ENG-46's `deleteStaleRecordings`,
   removed by ENG-404): the rows it touches are never deleted, only requeued.
 - **The metadata-outbox lifecycle helpers (ENG-403)** — `markMetadataPending`,
-  `clearPendingMetadataFields`, `getPendingMetadataSyncs`,
-  `getPendingMetadataSyncsOf`, `markMetadataSyncFailed`, `markMetadataSyncTerminal` — are
+  `clearPendingMetadataFields`, `getPendingMetadataSyncsOf`, `markMetadataSyncFailed`, `markMetadataSyncTerminal` — are
   `RecordingDetailNotifier`'s and the sync engine's only way to touch the four
   ENG-403 columns on `local_recordings`
   ([/lib/core/database/docs.md](../../../../core/database/docs.md)), and each
@@ -354,17 +353,12 @@ Path: @/lib/features/recording/data/repositories
   only flips the row back to `synced` once nothing remains, so a partial push
   never reads as complete. `getPendingMetadataSyncsOf(userId)` is what the
   sync engine drains: only the edits `userId` made (`metadataEditedByUserId`,
-  none for a null `userId`, ENG-3303). Both it and `getPendingMetadataSyncs`
-  match `metadataSyncStatus = 'pending'` **and** a non-empty
+  none for a null `userId`, ENG-3303). It matches `metadataSyncStatus = 'pending'` **and** a non-empty
   `serverId` — the `serverId` clause is a correctness condition, not a
   defence, because a recording with no server copy has nothing to PATCH; its
   metadata rides along on the eventual create call instead. Since ENG-418
-  `getPendingMetadataSyncs`, every person's edits, has one caller,
-  `SyncNotifier._refreshPendingCount`
-  ([../../../sync/docs.md](../../../sync/docs.md)), which unions it with
-  `getPendingUploads` for Profile's pending count. Both queries share one
-  condition, so that count is every edit some person's drain will pick up;
-  narrowing it to the signed-in person is ENG-3305's.
+  the pending count unions it with `getPendingUploadsOf`
+  ([../../../sync/docs.md](../../../sync/docs.md)).
   `markMetadataSyncFailed` spends one retry and owns the ceiling
   (`kMaxUploadRetries`, the same constant `markAsFailed` reads), mirroring
   that method's shape; `markMetadataSyncTerminal` parks the row outside the
@@ -390,8 +384,13 @@ Path: @/lib/features/recording/data/repositories
   one level up instead: the caller passes only the ids whose *file* it managed
   to delete, so a row whose file survived survives with it rather than being
   orphaned.
+- `renameAutomaticTitle(id, title)` (ENG-3289) is the send queue's only write
+  of a name: it writes `title` only while `automaticTitle` is still set, and
+  returns whether it did. A rename by hand clears the mark, so a rename that
+  lands while a send is in flight is never overwritten by the next automatic
+  name.
 - Lifecycle helpers: `markAsUploading`, `markAsUploaded(id, serverId,
-  gcsUrl)`, `markAsFailed`, `resetRetryCount`, `resetStuckUploading`, and
+  gcsUrl, uploadedAt)`, `markAsFailed`, `resetRetryCount`, `resetStuckUploading`, and
   `normalizeExhaustedUploads`. These mutate only upload-state columns; they
   never touch user-content metadata, which is the contract that makes the
   offline-edit story safe. `markAsFailed(id)` records one failed attempt **and
@@ -399,7 +398,12 @@ Path: @/lib/features/recording/data/repositories
   `retryCount`, and writes `failed_exhausted` instead of `failed` when the new
   count reaches `kMaxUploadRetries`. It takes no `incrementRetry` flag — that
   branch existed for the missing-file case, which now writes its own terminal
-  status. `resetStuckUploading` is the startup crash-recovery
+  status. It also stores the attempt's `uploadStopCause` (ENG-3380, default
+  `other`), so a stopped row keeps the cause of its last attempt; the cause
+  never moves the retry decision. `markAsUploading`, `markAsUploaded` and the
+  requeues that write `_requeueCompanion` clear it; a row `replaceAudio` sends
+  again loses it at its next `markAsUploading`. `resetStuckUploading` is the
+  startup crash-recovery
   helper: it flips every row orphaned in `uploading` back to `local`,
   rewriting **only** `uploadStatus` so `retryCount`, `lastRetryAt`,
   `resumableSessionUri`, `serverId`, and `uploadedBytes` survive and the
@@ -854,8 +858,9 @@ Path: @/lib/features/recording/data/repositories
   constructor. This keeps them testable with an in-memory
   `AppDatabase.forTesting(NativeDatabase.memory())`, which is how the
   repository test suites are wired.
-- **`markAsUploaded` writes `serverId` and `gcsUrl` but not other
-  metadata.** After upload, server-side enrichment (e.g. `user_id`
+- **`markAsUploaded` writes `serverId`, `gcsUrl` and `uploadedAt` but not
+  other metadata.** `uploadedAt` is the confirm answer's `uploaded_at`, or the
+  device clock when the answer carries none (ENG-3379). After upload, server-side enrichment (e.g. `user_id`
   resolution) is reconciled later by the detail screen's heal path
   (`buildHealMetadataCompanion`), not by the upload pipeline.
 - **`resetStuckUploading` is the non-destructive crash-recovery path, and it
@@ -891,7 +896,7 @@ Path: @/lib/features/recording/data/repositories
 - **`normalizeExhaustedUploads` is a one-time data fix, run on every
   launch, not a schema migration (ENG-377).** Before ENG-377 the writers
   wrote a spent retry budget as `(uploadStatus: 'failed', retryCount:
-  kMaxUploadRetries)` — a shape `getPendingUploads` still calls pending and the
+  kMaxUploadRetries)` — a shape `getPendingUploadsOf` still calls pending and the
   sync engine's own eligibility filter refuses, so the row sat in the pending count
   count forever with nothing able to move it. Fixing the writers (see
   [/lib/features/sync/docs.md](../../../sync/docs.md)) stops new rows from

@@ -24,6 +24,10 @@ import 'hand_cut_button_style.dart';
 import 'pinned_foot.dart';
 import 'quick_notice.dart';
 
+final recordTabActionProvider = StateProvider<Future<void> Function()?>(
+  (_) => null,
+);
+
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -107,6 +111,20 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   ShellTab get _tabInUse =>
       ShellTab.values[widget.navigationShell.currentIndex];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(recordTabActionProvider.notifier).state = _recordFromTab;
+    });
+  }
+
+  Future<void> _recordFromTab() async {
+    if (!mounted) return;
+    await _navigateToTab(AppShell._recordTab(AppLocalizations.of(context)));
+  }
 
   @override
   void didUpdateWidget(AppShell oldWidget) {

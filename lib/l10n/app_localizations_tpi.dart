@@ -394,9 +394,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get home_noGenres => 'Dispela projek i no gat kain yet.';
 
   @override
-  String get home_browseProjects => 'Lukim Ol Projek';
-
-  @override
   String get stats_recordings => 'ol rekoding';
 
   @override
@@ -464,7 +461,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_created => 'Projek i kamap';
 
   @override
-  String get project_selectLanguageTitle => 'Makim Tokples';
+  String get project_selectLanguageTitle => 'Tokples';
 
   @override
   String get project_addLanguageTitle => 'Putim Tokples';
@@ -498,18 +495,19 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_addLanguage => 'Putim Tokples';
 
   @override
-  String get project_noLanguagesFound => 'I no painim tokples';
+  String get project_noLanguagesFound =>
+      'I no gat tokples wantaim dispela nem.';
 
   @override
-  String get project_addNewLanguage => 'Putim nupela tokples';
+  String get project_addNewLanguage => 'Putim narapela tokples';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Putim \"$query\" olsem nupela tokples';
+    return 'Putim «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Painim ol tokples...';
+  String get project_searchLanguages => 'Painim tokples';
 
   @override
   String get project_backToList => 'Go bek long lis';
@@ -648,6 +646,9 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get saveForm_discarded => 'Rekoding i go pinis';
+
+  @override
+  String get recording_newPartDiscarded => 'Nupela hap i rausim pinis';
 
   @override
   String get saveForm_later => 'Bihain';
@@ -856,6 +857,9 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Makim wanpela projek bilong lukim ol rekoding';
 
   @override
+  String get recordings_chooseProject => 'Makim projek';
+
+  @override
   String get recordings_noRecordings => 'I no gat rekoding yet';
 
   @override
@@ -877,10 +881,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Sever i no bekim, olsem na mipela i no inap tokim yu wanem ol rekoding i sot yet long ol tok. Traim gen, o rausim filta bilong lukim olgeta samting i stap long dispela masin.';
 
   @override
-  String get recordings_dropToImport =>
-      'Tip: pulim ol audio fail i go long dispela windo bilong imotim.';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -892,16 +892,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => 'Go antap pinis';
-
-  @override
   String get recording_statusUploading => 'I go antap';
-
-  @override
-  String get recording_statusFailed => 'No inap';
-
-  @override
-  String get recording_statusLocal => 'Lokal';
 
   @override
   String get sendState_onDevice => 'Long fon';
@@ -965,9 +956,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Yu no inap salim dispela rekod inap yu putim wanpela longpela stori.';
 
   @override
-  String get recording_statusRetriesExhausted => 'Ol traim i pinis';
-
-  @override
   String get recording_statusFileMissing => 'Odio fail i lus';
 
   @override
@@ -988,6 +976,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_uploadExhaustedMessage =>
       'Salim i stop bihain long planti traim. Yu inap traim gen.';
+
+  @override
+  String get recording_uploadStoppedNoNetwork => 'I no gat intanet.';
+
+  @override
+  String get recording_uploadStoppedProjectRefused =>
+      'Projek i no larim yu salim.';
 
   @override
   String get recording_fileMissingMessage =>
@@ -1132,7 +1127,56 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_volumeLouder => 'Antap liklik';
 
   @override
+  String get trim_cutTitle => 'Katim';
+
+  @override
+  String get trim_listen => 'Harim';
+
+  @override
+  String get trim_lookCloser => 'Lukim klostu';
+
+  @override
+  String get trim_lookCloserGroup => 'Lukim wev klostu';
+
+  @override
+  String trim_recordedOn(String date) {
+    return 'i rekodim long $date';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => 'Importim Audio';
+
+  @override
+  String get import_introTitle => 'Kisim ol audio long dispela masin';
+
+  @override
+  String get import_introNote => 'Yu inap pulim olgeta tok bihain.';
+
+  @override
+  String get import_chooseFiles => 'Makim ol fail';
+
+  @override
+  String get import_formatsLine =>
+      'MP3, WAV, M4A o OGG · inap 2 GB long wanwan';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mi ritim $count audio…',
+      one: 'Mi ritim 1 audio…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'Mi ritim ol audio';
 
   @override
   String get import_selectGenre => 'Makim Kain';
@@ -2065,9 +2109,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get filter_missingDescription => 'I no gat stori';
 
   @override
-  String get filter_allGenres => 'Olgeta kain';
-
-  @override
   String get detail_duration => 'Hamas longpela taim';
 
   @override
@@ -2270,9 +2311,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_alsoClassifiedAs => 'Tu ol i klasifaim olsem';
 
   @override
-  String get recording_alsoClassifiedAsTooltip => 'I gat narapela klasifikesen';
-
-  @override
   String get recording_addAlternative => 'Putim narapela klasifikesen';
 
   @override
@@ -2346,6 +2384,16 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_storageRecord => 'Rekodim';
+
+  @override
+  String get recording_micBlockedTitle => 'Maikrofon i pas';
+
+  @override
+  String get recording_micBlockedBody =>
+      'Larim maikrofon long ol seting bilong foun bilong rekodim.';
+
+  @override
+  String get recording_micBlockedOpenSettings => 'Opim ol seting';
 
   @override
   String get recording_storageBandTitle => 'Spes i liklik.';
@@ -2637,7 +2685,19 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'Ol stori man i no bin sinkim yet. Yu mas konek long intenet bai ol i kam.';
+      'Nogat intanet. Ol man bilong stori bai kamap taim yu konek.';
+
+  @override
+  String get storyteller_searchByNameOrPlace => 'Painim long nem o ples';
+
+  @override
+  String get storyteller_recent => 'Nupela';
+
+  @override
+  String get storyteller_all => 'Olgeta';
+
+  @override
+  String get storyteller_newOne => 'Nupela man bilong stori';
 
   @override
   String get storyteller_assign => 'Makim';
@@ -2652,9 +2712,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return '$age krismas';
   }
-
-  @override
-  String get filters_buttonLabel => 'Ol filta';
 
   @override
   String get filters_sheetTitle => 'Skelim';
@@ -2713,6 +2770,14 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get filter_userAll => 'Wanem yusa';
+
+  @override
+  String get filter_userSearchHint => 'Painim long nem o imel';
+
+  @override
+  String filter_userYou(String email) {
+    return 'Yu · $email';
+  }
 
   @override
   String get filter_storytellerAll => 'Wanem stori man';
@@ -2842,6 +2907,12 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'Raitim nem bilong yu';
+
+  @override
+  String get profile_changePhoto => 'Senisim piksa';
+
+  @override
+  String get profile_edit => 'Editim';
 
   @override
   String get profile_inviteAcceptFailed => 'I no inap tok yes long singaut';
@@ -3047,9 +3118,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recovery_backToList => 'I no nau';
 
   @override
-  String get upload_pausedWhileRecording => 'Aplotim i wet taim rekodim';
-
-  @override
   String get upload_inProgressNotificationTitle => 'Aplotim rekod';
 
   @override
@@ -3110,16 +3178,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Husat i tokim dispela stori.';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count samting i mas pulapim',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => 'Rausim wanpela hap';

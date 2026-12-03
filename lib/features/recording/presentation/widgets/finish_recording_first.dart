@@ -27,6 +27,7 @@ void showFinishRecordingFirst(
   quickNoticeOn(overlay).show(
     l10n.recording_finishFirst,
     sign: Sign.mic,
+    key: #finishRecordingFirst,
     action: QuickNoticeAction(l10n.recording_finalizationErrorBack, () {
       if (!read(recordingSessionNotifierProvider).isInProgress) return;
       if (read(isWebPlatformProvider)) return router.go('/record');

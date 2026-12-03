@@ -384,9 +384,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_noGenres => '这个项目还没有体裁。';
 
   @override
-  String get home_browseProjects => '浏览项目';
-
-  @override
   String get stats_recordings => '录音';
 
   @override
@@ -453,7 +450,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_created => '项目已创建';
 
   @override
-  String get project_selectLanguageTitle => '选择语言';
+  String get project_selectLanguageTitle => '语言';
 
   @override
   String get project_addLanguageTitle => '添加语言';
@@ -486,18 +483,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_addLanguage => '添加语言';
 
   @override
-  String get project_noLanguagesFound => '未找到语言';
+  String get project_noLanguagesFound => '没有该名称的语言。';
 
   @override
-  String get project_addNewLanguage => '添加新语言';
+  String get project_addNewLanguage => '添加其他语言';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return '将\"$query\"添加为新语言';
+    return '添加«$query»';
   }
 
   @override
-  String get project_searchLanguages => '搜索语言...';
+  String get project_searchLanguages => '搜索语言';
 
   @override
   String get project_backToList => '返回列表';
@@ -634,6 +631,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveForm_discarded => '录音已丢弃';
+
+  @override
+  String get recording_newPartDiscarded => '新的部分已丢弃';
 
   @override
   String get saveForm_later => '稍后';
@@ -827,6 +827,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordings_selectProjectSubtitle => '选择一个项目以查看其录音';
 
   @override
+  String get recordings_chooseProject => '选择项目';
+
+  @override
   String get recordings_noRecordings => '暂无录音';
 
   @override
@@ -847,9 +850,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '服务器没有响应，因此无法说明哪些录音还缺少信息。请重试，或清除筛选以浏览本设备上的全部录音。';
 
   @override
-  String get recordings_dropToImport => '提示：将音频文件拖到此窗口以导入。';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -861,16 +861,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => '已上传';
-
-  @override
   String get recording_statusUploading => '上传中';
-
-  @override
-  String get recording_statusFailed => '失败';
-
-  @override
-  String get recording_statusLocal => '本地';
 
   @override
   String get sendState_onDevice => '在设备上';
@@ -933,9 +924,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_descriptionGapMessage => '补充更长的描述后才能上传这段录音。';
 
   @override
-  String get recording_statusRetriesExhausted => '重试次数已用完';
-
-  @override
   String get recording_statusFileMissing => '音频文件丢失';
 
   @override
@@ -952,6 +940,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_uploadExhaustedMessage => '多次尝试后上传已停止。你可以重试。';
+
+  @override
+  String get recording_uploadStoppedNoNetwork => '没有网络。';
+
+  @override
+  String get recording_uploadStoppedProjectRefused => '项目不允许发送。';
 
   @override
   String get recording_fileMissingMessage => '这段录音的音频文件已不在本设备上，因此无法上传。';
@@ -1090,7 +1084,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_volumeLouder => '更大';
 
   @override
+  String get trim_cutTitle => '剪切';
+
+  @override
+  String get trim_listen => '收听';
+
+  @override
+  String get trim_lookCloser => '放大查看';
+
+  @override
+  String get trim_lookCloserGroup => '放大查看波形';
+
+  @override
+  String trim_recordedOn(String date) {
+    return '录制于 $date';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => '导入音频';
+
+  @override
+  String get import_introTitle => '从设备带入音频';
+
+  @override
+  String get import_introNote => '详细信息稍后再填写。';
+
+  @override
+  String get import_chooseFiles => '选择文件';
+
+  @override
+  String get import_formatsLine => 'MP3、WAV、M4A 或 OGG · 每个最大 2 GB';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在读取 $count 个音频…',
+      one: '正在读取 1 个音频…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => '正在读取音频';
 
   @override
   String get import_selectGenre => '选择体裁';
@@ -1991,9 +2033,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filter_missingDescription => '缺少描述';
 
   @override
-  String get filter_allGenres => '所有体裁';
-
-  @override
   String get detail_duration => '时长';
 
   @override
@@ -2193,9 +2232,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_alsoClassifiedAs => '也归类为';
 
   @override
-  String get recording_alsoClassifiedAsTooltip => '有替代分类';
-
-  @override
   String get recording_addAlternative => '添加替代分类';
 
   @override
@@ -2263,6 +2299,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_storageRecord => '录音';
+
+  @override
+  String get recording_micBlockedTitle => '麦克风已被禁用';
+
+  @override
+  String get recording_micBlockedBody => '请在设备设置中允许使用麦克风以便录音。';
+
+  @override
+  String get recording_micBlockedOpenSettings => '打开设置';
 
   @override
   String get recording_storageBandTitle => '空间不足。';
@@ -2528,7 +2573,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_emptyDescription => '为项目创建讲述者以分配到录音。';
 
   @override
-  String get storyteller_offlineNoCache => '讲述者尚未同步。请联网以加载。';
+  String get storyteller_offlineNoCache => '没有网络。连接后会显示讲述人。';
+
+  @override
+  String get storyteller_searchByNameOrPlace => '按姓名或地点搜索';
+
+  @override
+  String get storyteller_recent => '最近';
+
+  @override
+  String get storyteller_all => '所有人';
+
+  @override
+  String get storyteller_newOne => '新讲述人';
 
   @override
   String get storyteller_assign => '分配';
@@ -2543,9 +2600,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return '$age岁';
   }
-
-  @override
-  String get filters_buttonLabel => '筛选条件';
 
   @override
   String get filters_sheetTitle => '筛选';
@@ -2602,6 +2656,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filter_userAll => '任意用户';
+
+  @override
+  String get filter_userSearchHint => '按姓名或邮箱搜索';
+
+  @override
+  String filter_userYou(String email) {
+    return '你 · $email';
+  }
 
   @override
   String get filter_storytellerAll => '任意讲述者';
@@ -2729,6 +2791,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profile_setYourName => '设置您的姓名';
+
+  @override
+  String get profile_changePhoto => '更换照片';
+
+  @override
+  String get profile_edit => '编辑';
 
   @override
   String get profile_inviteAcceptFailed => '接受邀请失败';
@@ -2929,9 +2997,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recovery_backToList => '暂不';
 
   @override
-  String get upload_pausedWhileRecording => '录音时暂停上传';
-
-  @override
   String get upload_inProgressNotificationTitle => '正在上传录音';
 
   @override
@@ -2989,16 +3054,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_pendencyStorytellerContext => '谁讲述了这个故事。';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个字段待填写',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => '排除片段';

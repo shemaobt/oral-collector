@@ -79,8 +79,7 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
     final locale = Localizations.localeOf(context).toString();
     final player = ref.watch(recordingPlayerProvider(_playerKey).notifier);
     final seconds = widget.session.totalDuration.inMilliseconds / 1000;
-    final canContinue =
-        !ref.watch(isWebPlatformProvider) && !widget.session.finished;
+    final canContinue = !ref.watch(isWebPlatformProvider);
     return Container(
       decoration: BoxDecoration(
         border: widget.divided

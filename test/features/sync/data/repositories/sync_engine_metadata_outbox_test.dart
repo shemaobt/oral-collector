@@ -249,7 +249,7 @@ void main() {
       expect(log.count, 1, reason: 'the second pass has nothing to send');
       expect((await row()).metadataSyncStatus, MetadataSyncStatus.synced);
       expect((await row()).pendingMetadataJson, '[]');
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
       client.close();
     });
 
@@ -388,7 +388,7 @@ void main() {
       final r = await row();
       expect(r.metadataSyncStatus, MetadataSyncStatus.pending);
       expect(r.metadataRetryCount, 0);
-      expect(await repo.getPendingMetadataSyncs(), hasLength(1));
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), hasLength(1));
       client.close();
     });
 
@@ -531,7 +531,7 @@ void main() {
         MetadataSyncStatus.failedForbidden,
       );
       expect(log.count, 1, reason: 'insisting cannot grant permission');
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
       client.close();
     });
 
@@ -573,7 +573,7 @@ void main() {
         MetadataSyncStatus.failedExhausted,
       );
       expect(log.count, kMaxUploadRetries);
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
       // The edit itself is kept — the user typed it, and the screen reads the
       // row to say what is stuck.
       expect(decodePendingMetadataFields((await row()).pendingMetadataJson), {
@@ -593,7 +593,7 @@ void main() {
 
       await repo.deleteRecording('rec-1');
 
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
     });
 
     test('a 404 retires the row instead of retrying forever', () async {
@@ -621,7 +621,7 @@ void main() {
         (await row()).metadataSyncStatus,
         MetadataSyncStatus.failedExhausted,
       );
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
       client.close();
     });
   });
@@ -640,7 +640,7 @@ void main() {
       final r = await row();
       expect(r.metadataSyncStatus, MetadataSyncStatus.pending);
       expect(r.metadataRetryCount, 0);
-      expect(await repo.getPendingMetadataSyncs(), hasLength(1));
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), hasLength(1));
       client.close();
     });
 

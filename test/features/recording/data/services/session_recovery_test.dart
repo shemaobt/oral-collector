@@ -150,6 +150,32 @@ void main() {
     expect(result!.segmentPaths, [s1, s2, s3]);
   });
 
+  test(
+    'a finished recording going on comes first, before its new pieces',
+    () async {
+      final head = '${tmp.path}/recording_sess-7.m4a';
+      final s1 = '${tmp.path}/rec_sess-7_001.wav';
+      final s2 = '${tmp.path}/rec_sess-7_002.wav';
+      for (final path in [head, s1, s2]) {
+        await File(path).writeAsBytes([0]);
+      }
+      await _insertActiveSession(db, id: 'sess-7', segmentPaths: [head, s1]);
+      await repo.completeWithFinalizedAudio(
+        'sess-7',
+        filePath: head,
+        durationSeconds: 2,
+      );
+
+      final result = await recoverSessionFromDisk(
+        repo: repo,
+        sessionId: 'sess-7',
+        documentsDir: tmp,
+      );
+
+      expect(result!.segmentPaths, [head, s1, s2]);
+    },
+  );
+
   test('deduplicates segments present in both DB and disk', () async {
     final s1 = '${tmp.path}/rec_sess-5_001.wav';
     await File(s1).writeAsBytes([0, 1, 2]);

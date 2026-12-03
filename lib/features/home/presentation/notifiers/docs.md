@@ -86,12 +86,12 @@ Path: @/lib/features/home/presentation/notifiers
 ### Things to Know
 
 - **The device addend must be a single query whose predicate partitions the
-  local rows with no overlap (ENG-355).** The prior formula was
-  `getPendingUploads().length + getLocalUnclassifiedStats().count`: a `local`,
+  local rows with no overlap (ENG-355).** The prior formula
+  added the upload queue's length to `getLocalUnclassifiedStats().count`: a `local`,
   unclassified recording matched both queries and was counted twice, while a
   *classified* recording parked in a terminal `failed_*` state matched
   neither and vanished from the total. Both queries were legitimate on their
-  own — `getPendingUploads` answers "what's queued", `getLocalUnclassifiedStats`
+  own — `getPendingUploadsOf` answers "what's queued", `getLocalUnclassifiedStats`
   answers "what's unclassified" — but neither answers "what does only this
   device have", and summing two answers to different questions is what
   produced the bug. `getLocalOnlyStats`'s predicate (`uploadStatus NOT IN
