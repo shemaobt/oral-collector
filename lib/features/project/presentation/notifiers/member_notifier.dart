@@ -14,6 +14,8 @@ final memberNotifierProvider = NotifierProvider<MemberNotifier, MemberState>(
 class MemberNotifier extends Notifier<MemberState> {
   ProjectRepository get _repo => ref.read(projectRepositoryProvider);
 
+  int _ask = 0;
+
   @override
   MemberState build() => const MemberState();
 
@@ -22,10 +24,16 @@ class MemberNotifier extends Notifier<MemberState> {
       state = state.copyWith(isLoading: false, clearError: true);
       return;
     }
-    state = state.copyWith(isLoading: true, clearError: true);
+    final ask = ++_ask;
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearFailed: true,
+    );
 
     try {
       final members = await _repo.listMembers(projectId);
+      if (ask != _ask) return;
       state = state.copyWith(
         members: members,
         listedFor: projectId,
@@ -33,7 +41,8 @@ class MemberNotifier extends Notifier<MemberState> {
       );
     } on Exception catch (e, st) {
       _reportUnexpected(e, st);
-      state = state.copyWith(isLoading: false, error: e);
+      if (ask != _ask) return;
+      state = state.copyWith(isLoading: false, failedFor: projectId, error: e);
     }
   }
 

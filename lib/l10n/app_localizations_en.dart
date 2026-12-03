@@ -580,6 +580,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectSettings_teamEmpty => 'There is no one in the team yet.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'No internet. The team appears when you connect.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'Could not load the team.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (you)';
   }
