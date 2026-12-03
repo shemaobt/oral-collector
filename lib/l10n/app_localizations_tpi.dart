@@ -3665,8 +3665,8 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_needEditAgain => 'Senisim gen';
 
   @override
-  String get recording_fichaIncomplete => 'Ol save i no pinis';
+  String get recording_fichaIncomplete => 'Ol samting i no pinis';
 
   @override
-  String get recording_fichaSign => 'Ol save';
+  String get recording_fichaSign => 'Ol samting';
 }

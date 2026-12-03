@@ -3700,8 +3700,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_needEditAgain => 'عدّل مرة أخرى';
 
   @override
-  String get recording_fichaIncomplete => 'البطاقة غير مكتملة';
+  String get recording_fichaIncomplete => 'البيانات غير مكتملة';
 
   @override
-  String get recording_fichaSign => 'البطاقة';
+  String get recording_fichaSign => 'البيانات';
 }

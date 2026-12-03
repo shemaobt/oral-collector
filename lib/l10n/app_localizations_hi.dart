@@ -3698,8 +3698,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_needEditAgain => 'फिर से संपादित करें';
 
   @override
-  String get recording_fichaIncomplete => 'ब्योरा अधूरा है';
+  String get recording_fichaIncomplete => 'विवरण अधूरा है';
 
   @override
-  String get recording_fichaSign => 'ब्योरा';
+  String get recording_fichaSign => 'विवरण';
 }
