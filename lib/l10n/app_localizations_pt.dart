@@ -2625,6 +2625,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'A qualidade do áudio pode estar reduzida.';
 
   @override
+  String get recording_notSavedTitle => 'Não deu para salvar';
+
+  @override
+  String get recording_notSavedKept =>
+      'O áudio ficou guardado em «para salvar». Você pode salvar de lá.';
+
+  @override
+  String get recording_seeKept => 'Ver para salvar';
+
+  @override
+  String get recording_nothingKept => 'Nenhum áudio foi guardado.';
+
+  @override
+  String get recording_recordAnew => 'Gravar de novo';
+
+  @override
   String get recording_finalizationFailed =>
       'Não foi possível salvar esta gravação';
 

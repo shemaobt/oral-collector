@@ -2590,6 +2590,22 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Audio kuality inap kamap liklik.';
 
   @override
+  String get recording_notSavedTitle => 'I no inap sevim';
+
+  @override
+  String get recording_notSavedKept =>
+      'Saun i stap yet long «Long seivim». Yu ken sevim long hap.';
+
+  @override
+  String get recording_seeKept => 'Lukim Long seivim';
+
+  @override
+  String get recording_nothingKept => 'Nogat saun i stap.';
+
+  @override
+  String get recording_recordAnew => 'Rekodim gen';
+
+  @override
   String get recording_finalizationFailed => 'I no inap sevim dispela rekoding';
 
   @override
