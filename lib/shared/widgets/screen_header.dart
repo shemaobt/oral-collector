@@ -21,14 +21,17 @@ class ScreenHeader extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.actions,
     this.onBack,
-  });
+    this.onClose,
+  }) : assert(onBack == null || onClose == null);
 
   final String title;
   final List<Widget>? actions;
   final VoidCallback? onBack;
+  final VoidCallback? onClose;
 
   @override
-  Size get preferredSize => Size.fromHeight(_height(onBack != null));
+  Size get preferredSize =>
+      Size.fromHeight(_height(onBack != null || onClose != null));
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +40,12 @@ class ScreenHeader extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       titleSpacing: 0,
       shape: const Border(),
-      title: _ScreenTop(title: title, actions: actions, onBack: onBack),
+      title: _ScreenTop(
+        title: title,
+        actions: actions,
+        onBack: onBack,
+        onClose: onClose,
+      ),
     );
   }
 }
@@ -75,7 +83,7 @@ class ScreenHeaderSliver extends StatelessWidget {
   }
 }
 
-double _height(bool back, [TextScaler? scaler]) {
+double _height(bool discRow, [TextScaler? scaler]) {
   const line = AppTheme.titleSize * AppTheme.titleHeight;
   final title = math.min(
     (scaler ??
@@ -86,25 +94,45 @@ double _height(bool back, [TextScaler? scaler]) {
     line * _maxHeaderTextScale,
   );
   return _air +
-      (back ? _rowHeight + _titleGap + title : math.max(_rowHeight, title));
+      (discRow ? _rowHeight + _titleGap + title : math.max(_rowHeight, title));
 }
 
 class _ScreenTop extends StatelessWidget {
-  const _ScreenTop({required this.title, this.actions, this.onBack});
+  const _ScreenTop({
+    required this.title,
+    this.actions,
+    this.onBack,
+    this.onClose,
+  });
 
   final String title;
   final List<Widget>? actions;
   final VoidCallback? onBack;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
     final back = onBack;
+    final close = onClose;
+    final titleBelow = back != null || close != null;
     final titleText = _HeaderTitle(title: title);
     final trailing = [
       for (final (i, action) in (actions ?? const <Widget>[]).indexed) ...[
         if (i > 0) const SizedBox(width: _actionsGap - 2 * _discInset),
         Semantics(container: true, child: action),
       ],
+      if (close != null)
+        Semantics(
+          container: true,
+          child: RoundButton.sign(
+            sign: Sign.plus,
+            turns: 0.125,
+            semanticLabel: MaterialLocalizations.of(context).closeButtonTooltip,
+            onPressed: close,
+            size: RoundButtonSize.small,
+            tone: RoundButtonTone.resting,
+          ),
+        ),
     ];
 
     return MediaQuery.withClampedTextScaling(
@@ -124,8 +152,10 @@ class _ScreenTop extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    if (back == null)
+                    if (!titleBelow)
                       Expanded(child: titleText)
+                    else if (back == null)
+                      const Spacer()
                     else ...[
                       Semantics(
                         container: true,
@@ -146,7 +176,7 @@ class _ScreenTop extends StatelessWidget {
                 ),
               ),
             ),
-            if (back != null) ...[
+            if (titleBelow) ...[
               const SizedBox(height: _titleGap),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: _edge),
