@@ -9,7 +9,7 @@ import 'package:oral_collector/shared/widgets/progress_beads.dart';
 
 import '../../../../support/text_scale.dart';
 
-final _lastRun = DateTime(2020, 3, 10);
+final _lastSend = DateTime(2020, 3, 10);
 const _last = 'Último envio 10 de mar.';
 
 Future<void> _pump(
@@ -42,7 +42,7 @@ void main() {
     var sent = 0;
     await _pump(
       tester,
-      SyncState(isOnline: true, pendingCount: 3, lastSyncAt: _lastRun),
+      SyncState(isOnline: true, pendingCount: 3, lastSentAt: _lastSend),
       onSendNow: () => sent++,
     );
 
@@ -60,7 +60,7 @@ void main() {
     var sent = 0;
     await _pump(
       tester,
-      SyncState(pendingCount: 3, lastSyncAt: _lastRun),
+      SyncState(pendingCount: 3, lastSentAt: _lastSend),
       onSendNow: () => sent++,
     );
 
@@ -90,7 +90,7 @@ void main() {
         pendingCount: 3,
         uploadingId: 'r1',
         syncProgress: 42,
-        lastSyncAt: _lastRun,
+        lastSentAt: _lastSend,
       ),
     );
 
@@ -106,7 +106,7 @@ void main() {
 
   testWidgets('with nothing waiting it says all was sent', (tester) async {
     for (final closing in [null, 'r1']) {
-      final state = SyncState(uploadingId: closing, lastSyncAt: _lastRun);
+      final state = SyncState(uploadingId: closing, lastSentAt: _lastSend);
       await _pump(tester, state);
       expect(find.text('Tudo enviado'), findsOneWidget);
       expect(find.text(_last), findsOneWidget);
@@ -125,7 +125,7 @@ void main() {
           SyncState(
             pendingCount: 3,
             uploadingId: uploading,
-            lastSyncAt: _lastRun,
+            lastSentAt: _lastSend,
           ),
           locale: locale,
         );
@@ -135,10 +135,9 @@ void main() {
     }
   });
 
-  testWidgets('before any run has ended there is no «Último envio»', (
-    tester,
-  ) async {
-    await _pump(tester, const SyncState(isOnline: true, pendingCount: 1));
+  testWidgets('with no send known there is no «Último envio»', (tester) async {
+    final state = SyncState(pendingCount: 1, lastSyncAt: _lastSend);
+    await _pump(tester, state.copyWith(isOnline: true));
 
     expect(find.text('1 esperando envio'), findsOneWidget);
     expect(find.textContaining('Último envio'), findsNothing);
@@ -173,8 +172,8 @@ void main() {
 
   testWidgets('at 2x nothing overflows in any state', (tester) async {
     for (final state in [
-      SyncState(isOnline: true, pendingCount: 3, lastSyncAt: _lastRun),
-      SyncState(pendingCount: 3, lastSyncAt: _lastRun),
+      SyncState(isOnline: true, pendingCount: 3, lastSentAt: _lastSend),
+      SyncState(pendingCount: 3, lastSentAt: _lastSend),
       const SyncState(isOnline: true, pendingCount: 3, uploadingId: 'r1'),
     ]) {
       await _pump(tester, state, scale: 2);
