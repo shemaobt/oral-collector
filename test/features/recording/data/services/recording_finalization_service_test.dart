@@ -635,6 +635,7 @@ void main() {
         sessionId: 'sess',
         segmentPaths: [head, piece],
         totalDuration: const Duration(seconds: 15),
+        finishedHead: head,
       );
 
       final result = outcome!.result.filePath;
@@ -657,8 +658,9 @@ void main() {
 
         final outcome = await service().finalize(
           sessionId: 'sess',
-          segmentPaths: [head, p1, p2],
+          segmentPaths: [p1, p2, head],
           totalDuration: const Duration(seconds: 15),
+          finishedHead: head,
         );
         await Future<void>.delayed(const Duration(milliseconds: 100));
 
@@ -685,6 +687,7 @@ void main() {
           sessionId: 'sess',
           segmentPaths: [head, piece],
           totalDuration: const Duration(seconds: 15),
+          finishedHead: head,
         ),
         throwsA(isA<FinishedJoinFailed>()),
       );
@@ -705,6 +708,7 @@ void main() {
           sessionId: 'sess',
           segmentPaths: [head, piece],
           totalDuration: const Duration(seconds: 15),
+          finishedHead: head,
         ),
         throwsA(isA<FinishedJoinFailed>()),
       );

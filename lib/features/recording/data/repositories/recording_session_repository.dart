@@ -1,8 +1,18 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../../core/database/app_database.dart';
+
+bool isContinued(RecordingSession session) {
+  final anchor = session.finalizedAudioPath;
+  if (anchor == null) return false;
+  final segments = jsonDecode(session.segmentPathsJson);
+  return segments is List &&
+      segments.isNotEmpty &&
+      p.basename('${segments.first}') == p.basename(anchor);
+}
 
 class RecordingSessionRepository {
   final AppDatabase _db;
@@ -193,8 +203,6 @@ class RecordingSessionRepository {
         segmentPathsJson: Value(jsonEncode(segmentPaths)),
         totalDurationSeconds: Value(durationSeconds),
         lastSegmentIndex: Value(segmentPaths.length - 1),
-        finalizedAudioPath: const Value(null),
-        finalizedDurationSeconds: const Value(null),
       ),
     );
   }

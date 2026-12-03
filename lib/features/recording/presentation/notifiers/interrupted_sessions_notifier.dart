@@ -10,6 +10,8 @@ import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../data/providers.dart';
+import '../../data/repositories/recording_session_repository.dart'
+    show isContinued;
 import '../../data/services/audio_path_resolver.dart';
 import '../../data/services/recording_finalization_service.dart';
 import '../../data/services/recording_trash.dart';
@@ -113,9 +115,9 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     final sessions = ref.read(recordingSessionRepositoryProvider);
     final session = await sessions.getById(sessionId);
     if (session == null) return const [];
-    final finished = await resolveRecordingPath(
-      session.finalizedAudioPath ?? '',
-    );
+    final finished = isContinued(session)
+        ? null
+        : await resolveRecordingPath(session.finalizedAudioPath ?? '');
     if (finished != null) return [finished];
     return resolveSegmentPaths(sessions.decodeSegmentPaths(session));
   }
@@ -161,7 +163,8 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     // navegador era falso (ENG-519, fatia 3).
     if (ref.read(isWebPlatformProvider)) return _saveWeb(session);
 
-    final finished = await _finishedAudio(session);
+    final continued = isContinued(session);
+    final finished = continued ? null : await _finishedAudio(session);
     if (finished != null) return finished;
 
     // Resolvidos pelo mesmo critério da âncora: depois de o contêiner mudar de
@@ -193,6 +196,9 @@ class InterruptedSessionsNotifier extends Notifier<void> {
               milliseconds: (session.totalDurationSeconds * 1000).round(),
             ),
             deleteSources: false,
+            finishedHead: continued
+                ? await resolveRecordingPath(session.finalizedAudioPath!)
+                : null,
           );
     } catch (e, st) {
       _log.severe('finalize failed for ${session.id}', e, st);

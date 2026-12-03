@@ -24,6 +24,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart' as fmt;
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../data/providers.dart';
+import '../../data/repositories/recording_session_repository.dart'
+    show isContinued;
 import '../../data/services/audio_path_resolver.dart';
 import '../../data/services/recording_concat_service.dart';
 import '../../data/services/recording_finalization_service.dart';
@@ -194,9 +196,9 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     // Resolvidos, não conferidos literalmente: o contêiner muda de lugar numa
     // reinstalação ou num restore, e um caminho absoluto guardado numa execução
     // anterior declararia ausente o áudio que está ali (ENG-529).
-    final finished = await resolveRecordingPath(
-      session.finalizedAudioPath ?? '',
-    );
+    final finished = isContinued(session)
+        ? null
+        : await resolveRecordingPath(session.finalizedAudioPath ?? '');
     final validPaths = finished != null
         ? [finished]
         : await resolveSegmentPaths(sessionRepo.decodeSegmentPaths(session));
@@ -586,7 +588,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final storageGuard = ref.read(storageGuardProvider);
 
     final kept = await sessionRepo.getById(sessionId);
-    if (kept?.finalizedAudioPath != null) {
+    if (kept?.finalizedAudioPath != null && !isContinued(kept!)) {
       await sessionRepo.continueFrom(
         sessionId,
         segmentPaths,
@@ -728,21 +730,28 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         await _stopLiveActivityIfIOS();
         await _stopForegroundServiceIfAndroid();
 
+        final head = await _finishedHeadOf(pendingSessionId);
         final result = await _finalizeOrCrash(
           sessionId: pendingSessionId,
           segmentPaths: pendingPaths,
           totalDuration: pendingDuration ?? fallbackElapsed,
+          finishedHead: head,
         );
         if (result != null) {
-          await _cleanupOrphanedSegments(pendingSessionId, const <String>{});
           // Same reason as the normal stop path (ENG-420): this produced real
           // finalized audio, so the row has to point at it before the status
-          // says the session is done with.
+          // says the session is done with, and before any source goes.
           await sessionRepo.recoverWithFinalizedAudio(
             pendingSessionId,
             filePath: result.filePath,
             durationSeconds: result.durationSeconds,
           );
+          await _cleanupOrphanedSegments(pendingSessionId, {
+            p.basename(result.filePath),
+          });
+          if (head != null && head != result.filePath) {
+            await _deleteFileSafe(head);
+          }
           await ref.read(recoveryCoordinatorProvider).refresh();
           state = const RecordingState();
         }
@@ -822,10 +831,12 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       state = state.copyWith(finalizationDegraded: true);
     }
 
+    final head = await _finishedHeadOf(sessionResult.sessionId);
     final result = await _finalizeOrCrash(
       sessionId: sessionResult.sessionId,
       segmentPaths: sessionResult.segmentPaths,
       totalDuration: totalDuration,
+      finishedHead: head,
     );
     if (result != null) {
       // The file exists as soon as _finalizeOrCrash returns, and until the row
@@ -835,9 +846,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         filePath: result.filePath,
         durationSeconds: result.durationSeconds,
       );
-      final head = sessionResult.segmentPaths.first;
-      if (isFinishedAudioOf(head, sessionResult.sessionId) &&
-          head != result.filePath) {
+      if (head != null && head != result.filePath) {
         await _deleteFileSafe(head);
       }
       state = const RecordingState();
@@ -845,10 +854,19 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     return result;
   }
 
+  Future<String?> _finishedHeadOf(String sessionId) async {
+    final session = await ref
+        .read(recordingSessionRepositoryProvider)
+        .getById(sessionId);
+    final anchor = session?.finalizedAudioPath;
+    return anchor == null ? null : resolveRecordingPath(anchor);
+  }
+
   Future<RecordingResult?> _finalizeOrCrash({
     required String sessionId,
     required List<String> segmentPaths,
     required Duration totalDuration,
+    String? finishedHead,
   }) async {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
     final finalizer = ref.read(recordingFinalizationServiceProvider);
@@ -860,6 +878,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         sessionId: sessionId,
         segmentPaths: segmentPaths,
         totalDuration: totalDuration,
+        finishedHead: finishedHead,
         onStage: (stage) {
           state = state.copyWith(finalizationStage: stage);
         },
@@ -1052,8 +1071,13 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
             totalDuration: Duration(
               milliseconds: (session.totalDurationSeconds * 1000).round(),
             ),
+            finishedHead: isContinued(session)
+                ? await resolveRecordingPath(session.finalizedAudioPath!)
+                : null,
           );
     } on FileSystemException catch (e, st) {
+      _platformReporter.reportError(e, st);
+    } on FinishedJoinFailed catch (e, st) {
       _platformReporter.reportError(e, st);
     }
     if (outcome == null) {
@@ -1115,10 +1139,13 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         final paths = _pendingResumeSegmentPaths ?? const <String>[];
         final sessionRepo = ref.read(recordingSessionRepositoryProvider);
         final kept = await sessionRepo.getById(pendingSessionId);
-        for (final p in kept?.finalizedAudioPath == null ? paths : const []) {
+        final anchor = kept?.finalizedAudioPath;
+        for (final p in anchor == null ? paths : const []) {
           await _deleteFileSafe(p);
         }
-        await _cleanupOrphanedSegments(pendingSessionId, const <String>{});
+        await _cleanupOrphanedSegments(pendingSessionId, {
+          if (anchor != null) p.basename(anchor),
+        });
         // Walking away from a resumed session is not a request to delete it,
         // and the finalized audio it may be anchored to was never touched
         // here. The terminal status is written only once nothing is left to

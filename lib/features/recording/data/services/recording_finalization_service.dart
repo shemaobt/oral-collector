@@ -16,12 +16,6 @@ typedef CompressFn = Future<bool> Function(String src, String dst);
 typedef DocumentsDirFn = Future<Directory> Function();
 typedef DeleteFn = Future<void> Function(String path);
 
-bool isFinishedAudioOf(String path, String sessionId) {
-  final name = p.basename(path);
-  return name.startsWith('recording_$sessionId') ||
-      name.startsWith('concat_$sessionId');
-}
-
 class FinishedJoinFailed implements Exception {
   const FinishedJoinFailed(this.sessionId);
 
@@ -65,18 +59,22 @@ class RecordingFinalizationService {
     required Duration totalDuration,
     void Function(FinalizationStage stage)? onStage,
     bool deleteSources = true,
+    String? finishedHead,
   }) async {
     if (segmentPaths.isEmpty) return null;
 
     onStage?.call(FinalizationStage.finalizing);
 
     final dir = await _documentsDirFn();
-    if (segmentPaths.length > 1 &&
-        isFinishedAudioOf(segmentPaths.first, sessionId)) {
+    if (finishedHead != null) {
       return _joinToFinished(
         dir: dir.path,
         sessionId: sessionId,
-        segmentPaths: segmentPaths,
+        head: finishedHead,
+        pieces: [
+          for (final path in segmentPaths)
+            if (p.basename(path) != p.basename(finishedHead)) path,
+        ],
         totalDuration: totalDuration,
         deleteSources: deleteSources,
         onStage: onStage,
@@ -161,15 +159,15 @@ class RecordingFinalizationService {
   Future<FinalizationOutcome> _joinToFinished({
     required String dir,
     required String sessionId,
-    required List<String> segmentPaths,
+    required String head,
+    required List<String> pieces,
     required Duration totalDuration,
     required bool deleteSources,
     void Function(FinalizationStage stage)? onStage,
   }) async {
-    onStage?.call(FinalizationStage.combiningSegments);
-    final head = segmentPaths.first;
-    final pieces = segmentPaths.sublist(1);
     final headIsWav = _isWav(head);
+    if (pieces.isEmpty) return _outcome(head, sessionId, totalDuration);
+    onStage?.call(FinalizationStage.combiningSegments);
     final name = '${sessionId}_${DateTime.now().millisecondsSinceEpoch}';
     final combined = '$dir/concat_$name.wav';
     final tail = '$dir/tail_$name.m4a';
@@ -177,7 +175,7 @@ class RecordingFinalizationService {
     String? joined;
     try {
       final wav = (await _combine(
-        headIsWav ? segmentPaths : pieces,
+        headIsWav ? [head, ...pieces] : pieces,
         combined,
         wav: true,
       )).path;
@@ -199,15 +197,7 @@ class RecordingFinalizationService {
           unawaited(_deleteFileSafe(piece));
         }
       }
-      return FinalizationOutcome(
-        result: RecordingResult(
-          filePath: joined,
-          durationSeconds: totalDuration.inMilliseconds / 1000.0,
-          format: _isWav(joined) ? 'wav' : 'm4a',
-          sessionId: sessionId,
-        ),
-        degraded: _isWav(joined),
-      );
+      return _outcome(joined, sessionId, totalDuration);
     } finally {
       for (final temp in {combined, tail, m4a}..remove(joined)) {
         await _deleteFileSafe(temp);
@@ -254,6 +244,20 @@ class RecordingFinalizationService {
   }
 
   static bool _isWav(String path) => path.toLowerCase().endsWith('.wav');
+
+  static FinalizationOutcome _outcome(
+    String path,
+    String sessionId,
+    Duration totalDuration,
+  ) => FinalizationOutcome(
+    result: RecordingResult(
+      filePath: path,
+      durationSeconds: totalDuration.inMilliseconds / 1000.0,
+      format: _isWav(path) ? 'wav' : 'm4a',
+      sessionId: sessionId,
+    ),
+    degraded: _isWav(path),
+  );
 
   Future<void> _deleteFileSafe(String path) async {
     // Best-effort cleanup stays fire-and-forget, but a real failure (permission,
