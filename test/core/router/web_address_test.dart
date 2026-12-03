@@ -37,8 +37,10 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/proje
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
+import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/brush_signs.dart';
+import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -453,10 +455,11 @@ void main() {
       at: '/project/p1/storytellers',
       overrides: [
         projectStorytellersNotifierProvider.overrideWith(_Server.new),
+        projectRepositoryProvider.overrideWithValue(_LoadedProject()),
       ],
     );
 
-    await tester.tap(find.byIcon(LucideIcons.plus));
+    await tester.tap(find.text('New storyteller'));
     await settle(tester);
     expect(addressOf(app), '/project/p1/storytellers/new');
     expect(find.byType(StorytellerFormScreen), findsOneWidget);
@@ -471,9 +474,97 @@ void main() {
 
     await tester.tap(find.byIcon(LucideIcons.arrowLeft));
     await settle(tester);
-    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.tap(find.bySemanticsLabel('Back'));
     await settle(tester);
-    expect(addressOf(app), '/home');
+    expect(addressOf(app), '/project/p1/settings');
+  });
+
+  group('the storytellers list pins its foot', () {
+    Future<void> pump(WidgetTester tester, {required double width}) async {
+      await _pumpWeb(
+        tester,
+        at: '/project/p1/storytellers',
+        overrides: [
+          projectStorytellersNotifierProvider.overrideWith(_Server.new),
+          projectRepositoryProvider.overrideWithValue(_LoadedProject()),
+        ],
+      );
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      await settle(tester);
+    }
+
+    testWidgets('under 1024 the bottom bar is gone, and back with the page', (
+      tester,
+    ) async {
+      await pump(tester, width: 600);
+      expect(find.byType(FloatingNavBar), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await settle(tester);
+      expect(find.byType(FloatingNavBar), findsOneWidget);
+    });
+
+    testWidgets('from 1024 the menu stays', (tester) async {
+      await pump(tester, width: 1280);
+      expect(find.byType(WebSidebar), findsOneWidget);
+      expect(find.byType(FloatingNavBar), findsNothing);
+    });
+
+    testWidgets('a list left behind another tab does not hide the bar', (
+      tester,
+    ) async {
+      await pump(tester, width: 1280);
+      await tester.tap(
+        find.ancestor(
+          of: find.descendant(
+            of: find.byType(WebSidebar),
+            matching: find.text('Recordings'),
+          ),
+          matching: find.byType(Pressable),
+        ),
+      );
+      await settle(tester);
+
+      tester.view.physicalSize = const Size(600, 900);
+      await settle(tester);
+      expect(find.byType(FloatingNavBar), findsOneWidget);
+    });
+  });
+
+  testWidgets('a list left behind another tab shows its project on return', (
+    tester,
+  ) async {
+    final app = await _pumpWeb(
+      tester,
+      at: '/project/p1/storytellers',
+      overrides: [
+        projectStorytellersNotifierProvider.overrideWith(_Server.new),
+        projectRepositoryProvider.overrideWithValue(_LoadedProject()),
+      ],
+    );
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    await settle(tester);
+    Future<void> tapMenu(String tab) => tester.tap(
+      find.ancestor(
+        of: find.descendant(
+          of: find.byType(WebSidebar),
+          matching: find.text(tab),
+        ),
+        matching: find.byType(Pressable),
+      ),
+    );
+
+    await tapMenu('Recordings');
+    await settle(tester);
+    await app.read(projectStorytellersNotifierProvider.notifier).fetch('p2');
+    await tapMenu('Home');
+    await tester.pump();
+    expect(find.text('No storytellers yet'), findsNothing);
+
+    await settle(tester);
+    expect(find.text('Ana Mbala'), findsOneWidget);
   });
 
   testWidgets('a saved storyteller is in the list, with no refresh', (
