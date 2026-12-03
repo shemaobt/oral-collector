@@ -151,6 +151,7 @@ void main() {
     FilePicker? picker,
     bool choose = true,
     String? playerOpens,
+    Future<bool> Function(String input, String output)? compress,
   }) async {
     FilePicker.platform = picker ?? _Picker(chosen);
     final router = GoRouter(
@@ -187,8 +188,9 @@ void main() {
           ),
         ),
         compressToM4aProvider.overrideWithValue(
-          (input, output) =>
-              compressToM4a(input, output, runner: runSystemFFmpeg),
+          compress ??
+              (input, output) =>
+                  compressToM4a(input, output, runner: runSystemFFmpeg),
         ),
       ],
     );
@@ -431,6 +433,29 @@ void main() {
     await openImport(tester, [adpcm], playerOpens: 'm4a');
     await waitFor(tester, l10nEn.import_importedCount(1));
     expect((await rows(tester)).single.format, 'm4a');
+  });
+
+  testWidgets('leaving while a file is judged converts no other', (
+    tester,
+  ) async {
+    final gate = Completer<bool>();
+    var conversions = 0;
+    final router = await openImport(
+      tester,
+      [adpcm, mulaw],
+      compress: (input, output) {
+        conversions++;
+        return gate.future;
+      },
+    );
+    await until(tester, () => conversions == 1);
+    router.pop();
+    await tester.pumpAndSettle();
+    gate.complete(false);
+    await until(tester, () => conversions == 2);
+
+    expect(conversions, 1);
+    expect(await rows(tester), isEmpty);
   });
 
   testWidgets('a choice where nothing enters stays on the screen', (
