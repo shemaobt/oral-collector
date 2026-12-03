@@ -4063,6 +4063,18 @@ void main() {
       expect(shown(container), ['s3']);
     });
 
+    test('refreshed offline after a search, only the rows matching', () async {
+      final (container, notifier) = await listed();
+      notifier.setSearchQuery('river');
+      await settle(container);
+      (container.read(syncNotifierProvider.notifier) as _FakeSyncNotifier)
+          .setOnline(false);
+
+      await notifier.fetchRecordings();
+
+      expect(shown(container), ['s3']);
+    });
+
     test('offline, emptying brings back the list without a search', () async {
       final (container, notifier, before) = await searchedThenOffline();
 
