@@ -63,4 +63,22 @@ void main() {
     expect(find.text('Write an age between 1 and 120.'), findsOneWidget);
     expect(await phone.getPendingSyncs(), isEmpty);
   });
+
+  testWidgets('the explanation of consent opens and «Got it» loses nothing', (
+    tester,
+  ) async {
+    await _openForm(tester);
+    const explanation =
+        "Before recording, ask for the person's consent: a signed form, or "
+        'consent spoken aloud and recorded. Keep that record with whoever '
+        'looks after the project.';
+
+    await tester.enterText(_name, 'Beto Nzinga');
+    await _tap(tester, 'How to record consent');
+    expect(find.text(explanation), findsOneWidget);
+
+    await _tap(tester, 'Got it');
+    expect(find.text(explanation), findsNothing);
+    expect(find.text('Beto Nzinga'), findsOneWidget);
+  });
 }

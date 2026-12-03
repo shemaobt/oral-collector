@@ -39,6 +39,7 @@ import 'package:oral_collector/features/storyteller/presentation/storyteller_for
 import 'package:oral_collector/shared/widgets/app_field.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
+import 'package:oral_collector/shared/widgets/app_tick.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/brush_signs.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
@@ -580,7 +581,7 @@ void main() {
     );
     await tester.enterText(find.byType(AppField).first, 'Beto Nzinga');
     await tester.tap(find.text('Male'));
-    await tester.tap(find.byType(CheckboxListTile));
+    await tester.tap(find.byType(AppTick));
     tester.view.physicalSize = const Size(1170, 4500);
     await tester.pump();
     await tester.tap(find.byType(ElevatedButton));
