@@ -1701,6 +1701,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_clearCache => 'Kosongkan ruang sekarang';
 
   @override
+  String get profile_device => 'Perangkat';
+
+  @override
   String get profile_deviceSpace => 'Ruang di perangkat';
 
   @override
@@ -2731,10 +2734,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Menyimpan rekaman. Tunggu sebentar.';
 
   @override
-  String get profile_defaultMicrophone => 'Mikrofon default';
+  String get profile_defaultMicrophone => 'Mikrofon';
 
   @override
-  String get profile_systemDefault => 'Default sistem';
+  String get profile_systemDefault => 'Default perangkat';
 
   @override
   String get settings_deviceStorageTitle => 'Penyimpanan perangkat';

@@ -255,6 +255,23 @@ void main() {
     expect(tester.widget<AppSwitch>(wifiOnly).on, isFalse);
   });
 
+  testWidgets('with no language chosen, «Idioma» names the one in use', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('pt')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await pumpApp(
+      tester,
+      at: '/profile',
+      auth: _SignedInAsA.new,
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      settled: false,
+    );
+    await _quiet(tester);
+
+    expect(find.text('Português'), findsOneWidget);
+  });
+
   testWidgets('with nothing of the person kept, «Sair» leaves at once', (
     tester,
   ) async {

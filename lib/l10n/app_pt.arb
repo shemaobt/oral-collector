@@ -530,6 +530,7 @@
   "profile_autoRemove": "Apagar do aparelho o que já foi enviado",
   "profile_autoRemoveSubtitle": "Excluir arquivos locais após envio bem-sucedido",
   "profile_clearCache": "Liberar espaço agora",
+  "profile_device": "Aparelho",
   "profile_deviceSpace": "Espaço no aparelho",
   "profile_freeSpace": "{size} livres",
   "profile_recordingsUse": "As gravações usam {size}",
@@ -865,8 +866,8 @@
   "recording_stageShortCompressing": "COMPRIMINDO",
   "recording_savedQualityReduced": "Salva. O som pode ter perdido qualidade.",
   "recording_savingPleaseWait": "Salvando a gravação. Espere um pouco.",
-  "profile_defaultMicrophone": "Microfone padrão",
-  "profile_systemDefault": "Padrão do sistema",
+  "profile_defaultMicrophone": "Microfone",
+  "profile_systemDefault": "Padrão do aparelho",
   "settings_deviceStorageTitle": "Armazenamento do dispositivo",
   "settings_deviceStorageSubtitle": "Usado {used} · Livre {free}",
   "@settings_deviceStorageSubtitle": {

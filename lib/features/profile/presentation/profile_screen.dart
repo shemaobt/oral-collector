@@ -8,8 +8,6 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/auth_notifier.dart';
-import '../../../core/l10n/locale_provider.dart';
-import '../../../core/l10n/supported_locales.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/router/tab_visits.dart';
 import '../../../core/theme/app_colors.dart';
@@ -19,12 +17,10 @@ import '../../../shared/utils/format.dart';
 import '../../../shared/utils/sync_now.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
-import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/icon_box.dart';
-import '../../../shared/widgets/locale_picker_sheet.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/section_header.dart';
@@ -38,11 +34,11 @@ import '../../sync/presentation/notifiers/sync_state.dart';
 import 'notifiers/profile_notifier.dart';
 import 'widgets/account_group.dart';
 import 'widgets/clear_cache_notice.dart';
+import 'widgets/device_group.dart';
 import 'widgets/device_space_group.dart';
 import 'widgets/invitations_section.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/quick_stats_row.dart';
-import 'widgets/recording_settings_card.dart';
 import 'widgets/send_group.dart';
 import 'widgets/sign_out_warning.dart';
 
@@ -173,10 +169,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       },
     );
 
-    final currentLocale = ref.watch(localeProvider);
-    final currentCode = currentLocale?.languageCode ?? 'en';
-    final currentLocaleName = localeNativeNames[currentCode] ?? currentCode;
-
     final syncSection = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -275,8 +267,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     const SizedBox(height: SpacingScale.s28),
                     invitationsWidget,
                     const SizedBox(height: SpacingScale.s24),
-                    _LanguageSection(localeName: currentLocaleName),
-                    const SizedBox(height: SpacingScale.s24),
                     if (isWide) ...[
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,9 +274,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                           Expanded(
                             child: Column(
                               children: [
-                                const _RecordingSettingsSection(),
-                                const SizedBox(height: SpacingScale.s24),
                                 syncSection,
+                                const SizedBox(height: SpacingScale.s24),
+                                const DeviceGroup(),
                                 const SizedBox(height: SpacingScale.s24),
                                 if (showAdmin) ...[
                                   const _AdminSection(),
@@ -308,9 +298,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         ],
                       ),
                     ] else ...[
-                      const _RecordingSettingsSection(),
-                      const SizedBox(height: SpacingScale.s24),
                       syncSection,
+                      const SizedBox(height: SpacingScale.s24),
+                      const DeviceGroup(),
                       const SizedBox(height: SpacingScale.s24),
                       const _AboutSection(),
                       const SizedBox(height: SpacingScale.s24),
@@ -434,68 +424,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           .clearCacheAndRefresh();
       if (mounted) showClearCacheResultNotice(notice, l10n, kept);
     }
-  }
-}
-
-class _LanguageSection extends StatelessWidget {
-  const _LanguageSection({required this.localeName});
-
-  final String localeName;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l10n.profile_language),
-        const SizedBox(height: SpacingScale.s8),
-        Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RadiusScale.r16),
-          ),
-          child: ListTile(
-            leading: const IconBox(icon: LucideIcons.globe),
-            title: Text(localeName),
-            trailing: Icon(
-              LucideIcons.chevronRight,
-              size: 18,
-              color: colors.secondary,
-            ),
-            onTap: () {
-              showAppSheet(
-                context: context,
-                isScrollControlled: true,
-                useRootNavigator: true,
-                scrollable: false,
-                constraints: const BoxConstraints(maxWidth: 600),
-                builder: (_) => const LocalePickerSheet(),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _RecordingSettingsSection extends StatelessWidget {
-  const _RecordingSettingsSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l10n.recording_recordingStep),
-        const SizedBox(height: SpacingScale.s8),
-        RecordingSettingsCard(theme: theme, colors: colors),
-      ],
-    );
   }
 }
 

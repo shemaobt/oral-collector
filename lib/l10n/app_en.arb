@@ -966,6 +966,7 @@
   "profile_autoRemove": "Delete from the device what has been sent",
   "profile_autoRemoveSubtitle": "Delete local files after successful upload",
   "profile_clearCache": "Free up space now",
+  "profile_device": "Device",
   "profile_deviceSpace": "Space on the device",
   "profile_freeSpace": "{size} free",
   "@profile_freeSpace": {
@@ -1461,8 +1462,8 @@
   "@recording_savingPleaseWait": {
     "description": "Snackbar shown when the user taps a navigation tab while audio is being finalized"
   },
-  "profile_defaultMicrophone": "Default microphone",
-  "profile_systemDefault": "System default",
+  "profile_defaultMicrophone": "Microphone",
+  "profile_systemDefault": "Device default",
   "settings_deviceStorageTitle": "Device storage",
   "settings_deviceStorageSubtitle": "Used {used} · Free {free}",
   "@settings_deviceStorageSubtitle": {

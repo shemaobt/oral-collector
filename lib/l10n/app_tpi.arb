@@ -501,6 +501,7 @@
   "profile_autoRemove": "Rausim long masin ol samting i go pinis",
   "profile_autoRemoveSubtitle": "Rausim lokal fail bihain long i go antap pinis",
   "profile_clearCache": "Mekim spes nau",
+  "profile_device": "Masin",
   "profile_deviceSpace": "Spes long masin",
   "profile_freeSpace": "{size} i stap fri",
   "profile_recordingsUse": "Ol rekoding i yusim {size}",
@@ -836,8 +837,8 @@
   "recording_stageShortCompressing": "PRESIM",
   "recording_savedQualityReduced": "Em i sevim pinis. Ating saun i no gutpela olsem bipo.",
   "recording_savingPleaseWait": "Mipela i sevim rekoding. Wet liklik.",
-  "profile_defaultMicrophone": "Defolt maikrofon",
-  "profile_systemDefault": "Defolt bilong sistem",
+  "profile_defaultMicrophone": "Maikrofon",
+  "profile_systemDefault": "Defolt bilong masin",
   "settings_deviceStorageTitle": "Spes bilong divais",
   "settings_deviceStorageSubtitle": "Yusim {used} · Spes i stap {free}",
   "@settings_deviceStorageSubtitle": {

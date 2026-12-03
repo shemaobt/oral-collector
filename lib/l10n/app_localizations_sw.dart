@@ -1719,6 +1719,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_clearCache => 'Futa ili kupata nafasi sasa';
 
   @override
+  String get profile_device => 'Kifaa';
+
+  @override
   String get profile_deviceSpace => 'Nafasi kwenye kifaa';
 
   @override
@@ -2739,10 +2742,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_savingPleaseWait => 'Inahifadhi rekodi. Subiri kidogo.';
 
   @override
-  String get profile_defaultMicrophone => 'Maikrofoni chaguomsingi';
+  String get profile_defaultMicrophone => 'Maikrofoni';
 
   @override
-  String get profile_systemDefault => 'Chaguomsingi cha mfumo';
+  String get profile_systemDefault => 'Chaguomsingi cha kifaa';
 
   @override
   String get settings_deviceStorageTitle => 'Hifadhi ya kifaa';

@@ -501,6 +501,7 @@
   "profile_autoRemove": "Supprimer de l'appareil ce qui a été envoyé",
   "profile_autoRemoveSubtitle": "Supprimer les fichiers locaux après un téléversement réussi",
   "profile_clearCache": "Libérer de l'espace maintenant",
+  "profile_device": "Appareil",
   "profile_deviceSpace": "Espace sur l'appareil",
   "profile_freeSpace": "{size} libres",
   "profile_recordingsUse": "Les enregistrements occupent {size}",
@@ -836,8 +837,8 @@
   "recording_stageShortCompressing": "COMPRESSION",
   "recording_savedQualityReduced": "Enregistré. Le son a peut-être perdu en qualité.",
   "recording_savingPleaseWait": "Sauvegarde de l'enregistrement. Patientez un peu.",
-  "profile_defaultMicrophone": "Microphone par défaut",
-  "profile_systemDefault": "Par défaut du système",
+  "profile_defaultMicrophone": "Microphone",
+  "profile_systemDefault": "Par défaut de l'appareil",
   "settings_deviceStorageTitle": "Stockage de l'appareil",
   "settings_deviceStorageSubtitle": "Utilisé {used} · Libre {free}",
   "@settings_deviceStorageSubtitle": {

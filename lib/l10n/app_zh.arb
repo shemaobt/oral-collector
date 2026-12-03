@@ -588,6 +588,7 @@
   "profile_autoRemove": "从设备上删除已发送的录音",
   "profile_autoRemoveSubtitle": "上传成功后删除本地文件",
   "profile_clearCache": "立即释放空间",
+  "profile_device": "设备",
   "profile_deviceSpace": "设备空间",
   "profile_freeSpace": "可用 {size}",
   "profile_recordingsUse": "录音占用 {size}",
@@ -1013,8 +1014,8 @@
   "recording_stageShortCompressing": "压缩中",
   "recording_savedQualityReduced": "已保存。音质可能有所下降。",
   "recording_savingPleaseWait": "正在保存录音，请稍等。",
-  "profile_defaultMicrophone": "默认麦克风",
-  "profile_systemDefault": "系统默认",
+  "profile_defaultMicrophone": "麦克风",
+  "profile_systemDefault": "设备默认",
   "settings_deviceStorageTitle": "设备存储",
   "settings_deviceStorageSubtitle": "已用 {used} · 可用 {free}",
   "@settings_deviceStorageSubtitle": {
