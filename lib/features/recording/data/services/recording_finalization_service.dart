@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/observability/error_reporter.dart';
@@ -14,6 +15,21 @@ import 'wav_concat.dart';
 typedef CompressFn = Future<bool> Function(String src, String dst);
 typedef DocumentsDirFn = Future<Directory> Function();
 typedef DeleteFn = Future<void> Function(String path);
+
+bool isFinishedAudioOf(String path, String sessionId) {
+  final name = p.basename(path);
+  return name.startsWith('recording_$sessionId') ||
+      name.startsWith('concat_$sessionId');
+}
+
+class FinishedJoinFailed implements Exception {
+  const FinishedJoinFailed(this.sessionId);
+
+  final String sessionId;
+
+  @override
+  String toString() => 'FinishedJoinFailed($sessionId)';
+}
 
 class FinalizationOutcome {
   const FinalizationOutcome({required this.result, this.degraded = false});
@@ -55,6 +71,17 @@ class RecordingFinalizationService {
     onStage?.call(FinalizationStage.finalizing);
 
     final dir = await _documentsDirFn();
+    if (segmentPaths.length > 1 &&
+        isFinishedAudioOf(segmentPaths.first, sessionId)) {
+      return _joinToFinished(
+        dir: dir.path,
+        sessionId: sessionId,
+        segmentPaths: segmentPaths,
+        totalDuration: totalDuration,
+        deleteSources: deleteSources,
+        onStage: onStage,
+      );
+    }
     String sourcePath;
     var degraded = false;
     // sourcePath is a concat temp we created, not an original recording.
@@ -68,31 +95,13 @@ class RecordingFinalizationService {
       final concatExt = firstIsWav ? 'wav' : 'm4a';
       final concatPath = '${dir.path}/concat_$sessionId.$concatExt';
 
-      String? concatResult;
-      try {
-        concatResult = await _concat.concatSegments(
-          segmentPaths: segmentPaths,
-          outputPath: concatPath,
-        );
-      } catch (e, st) {
-        _log.severe('concat failed', e, st);
-        concatResult = null;
-      }
-
-      if (concatResult == null && firstIsWav) {
-        try {
-          final ok = await concatWavFilesInDart(
-            segments: segmentPaths,
-            outputPath: concatPath,
-          );
-          if (ok) {
-            concatResult = concatPath;
-            degraded = true;
-          }
-        } catch (e, st) {
-          _log.severe('pure-dart WAV concat failed', e, st);
-        }
-      }
+      final combined = await _combine(
+        segmentPaths,
+        concatPath,
+        wav: firstIsWav,
+      );
+      final concatResult = combined.path;
+      degraded = combined.degraded;
 
       if (concatResult != null) {
         sourcePath = concatResult;
@@ -112,14 +121,7 @@ class RecordingFinalizationService {
     if (isWav) {
       onStage?.call(FinalizationStage.compressingAudio);
       final m4aPath = '${dir.path}/recording_$sessionId.m4a';
-      var ok = false;
-      try {
-        ok = await _compressFn(sourcePath, m4aPath);
-      } catch (e, st) {
-        _log.severe('compress failed', e, st);
-        ok = false;
-      }
-      if (ok) {
+      if (await _compress(sourcePath, m4aPath)) {
         // Delete sourcePath when the caller wants the sources gone, or when it
         // is a concat temp we created (never an original recording, so safe to
         // reclaim even while keeping sources).
@@ -155,6 +157,103 @@ class RecordingFinalizationService {
       degraded: degraded,
     );
   }
+
+  Future<FinalizationOutcome> _joinToFinished({
+    required String dir,
+    required String sessionId,
+    required List<String> segmentPaths,
+    required Duration totalDuration,
+    required bool deleteSources,
+    void Function(FinalizationStage stage)? onStage,
+  }) async {
+    onStage?.call(FinalizationStage.combiningSegments);
+    final head = segmentPaths.first;
+    final pieces = segmentPaths.sublist(1);
+    final headIsWav = _isWav(head);
+    final name = '${sessionId}_${DateTime.now().millisecondsSinceEpoch}';
+    final combined = '$dir/concat_$name.wav';
+    final tail = '$dir/tail_$name.m4a';
+    final m4a = '$dir/recording_$name.m4a';
+    String? joined;
+    try {
+      final wav = (await _combine(
+        headIsWav ? segmentPaths : pieces,
+        combined,
+        wav: true,
+      )).path;
+      if (wav == null) throw FinishedJoinFailed(sessionId);
+      onStage?.call(FinalizationStage.compressingAudio);
+      if (headIsWav) {
+        joined = await _compress(wav, m4a) ? m4a : wav;
+      } else {
+        if (!await _compress(wav, tail)) throw FinishedJoinFailed(sessionId);
+        final copied = await _concat.concatSegments(
+          segmentPaths: [head, tail],
+          outputPath: m4a,
+        );
+        if (copied == null) throw FinishedJoinFailed(sessionId);
+        joined = copied;
+      }
+      if (deleteSources) {
+        for (final piece in pieces) {
+          unawaited(_deleteFileSafe(piece));
+        }
+      }
+      return FinalizationOutcome(
+        result: RecordingResult(
+          filePath: joined,
+          durationSeconds: totalDuration.inMilliseconds / 1000.0,
+          format: _isWav(joined) ? 'wav' : 'm4a',
+          sessionId: sessionId,
+        ),
+        degraded: _isWav(joined),
+      );
+    } finally {
+      for (final temp in {combined, tail, m4a}..remove(joined)) {
+        await _deleteFileSafe(temp);
+      }
+    }
+  }
+
+  Future<({String? path, bool degraded})> _combine(
+    List<String> paths,
+    String outputPath, {
+    required bool wav,
+  }) async {
+    try {
+      final copied = await _concat.concatSegments(
+        segmentPaths: paths,
+        outputPath: outputPath,
+      );
+      if (copied != null) return (path: copied, degraded: false);
+    } catch (e, st) {
+      _log.severe('concat failed', e, st);
+    }
+    if (wav) {
+      try {
+        if (await concatWavFilesInDart(
+          segments: paths,
+          outputPath: outputPath,
+        )) {
+          return (path: outputPath, degraded: true);
+        }
+      } catch (e, st) {
+        _log.severe('pure-dart WAV concat failed', e, st);
+      }
+    }
+    return (path: null, degraded: true);
+  }
+
+  Future<bool> _compress(String src, String dst) async {
+    try {
+      return await _compressFn(src, dst);
+    } catch (e, st) {
+      _log.severe('compress failed', e, st);
+      return false;
+    }
+  }
+
+  static bool _isWav(String path) => path.toLowerCase().endsWith('.wav');
 
   Future<void> _deleteFileSafe(String path) async {
     // Best-effort cleanup stays fire-and-forget, but a real failure (permission,
