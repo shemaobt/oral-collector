@@ -3853,6 +3853,25 @@ void main() {
       });
     });
 
+    test('on the phone, the answer is the list; a row sent '
+        'earlier that it did not bring stays out', () async {
+      alsoMatching['hunter'] = {'s42'};
+      when(() => local.getAllRecordings('proj-1')).thenAnswer(
+        (_) async => [
+          _makeRecording(
+            'sent-earlier',
+          ).copyWith(serverId: const Value('s9'), uploadStatus: 'uploaded'),
+        ],
+      );
+      final (container, notifier) = await listed();
+
+      notifier.setSearchQuery('hunter');
+      await settle(container);
+
+      expect(asked, ['', 'hunter']);
+      expect(shown(container), ['s42', 's137']);
+    });
+
     test('«hunter» finds the one past the first page, 300 ms on', () async {
       final (container, notifier) = await listed();
 
