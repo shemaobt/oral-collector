@@ -257,25 +257,36 @@ class TrimEditorNotifier
 
   void setStart(double fraction) {
     final latest = state.endFraction - minSplitGapFraction(state.totalDuration);
-    _applyIfSomethingStaysKept(
+    final moved = _applyIfSomethingStaysKept(
       state.copyWith(
         startFraction: _snapToRangeEdge(
           fraction,
         ).clamp(0.0, math.max(0.0, latest)),
       ),
     );
+    if (moved) _dropDivisionsBeyondEnds();
   }
 
   void setEnd(double fraction) {
     final earliest =
         state.startFraction + minSplitGapFraction(state.totalDuration);
-    _applyIfSomethingStaysKept(
+    final moved = _applyIfSomethingStaysKept(
       state.copyWith(
         endFraction: _snapToRangeEdge(
           fraction,
         ).clamp(math.min(1.0, earliest), 1.0),
       ),
     );
+    if (moved) _dropDivisionsBeyondEnds();
+  }
+
+  void _dropDivisionsBeyondEnds() {
+    final gap = minSplitGapFraction(state.totalDuration) - 1e-9;
+    final inside = [
+      for (final p in state.splitPoints)
+        if (p >= state.startFraction + gap && p <= state.endFraction - gap) p,
+    ];
+    if (inside.length < state.splitPoints.length) setSplitPoints(inside);
   }
 
   double _snapToRangeEdge(double fraction) => snapToBoundary(
@@ -363,23 +374,28 @@ class TrimEditorNotifier
     required bool isWeb,
     required String localeTag,
     TrimSaveMode? mode,
+    bool withDivisions = true,
   }) async {
     final recording = state.recording;
     if (recording == null) return const TrimSaveAborted();
-    if (!state.decision.canSave) return const TrimSaveAborted();
+    final decision = withDivisions ? state.decision : state.cutDecision;
+    if (!decision.canSave) return const TrimSaveAborted();
 
     final saveMode = isWeb
-        ? state.decision.mode
-        : state.decision.localModeFor(mode ?? state.decision.mode);
-    final keptCount = state.keptCount;
-    final excludedCount = state.excludedStretchCount;
+        ? decision.mode
+        : decision.localModeFor(mode ?? decision.mode);
+    final parts = decision.keptParts;
+    final keptCount = parts.length;
+    final excludedCount = withDivisions
+        ? state.excludedStretchCount
+        : mergedRanges(decision.removedRanges).length;
 
     state = state.copyWith(isSaving: true);
     try {
       if (isWeb) {
         await _saveServerSide(recording);
       } else {
-        await _saveLocally(recording, localeTag, saveMode);
+        await _saveLocally(recording, localeTag, saveMode, parts);
       }
       return TrimSaveSucceeded(
         mode: saveMode,
@@ -423,6 +439,7 @@ class TrimEditorNotifier
     LocalRecordingEntity recording,
     String localeTag,
     TrimSaveMode mode,
+    List<KeptPart> parts,
   ) async {
     // Capture every dependency before the first await: the notifier is
     // autoDispose, so reading ref after a suspension could throw, yet the save
@@ -441,13 +458,15 @@ class TrimEditorNotifier
     );
     switch (mode) {
       case TrimSaveMode.removeStretch:
-        final joined = await _joiner(_joinRequest(recording));
+        final joined = await _joiner(_joinRequest(recording, parts));
         await save.replaceAudio(joined);
       case TrimSaveMode.saveAsNew:
-        final joined = await _joiner(_joinRequest(recording));
+        final joined = await _joiner(_joinRequest(recording, parts));
         await save.addAsNewRecording(joined);
       case TrimSaveMode.boostOnly:
-        final boosted = await _exporter(_exportRequest(save, boostOnly: true));
+        final boosted = await _exporter(
+          _exportRequest(save, parts, boostOnly: true),
+        );
         await save.replaceAudio(
           EditedAudio(
             localFilePath: boosted.single.localFilePath,
@@ -456,31 +475,36 @@ class TrimEditorNotifier
           ),
         );
       case TrimSaveMode.split:
-        final specs = await _exporter(_exportRequest(save, boostOnly: false));
+        final specs = await _exporter(
+          _exportRequest(save, parts, boostOnly: false),
+        );
         await save.splitInto(specs);
     }
   }
 
-  JoinKeptRangesRequest _joinRequest(LocalRecordingEntity recording) =>
-      JoinKeptRangesRequest(
-        sourceFilePath: recording.localFilePath,
-        keptRanges: [
-          for (final part in state.keptParts)
-            KeptRange(
-              startSeconds: state.partStart(part).inMilliseconds / 1000.0,
-              endSeconds: state.partEnd(part).inMilliseconds / 1000.0,
-            ),
-        ],
-        gainDb: state.gainDb,
-      );
+  JoinKeptRangesRequest _joinRequest(
+    LocalRecordingEntity recording,
+    List<KeptPart> parts,
+  ) => JoinKeptRangesRequest(
+    sourceFilePath: recording.localFilePath,
+    keptRanges: [
+      for (final part in parts)
+        KeptRange(
+          startSeconds: state.partStart(part).inMilliseconds / 1000.0,
+          endSeconds: state.partEnd(part).inMilliseconds / 1000.0,
+        ),
+    ],
+    gainDb: state.gainDb,
+  );
 
   ExportLocalSegmentsRequest _exportRequest(
-    _LocalSave save, {
+    _LocalSave save,
+    List<KeptPart> parts, {
     required bool boostOnly,
   }) => ExportLocalSegmentsRequest(
     sourceFilePath: save.recording.localFilePath,
     segments: [
-      for (final part in state.keptParts)
+      for (final part in parts)
         SegmentExportSpec(
           startSeconds: state.partStart(part).inMilliseconds / 1000.0,
           endSeconds: state.partEnd(part).inMilliseconds / 1000.0,
