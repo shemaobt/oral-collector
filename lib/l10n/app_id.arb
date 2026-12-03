@@ -298,6 +298,8 @@
   "recording_metadataSyncConflict": "Suntingan ditolak: rekaman lain sudah memakai judul ini",
   "recording_metadataSyncExhausted": "Suntingan tidak terkirim — sunting lagi untuk mencoba kembali",
   "recording_uploadExhaustedMessage": "Unggahan berhenti setelah beberapa percobaan. Anda dapat mencoba lagi.",
+  "recording_uploadStoppedNoNetwork": "Tidak ada internet.",
+  "recording_uploadStoppedProjectRefused": "Proyek tidak mengizinkannya dikirim.",
   "recording_fileMissingMessage": "Berkas audio rekaman ini tidak ada lagi di perangkat ini, jadi tidak dapat diunggah.",
   "recording_duplicateTitleTitle": "Nama sudah digunakan",
   "recording_duplicateTitleMessage": "Audio bernama \"{title}\" sudah ada di proyek ini. Pilih nama lain.",

@@ -298,6 +298,8 @@
   "recording_metadataSyncConflict": "Modification refusée : un autre enregistrement porte ce titre",
   "recording_metadataSyncExhausted": "Modification non envoyée — modifiez à nouveau pour réessayer",
   "recording_uploadExhaustedMessage": "L'envoi s'est arrêté après plusieurs tentatives. Vous pouvez réessayer.",
+  "recording_uploadStoppedNoNetwork": "Il n'y avait pas d'internet.",
+  "recording_uploadStoppedProjectRefused": "Le projet n'a pas permis de l'envoyer.",
   "recording_fileMissingMessage": "Le fichier audio de cet enregistrement n'est plus sur cet appareil, il ne peut donc pas être envoyé.",
   "recording_duplicateTitleTitle": "Nom déjà utilisé",
   "recording_duplicateTitleMessage": "Un audio nommé « {title} » existe déjà dans ce projet. Choisissez un autre nom.",

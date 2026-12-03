@@ -980,6 +980,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'توقف الرفع بعد عدة محاولات. يمكنك إعادة المحاولة.';
 
   @override
+  String get recording_uploadStoppedNoNetwork => 'لم يكن هناك إنترنت.';
+
+  @override
+  String get recording_uploadStoppedProjectRefused =>
+      'لم يسمح المشروع بإرساله.';
+
+  @override
   String get recording_fileMissingMessage =>
       'لم يعد ملف الصوت لهذا التسجيل موجودًا على هذا الجهاز، لذا لا يمكن رفعه.';
 

@@ -942,6 +942,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_uploadExhaustedMessage => '多次尝试后上传已停止。你可以重试。';
 
   @override
+  String get recording_uploadStoppedNoNetwork => '没有网络。';
+
+  @override
+  String get recording_uploadStoppedProjectRefused => '项目不允许发送。';
+
+  @override
   String get recording_fileMissingMessage => '这段录音的音频文件已不在本设备上，因此无法上传。';
 
   @override
