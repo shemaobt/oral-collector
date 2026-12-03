@@ -322,7 +322,7 @@ class _TakenOutRow extends StatelessWidget {
         ..add(
           TextSpan(
             text: m[0],
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            style: style.copyWith(fontWeight: FontWeight.w600),
           ),
         );
       cursor = m.end;
