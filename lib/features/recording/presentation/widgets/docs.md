@@ -235,17 +235,10 @@ Path: @/lib/features/recording/presentation/widgets
   `isWebPlatformProvider`, all of which are overridden there. The chooser is the
   only stand-in in the file, and even it is asserted on by "was it opened",
   never by what it returned.
-- **`FinalizingOverlay`'s error body is chosen by `FinalizationErrorKind`, and
-  its button does not discard anything (ENG-408).** The screen used to render
-  one hardcoded pair of strings for every failure, so a browser recording that
-  produced no blob was told "we tried to recover the audio but no segments were
-  available" — segments do not exist on web, and the recovery it promised
-  cannot happen there. Pass `errorKind`; `_errorBody` maps each kind to copy
-  that is true for it, and the missing-segments wording survives only under
-  `noSegments`, where it is accurate. The action is labelled
-  `recording_finalizationErrorBack`, not "Discard and return", because
-  `dismissFinalizationError` only clears state — it deletes no audio, and on a
-  `finalizationFailed` the recording is still in the unsaved list.
+- **`FinalizingOverlay` promises where the audio is, so the notifier decides
+  the kind by what «Para salvar» lists.** `finalizationFailed` means listed;
+  the screen leads there. `dismissFinalizationError` deletes no audio. The
+  browser's kinds keep their own sentences and «Back» (ENG-408).
 - **The player bar is not the owner of playback state.** The
   `AudioPlayer` lives in `RecordingPlayerNotifier` (an
   `AutoDisposeFamilyNotifier` keyed by recording id). ENG-69 was the
