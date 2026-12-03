@@ -292,6 +292,11 @@ Path: @/lib/features/recording/presentation/notifiers
     divisions out until the parts are saved on their own screen, so a
     division never makes «Cortar» savable or changes how it saves
     (`saveSplit(withDivisions: false)`).
+  - **A part under a second becomes no recording.** With a division that
+    counts, a part of `divisionParts` with under `kShortestPart` (1 s) of
+    audio left is `out`, like one taken out, so it is listed «Tirada» and
+    never saved; an edit that would leave every part so is refused like
+    one that leaves nothing. A recording not divided keeps its rule.
   - **`saveParts`** saves «As partes» on the phone: one recording per
     part of `divisionParts` not taken out, each the part's audio between
     the ends with its stretches removed and joined, through the split
