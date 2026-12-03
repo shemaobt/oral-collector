@@ -12,6 +12,7 @@ import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/recording_active_flag.dart';
 import '../../../sync/data/services/unowned_pending_claim.dart';
 import '../providers.dart';
+import '../repositories/recording_session_repository.dart' show isContinued;
 import 'recovery_disk.dart';
 import 'session_audio.dart';
 
@@ -244,6 +245,7 @@ class RecoveryCoordinator {
         await repo.markDiscarded(session.id);
         continue;
       }
+      final continued = isContinued(session);
       result.add(
         InterruptedSession(
           sessionId: session.id,
@@ -251,14 +253,14 @@ class RecoveryCoordinator {
           subcategoryId: session.subcategoryId,
           totalDuration: Duration(
             milliseconds:
-                ((session.finalizedDurationSeconds ??
+                (((continued ? null : session.finalizedDurationSeconds) ??
                             session.totalDurationSeconds) *
                         1000)
                     .round(),
           ),
           startedAt: session.startedAt,
           segmentCount: segments.length,
-          finished: session.finalizedAudioPath != null,
+          finished: session.finalizedAudioPath != null && !continued,
         ),
       );
     }

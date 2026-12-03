@@ -116,7 +116,6 @@
   "format_spokenMinutes": "{count, plural, other{{count}分钟}}",
   "format_spokenHoursAndMinutes": "{hours}{minutes}",
   "home_noGenres": "这个项目还没有体裁。",
-  "home_browseProjects": "浏览项目",
   "stats_recordings": "录音",
   "stats_recorded": "已录制",
   "stats_members": "成员",
@@ -139,7 +138,7 @@
   "project_createProject": "创建项目",
   "project_languageRequired": "请选择项目语言。",
   "project_created": "项目已创建",
-  "project_selectLanguageTitle": "选择语言",
+  "project_selectLanguageTitle": "语言",
   "project_addLanguageTitle": "添加语言",
   "project_addLanguageSubtitle": "找不到您的语言？在这里添加。",
   "project_languageName": "语言名称",
@@ -150,9 +149,9 @@
   "project_languageCodeRequired": "代码为必填项",
   "project_languageCodeTooLong": "代码必须为1-3个字符",
   "project_addLanguage": "添加语言",
-  "project_noLanguagesFound": "未找到语言",
-  "project_addNewLanguage": "添加新语言",
-  "project_addAsNewLanguage": "将\"{query}\"添加为新语言",
+  "project_noLanguagesFound": "没有该名称的语言。",
+  "project_addNewLanguage": "添加其他语言",
+  "project_addAsNewLanguage": "添加«{query}»",
   "@project_addAsNewLanguage": {
     "placeholders": {
       "query": {
@@ -160,7 +159,7 @@
       }
     }
   },
-  "project_searchLanguages": "搜索语言...",
+  "project_searchLanguages": "搜索语言",
   "project_backToList": "返回列表",
   "projectSettings_title": "项目设置",
   "projectSettings_details": "详情",
@@ -212,6 +211,7 @@
   "saveForm_whoTold": "谁讲述的？",
   "saveForm_discard": "丢弃录音",
   "saveForm_discarded": "录音已丢弃",
+  "recording_newPartDiscarded": "新的部分已丢弃",
   "saveForm_later": "稍后",
   "saveForm_laterSpoken": "稍后。录音会留在「待保存」中",
   "saveForm_other": "其他",
@@ -283,6 +283,7 @@
   "recordings_filterOn": "{count, plural, =1{筛选，已开启 1 个筛选} other{筛选，已开启 {count} 个筛选}}",
   "recordings_selectProject": "选择项目",
   "recordings_selectProjectSubtitle": "选择一个项目以查看其录音",
+  "recordings_chooseProject": "选择项目",
   "recordings_noRecordings": "暂无录音",
   "recordings_noRecordingsSubtitle": "点击麦克风录制您的第一个故事，或导入音频文件。",
   "recordings_count": "{count, plural, =1{1 条录音} other{{count} 条录音}}",
@@ -293,10 +294,7 @@
       }
     }
   },
-  "recording_statusUploaded": "已上传",
   "recording_statusUploading": "上传中",
-  "recording_statusFailed": "失败",
-  "recording_statusLocal": "本地",
   "sendState_onDevice": "在设备上",
   "sendState_sending": "发送中",
   "sendState_sent": "已发送",
@@ -315,13 +313,14 @@
   "recording_statusNameConflict": "名称冲突",
   "recording_statusDescriptionTooShort": "描述太短",
   "recording_descriptionGapMessage": "补充更长的描述后才能上传这段录音。",
-  "recording_statusRetriesExhausted": "重试次数已用完",
   "recording_statusFileMissing": "音频文件丢失",
   "recording_metadataSyncPending": "编辑等待发送",
   "recording_metadataSyncForbidden": "编辑被拒绝：您无法更改此录音",
   "recording_metadataSyncConflict": "编辑被拒绝：已有其他录音使用此标题",
   "recording_metadataSyncExhausted": "编辑未发送 — 再次编辑以重试",
   "recording_uploadExhaustedMessage": "多次尝试后上传已停止。你可以重试。",
+  "recording_uploadStoppedNoNetwork": "没有网络。",
+  "recording_uploadStoppedProjectRefused": "项目不允许发送。",
   "recording_fileMissingMessage": "这段录音的音频文件已不在本设备上，因此无法上传。",
   "recording_duplicateTitleTitle": "名称已被使用",
   "recording_duplicateTitleMessage": "此项目中已存在名为“{title}”的音频。请另选一个名称。",
@@ -383,7 +382,26 @@
   "trim_volumeQuieter": "更小",
   "trim_volumeNormal": "正常",
   "trim_volumeLouder": "更大",
+  "trim_cutTitle": "剪切",
+  "trim_listen": "收听",
+  "trim_lookCloser": "放大查看",
+  "trim_lookCloserGroup": "放大查看波形",
+  "trim_recordedOn": "录制于 {date}",
+  "trim_zoomLevel": "{level}×",
   "import_title": "导入音频",
+  "import_introTitle": "从设备带入音频",
+  "import_introNote": "详细信息稍后再填写。",
+  "import_chooseFiles": "选择文件",
+  "import_formatsLine": "MP3、WAV、M4A 或 OGG · 每个最大 2 GB",
+  "import_reading": "{count, plural, =1{正在读取 1 个音频…} other{正在读取 {count} 个音频…}}",
+  "@import_reading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_readingLabel": "正在读取音频",
   "import_selectGenre": "选择体裁",
   "import_selectSubcategory": "选择子类别",
   "import_selectRegister": "选择语域",
@@ -812,7 +830,6 @@
   "filter_needsCleaning": "需要清理",
   "filter_unclassified": "未分类",
   "filter_missingDescription": "缺少描述",
-  "filter_allGenres": "所有体裁",
   "detail_duration": "时长",
   "detail_size": "大小",
   "detail_format": "格式",
@@ -876,7 +893,6 @@
   "classify_secondaryRegister": "次要语域",
   "classify_clearAlternative": "清除替代",
   "recording_alsoClassifiedAs": "也归类为",
-  "recording_alsoClassifiedAsTooltip": "有替代分类",
   "recording_addAlternative": "添加替代分类",
   "recording_removeSecondary": "移除替代分类",
   "recording_secondaryRemoved": "替代分类已移除",
@@ -906,6 +922,9 @@
   "recording_storageNotNow": "暂不",
   "recording_storageFree": "释放空间",
   "recording_storageRecord": "录音",
+  "recording_micBlockedTitle": "麦克风已被禁用",
+  "recording_micBlockedBody": "请在设备设置中允许使用麦克风以便录音。",
+  "recording_micBlockedOpenSettings": "打开设置",
   "recording_storageBandTitle": "空间不足。",
   "recording_storageBandBody": "{minutes, plural, =0{不足 1 分钟。} other{大约还能录 {minutes} 分钟。}}",
   "@recording_storageBandBody": {
@@ -1018,7 +1037,11 @@
   "storyteller_searchPlaceholder": "搜索讲述者",
   "storyteller_empty": "暂无讲述者",
   "storyteller_emptyDescription": "为项目创建讲述者以分配到录音。",
-  "storyteller_offlineNoCache": "讲述者尚未同步。请联网以加载。",
+  "storyteller_offlineNoCache": "没有网络。连接后会显示讲述人。",
+  "storyteller_searchByNameOrPlace": "按姓名或地点搜索",
+  "storyteller_recent": "最近",
+  "storyteller_all": "所有人",
+  "storyteller_newOne": "新讲述人",
   "storyteller_assign": "分配",
   "storyteller_reassign": "重新分配",
   "storyteller_ageValidator": "请输入 1 至 120 之间的年龄",
@@ -1030,7 +1053,6 @@
       }
     }
   },
-  "filters_buttonLabel": "筛选条件",
   "filters_sheetTitle": "筛选",
   "filters_removeFilter": "移除筛选 {name}",
   "@filters_removeFilter": {
@@ -1060,6 +1082,15 @@
     }
   },
   "filter_userAll": "任意用户",
+  "filter_userSearchHint": "按姓名或邮箱搜索",
+  "filter_userYou": "你 · {email}",
+  "@filter_userYou": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "filter_storytellerAll": "任意讲述者",
   "filter_genreAll": "任意类型",
   "filter_pendencyAll": "任意字段",
@@ -1097,6 +1128,8 @@
   "a11y_tabLabel": "{label} 选项卡",
   "profile_adminBadge": "管理员",
   "profile_setYourName": "设置您的姓名",
+  "profile_changePhoto": "更换照片",
+  "profile_edit": "编辑",
   "profile_inviteAcceptFailed": "接受邀请失败",
   "profile_inviteDeclineFailed": "拒绝邀请失败",
   "profile_typeDeleteWord": "删除",
@@ -1237,14 +1270,12 @@
   "recordings_offlineFilterDescription": "哪些录音还缺少信息是由服务器判定的。请重新联网查看，或清除筛选以浏览本设备上的全部录音。",
   "recordings_filterErrorTitle": "暂时无法查询",
   "recordings_filterErrorDescription": "服务器没有响应，因此无法说明哪些录音还缺少信息。请重试，或清除筛选以浏览本设备上的全部录音。",
-  "recordings_dropToImport": "提示：将音频文件拖到此窗口以导入。",
   "recording_uploadEtaRemaining": "剩余约 {eta}",
   "recording_uploadSpeed": "{speed}/秒",
   "upload_completeNotificationTitle": "上传完成",
   "upload_failedNotificationTitle": "上传失败",
   "upload_inProgressNotificationBody": "正在后台发送音频",
   "upload_inProgressNotificationTitle": "正在上传录音",
-  "upload_pausedWhileRecording": "录音时暂停上传",
   "liveActivity_recordingStatus": "录音中",
   "liveActivity_uploadingStatus": "上传中",
   "recording_completeFicha": "完善信息",
@@ -1258,7 +1289,6 @@
   "recording_pendencyDescriptionContext": "用几句话说明录音中的内容。",
   "recording_pendencyStoryteller": "未指定讲述者",
   "recording_pendencyStorytellerContext": "谁讲述了这个故事。",
-  "recording_pendencyCount": "{count, plural, other{{count} 个字段待填写}}",
   "trim_excludeRange": "排除片段",
   "recording_uploadRefusedEditMessage": "服务器拒绝了编辑后的音频（{reason}）。之前的音频仍保持发布。",
   "recording_uploadRefusedEditNoReasonMessage": "服务器拒绝了编辑后的音频。之前的音频仍保持发布。",

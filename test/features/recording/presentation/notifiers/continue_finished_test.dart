@@ -1,0 +1,414 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:logging/logging.dart';
+import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/observability/app_logger.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
+import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/services/recording_concat_service.dart';
+import 'package:oral_collector/features/recording/data/services/recording_finalization_service.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:record/record.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/signed_in.dart';
+import '../../../../support/system_ffmpeg.dart';
+
+class _FakeRecordPlatform implements RecordPlatform {
+  _FakeRecordPlatform(this._pcm, {required this.permitted});
+
+  final Stream<Uint8List> _pcm;
+  final bool permitted;
+
+  @override
+  Future<void> create(String recorderId) async {}
+
+  @override
+  Future<bool> hasPermission(String recorderId, {bool request = true}) async =>
+      permitted;
+
+  @override
+  Future<Stream<Uint8List>> startStream(
+    String recorderId,
+    RecordConfig config,
+  ) async => _pcm;
+
+  @override
+  Stream<RecordState> onStateChanged(String recorderId) => const Stream.empty();
+
+  @override
+  Future<bool> isRecording(String recorderId) async => true;
+
+  @override
+  Future<Amplitude> getAmplitude(String recorderId) async =>
+      Amplitude(current: -30, max: -30);
+
+  @override
+  Future<String?> stop(String recorderId) async => null;
+
+  bool disposeFails = false;
+
+  @override
+  Future<void> dispose(String recorderId) async {
+    if (disposeFails) throw StateError('the recorder died');
+  }
+
+  @override
+  Future<void> cancel(String recorderId) async {}
+
+  @override
+  RecordIos? getIos(String recorderId) => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected');
+}
+
+class _Reported implements ErrorReporter {
+  final errors = <Object>[];
+
+  @override
+  void reportError(
+    Object error,
+    StackTrace? stackTrace, {
+    Map<String, String>? tags,
+    Map<String, Object?>? context,
+    ErrorLevel level = ErrorLevel.error,
+  }) => errors.add(error);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory docs;
+  late AppDatabase db;
+  late ProviderContainer container;
+  late StreamController<Uint8List> pcm;
+  late RecordPlatform realPlatform;
+  late _Reported reported;
+  final anchorsWhenDeleting = <String?>[];
+  const paths = MethodChannel('plugins.flutter.io/path_provider');
+  const notices = MethodChannel('dexterous.com/flutter/local_notifications');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  _FakeRecordPlatform useMicrophone({required bool permitted}) {
+    final microphone = _FakeRecordPlatform(pcm.stream, permitted: permitted);
+    RecordPlatform.instance = microphone;
+    return microphone;
+  }
+
+  ProviderContainer start({bool compresses = true}) => ProviderContainer(
+    overrides: [
+      deleteFileProvider.overrideWithValue((path) async {
+        final session = await db.select(db.recordingSessions).getSingle();
+        anchorsWhenDeleting.add(session.finalizedAudioPath);
+        await File(path).delete();
+      }),
+      appDatabaseProvider.overrideWithValue(db),
+      isWebPlatformProvider.overrideWithValue(false),
+      signedInAs('u1'),
+      recordingFinalizationServiceProvider.overrideWithValue(
+        RecordingFinalizationService(
+          concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
+          compressFn: (src, dst) async =>
+              compresses &&
+              await compressToM4a(src, dst, runner: runSystemFFmpeg),
+        ),
+      ),
+      storageGuardProvider.overrideWithValue(
+        StorageGuard(freeBytes: () async => 1 << 30),
+      ),
+    ],
+  );
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    docs = await Directory.systemTemp.createTemp('eng3382_');
+    pcm = StreamController<Uint8List>.broadcast();
+    realPlatform = RecordPlatform.instance;
+    useMicrophone(permitted: true);
+    reported = _Reported();
+    anchorsWhenDeleting.clear();
+    installLogging(reporter: reported, level: Level.SEVERE);
+
+    messenger
+      ..setMockMethodCallHandler(paths, (_) async => docs.path)
+      ..setMockMethodCallHandler(notices, (_) async => true);
+    AndroidFlutterLocalNotificationsPlugin.registerWith();
+
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    container = start();
+  });
+
+  tearDown(() async {
+    container.dispose();
+    await pumpEventQueue();
+    Logger.root.clearListeners();
+    RecordPlatform.instance = realPlatform;
+    await pcm.close();
+    await db.close();
+    if (docs.existsSync()) await docs.delete(recursive: true);
+    messenger
+      ..setMockMethodCallHandler(paths, null)
+      ..setMockMethodCallHandler(notices, null);
+  });
+
+  RecordingSessionNotifier notifier() =>
+      container.read(recordingSessionNotifierProvider.notifier);
+
+  Future<RecordingSession?> row() =>
+      container.read(recordingSessionRepositoryProvider).getById('s1');
+
+  Future<String> keepFinished(
+    String name,
+    List<int> audio, {
+    bool finished = true,
+  }) async {
+    final head = '${docs.path}/$name';
+    File(head).writeAsBytesSync(audio);
+    await db
+        .into(db.recordingSessions)
+        .insert(
+          RecordingSessionsCompanion.insert(
+            id: 's1',
+            projectId: 'p1',
+            genreId: 'gen_narrative',
+            startedAt: DateTime(2026, 12, 2),
+            userId: const Value('u1'),
+            status: const Value('crashed'),
+            totalDurationSeconds: const Value(2),
+            segmentPathsJson: Value(jsonEncode(finished ? [] : [head])),
+            finalizedAudioPath: Value(finished ? head : null),
+            finalizedDurationSeconds: Value(finished ? 2 : null),
+          ),
+        );
+    return head;
+  }
+
+  Future<void> goOnFor(int seconds) async {
+    await notifier().loadInterruptedSession('s1');
+    await notifier().resumeRecording();
+    for (var i = 0; i < seconds; i++) {
+      pcm.add(Uint8List(32000));
+      await pumpEventQueue();
+    }
+  }
+
+  Future<void> tone(String path) => runSystemFFmpeg(
+    '-y -f lavfi -i "sine=frequency=440:duration=2" -ac 1 -ar 16000 "$path"',
+  );
+
+  Future<double> loudness(String path, String range) async {
+    final cut = '${docs.path}/cut.wav';
+    await runSystemFFmpeg('-y -i "$path" $range "$cut"');
+    final db = await measuredMeanVolumeDb(cut);
+    await File(cut).delete();
+    return db;
+  }
+
+  for (final kind in ['recording_s1.m4a', 'concat_s1.wav', 'rec_s1_000.wav']) {
+    test('going on from a finished $kind starts the time at its length and the '
+        'stop gives one file of both lengths, its audio first, under the same '
+        'recording', () async {
+      final head = await keepFinished(kind, const []);
+      await tone(head);
+      expect(await notifier().loadInterruptedSession('s1'), isTrue);
+      expect(
+        container.read(recordingSessionNotifierProvider).elapsed,
+        const Duration(seconds: 2),
+      );
+      await goOnFor(3);
+      final result = await notifier().stopRecording();
+
+      expect(await measuredDurationSeconds(result!.filePath), closeTo(5, 0.2));
+      expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+      expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
+      expect((await row())!.finalizedAudioPath, result.filePath);
+      expect(File(head).existsSync(), isFalse);
+      expect(docs.listSync().map((f) => f.path), [result.filePath]);
+      expect(anchorsWhenDeleting, isNotEmpty);
+      expect(anchorsWhenDeleting, everyElement(result.filePath));
+    });
+  }
+
+  test('a blocked microphone at the tap leaves the finished recording as it '
+      'was', () async {
+    useMicrophone(permitted: false);
+    final head = await keepFinished('recording_s1.m4a', utf8.encode('OLD'));
+    final before = await row();
+
+    await goOnFor(0);
+
+    expect(notifier().isMicrophoneBlocked(), isTrue);
+    expect(await row(), before);
+    expect(File(head).readAsStringSync(), 'OLD');
+  });
+
+  test('«Descartar» before recording keeps a finished piece-named WAV in '
+      '«Para salvar»', () async {
+    final head = await keepFinished('rec_s1_000.wav', const []);
+    await tone(head);
+
+    await notifier().loadInterruptedSession('s1');
+    await notifier().discardRecording();
+
+    expect(File(head).existsSync(), isTrue);
+    expect(container.read(interruptedSessionsProvider).single.sessionId, 's1');
+  });
+
+  test('«Parar» before recording, with the compression failing again, keeps '
+      'the finished piece-named WAV as the recording', () async {
+    container.dispose();
+    container = start(compresses: false);
+    final head = await keepFinished('rec_s1_000.wav', const []);
+    await tone(head);
+
+    await notifier().loadInterruptedSession('s1');
+    final result = await notifier().stopRecording();
+
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(2, 0.1));
+    expect(File(head).existsSync(), isTrue);
+    expect((await row())!.finalizedAudioPath, result.filePath);
+  });
+
+  test('a recorder that dies at the stop still joins the new audio after the '
+      'finished one, never over it', () async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    final microphone = useMicrophone(permitted: true);
+
+    await goOnFor(3);
+    microphone.disposeFails = true;
+    final result = await notifier().stopRecording();
+
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(5, 0.2));
+    expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+    expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
+    expect((await row())!.finalizedAudioPath, result.filePath);
+  });
+
+  test('the app closed while going on: at the next start the recording is in '
+      '«Para salvar» with both parts, and «Salvar» keeps all of it', () async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    await goOnFor(2);
+
+    final next = start();
+    addTearDown(next.dispose);
+    await next.read(recoveryCoordinatorProvider).scanOnStartup();
+    final kept = next.read(interruptedSessionsProvider).single;
+    expect(kept.totalDuration, const Duration(seconds: 4));
+    final saving = next.read(interruptedSessionsNotifierProvider.notifier);
+    final result = await saving.save('s1');
+    expect((await row())!.finalizedAudioPath, result!.filePath);
+    expect(docs.listSync().map((f) => f.path), [result.filePath]);
+    await saving.confirmRecovery(
+      's1',
+      keepPath: result.filePath,
+      durationSeconds: result.durationSeconds,
+    );
+
+    expect(await measuredDurationSeconds(result.filePath), closeTo(4, 0.2));
+    expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+    expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
+    expect(File(head).existsSync(), isFalse);
+    expect(anchorsWhenDeleting, isNotEmpty);
+    expect(anchorsWhenDeleting, everyElement(result.filePath));
+  });
+
+  test('a join that fails leaves the finished file untouched, keeps the '
+      'recording in «Para salvar» with it, and is reported once', () async {
+    final head = await keepFinished('recording_s1.m4a', utf8.encode('OLD'));
+
+    await goOnFor(2);
+    final result = await notifier().stopRecording();
+
+    expect(result, isNull);
+    expect(
+      container.read(recordingSessionNotifierProvider).lastStopError,
+      isNotNull,
+    );
+    expect(File(head).readAsStringSync(), 'OLD');
+    final kept = container.read(interruptedSessionsProvider).single;
+    expect(kept.totalDuration, const Duration(seconds: 4));
+    expect(reported.errors.whereType<FinishedJoinFailed>(), hasLength(1));
+  });
+
+  test(
+    '«Descartar» while going on from a finished recording drops only the '
+    'new part: the recording stays as it was, nothing of it in the trash',
+    () async {
+      final head = await keepFinished('recording_s1.m4a', utf8.encode('OLD'));
+      final before = await row();
+      await goOnFor(2);
+
+      final discarded = await notifier().discardRecording();
+
+      expect(discarded, (sessionId: 's1', newPart: true));
+      expect(await row(), before);
+      expect(File(head).readAsStringSync(), 'OLD');
+      final kept = container.read(interruptedSessionsProvider).single;
+      expect(kept.totalDuration, const Duration(seconds: 2));
+      final trash = Directory('${docs.path}/.trash').listSync();
+      expect(
+        trash.map((f) => f.path),
+        everyElement(isNot(contains('recording_'))),
+      );
+    },
+  );
+
+  test('«Desfazer» gives back the new part, and «Salvar» keeps both', () async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    await goOnFor(2);
+    final discarded = await notifier().discardRecording();
+
+    expect(await notifier().giveBackNewPart(discarded!.sessionId), isTrue);
+    final pieces = jsonDecode((await row())!.segmentPathsJson) as List;
+    expect(pieces.first, head);
+    expect(File('${pieces.last}').lengthSync(), 44 + 2 * 32000);
+
+    final kept = container.read(interruptedSessionsProvider).single;
+    expect(kept.totalDuration, const Duration(seconds: 4));
+    final result = await container
+        .read(interruptedSessionsNotifierProvider.notifier)
+        .save('s1');
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(4, 0.2));
+    expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+    expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
+  });
+
+  test('«Descartar» while going on from an interrupted recording still sends '
+      'all of it to the trash', () async {
+    final piece = await keepFinished(
+      'rec_s1_000.wav',
+      const [],
+      finished: false,
+    );
+    await tone(piece);
+    await goOnFor(2);
+
+    final discarded = await notifier().discardRecording();
+
+    expect(discarded, (sessionId: 's1', newPart: false));
+    expect((await row())!.status, 'discarded');
+    expect(File(piece).existsSync(), isFalse);
+  });
+}

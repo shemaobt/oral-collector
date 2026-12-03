@@ -310,6 +310,7 @@ class StorytellerFieldCell extends ConsumerWidget {
           context,
           projectId: projectId,
           showAddNew: true,
+          chosenId: selected?.id,
         );
         if (result != null) onChanged(result);
       },

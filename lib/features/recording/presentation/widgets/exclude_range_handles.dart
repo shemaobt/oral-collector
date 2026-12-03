@@ -37,16 +37,12 @@ class ExcludeRangeHandles extends StatefulWidget {
     required this.draft,
     required this.totalDuration,
     required this.snapPoints,
-    required this.zoom,
-    required this.panFraction,
     required this.onChanged,
   });
 
   final ExcludeRangeDraft draft;
   final Duration totalDuration;
   final List<double> snapPoints;
-  final double zoom;
-  final double panFraction;
   final ValueChanged<ExcludeRangeDraft> onChanged;
 
   @override
@@ -56,14 +52,10 @@ class ExcludeRangeHandles extends StatefulWidget {
 class _ExcludeRangeHandlesState extends State<ExcludeRangeHandles> {
   double _grabOffset = 0;
 
-  double _xOf(double fraction, double width) =>
-      (fraction - widget.panFraction) * widget.zoom * width;
+  double _xOf(double fraction, double width) => fraction * width;
 
   double _fractionAt(double x, double width) {
-    final fraction = (widget.panFraction + (x / width) / widget.zoom).clamp(
-      0.0,
-      1.0,
-    );
+    final fraction = (x / width).clamp(0.0, 1.0);
     return snapToBoundary(
       fraction,
       widget.snapPoints,

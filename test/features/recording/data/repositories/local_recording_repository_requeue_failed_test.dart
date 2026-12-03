@@ -10,7 +10,7 @@
 /// The scope moved with the premise. `failed` was already in the queue, so
 /// requeueing it only skips the backoff wait and hands back the budget;
 /// `failed_exhausted` is the case that needs this most, because
-/// `getPendingUploads` does not select it and without an explicit requeue it is
+/// `getPendingUploadsOf` does not select it and without an explicit requeue it is
 /// never attempted again. The three failures a retry cannot fix on its own
 /// (`failed_conflict`, `failed_description`, `failed_missing_file`) stay out.
 library;
@@ -67,7 +67,7 @@ void main() {
     );
 
     expect(
-      await repo.getPendingUploads(),
+      await repo.getPendingUploadsOf('A'),
       isEmpty,
       reason:
           'failed_exhausted is out of the queue until something requeues it',
@@ -75,7 +75,9 @@ void main() {
 
     expect(await repo.requeueFailedUploads('proj-1', 'A'), 1);
 
-    expect((await repo.getPendingUploads()).map((r) => r.id), ['exhausted']);
+    expect((await repo.getPendingUploadsOf('A')).map((r) => r.id), [
+      'exhausted',
+    ]);
   });
 
   test('a recording the server refused is put back in the queue', () async {
@@ -85,11 +87,11 @@ void main() {
       retryCount: kMaxUploadRetries,
     );
 
-    expect(await repo.getPendingUploads(), isEmpty);
+    expect(await repo.getPendingUploadsOf('A'), isEmpty);
 
     expect(await repo.requeueFailedUploads('proj-1', 'A'), 1);
 
-    expect((await repo.getPendingUploads()).map((r) => r.id), ['refused']);
+    expect((await repo.getPendingUploadsOf('A')).map((r) => r.id), ['refused']);
   });
 
   test('a failed recording is handed a fresh budget and no backoff', () async {

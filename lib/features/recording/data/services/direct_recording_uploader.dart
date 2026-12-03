@@ -3,15 +3,19 @@ import 'package:http/http.dart' as http;
 
 import '../../../../core/config/url_policy.dart';
 import '../../../../core/database/app_database.dart';
-import '../../../../core/errors/app_exception.dart' show ConflictException;
+import '../../../../core/errors/app_exception.dart'
+    show AppException, ConflictException;
 import '../../../../core/network/authenticated_client.dart';
-import '../../../../core/network/error_boundary.dart' show throwForResponse;
+import '../../../../core/network/error_boundary.dart'
+    show guard, throwForResponse;
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/platform/file_source.dart';
 import '../../../../core/serialization/safe_read.dart';
 import '../../../../core/util/crc32c.dart';
 import '../../../../core/util/crc32c_async.dart';
 import '../../../sync/data/services/resumable_upload_service.dart';
+import '../../domain/entities/pending_metadata_field.dart';
+import '../../domain/entities/update_recording_request.dart';
 import '../../domain/own_server_recording.dart';
 import '../../domain/repositories/recording_api_repository.dart';
 import '../repositories/local_recording_repository.dart';
@@ -84,8 +88,9 @@ class DirectRecordingUploader {
     required FileSource source,
     required DirectUploadMetadata meta,
     void Function(int sent, int total)? onProgress,
+    void Function()? onDetailsNotSaved,
   }) async {
-    final serverId = await _createMetadata(meta);
+    final (id: serverId, :change) = await _createMetadata(meta);
 
     if (source.length < _smallFileThreshold) {
       await _uploadSingleShot(serverId: serverId, source: source, meta: meta);
@@ -97,11 +102,55 @@ class DirectRecordingUploader {
         onProgress: onProgress,
       );
     }
+    if (change != null) {
+      await _sendDetails(serverId, change, onDetailsNotSaved);
+    }
 
     return serverId;
   }
 
-  Future<String> _createMetadata(DirectUploadMetadata meta) async {
+  Future<void> _sendDetails(
+    String serverId,
+    UpdateRecordingRequest change,
+    void Function()? onDetailsNotSaved,
+  ) async {
+    try {
+      final outcome = await guard(
+        () => _recordingApi
+            .updateRecording(serverId, change)
+            .timeout(_apiTimeout),
+      );
+      if (!outcome.success) onDetailsNotSaved?.call();
+    } on AppException {
+      onDetailsNotSaved?.call();
+    }
+  }
+
+  UpdateRecordingRequest? _changeOf(
+    Map<String, dynamic> sent,
+    Set<PendingMetadataField> owed,
+  ) {
+    if (owed.isEmpty) return null;
+    String? owedValue(PendingMetadataField field, String key) =>
+        owed.contains(field) ? sent[key] as String? : null;
+    return UpdateRecordingRequest(
+      description: owedValue(PendingMetadataField.description, 'description'),
+      genreId: owedValue(PendingMetadataField.genre, 'genre_id'),
+      subcategoryId: owedValue(
+        PendingMetadataField.subcategory,
+        'subcategory_id',
+      ),
+      registerId: owedValue(PendingMetadataField.register, 'register_id'),
+      clearSecondary: owed.contains(PendingMetadataField.secondary),
+      storytellerId: owed.contains(PendingMetadataField.storyteller)
+          ? owedValue(PendingMetadataField.storyteller, 'storyteller_id') ?? ''
+          : null,
+    );
+  }
+
+  Future<({String id, UpdateRecordingRequest? change})> _createMetadata(
+    DirectUploadMetadata meta,
+  ) async {
     final createBody = <String, dynamic>{
       'project_id': meta.projectId,
       'genre_id': meta.genreId,
@@ -139,7 +188,10 @@ class DirectRecordingUploader {
       if (own == null) {
         throw const ConflictException(code: kDuplicateRecordingTitleCode);
       }
-      return own.id;
+      return (
+        id: own.id,
+        change: _changeOf(createBody, detailsToChange(createBody, own)),
+      );
     }
     // Shared status table: 4xx (validation 422) -> non-retryable typed
     // failure, 5xx -> retryable ServerException.
@@ -147,7 +199,7 @@ class DirectRecordingUploader {
       throwForResponse(createResponse);
     }
     final createData = decodeObject(createResponse);
-    return readString(createData, 'id');
+    return (id: readString(createData, 'id'), change: null);
   }
 
   Future<void> _uploadSingleShot({
