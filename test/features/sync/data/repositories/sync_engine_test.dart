@@ -15,6 +15,7 @@ import 'package:oral_collector/core/config/upload_retry_policy.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/data/services/upload_downloader.dart';
@@ -140,6 +141,7 @@ void main() {
     registerFallbackValue(FakeLocalRecordingsCompanion());
     registerFallbackValue(makeRecording(id: 'fallback', localFilePath: ''));
     registerFallbackValue('');
+    registerFallbackValue(<PendingMetadataField>{});
   });
 
   setUp(() {
@@ -169,6 +171,13 @@ void main() {
     when(
       () => mockRepo.oweEditsSince(any(), editedBy: any(named: 'editedBy')),
     ).thenAnswer((_) async => false);
+    when(
+      () => mockRepo.markMetadataPending(
+        any(),
+        any(),
+        editedBy: any(named: 'editedBy'),
+      ),
+    ).thenAnswer((_) async {});
     when(
       () => mockRepo.getRecordingByServerId(any()),
     ).thenAnswer((_) async => null);

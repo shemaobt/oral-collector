@@ -565,6 +565,13 @@ class SyncEngineImpl implements SyncEngine {
       );
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
+        final owed = detailsToChange(body, own);
+        await _recordingRepo.markMetadataPending(
+          recording.id,
+          owed,
+          editedBy: sender,
+        );
+        _createLeftEditsOwed |= owed.isNotEmpty;
         return (id: own.id, flags: own.reviewFlags, title: title);
       }
       final automatic = recording.automaticTitle;

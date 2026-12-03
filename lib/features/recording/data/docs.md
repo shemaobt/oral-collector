@@ -234,7 +234,10 @@ Path: @/lib/features/recording/data
   (ENG-3288):** the uploader adopts the holder `findOwnServerRecording` finds
   and sends the audio into it. Since ENG-3381 that holder may also be one a
   cut send left `uploading` or `upload_failed` with no audio, as on the phone
-  (`@/lib/features/sync/docs.md`).
+  (`@/lib/features/sync/docs.md`). After its audio is confirmed, the details
+  of this attempt that differ from it go up through the same edit call the
+  detail screen uses; a refused edit leaves the recording sent and calls
+  `onDetailsNotSaved`, which the screens show as a failed notice.
   **A 409 is only a taken title when it comes from the create call.** The
   backend deduplicates `POST /api/oc/recordings` on `(project_id, title)`, so
   that one 409 is a name clash the user can resolve by renaming; it is tagged

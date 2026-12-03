@@ -642,8 +642,10 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
         mimeType: _mimeForFormat(widget.result.format),
       );
 
+      var detailsSaved = true;
       final serverId = await uploader.upload(
         source: source,
+        onDetailsNotSaved: () => detailsSaved = false,
         meta: DirectUploadMetadata(
           projectId: projectId,
           genreId: widget.genreId,
@@ -704,7 +706,15 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
 
       if (mounted) {
         unawaited(HapticFeedback.mediumImpact());
-        showQuickNotice(context, l10n.recording_saved);
+        if (detailsSaved) {
+          showQuickNotice(context, l10n.recording_saved);
+        } else {
+          showQuickNotice(
+            context,
+            l10n.recording_updateFailed,
+            tone: QuickNoticeTone.failed,
+          );
+        }
         context.go('/home');
       }
     } catch (e) {

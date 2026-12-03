@@ -495,6 +495,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             repo: repo,
             uploader: uploader,
             compress: compress,
+            onDetailsNotSaved: () => notice.show(
+              l10n.recording_updateFailed,
+              tone: QuickNoticeTone.failed,
+            ),
           ),
           onProgress: (count) {
             if (mounted) setState(() => _saveProgress = count);
@@ -536,6 +540,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     required LocalRecordingRepository repo,
     required DirectRecordingUploader uploader,
     required Future<bool> Function(String input, String output) compress,
+    required void Function() onDetailsNotSaved,
   }) async {
     String savedFilePath = entry.path;
     int fileSizeBytes = entry.sizeBytes;
@@ -559,6 +564,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
       await uploader.upload(
         source: source,
+        onDetailsNotSaved: onDetailsNotSaved,
         meta: DirectUploadMetadata(
           projectId: projectId,
           genreId: entry.genreId!,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/own_server_recording.dart';
@@ -83,6 +84,27 @@ void main() {
         'uploading': true,
         'upload_failed': true,
       },
+    );
+  });
+
+  test('only a cut-short recording owes the details of this attempt', () {
+    ServerRecording heldIn(String uploadStatus) => ServerRecording(
+      id: 'srv-1',
+      projectId: 'proj-1',
+      genreId: 'g-old',
+      durationSeconds: 1,
+      fileSizeBytes: 10,
+      format: 'm4a',
+      uploadStatus: uploadStatus,
+      cleaningStatus: 'none',
+      recordedAt: DateTime.utc(2026, 4, 16),
+    );
+    const sent = {'genre_id': 'g-new'};
+
+    expect(detailsToChange(sent, heldIn('local')), isEmpty);
+    expect(
+      detailsToChange(sent, heldIn('uploading')),
+      contains(PendingMetadataField.genre),
     );
   });
 }
