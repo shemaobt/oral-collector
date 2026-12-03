@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/router/navigation.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
@@ -11,6 +12,7 @@ import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_tick.dart';
+import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/pinned_foot.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/screen_foot.dart';
@@ -49,6 +51,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
   StorytellerSex? _sex;
   bool _acceptanceChecked = false;
   bool _isSaving = false;
+  bool _refused = false;
 
   @override
   void initState() {
@@ -108,7 +111,10 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      setState(() => _refused = true);
+      return;
+    }
 
     setState(() => _isSaving = true);
 
@@ -142,7 +148,10 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
         );
       }
       if (!mounted) return;
-      if (ref.read(projectStorytellersNotifierProvider).error != null) {
+      final error = ref.read(projectStorytellersNotifierProvider).error;
+      if (error != null && widget.isEdit) {
+        showErrorNotice(context, error);
+      } else if (error != null) {
         showQuickNotice(
           context,
           AppLocalizations.of(context).projectSettings_saveFailed,
@@ -173,9 +182,17 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, _partGap, 16, 16),
+                padding: const EdgeInsets.fromLTRB(
+                  SpacingScale.s16,
+                  _partGap,
+                  SpacingScale.s16,
+                  SpacingScale.s16,
+                ),
                 child: Form(
                   key: _formKey,
+                  autovalidateMode: _refused
+                      ? AutovalidateMode.always
+                      : AutovalidateMode.disabled,
                   onChanged: () => setState(() {}),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

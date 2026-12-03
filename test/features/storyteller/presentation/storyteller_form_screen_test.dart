@@ -1,10 +1,13 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 import 'package:oral_collector/shared/widgets/app_field.dart';
 
@@ -31,6 +34,36 @@ class _FullPhone extends LocalStorytellerRepository {
     Storyteller storyteller, {
     String syncStatus = 'local',
   }) async => throw Exception('disk full');
+}
+
+class _Offline extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() => ProjectStorytellersState(
+    projectId: 'p1',
+    storytellers: [
+      Storyteller(
+        id: 's1',
+        projectId: 'p1',
+        name: 'Ana Mbala',
+        sex: StorytellerSex.female,
+        externalAcceptanceConfirmed: true,
+        createdAt: DateTime(2026),
+      ),
+    ],
+  );
+
+  @override
+  Future<Storyteller?> update(
+    String id, {
+    String? name,
+    StorytellerSex? sex,
+    int? age,
+    String? location,
+    String? dialect,
+  }) async {
+    state = state.copyWith(error: const NetworkException());
+    return null;
+  }
 }
 
 Future<LocalStorytellerRepository> _openForm(
@@ -79,6 +112,7 @@ void main() {
 
     final [saved] = await phone.getPendingSyncs();
     expect(saved.name, 'Beto Nzinga');
+    expect(saved.sex, 'female');
     expect(saved.syncStatus, 'local');
     expect(saved.externalAcceptanceConfirmed, isTrue);
     expect(find.byType(StorytellerFormScreen), findsNothing);
@@ -100,6 +134,26 @@ void main() {
     expect(find.text('Could not save. Try again.'), findsOneWidget);
     expect(find.byType(StorytellerFormScreen), findsOneWidget);
     expect(find.text('Beto Nzinga'), findsOneWidget);
+    await settle(tester);
+  });
+
+  testWidgets('an edit that fails offline still says there is no connection', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      at: '/project/p1/storytellers/s1/edit',
+      overrides: [
+        projectStorytellersNotifierProvider.overrideWith(_Offline.new),
+      ],
+    );
+
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.textContaining('connection'), findsOneWidget);
+    expect(find.text('Could not save. Try again.'), findsNothing);
     await settle(tester);
   });
 
@@ -129,6 +183,10 @@ void main() {
 
     expect(find.text('Write an age between 1 and 120.'), findsOneWidget);
     expect(await phone.getPendingSyncs(), isEmpty);
+
+    await tester.enterText(_age, '72');
+    await settle(tester);
+    expect(find.text('Write an age between 1 and 120.'), findsNothing);
   });
 
   testWidgets('the explanation of consent opens and «Got it» loses nothing', (
