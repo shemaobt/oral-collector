@@ -22,6 +22,7 @@ import 'package:oral_collector/features/recording/domain/entities/recording_filt
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/filter_storytellers.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
@@ -658,4 +659,140 @@ void main() {
       expect(offered(tester), [_l10n.filters_anyStoryteller, 'Dona Natalina']);
     });
   });
+
+  group('the storytellers offered after the list is narrowed', () {
+    const three = ['Dona Iraci', 'Seu Antônio', 'Seu Joaquim'];
+
+    Future<(ProviderContainer, _SwitchingProject)> openList(
+      WidgetTester tester,
+    ) async {
+      final project = _SwitchingProject();
+      await pumpAtTextScale(
+        tester,
+        size: const Size(1280, 900),
+        overrides: [
+          ..._overrides(online: true),
+          recordingApiRepositoryProvider.overrideWithValue(_ToldApi()),
+          projectNotifierProvider.overrideWith(() => project),
+          roleNotifierProvider.overrideWith(() => _RoleAt(manager: false)),
+          isWebPlatformProvider.overrideWithValue(true),
+          metadataOutboxProvider.overrideWith((_) => const Stream.empty()),
+          unsettledUploadsProvider.overrideWith((_) => const Stream.empty()),
+        ],
+        child: const RecordingsListScreen(),
+      );
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(RecordingsListScreen)),
+      );
+      return (container, project);
+    }
+
+    RecordingsListNotifier list(ProviderContainer c) =>
+        c.read(recordingsListNotifierProvider.notifier);
+
+    List<String> names(ProviderContainer c) => [
+      for (final s in c.read(filterStorytellersProvider)) s.name,
+    ];
+
+    for (final (what, filter) in [
+      ('a storyteller', (storytellerId: 'Dona Iraci', genreId: null)),
+      ('a genre', (storytellerId: null, genreId: 'g2')),
+    ]) {
+      testWidgets('stay the same with $what chosen', (tester) async {
+        final (container, _) = await openList(tester);
+        await list(container).applyFilter((
+          genreId: filter.genreId,
+          subcategoryId: null,
+          storytellerId: filter.storytellerId,
+          userId: null,
+          onlyNeedsCleaning: false,
+        ));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(ActiveFilterLine));
+        await tester.pumpAndSettle();
+
+        final chips = tester.widgetList<AppFilterChoice>(
+          find.descendant(
+            of: find.byType(RecordingsFilterSheet),
+            matching: find.byType(AppFilterChoice),
+          ),
+        );
+        expect(
+          [for (final c in chips) c.label],
+          [_l10n.filters_anyStoryteller, ...three],
+        );
+        expect(
+          [
+            for (final c in chips)
+              if (c.chosen) c.label,
+          ],
+          [filter.storytellerId ?? _l10n.filters_anyStoryteller],
+        );
+      });
+    }
+
+    testWidgets('stay the same under a search', (tester) async {
+      final (container, _) = await openList(tester);
+      list(container).setSearchQuery('natalina');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      expect(names(container), three);
+    });
+
+    testWidgets('are the narrowed list\'s in a project never read whole', (
+      tester,
+    ) async {
+      final (container, project) = await openList(tester);
+      await list(container).setGenreFilter('g2');
+      project.open('p2');
+      await tester.pumpAndSettle();
+
+      expect(names(container), ['Dona Teresa']);
+    });
+  });
+}
+
+class _SwitchingProject extends _FakeProjectNotifier {
+  void open(String id) => state = ProjectState(
+    activeProject: Project(id: id, name: id, languageId: 'l1'),
+  );
+}
+
+class _ToldApi extends _FakeApi {
+  @override
+  Future<List<ServerRecording>> listRecordings(
+    String projectId, {
+    int offset = 0,
+    int limit = 50,
+    String? title,
+    String? uploadStatus,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async => [
+    for (final (teller, genre, day) in [
+      ('Dona Iraci', 'g1', 9),
+      ('Seu Antônio', 'g1', 7),
+      ('Seu Joaquim', 'g1', 5),
+      ('Dona Teresa', 'g2', 1),
+    ])
+      if ((filter.storytellerId ?? teller) == teller &&
+          (filter.genreId ?? genre) == genre &&
+          teller.toLowerCase().contains(search))
+        ServerRecording(
+          id: '$projectId-$day',
+          projectId: projectId,
+          genreId: genre,
+          storytellerId: teller,
+          storytellerName: teller,
+          durationSeconds: 30,
+          fileSizeBytes: 1,
+          format: 'm4a',
+          uploadStatus: 'uploaded',
+          cleaningStatus: 'none',
+          recordedAt: DateTime(2026, 1, day),
+        ),
+  ];
 }

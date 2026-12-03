@@ -14,7 +14,9 @@ final filterStorytellersProvider =
       }
       final rows = [
         ...ref.watch(
-          recordingsListNotifierProvider.select((s) => s.recordings),
+          recordingsListNotifierProvider.select(
+            (s) => s.unnarrowed ?? s.recordings,
+          ),
         ),
       ]..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
       return {

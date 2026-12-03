@@ -252,6 +252,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final answered = _answered;
     final sameProject = _numbersAsked == (projectId, _viewer);
     _numbersAsked = (projectId, _viewer);
+    if (!sameProject) state = state.copyWith(clearUnnarrowed: true);
     if (state.view == RecordingsView.waiting) {
       state = state.copyWith(
         device: sameProject ? null : const [],
@@ -328,6 +329,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         searchAnswered: question.search,
       );
       _keepUnsearched(question);
+      _keepUnnarrowed(question);
     } catch (e, st) {
       _reportUnexpected(e, st);
       final local = await _loadLocal(projectId);
@@ -466,7 +468,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         isLoadingMore: false,
         hasMore: hasMore,
       );
-      if (_answered case final question?) _keepUnsearched(question);
+      if (_answered case final question?) {
+        _keepUnsearched(question);
+        _keepUnnarrowed(question);
+      }
     } catch (e, st) {
       _reportUnexpected(e, st);
       if (gen != _fetchGeneration) return;
@@ -483,6 +488,15 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
           if (r.serverUploadStatus != null) r,
       ],
     );
+  }
+
+  void _keepUnnarrowed(_Question question) {
+    if (question.filter != noRecordingFilter ||
+        question.anyMissing ||
+        question.search.isNotEmpty) {
+      return;
+    }
+    state = state.copyWith(unnarrowed: state.recordings);
   }
 
   List<LocalRecordingEntity>? _withPagesHeld(
