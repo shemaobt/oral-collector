@@ -482,7 +482,6 @@
   "profile_account": "Akun",
   "profile_logOut": "Keluar",
   "profile_deleteAccount": "Hapus akun",
-  "profile_deleteAccountConfirm": "Konfirmasi Penghapusan",
   "profile_deleteAccountTitle": "Hapus akun Anda?",
   "profile_deleteAccountFailed": "Akun tidak bisa dihapus. Coba lagi.",
   "profile_deleteAccountWarning": "Tindakan ini bersifat permanen dan tidak dapat dibatalkan. Akun Anda akan dihapus, tetapi rekaman yang telah diunggah akan dipertahankan untuk proyek bahasa.",

@@ -2744,12 +2744,6 @@ abstract class AppLocalizations {
   /// **'Delete account'**
   String get profile_deleteAccount;
 
-  /// No description provided for @profile_deleteAccountConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm Deletion'**
-  String get profile_deleteAccountConfirm;
-
   /// No description provided for @profile_deleteAccountTitle.
   ///
   /// In en, this message translates to:

@@ -1632,9 +1632,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_deleteAccount => 'खाता हटाएं';
 
   @override
-  String get profile_deleteAccountConfirm => 'हटाने की पुष्टि करें';
-
-  @override
   String get profile_deleteAccountTitle => 'अपना खाता हटाएं?';
 
   @override

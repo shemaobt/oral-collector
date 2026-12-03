@@ -14,6 +14,7 @@ import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
 
 import '../../../support/router_app.dart';
@@ -45,7 +46,7 @@ Future<void> _quiet(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
-final _deleteButton = find.widgetWithText(FilledButton, 'Excluir');
+final _deleteButton = find.widgetWithText(AppButton, 'Excluir conta');
 
 void main() {
   late AppDatabase db;
@@ -90,7 +91,7 @@ void main() {
   }
 
   Future<void> toTheWord(WidgetTester tester, String typed) async {
-    await tester.tap(find.text('Confirmar Exclusao'));
+    await tester.tap(find.text('Continuar'));
     await _quiet(tester);
     await tester.enterText(find.byType(TextField), typed);
     await _quiet(tester);
@@ -104,17 +105,40 @@ void main() {
     expect(path(app), '/profile');
   }
 
-  testWidgets('the word deletes the account and lands on sign-in', (
+  testWidgets('«EXCLUI» leaves «Excluir conta» off and the person signed in', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
+    final app = await profile(tester);
+    await toTheWord(tester, 'EXCLUI');
+
+    expect(
+      tester.getSemantics(_deleteButton),
+      isSemantics(isButton: true, isEnabled: false),
+    );
+    await tester.tap(_deleteButton, warnIfMissed: false);
+    await _quiet(tester);
+
+    expectStillSignedInOnProfile(app);
+    semantics.dispose();
+  });
+
+  testWidgets('« excluir » lights «Excluir conta», which deletes the account '
+      'and lands on sign-in', (tester) async {
+    final semantics = tester.ensureSemantics();
     final app = await profile(tester);
     await toTheWord(tester, ' excluir ');
 
+    expect(
+      tester.getSemantics(_deleteButton),
+      isSemantics(isButton: true, isEnabled: true),
+    );
     await tester.tap(_deleteButton);
     await _quiet(tester);
 
     expect(app.read(authNotifierProvider).isAuthenticated, isFalse);
     expect(path(app), '/login');
+    semantics.dispose();
   });
 
   testWidgets('a refused delete stays on Profile, signed in, and says so', (
@@ -131,5 +155,31 @@ void main() {
       find.text('Não deu para excluir a conta. Tente de novo.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('«Cancelar» in the first question changes nothing', (
+    tester,
+  ) async {
+    final app = await profile(tester);
+
+    await tester.tap(find.text('Cancelar'));
+    await _quiet(tester);
+
+    expectStillSignedInOnProfile(app);
+    expect(find.text('Excluir sua conta?'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('«Cancelar» in the question with the field changes nothing', (
+    tester,
+  ) async {
+    final app = await profile(tester);
+    await toTheWord(tester, 'EXCLUIR');
+
+    await tester.tap(find.text('Cancelar'));
+    await _quiet(tester);
+
+    expectStillSignedInOnProfile(app);
+    expect(find.byType(TextField), findsNothing);
   });
 }

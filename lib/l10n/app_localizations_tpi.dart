@@ -1615,9 +1615,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_deleteAccount => 'Rausim akaun';
 
   @override
-  String get profile_deleteAccountConfirm => 'Orait Long Rausim';
-
-  @override
   String get profile_deleteAccountTitle => 'Rausim akaun bilong yu?';
 
   @override

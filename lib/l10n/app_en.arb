@@ -920,7 +920,6 @@
   "profile_account": "Account",
   "profile_logOut": "Log Out",
   "profile_deleteAccount": "Delete account",
-  "profile_deleteAccountConfirm": "Confirm Deletion",
   "profile_deleteAccountTitle": "Delete your account?",
   "profile_deleteAccountFailed": "Couldn't delete the account. Try again.",
   "profile_deleteAccountWarning": "This action is permanent and cannot be undone. Your account will be deleted, but your uploaded recordings will be preserved for the language projects.",

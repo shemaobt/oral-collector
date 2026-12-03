@@ -511,7 +511,6 @@
   "profile_account": "Conta",
   "profile_logOut": "Sair",
   "profile_deleteAccount": "Excluir conta",
-  "profile_deleteAccountConfirm": "Confirmar Exclusao",
   "profile_deleteAccountTitle": "Excluir sua conta?",
   "profile_deleteAccountFailed": "Não deu para excluir a conta. Tente de novo.",
   "profile_deleteAccountWarning": "Não dá para desfazer. Sua conta some, mas as gravações que você já enviou ficam nos projetos.",

@@ -482,7 +482,6 @@
   "profile_account": "Akaun",
   "profile_logOut": "Lusim",
   "profile_deleteAccount": "Rausim akaun",
-  "profile_deleteAccountConfirm": "Orait Long Rausim",
   "profile_deleteAccountTitle": "Rausim akaun bilong yu?",
   "profile_deleteAccountFailed": "I no inap rausim akaun. Traim gen.",
   "profile_deleteAccountWarning": "Dispela samting i stap oltaim na yu no inap senisim bek. Akaun bilong yu bai lus, tasol ol rekoding yu bin salim bai stap yet long ol projek bilong tok ples.",

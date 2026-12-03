@@ -482,7 +482,6 @@
   "profile_account": "Compte",
   "profile_logOut": "Se Déconnecter",
   "profile_deleteAccount": "Supprimer le compte",
-  "profile_deleteAccountConfirm": "Confirmer la Suppression",
   "profile_deleteAccountTitle": "Supprimer votre compte ?",
   "profile_deleteAccountFailed": "Impossible de supprimer le compte. Réessayez.",
   "profile_deleteAccountWarning": "Cette action est permanente et irréversible. Votre compte sera supprimé, mais vos enregistrements téléchargés seront conservés pour les projets linguistiques.",

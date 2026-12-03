@@ -1572,9 +1572,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_deleteAccount => '계정 삭제';
 
   @override
-  String get profile_deleteAccountConfirm => '삭제 확인';
-
-  @override
   String get profile_deleteAccountTitle => '계정을 삭제할까요?';
 
   @override
