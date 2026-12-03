@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/project_member.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
@@ -22,14 +25,41 @@ class _Online extends SyncNotifier {
   SyncState build() => const SyncState(isOnline: true);
 }
 
-ProjectMember _member(String userId, String email, [String? name]) =>
-    ProjectMember(
-      id: 'access-$userId',
-      projectId: 'p1',
-      userId: userId,
-      email: email,
-      displayName: name,
-    );
+ProjectMember _member(
+  String userId,
+  String email, [
+  String? name,
+  String role = 'member',
+]) => ProjectMember(
+  id: 'access-$userId',
+  projectId: 'p1',
+  userId: userId,
+  email: email,
+  displayName: name,
+  role: role,
+);
+
+class _Admin extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(
+      id: 'marta',
+      email: 'marta@exemplo.org',
+      isPlatformAdmin: true,
+    ),
+  );
+}
+
+final _mixed = [
+  _marta,
+  _member('mem', 'mem@x.org', 'Membro', 'member'),
+  _member('fac', 'fac@x.org', 'Facilitador', 'facilitator'),
+  _member('men', 'men@x.org', 'Mentor', 'mentor'),
+  _member('ger', 'ger@x.org', 'Gerente', 'manager'),
+  _member('out', 'out@x.org', 'Outro', 'observer'),
+];
+
+Finder _takeOut(String name) => find.bySemanticsLabel('Tirar $name da equipe');
 
 final _marta = _member('marta', 'marta@exemplo.org', 'Marta Souza');
 final _paulo = _member('paulo', 'paulo@exemplo.org', 'Paulo Kaingang');
@@ -41,6 +71,8 @@ Future<void> _pump(
   WidgetTester tester, {
   required bool canManage,
   List<ProjectMember>? members,
+  bool admin = false,
+  VoidCallback? onInvite,
 }) async {
   when(
     () => _repo.listMembers('p1'),
@@ -49,7 +81,9 @@ Future<void> _pump(
     overrides: [
       projectRepositoryProvider.overrideWithValue(_repo),
       syncNotifierProvider.overrideWith(_Online.new),
-      signedInAs('marta'),
+      admin
+          ? authNotifierProvider.overrideWith(_Admin.new)
+          : signedInAs('marta'),
     ],
   );
   addTearDown(container.dispose);
@@ -65,7 +99,7 @@ Future<void> _pump(
           body: MemberList(
             projectId: 'p1',
             canManage: canManage,
-            onInvite: () {},
+            onInvite: onInvite ?? () {},
             onRemove: (_) {},
           ),
         ),
@@ -140,5 +174,48 @@ void main() {
     expect(find.text('Ainda não há ninguém na equipe.'), findsOneWidget);
     expect(find.text('Marta Souza (você)'), findsNothing);
     expect(find.text('Convidar'), findsOneWidget);
+  });
+
+  testWidgets('a manager takes out only whom the server lets them', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, canManage: true, members: _mixed);
+
+    expect(find.text('Tirar'), findsNWidgets(3));
+    for (final name in ['Membro', 'Facilitador', 'Mentor']) {
+      expect(_takeOut(name), findsOneWidget);
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('a platform admin takes out anyone but themselves', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, canManage: true, members: _mixed, admin: true);
+
+    expect(find.text('Tirar'), findsNWidgets(5));
+    expect(_takeOut('Marta Souza'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('a member alone in the team reads that it is empty', (
+    tester,
+  ) async {
+    await _pump(tester, canManage: false, members: [_marta]);
+
+    expect(find.text('Ainda não há ninguém na equipe.'), findsOneWidget);
+    expect(find.text('Marta Souza (você)'), findsNothing);
+    expect(find.text('Convidar'), findsNothing);
+  });
+
+  testWidgets('«Convidar» opens the invitation', (tester) async {
+    var invited = 0;
+    await _pump(tester, canManage: true, onInvite: () => invited++);
+
+    await tester.tap(find.text('Convidar'));
+
+    expect(invited, 1);
   });
 }

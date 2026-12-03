@@ -11,6 +11,7 @@ import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/section_header.dart';
+import '../../../auth/data/providers/role_provider.dart';
 import '../../domain/entities/project_member.dart';
 import '../../presentation/notifiers/member_notifier.dart';
 import 'member_tile.dart';
@@ -57,6 +58,7 @@ class MemberList extends ConsumerWidget {
   Widget _card(BuildContext context, WidgetRef ref) {
     final memberState = ref.watch(memberNotifierProvider);
     final me = ref.watch(authNotifierProvider.select((s) => s.currentUser?.id));
+    final platformAdmin = ref.watch(isPlatformAdminProvider);
     final members = memberState.members;
 
     if (memberState.isLoading && members.isEmpty) {
@@ -90,7 +92,10 @@ class MemberList extends ConsumerWidget {
             MemberTile(
               member: member,
               isSelf: member.userId == me,
-              onRemove: canManage && member.userId != me
+              onRemove:
+                  canManage &&
+                      member.userId != me &&
+                      (platformAdmin || member.managerMayTakeOut)
                   ? () => onRemove(member)
                   : null,
             ),
