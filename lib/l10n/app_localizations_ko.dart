@@ -2560,7 +2560,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_stageShortCompressing => '압축 중';
 
   @override
-  String get recording_savingPleaseWait => '녹음을 저장하는 중입니다 — 잠시만 기다려 주세요.';
+  String get recording_savedQualityReduced => '저장했어요. 음질이 떨어졌을 수 있어요.';
+
+  @override
+  String get recording_savingPleaseWait => '녹음을 저장하는 중이에요. 잠시만 기다려 주세요.';
 
   @override
   String get profile_defaultMicrophone => '기본 마이크';

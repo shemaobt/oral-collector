@@ -27,6 +27,7 @@ import 'control_button.dart';
 import 'finalizing_overlay.dart';
 import 'finalizing_status_card.dart';
 import 'finalizing_waveform.dart';
+import 'reduced_quality_notice.dart';
 import 'saving_recording_label.dart';
 import 'scrolling_waveform.dart';
 
@@ -118,6 +119,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final result = await notifier.stopRecording();
     if (!mounted) return;
     if (result != null) {
+      noticeReducedQuality(context, result);
       widget.onRecordingComplete(result);
     }
   }
@@ -267,6 +269,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(recordingSessionNotifierProvider.notifier).acknowledgeAutoStop();
+      noticeReducedQuality(context, result);
       widget.onRecordingComplete(result);
     });
   }

@@ -2642,8 +2642,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_stageShortCompressing => 'PRESIM';
 
   @override
+  String get recording_savedQualityReduced =>
+      'Em i sevim pinis. Ating saun i no gutpela olsem bipo.';
+
+  @override
   String get recording_savingPleaseWait =>
-      'Wok long sevim rekoding bilong yu — plis wet liklik.';
+      'Mipela i sevim rekoding. Wet liklik.';
 
   @override
   String get profile_defaultMicrophone => 'Defolt maikrofon';

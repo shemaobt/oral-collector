@@ -2651,8 +2651,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_stageShortCompressing => 'MENGOMPRES';
 
   @override
+  String get recording_savedQualityReduced =>
+      'Tersimpan. Kualitas suara mungkin menurun.';
+
+  @override
   String get recording_savingPleaseWait =>
-      'Menyimpan rekaman Anda — mohon tunggu sebentar.';
+      'Menyimpan rekaman. Tunggu sebentar.';
 
   @override
   String get profile_defaultMicrophone => 'Mikrofon default';

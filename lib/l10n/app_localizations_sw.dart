@@ -2659,8 +2659,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_stageShortCompressing => 'KUBANA';
 
   @override
-  String get recording_savingPleaseWait =>
-      'Inahifadhi rekodi yako — tafadhali subiri kidogo.';
+  String get recording_savedQualityReduced =>
+      'Imehifadhiwa. Huenda sauti imepoteza ubora.';
+
+  @override
+  String get recording_savingPleaseWait => 'Inahifadhi rekodi. Subiri kidogo.';
 
   @override
   String get profile_defaultMicrophone => 'Maikrofoni chaguomsingi';

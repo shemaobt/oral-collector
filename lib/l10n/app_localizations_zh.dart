@@ -2542,7 +2542,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_stageShortCompressing => '压缩中';
 
   @override
-  String get recording_savingPleaseWait => '正在保存您的录音，请稍候。';
+  String get recording_savedQualityReduced => '已保存。音质可能有所下降。';
+
+  @override
+  String get recording_savingPleaseWait => '正在保存录音，请稍等。';
 
   @override
   String get profile_defaultMicrophone => '默认麦克风';

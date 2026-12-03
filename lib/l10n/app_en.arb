@@ -1408,7 +1408,11 @@
   "@recording_stageShortCompressing": {
     "description": "Short uppercase tag — compressing audio stage"
   },
-  "recording_savingPleaseWait": "Saving your recording — please wait a moment.",
+  "recording_savedQualityReduced": "Saved. The sound may have lost quality.",
+  "@recording_savedQualityReduced": {
+    "description": "Quick notice when a stopped recording was saved with reduced sound quality"
+  },
+  "recording_savingPleaseWait": "Saving the recording. Wait a moment.",
   "@recording_savingPleaseWait": {
     "description": "Snackbar shown when the user taps a navigation tab while audio is being finalized"
   },

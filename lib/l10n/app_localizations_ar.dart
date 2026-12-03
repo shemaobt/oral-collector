@@ -2659,8 +2659,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_stageShortCompressing => 'الضغط';
 
   @override
-  String get recording_savingPleaseWait =>
-      'جارٍ حفظ تسجيلك — يرجى الانتظار لحظة.';
+  String get recording_savedQualityReduced =>
+      'تم الحفظ. ربما فقد الصوت بعض جودته.';
+
+  @override
+  String get recording_savingPleaseWait => 'جارٍ حفظ التسجيل. انتظر قليلاً.';
 
   @override
   String get profile_defaultMicrophone => 'الميكروفون الافتراضي';
