@@ -1512,7 +1512,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ملفات صوتية للإرسال',
+      other: '$count ملف صوتي للإرسال',
+      many: '$count ملفًا صوتيًا للإرسال',
+      few: '$count ملفات صوتية للإرسال',
+      two: 'ملفان صوتيان للإرسال',
       one: 'ملف صوتي واحد للإرسال',
     );
     return '$_temp0';
@@ -1547,7 +1550,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ملفات صوتية',
+      other: '$count ملف صوتي',
+      many: '$count ملفًا صوتيًا',
+      few: '$count ملفات صوتية',
+      two: 'ملفان صوتيان',
       one: 'ملف صوتي واحد',
     );
     return '$_temp0';
@@ -1562,7 +1568,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'إرسال $count ملفات صوتية',
+      other: 'إرسال $count ملف صوتي',
+      many: 'إرسال $count ملفًا صوتيًا',
+      few: 'إرسال $count ملفات صوتية',
+      two: 'إرسال ملفين صوتيين',
       one: 'إرسال ملف صوتي واحد',
     );
     return '$_temp0';
@@ -1577,7 +1586,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ملفات صوتية بلا وصف.',
+      other: '$count ملف صوتي بلا وصف.',
+      many: '$count ملفًا صوتيًا بلا وصف.',
+      few: '$count ملفات صوتية بلا وصف.',
+      two: 'ملفان صوتيان بلا وصف.',
       one: 'ملف صوتي واحد بلا وصف.',
     );
     return '$_temp0';
