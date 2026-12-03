@@ -74,36 +74,18 @@ void main() {
   });
 
   group('a sent recording says when it was sent', () {
-    DateTime afternoon() => DateTime(2026, 12, 2, 15);
+    for (final (name, sentAt, line) in [
+      ('hours ago', DateTime(2026, 12, 2, 13).toUtc(), 'Sent · 2 h ago'),
+      ('days ago, by its date', DateTime(2026, 11, 3, 9), 'Sent · Nov 3'),
+      ('alone when the time is unknown', null, 'Sent'),
+    ]) {
+      testWidgets(name, (tester) async {
+        final recording = _recording(DateTime(2026, 11, 2), uploadedAt: sentAt);
+        await _pump(tester, recording, now: () => DateTime(2026, 12, 2, 15));
 
-    testWidgets('a couple of hours ago', (tester) async {
-      await _pump(
-        tester,
-        _recording(
-          DateTime(2026, 11, 23),
-          uploadedAt: DateTime(2026, 12, 2, 13).toUtc(),
-        ),
-        now: afternoon,
-      );
-
-      expect(find.text('Sent · 2 h ago'), findsOneWidget);
-    });
-
-    testWidgets('days ago, by its date', (tester) async {
-      await _pump(
-        tester,
-        _recording(DateTime(2026, 11, 2), uploadedAt: DateTime(2026, 11, 3, 9)),
-        now: afternoon,
-      );
-
-      expect(find.text('Sent · Nov 3'), findsOneWidget);
-    });
-
-    testWidgets('alone when the time is unknown', (tester) async {
-      await _pump(tester, _recording(DateTime(2026, 11, 23)));
-
-      expect(find.text(en.sendState_sent), findsOneWidget);
-    });
+        expect(find.text(line), findsOneWidget);
+      });
+    }
   });
 
   testWidgets('a recording that needs the person has no state line', (

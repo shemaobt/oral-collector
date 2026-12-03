@@ -422,14 +422,11 @@ void main() {
               genreId: 'genre-1',
               localFilePath: '/audio/$id.m4a',
               recordedAt: recordedAt,
-              title: const Value('Grandma story'),
-              automaticTitle: const Value('23 Nov, 14:32'),
               userId: const Value('author-1'),
               uploadStatus: Value(status),
               serverId: Value(serverId),
               gcsUrl: Value(serverId == null ? null : 'gs://b/$id.m4a'),
               retryCount: const Value(2),
-              lastRetryAt: Value(recordedAt),
             ),
           );
     }

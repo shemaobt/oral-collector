@@ -195,28 +195,31 @@ void main() {
     );
   }
 
-  group('the send time', () {
-    test('is the one the server answered the confirm with', () async {
-      await seedUnclassified();
+  group('the send time is', () {
+    final clock = DateTime(2026, 12, 2, 11, 40);
+    for (final (name, answer, stored) in [
+      (
+        'the confirm\'s',
+        '2026-12-02T10:15:00Z',
+        DateTime.utc(2026, 12, 2, 10, 15),
+      ),
+      ('the device clock when the confirm has none', null, clock),
+      ('the device clock when the confirm\'s does not parse', 'x', clock),
+    ]) {
+      test(name, () async {
+        await seedUnclassified();
 
-      await buildEngine(
-        const [],
-        uploadedAt: '2026-12-02T10:15:00Z',
-      ).processQueue();
+        await buildEngine(
+          const [],
+          uploadedAt: answer,
+          now: () => clock,
+        ).processQueue();
 
-      final saved = await repo.getRecordingEntityById('rec-1');
-      expect(saved!.uploadedAt!.toUtc(), DateTime.utc(2026, 12, 2, 10, 15));
-    });
-
-    test('is the device clock when the answer carries none', () async {
-      await seedUnclassified();
-      final clock = DateTime(2026, 12, 2, 11, 40);
-
-      await buildEngine(const [], now: () => clock).processQueue();
-
-      final saved = await repo.getRecordingEntityById('rec-1');
-      expect(saved!.uploadedAt, clock);
-    });
+        final saved = await repo.getRecordingEntityById('rec-1');
+        expect(saved!.uploadStatus, 'uploaded');
+        expect(saved.uploadedAt!.toUtc(), stored.toUtc());
+      });
+    }
   });
 
   test('an unclassified recording still owes a classification after its own '
