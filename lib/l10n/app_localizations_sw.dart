@@ -546,6 +546,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectSettings_team => 'Timu';
 
   @override
+  String get projectSettings_teamEmpty => 'Bado hakuna mtu kwenye timu.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (wewe)';
   }

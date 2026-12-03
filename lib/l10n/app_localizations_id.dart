@@ -538,6 +538,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get projectSettings_team => 'Tim';
 
   @override
+  String get projectSettings_teamEmpty => 'Belum ada orang di tim ini.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (Anda)';
   }

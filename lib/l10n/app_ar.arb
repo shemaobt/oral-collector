@@ -163,6 +163,7 @@
   "projectSettings_editTitle": "تعديل المشروع",
   "projectSettings_saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
   "projectSettings_team": "الفريق",
+  "projectSettings_teamEmpty": "لا يوجد أحد في الفريق بعد.",
   "projectSettings_memberYou": "{name} (أنت)",
   "projectSettings_takeOut": "إخراج",
   "projectSettings_takeOutLabel": "إخراج {name} من الفريق",

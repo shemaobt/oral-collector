@@ -218,7 +218,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final syncState = ref.watch(syncNotifierProvider);
     final l10n = AppLocalizations.of(context);
 
@@ -245,44 +244,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
             : const Center(child: CircularProgressIndicator()),
       );
     }
-
-    final teamColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              l10n.projectSettings_team,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.2,
-              ),
-            ),
-            if (_isManager)
-              TextButton.icon(
-                onPressed: _showInviteDialog,
-                icon: const Icon(LucideIcons.userPlus, size: 15),
-                label: Text(l10n.common_invite),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SpacingScale.s12,
-                    vertical: SpacingScale.s8,
-                  ),
-                  textStyle: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        MemberList(
-          projectId: widget.projectId,
-          onRemove: _isManager ? _confirmRemoveMember : null,
-        ),
-      ],
-    );
 
     final project = _project!;
     return Scaffold(
@@ -351,7 +312,12 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
               ),
             ),
             const SizedBox(height: SpacingScale.s28),
-            teamColumn,
+            MemberList(
+              projectId: widget.projectId,
+              canManage: _isManager,
+              onInvite: _showInviteDialog,
+              onRemove: _confirmRemoveMember,
+            ),
           ],
         ),
       ),

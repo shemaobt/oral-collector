@@ -540,6 +540,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get projectSettings_team => 'Tim';
 
   @override
+  String get projectSettings_teamEmpty => 'I no gat man yet long tim.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (yu)';
   }

@@ -560,6 +560,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectSettings_team => 'Équipe';
 
   @override
+  String get projectSettings_teamEmpty =>
+      'Il n’y a encore personne dans l’équipe.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (vous)';
   }

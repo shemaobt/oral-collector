@@ -170,6 +170,7 @@
   "projectSettings_editTitle": "编辑项目",
   "projectSettings_saveFailed": "保存失败。请重试。",
   "projectSettings_team": "团队",
+  "projectSettings_teamEmpty": "团队里还没有人。",
   "projectSettings_memberYou": "{name}（你）",
   "projectSettings_takeOut": "移出",
   "projectSettings_takeOutLabel": "将 {name} 移出团队",

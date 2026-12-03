@@ -64,7 +64,9 @@ Future<void> _pump(
         home: Scaffold(
           body: MemberList(
             projectId: 'p1',
-            onRemove: canManage ? (_) {} : null,
+            canManage: canManage,
+            onInvite: () {},
+            onRemove: (_) {},
           ),
         ),
       ),
@@ -94,10 +96,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Tirar Marta Souza da equipe'), findsNothing);
+    expect(find.text('Convidar'), findsOneWidget);
     semantics.dispose();
   });
 
-  testWidgets('a member sees the same people with nobody to take out', (
+  testWidgets('a member sees the same people with no way to change the team', (
     tester,
   ) async {
     await _pump(tester, canManage: false);
@@ -105,6 +108,7 @@ void main() {
     expect(find.text('Paulo Kaingang'), findsOneWidget);
     expect(find.text('paulo@exemplo.org'), findsOneWidget);
     expect(find.text('Tirar'), findsNothing);
+    expect(find.text('Convidar'), findsNothing);
   });
 
   testWidgets('a person with no name is their e-mail, and its first letter', (
@@ -126,5 +130,15 @@ void main() {
 
     expect(find.text('rui@exemplo.org'), findsOneWidget);
     expect(find.text('R'), findsOneWidget);
+  });
+
+  testWidgets('with nobody but the viewer the card says the team is empty', (
+    tester,
+  ) async {
+    await _pump(tester, canManage: true, members: [_marta]);
+
+    expect(find.text('Ainda não há ninguém na equipe.'), findsOneWidget);
+    expect(find.text('Marta Souza (você)'), findsNothing);
+    expect(find.text('Convidar'), findsOneWidget);
   });
 }

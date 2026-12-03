@@ -163,6 +163,7 @@
   "projectSettings_editTitle": "Editim projek",
   "projectSettings_saveFailed": "I no inap sevim. Traim gen.",
   "projectSettings_team": "Tim",
+  "projectSettings_teamEmpty": "I no gat man yet long tim.",
   "projectSettings_memberYou": "{name} (yu)",
   "projectSettings_takeOut": "Rausim",
   "projectSettings_takeOutLabel": "Rausim {name} long tim",

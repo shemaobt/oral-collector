@@ -527,6 +527,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectSettings_team => '팀';
 
   @override
+  String get projectSettings_teamEmpty => '아직 팀에 아무도 없습니다.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (나)';
   }

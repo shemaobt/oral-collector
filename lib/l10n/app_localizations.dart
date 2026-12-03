@@ -1076,6 +1076,12 @@ abstract class AppLocalizations {
   /// **'Team'**
   String get projectSettings_team;
 
+  /// No description provided for @projectSettings_teamEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no one in the team yet.'**
+  String get projectSettings_teamEmpty;
+
   /// No description provided for @projectSettings_memberYou.
   ///
   /// In en, this message translates to:
