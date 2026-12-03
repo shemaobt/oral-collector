@@ -413,6 +413,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final storageGuard = ref.read(storageGuardProvider);
 
     final sessionId = _newSessionId();
+    ref.read(recoveryCoordinatorProvider).spareFromStartupScan(sessionId);
     await sessionRepo.insertSession(
       RecordingSessionsCompanion.insert(
         id: sessionId,
@@ -606,6 +607,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
     final storageGuard = ref.read(storageGuardProvider);
 
+    ref.read(recoveryCoordinatorProvider).spareFromStartupScan(sessionId);
     final kept = await sessionRepo.getById(sessionId);
     _finishedBefore = kept?.finalizedAudioPath != null ? kept : null;
     if (kept?.finalizedAudioPath != null && !isContinued(kept!)) {
