@@ -1616,6 +1616,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_byShema => 'Oral Collector من Shema';
 
   @override
+  String profile_version(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
   String get profile_administration => 'الإدارة';
 
   @override

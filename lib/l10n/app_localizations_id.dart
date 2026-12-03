@@ -1592,6 +1592,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_byShema => 'Oral Collector oleh Shema';
 
   @override
+  String profile_version(String version) {
+    return 'Versi $version';
+  }
+
+  @override
   String get profile_administration => 'Administrasi';
 
   @override

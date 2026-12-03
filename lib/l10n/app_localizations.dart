@@ -2708,6 +2708,12 @@ abstract class AppLocalizations {
   /// **'Oral Collector by Shema'**
   String get profile_byShema;
 
+  /// No description provided for @profile_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String profile_version(String version);
+
   /// No description provided for @profile_administration.
   ///
   /// In en, this message translates to:

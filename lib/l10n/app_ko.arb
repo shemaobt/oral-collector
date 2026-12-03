@@ -476,6 +476,7 @@
   "profile_about": "정보",
   "profile_appVersion": "앱 버전",
   "profile_byShema": "Oral Collector, Shema 제공",
+  "profile_version": "버전 {version}",
   "profile_administration": "관리",
   "profile_adminDashboard": "관리자 대시보드",
   "profile_adminSubtitle": "시스템 통계, 프로젝트 및 장르 관리",

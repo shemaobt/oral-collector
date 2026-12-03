@@ -535,6 +535,7 @@
   "profile_about": "关于",
   "profile_appVersion": "应用版本",
   "profile_byShema": "Oral Collector 由 Shema 提供",
+  "profile_version": "版本 {version}",
   "profile_administration": "管理",
   "profile_adminDashboard": "管理面板",
   "profile_adminSubtitle": "系统统计、项目和体裁管理",
