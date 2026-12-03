@@ -220,10 +220,6 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final meta = Theme.of(
       context,
     ).textTheme.bodyMedium!.copyWith(color: colors.secondary);
-    final clock = Theme.of(context).textTheme.bodySmall!.copyWith(
-      color: colors.secondary,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
     Duration at(double f) =>
         Duration(milliseconds: (f * widget.total.inMilliseconds).round());
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -455,46 +451,16 @@ class _CutWaveCardState extends State<CutWaveCard> {
               },
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: _inset),
-            child: Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: Text(
-                    marking == null
-                        ? l10n.trim_cutStart(formatClock(at(widget.start)))
-                        : l10n.trim_stretchStarts(
-                            formatClock(at(marking.start)),
-                          ),
-                    style: clock,
-                  ),
-                ),
-                Flexible(
-                  child: Text(
-                    marking == null
-                        ? l10n.trim_cutKeeps(formatClock(widget.kept))
-                        : l10n.trim_stretchLength(
-                            formatClock(widget.markedLength),
-                          ),
-                    style: clock.copyWith(
-                      color: colors.foreground,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    marking == null
-                        ? l10n.trim_cutEnd(formatClock(at(widget.end)))
-                        : l10n.trim_stretchEnds(formatClock(at(marking.end))),
-                    style: clock,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
-            ),
+          _Times(
+            start: marking == null
+                ? l10n.trim_cutStart(formatClock(at(widget.start)))
+                : l10n.trim_stretchStarts(formatClock(at(marking.start))),
+            middle: marking == null
+                ? l10n.trim_cutKeeps(formatClock(widget.kept))
+                : l10n.trim_stretchLength(formatClock(widget.markedLength)),
+            end: marking == null
+                ? l10n.trim_cutEnd(formatClock(at(widget.end)))
+                : l10n.trim_stretchEnds(formatClock(at(marking.end))),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(_inset, 2, _inset, 0),
@@ -515,6 +481,45 @@ class _CutWaveCardState extends State<CutWaveCard> {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Times extends StatelessWidget {
+  const _Times({required this.start, required this.middle, required this.end});
+
+  final String start;
+  final String middle;
+  final String end;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final clock = Theme.of(context).textTheme.bodySmall!.copyWith(
+      color: colors.secondary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _inset),
+      child: Row(
+        spacing: 8,
+        children: [
+          Expanded(child: Text(start, style: clock)),
+          Flexible(
+            child: Text(
+              middle,
+              style: clock.copyWith(
+                color: colors.foreground,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Expanded(
+            child: Text(end, style: clock, textAlign: TextAlign.end),
           ),
         ],
       ),
