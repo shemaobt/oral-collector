@@ -26,10 +26,14 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/active_filter_line.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/filter_sheet.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
 import 'package:oral_collector/shared/widgets/app_selector.dart';
 
 import '../../../support/text_scale.dart';
@@ -148,6 +152,7 @@ Future<void> pumpList(
   double scale = 1.0,
   bool web = false,
   Size size = kPhoneSize,
+  List<Override> extra = const [],
 }) async {
   await pumpAtTextScale(
     tester,
@@ -161,6 +166,7 @@ Future<void> pumpList(
       recordingsListNotifierProvider.overrideWith(
         () => _SettledListNotifier(listState),
       ),
+      ...extra,
     ],
     child: RecordingsListScreen(initialReviewFlag: flag),
   );
@@ -564,6 +570,92 @@ void main() {
 
       expect(find.text(_l10n.recordings_missingFailedRest), findsOneWidget);
       expect(find.text(_l10n.recordings_missingRest), findsNothing);
+    });
+  });
+
+  group('the storytellers «Filtrar» offers', () {
+    LocalRecordingEntity told(String id, String? teller, int day) =>
+        _entity(id).copyWith(
+          storytellerId: teller,
+          storytellerName: teller,
+          recordedAt: DateTime(2026, 1, day),
+        );
+
+    final rows = _settledEmpty.copyWith(
+      onlyNeedsCleaning: true,
+      recordings: [
+        told('r1', 'Dona Teresa', 1),
+        told('r2', 'Dona Iraci', 9),
+        told('r3', null, 8),
+        told('r4', 'Seu Antônio', 7),
+        told('r5', 'Dona Iraci', 6),
+        told('r6', 'Seu Joaquim', 5),
+      ],
+    );
+
+    Future<void> openFilter(
+      WidgetTester tester, {
+      required bool web,
+      List<Override> extra = const [],
+    }) async {
+      await pumpList(
+        tester,
+        flag: null,
+        web: web,
+        size: const Size(1280, 900),
+        listState: rows,
+        extra: extra,
+      );
+      await tester.tap(find.byType(ActiveFilterLine));
+      await tester.pumpAndSettle();
+    }
+
+    List<String> offered(WidgetTester tester) => [
+      for (final c in tester.widgetList<AppFilterChoice>(
+        find.descendant(
+          of: find.byType(RecordingsFilterSheet),
+          matching: find.byType(AppFilterChoice),
+        ),
+      ))
+        c.label,
+    ];
+
+    testWidgets(
+      'in the browser, the three most recent of the list, each once',
+      (tester) async {
+        await openFilter(tester, web: true);
+
+        expect(offered(tester), [
+          _l10n.filters_anyStoryteller,
+          'Dona Iraci',
+          'Seu Antônio',
+          'Seu Joaquim',
+        ]);
+        expect(find.text(_l10n.filters_searchOtherStoryteller), findsOneWidget);
+      },
+    );
+
+    testWidgets('on the phone, those recorded on the device', (tester) async {
+      await openFilter(
+        tester,
+        web: false,
+        extra: [
+          recentStorytellersProvider.overrideWith(
+            (_) async => [
+              Storyteller(
+                id: 's9',
+                projectId: 'p1',
+                name: 'Dona Natalina',
+                sex: StorytellerSex.unknown,
+                externalAcceptanceConfirmed: true,
+                createdAt: DateTime(2026),
+              ),
+            ],
+          ),
+        ],
+      );
+
+      expect(offered(tester), [_l10n.filters_anyStoryteller, 'Dona Natalina']);
     });
   });
 }

@@ -134,6 +134,9 @@ Path: @/lib/features/recording/presentation/widgets
   are tighter, the two buttons are small at the end, and
   `RecentStorytellerChoices` draws chips («Qualquer um» first) with the link
   «Buscar outro narrador» instead of the phone's discs (ENG-3174).
+  The storytellers it offers come from `filterStorytellersProvider`: on the web,
+  the three latest of the list's rows, because a browser keeps no recordings;
+  on a device, `recentStorytellersProvider`.
 - `CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`
   ([complete_ficha_overlay.dart](complete_ficha_overlay.dart) /
   [complete_ficha_pill.dart](complete_ficha_pill.dart) /
