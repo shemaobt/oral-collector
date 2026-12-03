@@ -1552,6 +1552,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_byShema => 'Oral Collector, Shema 제공';
 
   @override
+  String profile_version(String version) {
+    return '버전 $version';
+  }
+
+  @override
   String get profile_administration => '관리';
 
   @override

@@ -1611,6 +1611,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_byShema => 'Oral Collector, Shema द्वारा';
 
   @override
+  String profile_version(String version) {
+    return 'संस्करण $version';
+  }
+
+  @override
   String get profile_administration => 'प्रशासन';
 
   @override
