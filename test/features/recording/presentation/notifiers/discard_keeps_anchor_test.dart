@@ -375,7 +375,9 @@ void main() {
       expect(unsavedIds(), isNot(contains(sessionId)));
       final joined = [for (final f in trashed()) ...f.readAsBytesSync()];
 
-      final result = await sessionNotifier().giveBackDiscarded(sessionId);
+      final result = (await sessionNotifier().giveBackDiscarded(
+        sessionId,
+      )).form;
 
       expect(result?.durationSeconds, closeTo(192, 0.5));
       expect(
@@ -398,6 +400,27 @@ void main() {
 
     test('while paused, Descartar and Desfazer behave the same', () async {
       await discardsWholeAndGivesBack(paused: true);
+    });
+
+    test('Desfazer while a second recording goes keeps the first in para '
+        'salvar with every segment, and the second records on', () async {
+      final first = await recordThreeTwelve();
+      final recorded = segmentsIn(docs)..sort();
+      await sessionNotifier().discardRecording();
+      await sessionNotifier().startRecording('gen_narrative', 'sub_genealogy');
+      final second = container.read(recordingSessionNotifierProvider).sessionId;
+
+      final back = await sessionNotifier().giveBackDiscarded(first);
+
+      expect(back.form, isNull);
+      expect(back.keptForLater, isTrue);
+      expect(container.read(pendingRecordingDecisionProvider), isNull);
+      expect(unsavedIds(), contains(first));
+      expect(segmentsIn(docs), containsAll(recorded));
+      final going = container.read(recordingSessionNotifierProvider);
+      expect(going.isRecording, isTrue);
+      expect(going.sessionId, second);
+      await sessionNotifier().stopRecording();
     });
 
     test('without Desfazer the recording stays in the trash and out of '

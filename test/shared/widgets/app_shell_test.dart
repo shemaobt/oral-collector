@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -8,8 +9,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
-
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
@@ -40,6 +42,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/confirmation_step.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -56,6 +59,7 @@ import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/notice_fill.dart';
+import '../../support/pump_until.dart';
 import '../../support/refused_microphone.dart';
 import '../../support/router_app.dart';
 
@@ -84,12 +88,14 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
   }
 
   @override
-  Future<RecordingResult?> giveBackDiscarded(String sessionId) async =>
-      RecordingResult(
-        filePath: '/docs/recording_$sessionId.m4a',
-        durationSeconds: 192,
-        sessionId: sessionId,
-      );
+  Future<GivenBack> giveBackDiscarded(String sessionId) async => (
+    form: RecordingResult(
+      filePath: '/docs/recording_$sessionId.m4a',
+      durationSeconds: 192,
+      sessionId: sessionId,
+    ),
+    keptForLater: false,
+  );
 
   void stopFromOutside(RecordingResult result) =>
       state = RecordingState(autoStoppedResult: result);
@@ -994,6 +1000,85 @@ void main() {
       expect(later.sessionId, recording.sessionId);
       expect(later.elapsed, greaterThan(recording.elapsed));
       await leave(tester, app);
+    });
+
+    Future<void> withBlob(Future<void> Function() body) {
+      SharedPreferences.setMockInitialValues({});
+      when(
+        () => recorder.stop(),
+      ).thenAnswer((_) async => 'https://b.invalid/a');
+      return http.runWithClient(
+        body,
+        () => MockClient((_) async => http.Response.bytes(const [], 200)),
+      );
+    }
+
+    bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+
+    Future<String> discardOnTheScreen(WidgetTester tester) async {
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Discard'));
+      await pumpUntil(tester, () => shows(find.text('Undo')));
+      await tester.pump(const Duration(seconds: 1));
+      final key = (await sessions()).first.finalizedAudioPath!;
+      addTearDown(() {
+        if (File(key).existsSync()) File(key).deleteSync();
+      });
+      return key;
+    }
+
+    testWidgets('on the web the discarded audio leaves the browser when the '
+        '«Undo» notice closes', (tester) async {
+      await withBlob(() async {
+        final app = await tapDisc(tester);
+        final key = await discardOnTheScreen(tester);
+        expect(File(key).existsSync(), isTrue);
+
+        await pumpUntil(tester, () => !File(key).existsSync());
+
+        expect(find.text('Undo'), findsNothing);
+        await leave(tester, app);
+      });
+    });
+
+    testWidgets('on the web «Undo» opens the form and keeps the audio', (
+      tester,
+    ) async {
+      await withBlob(() async {
+        final app = await tapDisc(tester);
+        final key = await discardOnTheScreen(tester);
+
+        await tester.tap(find.text('Undo'));
+        await pumpUntil(tester, () => shows(find.byType(ConfirmationStep)));
+        await pumpUntil(tester, () => !shows(find.text('Undo')));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(File(key).existsSync(), isTrue);
+        await leave(tester, app);
+      });
+    });
+
+    testWidgets('«Undo» while a second recording goes opens no form and says '
+        'the first is kept', (tester) async {
+      const kept =
+          'The audio was kept in «To save». You can save it from there.';
+      await withBlob(() async {
+        final app = await tapDisc(tester);
+        await discardOnTheScreen(tester);
+        await tester.tap(find.byType(RoundButton));
+        await pumpUntil(
+          tester,
+          () => app.read(recordingSessionNotifierProvider).isRecording,
+        );
+        final second = app.read(recordingSessionNotifierProvider).sessionId;
+
+        await tester.tap(find.text('Undo'));
+        await pumpUntil(tester, () => shows(find.text(kept)));
+
+        expect(find.byType(ConfirmationStep), findsNothing);
+        expect(app.read(recordingSessionNotifierProvider).sessionId, second);
+        await leave(tester, app);
+      });
     });
 
     testWidgets('the recording is classified with the unclassified sentinels '
