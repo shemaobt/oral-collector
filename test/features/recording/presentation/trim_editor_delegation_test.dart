@@ -19,6 +19,7 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/waveform_loader.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/volume_step.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart'
     show isWebPlatformProvider;
@@ -29,6 +30,7 @@ import 'package:oral_collector/features/recording/presentation/trim_edit_decisio
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -43,7 +45,9 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     bool isSaving = false,
     List<double> splitPoints = const [0.5],
     Set<int> excludedSegments = const {},
+    double gainDb = 0,
   }) : _recording = recording,
+       _gainDb = gainDb,
        _outcome = outcome,
        _isSaving = isSaving,
        _splitPoints = splitPoints,
@@ -55,6 +59,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
   final bool _isSaving;
   final List<double> _splitPoints;
   final Set<int> _excludedSegments;
+  final double _gainDb;
   int _saveCalls = 0;
 
   @override
@@ -65,6 +70,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     totalDuration: const Duration(seconds: 10),
     splitPoints: _splitPoints,
     excludedSegments: _excludedSegments,
+    gainDb: _gainDb,
   );
 
   @override
@@ -146,7 +152,11 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<void> pump(WidgetTester tester, _FakeTrimEditorNotifier fake) async {
+  Future<void> pump(
+    WidgetTester tester,
+    _FakeTrimEditorNotifier fake, {
+    bool isWeb = true,
+  }) async {
     await pumpAtTextScale(
       tester,
       // A roomy canvas: the waveform panel's segment row overflows a phone
@@ -160,7 +170,7 @@ void main() {
           (path, {required int targetCount}) async =>
               List<double>.filled(targetCount, 0.5),
         ),
-        isWebPlatformProvider.overrideWithValue(true),
+        isWebPlatformProvider.overrideWithValue(isWeb),
         trimEditorProvider.overrideWith(() => fake),
       ],
       child: const TrimEditorScreen(recordingId: _recordingId),
@@ -227,6 +237,25 @@ void main() {
         findsOneWidget,
       );
     }
+  });
+
+  testWidgets('on the phone, «Salvar» with only the volume changed saves '
+      'without «Salvar alterações?»', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveAborted(),
+      splitPoints: const [],
+      gainDb: VolumeStep.louder.gainDb,
+    );
+    await pump(tester, fake, isWeb: false);
+
+    await tester.tap(find.widgetWithText(AppButton, l10n.common_save));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+
+    expect(find.text(l10n.trim_saveConfirmTitle), findsNothing);
+    expect(fake._saveCalls, 1);
   });
 
   testWidgets('while saving, the action button is disabled and shows the '

@@ -454,7 +454,9 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final l10n = AppLocalizations.of(context);
     final chosenMode = await (decision.offersJoinChoice(isWeb: kIsWeb)
         ? showTrimSaveChoiceDialog(context)
-        : _confirmSave(l10n, decision));
+        : withDivisions
+        ? _confirmSave(l10n, decision)
+        : Future.value(decision.mode));
     if (chosenMode == null || !mounted) return;
 
     // Block re-entry during the stop window before the notifier flips isSaving
