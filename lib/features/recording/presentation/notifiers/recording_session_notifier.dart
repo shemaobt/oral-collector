@@ -194,9 +194,12 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     // Resolvidos, não conferidos literalmente: o contêiner muda de lugar numa
     // reinstalação ou num restore, e um caminho absoluto guardado numa execução
     // anterior declararia ausente o áudio que está ali (ENG-529).
-    final validPaths = await resolveSegmentPaths(
-      sessionRepo.decodeSegmentPaths(session),
+    final finished = await resolveRecordingPath(
+      session.finalizedAudioPath ?? '',
     );
+    final validPaths = finished != null
+        ? [finished]
+        : await resolveSegmentPaths(sessionRepo.decodeSegmentPaths(session));
     if (validPaths.isEmpty) {
       // Same invariant as the save path: a row that still holds audio nobody
       // saved never goes to a status no sweep queries, or the recording is out
@@ -221,9 +224,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
 
     _pendingResumeSessionId = session.id;
     _pendingResumeSegmentPaths = validPaths;
-    _pendingResumeDuration = Duration(
-      milliseconds: (session.totalDurationSeconds * 1000).round(),
-    );
+    final seconds = finished != null
+        ? session.finalizedDurationSeconds ?? session.totalDurationSeconds
+        : session.totalDurationSeconds;
+    _pendingResumeDuration = Duration(milliseconds: (seconds * 1000).round());
 
     state = RecordingState(
       isRecording: true,
@@ -581,7 +585,14 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
     final storageGuard = ref.read(storageGuardProvider);
 
-    final keptStatus = (await sessionRepo.getById(sessionId))?.status;
+    final kept = await sessionRepo.getById(sessionId);
+    if (kept?.finalizedAudioPath != null) {
+      await sessionRepo.continueFrom(
+        sessionId,
+        segmentPaths,
+        duration.inMilliseconds / 1000,
+      );
+    }
     await sessionRepo.markActive(sessionId);
 
     await _segRecorder?.dispose();
@@ -603,9 +614,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     if (!ok) {
       _segRecorder = null;
       _microphoneBlocked = true;
-      if (keptStatus != null) {
-        await sessionRepo.restoreStatus(sessionId, keptStatus);
-      }
+      if (kept != null) await sessionRepo.restoreStatus(sessionId, kept.status);
       return false;
     }
 
@@ -826,6 +835,11 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         filePath: result.filePath,
         durationSeconds: result.durationSeconds,
       );
+      final head = sessionResult.segmentPaths.first;
+      if (isFinishedAudioOf(head, sessionResult.sessionId) &&
+          head != result.filePath) {
+        await _deleteFileSafe(head);
+      }
       state = const RecordingState();
     }
     return result;
@@ -1099,7 +1113,9 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       final pendingSessionId = _pendingResumeSessionId;
       if (pendingSessionId != null && _segRecorder == null) {
         final paths = _pendingResumeSegmentPaths ?? const <String>[];
-        for (final p in paths) {
+        final sessionRepo = ref.read(recordingSessionRepositoryProvider);
+        final kept = await sessionRepo.getById(pendingSessionId);
+        for (final p in kept?.finalizedAudioPath == null ? paths : const []) {
           await _deleteFileSafe(p);
         }
         await _cleanupOrphanedSegments(pendingSessionId, const <String>{});
@@ -1108,7 +1124,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         // here. The terminal status is written only once nothing is left to
         // come back to — which also means a delete that failed above keeps the
         // session reachable instead of stranding its file (ENG-521).
-        final sessionRepo = ref.read(recordingSessionRepositoryProvider);
         final session = await sessionRepo.getById(pendingSessionId);
         final stillHasAudio =
             session != null && await sessionHoldsReachableAudio(session, paths);
