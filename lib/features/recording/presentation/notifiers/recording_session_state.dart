@@ -10,7 +10,7 @@ class StorageBand {
 enum FinalizationStage { idle, finalizing, combiningSegments, compressingAudio }
 
 enum FinalizationErrorKind {
-  /// `recorder.finish()` returned no segments and on-disk recovery found none.
+  /// On the device: the stop failed and «para salvar» does not list it.
   noSegments,
 
   /// Web-only: the MediaRecorder produced no blob URL.
@@ -27,7 +27,7 @@ enum FinalizationErrorKind {
   /// there was never a blob to keep.
   captureInterrupted,
 
-  /// The finalization service threw mid-pipeline (concat, compress, file IO).
+  /// On the device: the stop failed and «para salvar» lists the session.
   finalizationFailed,
 }
 
