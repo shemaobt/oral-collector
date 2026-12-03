@@ -221,7 +221,7 @@ void main() {
       expect(find.byType(AppSelector), findsNothing);
     });
 
-    for (final (web, width) in const [(false, 390.0), (true, 1200.0)]) {
+    for (final (web, width) in const [(false, 390.0), (true, 1000.0)]) {
       testWidgets('an empty project is centred on a ${width.toInt()} dp screen '
           '(web: $web)', (tester) async {
         await pumpList(

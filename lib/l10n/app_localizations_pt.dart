@@ -1244,6 +1244,55 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_cutEndDisc => 'Fim: arraste para tirar o fim';
 
   @override
+  String get trim_takeOutStretch => 'Tirar um trecho';
+
+  @override
+  String get trim_divideIntoParts => 'Dividir em partes';
+
+  @override
+  String trim_stretchStarts(String time) {
+    return 'Começa $time';
+  }
+
+  @override
+  String trim_stretchLength(String time) {
+    return 'Trecho de $time';
+  }
+
+  @override
+  String trim_stretchEnds(String time) {
+    return 'Acaba $time';
+  }
+
+  @override
+  String get trim_markStretchHint =>
+      'Arraste os dois discos para marcar o trecho que sai.';
+
+  @override
+  String get trim_takeOut => 'Tirar trecho';
+
+  @override
+  String trim_takenOut(String start, String end) {
+    return 'Tirado $start a $end';
+  }
+
+  @override
+  String get trim_takeOutAnother => 'Tirar outro trecho';
+
+  @override
+  String get trim_stretchTakenHere => 'Aqui um trecho foi tirado';
+
+  @override
+  String get trim_stretchStartDisc => 'Começo do trecho';
+
+  @override
+  String get trim_stretchEndDisc => 'Fim do trecho';
+
+  @override
+  String get trim_somethingMustRemain =>
+      'Precisa sobrar um pedaço da gravação.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'gravada em $date';
   }

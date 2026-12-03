@@ -1222,6 +1222,53 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_cutEndDisc => 'النهاية: اسحب لحذف النهاية';
 
   @override
+  String get trim_takeOutStretch => 'حذف مقطع';
+
+  @override
+  String get trim_divideIntoParts => 'تقسيم إلى أجزاء';
+
+  @override
+  String trim_stretchStarts(String time) {
+    return 'يبدأ $time';
+  }
+
+  @override
+  String trim_stretchLength(String time) {
+    return 'مقطع مدته $time';
+  }
+
+  @override
+  String trim_stretchEnds(String time) {
+    return 'ينتهي $time';
+  }
+
+  @override
+  String get trim_markStretchHint => 'اسحب القرصين لتحديد المقطع الذي سيُحذف.';
+
+  @override
+  String get trim_takeOut => 'حذف المقطع';
+
+  @override
+  String trim_takenOut(String start, String end) {
+    return 'حُذف من $start إلى $end';
+  }
+
+  @override
+  String get trim_takeOutAnother => 'حذف مقطع آخر';
+
+  @override
+  String get trim_stretchTakenHere => 'هنا حُذف مقطع';
+
+  @override
+  String get trim_stretchStartDisc => 'بداية المقطع';
+
+  @override
+  String get trim_stretchEndDisc => 'نهاية المقطع';
+
+  @override
+  String get trim_somethingMustRemain => 'يجب أن يبقى جزء من التسجيل.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'سُجّل في $date';
   }

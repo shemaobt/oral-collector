@@ -1257,6 +1257,55 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_cutEndDisc => 'Fin : faites glisser pour retirer la fin';
 
   @override
+  String get trim_takeOutStretch => 'Retirer un passage';
+
+  @override
+  String get trim_divideIntoParts => 'Diviser en parties';
+
+  @override
+  String trim_stretchStarts(String time) {
+    return 'Commence $time';
+  }
+
+  @override
+  String trim_stretchLength(String time) {
+    return 'Passage de $time';
+  }
+
+  @override
+  String trim_stretchEnds(String time) {
+    return 'Finit $time';
+  }
+
+  @override
+  String get trim_markStretchHint =>
+      'Faites glisser les deux disques pour marquer le passage qui part.';
+
+  @override
+  String get trim_takeOut => 'Retirer le passage';
+
+  @override
+  String trim_takenOut(String start, String end) {
+    return 'Retiré de $start à $end';
+  }
+
+  @override
+  String get trim_takeOutAnother => 'Retirer un autre passage';
+
+  @override
+  String get trim_stretchTakenHere => 'Ici un passage a été retiré';
+
+  @override
+  String get trim_stretchStartDisc => 'Début du passage';
+
+  @override
+  String get trim_stretchEndDisc => 'Fin du passage';
+
+  @override
+  String get trim_somethingMustRemain =>
+      'Il doit rester un morceau de l\'enregistrement.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'enregistrée le $date';
   }

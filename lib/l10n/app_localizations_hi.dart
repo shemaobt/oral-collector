@@ -1237,6 +1237,54 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_cutEndDisc => 'अंत: अंत हटाने के लिए खींचें';
 
   @override
+  String get trim_takeOutStretch => 'एक अंश हटाएँ';
+
+  @override
+  String get trim_divideIntoParts => 'हिस्सों में बाँटें';
+
+  @override
+  String trim_stretchStarts(String time) {
+    return 'शुरू $time';
+  }
+
+  @override
+  String trim_stretchLength(String time) {
+    return 'अंश $time का';
+  }
+
+  @override
+  String trim_stretchEnds(String time) {
+    return 'ख़त्म $time';
+  }
+
+  @override
+  String get trim_markStretchHint =>
+      'हटने वाला अंश चिह्नित करने के लिए दोनों डिस्क खींचें।';
+
+  @override
+  String get trim_takeOut => 'अंश हटाएँ';
+
+  @override
+  String trim_takenOut(String start, String end) {
+    return '$start से $end तक हटाया';
+  }
+
+  @override
+  String get trim_takeOutAnother => 'एक और अंश हटाएँ';
+
+  @override
+  String get trim_stretchTakenHere => 'यहाँ एक अंश हटाया गया';
+
+  @override
+  String get trim_stretchStartDisc => 'अंश की शुरुआत';
+
+  @override
+  String get trim_stretchEndDisc => 'अंश का अंत';
+
+  @override
+  String get trim_somethingMustRemain => 'रिकॉर्डिंग का कुछ हिस्सा बचना चाहिए।';
+
+  @override
   String trim_recordedOn(String date) {
     return '$date को रिकॉर्ड की गई';
   }

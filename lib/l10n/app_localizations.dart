@@ -2192,6 +2192,84 @@ abstract class AppLocalizations {
   /// **'End: drag to take off the end'**
   String get trim_cutEndDisc;
 
+  /// No description provided for @trim_takeOutStretch.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out a stretch'**
+  String get trim_takeOutStretch;
+
+  /// No description provided for @trim_divideIntoParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide into parts'**
+  String get trim_divideIntoParts;
+
+  /// No description provided for @trim_stretchStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String trim_stretchStarts(String time);
+
+  /// No description provided for @trim_stretchLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch of {time}'**
+  String trim_stretchLength(String time);
+
+  /// No description provided for @trim_stretchEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {time}'**
+  String trim_stretchEnds(String time);
+
+  /// No description provided for @trim_markStretchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the two discs to mark the stretch that goes.'**
+  String get trim_markStretchHint;
+
+  /// No description provided for @trim_takeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out'**
+  String get trim_takeOut;
+
+  /// No description provided for @trim_takenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out {start} to {end}'**
+  String trim_takenOut(String start, String end);
+
+  /// No description provided for @trim_takeOutAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out another stretch'**
+  String get trim_takeOutAnother;
+
+  /// No description provided for @trim_stretchTakenHere.
+  ///
+  /// In en, this message translates to:
+  /// **'A stretch was taken out here'**
+  String get trim_stretchTakenHere;
+
+  /// No description provided for @trim_stretchStartDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of the stretch'**
+  String get trim_stretchStartDisc;
+
+  /// No description provided for @trim_stretchEndDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the stretch'**
+  String get trim_stretchEndDisc;
+
+  /// No description provided for @trim_somethingMustRemain.
+  ///
+  /// In en, this message translates to:
+  /// **'A piece of the recording has to remain.'**
+  String get trim_somethingMustRemain;
+
   /// No description provided for @trim_recordedOn.
   ///
   /// In en, this message translates to:

@@ -1173,6 +1173,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_cutEndDisc => '结尾：拖动以去掉结尾';
 
   @override
+  String get trim_takeOutStretch => '去掉一段';
+
+  @override
+  String get trim_divideIntoParts => '分成几部分';
+
+  @override
+  String trim_stretchStarts(String time) {
+    return '开始 $time';
+  }
+
+  @override
+  String trim_stretchLength(String time) {
+    return '片段长 $time';
+  }
+
+  @override
+  String trim_stretchEnds(String time) {
+    return '结束 $time';
+  }
+
+  @override
+  String get trim_markStretchHint => '拖动两个圆盘，标出要去掉的片段。';
+
+  @override
+  String get trim_takeOut => '去掉这段';
+
+  @override
+  String trim_takenOut(String start, String end) {
+    return '已去掉 $start 至 $end';
+  }
+
+  @override
+  String get trim_takeOutAnother => '再去掉一段';
+
+  @override
+  String get trim_stretchTakenHere => '这里去掉了一段';
+
+  @override
+  String get trim_stretchStartDisc => '片段开头';
+
+  @override
+  String get trim_stretchEndDisc => '片段结尾';
+
+  @override
+  String get trim_somethingMustRemain => '录音必须留下一部分。';
+
+  @override
   String trim_recordedOn(String date) {
     return '录制于 $date';
   }
