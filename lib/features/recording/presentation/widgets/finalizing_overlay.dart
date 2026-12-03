@@ -6,6 +6,8 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_disc.dart';
+import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../notifiers/recording_session_state.dart';
@@ -24,12 +26,10 @@ class FinalizingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
-    if (errorKind == FinalizationErrorKind.finalizationFailed) {
-      return Semantics(
+    return switch (errorKind) {
+      FinalizationErrorKind.finalizationFailed => Semantics(
         liveRegion: true,
         child: EmptyState.sign(
           sign: Sign.info,
@@ -42,15 +42,42 @@ class FinalizingOverlay extends StatelessWidget {
           ),
           padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
         ),
-      );
-    }
+      ),
+      FinalizationErrorKind.noSegments => Semantics(
+        liveRegion: true,
+        child: _NothingKept(onRecordAgain: onDiscard),
+      ),
+      FinalizationErrorKind.noAudio => _browserFailure(
+        context,
+        l10n.recording_finalizationFailedBodyNoAudio,
+      ),
+      FinalizationErrorKind.downloadFailed => _browserFailure(
+        context,
+        l10n.recording_finalizationFailedBodyDownload,
+      ),
+      // Deliberately the generic line: every specific body here would be false
+      // for a refused write — the read worked, and nothing was kept anywhere.
+      // Generic and true beats specific and wrong (ENG-408, ENG-421).
+      FinalizationErrorKind.storageUnavailable => _browserFailure(
+        context,
+        l10n.error_generic,
+      ),
+      FinalizationErrorKind.captureInterrupted => _browserFailure(
+        context,
+        l10n.recording_finalizationFailedBodyCaptureInterrupted,
+      ),
+    };
+  }
+
+  Widget _browserFailure(BuildContext context, String body) {
+    final colors = AppColors.of(context);
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Semantics(
       container: true,
       liveRegion: true,
-      label:
-          '${l10n.recording_finalizationFailed}. '
-          '${_errorBody(l10n, errorKind)}',
+      label: '${l10n.recording_finalizationFailed}. $body',
       child: SizedBox.expand(
         child: ColoredBox(
           color: colors.background,
@@ -64,10 +91,56 @@ class FinalizingOverlay extends StatelessWidget {
                   colors: colors,
                   theme: theme,
                   l10n: l10n,
-                  errorKind: errorKind,
+                  body: body,
                   onDiscard: onDiscard,
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NothingKept extends StatelessWidget {
+  const _NothingKept({required this.onRecordAgain});
+
+  final VoidCallback onRecordAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(SpacingScale.s16),
+        child: SizedBox(
+          width: double.infinity,
+          child: AppTile(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
+            child: Column(
+              spacing: 14,
+              children: [
+                const AppDisc(
+                  size: DiscSize.notice,
+                  tone: DiscTone.failed,
+                  child: BrushSign(Sign.info),
+                ),
+                Text(
+                  l10n.recording_nothingKept,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(fontSize: 17),
+                ),
+                AppButton(
+                  label: l10n.recording_recordAnew,
+                  sign: Sign.mic,
+                  tone: HandCutButtonTone.quietOnCard,
+                  size: HandCutButtonSize.small,
+                  onPressed: onRecordAgain,
+                ),
+              ],
             ),
           ),
         ),
@@ -81,14 +154,14 @@ class _ErrorContent extends StatelessWidget {
     required this.colors,
     required this.theme,
     required this.l10n,
-    required this.errorKind,
+    required this.body,
     required this.onDiscard,
   });
 
   final AppColorSet colors;
   final ThemeData theme;
   final AppLocalizations l10n;
-  final FinalizationErrorKind errorKind;
+  final String body;
   final VoidCallback onDiscard;
 
   @override
@@ -108,7 +181,7 @@ class _ErrorContent extends StatelessWidget {
         ),
         const SizedBox(height: SpacingScale.s8),
         Text(
-          _errorBody(l10n, errorKind),
+          body,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: colors.secondary),
         ),
@@ -121,24 +194,5 @@ class _ErrorContent extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-String _errorBody(AppLocalizations l10n, FinalizationErrorKind kind) {
-  switch (kind) {
-    case FinalizationErrorKind.noAudio:
-      return l10n.recording_finalizationFailedBodyNoAudio;
-    case FinalizationErrorKind.downloadFailed:
-      return l10n.recording_finalizationFailedBodyDownload;
-    // Deliberately the generic line: every specific body here would be false
-    // for a refused write — the read worked, and nothing was kept anywhere.
-    // Generic and true beats specific and wrong (ENG-408, ENG-421).
-    case FinalizationErrorKind.storageUnavailable:
-      return l10n.error_generic;
-    case FinalizationErrorKind.captureInterrupted:
-      return l10n.recording_finalizationFailedBodyCaptureInterrupted;
-    case FinalizationErrorKind.finalizationFailed:
-    case FinalizationErrorKind.noSegments:
-      return l10n.recording_finalizationFailedBody;
   }
 }

@@ -2600,6 +2600,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_seeKept => 'Lukim Long seivim';
 
   @override
+  String get recording_nothingKept => 'Nogat saun i stap.';
+
+  @override
+  String get recording_recordAnew => 'Rekodim gen';
+
+  @override
   String get recording_finalizationFailed => 'I no inap sevim dispela rekoding';
 
   @override

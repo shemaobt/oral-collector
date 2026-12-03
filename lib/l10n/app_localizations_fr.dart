@@ -2666,6 +2666,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_seeKept => 'Voir À enregistrer';
 
   @override
+  String get recording_nothingKept => 'Aucun audio n\'a été conservé.';
+
+  @override
+  String get recording_recordAnew => 'Enregistrer à nouveau';
+
+  @override
   String get recording_finalizationFailed =>
       'Impossible d\'enregistrer ce contenu';
 

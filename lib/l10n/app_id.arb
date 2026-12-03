@@ -806,6 +806,8 @@
   "recording_notSavedTitle": "Gagal menyimpan",
   "recording_notSavedKept": "Audio tersimpan di «Untuk disimpan». Anda bisa menyimpannya dari sana.",
   "recording_seeKept": "Lihat Untuk disimpan",
+  "recording_nothingKept": "Tidak ada audio yang tersimpan.",
+  "recording_recordAnew": "Rekam lagi",
   "recording_finalizationFailed": "Tidak dapat menyimpan rekaman ini",
   "recording_finalizationFailedBody": "Kami mencoba memulihkan audio tetapi tidak ada segmen yang tersedia.",
   "recording_finalizationFailedBodyNoAudio": "Tidak ada audio yang kembali dari perekam.",

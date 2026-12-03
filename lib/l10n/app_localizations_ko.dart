@@ -2518,6 +2518,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_seeKept => '저장할 녹음 보기';
 
   @override
+  String get recording_nothingKept => '저장된 오디오가 없어요.';
+
+  @override
+  String get recording_recordAnew => '다시 녹음';
+
+  @override
   String get recording_finalizationFailed => '이 녹음을 저장할 수 없습니다';
 
   @override

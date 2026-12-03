@@ -806,6 +806,8 @@
   "recording_notSavedTitle": "Imeshindikana kuhifadhi",
   "recording_notSavedKept": "Sauti imebaki katika «Za kuhifadhi». Unaweza kuihifadhi kutoka huko.",
   "recording_seeKept": "Tazama Za kuhifadhi",
+  "recording_nothingKept": "Hakuna sauti iliyohifadhiwa.",
+  "recording_recordAnew": "Rekodi tena",
   "recording_finalizationFailed": "Haikuweza kuhifadhi rekodi hii",
   "recording_finalizationFailedBody": "Tulijaribu kurejesha sauti lakini hakuna sehemu zilizopatikana.",
   "recording_finalizationFailedBodyNoAudio": "Hakuna sauti iliyorudi kutoka kwa kinasa.",

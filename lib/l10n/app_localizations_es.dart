@@ -2641,6 +2641,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_seeKept => 'Ver por guardar';
 
   @override
+  String get recording_nothingKept => 'No se guardó ningún audio.';
+
+  @override
+  String get recording_recordAnew => 'Grabar de nuevo';
+
+  @override
   String get recording_finalizationFailed =>
       'No se pudo guardar esta grabación';
 

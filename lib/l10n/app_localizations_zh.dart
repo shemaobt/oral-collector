@@ -2504,6 +2504,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_seeKept => '查看待保存';
 
   @override
+  String get recording_nothingKept => '没有保留任何音频。';
+
+  @override
+  String get recording_recordAnew => '重新录音';
+
+  @override
   String get recording_finalizationFailed => '无法保存此录音';
 
   @override

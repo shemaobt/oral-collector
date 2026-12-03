@@ -2617,6 +2617,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_seeKept => 'Tazama Za kuhifadhi';
 
   @override
+  String get recording_nothingKept => 'Hakuna sauti iliyohifadhiwa.';
+
+  @override
+  String get recording_recordAnew => 'Rekodi tena';
+
+  @override
   String get recording_finalizationFailed => 'Haikuweza kuhifadhi rekodi hii';
 
   @override

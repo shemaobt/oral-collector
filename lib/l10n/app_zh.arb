@@ -983,6 +983,8 @@
   "recording_notSavedTitle": "保存失败",
   "recording_notSavedKept": "音频已保留在«待保存»中。你可以从那里保存。",
   "recording_seeKept": "查看待保存",
+  "recording_nothingKept": "没有保留任何音频。",
+  "recording_recordAnew": "重新录音",
   "recording_finalizationFailed": "无法保存此录音",
   "recording_finalizationFailedBody": "我们尝试恢复音频，但没有可用的片段。",
   "recording_finalizationFailedBodyNoAudio": "录音器没有返回音频。",
