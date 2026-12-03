@@ -15,6 +15,7 @@ import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_state.dart';
+import '../notifiers/recordings_list_notifier.dart';
 import '../widgets/classify_recording_dialog.dart' show ClassifyResult;
 
 typedef SaveRecordingTarget = RecordingResult;
@@ -173,6 +174,7 @@ class SaveRecordingNotifier
     final id = _savedId;
     if (id == null || state.classifying) return RecordingMutationResult.failed;
     state = state.copyWith(classifying: true);
+    final list = ref.read(recordingsListNotifierProvider.notifier);
     try {
       final recording = await ref
           .read(localRecordingRepositoryProvider)
@@ -181,7 +183,7 @@ class SaveRecordingNotifier
       final detail = recordingDetailProvider(recording.id);
       final kept = ref.listen(detail, (_, _) {});
       try {
-        return await ref
+        final outcome = await ref
             .read(detail.notifier)
             .classify(
               recording,
@@ -191,6 +193,8 @@ class SaveRecordingNotifier
                 registerId: registerId,
               ),
             );
+        unawaited(list.fetchRecordings());
+        return outcome;
       } finally {
         kept.close();
       }

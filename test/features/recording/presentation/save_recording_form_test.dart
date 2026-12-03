@@ -33,6 +33,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
@@ -736,6 +737,28 @@ void main() {
         ['g-narrative', 's-origin', null],
       );
       expect([saved, find.text('Gravações').evaluate().length], [1, 1]);
+    });
+
+    testWidgets('a list already open shows the register as soon as it is '
+        'tapped', (tester) async {
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+      await tap(tester, 'Narrativa');
+      await tap(tester, 'História de Origem / Criação');
+      await tester.runAsync(
+        container.read(recordingsListNotifierProvider.notifier).fetchRecordings,
+      );
+      String? listed() => container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .single
+          .registerId;
+      expect(listed(), isNull);
+
+      await tap(tester, 'Informal');
+      await pumpUntil(tester, () => listed() != null);
+
+      expect(listed(), 'casual');
     });
 
     testWidgets('going back on step 5 returns to step 4', (tester) async {
