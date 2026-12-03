@@ -3696,8 +3696,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_needEditAgain => 'Hariri tena';
 
   @override
-  String get recording_fichaIncomplete => 'Taarifa hazijakamilika';
+  String get recording_fichaIncomplete => 'Maelezo hayajakamilika';
 
   @override
-  String get recording_fichaSign => 'Taarifa';
+  String get recording_fichaSign => 'Maelezo';
 }
