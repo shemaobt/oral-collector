@@ -128,35 +128,18 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<void> _openEditDetails() async {
     final recording = _state.recording;
     if (recording == null) return;
-    final result = await showEditRecordingDetailsSheet(
+    // The recording as it was on opening: a second «Salvar» after a refusal
+    // sends again what the first one tried.
+    await showEditRecordingDetailsSheet(
       context,
       initialTitle: recording.title ?? '',
       initialDescription: recording.description ?? '',
+      onSave: (details) => _notifier.saveDetails(
+        recording,
+        title: details.title,
+        description: details.description,
+      ),
     );
-    if (result == null || !mounted) return;
-
-    final outcome = await _notifier.saveDetails(
-      recording,
-      title: result.title,
-      description: result.description,
-    );
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    if (outcome == RecordingMutationResult.forbidden) {
-      showQuickNotice(
-        context,
-        l10n.recording_updateNoPermission,
-        tone: QuickNoticeTone.failed,
-      );
-    } else if (outcome == RecordingMutationResult.titleConflict) {
-      // The new name is taken too; the recording stays conflicted so the banner
-      // keeps offering another rename.
-      showErrorNotice(
-        context,
-        '',
-        template: (_) => l10n.recording_duplicateTitleMessage(result.title),
-      );
-    }
   }
 
   Future<void> _toggleCleaningStatus() async {
@@ -203,7 +186,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     showQuickNotice(
       context,
       AppLocalizations.of(context).recording_savedOnDeviceOnly,
-      sign: Sign.info,
+      sign: Sign.device,
     );
   }
 
