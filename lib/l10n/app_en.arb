@@ -869,6 +869,14 @@
   "profile_about": "About",
   "profile_appVersion": "App version",
   "profile_byShema": "Oral Collector by Shema",
+  "profile_version": "Version {version}",
+  "@profile_version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "profile_administration": "Administration",
   "profile_adminDashboard": "Admin Dashboard",
   "profile_adminSubtitle": "System stats, projects & genre management",

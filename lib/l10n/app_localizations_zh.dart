@@ -1501,6 +1501,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_byShema => 'Oral Collector 由 Shema 提供';
 
   @override
+  String profile_version(String version) {
+    return '版本 $version';
+  }
+
+  @override
   String get profile_administration => '管理';
 
   @override

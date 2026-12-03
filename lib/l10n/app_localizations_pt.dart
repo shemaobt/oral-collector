@@ -1577,6 +1577,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_byShema => 'Oral Collector por Shema';
 
   @override
+  String profile_version(String version) {
+    return 'Versão $version';
+  }
+
+  @override
   String get profile_administration => 'Administração';
 
   @override

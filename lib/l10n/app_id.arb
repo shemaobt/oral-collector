@@ -469,6 +469,7 @@
   "profile_about": "Tentang",
   "profile_appVersion": "Versi aplikasi",
   "profile_byShema": "Oral Collector oleh Shema",
+  "profile_version": "Versi {version}",
   "profile_administration": "Administrasi",
   "profile_adminDashboard": "Dasbor Admin",
   "profile_adminSubtitle": "Statistik sistem, proyek & manajemen genre",

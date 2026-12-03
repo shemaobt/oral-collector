@@ -1553,6 +1553,11 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_byShema => 'Oral Collector long Shema';
 
   @override
+  String profile_version(String version) {
+    return 'Vesen $version';
+  }
+
+  @override
   String get profile_administration => 'Administresen';
 
   @override

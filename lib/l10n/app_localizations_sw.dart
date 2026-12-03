@@ -1571,6 +1571,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_byShema => 'Oral Collector na Shema';
 
   @override
+  String profile_version(String version) {
+    return 'Toleo $version';
+  }
+
+  @override
   String get profile_administration => 'Utawala';
 
   @override

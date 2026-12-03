@@ -469,6 +469,7 @@
   "profile_about": "Acerca de",
   "profile_appVersion": "Versión de la app",
   "profile_byShema": "Oral Collector por Shema",
+  "profile_version": "Versión {version}",
   "profile_administration": "Administración",
   "profile_adminDashboard": "Panel de Admin",
   "profile_adminSubtitle": "Estadísticas del sistema, proyectos y gestión de géneros",

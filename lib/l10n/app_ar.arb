@@ -469,6 +469,7 @@
   "profile_about": "حول",
   "profile_appVersion": "إصدار التطبيق",
   "profile_byShema": "Oral Collector من Shema",
+  "profile_version": "الإصدار {version}",
   "profile_administration": "الإدارة",
   "profile_adminDashboard": "لوحة المشرف",
   "profile_adminSubtitle": "إحصائيات النظام والمشاريع وإدارة الأنواع",

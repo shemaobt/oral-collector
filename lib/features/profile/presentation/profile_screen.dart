@@ -7,13 +7,13 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/app_version.dart';
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/router/tab_visits.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
-import '../../../shared/utils/format.dart';
 import '../../../shared/utils/sync_now.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
@@ -38,7 +38,6 @@ import 'widgets/device_space_group.dart';
 import 'widgets/edit_name_question.dart';
 import 'widgets/invitations_section.dart';
 import 'widgets/profile_header.dart';
-import 'widgets/quick_stats_row.dart';
 import 'widgets/send_group.dart';
 import 'widgets/sign_out_warning.dart';
 
@@ -227,18 +226,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       onEditName: _showEditNameDialog,
                     ),
                     SizedBox(height: onPhone ? _pageGap : SpacingScale.s24),
-                    QuickStatsRow(
-                      storageLabel: formatFileSize(
-                        ref.watch(deviceSpaceProvider).valueOrNull?.usedBytes ??
-                            0,
-                        locale: l10n.localeName,
-                      ),
-                      isOnline: syncState.isOnline,
-                      pendingCount: syncState.pendingCount,
-                      colors: colors,
-                      theme: theme,
-                    ),
-                    const SizedBox(height: SpacingScale.s28),
                     invitationsWidget,
                     const SizedBox(height: SpacingScale.s24),
                     if (isWide) ...[
@@ -260,15 +247,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                             ),
                           ),
                           const SizedBox(width: SpacingScale.s24),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                const _AboutSection(),
-                                const SizedBox(height: SpacingScale.s24),
-                                accountSection,
-                              ],
-                            ),
-                          ),
+                          Expanded(child: accountSection),
                         ],
                       ),
                     ] else ...[
@@ -276,14 +255,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       const SizedBox(height: SpacingScale.s24),
                       const DeviceGroup(),
                       const SizedBox(height: SpacingScale.s24),
-                      const _AboutSection(),
-                      const SizedBox(height: SpacingScale.s24),
                       if (showAdmin) ...[
                         const _AdminSection(),
                         const SizedBox(height: SpacingScale.s24),
                       ],
                       accountSection,
                     ],
+                    if (appVersion.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: SpacingScale.s4),
+                        child: Text(
+                          l10n.profile_version(appVersion),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.secondary,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -398,61 +386,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           .clearCacheAndRefresh();
       if (mounted) showClearCacheResultNotice(notice, l10n, kept);
     }
-  }
-}
-
-class _AboutSection extends StatelessWidget {
-  const _AboutSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l10n.profile_about),
-        const SizedBox(height: SpacingScale.s8),
-        Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RadiusScale.r16),
-          ),
-          child: Column(
-            children: [
-              ListTile(
-                leading: const IconBox(icon: LucideIcons.info),
-                title: Text(l10n.profile_appVersion),
-                trailing: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SpacingScale.s8,
-                    vertical: SpacingScale.s4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.foreground.withValues(
-                      alpha: isDark ? 0.1 : 0.06,
-                    ),
-                    borderRadius: BorderRadius.circular(RadiusScale.r8),
-                  ),
-                  child: Text(
-                    '1.0.0',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const IconBox(icon: LucideIcons.heart),
-                title: Text(l10n.profile_byShema),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
   }
 }
 

@@ -469,6 +469,7 @@
   "profile_about": "परिचय",
   "profile_appVersion": "ऐप संस्करण",
   "profile_byShema": "Oral Collector, Shema द्वारा",
+  "profile_version": "संस्करण {version}",
   "profile_administration": "प्रशासन",
   "profile_adminDashboard": "एडमिन डैशबोर्ड",
   "profile_adminSubtitle": "सिस्टम आँकड़े, प्रोजेक्ट और विधा प्रबंधन",
