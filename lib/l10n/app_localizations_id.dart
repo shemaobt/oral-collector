@@ -1212,6 +1212,55 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_cutEndDisc => 'Akhir: seret untuk membuang akhir';
 
   @override
+  String get trim_takeOutStretch => 'Buang satu bagian';
+
+  @override
+  String get trim_divideIntoParts => 'Bagi menjadi beberapa';
+
+  @override
+  String trim_stretchStarts(String time) {
+    return 'Mulai $time';
+  }
+
+  @override
+  String trim_stretchLength(String time) {
+    return 'Bagian $time';
+  }
+
+  @override
+  String trim_stretchEnds(String time) {
+    return 'Selesai $time';
+  }
+
+  @override
+  String get trim_markStretchHint =>
+      'Seret kedua cakram untuk menandai bagian yang dibuang.';
+
+  @override
+  String get trim_takeOut => 'Buang bagian';
+
+  @override
+  String trim_takenOut(String start, String end) {
+    return 'Dibuang $start sampai $end';
+  }
+
+  @override
+  String get trim_takeOutAnother => 'Buang bagian lain';
+
+  @override
+  String get trim_stretchTakenHere => 'Di sini satu bagian dibuang';
+
+  @override
+  String get trim_stretchStartDisc => 'Awal bagian';
+
+  @override
+  String get trim_stretchEndDisc => 'Akhir bagian';
+
+  @override
+  String get trim_somethingMustRemain =>
+      'Harus ada bagian rekaman yang tersisa.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'direkam pada $date';
   }
