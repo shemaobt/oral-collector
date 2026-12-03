@@ -1655,6 +1655,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_clearCache => '지금 공간 확보';
 
   @override
+  String get profile_device => '기기';
+
+  @override
   String get profile_deviceSpace => '기기 저장 공간';
 
   @override
@@ -2637,10 +2640,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_savingPleaseWait => '녹음을 저장하는 중이에요. 잠시만 기다려 주세요.';
 
   @override
-  String get profile_defaultMicrophone => '기본 마이크';
+  String get profile_defaultMicrophone => '마이크';
 
   @override
-  String get profile_systemDefault => '시스템 기본값';
+  String get profile_systemDefault => '기기 기본값';
 
   @override
   String get settings_deviceStorageTitle => '기기 저장 공간';

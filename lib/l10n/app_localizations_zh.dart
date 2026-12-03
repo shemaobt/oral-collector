@@ -1644,6 +1644,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_clearCache => '立即释放空间';
 
   @override
+  String get profile_device => '设备';
+
+  @override
   String get profile_deviceSpace => '设备空间';
 
   @override
@@ -2620,10 +2623,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_savingPleaseWait => '正在保存录音，请稍等。';
 
   @override
-  String get profile_defaultMicrophone => '默认麦克风';
+  String get profile_defaultMicrophone => '麦克风';
 
   @override
-  String get profile_systemDefault => '系统默认';
+  String get profile_systemDefault => '设备默认';
 
   @override
   String get settings_deviceStorageTitle => '设备存储';

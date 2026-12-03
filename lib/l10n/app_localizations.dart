@@ -2858,6 +2858,12 @@ abstract class AppLocalizations {
   /// **'Free up space now'**
   String get profile_clearCache;
 
+  /// No description provided for @profile_device.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get profile_device;
+
   /// No description provided for @profile_deviceSpace.
   ///
   /// In en, this message translates to:
@@ -4703,13 +4709,13 @@ abstract class AppLocalizations {
   /// No description provided for @profile_defaultMicrophone.
   ///
   /// In en, this message translates to:
-  /// **'Default microphone'**
+  /// **'Microphone'**
   String get profile_defaultMicrophone;
 
   /// No description provided for @profile_systemDefault.
   ///
   /// In en, this message translates to:
-  /// **'System default'**
+  /// **'Device default'**
   String get profile_systemDefault;
 
   /// No description provided for @settings_deviceStorageTitle.

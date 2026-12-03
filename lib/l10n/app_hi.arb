@@ -501,6 +501,7 @@
   "profile_autoRemove": "भेजी जा चुकी रिकॉर्डिंग डिवाइस से हटाएँ",
   "profile_autoRemoveSubtitle": "सफल अपलोड के बाद स्थानीय फ़ाइलें हटाएँ",
   "profile_clearCache": "अभी जगह खाली करें",
+  "profile_device": "डिवाइस",
   "profile_deviceSpace": "डिवाइस में जगह",
   "profile_freeSpace": "{size} खाली",
   "profile_recordingsUse": "रिकॉर्डिंग्स {size} जगह लेती हैं",
@@ -836,8 +837,8 @@
   "recording_stageShortCompressing": "संपीड़न",
   "recording_savedQualityReduced": "सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।",
   "recording_savingPleaseWait": "रिकॉर्डिंग सहेजी जा रही है। थोड़ा रुकें।",
-  "profile_defaultMicrophone": "डिफ़ॉल्ट माइक्रोफ़ोन",
-  "profile_systemDefault": "सिस्टम डिफ़ॉल्ट",
+  "profile_defaultMicrophone": "माइक्रोफ़ोन",
+  "profile_systemDefault": "डिवाइस डिफ़ॉल्ट",
   "settings_deviceStorageTitle": "डिवाइस स्टोरेज",
   "settings_deviceStorageSubtitle": "उपयोग {used} · उपलब्ध {free}",
   "@settings_deviceStorageSubtitle": {

@@ -1735,6 +1735,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_clearCache => 'تحرير المساحة الآن';
 
   @override
+  String get profile_device => 'الجهاز';
+
+  @override
   String get profile_deviceSpace => 'مساحة الجهاز';
 
   @override
@@ -2742,10 +2745,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_savingPleaseWait => 'جارٍ حفظ التسجيل. انتظر قليلاً.';
 
   @override
-  String get profile_defaultMicrophone => 'الميكروفون الافتراضي';
+  String get profile_defaultMicrophone => 'الميكروفون';
 
   @override
-  String get profile_systemDefault => 'الافتراضي للنظام';
+  String get profile_systemDefault => 'الافتراضي للجهاز';
 
   @override
   String get settings_deviceStorageTitle => 'مساحة تخزين الجهاز';

@@ -1701,6 +1701,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_clearCache => 'Mekim spes nau';
 
   @override
+  String get profile_device => 'Masin';
+
+  @override
   String get profile_deviceSpace => 'Spes long masin';
 
   @override
@@ -2722,10 +2725,10 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Mipela i sevim rekoding. Wet liklik.';
 
   @override
-  String get profile_defaultMicrophone => 'Defolt maikrofon';
+  String get profile_defaultMicrophone => 'Maikrofon';
 
   @override
-  String get profile_systemDefault => 'Defolt bilong sistem';
+  String get profile_systemDefault => 'Defolt bilong masin';
 
   @override
   String get settings_deviceStorageTitle => 'Spes bilong divais';

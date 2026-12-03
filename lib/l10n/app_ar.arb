@@ -501,6 +501,7 @@
   "profile_autoRemove": "حذف ما أُرسل من الجهاز",
   "profile_autoRemoveSubtitle": "حذف الملفات المحلية بعد الرفع الناجح",
   "profile_clearCache": "تحرير المساحة الآن",
+  "profile_device": "الجهاز",
   "profile_deviceSpace": "مساحة الجهاز",
   "profile_freeSpace": "{size} متاحة",
   "profile_recordingsUse": "تشغل التسجيلات {size}",
@@ -836,8 +837,8 @@
   "recording_stageShortCompressing": "الضغط",
   "recording_savedQualityReduced": "تم الحفظ. ربما فقد الصوت بعض جودته.",
   "recording_savingPleaseWait": "جارٍ حفظ التسجيل. انتظر قليلاً.",
-  "profile_defaultMicrophone": "الميكروفون الافتراضي",
-  "profile_systemDefault": "الافتراضي للنظام",
+  "profile_defaultMicrophone": "الميكروفون",
+  "profile_systemDefault": "الافتراضي للجهاز",
   "settings_deviceStorageTitle": "مساحة تخزين الجهاز",
   "settings_deviceStorageSubtitle": "المستخدم {used} · المتاح {free}",
   "@settings_deviceStorageSubtitle": {

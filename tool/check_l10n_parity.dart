@@ -30,6 +30,11 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     reason: 'Nome do produto; não se traduz.',
   ),
 
+  'profile_defaultMicrophone': (
+    locales: ['fr'],
+    reason: '"Microphone" é a palavra francesa.',
+  ),
+
   'recording_editAudio': (
     locales: ['id'],
     reason: '"Edit" e "audio" são palavras indonésias (KBBI).',

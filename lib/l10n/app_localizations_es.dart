@@ -1732,6 +1732,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profile_clearCache => 'Liberar espacio ahora';
 
   @override
+  String get profile_device => 'Aparato';
+
+  @override
   String get profile_deviceSpace => 'Espacio en el aparato';
 
   @override
@@ -2765,10 +2768,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guardando la grabación. Espera un poco.';
 
   @override
-  String get profile_defaultMicrophone => 'Micrófono predeterminado';
+  String get profile_defaultMicrophone => 'Micrófono';
 
   @override
-  String get profile_systemDefault => 'Predeterminado del sistema';
+  String get profile_systemDefault => 'Predeterminado del aparato';
 
   @override
   String get settings_deviceStorageTitle => 'Almacenamiento del dispositivo';

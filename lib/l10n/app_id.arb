@@ -501,6 +501,7 @@
   "profile_autoRemove": "Hapus dari perangkat yang sudah terkirim",
   "profile_autoRemoveSubtitle": "Hapus file lokal setelah pengunggahan berhasil",
   "profile_clearCache": "Kosongkan ruang sekarang",
+  "profile_device": "Perangkat",
   "profile_deviceSpace": "Ruang di perangkat",
   "profile_freeSpace": "{size} kosong",
   "profile_recordingsUse": "Rekaman memakai {size}",
@@ -836,8 +837,8 @@
   "recording_stageShortCompressing": "MENGOMPRES",
   "recording_savedQualityReduced": "Tersimpan. Kualitas suara mungkin menurun.",
   "recording_savingPleaseWait": "Menyimpan rekaman. Tunggu sebentar.",
-  "profile_defaultMicrophone": "Mikrofon default",
-  "profile_systemDefault": "Default sistem",
+  "profile_defaultMicrophone": "Mikrofon",
+  "profile_systemDefault": "Default perangkat",
   "settings_deviceStorageTitle": "Penyimpanan perangkat",
   "settings_deviceStorageSubtitle": "Terpakai {used} · Bebas {free}",
   "@settings_deviceStorageSubtitle": {

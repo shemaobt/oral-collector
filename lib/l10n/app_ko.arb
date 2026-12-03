@@ -501,6 +501,7 @@
   "profile_autoRemove": "보낸 녹음은 기기에서 삭제",
   "profile_autoRemoveSubtitle": "업로드 성공 후 로컬 파일 삭제",
   "profile_clearCache": "지금 공간 확보",
+  "profile_device": "기기",
   "profile_deviceSpace": "기기 저장 공간",
   "profile_freeSpace": "{size} 남음",
   "profile_recordingsUse": "녹음이 {size}를 사용 중",
@@ -836,8 +837,8 @@
   "recording_stageShortCompressing": "압축 중",
   "recording_savedQualityReduced": "저장했어요. 음질이 떨어졌을 수 있어요.",
   "recording_savingPleaseWait": "녹음을 저장하는 중이에요. 잠시만 기다려 주세요.",
-  "profile_defaultMicrophone": "기본 마이크",
-  "profile_systemDefault": "시스템 기본값",
+  "profile_defaultMicrophone": "마이크",
+  "profile_systemDefault": "기기 기본값",
   "settings_deviceStorageTitle": "기기 저장 공간",
   "settings_deviceStorageSubtitle": "사용 {used} · 여유 {free}",
   "@settings_deviceStorageSubtitle": {
