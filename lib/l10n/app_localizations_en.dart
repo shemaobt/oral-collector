@@ -748,9 +748,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_notFound => 'Recording not found';
 
   @override
-  String get recording_unknownGenre => 'Unknown genre';
-
-  @override
   String get recording_splitRecording => 'Edit Recording';
 
   @override
@@ -2376,9 +2373,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_secondaryRemoved => 'Alternative classification removed';
-
-  @override
-  String get recording_secondaryUpdated => 'Alternative classification updated';
 
   @override
   String get recording_secondaryCollisionBanner =>

@@ -737,9 +737,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_notFound => 'Rekoding i no stap';
 
   @override
-  String get recording_unknownGenre => 'Kain i no save';
-
-  @override
   String get recording_splitRecording => 'Stretim Rekoding';
 
   @override
@@ -2355,9 +2352,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_secondaryRemoved => 'Rausim pinis narapela klasifikesen';
-
-  @override
-  String get recording_secondaryUpdated => 'Narapela klasifikesen i nupela';
 
   @override
   String get recording_secondaryCollisionBanner =>

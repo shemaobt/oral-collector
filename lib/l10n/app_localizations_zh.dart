@@ -719,9 +719,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_notFound => '未找到录音';
 
   @override
-  String get recording_unknownGenre => '未知体裁';
-
-  @override
   String get recording_splitRecording => '编辑录音';
 
   @override
@@ -2275,9 +2272,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_secondaryRemoved => '替代分类已移除';
-
-  @override
-  String get recording_secondaryUpdated => '替代分类已更新';
 
   @override
   String get recording_secondaryCollisionBanner =>

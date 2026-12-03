@@ -1418,12 +1418,6 @@ abstract class AppLocalizations {
   /// **'Recording not found'**
   String get recording_notFound;
 
-  /// No description provided for @recording_unknownGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown genre'**
-  String get recording_unknownGenre;
-
   /// No description provided for @recording_splitRecording.
   ///
   /// In en, this message translates to:
@@ -4099,12 +4093,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Alternative classification removed'**
   String get recording_secondaryRemoved;
-
-  /// No description provided for @recording_secondaryUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Alternative classification updated'**
-  String get recording_secondaryUpdated;
 
   /// No description provided for @recording_secondaryCollisionBanner.
   ///

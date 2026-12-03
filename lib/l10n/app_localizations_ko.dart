@@ -721,9 +721,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_notFound => '녹음을 찾을 수 없습니다';
 
   @override
-  String get recording_unknownGenre => '알 수 없는 장르';
-
-  @override
   String get recording_splitRecording => '녹음 편집';
 
   @override
@@ -2288,9 +2285,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_secondaryRemoved => '대체 분류가 제거되었습니다';
-
-  @override
-  String get recording_secondaryUpdated => '대체 분류가 업데이트되었습니다';
 
   @override
   String get recording_secondaryCollisionBanner =>

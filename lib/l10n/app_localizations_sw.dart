@@ -744,9 +744,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_notFound => 'Rekodi haikupatikana';
 
   @override
-  String get recording_unknownGenre => 'Aina isiyojulikana';
-
-  @override
   String get recording_splitRecording => 'Hariri Rekodi';
 
   @override
@@ -2372,9 +2369,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_secondaryRemoved => 'Ainisho mbadala imeondolewa';
-
-  @override
-  String get recording_secondaryUpdated => 'Ainisho mbadala imesasishwa';
 
   @override
   String get recording_secondaryCollisionBanner =>

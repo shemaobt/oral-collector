@@ -740,9 +740,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_notFound => 'التسجيل غير موجود';
 
   @override
-  String get recording_unknownGenre => 'نوع غير معروف';
-
-  @override
   String get recording_splitRecording => 'تحرير التسجيل';
 
   @override
@@ -2366,9 +2363,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_secondaryRemoved => 'تمت إزالة التصنيف البديل';
-
-  @override
-  String get recording_secondaryUpdated => 'تم تحديث التصنيف البديل';
 
   @override
   String get recording_secondaryCollisionBanner =>
