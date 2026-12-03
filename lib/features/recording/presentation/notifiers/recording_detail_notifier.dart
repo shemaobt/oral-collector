@@ -7,7 +7,8 @@ import 'package:logging/logging.dart';
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/api_exception.dart';
-import '../../../../core/errors/app_exception.dart' show ConflictException;
+import '../../../../core/errors/app_exception.dart'
+    show AppException, ConflictException;
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../auth/data/providers/role_provider.dart';
@@ -15,6 +16,7 @@ import '../../../project/presentation/notifiers/member_notifier.dart';
 import '../../../project/presentation/notifiers/stats_notifier.dart';
 import '../../../storyteller/data/providers.dart' as storyteller_providers;
 import '../../../storyteller/domain/entities/storyteller.dart';
+import '../../../sync/data/pending_metadata_request.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/recording_heal_companion.dart';
@@ -453,11 +455,53 @@ class RecordingDetailNotifier
       }
     }
 
-    if (titleChanged || descriptionChanged) {
+    final sentOwed = await _sendOwedDetails();
+    if (_disposed) return saved();
+    if (titleChanged || descriptionChanged || sentOwed) {
       await load();
     }
     return saved();
   }
+
+  Future<bool> _sendOwedDetails() async {
+    if (kIsWeb || !ref.read(syncNotifierProvider).isOnline) return false;
+    final before = await _localRepo.getRecordingById(arg);
+    final serverId = before?.serverId;
+    if (before == null || serverId == null) return false;
+    final owed = decodePendingMetadataFields(before.pendingMetadataJson);
+    if (owed.isEmpty) return false;
+    await _settleOutbox(arg, owed, owed: true);
+    final row = (await _localRepo.getRecordingById(arg))!;
+    try {
+      final outcome = await _apiRepo.updateRecording(
+        serverId,
+        buildPendingMetadataRequest(row, owed),
+      );
+      if (_disposed) return false;
+      if (!outcome.success) {
+        await _parkOwed(MetadataSyncStatus.failedExhausted);
+        return true;
+      }
+      await _localRepo.clearPushedMetadataFields(
+        arg,
+        owed.difference({PendingMetadataField.audio}),
+        row,
+      );
+      await _storeReviewFlags(arg, outcome.reviewFlags);
+    } on ForbiddenException {
+      await _parkOwed(MetadataSyncStatus.failedForbidden);
+    } on ConflictException {
+      await _parkOwed(MetadataSyncStatus.failedConflict);
+    } on AppException catch (e) {
+      if (!e.retryable) await _parkOwed(MetadataSyncStatus.failedExhausted);
+    } on Exception {
+      return true;
+    }
+    return true;
+  }
+
+  Future<void> _parkOwed(String status) =>
+      _localRepo.markMetadataSyncTerminal(arg, status: status);
 
   /// Sends a metadata write to the server, classifying the outcome instead of
   /// collapsing every failure into one (ENG-399).

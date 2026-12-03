@@ -33,6 +33,7 @@ import 'package:oral_collector/features/recording/domain/entities/review_flag.da
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
+import 'package:oral_collector/features/recording/domain/recording_row_state.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_state.dart';
@@ -1625,5 +1626,127 @@ void main() {
         expect(spy.resetAndRetryCalls, 1);
       },
     );
+  });
+
+  group('a save from the details sheet sends every field still owed', () {
+    const longer = 'Uma história contada à beira do rio, de manhã.';
+
+    Future<LocalRecordingEntity> seedOwing({
+      String status = MetadataSyncStatus.failedExhausted,
+      Set<PendingMetadataField> owed = const {
+        PendingMetadataField.genre,
+        PendingMetadataField.description,
+      },
+    }) async {
+      await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+      await repo.updateRecording(
+        recordingId,
+        LocalRecordingsCompanion(
+          pendingMetadataJson: Value(encodePendingMetadataFields(owed)),
+          metadataSyncStatus: Value(status),
+        ),
+      );
+      return localRecordingToEntity(
+        (await repo.getRecordingById(recordingId))!,
+      );
+    }
+
+    Future<LocalRecordingEntity> stored() async =>
+        localRecordingToEntity((await repo.getRecordingById(recordingId))!);
+
+    test('changing only the description sends the genre too, and the reason '
+        'leaves', () async {
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+      final recording = await seedOwing();
+
+      await notifierOf(
+        c,
+      ).saveDetails(recording, title: 'Story', description: longer);
+
+      expect(api.lastUpdate['genreId'], 'genre-1');
+      expect(recordingNeeds(await stored()), isEmpty);
+    });
+
+    test('changing nothing sends every field still owed, and the reason '
+        'leaves', () async {
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+      final recording = await seedOwing();
+
+      await notifierOf(
+        c,
+      ).saveDetails(recording, title: 'Story', description: 'initial');
+
+      expect(api.updateCalls, 1);
+      expect(
+        (api.lastUpdate['genreId'], api.lastUpdate['description']),
+        ('genre-1', 'initial'),
+      );
+      expect((await stored()).metadataSyncStatus, MetadataSyncStatus.synced);
+      expect(recordingNeeds(await stored()), isEmpty);
+    });
+
+    for (final (refusal, reason) in [
+      (const ConflictException() as Object, RecordingNeed.nameTaken),
+      (const ForbiddenException(), RecordingNeed.detailsForbidden),
+    ]) {
+      test(
+        'a ${refusal.runtimeType} keeps the reason, as the server said',
+        () async {
+          final api = _FakeApiRepo(updateError: refusal);
+          final c = makeContainer(isOnline: true, api: api);
+          final recording = await seedOwing();
+
+          await notifierOf(
+            c,
+          ).saveDetails(recording, title: 'Story', description: 'initial');
+
+          expect(recordingNeeds(await stored()), [reason]);
+        },
+      );
+    }
+
+    test('a server that does not take it keeps the reason', () async {
+      final api = _FakeApiRepo(updateResult: false);
+      final c = makeContainer(isOnline: true, api: api);
+      final recording = await seedOwing();
+
+      await notifierOf(
+        c,
+      ).saveDetails(recording, title: 'Story', description: 'initial');
+
+      expect(recordingNeeds(await stored()), [RecordingNeed.detailsNotSent]);
+    });
+
+    test('a send that does not get through leaves the fields owed for the '
+        'queue, with a fresh budget', () async {
+      final api = _FakeApiRepo(updateError: const NetworkException());
+      final c = makeContainer(isOnline: true, api: api);
+      final recording = await seedOwing();
+
+      await notifierOf(
+        c,
+      ).saveDetails(recording, title: 'Story', description: 'initial');
+
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
+      expect(decodePendingMetadataFields(row.pendingMetadataJson), {
+        PendingMetadataField.genre,
+        PendingMetadataField.description,
+      });
+    });
+
+    test('nothing owed and nothing changed sends nothing', () async {
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+      final recording = await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+
+      await notifierOf(
+        c,
+      ).saveDetails(recording, title: 'Story', description: 'initial');
+
+      expect(api.updateCalls, 0);
+    });
   });
 }
