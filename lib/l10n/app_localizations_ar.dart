@@ -544,6 +544,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectSettings_team => 'الفريق';
 
   @override
+  String get projectSettings_takeOutTitle => 'إخراج من الفريق؟';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return 'لن يرى $name المشروع بعد الآن.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return 'غادر $name الفريق';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => 'تعذّر الإخراج. حاول مرة أخرى.';
+
+  @override
+  String get projectSettings_teamEmpty => 'لا يوجد أحد في الفريق بعد.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (أنت)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'إخراج';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'إخراج $name من الفريق';
+  }
+
+  @override
   String get projectSettings_removeMember => 'إزالة العضو';
 
   @override
@@ -740,9 +772,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_notFound => 'التسجيل غير موجود';
 
   @override
-  String get recording_unknownGenre => 'نوع غير معروف';
-
-  @override
   String get recording_splitRecording => 'تحرير التسجيل';
 
   @override
@@ -879,6 +908,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recordings_noRecordingsSubtitle =>
       'انقر على الميكروفون لتسجيل أول قصة لك، أو استورد ملفاً صوتياً.';
+
+  @override
+  String get recordings_import => 'استيراد';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'لا توجد تسجيلات في هذا المشروع بعد.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'سجّل أو اسحب ملفًا صوتيًا إلى هذه الشاشة.';
 
   @override
   String get recordings_offlineFilterTitle => 'غير متاح دون اتصال';
@@ -1293,11 +1333,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_accessFailed => 'تعذر الوصول إلى الملف المحدد';
 
   @override
-  String import_pickError(String error) {
-    return 'خطأ في اختيار الملف: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'خطأ في حفظ الملف: $error';
   }
@@ -1334,17 +1369,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String import_supportedFormats(String formats) {
     return 'الصيغ المدعومة: $formats. يتم تخطي الملفات غير المدعومة أو غير القابلة للقراءة.';
-  }
-
-  @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'تم تخطي $count ملفات غير مدعومة أو غير قابلة للقراءة: $names',
-      one: 'تم تخطي ملف واحد غير مدعوم أو غير قابل للقراءة: $names',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1390,36 +1414,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_dropActive => 'حرر للاستيراد';
 
   @override
-  String import_rejectedTooLarge(int count, String names) {
+  String get import_pickFailed => 'تعذّر فتح الملفات.';
+
+  @override
+  String import_writeFailed(String name) {
+    return 'لم يُضَف $name.';
+  }
+
+  @override
+  String import_didNotOpen(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تم تخطي $count ملفات تتجاوز 10 غيغابايت: $names',
-      one: 'تم تخطي ملف واحد يتجاوز 10 غيغابايت: $names',
+      other: 'لم يُفتح $count ملفًا: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      many: 'لم يُفتح $count ملفًا: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      few: 'لم تُفتح $count ملفات: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      two: 'لم يُفتح ملفان: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      one: 'لم يُفتح ملف واحد: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
+  String import_cannotPlay(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'تم تخطي $count ملفات بترميزات صوتية غير مدعومة: $names. أعد تصديرها بصيغة PCM WAV أو M4A.',
-      one:
-          'تم تخطي ملف واحد بترميز صوتي غير مدعوم: $names. أعد تصديره بصيغة PCM WAV أو M4A.',
+          'لم يُفتح $count ملفًا: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      many:
+          'لم يُفتح $count ملفًا: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      few:
+          'لم تُفتح $count ملفات: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      two: 'لم يُفتح ملفان: $names. احفظهما مرة أخرى بصيغة WAV عادية أو M4A.',
+      one: 'لم يُفتح $names. احفظه مرة أخرى بصيغة WAV عادية أو M4A.',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnreadable(int count, String names) {
+  String import_tooLarge(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تم تخطي $count ملفات غير قابلة للقراءة: $names',
-      one: 'تم تخطي ملف واحد غير قابل للقراءة: $names',
+      other: 'تجاوز $count ملفًا 2 GB: $names.',
+      many: 'تجاوز $count ملفًا 2 GB: $names.',
+      few: 'تجاوزت $count ملفات 2 GB: $names.',
+      two: 'تجاوز ملفان 2 GB: $names.',
+      one: 'تجاوز ملف واحد 2 GB: $names.',
     );
     return '$_temp0';
   }
@@ -2415,9 +2457,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_secondaryRemoved => 'تمت إزالة التصنيف البديل';
 
   @override
-  String get recording_secondaryUpdated => 'تم تحديث التصنيف البديل';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'هذا التسجيل له نفس التصنيف الأساسي والثانوي. امسح الثانوي أو غيّر الأساسي للمزامنة.';
 
@@ -2596,14 +2635,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_discardAndReturn => 'تجاهل والعودة';
 
   @override
-  String get recording_savingRecording => 'جارٍ حفظ التسجيل…';
+  String get recording_savingRecording => 'جارٍ الحفظ';
 
   @override
   String get recording_processingYourAudio => 'جارٍ معالجة الصوت';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'لا تغلق التطبيق — سنفتح شاشة الحفظ بعد قليل.';
+      'لا تغلق التطبيق. ستُفتح البطاقة بعد ذلك.';
 
   @override
   String get recording_stageShortFinalizing => 'الإنهاء';
@@ -2615,8 +2654,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_stageShortCompressing => 'الضغط';
 
   @override
-  String get recording_savingPleaseWait =>
-      'جارٍ حفظ تسجيلك — يرجى الانتظار لحظة.';
+  String get recording_savedQualityReduced =>
+      'تم الحفظ. ربما فقد الصوت بعض جودته.';
+
+  @override
+  String get recording_savingPleaseWait => 'جارٍ حفظ التسجيل. انتظر قليلاً.';
 
   @override
   String get profile_defaultMicrophone => 'الميكروفون الافتراضي';
@@ -3484,5 +3526,30 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'تم تجاهل التسجيل',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get recording_aboutTitle => 'حول';
+
+  @override
+  String get recording_fileDetails => 'تفاصيل الملف';
+
+  @override
+  String get recording_recordedOn => 'تاريخ التسجيل';
+
+  @override
+  String get recording_part => 'الجزء';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index من $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'مقسّم من';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'مصنّف أيضًا كـ $classification';
   }
 }

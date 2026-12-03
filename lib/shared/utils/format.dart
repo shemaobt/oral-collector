@@ -89,15 +89,6 @@ String formatRelativeTime(
   return '${dateFormat.format(date)}, $time';
 }
 
-String formatDurationLong(double totalSeconds) {
-  final seconds = totalSeconds.round();
-  final h = seconds ~/ 3600;
-  final m = (seconds % 3600) ~/ 60;
-  final s = seconds % 60;
-  if (h > 0) return '${h}h ${m}m ${s}s';
-  return '${m}m ${s}s';
-}
-
 String formatElapsed(Duration d) {
   final hours = d.inHours.toString().padLeft(2, '0');
   final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -132,12 +123,6 @@ String formatFileSize(int bytes, {String locale = 'en'}) {
 String formatDateISO(DateTime? date) {
   if (date == null) return '\u2014';
   return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-}
-
-String formatDateFull(DateTime date, {String locale = 'en'}) {
-  final df = intl.DateFormat.yMMMd(locale);
-  final tf = intl.DateFormat.Hm(locale);
-  return '${df.format(date)} ${tf.format(date)}';
 }
 
 String formatRecordingDate(
@@ -248,3 +233,12 @@ String formatDayMonthYear(DateTime date, String locale) {
   final month = intl.DateFormat.MMM(locale).format(date).replaceAll('.', '');
   return '${date.day} $month ${date.year}';
 }
+
+String formatDateAndClock(DateTime date, String locale) {
+  final known = _knownDateLocale(locale);
+  return '${formatDayMonthYear(date, known)}, '
+      '${intl.DateFormat.Hm(known).format(date)}';
+}
+
+String formatSizeAndFormat(int bytes, String format, {String locale = 'en'}) =>
+    '${formatFileSize(bytes, locale: locale)} · ${format.toUpperCase()}';
