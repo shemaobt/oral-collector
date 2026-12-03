@@ -25,6 +25,8 @@ class TrimEditorState {
     this.splitPoints = const [],
     this.excludedSegments = const {},
     this.excludedRanges = const [],
+    this.startFraction = 0.0,
+    this.endFraction = 1.0,
     this.gainDb = 0.0,
     this.segGenreBySig = const {},
     this.segSubcatBySig = const {},
@@ -45,6 +47,8 @@ class TrimEditorState {
   final List<double> splitPoints;
   final Set<int> excludedSegments;
   final List<ExcludedRange> excludedRanges;
+  final double startFraction;
+  final double endFraction;
   final double gainDb;
   final Map<String, String?> segGenreBySig;
   final Map<String, String?> segSubcatBySig;
@@ -67,7 +71,12 @@ class TrimEditorState {
   ).length;
 
   int get excludedStretchCount =>
-      excludedSegments.length + mergedRanges(excludedRanges).length;
+      excludedSegments.length + mergedRanges(decision.removedRanges).length;
+
+  Duration get keptDuration => keptParts.fold(
+    Duration.zero,
+    (sum, part) => sum + partEnd(part) - partStart(part),
+  );
 
   List<int> get keptSegmentIndices => [
     for (var i = 0; i < segmentCount; i++)
@@ -122,6 +131,8 @@ class TrimEditorState {
     splitPoints: splitPoints,
     excludedSegments: excludedSegments,
     excludedRanges: excludedRanges,
+    startFraction: startFraction,
+    endFraction: endFraction,
     gainDb: gainDb,
     totalDuration: totalDuration,
   );
@@ -139,6 +150,8 @@ class TrimEditorState {
     List<double>? splitPoints,
     Set<int>? excludedSegments,
     List<ExcludedRange>? excludedRanges,
+    double? startFraction,
+    double? endFraction,
     double? gainDb,
     Map<String, String?>? segGenreBySig,
     Map<String, String?>? segSubcatBySig,
@@ -156,6 +169,8 @@ class TrimEditorState {
       splitPoints: splitPoints ?? this.splitPoints,
       excludedSegments: excludedSegments ?? this.excludedSegments,
       excludedRanges: excludedRanges ?? this.excludedRanges,
+      startFraction: startFraction ?? this.startFraction,
+      endFraction: endFraction ?? this.endFraction,
       gainDb: gainDb ?? this.gainDb,
       segGenreBySig: segGenreBySig ?? this.segGenreBySig,
       segSubcatBySig: segSubcatBySig ?? this.segSubcatBySig,

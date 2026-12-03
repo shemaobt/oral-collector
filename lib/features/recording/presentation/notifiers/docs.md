@@ -268,6 +268,9 @@ Path: @/lib/features/recording/presentation/notifiers
     each range edge to a boundary within 250 ms; both return `false`
     when nothing would be kept, counting excluded ranges as well as excluded
     segments, so the widget surfaces the snackbar),
+    `setStart`/`setEnd` (the ends of the recording, kept at least 250 ms
+    apart; they join the decision's `removedRanges` only when the save is
+    decided, never `excludedRanges`),
     `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `clearAllSplits`
     (marks and excluded segments; excluded ranges stay) and
     `restoreAllExcluded` (excluded segments and ranges).
@@ -281,7 +284,9 @@ Path: @/lib/features/recording/presentation/notifiers
     path, the `SegmentExportSpec`s, gain, boost-only flag, title, and parent
     genre id in a single `ExportLocalSegmentsRequest` value object (ENG-209;
     see [../../data/docs.md](../../data/docs.md)) — then `_saveLocally`
-    branches on the mode the screen chose, else `TrimEditDecision.mode`
+    branches on the mode the screen chose, else `TrimEditDecision.mode`;
+    a `split` that would keep a single part saves as `removeStretch`, so the
+    recording keeps its id and `serverId`
     (ENG-402, ENG-1187, `TrimSaveMode` in
     [../trim_edit_decision.dart](../trim_edit_decision.dart)): a `boostOnly`
     save (no cut points) hands its single spec to a `RecordingBoostPersister`
