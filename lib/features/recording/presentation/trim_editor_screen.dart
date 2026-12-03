@@ -603,32 +603,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         : null;
 
     if (!ref.watch(isWebPlatformProvider)) {
-      return Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: PlaybackKeyHandler(
-            onSpace: _toggleTransport,
-            child: CutPhoneBody(
-              recording: state.recording!,
-              total: state.totalDuration,
-              position: _transportPosition,
-              playing: _isTransportPlaying,
-              bars: _waveformBars,
-              playheadFraction: playheadFraction ?? 0,
-              volume: _volumeSection(state),
-              onLeave: _leave,
-              onToggle: _toggleTransport,
-              onSeek: _seekPlayheadTo,
-              onSave: state.isSaving || !state.decision.canSave
-                  ? null
-                  : _saveSplit,
-              start: state.startFraction,
-              end: state.endFraction,
-              kept: state.keptDuration,
-            ),
-          ),
-        ),
-      );
+      return _phoneScaffold(state, playheadFraction ?? 0);
     }
 
     final hasExclusion = state.decision.hasExclusion;
@@ -853,6 +828,34 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       onChanged: (d) => setState(() => _excludeDraft = d),
     );
   }
+
+  Widget _phoneScaffold(TrimEditorState state, double playheadFraction) =>
+      Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: PlaybackKeyHandler(
+            onSpace: _toggleTransport,
+            child: CutPhoneBody(
+              recording: state.recording!,
+              total: state.totalDuration,
+              position: _transportPosition,
+              playing: _isTransportPlaying,
+              bars: _waveformBars,
+              playheadFraction: playheadFraction,
+              volume: _volumeSection(state),
+              onLeave: _leave,
+              onToggle: _toggleTransport,
+              onSeek: _seekPlayheadTo,
+              onSave: state.isSaving || !state.decision.canSave
+                  ? null
+                  : _saveSplit,
+              start: state.startFraction,
+              end: state.endFraction,
+              kept: state.keptDuration,
+            ),
+          ),
+        ),
+      );
 
   Widget _volumeSection(TrimEditorState state) => VolumeSection(
     step: VolumeStep.values.firstWhere((step) => step.gainDb == state.gainDb),
