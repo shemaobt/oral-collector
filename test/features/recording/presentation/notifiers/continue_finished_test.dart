@@ -59,8 +59,12 @@ class _FakeRecordPlatform implements RecordPlatform {
   @override
   Future<String?> stop(String recorderId) async => null;
 
+  bool disposeFails = false;
+
   @override
-  Future<void> dispose(String recorderId) async {}
+  Future<void> dispose(String recorderId) async {
+    if (disposeFails) throw StateError('the recorder died');
+  }
 
   @override
   Future<void> cancel(String recorderId) async {}
@@ -104,14 +108,13 @@ void main() {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
-  void useMicrophone({required bool permitted}) {
-    RecordPlatform.instance = _FakeRecordPlatform(
-      pcm.stream,
-      permitted: permitted,
-    );
+  _FakeRecordPlatform useMicrophone({required bool permitted}) {
+    final microphone = _FakeRecordPlatform(pcm.stream, permitted: permitted);
+    RecordPlatform.instance = microphone;
+    return microphone;
   }
 
-  ProviderContainer start() => ProviderContainer(
+  ProviderContainer start({bool compresses = true}) => ProviderContainer(
     overrides: [
       deleteFileProvider.overrideWithValue((path) async {
         final session = await db.select(db.recordingSessions).getSingle();
@@ -124,8 +127,9 @@ void main() {
       recordingFinalizationServiceProvider.overrideWithValue(
         RecordingFinalizationService(
           concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
-          compressFn: (src, dst) =>
-              compressToM4a(src, dst, runner: runSystemFFmpeg),
+          compressFn: (src, dst) async =>
+              compresses &&
+              await compressToM4a(src, dst, runner: runSystemFFmpeg),
         ),
       ),
       storageGuardProvider.overrideWithValue(
@@ -212,7 +216,7 @@ void main() {
     return measuredMeanVolumeDb(cut);
   }
 
-  for (final kind in ['recording_s1.m4a', 'concat_s1.wav']) {
+  for (final kind in ['recording_s1.m4a', 'concat_s1.wav', 'rec_s1_000.wav']) {
     test('going on from a finished $kind starts the time at its length and the '
         'stop gives one file of both lengths, its audio first, under the same '
         'recording', () async {
@@ -245,6 +249,49 @@ void main() {
     expect(notifier().isMicrophoneBlocked(), isTrue);
     expect(await row(), before);
     expect(File(head).readAsStringSync(), 'OLD');
+  });
+
+  test('«Descartar» before recording keeps a finished piece-named WAV in '
+      '«Para salvar»', () async {
+    final head = await keepFinished('rec_s1_000.wav', const []);
+    await tone(head);
+
+    await notifier().loadInterruptedSession('s1');
+    await notifier().discardRecording();
+
+    expect(File(head).existsSync(), isTrue);
+    expect(container.read(interruptedSessionsProvider).single.sessionId, 's1');
+  });
+
+  test('«Parar» before recording, with the compression failing again, keeps '
+      'the finished piece-named WAV as the recording', () async {
+    container.dispose();
+    container = start(compresses: false);
+    final head = await keepFinished('rec_s1_000.wav', const []);
+    await tone(head);
+
+    await notifier().loadInterruptedSession('s1');
+    final result = await notifier().stopRecording();
+
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(2, 0.1));
+    expect(File(head).existsSync(), isTrue);
+    expect((await row())!.finalizedAudioPath, result.filePath);
+  });
+
+  test('a recorder that dies at the stop still joins the new audio after the '
+      'finished one, never over it', () async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    final microphone = useMicrophone(permitted: true);
+
+    await goOnFor(3);
+    microphone.disposeFails = true;
+    final result = await notifier().stopRecording();
+
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(5, 0.2));
+    expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+    expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
+    expect((await row())!.finalizedAudioPath, result.filePath);
   });
 
   test('the app closed while going on: at the next start the recording is in '
