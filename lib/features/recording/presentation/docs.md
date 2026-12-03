@@ -251,7 +251,9 @@ Path: @/lib/features/recording/presentation
   title is already taken (`listRecordings(..., title:, limit: 1)` plus
   `isTitleTaken` from
   [../../../shared/utils/recording_title.dart](../../../shared/utils/recording_title.dart))
-  and stops with a snackbar so the user can rename. **That lookup is
+  and stops with a snackbar so the user can rename. **Only a typed name stops
+  the save (ENG-3290).** A taken automatic name gets seconds as in the send
+  queue (ENG-3289): two lookups, and on web three create calls. **That lookup is
   best-effort by contract**: offline, with no active project, or on any API
   failure it answers `false` and the save proceeds exactly as before — losing a
   recording to a flaky lookup would be far worse than a late 409. That includes
@@ -261,8 +263,8 @@ Path: @/lib/features/recording/presentation
   spinner up forever. The form keeps one recording instant across every
   press of the same recording (ENG-3288), so after a lost create answer the
   web uploader can recognise the server's copy as its own and continue in it. The web
-  direct-upload path additionally catches `ConflictException` from the create
-  call and shows the same message. On native the create happens later in the
+  direct-upload path additionally catches the create call's name clash and,
+  for a typed name, shows the same message. On native the create happens later in the
   sync engine, which parks the row in `uploadStatus='failed_conflict'`; the
   detail screen then renders a `RecordingActionBanner` whose action opens the
   edit-details sheet, and `RecordingDetailNotifier.saveDetails` requeues the

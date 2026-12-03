@@ -12,23 +12,29 @@
 // Save handler bails out unless a storyteller is selected, and that selection
 // is private widget state only reachable through the picker UI.
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
+import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/confirmation_step.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
@@ -40,6 +46,7 @@ import 'package:oral_collector/features/sync/domain/repositories/connectivity_se
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/utils/recording_title.dart';
 import 'package:oral_collector/shared/widgets/person_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../support/signed_in.dart';
@@ -77,9 +84,15 @@ class _LostFirstAnswerSpy extends _RecordingRepositorySpy {
 /// Stands in for the dedup-aware backend: echoes the queried title back as an
 /// existing recording when [taken], or fails the lookup when [failure] is set.
 class _TitleLookupApiRepo implements RecordingApiRepository {
-  _TitleLookupApiRepo({this.taken = false, this.failure, this.hang = false});
+  _TitleLookupApiRepo({
+    this.taken = false,
+    this.takenTitles = const {},
+    this.failure,
+    this.hang = false,
+  });
 
   final bool taken;
+  final Set<String> takenTitles;
   final Object? failure;
 
   /// A connected-but-silent server: the request is accepted and simply never
@@ -100,7 +113,7 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
     if (hang) return Completer<List<ServerRecording>>().future;
     final error = failure;
     if (error != null) throw error;
-    if (!taken) return const [];
+    if (!taken && !takenTitles.contains(title)) return const [];
     return [
       ServerRecording(
         id: 'srv-1',
@@ -120,6 +133,28 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} not expected in test');
+}
+
+/// The create call refuses the first [refusals] names it is sent.
+class _RefusingUploader implements DirectRecordingUploader {
+  _RefusingUploader(this.refusals);
+
+  final int refusals;
+  final sent = <String>[];
+
+  @override
+  Future<String> upload({
+    required FileSource source,
+    required DirectUploadMetadata meta,
+    void Function(int sent, int total)? onProgress,
+    void Function()? onDetailsNotSaved,
+  }) async {
+    sent.add(meta.title!);
+    if (sent.length <= refusals) {
+      throw const ConflictException(code: kDuplicateRecordingTitleCode);
+    }
+    return 'srv-new';
+  }
 }
 
 class _FakeProjectNotifier extends ProjectNotifier {
@@ -185,6 +220,7 @@ ProviderContainer _container({
   bool isOnline = true,
   bool realSync = false,
   RecordingSessionRepository? sessions,
+  DirectRecordingUploader? webUploader,
 }) {
   return ProviderContainer(
     overrides: [
@@ -208,6 +244,10 @@ ProviderContainer _container({
       recordingApiRepositoryProvider.overrideWithValue(api),
       if (sessions != null)
         recordingSessionRepositoryProvider.overrideWithValue(sessions),
+      if (webUploader != null) ...[
+        isWebPlatformProvider.overrideWithValue(true),
+        directRecordingUploaderProvider.overrideWithValue(webUploader),
+      ],
     ],
   );
 }
@@ -216,9 +256,33 @@ Widget _harness(
   ProviderContainer container, {
   RecordingResult result = _result,
 }) {
+  final router = GoRouter(
+    initialLocation: '/record',
+    routes: [
+      GoRoute(path: '/home', builder: (_, _) => const Scaffold()),
+      GoRoute(
+        path: '/record',
+        builder: (_, _) => Scaffold(
+          body: ConfirmationStep(
+            result: result,
+            genreId: 'g1',
+            subcategoryId: null,
+            genreName: 'Genre',
+            subcategoryName: null,
+            onReRecord: () {},
+            onDiscard: () {},
+            onKeepForLater: () {},
+            // Keeps a successful save on the phone from routing to /home.
+            onSaved: () {},
+          ),
+        ),
+      ),
+    ],
+  );
   return UncontrolledProviderScope(
     container: container,
-    child: MaterialApp(
+    child: MaterialApp.router(
+      routerConfig: router,
       locale: const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
@@ -227,20 +291,6 @@ Widget _harness(
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: Scaffold(
-        body: ConfirmationStep(
-          result: result,
-          genreId: 'g1',
-          subcategoryId: null,
-          genreName: 'Genre',
-          subcategoryName: null,
-          onReRecord: () {},
-          onDiscard: () {},
-          onKeepForLater: () {},
-          // Keeps a successful save from routing to /home (no GoRouter here).
-          onSaved: () {},
-        ),
-      ),
     ),
   );
 }
@@ -303,7 +353,7 @@ void main() {
     binding.platformDispatcher.views.first.resetDevicePixelRatio();
   });
 
-  testWidgets('warns and does not save when the title is already used', (
+  testWidgets('warns and does not save when a typed title is already used', (
     tester,
   ) async {
     final repo = _RecordingRepositorySpy();
@@ -315,9 +365,14 @@ void main() {
 
     await tester.pumpWidget(_harness(container));
     await tester.pump();
+    await tester.enterText(_titleField, 'Grandma story');
     await _pickStorytellerAndSave(tester);
 
     expect(find.textContaining('already exists'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(_titleField).controller!.text,
+      'Grandma story',
+    );
     expect(repo.saved, isEmpty);
 
     // Save stays available so the user can rename and try again.
@@ -468,11 +523,14 @@ void main() {
     Future<void> pumpReady(
       WidgetTester tester, {
       RecordingResult result = _result,
+      Set<String> takenTitles = const {},
+      DirectRecordingUploader? webUploader,
     }) async {
       final container = _container(
         repo: repo,
-        api: _TitleLookupApiRepo(),
+        api: _TitleLookupApiRepo(takenTitles: takenTitles),
         sessions: RecordingSessionRepository(db),
+        webUploader: webUploader,
       );
       addTearDown(container.dispose);
       await tester.runAsync(() async {
@@ -609,6 +667,131 @@ void main() {
 
       expect(saved.title, 'Grandma story');
       expect(saved.automaticTitle, isNull);
+    });
+
+    Set<String> clockNames(DateTime from) => {
+      for (var i = 0; i <= DateTime.now().difference(from).inSeconds + 1; i++)
+        recordingTitleWithSeconds(
+          '23 Nov, 14:32',
+          from.add(Duration(seconds: i)),
+        ),
+    };
+
+    testWidgets('an automatic name the server has gets the starting seconds', (
+      tester,
+    ) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await pumpReady(tester, result: started, takenTitles: {'23 Nov, 14:32'});
+
+      final saved = await saveAndReadBack(tester);
+
+      expect(saved.title, '23 Nov, 14:32:07');
+      expect(saved.automaticTitle, '23 Nov, 14:32');
+      expect(find.textContaining('already exists'), findsNothing);
+    });
+
+    testWidgets('with the seconds taken too it takes the clock second', (
+      tester,
+    ) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await pumpReady(
+        tester,
+        result: started,
+        takenTitles: {'23 Nov, 14:32', '23 Nov, 14:32:07'},
+      );
+      final from = DateTime.now();
+
+      final saved = await saveAndReadBack(tester);
+
+      expect(clockNames(from), contains(saved.title));
+      expect(saved.automaticTitle, '23 Nov, 14:32');
+    });
+
+    group('on the web', () {
+      late File audio;
+
+      setUp(() {
+        audio = File(
+          '${Directory.systemTemp.createTempSync('eng3290').path}/a.m4a',
+        )..createSync();
+      });
+
+      tearDown(() => audio.parent.deleteSync(recursive: true));
+
+      /// The file stays empty until the form is up, so the player, which no
+      /// widget test can load, skips it.
+      Future<void> pumpOnWeb(
+        WidgetTester tester,
+        _RefusingUploader uploader,
+      ) async {
+        await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+        await pumpReady(
+          tester,
+          webUploader: uploader,
+          result: RecordingResult(
+            filePath: audio.path,
+            durationSeconds: 5.0,
+            sessionId: started.sessionId,
+          ),
+        );
+        audio.writeAsBytesSync([1, 2, 3]);
+        addTearDown(() => tester.pumpWidget(const SizedBox()));
+      }
+
+      Future<void> pressSave(WidgetTester tester) async {
+        await tester.runAsync(() async {
+          await tester.tap(find.byType(ElevatedButton));
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+        });
+        await tester.pump();
+        await tester.pump();
+      }
+
+      testWidgets('a refused create is sent again with the seconds, then the '
+          'clock second', (tester) async {
+        final uploader = _RefusingUploader(2);
+        final from = DateTime.now();
+
+        await pumpOnWeb(tester, uploader);
+        await pressSave(tester);
+
+        expect(uploader.sent.take(2), ['23 Nov, 14:32', '23 Nov, 14:32:07']);
+        expect(uploader.sent, hasLength(3));
+        expect(clockNames(from), contains(uploader.sent.last));
+        expect(find.textContaining('already exists'), findsNothing);
+        final stored = await tester.runAsync(
+          () => repo.getAllRecordings(_projectId),
+        );
+        expect(stored!.single.title, uploader.sent.last);
+      });
+
+      testWidgets('a third refusal shows the message and keeps the form', (
+        tester,
+      ) async {
+        final uploader = _RefusingUploader(10);
+
+        await pumpOnWeb(tester, uploader);
+        await pressSave(tester);
+
+        expect(uploader.sent, hasLength(3));
+        expect(find.textContaining('already exists'), findsOneWidget);
+        expect(titleText(tester), '23 Nov, 14:32');
+        expect(_saveButton(tester).onPressed, isNotNull);
+      });
+
+      testWidgets('a typed name refused at create is not sent again', (
+        tester,
+      ) async {
+        final uploader = _RefusingUploader(10);
+        await pumpOnWeb(tester, uploader);
+        await tester.enterText(_titleField, 'Grandma story');
+        await tester.pump();
+        await pressSave(tester);
+
+        expect(uploader.sent, ['Grandma story']);
+        expect(find.textContaining('already exists'), findsOneWidget);
+        expect(titleText(tester), 'Grandma story');
+      });
     });
 
     testWidgets('blocks the save while the typed title is already used', (

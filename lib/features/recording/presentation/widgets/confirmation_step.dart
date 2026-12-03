@@ -43,6 +43,8 @@ import 'leave_recording_dialog.dart';
 /// Matches the 30 s `_apiTimeout` the upload paths use for their own API calls.
 const _titleLookupTimeout = Duration(seconds: 30);
 
+const _automaticTitleCreates = 3;
+
 class ConfirmationStep extends ConsumerStatefulWidget {
   const ConfirmationStep({
     super.key,
@@ -495,6 +497,30 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     }
   }
 
+  String _nextAutomaticTitle(String automatic, String refused) =>
+      recordingTitleWithSeconds(
+        automatic,
+        refused == automatic ? _startedAt : DateTime.now(),
+      );
+
+  /// Null when the server has the name and only the person can change it.
+  Future<String?> _titleToSave(
+    String projectId,
+    String title,
+    String? automatic,
+  ) async {
+    var candidate = title;
+    for (var lookups = 0; lookups < 2; lookups++) {
+      if (!await _titleTakenOnServer(projectId, candidate) || !mounted) break;
+      if (automatic == null) {
+        _showDuplicateTitleMessage(candidate);
+        return null;
+      }
+      candidate = _nextAutomaticTitle(automatic, candidate);
+    }
+    return candidate;
+  }
+
   void _showDuplicateTitleMessage(String title) {
     final l10n = AppLocalizations.of(context);
     showErrorNotice(
@@ -527,17 +553,17 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
       now: _startedAt,
       existing: _existingTitles,
     );
+    final automatic = _automaticTitle(localeTag);
 
-    if (await _titleTakenOnServer(projectId, resolvedTitle)) {
-      if (!mounted) return;
+    final title = await _titleToSave(projectId, resolvedTitle, automatic);
+    if (!mounted) return;
+    if (title == null) {
       setState(() => _isSaving = false);
-      _showDuplicateTitleMessage(resolvedTitle);
       return;
     }
-    if (!mounted) return;
 
-    if (kIsWeb) {
-      await _saveWebDirect(projectId, currentUserId, localeTag);
+    if (ref.read(isWebPlatformProvider)) {
+      await _saveWebDirect(projectId, currentUserId, title, automatic);
       return;
     }
 
@@ -561,8 +587,8 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
           genreId: widget.genreId,
           storytellerId: _selectedStoryteller!.id,
           userId: currentUserId,
-          title: resolvedTitle,
-          automaticTitle: _automaticTitle(localeTag),
+          title: title,
+          automaticTitle: automatic,
           description: _descriptionController.text.trim(),
           durationSeconds: widget.result.durationSeconds,
           fileSizeBytes: fileSize,
@@ -609,17 +635,13 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   Future<void> _saveWebDirect(
     String projectId,
     String? currentUserId,
-    String localeTag,
+    String title,
+    String? automatic,
   ) async {
     final l10n = AppLocalizations.of(context);
     final uploader = ref.read(directRecordingUploaderProvider);
     final localRepo = ref.read(localRecordingRepositoryProvider);
-    final resolvedTitle = resolveRecordingTitle(
-      _titleController.text,
-      locale: localeTag,
-      now: _startedAt,
-      existing: _existingTitles,
-    );
+    var sentTitle = title;
     try {
       final bytes = await file_ops.readFileBytes(widget.result.filePath);
       if (bytes.isEmpty) {
@@ -643,7 +665,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
       );
 
       var detailsSaved = true;
-      final serverId = await uploader.upload(
+      Future<String> create() => uploader.upload(
         source: source,
         onDetailsNotSaved: () => detailsSaved = false,
         meta: DirectUploadMetadata(
@@ -653,7 +675,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
           registerId: widget.registerId,
           storytellerId: _selectedStoryteller!.id,
           userId: currentUserId,
-          title: resolvedTitle,
+          title: sentTitle,
           description: description,
           durationSeconds: widget.result.durationSeconds,
           fileSizeBytes: bytes.length,
@@ -661,6 +683,20 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
           recordedAt: recordedAt,
         ),
       );
+
+      String? serverId;
+      for (var creates = 1; serverId == null; creates++) {
+        try {
+          serverId = await create();
+        } catch (e) {
+          if (automatic == null ||
+              creates == _automaticTitleCreates ||
+              !isDuplicateRecordingTitle(e)) {
+            rethrow;
+          }
+          sentTitle = _nextAutomaticTitle(automatic, sentTitle);
+        }
+      }
 
       final localId =
           '${recordedAt.millisecondsSinceEpoch}_${widget.genreId.hashCode}';
@@ -672,7 +708,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
             genreId: widget.genreId,
             storytellerId: _selectedStoryteller!.id,
             userId: currentUserId,
-            title: resolvedTitle,
+            title: sentTitle,
             description: description,
             durationSeconds: widget.result.durationSeconds,
             fileSizeBytes: bytes.length,
@@ -720,7 +756,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     } catch (e) {
       if (mounted) {
         if (isDuplicateRecordingTitle(e)) {
-          _showDuplicateTitleMessage(resolvedTitle);
+          _showDuplicateTitleMessage(sentTitle);
         } else {
           showErrorNotice(context, e, template: l10n.recording_uploadFailed);
         }
