@@ -879,6 +879,56 @@
       }
     }
   },
+  "import_dropTitle": "Drag the audios here",
+  "import_needsDescription": "Each audio needs a description before sending.",
+  "import_toSend": "{count, plural, =1{1 audio to send} other{{count} audios to send}}",
+  "@import_toSend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_takeOff": "Take {name} off the list",
+  "@import_takeOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "import_descriptionHint": "What this audio is about, in at least 20 letters",
+  "import_genreField": "Genre and subcategory",
+  "import_speechField": "How the speech was",
+  "import_toldByField": "Who told it",
+  "import_chooseLater": "Choose later",
+  "import_dropMore": "Drag more audios here",
+  "import_audioCount": "{count, plural, =1{1 audio} other{{count} audios}}",
+  "@import_audioCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_sendSummary": "Each audio needs a description. Without a genre, subcategory, how the speech was or who told it, the audio goes up and stays in «Missing something» until it is complete. When you tap «Send», the audios go up right away.",
+  "import_sendCount": "{count, plural, =1{Send 1 audio} other{Send {count} audios}}",
+  "@import_sendCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_describeIt": "Write what this audio is about, in at least 20 letters.",
+  "import_undescribed": "{count, plural, =1{1 audio has no description.} other{{count} audios have no description.}}",
+  "@import_undescribed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "Move Category",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",

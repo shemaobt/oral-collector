@@ -1570,6 +1570,89 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'Glissez les audios ici';
+
+  @override
+  String get import_needsDescription =>
+      'Chaque audio a besoin d\'une description avant l\'envoi.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios à envoyer',
+      one: '1 audio à envoyer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Retirer $name de la liste';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'De quoi parle cet audio, en au moins 20 lettres';
+
+  @override
+  String get import_genreField => 'Genre et sous-catégorie';
+
+  @override
+  String get import_speechField => 'Comment était la parole';
+
+  @override
+  String get import_toldByField => 'Qui l\'a raconté';
+
+  @override
+  String get import_chooseLater => 'Choisir plus tard';
+
+  @override
+  String get import_dropMore => 'Glissez d\'autres audios ici';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios',
+      one: '1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Chaque audio a besoin d\'une description. Sans genre, sous-catégorie, façon de parler ou conteur, l\'audio est envoyé et reste dans « À compléter » jusqu\'à ce qu\'il soit complet. Quand vous touchez « Envoyer », les audios partent tout de suite.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Envoyer $count audios',
+      one: 'Envoyer 1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Écrivez de quoi parle cet audio, en au moins 20 lettres.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios n\'ont pas de description.',
+      one: '1 audio n\'a pas de description.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'Déplacer la Catégorie';
 
   @override

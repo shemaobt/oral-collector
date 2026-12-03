@@ -2582,6 +2582,96 @@ abstract class AppLocalizations {
   /// **'Large file ({size}). Keep this tab open until the upload completes.'**
   String import_largeFileWarning(String size);
 
+  /// No description provided for @import_dropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the audios here'**
+  String get import_dropTitle;
+
+  /// No description provided for @import_needsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Each audio needs a description before sending.'**
+  String get import_needsDescription;
+
+  /// No description provided for @import_toSend.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 audio to send} other{{count} audios to send}}'**
+  String import_toSend(int count);
+
+  /// No description provided for @import_takeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {name} off the list'**
+  String import_takeOff(String name);
+
+  /// No description provided for @import_descriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What this audio is about, in at least 20 letters'**
+  String get import_descriptionHint;
+
+  /// No description provided for @import_genreField.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre and subcategory'**
+  String get import_genreField;
+
+  /// No description provided for @import_speechField.
+  ///
+  /// In en, this message translates to:
+  /// **'How the speech was'**
+  String get import_speechField;
+
+  /// No description provided for @import_toldByField.
+  ///
+  /// In en, this message translates to:
+  /// **'Who told it'**
+  String get import_toldByField;
+
+  /// No description provided for @import_chooseLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose later'**
+  String get import_chooseLater;
+
+  /// No description provided for @import_dropMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag more audios here'**
+  String get import_dropMore;
+
+  /// No description provided for @import_audioCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 audio} other{{count} audios}}'**
+  String import_audioCount(int count);
+
+  /// No description provided for @import_sendSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Each audio needs a description. Without a genre, subcategory, how the speech was or who told it, the audio goes up and stays in «Missing something» until it is complete. When you tap «Send», the audios go up right away.'**
+  String get import_sendSummary;
+
+  /// No description provided for @import_sendCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Send 1 audio} other{Send {count} audios}}'**
+  String import_sendCount(int count);
+
+  /// No description provided for @import_describeIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what this audio is about, in at least 20 letters.'**
+  String get import_describeIt;
+
+  /// No description provided for @import_undescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 audio has no description.} other{{count} audios have no description.}}'**
+  String import_undescribed(int count);
+
   /// No description provided for @moveCategory_title.
   ///
   /// In en, this message translates to:

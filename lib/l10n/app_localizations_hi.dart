@@ -1544,6 +1544,89 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'ऑडियो यहाँ खींचकर लाएँ';
+
+  @override
+  String get import_needsDescription =>
+      'भेजने से पहले हर ऑडियो का विवरण ज़रूरी है।';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'भेजने के लिए $count ऑडियो',
+      one: 'भेजने के लिए 1 ऑडियो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return '$name को सूची से हटाएँ';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'यह ऑडियो किस बारे में है, कम से कम 20 अक्षरों में';
+
+  @override
+  String get import_genreField => 'शैली और उपश्रेणी';
+
+  @override
+  String get import_speechField => 'बोली कैसी थी';
+
+  @override
+  String get import_toldByField => 'किसने सुनाया';
+
+  @override
+  String get import_chooseLater => 'बाद में चुनें';
+
+  @override
+  String get import_dropMore => 'और ऑडियो यहाँ खींचकर लाएँ';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो',
+      one: '1 ऑडियो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'हर ऑडियो का विवरण ज़रूरी है। शैली, उपश्रेणी, बोली कैसी थी या किसने सुनाया — इनके बिना ऑडियो अपलोड होकर पूरा होने तक «कुछ बाकी» में रहता है। «भेजें» दबाते ही ऑडियो तुरंत अपलोड होते हैं।';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो भेजें',
+      one: '1 ऑडियो भेजें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'लिखें कि यह ऑडियो किस बारे में है, कम से कम 20 अक्षरों में।';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो का विवरण नहीं है।',
+      one: '1 ऑडियो का विवरण नहीं है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'श्रेणी बदलें';
 
   @override
