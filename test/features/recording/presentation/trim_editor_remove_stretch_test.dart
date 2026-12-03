@@ -219,6 +219,7 @@ void main() {
     expect(state.excludedRanges.single.startFraction * 60, closeTo(18, 0.05));
     expect(state.excludedRanges.single.endFraction * 60, closeTo(32, 0.05));
     expect(state.splitPoints, isEmpty);
+    expect(find.text('Tirado 0:18 a 0:32'), findsOneWidget);
   });
 
   testWidgets('While saving, «Tirar um trecho» cannot be opened', (
@@ -302,5 +303,22 @@ void main() {
     await dragDiscBy(tester, _stretchStart, -1.9, 60);
 
     expect(find.text('Começa 0:18'), findsOneWidget);
+  });
+
+  testWidgets('Each stretch taken out has its own row, and «Desfazer» on one '
+      'brings back that stretch alone', (tester) async {
+    await openEditor(tester, seconds: 60);
+    await takeOut18To32(tester);
+    await placePlayheadAt(tester, 50, 60);
+    await tapText(tester, 'Tirar outro trecho');
+    await tapText(tester, _takeOut);
+    expect(find.text('Tirado 0:45 a 0:55'), findsOneWidget);
+
+    await tester.tap(find.text('Desfazer').first);
+    await settle(tester);
+
+    expect(find.text('Tirado 0:18 a 0:32'), findsNothing);
+    expect(find.text('Tirado 0:45 a 0:55'), findsOneWidget);
+    expect(editorState(tester).excludedRanges, hasLength(1));
   });
 }
