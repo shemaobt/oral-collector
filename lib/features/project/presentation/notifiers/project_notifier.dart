@@ -72,8 +72,6 @@ class ProjectNotifier extends Notifier<ProjectState> {
       final enriched = _enrichWithLanguageNames(projects, languages);
       final active = await _restoreActiveProject(enriched);
 
-      await _cache.write(enriched, languages);
-
       state = state.copyWith(
         projects: enriched,
         languages: languages,
@@ -82,6 +80,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
         clearActiveProject: active == null,
         lastFetched: DateTime.now(),
       );
+      await _cache.write(enriched, languages);
     } on UnauthorizedException {
       state = state.copyWith(isLoading: false);
       // Fire-and-forget: handleUnauthorized pode propagar uma falha transitória
