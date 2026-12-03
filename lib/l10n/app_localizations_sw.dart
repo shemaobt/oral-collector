@@ -1661,6 +1661,34 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get profile_send => 'Utumaji';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zinasubiri kutumwa',
+      one: '$count inasubiri kutumwa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Inatuma rekodi $count',
+      one: 'Inatuma rekodi $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'Zote zimetumwa';
+
+  @override
   String get profile_syncNow => 'Sawazisha Sasa';
 
   @override

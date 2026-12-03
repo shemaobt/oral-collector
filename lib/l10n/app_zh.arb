@@ -576,6 +576,10 @@
       }
     }
   },
+  "profile_send": "发送",
+  "profile_waitingToSend": "{count, plural, other{{count} 个等待发送}}",
+  "profile_sendingCount": "{count, plural, other{正在发送 {count} 条录音}}",
+  "profile_allSent": "全部已发送",
   "profile_syncNow": "立即同步",
   "profile_wifiOnly": "仅在 Wi-Fi 下上传",
   "profile_wifiOnlySubtitle": "防止通过移动数据上传",

@@ -1599,6 +1599,32 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get profile_send => '보내기';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 보내기 대기 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개 보내는 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => '모두 보냄';
+
+  @override
   String get profile_syncNow => '지금 동기화';
 
   @override
