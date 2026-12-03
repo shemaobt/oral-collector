@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:drift/native.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,7 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/services/audio_probe.dart';
 import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -391,6 +393,19 @@ void main() {
     await waitFor(tester, l10nEn.import_importedCount(1));
     expect(picker.calls, 2);
     expect(await rows(tester), hasLength(1));
+  });
+
+  testWidgets('a drop while another is being read is not read too', (
+    tester,
+  ) async {
+    await openImport(tester, [], choose: false);
+    final zone = tester.widget<ImportDropZone>(find.byType(ImportDropZone));
+    zone.onFilesDropped([XFile(wma)]);
+    zone.onFilesDropped([XFile(wma)]);
+    await waitFor(tester, l10nEn.import_didNotOpen(1, 'a.wma'));
+    await tester.pump(MotionScale.noticeStay);
+    await tester.pumpAndSettle();
+    expect(find.text(l10nEn.import_didNotOpen(1, 'a.wma')), findsNothing);
   });
 
   testWidgets('each kind of refusal is named in turn and the others enter', (
