@@ -342,6 +342,7 @@ void main() {
       await seed();
       final c = makeContainer();
       await notifierOf(c).load(isWeb: false);
+      notifierOf(c).completeLoad(totalDuration: const Duration(seconds: 10));
       notifierOf(c).setSplitPoints([0.3, 0.6]); // 3 segments
       notifierOf(c).toggleExclude(2);
       expect(stateOf(c).excludedSegments, {2});
@@ -602,6 +603,7 @@ void main() {
       await seed();
       final c = makeContainer();
       await notifierOf(c).load(isWeb: false);
+      notifierOf(c).completeLoad(totalDuration: const Duration(seconds: 10));
       notifierOf(c).setSplitPoints([0.5]); // 2 segments
       expect(notifierOf(c).toggleExclude(0), isTrue);
       // Only segment 1 is kept; excluding it would leave none.
@@ -661,6 +663,7 @@ void main() {
       await seed();
       final c = makeContainer();
       await notifierOf(c).load(isWeb: false);
+      notifierOf(c).completeLoad(totalDuration: const Duration(seconds: 10));
       notifierOf(c).setSplitPoints([0.3, 0.6]);
       notifierOf(c).toggleExclude(0);
       expect(stateOf(c).excludedSegments, isNotEmpty);
@@ -988,6 +991,84 @@ void main() {
         [75, 180],
       ]);
       expect(await repo.getAllLocalRecordings(), hasLength(2));
+    });
+
+    Future<(ProviderContainer, _ExporterSpy)> dividedAt60And(
+      double second,
+    ) async {
+      await seed();
+      final exporter = _ExporterSpy.writing();
+      final c = makeContainer(exporter: exporter, useRealSplitPersister: true);
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c)
+        ..completeLoad(totalDuration: const Duration(minutes: 3))
+        ..divideAt(const Duration(seconds: 60))
+        ..divideAt(const Duration(seconds: 120))
+        ..confirmExcludedRange(
+          startFraction: second / 180,
+          endFraction: 120 / 180,
+        );
+      return (c, exporter);
+    }
+
+    test('saved as parts, a part with under a second left is taken out and '
+        'becomes no recording', () async {
+      final (c, exporter) = await dividedAt60And(60.4);
+
+      expect(
+        [for (final p in stateOf(c).divisionParts) p.out],
+        [false, true, false],
+      );
+      await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect(exported(exporter), [
+        [0, 60],
+        [120, 180],
+      ]);
+      expect(await repo.getAllLocalRecordings(), hasLength(2));
+    });
+
+    test('saved as parts, a part of exactly one second is saved', () async {
+      final (c, exporter) = await dividedAt60And(61);
+
+      await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect(exported(exporter), [
+        [0, 60],
+        [60, 61],
+        [120, 180],
+      ]);
+    });
+
+    test('a stretch that would leave every part under a second is refused, '
+        'and a recording not divided keeps today\'s rule', () async {
+      await seed();
+      final c = makeContainer();
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c).completeLoad(totalDuration: const Duration(minutes: 3));
+      expect(
+        notifierOf(
+          c,
+        ).confirmExcludedRange(startFraction: 0.5 / 180, endFraction: 1),
+        isTrue,
+      );
+      notifierOf(c)
+        ..bringBack(stateOf(c).takenOut.single)
+        ..divideAt(const Duration(seconds: 60))
+        ..divideAt(const Duration(milliseconds: 60900))
+        ..confirmExcludedRange(startFraction: 0.5 / 180, endFraction: 60 / 180);
+
+      expect(
+        notifierOf(c).confirmExcludedRange(
+          startFraction: 60.9 / 180,
+          endFraction: 179.5 / 180,
+        ),
+        isFalse,
+      );
+      expect(
+        [for (final p in stateOf(c).divisionParts) p.out],
+        [true, true, false],
+      );
     });
 
     test('aborts when there is nothing to save', () async {
