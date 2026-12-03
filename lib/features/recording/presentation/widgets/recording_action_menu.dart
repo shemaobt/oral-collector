@@ -127,12 +127,7 @@ class _RecordingActionMenuState extends State<RecordingActionMenu> {
           value: 'cleaning',
           child: Row(
             children: [
-              Icon(
-                w.isFlaggedForCleaning
-                    ? LucideIcons.checkCircle
-                    : LucideIcons.alertCircle,
-                size: 18,
-              ),
+              const BrushSign(Sign.eraser, size: 18),
               const SizedBox(width: SpacingScale.s12),
               Text(
                 w.isFlaggedForCleaning
