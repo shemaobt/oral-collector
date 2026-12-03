@@ -463,6 +463,8 @@
   "profile_editName": "تعديل اسم العرض",
   "profile_nameHint": "اسمك",
   "profile_nameUpdated": "تم تحديث الاسم",
+  "profile_uploadingPhoto": "جارٍ إرسال الصورة",
+  "profile_photoFailed": "تعذّر تغيير الصورة. حاول مرة أخرى.",
   "profile_syncStorage": "المزامنة والتخزين",
   "profile_about": "حول",
   "profile_appVersion": "إصدار التطبيق",

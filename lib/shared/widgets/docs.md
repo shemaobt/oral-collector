@@ -386,8 +386,8 @@ Path: @/lib/shared/widgets
   until each screen moves.
 
 - **`showAppQuestion`** ([app_question.dart](app_question.dart)) opens a question
-  on its own route: a title, one line, the caller's buttons (they pop the
-  answer). A ground tap pops null unless `isDismissible` is false. It enters in
+  on its own route: a title, one line (`message`) or a caller's `body` such
+  as a field, the caller's buttons (they pop the answer). A ground tap pops null unless `isDismissible` is false. It enters in
   `base` rising `rise`, leaves in `fast` in place, and scrolls if it overflows. **`showAppDialog`** gives the
   same ground and motion to a child the caller builds (an `AlertDialog`); every
   question opens through one of the two.

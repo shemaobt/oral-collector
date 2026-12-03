@@ -1549,6 +1549,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_nameUpdated => 'تم تحديث الاسم';
 
   @override
+  String get profile_uploadingPhoto => 'جارٍ إرسال الصورة';
+
+  @override
+  String get profile_photoFailed => 'تعذّر تغيير الصورة. حاول مرة أخرى.';
+
+  @override
   String get profile_syncStorage => 'المزامنة والتخزين';
 
   @override

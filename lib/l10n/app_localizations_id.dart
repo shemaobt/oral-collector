@@ -1533,6 +1533,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_nameUpdated => 'Nama diperbarui';
 
   @override
+  String get profile_uploadingPhoto => 'Mengunggah foto';
+
+  @override
+  String get profile_photoFailed => 'Foto tidak bisa diganti. Coba lagi.';
+
+  @override
   String get profile_syncStorage => 'Sinkronisasi & Penyimpanan';
 
   @override

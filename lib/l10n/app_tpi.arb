@@ -463,6 +463,8 @@
   "profile_editName": "Senisim nem bilong yu",
   "profile_nameHint": "Nem bilong yu",
   "profile_nameUpdated": "Nem i apdet pinis",
+  "profile_uploadingPhoto": "Salim piksa i go",
+  "profile_photoFailed": "I no inap senisim piksa. Traim gen.",
   "profile_syncStorage": "Singk na Storis",
   "profile_about": "Tok piksa",
   "profile_appVersion": "Vesen bilong ep",

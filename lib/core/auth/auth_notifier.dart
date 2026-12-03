@@ -148,7 +148,7 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
-  Future<void> uploadAvatar(String filePath) async {
+  Future<void> uploadAvatar(String filePath, {void Function()? onSent}) async {
     state = state.copyWith(isLoading: true, clearError: true);
     final session = _session;
 
@@ -157,6 +157,7 @@ class AuthNotifier extends Notifier<AuthState> {
       if (accessToken == null) throw Exception('Not authenticated');
 
       final imageUrl = await _repo.uploadImage(accessToken, filePath);
+      onSent?.call();
       final user = await _repo.updateMe(accessToken, avatarUrl: imageUrl);
       if (!await _writeIfCurrent(session, () => _storeUser(user))) return;
       state = state.copyWith(currentUser: user, isLoading: false);

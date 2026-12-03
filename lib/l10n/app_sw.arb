@@ -463,6 +463,8 @@
   "profile_editName": "Hariri jina la kuonyesha",
   "profile_nameHint": "Jina lako",
   "profile_nameUpdated": "Jina limesasishwa",
+  "profile_uploadingPhoto": "Inatuma picha",
+  "profile_photoFailed": "Imeshindikana kubadilisha picha. Jaribu tena.",
   "profile_syncStorage": "Usawazishaji na Hifadhi",
   "profile_about": "Kuhusu",
   "profile_appVersion": "Toleo la programu",

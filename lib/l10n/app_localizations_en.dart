@@ -1550,6 +1550,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_nameUpdated => 'Name updated';
 
   @override
+  String get profile_uploadingPhoto => 'Uploading photo';
+
+  @override
+  String get profile_photoFailed => 'Couldn\'t change the photo. Try again.';
+
+  @override
   String get profile_syncStorage => 'Sync & Storage';
 
   @override

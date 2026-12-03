@@ -19,7 +19,6 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/brush_sign.dart';
-import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/icon_box.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
@@ -36,6 +35,7 @@ import 'widgets/account_group.dart';
 import 'widgets/clear_cache_notice.dart';
 import 'widgets/device_group.dart';
 import 'widgets/device_space_group.dart';
+import 'widgets/edit_name_question.dart';
 import 'widgets/invitations_section.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/quick_stats_row.dart';
@@ -88,46 +88,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           AppLocalizations.of(context).profile_photoUpdated,
         );
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
-        showErrorNotice(context, e);
+        showQuickNotice(
+          context,
+          AppLocalizations.of(context).profile_photoFailed,
+          tone: QuickNoticeTone.failed,
+        );
       }
     }
   }
 
   Future<void> _showEditNameDialog() async {
     final user = ref.read(authNotifierProvider).currentUser;
-    final controller = TextEditingController(text: user?.displayName ?? '');
-    final colors = AppColors.of(context);
-
-    final l10n = AppLocalizations.of(context);
-    final newName = await showAppDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.profile_editName),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            hintText: l10n.profile_nameHint,
-            border: const OutlineInputBorder(),
-          ),
-          onSubmitted: (value) => Navigator.of(ctx).pop(value.trim()),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            style: FilledButton.styleFrom(backgroundColor: colors.accent),
-            child: Text(l10n.common_save),
-          ),
-        ],
-      ),
-    );
+    final newName = await askName(context, current: user?.displayName ?? '');
 
     if (newName != null && newName.isNotEmpty && mounted) {
       await ref
@@ -246,7 +220,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     ],
                     ProfileHeader(
                       user: user,
-                      isUploadingAvatar: profileState.isUploadingAvatar,
+                      uploadShare: profileState.uploadShare,
                       colors: colors,
                       theme: theme,
                       onPickAvatar: _pickAndUploadAvatar,

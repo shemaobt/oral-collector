@@ -1552,6 +1552,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_nameUpdated => 'Jina limesasishwa';
 
   @override
+  String get profile_uploadingPhoto => 'Inatuma picha';
+
+  @override
+  String get profile_photoFailed =>
+      'Imeshindikana kubadilisha picha. Jaribu tena.';
+
+  @override
   String get profile_syncStorage => 'Usawazishaji na Hifadhi';
 
   @override

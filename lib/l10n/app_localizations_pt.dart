@@ -1546,16 +1546,23 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os envios estão esperando Wi-Fi. Desative \"Enviar apenas por Wi-Fi\" para enviar por dados móveis.';
 
   @override
-  String get profile_photoUpdated => 'Foto de perfil atualizada';
+  String get profile_photoUpdated => 'Foto atualizada';
 
   @override
-  String get profile_editName => 'Editar nome de exibição';
+  String get profile_editName => 'Seu nome';
 
   @override
   String get profile_nameHint => 'Seu nome';
 
   @override
   String get profile_nameUpdated => 'Nome atualizado';
+
+  @override
+  String get profile_uploadingPhoto => 'Enviando a foto';
+
+  @override
+  String get profile_photoFailed =>
+      'Não deu para trocar a foto. Tente de novo.';
 
   @override
   String get profile_syncStorage => 'Sincronização e Armazenamento';

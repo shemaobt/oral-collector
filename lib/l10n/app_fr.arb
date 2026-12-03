@@ -463,6 +463,8 @@
   "profile_editName": "Modifier le nom d'affichage",
   "profile_nameHint": "Votre nom",
   "profile_nameUpdated": "Nom mis à jour",
+  "profile_uploadingPhoto": "Envoi de la photo",
+  "profile_photoFailed": "Impossible de changer la photo. Réessayez.",
   "profile_syncStorage": "Synchronisation et Stockage",
   "profile_about": "À propos",
   "profile_appVersion": "Version de l'app",

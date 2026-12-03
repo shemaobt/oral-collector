@@ -1551,6 +1551,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_nameUpdated => 'नाम अपडेट हुआ';
 
   @override
+  String get profile_uploadingPhoto => 'फ़ोटो भेजी जा रही है';
+
+  @override
+  String get profile_photoFailed =>
+      'फ़ोटो बदली नहीं जा सकी। फिर से कोशिश करें।';
+
+  @override
   String get profile_syncStorage => 'सिंक और संग्रहण';
 
   @override

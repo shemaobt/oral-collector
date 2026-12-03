@@ -463,6 +463,8 @@
   "profile_editName": "Edit nama tampilan",
   "profile_nameHint": "Nama Anda",
   "profile_nameUpdated": "Nama diperbarui",
+  "profile_uploadingPhoto": "Mengunggah foto",
+  "profile_photoFailed": "Foto tidak bisa diganti. Coba lagi.",
   "profile_syncStorage": "Sinkronisasi & Penyimpanan",
   "profile_about": "Tentang",
   "profile_appVersion": "Versi aplikasi",
