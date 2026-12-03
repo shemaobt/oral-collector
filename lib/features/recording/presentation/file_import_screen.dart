@@ -205,6 +205,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final newEntries = <FileImportEntry>[];
     final rejected = <RejectedFile>[];
     const probe = AudioProbe();
+    final compress = ref.read(compressToM4aProvider);
 
     for (var i = 0; i < candidates.length; i++) {
       final c = candidates[i];
@@ -242,7 +243,19 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         mime: mime,
       );
 
-      if (!probeResult.hasDuration) {
+      var duration = probeResult.hasDuration
+          ? probeResult.durationSeconds
+          : null;
+      final path = c.source.filePath;
+      if (duration == null && ext == 'wav' && path != null) {
+        duration = await probe.durationOnceConverted(
+          path,
+          compress: compress,
+          workDir: (await getTemporaryDirectory()).path,
+        );
+      }
+
+      if (duration == null) {
         _log.info(
           'Import rejected ${c.name} (.$ext, ${c.size}B): '
           '${probeResult.diagnostic ?? "no diagnostic"}',
@@ -267,7 +280,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         fileName: c.name,
         sizeBytes: c.size,
         format: ext,
-        durationSeconds: probeResult.durationSeconds!,
+        durationSeconds: duration,
         source: c.source,
       );
       // The description has no onChanged of its own in either layout, so the

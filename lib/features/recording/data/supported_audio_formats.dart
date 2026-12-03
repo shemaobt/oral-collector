@@ -9,7 +9,7 @@ const kSupportedAudioMimeTypes = <String, String>{
 
 const kMaxImportFileBytesWeb = 10 * 1024 * 1024 * 1024;
 
-const kMaxImportFileBytes = 2000000000;
+const kImportFileByteLimit = 2000000000;
 
 String kSupportedAudioExtensionsDisplay() =>
     kSupportedAudioExtensions.map((e) => e.toUpperCase()).join(', ');
