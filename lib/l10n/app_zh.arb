@@ -201,6 +201,7 @@
   "recording_title": "标题",
   "recording_description": "描述",
   "recording_editDetails": "编辑详情",
+  "recording_editAudio": "编辑音频",
   "recording_saveChanges": "保存更改",
   "recording_saveRecording": "保存录音",
   "recording_recordAgain": "重新录音",

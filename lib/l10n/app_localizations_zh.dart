@@ -603,6 +603,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_editDetails => '编辑详情';
 
   @override
+  String get recording_editAudio => '编辑音频';
+
+  @override
   String get recording_saveChanges => '保存更改';
 
   @override

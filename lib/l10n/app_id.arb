@@ -187,6 +187,7 @@
   "recording_title": "Judul",
   "recording_description": "Deskripsi",
   "recording_editDetails": "Edit detail",
+  "recording_editAudio": "Edit audio",
   "recording_saveChanges": "Simpan perubahan",
   "recording_saveRecording": "Simpan Rekaman",
   "recording_recordAgain": "Rekam Ulang",

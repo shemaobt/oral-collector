@@ -187,6 +187,7 @@
   "recording_title": "Título",
   "recording_description": "Descripción",
   "recording_editDetails": "Editar detalles",
+  "recording_editAudio": "Editar audio",
   "recording_saveChanges": "Guardar cambios",
   "recording_saveRecording": "Guardar Grabación",
   "recording_recordAgain": "Grabar de Nuevo",
