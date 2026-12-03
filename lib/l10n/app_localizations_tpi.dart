@@ -2338,6 +2338,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_paused => 'I stop';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'Yu ken yusim menu taim yu rekodim. Rekoding i wok yet.';
+
+  @override
   String get recording_recording => 'Rekodim';
 
   @override

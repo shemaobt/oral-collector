@@ -699,6 +699,7 @@
   "projectStats_showPendency": "रिकॉर्डिंग देखें — {label} ({count})",
   "project_active": "सक्रिय",
   "recording_paused": "रुका हुआ",
+  "recording_menuKeepsRecording": "रिकॉर्ड करते हुए आप मेन्यू का उपयोग कर सकते हैं। रिकॉर्डिंग चलती रहती है।",
   "recording_recording": "रिकॉर्डिंग",
   "recording_tapToRecord": "रिकॉर्ड करने के लिए टैप करें",
   "recording_sensitivity": "संवेदनशीलता",

@@ -14,6 +14,7 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_question.dart';
+import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/record_button.dart';
@@ -297,6 +298,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final showsLive = recState.isRecording || isFinalizing;
 
     final nothingBeneath = !Navigator.of(context).canPop();
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
 
     return PopScope<Object?>(
       canPop: !isFinalizingOrError && !nothingBeneath,
@@ -317,11 +319,13 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                       unawaited(ParaSalvarSheet.show(context));
                     },
                   )
+                : showsLive && wide
+                ? _buildWideLive(colors, notifier, recState, l10n)
                 : showsLive
                 ? _buildLive(colors, notifier, recState, l10n)
                 : Column(
                     children: [
-                      if (isReady)
+                      if (isReady && !wide)
                         Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: Padding(
@@ -457,17 +461,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
             spacing: 4,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (recState.storageBand.severity ==
-                  StorageBannerSeverity.critical)
-                StatusBanner(
-                  sign: Sign.device,
-                  tone: StatusBannerTone.attention,
-                  title: l10n.recording_storageBandTitle,
-                  text: l10n.recording_storageBandBody(
-                    recState.storageBand.minutesLeft,
-                  ),
-                  margin: EdgeInsets.zero,
-                ),
+              ?_storageBanner(recState, l10n),
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: saving
@@ -548,44 +542,121 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           else
             Padding(
               padding: const EdgeInsets.only(bottom: 28),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 26,
-                  children: [
-                    ControlButton(
-                      sign: paused ? Sign.mic : Sign.pause,
-                      signColor: paused ? colors.mic : null,
-                      label: paused
-                          ? l10n.recording_resume
-                          : l10n.recording_pause,
-                      semanticLabel: paused
-                          ? l10n.recording_resumeSpoken
-                          : null,
-                      onTap: () => paused
-                          ? _handleResume(notifier)
-                          : notifier.pauseRecording(),
-                    ),
-                    ControlButton.stop(
-                      label: l10n.recording_stop,
-                      semanticLabel: l10n.recording_stop,
-                      sounding: !paused,
-                      onTap: () => _handleStop(notifier),
-                    ),
-                    ControlButton(
-                      sign: Sign.trash,
-                      label: l10n.recording_discard,
-                      onTap: () => _handleDiscard(notifier),
-                    ),
-                  ],
-                ),
-              ),
+              child: _controls(colors, notifier, l10n, paused: paused, gap: 26),
             ),
         ],
       ),
     );
   }
+
+  Widget _buildWideLive(
+    AppColorSet colors,
+    RecordingSessionNotifier notifier,
+    RecordingState recState,
+    AppLocalizations l10n,
+  ) {
+    final saving = recState.isFinalizing;
+    final paused = recState.isPaused;
+    final still = paused || saving;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(36, 36, 28, 56),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 22,
+              children: [
+                ?_storageBanner(recState, l10n),
+                if (saving) const _SavingWord() else _StateWord(paused: paused),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: RecordingClock(
+                    elapsed: recState.elapsed,
+                    paused: still,
+                    height: 128,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 18, bottom: 30),
+                  child: ScrollingWaveform(
+                    amplitudeStream: recState.amplitudeStream,
+                    isPaused: still,
+                    color: saving ? colors.secondary : null,
+                    height: 80,
+                  ),
+                ),
+                if (saving)
+                  const _SavingFoot()
+                else ...[
+                  _controls(colors, notifier, l10n, paused: paused, gap: 30),
+                  Text(
+                    l10n.recording_menuKeepsRecording,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontSize: 15,
+                      color: colors.secondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget? _storageBanner(RecordingState recState, AppLocalizations l10n) =>
+      recState.storageBand.severity == StorageBannerSeverity.critical
+      ? StatusBanner(
+          sign: Sign.device,
+          tone: StatusBannerTone.attention,
+          title: l10n.recording_storageBandTitle,
+          text: l10n.recording_storageBandBody(
+            recState.storageBand.minutesLeft,
+          ),
+          margin: EdgeInsets.zero,
+        )
+      : null;
+
+  Widget _controls(
+    AppColorSet colors,
+    RecordingSessionNotifier notifier,
+    AppLocalizations l10n, {
+    required bool paused,
+    required double gap,
+  }) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: gap,
+      children: [
+        ControlButton(
+          sign: paused ? Sign.mic : Sign.pause,
+          signColor: paused ? colors.mic : null,
+          label: paused ? l10n.recording_resume : l10n.recording_pause,
+          semanticLabel: paused ? l10n.recording_resumeSpoken : null,
+          onTap: () =>
+              paused ? _handleResume(notifier) : notifier.pauseRecording(),
+        ),
+        ControlButton.stop(
+          label: l10n.recording_stop,
+          semanticLabel: l10n.recording_stop,
+          sounding: !paused,
+          onTap: () => _handleStop(notifier),
+        ),
+        ControlButton(
+          sign: Sign.trash,
+          label: l10n.recording_discard,
+          onTap: () => _handleDiscard(notifier),
+        ),
+      ],
+    ),
+  );
 }
 
 class _BackToListButton extends StatelessWidget {

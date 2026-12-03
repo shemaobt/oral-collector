@@ -2258,6 +2258,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_paused => '已暂停';
 
   @override
+  String get recording_menuKeepsRecording => '录音时可以使用菜单。录音会继续。';
+
+  @override
   String get recording_recording => '录音中';
 
   @override

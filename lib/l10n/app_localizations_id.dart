@@ -2345,6 +2345,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_paused => 'Dijeda';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'Anda bisa memakai menu sambil merekam. Perekaman tetap berjalan.';
+
+  @override
   String get recording_recording => 'Merekam';
 
   @override

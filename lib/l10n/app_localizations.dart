@@ -4046,6 +4046,12 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get recording_paused;
 
+  /// Under the controls of the recording screen on a wide window, beside the menu
+  ///
+  /// In en, this message translates to:
+  /// **'You can use the menu while you record. The recording goes on.'**
+  String get recording_menuKeepsRecording;
+
   /// No description provided for @recording_recording.
   ///
   /// In en, this message translates to:

@@ -1260,6 +1260,10 @@
   },
   "project_active": "Active",
   "recording_paused": "Paused",
+  "recording_menuKeepsRecording": "You can use the menu while you record. The recording goes on.",
+  "@recording_menuKeepsRecording": {
+    "description": "Under the controls of the recording screen on a wide window, beside the menu"
+  },
   "recording_recording": "Recording",
   "recording_tapToRecord": "Tap to Record",
   "recording_sensitivity": "Sensitivity",

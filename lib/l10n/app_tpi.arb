@@ -699,6 +699,7 @@
   "projectStats_showPendency": "Lukim ol rekoding — {label} ({count})",
   "project_active": "Aktiv",
   "recording_paused": "I stop",
+  "recording_menuKeepsRecording": "Yu ken yusim menu taim yu rekodim. Rekoding i wok yet.",
   "recording_recording": "Rekodim",
   "recording_tapToRecord": "Presim bilong Rekodim",
   "recording_sensitivity": "Sensitiviti",
