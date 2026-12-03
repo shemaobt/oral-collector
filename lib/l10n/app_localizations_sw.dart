@@ -1580,7 +1580,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_logOut => 'Ondoka';
 
   @override
-  String get profile_deleteAccount => 'Futa Akaunti';
+  String get profile_deleteAccount => 'Futa akaunti';
 
   @override
   String get profile_deleteAccountConfirm => 'Thibitisha Kufuta';

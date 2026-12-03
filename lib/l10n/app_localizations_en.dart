@@ -1578,7 +1578,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_logOut => 'Log Out';
 
   @override
-  String get profile_deleteAccount => 'Delete Account';
+  String get profile_deleteAccount => 'Delete account';
 
   @override
   String get profile_deleteAccountConfirm => 'Confirm Deletion';

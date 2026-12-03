@@ -472,7 +472,7 @@
   "profile_adminSubtitle": "Estadísticas del sistema, proyectos y gestión de géneros",
   "profile_account": "Cuenta",
   "profile_logOut": "Cerrar Sesión",
-  "profile_deleteAccount": "Eliminar Cuenta",
+  "profile_deleteAccount": "Eliminar cuenta",
   "profile_deleteAccountConfirm": "Confirmar Eliminación",
   "profile_deleteAccountWarning": "Esta acción es permanente y no se puede deshacer. Tu cuenta será eliminada, pero tus grabaciones subidas se conservarán para los proyectos de idiomas.",
   "profile_typeDelete": "Escribe DELETE para confirmar la eliminación de la cuenta:",

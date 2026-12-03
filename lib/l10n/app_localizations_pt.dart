@@ -1586,7 +1586,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_logOut => 'Sair';
 
   @override
-  String get profile_deleteAccount => 'Excluir Conta';
+  String get profile_deleteAccount => 'Excluir conta';
 
   @override
   String get profile_deleteAccountConfirm => 'Confirmar Exclusao';
