@@ -3166,6 +3166,13 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Ol detail bilong projek i no inap kamap sapos yu no gat intenet. Em bai kamap wanpela yet taim yu konek gen.';
 
   @override
+  String get projectSettings_noInternet => 'No gat intanet';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      'Projek bai op taim intanet i kam bek.';
+
+  @override
   String get recording_noAudioAvailable => 'I no gat sat i stap';
 
   @override

@@ -1017,6 +1017,8 @@
   "a11y_minimapScrubber": "Vista general del audio. Toca o arrastra para ir a una posición.",
   "projectSettings_offlineTitle": "Estás sin conexión",
   "projectSettings_offlineDescription": "Los detalles del proyecto no pueden cargarse sin conexión a Internet. Se cargarán automáticamente cuando vuelvas a conectarte.",
+  "projectSettings_noInternet": "Sin internet",
+  "projectSettings_noInternetDescription": "El proyecto se abre cuando vuelva internet.",
   "recording_noAudioAvailable": "No hay audio disponible",
   "recording_noPendingUploads": "No hay cargas pendientes",
   "recording_uploadQueue": "Cola de subida",

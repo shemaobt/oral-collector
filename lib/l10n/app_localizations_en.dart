@@ -3189,6 +3189,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Project details can\'t be loaded without an internet connection. They will load automatically when you reconnect.';
 
   @override
+  String get projectSettings_noInternet => 'No internet';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      'The project opens when the internet is back.';
+
+  @override
   String get recording_noAudioAvailable => 'No audio available';
 
   @override

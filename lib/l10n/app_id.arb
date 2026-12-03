@@ -1017,6 +1017,8 @@
   "a11y_minimapScrubber": "Ikhtisar audio. Ketuk atau seret untuk menuju suatu posisi.",
   "projectSettings_offlineTitle": "Anda sedang offline",
   "projectSettings_offlineDescription": "Detail proyek tidak dapat dimuat tanpa koneksi internet. Akan dimuat secara otomatis saat Anda terhubung kembali.",
+  "projectSettings_noInternet": "Tidak ada internet",
+  "projectSettings_noInternetDescription": "Proyek terbuka saat internet kembali.",
   "recording_noAudioAvailable": "Tidak ada audio tersedia",
   "recording_noPendingUploads": "Tidak ada unggahan tertunda",
   "recording_uploadQueue": "Antrean unggah",

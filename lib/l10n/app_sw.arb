@@ -1017,6 +1017,8 @@
   "a11y_minimapScrubber": "Muhtasari wa sauti. Gusa au buruta ili kwenda mahali fulani.",
   "projectSettings_offlineTitle": "Umeunganishwa kwa mtandao",
   "projectSettings_offlineDescription": "Maelezo ya mradi hayawezi kupakiwa bila muunganisho wa intaneti. Yatapakiwa kiotomatiki utakapounganishwa tena.",
+  "projectSettings_noInternet": "Hakuna intaneti",
+  "projectSettings_noInternetDescription": "Mradi utafunguka intaneti ikirudi.",
   "recording_noAudioAvailable": "Hakuna sauti inayopatikana",
   "recording_noPendingUploads": "Hakuna kupakia kunakosubiri",
   "recording_uploadQueue": "Foleni ya kupakia",

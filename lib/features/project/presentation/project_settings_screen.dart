@@ -1,9 +1,7 @@
-// ignore_for_file: only_kit_pieces
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
@@ -64,7 +62,10 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
   }
 
   void _fetchAll() {
-    if (!ref.read(syncNotifierProvider).isOnline) return;
+    if (ref.read(syncNotifierProvider).isOnline) _askServer();
+  }
+
+  void _askServer() {
     unawaited(_loadProject());
     ref
         .read(roleNotifierProvider.notifier)
@@ -178,12 +179,49 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     ),
   );
 
+  Widget _noInternet(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+          child: _backRow(context),
+        ),
+        Expanded(
+          child: EmptyState.sign(
+            sign: Sign.offline,
+            title: l10n.projectSettings_noInternet,
+            description: l10n.projectSettings_noInternetDescription,
+            padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
+            titleGap: 20,
+            action: AppButton(
+              label: l10n.common_retry,
+              sign: Sign.again,
+              tone: HandCutButtonTone.quiet,
+              size: HandCutButtonSize.small,
+              onPressed: _askServer,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isManager = ref.watch(canManageProjectProvider(widget.projectId));
     final projects = ref.watch(projectNotifierProvider);
     final shown = _project ?? _heldIn(projects.projects);
+    final noInternet =
+        shown == null &&
+        (projects.cacheRead || projects.lastFetched != null) &&
+        ref.watch(
+          syncNotifierProvider.select(
+            (s) => s.connectivityKnown && !s.isOnline,
+          ),
+        );
     final loadingTeam = ref.watch(
       memberNotifierProvider.select((s) => s.isLoading),
     );
@@ -192,46 +230,36 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       if (next && prev == false) _fetchAll();
     });
 
-    if (shown == null && !ref.watch(syncNotifierProvider).isOnline) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(LucideIcons.arrowLeft),
-            onPressed: () => popOrGo(context, '/home'),
-          ),
-          title: Text(l10n.projectSettings_title),
-        ),
-        body: EmptyState(
-          icon: LucideIcons.wifiOff,
-          title: l10n.projectSettings_offlineTitle,
-          description: l10n.projectSettings_offlineDescription,
-        ),
-      );
-    }
-
     return UpdatingLine(
       checking: _asking || loadingTeam,
       child: Scaffold(
         body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, SpacingScale.s48),
-            children: [
-              _backRow(context),
-              const SizedBox(height: 18),
-              if (shown == null) ...const [
-                ProjectStillHead(),
-                SizedBox(height: 18),
-                ProjectStillNumbers(),
-              ] else
-                ..._held(context, l10n, shown, isManager),
-              const SizedBox(height: SpacingScale.s28),
-              MemberList(
-                projectId: widget.projectId,
-                canManage: isManager,
-                onInvite: _showInviteDialog,
-              ),
-            ],
-          ),
+          child: noInternet
+              ? _noInternet(context)
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    16,
+                    6,
+                    16,
+                    SpacingScale.s48,
+                  ),
+                  children: [
+                    _backRow(context),
+                    const SizedBox(height: 18),
+                    if (shown == null) ...const [
+                      ProjectStillHead(),
+                      SizedBox(height: 18),
+                      ProjectStillNumbers(),
+                    ] else
+                      ..._held(context, l10n, shown, isManager),
+                    const SizedBox(height: SpacingScale.s28),
+                    MemberList(
+                      projectId: widget.projectId,
+                      canManage: isManager,
+                      onInvite: _showInviteDialog,
+                    ),
+                  ],
+                ),
         ),
       ),
     );

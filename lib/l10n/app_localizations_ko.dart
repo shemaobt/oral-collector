@@ -3063,6 +3063,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '인터넷 연결 없이는 프로젝트 세부 정보를 불러올 수 없습니다. 다시 연결되면 자동으로 불러옵니다.';
 
   @override
+  String get projectSettings_noInternet => '인터넷 없음';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      '인터넷이 다시 연결되면 프로젝트가 열립니다.';
+
+  @override
   String get recording_noAudioAvailable => '사용 가능한 오디오가 없습니다';
 
   @override
