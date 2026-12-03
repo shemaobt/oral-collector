@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
@@ -213,6 +215,21 @@ class TrimEditorNotifier
           ExcludedRange(startFraction: start, endFraction: end),
         ],
       ),
+    );
+  }
+
+  void setStart(double fraction) {
+    final latest = state.endFraction - minSplitGapFraction(state.totalDuration);
+    _applyIfSomethingStaysKept(
+      state.copyWith(startFraction: fraction.clamp(0.0, math.max(0.0, latest))),
+    );
+  }
+
+  void setEnd(double fraction) {
+    final earliest =
+        state.startFraction + minSplitGapFraction(state.totalDuration);
+    _applyIfSomethingStaysKept(
+      state.copyWith(endFraction: fraction.clamp(math.min(1.0, earliest), 1.0)),
     );
   }
 

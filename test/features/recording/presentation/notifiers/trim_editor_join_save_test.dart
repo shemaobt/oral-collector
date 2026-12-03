@@ -87,9 +87,11 @@ void main() {
   late LocalRecordingRepository repo;
   late _ServerCallLog server;
   late int uploadKicks;
+  JoinKeptRangesRequest? joinRequest;
 
   setUp(() async {
     uploadKicks = 0;
+    joinRequest = null;
     docs = Directory.systemTemp.createTempSync('trim_join_save_');
     const channel = MethodChannel('plugins.flutter.io/path_provider');
     final messenger =
@@ -160,9 +162,10 @@ void main() {
         syncNotifierProvider.overrideWith(
           () => _CountingSyncNotifier(() => uploadKicks++),
         ),
-        joinedAudioExporterProvider.overrideWithValue(
-          (request) => exportJoinedKeptRanges(request, runner: joinRunner),
-        ),
+        joinedAudioExporterProvider.overrideWithValue((request) {
+          joinRequest = request;
+          return exportJoinedKeptRanges(request, runner: joinRunner);
+        }),
         localSegmentExporterProvider.overrideWithValue(
           (request) => exportLocalSegments(request, runner: runSystemFFmpeg),
         ),
@@ -514,5 +517,70 @@ void main() {
     expect(row.localFilePath, sourcePath);
     expect(row.durationSeconds, 60.0);
     expect(File(sourcePath).existsSync(), isTrue);
+  });
+
+  group('the discs at the ends of a 192 s recording set at 12 s and 178 s', () {
+    const long = Duration(seconds: 192);
+
+    setUp(() async {
+      await writeToneM4a(sourcePath, seconds: 192);
+      await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+    });
+
+    Future<TrimEditorNotifier> trimEnds(ProviderContainer c) async {
+      final n = await editWith(
+        c,
+        splitSeconds: const [],
+        excluded: const {},
+        editorDuration: long,
+      );
+      n.setStart(12 / 192);
+      n.setEnd(178 / 192);
+      return n;
+    }
+
+    test('saved over, leave one recording with the same id and serverId '
+        'holding only 12 s to 178 s', () async {
+      final n = await trimEnds(container());
+
+      final outcome = await save(n, TrimSaveMode.removeStretch);
+
+      expect(outcome, isA<TrimSaveSucceeded>());
+      expect(
+        [
+          for (final r in joinRequest!.keptRanges)
+            (r.startSeconds, r.endSeconds),
+        ],
+        [(12.0, 178.0)],
+      );
+      final all = await repo.getAllLocalRecordings();
+      expect(all, hasLength(1));
+      expect((all.single.id, all.single.serverId), (_recordingId, 'srv-1'));
+      expect(
+        await measuredDurationSeconds(all.single.localFilePath),
+        closeTo(166, 0.1),
+      );
+    });
+
+    test('saved as new, leave the original untouched and add one recording '
+        'of 166 s', () async {
+      final originalBytes = File(sourcePath).lengthSync();
+      final n = await trimEnds(container());
+
+      await save(n, TrimSaveMode.saveAsNew);
+
+      final all = await repo.getAllLocalRecordings();
+      expect(all, hasLength(2));
+      final original = all.singleWhere((r) => r.id == _recordingId);
+      expect(original.localFilePath, sourcePath);
+      expect(original.serverId, 'srv-1');
+      expect(File(sourcePath).lengthSync(), originalBytes);
+      expect(await measuredDurationSeconds(sourcePath), closeTo(192, 0.1));
+      final copy = all.singleWhere((r) => r.id != _recordingId);
+      expect(
+        await measuredDurationSeconds(copy.localFilePath),
+        closeTo(166, 0.1),
+      );
+    });
   });
 }
