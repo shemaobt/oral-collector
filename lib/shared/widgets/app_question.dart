@@ -13,13 +13,23 @@ const double _gap = 10;
 Future<T?> showAppQuestion<T>({
   required BuildContext context,
   required String title,
-  required String message,
+  String? message,
+  Widget? body,
   required List<Widget> Function(BuildContext) actionsBuilder,
   bool isDismissible = true,
 }) => showAppDialog<T>(
   context: context,
   isDismissible: isDismissible,
-  builder: (c) => _card(c, title, message, actionsBuilder),
+  builder: (c) =>
+      _card(c, title, body ?? _message(c, message!), actionsBuilder),
+);
+
+Widget _message(BuildContext context, String message) => Text(
+  message,
+  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+    fontSize: 15,
+    color: AppColors.of(context).secondary,
+  ),
 );
 
 Future<T?> showAppDialog<T>({
@@ -127,7 +137,7 @@ class _AppQuestionRoute<T> extends PopupRoute<T> {
 Widget _card(
   BuildContext context,
   String title,
-  String message,
+  Widget body,
   List<Widget> Function(BuildContext) actionsBuilder,
 ) {
   final AppColorSet colors = AppColors.of(context);
@@ -152,13 +162,7 @@ Widget _card(
               children: [
                 Text(title, style: text.headlineLarge?.copyWith(fontSize: 30)),
                 const SizedBox(height: _gap),
-                Text(
-                  message,
-                  style: text.bodyMedium?.copyWith(
-                    fontSize: 15,
-                    color: colors.secondary,
-                  ),
-                ),
+                body,
                 const SizedBox(height: _gap * 2),
                 Wrap(
                   alignment: WrapAlignment.end,

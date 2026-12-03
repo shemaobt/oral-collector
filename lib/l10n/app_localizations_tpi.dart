@@ -1268,6 +1268,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_stretchTakenHere => 'Long hia wanpela hap i go pinis';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Brukim long $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Hap $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Stat bilong hap';
 
   @override
@@ -1533,6 +1543,12 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_nameUpdated => 'Nem i apdet pinis';
+
+  @override
+  String get profile_uploadingPhoto => 'Salim piksa i go';
+
+  @override
+  String get profile_photoFailed => 'I no inap senisim piksa. Traim gen.';
 
   @override
   String get profile_syncStorage => 'Singk na Storis';

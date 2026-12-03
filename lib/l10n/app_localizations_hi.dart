@@ -1285,6 +1285,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_stretchTakenHere => 'यहाँ एक अंश हटाया गया';
 
   @override
+  String trim_divisionAt(String time) {
+    return '$time पर विभाजन';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'भाग $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'अंश की शुरुआत';
 
   @override
@@ -1549,6 +1559,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profile_nameUpdated => 'नाम अपडेट हुआ';
+
+  @override
+  String get profile_uploadingPhoto => 'फ़ोटो भेजी जा रही है';
+
+  @override
+  String get profile_photoFailed =>
+      'फ़ोटो बदली नहीं जा सकी। फिर से कोशिश करें।';
 
   @override
   String get profile_syncStorage => 'सिंक और संग्रहण';

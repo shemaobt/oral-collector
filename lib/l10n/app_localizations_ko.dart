@@ -1229,6 +1229,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_stretchTakenHere => '여기서 구간을 잘라 냈습니다';
 
   @override
+  String trim_divisionAt(String time) {
+    return '$time에서 나눔';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return '$n부분';
+  }
+
+  @override
   String get trim_stretchStartDisc => '구간 시작';
 
   @override
@@ -1491,6 +1501,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_nameUpdated => '이름이 업데이트되었습니다';
+
+  @override
+  String get profile_uploadingPhoto => '사진 보내는 중';
+
+  @override
+  String get profile_photoFailed => '사진을 바꾸지 못했어요. 다시 시도해 주세요.';
 
   @override
   String get profile_syncStorage => '동기화 및 저장소';

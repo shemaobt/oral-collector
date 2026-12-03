@@ -1269,6 +1269,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_stretchTakenHere => 'هنا حُذف مقطع';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'تقسيم عند $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'الجزء $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'بداية المقطع';
 
   @override
@@ -1547,6 +1557,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_nameUpdated => 'تم تحديث الاسم';
+
+  @override
+  String get profile_uploadingPhoto => 'جارٍ إرسال الصورة';
+
+  @override
+  String get profile_photoFailed => 'تعذّر تغيير الصورة. حاول مرة أخرى.';
 
   @override
   String get profile_syncStorage => 'المزامنة والتخزين';

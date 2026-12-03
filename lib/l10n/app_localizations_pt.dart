@@ -1291,6 +1291,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_stretchTakenHere => 'Aqui um trecho foi tirado';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Divisão em $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Parte $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Começo do trecho';
 
   @override
@@ -1546,16 +1556,23 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os envios estão esperando Wi-Fi. Desative \"Enviar apenas por Wi-Fi\" para enviar por dados móveis.';
 
   @override
-  String get profile_photoUpdated => 'Foto de perfil atualizada';
+  String get profile_photoUpdated => 'Foto atualizada';
 
   @override
-  String get profile_editName => 'Editar nome de exibição';
+  String get profile_editName => 'Seu nome';
 
   @override
   String get profile_nameHint => 'Seu nome';
 
   @override
   String get profile_nameUpdated => 'Nome atualizado';
+
+  @override
+  String get profile_uploadingPhoto => 'Enviando a foto';
+
+  @override
+  String get profile_photoFailed =>
+      'Não deu para trocar a foto. Tente de novo.';
 
   @override
   String get profile_syncStorage => 'Sincronização e Armazenamento';
