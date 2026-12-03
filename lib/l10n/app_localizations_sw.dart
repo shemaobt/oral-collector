@@ -2842,8 +2842,18 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_deleteTitle => 'Futa msimulizi?';
 
   @override
-  String get storyteller_deleteMessage =>
-      'Rekodi zilizopangiwa msimulizi huyu hapo awali zitaonekana kama hazijapangwa.';
+  String storyteller_deleteMessage(String name) {
+    return 'Rekodi za $name zitabaki bila msimulizi.';
+  }
+
+  @override
+  String get storyteller_delete => 'Futa msimulizi';
+
+  @override
+  String get storyteller_deleted => 'Msimulizi amefutwa';
+
+  @override
+  String get storyteller_deleteFailed => 'Imeshindwa kufuta. Jaribu tena.';
 
   @override
   String get storyteller_noneAssigned => 'Hakuna msimulizi aliyepangwa';

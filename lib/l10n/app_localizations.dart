@@ -4877,8 +4877,26 @@ abstract class AppLocalizations {
   /// No description provided for @storyteller_deleteMessage.
   ///
   /// In en, this message translates to:
-  /// **'Recordings previously assigned to this storyteller will show as unassigned.'**
-  String get storyteller_deleteMessage;
+  /// **'{name}\'s recordings will have no storyteller.'**
+  String storyteller_deleteMessage(String name);
+
+  /// No description provided for @storyteller_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete storyteller'**
+  String get storyteller_delete;
+
+  /// No description provided for @storyteller_deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Storyteller deleted'**
+  String get storyteller_deleted;
+
+  /// No description provided for @storyteller_deleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete. Try again.'**
+  String get storyteller_deleteFailed;
 
   /// No description provided for @storyteller_noneAssigned.
   ///

@@ -2831,8 +2831,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_deleteTitle => 'Hapus pencerita?';
 
   @override
-  String get storyteller_deleteMessage =>
-      'Rekaman yang sebelumnya ditetapkan ke pencerita ini akan ditampilkan sebagai tidak ditetapkan.';
+  String storyteller_deleteMessage(String name) {
+    return 'Rekaman $name menjadi tanpa pencerita.';
+  }
+
+  @override
+  String get storyteller_delete => 'Hapus pencerita';
+
+  @override
+  String get storyteller_deleted => 'Pencerita dihapus';
+
+  @override
+  String get storyteller_deleteFailed => 'Tidak bisa menghapus. Coba lagi.';
 
   @override
   String get storyteller_noneAssigned => 'Tidak ada pencerita yang ditetapkan';

@@ -12,7 +12,8 @@ import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_tick.dart';
-import '../../../shared/widgets/error_notice.dart';
+import '../../../shared/widgets/app_word_button.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/pinned_foot.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/screen_foot.dart';
@@ -22,6 +23,7 @@ import 'notifiers/project_storytellers_notifier.dart';
 
 const double _partGap = 18;
 const double _linkGap = 6;
+const double _deleteSign = 18;
 const _sexes = [StorytellerSex.female, StorytellerSex.male];
 
 class StorytellerFormScreen extends ConsumerStatefulWidget {
@@ -50,7 +52,8 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
 
   StorytellerSex? _sex;
   bool _acceptanceChecked = false;
-  bool _isSaving = false;
+  bool _isBusy = false;
+  Storyteller? _existing;
   bool _refused = false;
 
   @override
@@ -84,6 +87,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
 
   void _populateFrom(Storyteller s) {
     setState(() {
+      _existing = s;
       _nameCtrl.text = s.name;
       _ageCtrl.text = s.age?.toString() ?? '';
       _locationCtrl.text = s.location ?? '';
@@ -103,7 +107,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
   }
 
   bool get _canSubmit {
-    if (_isSaving) return false;
+    if (_isBusy) return false;
     if (_sex == null) return false;
     if (_nameCtrl.text.trim().isEmpty) return false;
     if (!widget.isEdit && !_acceptanceChecked) return false;
@@ -117,7 +121,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
       return;
     }
 
-    setState(() => _isSaving = true);
+    setState(() => _isBusy = true);
 
     final notifier = ref.read(projectStorytellersNotifierProvider.notifier);
     final name = _nameCtrl.text.trim();
@@ -151,9 +155,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
       }
       if (!mounted) return;
       final error = ref.read(projectStorytellersNotifierProvider).error;
-      if (error != null && widget.isEdit) {
-        showErrorNotice(context, error);
-      } else if (error != null) {
+      if (error != null) {
         showQuickNotice(
           context,
           AppLocalizations.of(context).projectSettings_saveFailed,
@@ -164,7 +166,47 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
         popOrGo(context, '/project/${widget.projectId}/storytellers', created);
       }
     } finally {
-      if (mounted && !leaving) setState(() => _isSaving = false);
+      if (mounted && !leaving) setState(() => _isBusy = false);
+    }
+  }
+
+  Future<void> _delete(Storyteller storyteller) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showAppQuestion<bool>(
+      context: context,
+      title: l10n.storyteller_deleteTitle,
+      message: l10n.storyteller_deleteMessage(storyteller.name),
+      actionsBuilder: (dialog) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(dialog).pop(false),
+        ),
+        AppButton(
+          label: l10n.common_delete,
+          tone: HandCutButtonTone.danger,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(dialog).pop(true),
+        ),
+      ],
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isBusy = true);
+    final notice = quickNoticeOf(context);
+    final deleted = await ref
+        .read(projectStorytellersNotifierProvider.notifier)
+        .delete(storyteller.id);
+    notice.show(
+      deleted ? l10n.storyteller_deleted : l10n.storyteller_deleteFailed,
+      tone: deleted ? QuickNoticeTone.calm : QuickNoticeTone.failed,
+    );
+    if (!mounted) return;
+    if (deleted) {
+      popOrGo(context, '/project/${widget.projectId}/storytellers');
+    } else {
+      setState(() => _isBusy = false);
     }
   }
 
@@ -266,6 +308,21 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
                           confirmed: _acceptanceChecked,
                           onChanged: (v) =>
                               setState(() => _acceptanceChecked = v),
+                        ),
+                      ],
+                      if (_existing case final existing?) ...[
+                        const SizedBox(height: _partGap),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: AppWordButton(
+                            label: l10n.storyteller_delete,
+                            sign: Sign.trash,
+                            signSize: _deleteSign,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SpacingScale.s4,
+                            ),
+                            onPressed: _isBusy ? null : () => _delete(existing),
+                          ),
                         ),
                       ],
                     ],

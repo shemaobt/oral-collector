@@ -10,6 +10,7 @@ class AppWordButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.sign,
+    this.signSize = 14,
     this.small = false,
     this.padding,
     this.semanticLabel,
@@ -18,6 +19,7 @@ class AppWordButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final Sign? sign;
+  final double signSize;
   final bool small;
   final EdgeInsetsGeometry? padding;
   final String? semanticLabel;
@@ -47,7 +49,7 @@ class AppWordButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 4,
           children: [
-            BrushSign(sign, size: 14, color: c.error),
+            BrushSign(sign, size: signSize, color: c.error),
             Flexible(child: Text(label, semanticsLabel: semanticLabel)),
           ],
         ),

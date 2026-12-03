@@ -2707,7 +2707,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_deleteTitle => '删除讲述者？';
 
   @override
-  String get storyteller_deleteMessage => '之前分配给此讲述者的录音将显示为未分配。';
+  String storyteller_deleteMessage(String name) {
+    return '$name 的录音将没有讲述者。';
+  }
+
+  @override
+  String get storyteller_delete => '删除讲述者';
+
+  @override
+  String get storyteller_deleted => '讲述者已删除';
+
+  @override
+  String get storyteller_deleteFailed => '删除失败。请重试。';
 
   @override
   String get storyteller_noneAssigned => '未分配讲述者';
