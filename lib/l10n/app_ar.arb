@@ -1214,6 +1214,6 @@
   "recording_needWriteDescription": "اكتب الوصف",
   "recording_needRemoveSecondary": "أزل الآخر",
   "recording_needEditAgain": "عدّل مرة أخرى",
-  "recording_fichaIncomplete": "البطاقة غير مكتملة",
-  "recording_fichaSign": "البطاقة"
+  "recording_fichaIncomplete": "البيانات غير مكتملة",
+  "recording_fichaSign": "البيانات"
 }
