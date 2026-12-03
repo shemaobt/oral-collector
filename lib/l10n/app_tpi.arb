@@ -235,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "Stopim",
   "recording_notFound": "Rekoding i no stap",
-  "recording_unknownGenre": "Kain i no save",
   "recording_splitRecording": "Stretim Rekoding",
   "recording_moveCategory": "Muvim Kategori",
   "recording_downloadAudio": "Kisim Audio i Kam Daun",
@@ -405,17 +404,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{Lusim 1 fail i no orait o i no redim: {names}} other{Lusim {count} fail i no orait o i no redim: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -736,7 +724,6 @@
   "recording_addAlternative": "Putim narapela klasifikesen",
   "recording_removeSecondary": "Rausim narapela klasifikesen",
   "recording_secondaryRemoved": "Rausim pinis narapela klasifikesen",
-  "recording_secondaryUpdated": "Narapela klasifikesen i nupela",
   "recording_secondaryCollisionBanner": "Dispela rekoding i gat wankain primary na sekondari klasifikesen. Klinim sekondari o senisim primary bilong sinkronaisim.",
   "recording_clearSecondary": "Klinim sekondari",
   "recording_unclassified": "I no makim kain yet",
@@ -815,13 +802,14 @@
   "recording_finalizationFailedBodyPipeline": "Mipela i no inap pinisim wok long dispela rekoding. Em i stap long ol rekoding yu no bin sevim.",
   "recording_finalizationErrorBack": "Go bek",
   "recording_discardAndReturn": "Lusim na go bek",
-  "recording_savingRecording": "Wok long sevim rekoding…",
+  "recording_savingRecording": "I sevim",
   "recording_processingYourAudio": "Wok long stretim audio bilong yu",
-  "recording_dontCloseSaveNext": "No ken pasim — bihain mipela bai opim skrin bilong sevim.",
+  "recording_dontCloseSaveNext": "Noken pasim ep. Pom bai i op bihain liklik.",
   "recording_stageShortFinalizing": "PINISIM",
   "recording_stageShortCombining": "BUNGIM",
   "recording_stageShortCompressing": "PRESIM",
-  "recording_savingPleaseWait": "Wok long sevim rekoding bilong yu — plis wet liklik.",
+  "recording_savedQualityReduced": "Em i sevim pinis. Ating saun i no gutpela olsem bipo.",
+  "recording_savingPleaseWait": "Mipela i sevim rekoding. Wet liklik.",
   "profile_defaultMicrophone": "Defolt maikrofon",
   "profile_systemDefault": "Defolt bilong sistem",
   "settings_deviceStorageTitle": "Spes bilong divais",
@@ -1106,9 +1094,6 @@
   "import_tooLarge": "{count, plural, =1{1 fail i winim 2 GB: {names}.} other{{count} fail i winim 2 GB: {names}.}}",
   "import_dropHint": "Drop ol audio fail bilong imotim",
   "import_largeFileWarning": "Bikpela fail ({size}). Larim dispela tab i op inap long aplotim i pinis.",
-  "import_rejectedTooLarge": "{count, plural, =1{Skipim 1 fail bikpela tumas long 10 GB: {names}} other{Skipim {count} fail bikpela tumas long 10 GB: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{Skipim 1 fail i no inap kaunim: {names}} other{Skipim {count} fail i no inap kaunim: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{Skipim 1 fail wantaim odio kodek i no inap: {names}. Ekspot gen olsem PCM WAV o M4A.} other{Skipim {count} fail wantaim odio kodek i no inap: {names}. Ekspot gen olsem PCM WAV o M4A.}}",
   "recording_resumePromptTitle": "Statim gen aplotim i no pinis",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) i no pinis long aplotim. Em bai go het long ples em i bin stop.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) i no pinis long aplotim. Makim gen wankain fail bilong go het.",
@@ -1179,5 +1164,6 @@
   "recording_recordedOn": "Rekodim long",
   "recording_part": "Hap",
   "recording_partOfCount": "{index} bilong {count}",
-  "recording_splitOrigin": "Brukim long"
+  "recording_splitOrigin": "Brukim long",
+  "recording_alsoClassifiedAsLine": "Tu ol i klasifaim olsem {classification}"
 }

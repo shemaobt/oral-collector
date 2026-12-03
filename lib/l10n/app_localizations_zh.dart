@@ -751,9 +751,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_notFound => '未找到录音';
 
   @override
-  String get recording_unknownGenre => '未知体裁';
-
-  @override
   String get recording_splitRecording => '编辑录音';
 
   @override
@@ -1275,17 +1272,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已跳过 $count 个不支持或无法读取的文件：$names',
-      one: '已跳过 1 个不支持或无法读取的文件：$names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1364,39 +1350,6 @@ class AppLocalizationsZh extends AppLocalizations {
       locale: localeName,
       other: '$count 个文件超过 2 GB：$names。',
       one: '1 个文件超过 2 GB：$names。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已跳过 $count 个超过 10 GB 的文件：$names',
-      one: '已跳过 1 个超过 10 GB 的文件：$names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已跳过 $count 个使用不支持的音频编解码器的文件：$names。请重新导出为 PCM WAV 或 M4A。',
-      one: '已跳过 1 个使用不支持的音频编解码器的文件：$names。请重新导出为 PCM WAV 或 M4A。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已跳过 $count 个无法读取的文件：$names',
-      one: '已跳过 1 个无法读取的文件：$names',
     );
     return '$_temp0';
   }
@@ -2380,9 +2333,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_secondaryRemoved => '替代分类已移除';
 
   @override
-  String get recording_secondaryUpdated => '替代分类已更新';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       '此录音的主要和次要分类相同。清除次要分类或更改主要分类以进行同步。';
 
@@ -2550,13 +2500,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_discardAndReturn => '放弃并返回';
 
   @override
-  String get recording_savingRecording => '正在保存录音…';
+  String get recording_savingRecording => '正在保存';
 
   @override
   String get recording_processingYourAudio => '正在处理您的音频';
 
   @override
-  String get recording_dontCloseSaveNext => '请勿关闭，接下来会打开保存界面。';
+  String get recording_dontCloseSaveNext => '请不要关闭应用，表单马上打开。';
 
   @override
   String get recording_stageShortFinalizing => '完成中';
@@ -2568,7 +2518,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_stageShortCompressing => '压缩中';
 
   @override
-  String get recording_savingPleaseWait => '正在保存您的录音，请稍候。';
+  String get recording_savedQualityReduced => '已保存。音质可能有所下降。';
+
+  @override
+  String get recording_savingPleaseWait => '正在保存录音，请稍等。';
 
   @override
   String get profile_defaultMicrophone => '默认麦克风';
@@ -3402,4 +3355,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => '拆分自';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return '同时归类为$classification';
+  }
 }

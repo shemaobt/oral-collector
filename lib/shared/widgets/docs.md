@@ -292,10 +292,12 @@ Path: @/lib/shared/widgets
   plain ones only the latest) and show when it has left. A `key` makes a notice replace
   the showing or waiting one with the same key at once. Plain over plain is
   immediate only when nothing waits: the line holds. Tones:
-  calm and failed (`error`). It jumps in (`base`, `noticeJump`), stays
-  `noticeStay` even under less motion, leaves in `fast`; a live region. An
-  `action` (word and callback; `.undo` says «Desfazer») at its end keeps it
-  `noticeStayAction` and runs once, on a tap. A downward swipe sends it away.
+  calm and failed (`error`). It jumps in (`base`, `noticeJump`), leaves in
+  `fast`; a live region. It stays long enough to be read, even under less
+  motion: `noticeStay` up to `noticeShortLength` characters,
+  `noticeStayPerCharacter` for each further one, at most `noticeStayMax`. An
+  `action` (word and callback; `.undo` says «Desfazer») at its end keeps it at
+  least `noticeStayAction` and runs once, on a tap. A downward swipe sends it away.
   `onGone` runs once it is off screen, whether it left or a new one replaced it.
   It stands 10 above the safe area, the keyboard and the bar of a visible
   `QuickNoticeFloor` (the shell's body), read live; `quickNoticeOf(context)`

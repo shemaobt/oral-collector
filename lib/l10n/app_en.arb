@@ -372,7 +372,6 @@
   },
   "recording_serviceNotificationStopAction": "Stop",
   "recording_notFound": "Recording not found",
-  "recording_unknownGenre": "Unknown genre",
   "recording_splitRecording": "Edit Recording",
   "recording_moveCategory": "Move Category",
   "recording_downloadAudio": "Download Audio",
@@ -693,17 +692,6 @@
       }
     }
   },
-  "import_rejectedFiles": "{count, plural, =1{Skipped 1 unsupported or unreadable file: {names}} other{Skipped {count} unsupported or unreadable files: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 file} other{{count} files}}",
   "@import_countFiles": {
     "placeholders": {
@@ -764,39 +752,6 @@
   },
   "import_tooLarge": "{count, plural, =1{1 file was over 2 GB: {names}.} other{{count} files were over 2 GB: {names}.}}",
   "@import_tooLarge": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedTooLarge": "{count, plural, =1{Skipped 1 file over 10 GB: {names}} other{Skipped {count} files over 10 GB: {names}}}",
-  "@import_rejectedTooLarge": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{Skipped 1 file with an unsupported audio codec: {names}. Re-export as PCM WAV or M4A.} other{Skipped {count} files with unsupported audio codecs: {names}. Re-export as PCM WAV or M4A.}}",
-  "@import_rejectedUnsupportedCodec": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedUnreadable": "{count, plural, =1{Skipped 1 unreadable file: {names}} other{Skipped {count} unreadable files: {names}}}",
-  "@import_rejectedUnreadable": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -1311,7 +1266,6 @@
   "recording_addAlternative": "Add alternative classification",
   "recording_removeSecondary": "Remove alternative classification",
   "recording_secondaryRemoved": "Alternative classification removed",
-  "recording_secondaryUpdated": "Alternative classification updated",
   "recording_secondaryCollisionBanner": "This recording's primary and secondary classifications are the same. Clear the secondary or change the primary to sync.",
   "recording_clearSecondary": "Clear secondary",
   "recording_unclassified": "Unclassified",
@@ -1402,7 +1356,7 @@
   "recording_finalizationFailedBodyPipeline": "We couldn't finish processing this recording. It is kept in your unsaved recordings.",
   "recording_finalizationErrorBack": "Back",
   "recording_discardAndReturn": "Discard and return",
-  "recording_savingRecording": "Saving recording…",
+  "recording_savingRecording": "Saving",
   "@recording_savingRecording": {
     "description": "Headline shown under the timer while audio is being finalized after stop"
   },
@@ -1410,7 +1364,7 @@
   "@recording_processingYourAudio": {
     "description": "Title of the inline status card shown in place of pause/stop controls during finalization"
   },
-  "recording_dontCloseSaveNext": "Don't close — we'll open the save screen next.",
+  "recording_dontCloseSaveNext": "Don't close the app. The form opens next.",
   "@recording_dontCloseSaveNext": {
     "description": "Body copy reassuring the user that the save screen will appear automatically"
   },
@@ -1426,7 +1380,11 @@
   "@recording_stageShortCompressing": {
     "description": "Short uppercase tag — compressing audio stage"
   },
-  "recording_savingPleaseWait": "Saving your recording — please wait a moment.",
+  "recording_savedQualityReduced": "Saved. The sound may have lost quality.",
+  "@recording_savedQualityReduced": {
+    "description": "Quick notice when a stopped recording was saved with reduced sound quality"
+  },
+  "recording_savingPleaseWait": "Saving the recording. Wait a moment.",
   "@recording_savingPleaseWait": {
     "description": "Snackbar shown when the user taps a navigation tab while audio is being finalized"
   },
@@ -1968,5 +1926,11 @@
       "count": { "type": "int" }
     }
   },
-  "recording_splitOrigin": "Split from"
+  "recording_splitOrigin": "Split from",
+  "recording_alsoClassifiedAsLine": "Also classified as {classification}",
+  "@recording_alsoClassifiedAsLine": {
+    "placeholders": {
+      "classification": { "type": "String" }
+    }
+  }
 }
