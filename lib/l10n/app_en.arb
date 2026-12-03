@@ -935,6 +935,24 @@
       }
     }
   },
+  "profile_send": "Sending",
+  "profile_waitingToSend": "{count, plural, one{{count} waiting to send} other{{count} waiting to send}}",
+  "@profile_waitingToSend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_sendingCount": "{count, plural, one{Sending {count} recording} other{Sending {count} recordings}}",
+  "@profile_sendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_allSent": "All sent",
   "profile_syncNow": "Sync Now",
   "profile_wifiOnly": "Upload on Wi-Fi only",
   "profile_wifiOnlySubtitle": "Prevent uploads over cellular data",

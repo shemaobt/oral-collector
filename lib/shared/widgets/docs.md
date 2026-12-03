@@ -112,6 +112,8 @@ Path: @/lib/shared/widgets
   `RowGroup.padding` changes the card's inner padding (a list of choices uses
   18 by 2). `AppRowKind.choice` is a row to tap that leads somewhere: at least
   56 high, its detail 2 below the title and up to two lines long.
+  `AppRowKind.status` is a line that tells how something stands: at least 58
+  high, a title that wraps, the detail 2 below, and `below` 10 above the bottom.
 - [person_row.dart](person_row.dart) is a person to pick: initials (15, weight 600) in a hand-cut disc of
   44 (pale in a sheet or window, `card` elsewhere; never sand, no shadow), the name at 17 and, 1 below it, the place at 13 in the muted colour (no
   place, no second line); at least 62 high. The one `chosen` has its name at
@@ -340,7 +342,8 @@ Path: @/lib/shared/widgets
   They paint the printed shadow unless switched off (`onChanged` null, then 40%)
   or inside a piece that paints one. The tick takes an optional `label` that is
   tappable and read once; the knob and the label follow the reading direction.
-  The state changes at once, with no slide. The filter sheet uses the switch; the
+  The state changes at once, with no slide; under the finger the switch shrinks
+  as the buttons do. The filter sheet uses the switch; the
   theme's Material switch and tick take the kit's colours until each screen
   moves.
 

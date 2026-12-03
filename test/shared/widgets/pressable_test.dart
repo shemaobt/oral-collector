@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
+import 'package:oral_collector/shared/widgets/app_switch.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/record_button.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
@@ -139,5 +140,21 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
 
     expect(taps, 1);
+  });
+
+  testWidgets('the switch shrinks under the finger and springs back', (
+    tester,
+  ) async {
+    await pumpPiece(tester, AppSwitch(on: true, onChanged: (_) {}));
+    final track = find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.size == const Size(52, 30),
+    );
+
+    final finger = await hold(tester, find.byType(AppSwitch));
+    expect(tester.getRect(track).width, closeTo(52 * 0.95, 0.05));
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(track).width, closeTo(52, 0.01));
   });
 }

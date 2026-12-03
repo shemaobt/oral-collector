@@ -1640,7 +1640,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String profile_lastSync(String time) {
-    return 'Última sincronização: $time';
+    return 'Último envio $time';
   }
 
   @override
@@ -1657,10 +1657,38 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get profile_syncNow => 'Sincronizar Agora';
+  String get profile_send => 'Envio';
 
   @override
-  String get profile_wifiOnly => 'Enviar apenas por Wi-Fi';
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esperando envio',
+      one: '$count esperando envio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enviando $count gravações',
+      one: 'Enviando $count gravação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'Tudo enviado';
+
+  @override
+  String get profile_syncNow => 'Enviar agora';
+
+  @override
+  String get profile_wifiOnly => 'Enviar só no Wi-Fi';
 
   @override
   String get profile_wifiOnlySubtitle => 'Impedir envios por dados móveis';
