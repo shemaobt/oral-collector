@@ -1590,14 +1590,14 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_typeDelete => 'Andika DELETE kuthibitisha kufuta akaunti:';
 
   @override
-  String get profile_clearCacheTitle => 'Futa akiba ya ndani?';
+  String get profile_clearCacheTitle => 'Upate nafasi?';
 
   @override
   String get profile_clearCacheMessage =>
-      'Hii itafuta rekodi zilizohifadhiwa ndani ambazo seva tayari inazo. Rekodi ambazo bado hazijapakiwa zitabaki kwenye kifaa hiki.';
+      'Hufuta kwenye kifaa rekodi zilizokwisha tumwa. Ambazo bado hazijatumwa zinabaki hapa.';
 
   @override
-  String get profile_cacheCleared => 'Akiba ya ndani imefutwa';
+  String get profile_cacheCleared => 'Nafasi imepatikana';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1605,9 +1605,8 @@ class AppLocalizationsSw extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Akiba ya ndani imefutwa. Rekodi $count zimebaki kwa sababu bado hazijapakiwa.',
-      one:
-          'Akiba ya ndani imefutwa. Rekodi 1 imebaki kwa sababu bado haijapakiwa.',
+          'Nafasi imepatikana. Rekodi $count zimebaki, kwa sababu bado hazijatumwa.',
+      one: 'Nafasi imepatikana. Rekodi 1 imebaki, kwa sababu bado haijatumwa.',
     );
     return '$_temp0';
   }
@@ -1617,8 +1616,8 @@ class AppLocalizationsSw extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Rekodi $count zimebaki kwa sababu bado hazijapakiwa.',
-      one: 'Rekodi 1 imebaki kwa sababu bado haijapakiwa.',
+      other: 'Rekodi $count zimebaki, kwa sababu bado hazijatumwa.',
+      one: 'Rekodi 1 imebaki, kwa sababu bado haijatumwa.',
     );
     return '$_temp0';
   }
@@ -1628,9 +1627,8 @@ class AppLocalizationsSw extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Rekodi $count hazikuweza kufutwa, kwa hivyo nafasi hiyo haikupatikana.',
-      one: 'Rekodi 1 haikuweza kufutwa, kwa hivyo nafasi hiyo haikupatikana.',
+      other: 'Rekodi $count hazikuweza kufutwa. Nafasi hiyo haikupatikana.',
+      one: 'Rekodi 1 haikuweza kufutwa. Nafasi hiyo haikupatikana.',
     );
     return '$_temp0';
   }
@@ -1708,14 +1706,36 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_wifiOnlySubtitle => 'Zuia upakiaji kupitia data ya simu';
 
   @override
-  String get profile_autoRemove => 'Ondoa moja kwa moja baada ya kupakia';
+  String get profile_autoRemove => 'Futa kwenye kifaa zilizokwisha tumwa';
 
   @override
   String get profile_autoRemoveSubtitle =>
       'Futa faili za ndani baada ya kupakiwa';
 
   @override
-  String get profile_clearCache => 'Futa akiba ya ndani';
+  String get profile_clearCache => 'Futa ili kupata nafasi sasa';
+
+  @override
+  String get profile_deviceSpace => 'Nafasi kwenye kifaa';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '$size zinapatikana';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'Rekodi zinatumia $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'Nafasi iliyobaki';
+
+  @override
+  String get profile_cannotMeasure => 'Haikuweza kupimwa sasa';
+
+  @override
+  String get profile_freeUp => 'Futa';
 
   @override
   String get profile_clearCacheSubtitle =>

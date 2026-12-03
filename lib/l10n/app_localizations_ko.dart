@@ -1530,22 +1530,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_typeDelete => '계정 삭제를 확인하려면 DELETE를 입력하세요:';
 
   @override
-  String get profile_clearCacheTitle => '로컬 캐시를 삭제하시겠습니까?';
+  String get profile_clearCacheTitle => '공간을 확보할까요?';
 
   @override
   String get profile_clearCacheMessage =>
-      '서버에 이미 있는 로컬 저장 녹음이 삭제됩니다. 아직 업로드되지 않은 녹음은 이 기기에 그대로 남습니다.';
+      '이미 보낸 녹음을 기기에서 삭제합니다. 아직 보내지 않은 녹음은 여기에 남습니다.';
 
   @override
-  String get profile_cacheCleared => '로컬 캐시가 삭제되었습니다';
+  String get profile_cacheCleared => '공간을 확보했습니다';
 
   @override
   String profile_cacheClearedKept(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '로컬 캐시가 삭제되었습니다. 아직 업로드되지 않아 녹음 $count개는 유지했습니다.',
-      one: '로컬 캐시가 삭제되었습니다. 아직 업로드되지 않아 녹음 1개는 유지했습니다.',
+      other: '공간을 확보했습니다. 아직 보내지 않아 녹음 $count개는 남았습니다.',
+      one: '공간을 확보했습니다. 아직 보내지 않아 녹음 1개는 남았습니다.',
     );
     return '$_temp0';
   }
@@ -1555,8 +1555,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '아직 업로드되지 않아 녹음 $count개는 유지했습니다.',
-      one: '아직 업로드되지 않아 녹음 1개는 유지했습니다.',
+      other: '아직 보내지 않아 녹음 $count개는 남았습니다.',
+      one: '아직 보내지 않아 녹음 1개는 남았습니다.',
     );
     return '$_temp0';
   }
@@ -1566,8 +1566,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '녹음 $count개를 삭제하지 못해 그만큼의 공간이 확보되지 않았습니다.',
-      one: '녹음 1개를 삭제하지 못해 그만큼의 공간이 확보되지 않았습니다.',
+      other: '녹음 $count개를 삭제하지 못했습니다. 그 공간은 확보되지 않았습니다.',
+      one: '녹음 1개를 삭제하지 못했습니다. 그 공간은 확보되지 않았습니다.',
     );
     return '$_temp0';
   }
@@ -1643,13 +1643,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_wifiOnlySubtitle => '모바일 데이터를 통한 업로드 방지';
 
   @override
-  String get profile_autoRemove => '업로드 후 자동 삭제';
+  String get profile_autoRemove => '보낸 녹음은 기기에서 삭제';
 
   @override
   String get profile_autoRemoveSubtitle => '업로드 성공 후 로컬 파일 삭제';
 
   @override
-  String get profile_clearCache => '로컬 캐시 삭제';
+  String get profile_clearCache => '지금 공간 확보';
+
+  @override
+  String get profile_deviceSpace => '기기 저장 공간';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '$size 남음';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return '녹음이 $size를 사용 중';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => '남은 공간';
+
+  @override
+  String get profile_cannotMeasure => '지금은 측정할 수 없습니다';
+
+  @override
+  String get profile_freeUp => '확보';
 
   @override
   String get profile_clearCacheSubtitle => '서버에 이미 있는 로컬 사본 삭제';

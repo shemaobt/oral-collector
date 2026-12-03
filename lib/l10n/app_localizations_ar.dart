@@ -1587,31 +1587,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_typeDelete => 'اكتب DELETE لتأكيد حذف الحساب:';
 
   @override
-  String get profile_clearCacheTitle => 'مسح الذاكرة المؤقتة المحلية؟';
+  String get profile_clearCacheTitle => 'تحرير المساحة؟';
 
   @override
   String get profile_clearCacheMessage =>
-      'سيؤدي هذا إلى حذف التسجيلات المخزنة محلياً التي يمتلكها الخادم بالفعل. أما التسجيلات التي لم تُرفع بعد فتبقى على هذا الجهاز.';
+      'يحذف من الجهاز التسجيلات التي أُرسلت. أما التي لم تُرسل بعد فتبقى هنا.';
 
   @override
-  String get profile_cacheCleared => 'تم مسح الذاكرة المؤقتة المحلية';
+  String get profile_cacheCleared => 'تم تحرير المساحة';
 
   @override
   String profile_cacheClearedKept(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'تم مسح الذاكرة المؤقتة المحلية. تم الاحتفاظ بـ $count تسجيل لأنها لم تُرفع بعد.',
-      many:
-          'تم مسح الذاكرة المؤقتة المحلية. تم الاحتفاظ بـ $count تسجيلاً لأنها لم تُرفع بعد.',
-      few:
-          'تم مسح الذاكرة المؤقتة المحلية. تم الاحتفاظ بـ $count تسجيلات لأنها لم تُرفع بعد.',
-      two:
-          'تم مسح الذاكرة المؤقتة المحلية. تم الاحتفاظ بتسجيلين لأنهما لم يُرفعا بعد.',
-      one:
-          'تم مسح الذاكرة المؤقتة المحلية. تم الاحتفاظ بتسجيل واحد لأنه لم يُرفع بعد.',
-      zero: 'تم مسح الذاكرة المؤقتة المحلية. لم يتم الاحتفاظ بأي تسجيل.',
+      other: 'تم تحرير المساحة. بقي $count تسجيل لأنها لم تُرسل بعد.',
+      many: 'تم تحرير المساحة. بقي $count تسجيلاً لأنها لم تُرسل بعد.',
+      few: 'تم تحرير المساحة. بقيت $count تسجيلات لأنها لم تُرسل بعد.',
+      two: 'تم تحرير المساحة. بقي تسجيلان لأنهما لم يُرسلا بعد.',
+      one: 'تم تحرير المساحة. بقي تسجيل واحد لأنه لم يُرسل بعد.',
+      zero: 'تم تحرير المساحة. لم يبقَ أي تسجيل.',
     );
     return '$_temp0';
   }
@@ -1621,12 +1616,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تم الاحتفاظ بـ $count تسجيل لأنها لم تُرفع بعد.',
-      many: 'تم الاحتفاظ بـ $count تسجيلاً لأنها لم تُرفع بعد.',
-      few: 'تم الاحتفاظ بـ $count تسجيلات لأنها لم تُرفع بعد.',
-      two: 'تم الاحتفاظ بتسجيلين لأنهما لم يُرفعا بعد.',
-      one: 'تم الاحتفاظ بتسجيل واحد لأنه لم يُرفع بعد.',
-      zero: 'لم يتم الاحتفاظ بأي تسجيل.',
+      other: 'بقي $count تسجيل لأنها لم تُرسل بعد.',
+      many: 'بقي $count تسجيلاً لأنها لم تُرسل بعد.',
+      few: 'بقيت $count تسجيلات لأنها لم تُرسل بعد.',
+      two: 'بقي تسجيلان لأنهما لم يُرسلا بعد.',
+      one: 'بقي تسجيل واحد لأنه لم يُرسل بعد.',
+      zero: 'لم يبقَ أي تسجيل.',
     );
     return '$_temp0';
   }
@@ -1636,11 +1631,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تعذّر حذف $count تسجيل، لذا لم تُحرَّر تلك المساحة.',
-      many: 'تعذّر حذف $count تسجيلاً، لذا لم تُحرَّر تلك المساحة.',
-      few: 'تعذّر حذف $count تسجيلات، لذا لم تُحرَّر تلك المساحة.',
-      two: 'تعذّر حذف تسجيلين، لذا لم تُحرَّر تلك المساحة.',
-      one: 'تعذّر حذف تسجيل واحد، لذا لم تُحرَّر تلك المساحة.',
+      other: 'تعذّر حذف $count تسجيل. لم تُحرَّر تلك المساحة.',
+      many: 'تعذّر حذف $count تسجيلاً. لم تُحرَّر تلك المساحة.',
+      few: 'تعذّر حذف $count تسجيلات. لم تُحرَّر تلك المساحة.',
+      two: 'تعذّر حذف تسجيلين. لم تُحرَّر تلك المساحة.',
+      one: 'تعذّر حذف تسجيل واحد. لم تُحرَّر تلك المساحة.',
       zero: 'لم يتعذّر حذف أي تسجيل.',
     );
     return '$_temp0';
@@ -1727,14 +1722,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_wifiOnlySubtitle => 'منع الرفع عبر بيانات الجوال';
 
   @override
-  String get profile_autoRemove => 'إزالة تلقائية بعد الرفع';
+  String get profile_autoRemove => 'حذف ما أُرسل من الجهاز';
 
   @override
   String get profile_autoRemoveSubtitle =>
       'حذف الملفات المحلية بعد الرفع الناجح';
 
   @override
-  String get profile_clearCache => 'مسح الذاكرة المؤقتة المحلية';
+  String get profile_clearCache => 'تحرير المساحة الآن';
+
+  @override
+  String get profile_deviceSpace => 'مساحة الجهاز';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '$size متاحة';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'تشغل التسجيلات $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'المساحة المتاحة';
+
+  @override
+  String get profile_cannotMeasure => 'تعذّر القياس الآن';
+
+  @override
+  String get profile_freeUp => 'تحرير';
 
   @override
   String get profile_clearCacheSubtitle =>

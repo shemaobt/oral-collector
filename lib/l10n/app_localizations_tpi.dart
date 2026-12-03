@@ -1573,14 +1573,14 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Taitim DELETE bilong orait long rausim akaun:';
 
   @override
-  String get profile_clearCacheTitle => 'Klinim lokal kes?';
+  String get profile_clearCacheTitle => 'Mekim spes?';
 
   @override
   String get profile_clearCacheMessage =>
-      'Dispela bai rausim ol rekoding i stap long lokal we seva i gat pinis. Ol rekoding i no go antap yet bai i stap long dispela masin.';
+      'Dispela i rausim long masin ol rekoding i go pinis. Ol i no go yet bai i stap hia.';
 
   @override
-  String get profile_cacheCleared => 'Lokal kes i klin pinis';
+  String get profile_cacheCleared => 'Spes i op pinis';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1588,9 +1588,8 @@ class AppLocalizationsTpi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Lokal kes i klin pinis. $count rekoding i stap yet, long wanem ol i no go antap yet.',
-      one:
-          'Lokal kes i klin pinis. 1 rekoding i stap yet, long wanem em i no go antap yet.',
+          'Spes i op pinis. $count rekoding i stap yet, long wanem ol i no go yet.',
+      one: 'Spes i op pinis. 1 rekoding i stap yet, long wanem em i no go yet.',
     );
     return '$_temp0';
   }
@@ -1600,8 +1599,8 @@ class AppLocalizationsTpi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rekoding i stap yet, long wanem ol i no go antap yet.',
-      one: '1 rekoding i stap yet, long wanem em i no go antap yet.',
+      other: '$count rekoding i stap yet, long wanem ol i no go yet.',
+      one: '1 rekoding i stap yet, long wanem em i no go yet.',
     );
     return '$_temp0';
   }
@@ -1611,9 +1610,8 @@ class AppLocalizationsTpi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count rekoding i no inap rausim, olsem na dispela spes i no kamap fri.',
-      one: '1 rekoding i no inap rausim, olsem na dispela spes i no kamap fri.',
+      other: '$count rekoding i no inap rausim. Dispela spes i no kamap fri.',
+      one: '1 rekoding i no inap rausim. Dispela spes i no kamap fri.',
     );
     return '$_temp0';
   }
@@ -1689,14 +1687,36 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_wifiOnlySubtitle => 'No ken salim long mobal data';
 
   @override
-  String get profile_autoRemove => 'Rausim otomatik bihain long salim';
+  String get profile_autoRemove => 'Rausim long masin ol samting i go pinis';
 
   @override
   String get profile_autoRemoveSubtitle =>
       'Rausim lokal fail bihain long i go antap pinis';
 
   @override
-  String get profile_clearCache => 'Klinim lokal kes';
+  String get profile_clearCache => 'Mekim spes nau';
+
+  @override
+  String get profile_deviceSpace => 'Spes long masin';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '$size i stap fri';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'Ol rekoding i yusim $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'Fri spes';
+
+  @override
+  String get profile_cannotMeasure => 'I no inap skelim nau';
+
+  @override
+  String get profile_freeUp => 'Mekim spes';
 
   @override
   String get profile_clearCacheSubtitle =>
