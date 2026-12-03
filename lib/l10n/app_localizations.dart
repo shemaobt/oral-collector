@@ -1076,6 +1076,30 @@ abstract class AppLocalizations {
   /// **'Team'**
   String get projectSettings_team;
 
+  /// No description provided for @projectSettings_takeOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the team?'**
+  String get projectSettings_takeOutTitle;
+
+  /// No description provided for @projectSettings_takeOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} no longer sees the project.'**
+  String projectSettings_takeOutMessage(String name);
+
+  /// No description provided for @projectSettings_memberLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left the team'**
+  String projectSettings_memberLeft(String name);
+
+  /// No description provided for @projectSettings_takeOutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not take them out. Try again.'**
+  String get projectSettings_takeOutFailed;
+
   /// No description provided for @projectSettings_teamEmpty.
   ///
   /// In en, this message translates to:

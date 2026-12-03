@@ -21,6 +21,13 @@ class ProjectMember {
     this.grantedAt,
   });
 
+  String? get givenName {
+    final given = displayName?.trim() ?? '';
+    return given.isEmpty ? null : given;
+  }
+
+  String get name => givenName ?? email;
+
   factory ProjectMember.fromJson(Map<String, dynamic> json) {
     return ProjectMember(
       id: json['id'] as String,

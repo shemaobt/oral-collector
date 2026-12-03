@@ -7,7 +7,6 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
@@ -23,7 +22,6 @@ import '../../recording/presentation/notifiers/recordings_list_state.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/project.dart';
-import '../domain/entities/project_member.dart';
 import '../domain/entities/project_stats.dart';
 import 'notifiers/member_notifier.dart';
 import 'notifiers/project_notifier.dart';
@@ -123,53 +121,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     } on Exception catch (e) {
       if (!mounted) return;
       showErrorNotice(context, e);
-    }
-  }
-
-  Future<void> _confirmRemoveMember(ProjectMember member) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.projectSettings_removeMember),
-        content: Text(
-          l10n.projectSettings_removeMemberConfirm(
-            member.displayName ?? member.email,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.of(context).error,
-              foregroundColor: AppColors.white,
-            ),
-            child: Text(l10n.common_remove),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    final success = await ref
-        .read(memberNotifierProvider.notifier)
-        .removeMember(widget.projectId, member.userId);
-
-    if (!mounted) return;
-
-    if (success) {
-      showQuickNotice(context, l10n.projectSettings_memberRemoved);
-    } else {
-      final error = ref.read(memberNotifierProvider).error;
-      showErrorNotice(
-        context,
-        error ?? l10n.projectSettings_memberRemoveFailed,
-      );
     }
   }
 
@@ -316,7 +267,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
               projectId: widget.projectId,
               canManage: _isManager,
               onInvite: _showInviteDialog,
-              onRemove: _confirmRemoveMember,
             ),
           ],
         ),

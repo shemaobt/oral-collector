@@ -546,6 +546,23 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectSettings_team => 'Timu';
 
   @override
+  String get projectSettings_takeOutTitle => 'Ondoa kwenye timu?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name hataona tena mradi huu.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name ameondoka kwenye timu';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'Imeshindwa kuondoa. Jaribu tena.';
+
+  @override
   String get projectSettings_teamEmpty => 'Bado hakuna mtu kwenye timu.';
 
   @override

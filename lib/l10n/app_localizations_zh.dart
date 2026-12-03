@@ -527,6 +527,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectSettings_team => '团队';
 
   @override
+  String get projectSettings_takeOutTitle => '移出团队？';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name 将无法再看到此项目。';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name 已离开团队';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => '移出失败。请重试。';
+
+  @override
   String get projectSettings_teamEmpty => '团队里还没有人。';
 
   @override

@@ -544,6 +544,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectSettings_team => 'الفريق';
 
   @override
+  String get projectSettings_takeOutTitle => 'إخراج من الفريق؟';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return 'لن يرى $name المشروع بعد الآن.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return 'غادر $name الفريق';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => 'تعذّر الإخراج. حاول مرة أخرى.';
+
+  @override
   String get projectSettings_teamEmpty => 'لا يوجد أحد في الفريق بعد.';
 
   @override

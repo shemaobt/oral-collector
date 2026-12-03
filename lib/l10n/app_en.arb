@@ -220,6 +220,24 @@
   "projectSettings_editTitle": "Edit project",
   "projectSettings_saveFailed": "Could not save. Try again.",
   "projectSettings_team": "Team",
+  "projectSettings_takeOutTitle": "Take out of the team?",
+  "projectSettings_takeOutMessage": "{name} no longer sees the project.",
+  "@projectSettings_takeOutMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "projectSettings_memberLeft": "{name} left the team",
+  "@projectSettings_memberLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "projectSettings_takeOutFailed": "Could not take them out. Try again.",
   "projectSettings_teamEmpty": "There is no one in the team yet.",
   "projectSettings_memberYou": "{name} (you)",
   "@projectSettings_memberYou": {

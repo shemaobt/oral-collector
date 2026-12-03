@@ -23,8 +23,7 @@ class MemberTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final given = member.displayName?.trim() ?? '';
-    final name = given.isEmpty ? member.email : given;
+    final name = member.name;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 64),
@@ -35,7 +34,7 @@ class MemberTile extends StatelessWidget {
           children: [
             UserAvatar(
               radius: 22,
-              displayName: given.isEmpty ? null : given,
+              displayName: member.givenName,
               email: member.email,
             ),
             Expanded(
@@ -50,7 +49,7 @@ class MemberTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: text.bodyLarge?.copyWith(fontSize: 17, height: 1.25),
                   ),
-                  if (given.isNotEmpty)
+                  if (member.givenName != null)
                     Text(
                       member.email,
                       maxLines: 1,
