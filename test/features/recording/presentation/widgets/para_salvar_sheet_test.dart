@@ -50,7 +50,7 @@ final _saving = Completer<void>();
 
 class _Phone extends InterruptedSessionsNotifier {
   final _trash = <InterruptedSession>[];
-  final refusing = <String>{};
+  final _refusing = <String>{};
 
   @override
   Future<RecordingResult?> save(String sessionId) async {
@@ -73,7 +73,7 @@ class _Phone extends InterruptedSessionsNotifier {
 
   @override
   Future<bool> giveBack(String sessionId) async {
-    if (refusing.remove(sessionId)) return false;
+    if (_refusing.remove(sessionId)) return false;
     _kept = [..._kept, ..._trash.where((s) => s.sessionId == sessionId)];
     return true;
   }
@@ -255,7 +255,7 @@ void main() {
     final phone =
         _app(tester).read(interruptedSessionsNotifierProvider.notifier)
             as _Phone;
-    phone.refusing.add('yesterday');
+    phone._refusing.add('yesterday');
     List<String> kept() => [
       for (final s in _app(tester).read(interruptedSessionsProvider))
         s.sessionId,
