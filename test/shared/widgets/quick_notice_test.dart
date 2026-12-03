@@ -371,6 +371,29 @@ void main() {
     });
   });
 
+  testWidgets('uncut notices show one after the other, each whole, and one '
+      'with an action waits behind them', (tester) async {
+    await _pump(tester);
+    final context = tester.element(find.text('show'));
+    showQuickNotice(context, 'One', uncut: true);
+    showQuickNotice(context, 'Two', uncut: true);
+    showQuickNotice(context, 'Three', uncut: true);
+    showQuickNotice(context, 'Act', action: QuickNoticeAction.undo(() {}));
+
+    for (final sentence in ['One', 'Two', 'Three']) {
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+      expect(find.text(sentence), findsOneWidget);
+      expect(find.text('Act'), findsNothing);
+      await tester.pump(MotionScale.noticeStay - const Duration(seconds: 1));
+      expect(find.text(sentence), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pumpAndSettle(const Duration(milliseconds: 10));
+    expect(find.text('Act'), findsOneWidget);
+    await tester.pump(MotionScale.noticeStayAction);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a handle taken before an await shows after its screen is gone', (
     tester,
   ) async {

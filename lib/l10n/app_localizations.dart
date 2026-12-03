@@ -1076,6 +1076,54 @@ abstract class AppLocalizations {
   /// **'Team'**
   String get projectSettings_team;
 
+  /// No description provided for @projectSettings_takeOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the team?'**
+  String get projectSettings_takeOutTitle;
+
+  /// No description provided for @projectSettings_takeOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} no longer sees the project.'**
+  String projectSettings_takeOutMessage(String name);
+
+  /// No description provided for @projectSettings_memberLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left the team'**
+  String projectSettings_memberLeft(String name);
+
+  /// No description provided for @projectSettings_takeOutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not take them out. Try again.'**
+  String get projectSettings_takeOutFailed;
+
+  /// No description provided for @projectSettings_teamEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no one in the team yet.'**
+  String get projectSettings_teamEmpty;
+
+  /// No description provided for @projectSettings_memberYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String projectSettings_memberYou(String name);
+
+  /// No description provided for @projectSettings_takeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out'**
+  String get projectSettings_takeOut;
+
+  /// No description provided for @projectSettings_takeOutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {name} out of the team'**
+  String projectSettings_takeOutLabel(String name);
+
   /// No description provided for @projectSettings_removeMember.
   ///
   /// In en, this message translates to:
@@ -2329,6 +2377,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Release to import'**
   String get import_dropActive;
+
+  /// No description provided for @import_didNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file didn\'t open: {names}. Use MP3, WAV, M4A or OGG.} other{{count} files didn\'t open: {names}. Use MP3, WAV, M4A or OGG.}}'**
+  String import_didNotOpen(int count, String names);
+
+  /// No description provided for @import_cannotPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} didn\'t open. Save it again as a plain WAV or M4A.} other{{count} files didn\'t open: {names}. Save them again as a plain WAV or M4A.}}'**
+  String import_cannotPlay(int count, String names);
+
+  /// No description provided for @import_tooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file was over 2 GB: {names}.} other{{count} files were over 2 GB: {names}.}}'**
+  String import_tooLarge(int count, String names);
 
   /// No description provided for @import_rejectedTooLarge.
   ///

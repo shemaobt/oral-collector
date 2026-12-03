@@ -7,7 +7,6 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
@@ -23,7 +22,6 @@ import '../../recording/presentation/notifiers/recordings_list_state.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/project.dart';
-import '../domain/entities/project_member.dart';
 import '../domain/entities/project_stats.dart';
 import 'notifiers/member_notifier.dart';
 import 'notifiers/project_notifier.dart';
@@ -126,53 +124,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     }
   }
 
-  Future<void> _confirmRemoveMember(ProjectMember member) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.projectSettings_removeMember),
-        content: Text(
-          l10n.projectSettings_removeMemberConfirm(
-            member.displayName ?? member.email,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.of(context).error,
-              foregroundColor: AppColors.white,
-            ),
-            child: Text(l10n.common_remove),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    final success = await ref
-        .read(memberNotifierProvider.notifier)
-        .removeMember(widget.projectId, member.userId);
-
-    if (!mounted) return;
-
-    if (success) {
-      showQuickNotice(context, l10n.projectSettings_memberRemoved);
-    } else {
-      final error = ref.read(memberNotifierProvider).error;
-      showErrorNotice(
-        context,
-        error ?? l10n.projectSettings_memberRemoveFailed,
-      );
-    }
-  }
-
   void _showEveryMissing() {
     final list = ref.read(recordingsListNotifierProvider.notifier);
     unawaited(list.setView(RecordingsView.missing, refresh: false));
@@ -218,7 +169,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final syncState = ref.watch(syncNotifierProvider);
     final l10n = AppLocalizations.of(context);
 
@@ -245,44 +195,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
             : const Center(child: CircularProgressIndicator()),
       );
     }
-
-    final teamColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              l10n.projectSettings_team,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.2,
-              ),
-            ),
-            if (_isManager)
-              TextButton.icon(
-                onPressed: _showInviteDialog,
-                icon: const Icon(LucideIcons.userPlus, size: 15),
-                label: Text(l10n.common_invite),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SpacingScale.s12,
-                    vertical: SpacingScale.s8,
-                  ),
-                  textStyle: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        MemberList(
-          projectId: widget.projectId,
-          onRemove: _isManager ? _confirmRemoveMember : null,
-        ),
-      ],
-    );
 
     final project = _project!;
     return Scaffold(
@@ -351,7 +263,11 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
               ),
             ),
             const SizedBox(height: SpacingScale.s28),
-            teamColumn,
+            MemberList(
+              projectId: widget.projectId,
+              canManage: _isManager,
+              onInvite: _showInviteDialog,
+            ),
           ],
         ),
       ),

@@ -555,6 +555,39 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectSettings_team => 'Equipe';
 
   @override
+  String get projectSettings_takeOutTitle => 'Tirar da equipe?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name deixa de ver o projeto.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name saiu da equipe';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'Não deu para tirar. Tente de novo.';
+
+  @override
+  String get projectSettings_teamEmpty => 'Ainda não há ninguém na equipe.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (você)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Tirar';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Tirar $name da equipe';
+  }
+
+  @override
   String get projectSettings_removeMember => 'Remover Membro';
 
   @override
@@ -1359,6 +1392,40 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Solte para importar';
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos não abriram: $names. Use MP3, WAV, M4A ou OGG.',
+      one: '1 arquivo não abriu: $names. Use MP3, WAV, M4A ou OGG.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count arquivos não abriram: $names. Salve de novo como WAV comum ou M4A.',
+      one: '$names não abriu. Salve de novo como WAV comum ou M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos passaram de 2 GB: $names.',
+      one: '1 arquivo passou de 2 GB: $names.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {

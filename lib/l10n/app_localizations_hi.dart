@@ -543,6 +543,39 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectSettings_team => 'टीम';
 
   @override
+  String get projectSettings_takeOutTitle => 'टीम से हटाएँ?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name को अब यह प्रोजेक्ट नहीं दिखेगा।';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name टीम से बाहर हो गए';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'हटाया नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
+  String get projectSettings_teamEmpty => 'टीम में अभी कोई नहीं है।';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (आप)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'हटाएँ';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return '$name को टीम से हटाएँ';
+  }
+
+  @override
   String get projectSettings_removeMember => 'सदस्य हटाएँ';
 
   @override
@@ -1351,6 +1384,41 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get import_dropActive => 'आयात के लिए छोड़ें';
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count फ़ाइलें नहीं खुलीं: $names. MP3, WAV, M4A या OGG इस्तेमाल करें।',
+      one: '1 फ़ाइल नहीं खुली: $names. MP3, WAV, M4A या OGG इस्तेमाल करें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count फ़ाइलें नहीं खुलीं: $names. इन्हें सामान्य WAV या M4A के रूप में फिर से सहेजें।',
+      one: '$names नहीं खुली। इसे सामान्य WAV या M4A के रूप में फिर से सहेजें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फ़ाइलें 2 GB से बड़ी थीं: $names.',
+      one: '1 फ़ाइल 2 GB से बड़ी थी: $names.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {

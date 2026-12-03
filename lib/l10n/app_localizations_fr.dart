@@ -560,6 +560,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectSettings_team => 'Équipe';
 
   @override
+  String get projectSettings_takeOutTitle => 'Retirer de l’équipe ?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name ne verra plus le projet.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name ne fait plus partie de l’équipe';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => 'Retrait impossible. Réessayez.';
+
+  @override
+  String get projectSettings_teamEmpty =>
+      'Il n’y a encore personne dans l’équipe.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (vous)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Retirer';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Retirer $name de l’équipe';
+  }
+
+  @override
   String get projectSettings_removeMember => 'Retirer le Membre';
 
   @override
@@ -1374,6 +1407,43 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Relâcher pour importer';
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count fichiers ne se sont pas ouverts : $names. Utilisez MP3, WAV, M4A ou OGG.',
+      one:
+          '1 fichier ne s\'est pas ouvert : $names. Utilisez MP3, WAV, M4A ou OGG.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count fichiers ne se sont pas ouverts : $names. Enregistrez-les de nouveau en WAV simple ou M4A.',
+      one:
+          '$names ne s\'est pas ouvert. Enregistrez-le de nouveau en WAV simple ou M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fichiers dépassaient 2 Go : $names.',
+      one: '1 fichier dépassait 2 Go : $names.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {

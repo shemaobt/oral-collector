@@ -546,6 +546,39 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectSettings_team => 'Timu';
 
   @override
+  String get projectSettings_takeOutTitle => 'Ondoa kwenye timu?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name hataona tena mradi huu.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name ameondoka kwenye timu';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'Imeshindwa kuondoa. Jaribu tena.';
+
+  @override
+  String get projectSettings_teamEmpty => 'Bado hakuna mtu kwenye timu.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (wewe)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Ondoa';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Ondoa $name kwenye timu';
+  }
+
+  @override
   String get projectSettings_removeMember => 'Ondoa Mwanachama';
 
   @override
@@ -1352,6 +1385,40 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Achia ili kuingiza';
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faili $count hazikufunguka: $names. Tumia MP3, WAV, M4A au OGG.',
+      one: 'Faili 1 haikufunguka: $names. Tumia MP3, WAV, M4A au OGG.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Faili $count hazikufunguka: $names. Zihifadhi tena kama WAV ya kawaida au M4A.',
+      one: '$names haikufunguka. Ihifadhi tena kama WAV ya kawaida au M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faili $count zilizidi GB 2: $names.',
+      one: 'Faili 1 ilizidi GB 2: $names.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {

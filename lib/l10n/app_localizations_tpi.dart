@@ -540,6 +540,38 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get projectSettings_team => 'Tim';
 
   @override
+  String get projectSettings_takeOutTitle => 'Rausim long tim?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name bai i no lukim projek moa.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name i lusim tim pinis';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => 'I no inap rausim. Traim gen.';
+
+  @override
+  String get projectSettings_teamEmpty => 'I no gat man yet long tim.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (yu)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Rausim';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Rausim $name long tim';
+  }
+
+  @override
   String get projectSettings_removeMember => 'Rausim Memba';
 
   @override
@@ -1335,6 +1367,40 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Lusim na imotim';
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fail i no op: $names. Yusim MP3, WAV, M4A o OGG.',
+      one: '1 fail i no op: $names. Yusim MP3, WAV, M4A o OGG.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count fail i no op: $names. Sevim ol gen olsem WAV nating o M4A.',
+      one: '$names i no op. Sevim gen olsem WAV nating o M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fail i winim 2 GB: $names.',
+      one: '1 fail i winim 2 GB: $names.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {

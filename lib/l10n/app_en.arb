@@ -220,6 +220,42 @@
   "projectSettings_editTitle": "Edit project",
   "projectSettings_saveFailed": "Could not save. Try again.",
   "projectSettings_team": "Team",
+  "projectSettings_takeOutTitle": "Take out of the team?",
+  "projectSettings_takeOutMessage": "{name} no longer sees the project.",
+  "@projectSettings_takeOutMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "projectSettings_memberLeft": "{name} left the team",
+  "@projectSettings_memberLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "projectSettings_takeOutFailed": "Could not take them out. Try again.",
+  "projectSettings_teamEmpty": "There is no one in the team yet.",
+  "projectSettings_memberYou": "{name} (you)",
+  "@projectSettings_memberYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "projectSettings_takeOut": "Take out",
+  "projectSettings_takeOutLabel": "Take {name} out of the team",
+  "@projectSettings_takeOutLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "projectSettings_removeMember": "Remove Member",
   "projectSettings_removeMemberConfirm": "Remove {name} from this project?",
   "@projectSettings_removeMemberConfirm": {
@@ -700,6 +736,39 @@
   },
   "import_dropHint": "Drop audio files to import",
   "import_dropActive": "Release to import",
+  "import_didNotOpen": "{count, plural, =1{1 file didn't open: {names}. Use MP3, WAV, M4A or OGG.} other{{count} files didn't open: {names}. Use MP3, WAV, M4A or OGG.}}",
+  "@import_didNotOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "import_cannotPlay": "{count, plural, =1{{names} didn't open. Save it again as a plain WAV or M4A.} other{{count} files didn't open: {names}. Save them again as a plain WAV or M4A.}}",
+  "@import_cannotPlay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "import_tooLarge": "{count, plural, =1{1 file was over 2 GB: {names}.} other{{count} files were over 2 GB: {names}.}}",
+  "@import_tooLarge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "import_rejectedTooLarge": "{count, plural, =1{Skipped 1 file over 10 GB: {names}} other{Skipped {count} files over 10 GB: {names}}}",
   "@import_rejectedTooLarge": {
     "placeholders": {

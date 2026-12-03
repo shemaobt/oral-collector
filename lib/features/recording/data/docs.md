@@ -189,8 +189,8 @@ Path: @/lib/features/recording/data
   (`gcsUrl`, `uploadStatus`) are adopted whenever the server reports a
   `gcsUrl`, independent of the corruption marker.
 - `supported_audio_formats.dart` is a static list of mime types and file
-  extensions used by the file-import flow, plus `kMaxImportFileBytesWeb` (the
-  10 GB web import ceiling enforced in
+  extensions used by the file-import flow, plus `kImportFileByteLimit` (the
+  2,000,000,000-byte ceiling, on the phone and the web, enforced in
   [../presentation/file_import_screen.dart](../presentation/file_import_screen.dart)).
 - The `repositories/` subfolder hosts `LocalRecordingRepository`,
   `RecordingApiRepositoryImpl`, and `RecordingSessionRepository`. See
@@ -566,7 +566,11 @@ Path: @/lib/features/recording/data
   the codec but no duration, so the `hasDuration && playable` gate fails and
   the platform player still runs. This preserves native playback of formats
   the browser refuses, and lets `file_import_screen.dart` distinguish
-  `unsupportedCodec` from `unreadableContainer` in its rejection message.
+  `unsupportedCodec` from `unreadableContainer` in its rejection message. The WAV header
+  does the same for anything but PCM and float, so only the platform's player
+  keeps such a file out; there is no list of codecs taken as unplayable.
+  On the phone a WAV the player does not open is converted at the choosing
+  (`durationOnceConverted`) and enters if the player opens the result.
 - **The ffmpeg concat scratch list path is per-invocation unique (ENG-139
   F7).** `RecordingConcatService.concatSegments` writes the ffmpeg
   `-f concat` input list to a temp file named `concat_<ms>_<rand>.txt` — a

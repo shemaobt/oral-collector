@@ -281,9 +281,9 @@ Path: @/lib/shared/widgets
   `onCard` disc as `resting` (card with the printed paper shadow).
 - **`showQuickNotice`** ([quick_notice.dart](quick_notice.dart)) says a short
   message on a hand-cut bar on the root `Overlay`, margin to margin. A new
-  notice replaces a plain one on screen at once; one with an `action` is never
-  cut short: newcomers wait (all with an action, in order; of the plain ones
-  only the latest) and show when it has left. A `key` makes a notice replace
+  notice replaces a plain one on screen at once; one with an `action`, or asked
+  `uncut`, is never cut short: newcomers wait (all of those, in order; of the
+  plain ones only the latest) and show when it has left. A `key` makes a notice replace
   the showing or waiting one with the same key at once. Plain over plain is
   immediate only when nothing waits: the line holds. Tones:
   calm and failed (`error`). It jumps in (`base`, `noticeJump`), stays
@@ -425,6 +425,7 @@ Path: @/lib/shared/widgets
 - **`AppWordButton`** ([app_word_button.dart](app_word_button.dart)) is a
   word in `error` («Descartar») with no fill and no printed shadow. An optional
   `sign` sits before the word at 14; `small` draws it 15 in a target 44 high.
+  `padding` and `semanticLabel` replace its padding and what is spoken.
 - **`AppLink`** ([app_link.dart](app_link.dart)) is an underlined word
   («Ver todas») with no fill. The underline sits flush with the word: Flutter
   has no offset for it, so the kit's 4px gap is not drawn. An optional `sign`

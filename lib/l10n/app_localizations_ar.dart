@@ -544,6 +544,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectSettings_team => 'الفريق';
 
   @override
+  String get projectSettings_takeOutTitle => 'إخراج من الفريق؟';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return 'لن يرى $name المشروع بعد الآن.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return 'غادر $name الفريق';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => 'تعذّر الإخراج. حاول مرة أخرى.';
+
+  @override
+  String get projectSettings_teamEmpty => 'لا يوجد أحد في الفريق بعد.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (أنت)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'إخراج';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'إخراج $name من الفريق';
+  }
+
+  @override
   String get projectSettings_removeMember => 'إزالة العضو';
 
   @override
@@ -1341,6 +1373,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_dropActive => 'حرر للاستيراد';
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم يُفتح $count ملفًا: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      many: 'لم يُفتح $count ملفًا: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      few: 'لم تُفتح $count ملفات: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      two: 'لم يُفتح ملفان: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      one: 'لم يُفتح ملف واحد: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'لم يُفتح $count ملفًا: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      many:
+          'لم يُفتح $count ملفًا: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      few:
+          'لم تُفتح $count ملفات: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      two: 'لم يُفتح ملفان: $names. احفظهما مرة أخرى بصيغة WAV عادية أو M4A.',
+      one: 'لم يُفتح $names. احفظه مرة أخرى بصيغة WAV عادية أو M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تجاوز $count ملفًا 2 GB: $names.',
+      many: 'تجاوز $count ملفًا 2 GB: $names.',
+      few: 'تجاوزت $count ملفات 2 GB: $names.',
+      two: 'تجاوز ملفان 2 GB: $names.',
+      one: 'تجاوز ملف واحد 2 GB: $names.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {
