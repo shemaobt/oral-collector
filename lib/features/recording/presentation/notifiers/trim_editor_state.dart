@@ -16,6 +16,13 @@ import '../trim_edit_decision.dart';
 /// No value `==`/`hashCode`: there is no `.distinct()` consumer, and identity
 /// equality reproduces the screen's original `setState` (which rebuilt on every
 /// mutation), so the rebuild cadence is unchanged.
+typedef DivisionPart = ({
+  double start,
+  double end,
+  List<KeptPart> kept,
+  bool out,
+});
+
 @immutable
 class TrimEditorState {
   const TrimEditorState({
@@ -190,6 +197,38 @@ class TrimEditorState {
         ? segRegisterBySig[sig]
         : recording?.registerId;
   }
+
+  List<DivisionPart> get divisionParts {
+    final kept = keptPartsOf(
+      splitPoints: splitPoints,
+      excludedSegments: const {},
+      excludedRanges: decision.removedRanges,
+    );
+    return [
+      for (var i = 0; i < segmentCount; i++)
+        (
+          start: math.max(boundaries[i], startFraction),
+          end: math.min(boundaries[i + 1], endFraction),
+          kept: [
+            for (final p in kept)
+              if (p.segmentIndex == i) p,
+          ],
+          out:
+              excludedSegments.contains(i) ||
+              kept.every((p) => p.segmentIndex != i),
+        ),
+    ];
+  }
+
+  TrimEditDecision get cutDecision => TrimEditDecision(
+    splitPoints: const [],
+    excludedSegments: const {},
+    excludedRanges: excludedRanges,
+    startFraction: startFraction,
+    endFraction: endFraction,
+    gainDb: gainDb,
+    totalDuration: totalDuration,
+  );
 
   TrimEditDecision get decision => TrimEditDecision(
     splitPoints: splitPoints,

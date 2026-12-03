@@ -130,7 +130,10 @@ Path: @/lib/features/recording/presentation/widgets
   (ENG-3151).
 - `RecordingsFilterSheet` (`filter_sheet.dart`) edits a draft and applies it
   in one `applyFilter`; its number is the notifier's `previewCount`, asked
-  through `previewFilter` on each change.
+  through `previewFilter` on each change. In an `AppWindow` the title and gaps
+  are tighter, the two buttons are small at the end, and
+  `RecentStorytellerChoices` draws chips («Qualquer um» first) with the link
+  «Buscar outro narrador» instead of the phone's discs (ENG-3174).
 - `CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`
   ([complete_ficha_overlay.dart](complete_ficha_overlay.dart) /
   [complete_ficha_pill.dart](complete_ficha_pill.dart) /

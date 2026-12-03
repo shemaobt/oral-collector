@@ -28,16 +28,26 @@ const _cutShortStatuses = ['uploading', 'upload_failed'];
 bool _isCutShort(ServerRecording server) =>
     _cutShortStatuses.contains(server.uploadStatus);
 
-bool isOwnServerRecording(ServerRecording server, OwnRecordingClaim claim) =>
+const _finishedStatuses = ['uploaded', 'verified'];
+
+bool _matches(ServerRecording server, OwnRecordingClaim claim) =>
     claim.title != null &&
     claim.userId != null &&
     server.projectId == claim.projectId &&
     server.title == claim.title &&
     server.userId == claim.userId &&
+    server.fileSizeBytes == claim.fileSizeBytes;
+
+bool isOwnServerRecording(ServerRecording server, OwnRecordingClaim claim) =>
+    _matches(server, claim) &&
     (_isCutShort(server) ||
         server.recordedAt.isAtSameMomentAs(claim.recordedAt)) &&
-    server.fileSizeBytes == claim.fileSizeBytes &&
     server.gcsUrl == null;
+
+bool isOwnFinishedRecording(ServerRecording server, OwnRecordingClaim claim) =>
+    _matches(server, claim) &&
+    server.recordedAt.isAtSameMomentAs(claim.recordedAt) &&
+    _finishedStatuses.contains(server.uploadStatus);
 
 Set<PendingMetadataField> detailsToChange(
   Map<String, dynamic> sent,

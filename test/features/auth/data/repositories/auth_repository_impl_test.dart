@@ -1,9 +1,11 @@
 import 'dart:async' show Completer, unawaited;
 import 'dart:convert';
-import 'dart:io' show SocketException;
+import 'dart:io' show Directory, File, SocketException;
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/auth/data/repositories/auth_repository_impl.dart';
@@ -462,5 +464,59 @@ void main() {
         );
       });
     }
+  });
+
+  group('uploadImage', () {
+    final bytes = utf8.encode('photo-bytes');
+
+    Future<String> sentBody(XFile photo) async {
+      late String body;
+      final repo = AuthRepositoryImpl(
+        client: MockClient((request) async {
+          body = latin1.decode(request.bodyBytes);
+          return http.Response(jsonEncode({'url': 'https://cdn/p'}), 200);
+        }),
+      );
+      expect(await repo.uploadImage('at', photo), 'https://cdn/p');
+      return body;
+    }
+
+    test('a photo held in memory, as in the browser, is sent with its '
+        'bytes, name and declared type', () async {
+      final body = await sentBody(
+        XFile.fromData(
+          bytes,
+          path: 'blob:http://localhost/9f1c',
+          mimeType: 'image/png',
+        ),
+      );
+
+      expect(body, contains('name="file"; filename="9f1c"'));
+      expect(body, contains('content-type: image/png'));
+      expect(body, contains('photo-bytes'));
+    });
+
+    test('a browser that names no type has it read from the name', () async {
+      final body = await sentBody(
+        XFile.fromData(bytes, path: 'me.png', mimeType: ''),
+      );
+
+      expect(body, contains('content-type: image/png'));
+    });
+
+    test(
+      'on the phone sends the file from disk, typed by its extension',
+      () async {
+        final dir = Directory.systemTemp.createTempSync();
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final file = File('${dir.path}/me.webp')..writeAsBytesSync(bytes);
+
+        final body = await sentBody(XFile(file.path));
+
+        expect(body, contains('name="file"; filename="me.webp"'));
+        expect(body, contains('content-type: image/webp'));
+        expect(body, contains('photo-bytes'));
+      },
+    );
   });
 }
