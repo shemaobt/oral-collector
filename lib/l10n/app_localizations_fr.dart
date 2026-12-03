@@ -36,6 +36,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_undo => 'Annuler';
 
   @override
+  String get common_undoFailed => 'Impossible d’annuler.';
+
+  @override
   String get common_back => 'Retour';
 
   @override
@@ -755,6 +758,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return 'Quel type de $genre ?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'Comment était la parole ?';
 
   @override
   String get saveForm_saved => 'Enregistrée';
@@ -1609,14 +1615,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tapez DELETE pour confirmer la suppression du compte :';
 
   @override
-  String get profile_clearCacheTitle => 'Effacer le cache local ?';
+  String get profile_clearCacheTitle => 'Libérer de l\'espace ?';
 
   @override
   String get profile_clearCacheMessage =>
-      'Cela supprimera les enregistrements stockés localement que le serveur possède déjà. Les enregistrements qui n\'ont pas encore été téléversés sont conservés sur cet appareil.';
+      'Supprime de l\'appareil les enregistrements déjà envoyés. Ceux qui ne sont pas encore envoyés restent ici.';
 
   @override
-  String get profile_cacheCleared => 'Cache local effacé';
+  String get profile_cacheCleared => 'Espace libéré';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1624,9 +1630,9 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Cache local effacé. $count enregistrements ont été conservés car ils n\'ont pas encore été téléversés.',
+          'Espace libéré. $count enregistrements sont restés, car ils n\'ont pas encore été envoyés.',
       one:
-          'Cache local effacé. 1 enregistrement a été conservé car il n\'a pas encore été téléversé.',
+          'Espace libéré. 1 enregistrement est resté, car il n\'a pas encore été envoyé.',
     );
     return '$_temp0';
   }
@@ -1637,9 +1643,8 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count enregistrements ont été conservés car ils n\'ont pas encore été téléversés.',
-      one:
-          '1 enregistrement a été conservé car il n\'a pas encore été téléversé.',
+          '$count enregistrements sont restés, car ils n\'ont pas encore été envoyés.',
+      one: '1 enregistrement est resté, car il n\'a pas encore été envoyé.',
     );
     return '$_temp0';
   }
@@ -1650,9 +1655,9 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count enregistrements n\'ont pas pu être supprimés, cet espace n\'a donc pas été libéré.',
+          '$count enregistrements n\'ont pas pu être supprimés. Cet espace n\'a pas été libéré.',
       one:
-          '1 enregistrement n\'a pas pu être supprimé, cet espace n\'a donc pas été libéré.',
+          '1 enregistrement n\'a pas pu être supprimé. Cet espace n\'a pas été libéré.',
     );
     return '$_temp0';
   }
@@ -1732,14 +1737,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profile_autoRemove =>
-      'Supprimer automatiquement après téléversement';
+      'Supprimer de l\'appareil ce qui a été envoyé';
 
   @override
   String get profile_autoRemoveSubtitle =>
       'Supprimer les fichiers locaux après un téléversement réussi';
 
   @override
-  String get profile_clearCache => 'Effacer le cache local';
+  String get profile_clearCache => 'Libérer de l\'espace maintenant';
+
+  @override
+  String get profile_deviceSpace => 'Espace sur l\'appareil';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '$size libres';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'Les enregistrements occupent $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'Espace libre';
+
+  @override
+  String get profile_cannotMeasure => 'Impossible de le mesurer pour le moment';
+
+  @override
+  String get profile_freeUp => 'Libérer';
 
   @override
   String get profile_clearCacheSubtitle =>

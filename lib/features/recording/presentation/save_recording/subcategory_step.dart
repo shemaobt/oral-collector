@@ -48,7 +48,7 @@ class SubcategoryStep extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
         children: [
           for (final subcategory in genre.subcategories)
-            _SubcategoryRow(
+            SaveChoiceRow(
               name: localizedSubcategoryName(
                 l10n,
                 subcategory.name,
@@ -66,10 +66,11 @@ class SubcategoryStep extends ConsumerWidget {
   }
 }
 
-class _SubcategoryRow extends StatelessWidget {
-  const _SubcategoryRow({
+class SaveChoiceRow extends StatelessWidget {
+  const SaveChoiceRow({
+    super.key,
     required this.name,
-    required this.explanation,
+    this.explanation,
     required this.onTap,
   });
 
