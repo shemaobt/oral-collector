@@ -68,6 +68,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   final List<FileImportEntry> _entries = [];
   bool _isAnalyzing = false;
   bool _isSaving = false;
+  SendProgress? _progress;
   int _readingCount = 0;
   bool _picking = false;
 
@@ -398,7 +399,16 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   void _setSaving(bool saving) {
     _isSaving = saving;
-    if (mounted) setState(() {});
+    _showProgress(saving ? 0 : null);
+  }
+
+  void _showProgress(int? sent, [int total = 0]) {
+    if (!mounted) return;
+    setState(() {
+      _progress = sent == null
+          ? null
+          : (done: _completedEntryIds.length, sent: sent, total: total);
+    });
   }
 
   Future<void> Function() _saveRun() {
@@ -436,6 +446,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
               tone: QuickNoticeTone.failed,
             ),
           ),
+          onProgress: (_) => _showProgress(0),
         );
       } catch (e, st) {
         _log.severe('import save failed', e, st);
@@ -515,6 +526,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           format: format,
           recordedAt: DateTime.now(),
         ),
+        onProgress: _showProgress,
       );
       return;
     }
@@ -609,6 +621,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       onChoose: _pickFile,
       onSend: _onSavePressed,
       sending: _isSaving,
+      progress: _progress,
     );
   }
 
