@@ -39,8 +39,10 @@ class _FullPhone extends LocalStorytellerRepository {
 }
 
 class _Offline extends ProjectStorytellersNotifier {
-  var updates = 0;
-  final answer = Completer<void>();
+  _Offline(this._answer, this._updates);
+
+  final Completer<void> _answer;
+  final List<String> _updates;
 
   @override
   ProjectStorytellersState build() => ProjectStorytellersState(
@@ -66,8 +68,8 @@ class _Offline extends ProjectStorytellersNotifier {
     String? location,
     String? dialect,
   }) async {
-    updates++;
-    await answer.future;
+    _updates.add(id);
+    await _answer.future;
     state = state.copyWith(error: const NetworkException());
     return null;
   }
@@ -153,20 +155,22 @@ void main() {
   testWidgets('an edit that fails offline still says there is no connection', (
     tester,
   ) async {
-    final app = await pumpApp(
+    final answer = Completer<void>();
+    final updates = <String>[];
+    await pumpApp(
       tester,
       at: '/project/p1/storytellers/s1/edit',
       overrides: [
-        projectStorytellersNotifierProvider.overrideWith(_Offline.new),
+        projectStorytellersNotifierProvider.overrideWith(
+          () => _Offline(answer, updates),
+        ),
       ],
     );
 
-    final notifier =
-        app.read(projectStorytellersNotifierProvider.notifier) as _Offline;
     await tester.tap(find.text('Save'));
     await tester.tap(find.text('Save'));
-    expect(notifier.updates, 1);
-    notifier.answer.complete();
+    expect(updates, ['s1']);
+    answer.complete();
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
