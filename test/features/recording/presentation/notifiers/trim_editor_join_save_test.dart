@@ -562,6 +562,22 @@ void main() {
       );
     });
 
+    test('saved as separate parts, still leave the one uploaded recording '
+        'with its id and serverId and delete nothing on the server', () async {
+      final n = await trimEnds(container());
+
+      await save(n, TrimSaveMode.split);
+
+      final all = await repo.getAllLocalRecordings();
+      expect(all, hasLength(1));
+      expect((all.single.id, all.single.serverId), (_recordingId, 'srv-1'));
+      expect(
+        await measuredDurationSeconds(all.single.localFilePath),
+        closeTo(166, 0.1),
+      );
+      expect(server.calls, isEmpty);
+    });
+
     test('saved as new, leave the original untouched and add one recording '
         'of 166 s', () async {
       final originalBytes = File(sourcePath).lengthSync();

@@ -83,6 +83,11 @@ class TrimEditDecision {
   TrimSaveMode get mode =>
       hasCuts ? TrimSaveMode.split : TrimSaveMode.boostOnly;
 
+  TrimSaveMode localModeFor(TrimSaveMode requested) =>
+      requested == TrimSaveMode.split && keptCount < 2
+      ? TrimSaveMode.removeStretch
+      : requested;
+
   bool offersJoinChoice({required bool isWeb}) =>
       !isWeb && hasExclusion && keptCount > 0;
 

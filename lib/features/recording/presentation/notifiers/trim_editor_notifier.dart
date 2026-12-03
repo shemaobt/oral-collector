@@ -317,7 +317,9 @@ class TrimEditorNotifier
     if (recording == null) return const TrimSaveAborted();
     if (!state.decision.canSave) return const TrimSaveAborted();
 
-    final saveMode = isWeb ? state.decision.mode : mode ?? state.decision.mode;
+    final saveMode = isWeb
+        ? state.decision.mode
+        : state.decision.localModeFor(mode ?? state.decision.mode);
     final keptCount = state.keptCount;
     final excludedCount = state.excludedStretchCount;
 
