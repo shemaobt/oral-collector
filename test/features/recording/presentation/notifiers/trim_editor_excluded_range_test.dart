@@ -358,14 +358,68 @@ void main() {
     });
 
     test('with the start at 12.6 s and the end at 178.2 s «Fica com» is 2:46, '
-        'the end as shown less the start as shown', () async {
+        'the end as shown less the start as shown, and the save keeps the exact '
+        'times', () async {
+      await writeToneM4a(sourcePath, seconds: 192);
       final n = await openEditor(total: long);
 
       n.setStart(at(12.6));
       n.setEnd(at(178.2));
+      await n.saveSplit(
+        isWeb: false,
+        localeTag: 'pt',
+        mode: TrimSaveMode.removeStretch,
+      );
 
       expect(n.state.keptShown, const Duration(minutes: 2, seconds: 46));
+      expect(asSeconds(joinRequest!.keptRanges), [(12.6, 178.2)]);
     });
+
+    List<(double, double)> keptAt(TrimEditorNotifier n) => [
+      for (final p in n.state.keptParts)
+        (shown(p.startFraction), shown(p.endFraction)),
+    ];
+
+    test('a stretch ending 100 ms before an end at 178 s reaches the end, '
+        'and keeping the parts separate saves one recording', () async {
+      await writeToneM4a(sourcePath, seconds: 192);
+      final n = await openEditor(total: long);
+      n.setEnd(at(178));
+
+      takeOut(n, 70, 177.9);
+      final outcome = await n.saveSplit(
+        isWeb: false,
+        localeTag: 'pt',
+        mode: TrimSaveMode.split,
+      );
+
+      expect((outcome as TrimSaveSucceeded).mode, TrimSaveMode.removeStretch);
+      expect(asSeconds(joinRequest!.keptRanges), [(0.0, 70.0)]);
+    });
+
+    test(
+      'an end moved to 100 ms after the stretch 70-92 s lands on 92 s',
+      () async {
+        final n = await openEditor(total: long);
+        takeOut(n, 70, 92);
+
+        n.setEnd(at(92.1));
+
+        expect(keptAt(n), [(0.0, 70.0)]);
+      },
+    );
+
+    test(
+      'a stretch starting 100 ms after a start at 12 s reaches the start',
+      () async {
+        final n = await openEditor(total: long);
+        n.setStart(at(12));
+
+        takeOut(n, 12.1, 30);
+
+        expect(keptAt(n), [(30.0, 192.0)]);
+      },
+    );
 
     test('stretches 70.6-92.4 s and 85-100.5 s count once, as shown, 1:10 to '
         '1:40', () async {
@@ -393,10 +447,14 @@ void main() {
     });
 
     group('with the ends at 12 s and 178 s, the stretch offered', () {
-      Future<List<double>> offeredAt(num playhead) async {
+      Future<List<double>> offeredAt(
+        num playhead, {
+        bool with70To92Out = false,
+      }) async {
         final n = await openEditor(total: long);
         n.setStart(at(12));
         n.setEnd(at(178));
+        if (with70To92Out) takeOut(n, 70, 92);
         final draft = n.state.offeredStretch(
           Duration(milliseconds: (playhead * 1000).round()),
         );
@@ -413,6 +471,18 @@ void main() {
 
       test('with the playhead at 176 s is 171-178 s', () async {
         expect(await offeredAt(176), [171.0, 178.0]);
+      });
+
+      test('and 70-92 s out, at 80 s is 65-70 s', () async {
+        expect(await offeredAt(80, with70To92Out: true), [65.0, 70.0]);
+      });
+
+      test('and 70-92 s out, at 85 s is 92-97 s', () async {
+        expect(await offeredAt(85, with70To92Out: true), [92.0, 97.0]);
+      });
+
+      test('and 70-92 s out, at 68 s is 63-70 s', () async {
+        expect(await offeredAt(68, with70To92Out: true), [63.0, 70.0]);
       });
     });
   });

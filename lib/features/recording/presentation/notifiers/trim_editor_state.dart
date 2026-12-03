@@ -95,13 +95,35 @@ class TrimEditorState {
       Duration(seconds: _atFraction(draft.end).inSeconds) -
       Duration(seconds: _atFraction(draft.start).inSeconds);
 
-  ExcludeRangeDraft offeredStretch(Duration playhead) => initialExcludeDraft(
-    playhead: playhead,
-    total: totalDuration,
-    boundaryPoints: boundaryPointsOf(splitPoints, excludedRanges),
-    from: startFraction,
-    to: endFraction,
-  );
+  ExcludeRangeDraft offeredStretch(Duration playhead) {
+    final totalMs = totalDuration.inMilliseconds;
+    var at = (playhead.inMilliseconds / totalMs).clamp(
+      startFraction,
+      endFraction,
+    );
+    var from = startFraction;
+    var to = endFraction;
+    for (final out in takenOut) {
+      if (at > out.startFraction && at < out.endFraction) {
+        at = at - out.startFraction <= out.endFraction - at
+            ? out.startFraction
+            : out.endFraction;
+      }
+      if (out.endFraction <= at && out.endFraction > from) {
+        from = out.endFraction;
+      }
+      if (out.startFraction >= at && out.startFraction < to) {
+        to = out.startFraction;
+      }
+    }
+    return initialExcludeDraft(
+      playhead: Duration(milliseconds: (at * totalMs).round()),
+      total: totalDuration,
+      boundaryPoints: boundaryPointsOf(splitPoints, excludedRanges),
+      from: from,
+      to: to,
+    );
+  }
 
   List<int> get keptSegmentIndices => [
     for (var i = 0; i < segmentCount; i++)
