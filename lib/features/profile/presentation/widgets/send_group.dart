@@ -64,7 +64,7 @@ class SendGroup extends StatelessWidget {
     if (count > 0 && syncState.uploadingId != null) {
       return _sending(context, l10n);
     }
-    final lastRun = syncState.lastSyncAt;
+    final lastSend = syncState.lastSentAt;
     final online = syncState.isOnline;
     return AppRow(
       kind: AppRowKind.status,
@@ -77,11 +77,11 @@ class SendGroup extends StatelessWidget {
         _ when online => l10n.profile_waitingToSend(count),
         _ => l10n.home_waitingInternet(count),
       },
-      detail: lastRun == null
+      detail: lastSend == null
           ? null
           : l10n.profile_lastSync(
               formatWhen(
-                lastRun,
+                lastSend,
                 now: DateTime.now(),
                 locale: l10n.localeName,
                 l10n: l10n,
