@@ -84,10 +84,7 @@ class RecoveryDisk {
       _inRecordingOrder(
         declared,
         attached,
-        (path) => SegmentPaths.parseIndex(
-          '$documentsPath/${p.basename(path)}',
-          prefix,
-        ),
+        (path) => SegmentPaths.indexInName(path, session.id),
       ),
       current.totalDurationSeconds + attachedSeconds,
     );

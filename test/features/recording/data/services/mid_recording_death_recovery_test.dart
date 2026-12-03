@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -263,5 +264,71 @@ void main() {
     for (final segment in segments) {
       expect(File(segment).existsSync(), isTrue, reason: segment);
     }
+  });
+
+  test('continuing after a lost empty segment records after the last file, '
+      'never over it', () async {
+    Uint8List wav(int sample) {
+      final bytes = Uint8List(44 + _bytesPerSecond);
+      final data = bytes.buffer.asByteData();
+      bytes.setAll(0, 'RIFF'.codeUnits);
+      bytes.setAll(8, 'WAVEfmt '.codeUnits);
+      data.setUint32(16, 16, Endian.little);
+      data.setUint16(20, 1, Endian.little);
+      data.setUint16(22, 1, Endian.little);
+      data.setUint32(24, 16000, Endian.little);
+      data.setUint32(28, _bytesPerSecond, Endian.little);
+      data.setUint16(32, 2, Endian.little);
+      data.setUint16(34, 16, Endian.little);
+      bytes.setAll(36, 'data'.codeUnits);
+      for (var i = 44; i < bytes.length; i += 2) {
+        data.setInt16(i, sample, Endian.little);
+      }
+      return bytes;
+    }
+
+    String segment(int index) =>
+        SegmentPaths.forSegment(docs.path, 'gap', index);
+    final third = wav(7);
+    await File(segment(0)).writeAsBytes(wav(5));
+    await File(segment(1)).writeAsBytes(Uint8List(44));
+    await File(segment(2)).writeAsBytes(third);
+    await repo.insertSession(
+      RecordingSessionsCompanion.insert(
+        id: 'gap',
+        userId: const Value('user-a'),
+        projectId: 'proj-1',
+        genreId: 'genre-1',
+        startedAt: DateTime(2026, 12, 3),
+        segmentPathsJson: Value('["${segment(0)}","${segment(2)}"]'),
+        totalDurationSeconds: const Value(2),
+        lastSegmentIndex: const Value(1),
+      ),
+    );
+
+    await container.read(recoveryCoordinatorProvider).scanOnStartup();
+    final recovered = repo.decodeSegmentPaths((await repo.getById('gap'))!);
+    expect(recovered, [segment(0), segment(2)]);
+
+    await rec.startSession(
+      sessionId: 'gap',
+      amplitudeMapper: (_) => 0.0,
+      resumeFromPaths: recovered,
+      resumeFromDuration: const Duration(seconds: 2),
+    );
+    final chunk = Uint8List(_bytesPerSecond ~/ 10);
+    for (var written = 0; written < _bytesPerSecond; written += chunk.length) {
+      pcm.add(chunk);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+    }
+    await waitForSegments('gap', 3);
+
+    expect(await File(segment(2)).readAsBytes(), third);
+    expect(repo.decodeSegmentPaths((await repo.getById('gap'))!), [
+      segment(0),
+      segment(2),
+      segment(3),
+    ]);
   });
 }

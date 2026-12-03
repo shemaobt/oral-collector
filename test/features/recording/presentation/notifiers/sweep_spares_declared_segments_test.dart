@@ -3,10 +3,10 @@
 ///
 /// The sweep decided by the **index in the file name**: everything above the
 /// session's `lastSegmentIndex` was an orphan. That assumes the recorded index
-/// and the names move together, and they do not — `_repairInFlightSegments`
-/// attaches the orphans it finds by *incrementing* the counter instead of
-/// using the name's index, so one unrepairable orphan in the middle leaves
-/// every later name above the counter. The file the repair just accepted lands
+/// and the names move together, and they do not — before ENG-3382,
+/// `_repairInFlightSegments` attached the orphans it found by *incrementing*
+/// the counter instead of using the name's index, so one unrepairable orphan
+/// in the middle left every later name above the counter. The file the repair just accepted lands
 /// in the deletion range and is erased by the very flow that accepted it.
 ///
 /// Every case lays out real files in a temp directory, drives the production

@@ -291,8 +291,8 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   /// **The criterion is the session's declared list, never the index in the
   /// file name** (ENG-531). The old rule — delete everything above
   /// `lastSegmentIndex` — assumed the recorded counter and the names move
-  /// together, and they do not: `_repairInFlightSegments` attaches the orphans
-  /// it finds by *incrementing* the counter rather than reading the name's
+  /// together, and they do not: `_repairInFlightSegments` attached the orphans
+  /// it found (before ENG-3382) by *incrementing* the counter rather than reading the name's
   /// index, so a single unrepairable file in the middle leaves every later
   /// name above the counter. The segment the repair had just accepted then
   /// landed in the deletion range and was erased by the same flow that
