@@ -54,6 +54,8 @@ import '../../../../support/signed_in.dart';
 
 const _projectId = 'proj-1';
 
+var _handedOver = false;
+
 class _RecordingRepositorySpy implements LocalRecordingRepository {
   final saved = <LocalRecordingEntity>[];
 
@@ -201,6 +203,22 @@ class _LostAnswerUploader implements DirectRecordingUploader {
   }
 }
 
+class _FailingOnceUploader implements DirectRecordingUploader {
+  final sent = <String>[];
+
+  @override
+  Future<String> upload({
+    required FileSource source,
+    required DirectUploadMetadata meta,
+    void Function(int sent, int total)? onProgress,
+    void Function()? onDetailsNotSaved,
+  }) async {
+    sent.add(meta.title!);
+    if (sent.length == 1) throw Exception('no signal');
+    return 'srv-new';
+  }
+}
+
 class _FakeProjectNotifier extends ProjectNotifier {
   @override
   ProjectState build() => const ProjectState(
@@ -317,7 +335,7 @@ Widget _harness(
             onDiscard: () {},
             onKeepForLater: () {},
             // Keeps a successful save on the phone from routing to /home.
-            onSaved: () {},
+            onSaved: () => _handedOver = true,
           ),
         ),
       ),
@@ -363,21 +381,35 @@ Finder get _descriptionField => find.byType(TextField).last;
 
 const _validDescription = 'A folk tale about the river spirits.';
 
+Future<void> _untilPressEnds(WidgetTester tester) async {
+  final button = find.byType(ElevatedButton);
+  final deadline = DateTime.now().add(const Duration(seconds: 30));
+  await tester.pump();
+  while (!_handedOver &&
+      button.evaluate().isNotEmpty &&
+      _saveButton(tester).onPressed == null) {
+    if (DateTime.now().isAfter(deadline)) fail('the save never ended');
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Future<void> _pressSave(WidgetTester tester) async {
+  _handedOver = false;
+  await tester.runAsync(() => tester.tap(find.byType(ElevatedButton)));
+  await _untilPressEnds(tester);
+}
+
 Future<void> _pickStorytellerAndSave(WidgetTester tester) async {
   await _pickStoryteller(tester);
-
-  // _save awaits real file I/O and the title lookup, which only advance inside
-  // runAsync; run the whole tap there, then pump to render the resulting UI.
-  await tester.runAsync(() async {
-    await tester.tap(find.byType(ElevatedButton));
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-  });
-  await tester.pump();
-  await tester.pump();
+  await _pressSave(tester);
 }
 
 void main() {
   setUp(() {
+    _handedOver = false;
     // ConfirmationStep reads its saved draft from SharedPreferences on mount
     // (ENG-518); without a mock store the plugin channel throws.
     SharedPreferences.setMockInitialValues({});
@@ -441,12 +473,7 @@ void main() {
     await _pickStorytellerAndSave(tester);
     final first = repo.attempts.single;
 
-    await tester.runAsync(() async {
-      await tester.tap(find.byType(ElevatedButton));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await tester.pump();
-    await tester.pump();
+    await _pressSave(tester);
 
     expect(repo.saved.single.recordedAt, first.recordedAt);
 
@@ -516,11 +543,7 @@ void main() {
 
     // Nothing will ever complete the lookup, so it has to give up on its own.
     await tester.pump(const Duration(seconds: 31));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await tester.pump();
-    await tester.pump();
+    await _untilPressEnds(tester);
 
     expect(repo.saved, hasLength(1));
 
@@ -636,11 +659,7 @@ void main() {
       expect(find.text('Name already used'), findsNothing);
       expect(_saveButton(tester).onPressed, isNotNull);
 
-      await tester.runAsync(() async {
-        await tester.tap(find.byType(ElevatedButton));
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
-      await tester.pump();
+      await _pressSave(tester);
 
       final stored = await repo.getAllRecordings(_projectId);
       expect(stored.map((r) => r.title), contains('23 Nov, 14:32:07'));
@@ -669,11 +688,7 @@ void main() {
     });
 
     Future<LocalRecording> saveAndReadBack(WidgetTester tester) async {
-      await tester.runAsync(() async {
-        await tester.tap(find.byType(ElevatedButton));
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
-      await tester.pump();
+      await _pressSave(tester);
       final stored = await tester.runAsync(
         () => repo.getAllRecordings(_projectId),
       );
@@ -804,22 +819,13 @@ void main() {
         addTearDown(() => tester.pumpWidget(const SizedBox()));
       }
 
-      Future<void> pressSave(WidgetTester tester) async {
-        await tester.runAsync(() async {
-          await tester.tap(find.byType(ElevatedButton));
-          await Future<void>.delayed(const Duration(milliseconds: 300));
-        });
-        await tester.pump();
-        await tester.pump();
-      }
-
       testWidgets('a refused create is sent again with the seconds, then the '
           'clock second', (tester) async {
         final uploader = _RefusingUploader(2);
         final from = DateTime.now();
 
         await pumpOnWeb(tester, uploader);
-        await pressSave(tester);
+        await _pressSave(tester);
 
         expect(uploader.sent.take(2), ['23 Nov, 14:32', '23 Nov, 14:32:07']);
         expect(uploader.sent, hasLength(3));
@@ -837,7 +843,7 @@ void main() {
         final uploader = _RefusingUploader(10);
 
         await pumpOnWeb(tester, uploader);
-        await pressSave(tester);
+        await _pressSave(tester);
 
         expect(uploader.sent, hasLength(3));
         expect(
@@ -874,15 +880,53 @@ void main() {
           await pumpOnWeb(tester, uploader, api: server);
           if (typed != null) await tester.enterText(_titleField, typed);
           await tester.pump();
-          await pressSave(tester);
+          await _pressSave(tester);
           await tester.runAsync(() => seed('cut short', id: 'web_srv-own'));
 
-          await pressSave(tester);
+          await _pressSave(tester);
 
           expect(uploader.sent, hasLength(1));
           await expectSavedOnce(tester);
         });
       }
+
+      for (final (first, then) in [
+        ('Grandma story', ''),
+        ('Grandma story', 'Another story'),
+        (null, 'Grandma story'),
+      ]) {
+        testWidgets('after a lost answer for ${first ?? 'the automatic name'}, '
+            'a field now "$then" still adopts that copy', (tester) async {
+          final server = _TitleLookupApiRepo();
+          final uploader = _LostAnswerUploader(server);
+          await pumpOnWeb(tester, uploader, api: server);
+          if (first != null) await tester.enterText(_titleField, first);
+          await tester.pump();
+          await _pressSave(tester);
+          await tester.enterText(_titleField, then);
+          await tester.pump();
+
+          await _pressSave(tester);
+
+          expect(uploader.sent, [first ?? '23 Nov, 14:32']);
+          await expectSavedOnce(tester);
+        });
+      }
+
+      testWidgets('one failed lookup still finds the copy before sending', (
+        tester,
+      ) async {
+        final server = _TitleLookupApiRepo();
+        final uploader = _LostAnswerUploader(server);
+        await pumpOnWeb(tester, uploader, api: server);
+        await _pressSave(tester);
+        server.failingLookups = 1;
+
+        await _pressSave(tester);
+
+        expect(uploader.sent, hasLength(1));
+        await expectSavedOnce(tester);
+      });
 
       testWidgets('a finished copy first met at create is not sent twice', (
         tester,
@@ -890,10 +934,10 @@ void main() {
         final server = _TitleLookupApiRepo();
         final uploader = _LostAnswerUploader(server);
         await pumpOnWeb(tester, uploader, api: server);
-        await pressSave(tester);
-        server.failingLookups = 1;
+        await _pressSave(tester);
+        server.failingLookups = 2;
 
-        await pressSave(tester);
+        await _pressSave(tester);
 
         expect(uploader.sent, ['23 Nov, 14:32', '23 Nov, 14:32']);
         await expectSavedOnce(tester);
@@ -905,12 +949,28 @@ void main() {
         final server = _TitleLookupApiRepo();
         final uploader = _LostAnswerUploader(server);
         await pumpOnWeb(tester, uploader, api: server);
-        await pressSave(tester);
+        await _pressSave(tester);
         server.held[0] = _finished('23 Nov, 14:32', DateTime(2020));
 
-        await pressSave(tester);
+        await _pressSave(tester);
 
         expect(uploader.sent, ['23 Nov, 14:32', '23 Nov, 14:32:07']);
+      });
+
+      testWidgets('a typed name the person emptied is not sent again', (
+        tester,
+      ) async {
+        final uploader = _FailingOnceUploader();
+        await pumpOnWeb(tester, uploader);
+        await tester.enterText(_titleField, 'Grandma story');
+        await tester.pump();
+        await _pressSave(tester);
+        await tester.enterText(_titleField, '');
+        await tester.pump();
+
+        await _pressSave(tester);
+
+        expect(uploader.sent, ['Grandma story', '23 Nov, 14:32']);
       });
 
       testWidgets('a typed name refused at create is not sent again', (
@@ -920,7 +980,7 @@ void main() {
         await pumpOnWeb(tester, uploader);
         await tester.enterText(_titleField, 'Grandma story');
         await tester.pump();
-        await pressSave(tester);
+        await _pressSave(tester);
 
         expect(uploader.sent, ['Grandma story']);
         expect(find.textContaining('already exists'), findsOneWidget);
@@ -998,9 +1058,20 @@ void main() {
       await tester.pump();
       expect(container.read(syncNotifierProvider).pendingUploadCount, 0);
 
+      final counted = Completer<int>();
+      container.listen(
+        syncNotifierProvider.select((s) => s.pendingUploadCount),
+        (_, next) => counted.complete(next),
+      );
+
       await _pickStorytellerAndSave(tester);
 
-      expect(container.read(syncNotifierProvider).pendingUploadCount, 1);
+      expect(
+        await tester.runAsync(
+          () => counted.future.timeout(const Duration(seconds: 30)),
+        ),
+        1,
+      );
     });
 
     testWidgets('a title used in another project does not block the save', (
@@ -1015,11 +1086,7 @@ void main() {
       expect(find.text('Name already used'), findsNothing);
       expect(_saveButton(tester).onPressed, isNotNull);
 
-      await tester.runAsync(() async {
-        await tester.tap(find.byType(ElevatedButton));
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
-      await tester.pump();
+      await _pressSave(tester);
 
       final stored = await repo.getAllRecordings(_projectId);
       expect(stored.map((r) => r.title), contains('Taken'));

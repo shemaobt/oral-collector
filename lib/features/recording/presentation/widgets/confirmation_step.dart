@@ -529,6 +529,14 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     String title,
     String? automatic,
   ) async {
+    final sent = _lastWebCreate?.title;
+    if (sent != null) {
+      final copy = await _holderOnServer(projectId, sent);
+      if (!mounted) return null;
+      if (copy != null && _isOwnFinished(copy)) {
+        return (title: sent, ownId: copy.id);
+      }
+    }
     var candidate = title;
     for (var lookups = 0; lookups < 2; lookups++) {
       final holder = await _holderOnServer(projectId, candidate);
@@ -579,9 +587,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
 
     final checked = await _titleToSaveOrWarn(
       projectId,
-      automatic == null
-          ? resolvedTitle
-          : _lastWebCreate?.title ?? resolvedTitle,
+      resolvedTitle,
       automatic,
     );
     if (!mounted) return;
