@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'dart:async' hide TimeoutException;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -190,6 +190,36 @@ void main() {
       noticeFill(tester, friendlyErrorFor(refusal, _l10n)),
       AppColors.light.error,
     );
+  });
+
+  testWidgets('a create found after no answer closes, though another read '
+      'failed meanwhile', (tester) async {
+    final held = Completer<Project>();
+    when(
+      () => repo.createProject(
+        name: any(named: 'name'),
+        languageId: any(named: 'languageId'),
+        description: any(named: 'description'),
+      ),
+    ).thenAnswer((_) => held.future);
+    when(() => repo.listProjects()).thenAnswer((_) async => []);
+    when(() => repo.listLanguages()).thenAnswer((_) async => [_terena]);
+    await openSheet(tester);
+    final projects = container.read(projectNotifierProvider.notifier);
+    await projects.fetchProjects();
+    await fill(tester);
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pump();
+
+    when(() => repo.listLanguages()).thenThrow(const NetworkException());
+    await projects.fetchLanguages();
+    when(() => repo.listProjects()).thenAnswer((_) async => [_created]);
+    held.completeError(const TimeoutException());
+    await tester.pumpAndSettle();
+
+    expect(closed, [true]);
+    expect(container.read(projectNotifierProvider).activeProject, _created);
+    expect(noticeFill(tester, _l10n.project_created), AppColors.light.primary);
   });
 
   testWidgets('while it creates the sheet cannot be left', (tester) async {
