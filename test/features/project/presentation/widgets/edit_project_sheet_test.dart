@@ -24,13 +24,11 @@ const _project = Project(
   name: 'Original Name',
   languageId: 'l1',
   description: 'Old description',
-  languageName: 'Terena',
-  recordingCount: 7,
 );
 
 void main() {
   late _MockProjectRepository repo;
-  late List<Project> saved;
+  late List<(String, String?)> saved;
 
   setUpAll(() => registerFallbackValue(const ProjectUpdate()));
 
@@ -55,7 +53,8 @@ void main() {
                 onPressed: () => showEditProjectSheet(
                   context,
                   project: _project,
-                  onSaved: saved.add,
+                  onSaved: (name, description) =>
+                      saved.add((name, description)),
                 ),
                 child: const Text('open'),
               ),
@@ -113,7 +112,7 @@ void main() {
     verifyNever(() => repo.updateProject(any(), any()));
   });
 
-  testWidgets('a saved change says so and hands back the new details', (
+  testWidgets('a saved change says so and hands back only the new details', (
     tester,
   ) async {
     when(() => repo.updateProject(any(), any())).thenAnswer(
@@ -128,9 +127,7 @@ void main() {
       noticeFill(tester, _l10n.projectSettings_updated),
       AppColors.light.primary,
     );
-    expect(saved.single.name, 'New Name');
-    expect(saved.single.languageName, 'Terena');
-    expect(saved.single.recordingCount, 7);
+    expect(saved, [('New Name', 'Old description')]);
   });
 
   testWidgets('a refused save keeps the sheet and what was typed', (
@@ -176,7 +173,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('dragged away while saving, the page under it stays', (
+  testWidgets('a swipe while saving leaves the sheet and what was typed', (
     tester,
   ) async {
     final answer = Completer<Project>();
@@ -193,12 +190,15 @@ void main() {
       const Offset(0, 500),
       2000,
     );
-    await tester.pump(const Duration(milliseconds: 50));
-    answer.complete(_project);
+    await tester.pumpAndSettle();
+    answer.completeError(const ServerException(statusCode: 500));
     await tester.pumpAndSettle();
 
-    expect(find.text('open'), findsOneWidget);
-    expect(saved, hasLength(1));
+    expect(
+      find.text(_l10n.projectSettings_editTitle).hitTestable(),
+      findsOneWidget,
+    );
+    expect(find.text('New Name').hitTestable(), findsOneWidget);
   });
 
   testWidgets('the wide window closes by «Cancelar», with no close disc', (
