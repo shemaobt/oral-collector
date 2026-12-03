@@ -534,6 +534,15 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectSettings_updated => 'Mradi umesasishwa';
 
   @override
+  String get projectSettings_edit => 'Hariri';
+
+  @override
+  String get projectSettings_editTitle => 'Hariri mradi';
+
+  @override
+  String get projectSettings_saveFailed => 'Imeshindwa kuhifadhi. Jaribu tena.';
+
+  @override
   String get projectSettings_team => 'Timu';
 
   @override
@@ -613,6 +622,9 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_editDetails => 'Hariri maelezo';
+
+  @override
+  String get recording_editAudio => 'Hariri sauti';
 
   @override
   String get recording_saveChanges => 'Hifadhi mabadiliko';
@@ -1156,6 +1168,30 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_lookCloserGroup => 'Tazama wimbi kwa karibu';
+
+  @override
+  String trim_cutStart(String time) {
+    return 'Mwanzo $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'Inabaki $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'Mwisho $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => 'Buruta diski ili kuondoa mwanzo au mwisho.';
+
+  @override
+  String get trim_cutStartDisc => 'Mwanzo: buruta ili kuondoa mwanzo';
+
+  @override
+  String get trim_cutEndDisc => 'Mwisho: buruta ili kuondoa mwisho';
 
   @override
   String trim_recordedOn(String date) {

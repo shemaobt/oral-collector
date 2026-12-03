@@ -40,7 +40,6 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/recording_quick_actions.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -217,7 +216,19 @@ const _finishFirst = "You're recording. Finish first.";
 
 class _Loaded extends FakeApi {
   @override
-  Future<ServerRecording> getRecording(String id) async => serverRecording;
+  Future<ServerRecording> getRecording(String id) async => ServerRecording(
+    id: recordingId,
+    projectId: serverRecording.projectId,
+    genreId: serverRecording.genreId,
+    userId: 'u1',
+    title: serverRecording.title,
+    durationSeconds: serverRecording.durationSeconds,
+    fileSizeBytes: serverRecording.fileSizeBytes,
+    format: serverRecording.format,
+    uploadStatus: serverRecording.uploadStatus,
+    cleaningStatus: serverRecording.cleaningStatus,
+    recordedAt: serverRecording.recordedAt,
+  );
 }
 
 class _CountingSync extends OnlineSync {
@@ -1556,28 +1567,29 @@ void main() {
       },
     );
 
-    testWidgets('«Edit» on a recording says to finish first and cuts nothing', (
-      tester,
-    ) async {
-      final app = await minimisedAt(
-        tester,
-        '/recording/r1',
-        overrides: [
-          recordingApiRepositoryProvider.overrideWithValue(_Loaded()),
-        ],
-        settled: false,
-      );
-      await tester.pump(const Duration(seconds: 1));
+    testWidgets(
+      '«Edit audio» on a recording says to finish first and cuts nothing',
+      (tester) async {
+        final app = await minimisedAt(
+          tester,
+          '/recording/r1',
+          overrides: [
+            recordingApiRepositoryProvider.overrideWithValue(_Loaded()),
+          ],
+          settled: false,
+        );
+        await tester.pump(const Duration(seconds: 1));
 
-      tester.view.physicalSize = const Size(390, 1400) * 3;
-      await tester.pump(const Duration(seconds: 1));
+        tester.view.physicalSize = const Size(390, 1400) * 3;
+        await tester.pump(const Duration(seconds: 1));
 
-      await tester.tap(find.widgetWithText(ActionTile, 'Edit'));
-      await tester.pump(const Duration(seconds: 1));
+        await tester.tap(find.text('Edit audio'));
+        await tester.pump(const Duration(seconds: 1));
 
-      expect(find.text(_finishFirst), findsOneWidget);
-      expectStillRecording(app);
-    });
+        expect(find.text(_finishFirst), findsOneWidget);
+        expectStillRecording(app);
+      },
+    );
 
     testWidgets('with no session, import from Recordings opens it', (
       tester,
@@ -1594,7 +1606,7 @@ void main() {
       );
     });
 
-    testWidgets('with no session, «Edit» goes on to fetch the audio', (
+    testWidgets('with no session, «Edit audio» goes on to fetch the audio', (
       tester,
     ) async {
       rec = _FakeRecordingSessionNotifier(const RecordingState());
@@ -1609,7 +1621,7 @@ void main() {
       tester.view.physicalSize = const Size(390, 1400) * 3;
       await tester.pump(const Duration(seconds: 1));
 
-      await tester.tap(find.widgetWithText(ActionTile, 'Edit'));
+      await tester.tap(find.text('Edit audio'));
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.text(_finishFirst), findsNothing);

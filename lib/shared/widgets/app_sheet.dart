@@ -122,6 +122,8 @@ class _AppSheetBodyState extends State<_AppSheetBody> {
 
   _AppSheetRoute<dynamic> get _route => widget.route;
 
+  bool get _held => _route.popDisposition == RoutePopDisposition.doNotPop;
+
   late final _Run _enter = (
     rise: MotionScale.sheetRise,
     fade: _route.motion.enter,
@@ -139,7 +141,12 @@ class _AppSheetBodyState extends State<_AppSheetBody> {
     final Widget sheet = BottomSheet(
       animationController: _route.drag,
       onClosing: () {
-        if (_route.isCurrent && _route.isDismissible) Navigator.pop(context);
+        if (!_route.isCurrent || !_route.isDismissible) return;
+        if (_held) {
+          _route.drag.forward();
+        } else {
+          Navigator.pop(context);
+        }
       },
       enableDrag: _route.isDismissible,
       constraints: _route.constraints,
@@ -160,7 +167,7 @@ class _AppSheetBodyState extends State<_AppSheetBody> {
         _dragging = false;
         _run = (
           rise: Split(_route.drag.value, endCurve: motion.enter),
-          fade: isClosing == true ? _leave.fade : motion.enter,
+          fade: isClosing == true && !_held ? _leave.fade : motion.enter,
         );
       },
       builder: (context) => Stack(

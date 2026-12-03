@@ -997,6 +997,24 @@ void main() {
       },
     );
 
+    test('flags a cleaned recording for cleaning again', () async {
+      final recording = await seed(
+        uploadStatus: 'verified',
+        cleaningStatus: 'cleaned',
+        serverId: 'srv-1',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(c).toggleCleaningStatus(recording);
+
+      expect(api.lastUpdate['cleaningStatus'], 'needs_cleaning');
+      expect(
+        (await repo.getRecordingById(recordingId))!.cleaningStatus,
+        'needs_cleaning',
+      );
+    });
+
     test('calls the API when the recording was uploaded', () async {
       final recording = await seed(
         uploadStatus: 'uploaded',

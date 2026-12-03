@@ -1052,6 +1052,24 @@ abstract class AppLocalizations {
   /// **'Project updated'**
   String get projectSettings_updated;
 
+  /// No description provided for @projectSettings_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get projectSettings_edit;
+
+  /// No description provided for @projectSettings_editTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit project'**
+  String get projectSettings_editTitle;
+
+  /// No description provided for @projectSettings_saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get projectSettings_saveFailed;
+
   /// No description provided for @projectSettings_team.
   ///
   /// In en, this message translates to:
@@ -1201,6 +1219,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit details'**
   String get recording_editDetails;
+
+  /// No description provided for @recording_editAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit audio'**
+  String get recording_editAudio;
 
   /// No description provided for @recording_saveChanges.
   ///
@@ -2065,6 +2089,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Look at the wave closer'**
   String get trim_lookCloserGroup;
+
+  /// No description provided for @trim_cutStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {time}'**
+  String trim_cutStart(String time);
+
+  /// No description provided for @trim_cutKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps {time}'**
+  String trim_cutKeeps(String time);
+
+  /// No description provided for @trim_cutEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End {time}'**
+  String trim_cutEnd(String time);
+
+  /// No description provided for @trim_cutEndsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the discs to take off the start or the end.'**
+  String get trim_cutEndsHint;
+
+  /// No description provided for @trim_cutStartDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'Start: drag to take off the start'**
+  String get trim_cutStartDisc;
+
+  /// No description provided for @trim_cutEndDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'End: drag to take off the end'**
+  String get trim_cutEndDisc;
 
   /// No description provided for @trim_recordedOn.
   ///

@@ -530,6 +530,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectSettings_updated => 'प्रोजेक्ट अपडेट हुआ';
 
   @override
+  String get projectSettings_edit => 'संपादित करें';
+
+  @override
+  String get projectSettings_editTitle => 'प्रोजेक्ट संपादित करें';
+
+  @override
+  String get projectSettings_saveFailed =>
+      'सहेजा नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
   String get projectSettings_team => 'टीम';
 
   @override
@@ -608,6 +618,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_editDetails => 'विवरण संपादित करें';
+
+  @override
+  String get recording_editAudio => 'ऑडियो संपादित करें';
 
   @override
   String get recording_saveChanges => 'परिवर्तन सहेजें';
@@ -1154,6 +1167,30 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trim_lookCloserGroup => 'तरंग को पास से देखें';
+
+  @override
+  String trim_cutStart(String time) {
+    return 'शुरुआत $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'बचा $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'अंत $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => 'शुरुआत या अंत हटाने के लिए डिस्क खींचें।';
+
+  @override
+  String get trim_cutStartDisc => 'शुरुआत: शुरुआत हटाने के लिए खींचें';
+
+  @override
+  String get trim_cutEndDisc => 'अंत: अंत हटाने के लिए खींचें';
 
   @override
   String trim_recordedOn(String date) {
