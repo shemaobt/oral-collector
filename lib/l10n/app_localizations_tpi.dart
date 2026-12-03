@@ -3416,7 +3416,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_aboutTitle => 'Tok piksa';
+  String get recording_aboutTitle => 'Toktok long en';
 
   @override
   String get recording_fileDetails => 'Ol samting bilong fail';
