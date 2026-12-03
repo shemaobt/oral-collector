@@ -29,12 +29,6 @@ class _PlainDetail extends RecordingDetailNotifier {
   RecordingDetailState build(String arg) => const RecordingDetailState();
 }
 
-Future<void> settle(WidgetTester tester) async {
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 20));
-  }
-}
-
 void main() {
   late AppDatabase db;
   late _MockPlayer player;
@@ -130,7 +124,7 @@ void main() {
         ),
       ),
     );
-    await settle(tester);
+    await tester.pumpAndSettle();
   }
 
   Future<void> tapWaveAt(WidgetTester tester, Duration at) async {
@@ -148,12 +142,12 @@ void main() {
         wave.center.dy,
       ),
     );
-    await settle(tester);
+    await tester.pumpAndSettle();
   }
 
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text));
-    await settle(tester);
+    await tester.pumpAndSettle();
   }
 
   testWidgets('from where «Cortar» listened, «Dividir aqui» divides and '

@@ -91,7 +91,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-const _waitsForRecording = {'/import-file', '/recording/:id/trim'};
+const _waitsForRecording = {
+  '/import-file',
+  '/recording/:id/trim',
+  '/recording/:id/trim/divide',
+};
 
 String? _waitForRecording(Ref ref, GoRouter router, GoRouterState state) {
   if (!_waitsForRecording.contains(state.fullPath)) return null;
