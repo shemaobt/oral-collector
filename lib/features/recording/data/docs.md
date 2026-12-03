@@ -699,7 +699,7 @@ Path: @/lib/features/recording/data
   phone the scan runs after the first screen is up, so a recording can start
   or go on before it. Both native start paths hand the session id to
   `RecoveryCoordinator.spareFromStartupScan` before the row turns active, and
-  the scan's three passes skip those ids. Nothing waits on the scan, so a scan
+  the scan's repair and its finished-session sweep skip those ids. Nothing waits on the scan, so a scan
   that fails or never runs cannot keep a recording from starting.
 - **A session belongs to who recorded it (ENG-3302).** Both start paths write
   the signed-in person into `userId`. `refresh()` lists only that person's

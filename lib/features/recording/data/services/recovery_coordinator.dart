@@ -124,8 +124,7 @@ class RecoveryCoordinator {
     if (prefs.getBool(key) ?? false) return;
 
     final repo = _ref.read(recordingSessionRepositoryProvider);
-    final discarded = await repo.findDiscardedSessions();
-    for (final session in discarded.where(_leftByEarlierRun)) {
+    for (final session in await repo.findDiscardedSessions()) {
       // Both legs of the predicate count: the finalized recording the row is
       // anchored to, and the source segments a session that never got to
       // finalize was left with. The second is the shape the resumed-recording

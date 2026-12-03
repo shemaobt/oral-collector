@@ -656,6 +656,19 @@ void main() {
       expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
     });
 
+    test('leaves a recording stopped in this run alone while its save form '
+        'is open', () async {
+      final id = await startNew();
+      await speak(2);
+      await notifier().stopRecording();
+      final before = await rowOf(id);
+
+      await scan();
+
+      expect(await rowOf(id), before);
+      expect(container.read(interruptedSessionsProvider), isEmpty);
+    });
+
     test('still repairs a recording left by an earlier run and offers it in '
         '«Para salvar», and leaves the new one alone', () async {
       await leftActiveByEarlierRun('old');
