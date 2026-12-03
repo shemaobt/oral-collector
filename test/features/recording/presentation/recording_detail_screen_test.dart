@@ -1,32 +1,25 @@
-/// Characterization gate for RecordingDetailScreen (ENG-194).
-///
-/// Pins the screen's player-free render wiring (initState → load → state →
-/// build branch) so the extraction of RecordingDetailNotifier and the later
-/// build() decomposition cannot change it.
-///
-/// Scope note: the loaded state can't be pumped in a widget test — the hero
-/// player/waveform takes near-unbounded constraints under the flutter_test
-/// font (~99k px RenderFlex overflow), which is why this screen was never
-/// widget-tested. The loaded/classified/permission behaviour is characterized
-/// at the notifier level instead (recording_detail_notifier_test.dart); the
-/// section widgets get their own focused tests when extracted. This file pins
-/// the not-found resolution, the one state that renders without the player.
-library;
-
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/recording/data/local_recording_entity_to_companion.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_file_details.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 
+import '../../../support/signed_in.dart';
 import '../../../support/text_scale.dart';
 
 class _FakeApiRepo implements RecordingApiRepository {
@@ -43,6 +36,24 @@ class _OfflineSyncNotifier extends SyncNotifier {
   SyncState build() => const SyncState();
   @override
   Future<void> processQueue() async {}
+}
+
+class _MockAudioPlayer extends Mock implements AudioPlayer {}
+
+_MockAudioPlayer _player() {
+  final player = _MockAudioPlayer();
+  when(() => player.dispose()).thenAnswer((_) async {});
+  when(() => player.setUrl(any())).thenAnswer((_) async => null);
+  when(
+    () => player.durationStream,
+  ).thenAnswer((_) => Stream.value(const Duration(minutes: 8, seconds: 2)));
+  when(
+    () => player.positionStream,
+  ).thenAnswer((_) => Stream.value(Duration.zero));
+  when(
+    () => player.playerStateStream,
+  ).thenAnswer((_) => Stream.value(PlayerState(false, ProcessingState.ready)));
+  return player;
 }
 
 void main() {
@@ -65,7 +76,30 @@ void main() {
     await db.close();
   });
 
-  Future<void> pumpScreen(WidgetTester tester) async {
+  Future<void> seedRecording() => repo.insertRecording(
+    localRecordingEntityToCompanion(
+      LocalRecordingEntity(
+        id: recordingId,
+        projectId: 'p1',
+        genreId: 'g1',
+        userId: 'owner',
+        serverId: 'srv-1',
+        title: 'The hunter and the river',
+        durationSeconds: 482,
+        fileSizeBytes: 2048,
+        format: 'm4a',
+        localFilePath: '',
+        uploadStatus: 'uploaded',
+        cleaningStatus: 'none',
+        recordedAt: DateTime(2026, 1, 1),
+        createdAt: DateTime(2026, 1, 1),
+        retryCount: 0,
+        uploadedBytes: 0,
+      ),
+    ).copyWith(gcsUrl: const Value('https://example.com/rec.m4a')),
+  );
+
+  Future<void> pumpScreen(WidgetTester tester, {String as = 'owner'}) async {
     await pumpAtTextScale(
       tester,
       overrides: [
@@ -78,9 +112,24 @@ void main() {
         ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
         recordingApiRepositoryProvider.overrideWithValue(_FakeApiRepo()),
         syncNotifierProvider.overrideWith(_OfflineSyncNotifier.new),
+        signedInAs(as),
+        audioPlayerFactoryProvider.overrideWithValue(_player),
       ],
       child: const RecordingDetailScreen(recordingId: recordingId),
     );
+  }
+
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(Duration.zero);
+  }
+
+  Future<void> pumpLoaded(WidgetTester tester, {String as = 'owner'}) async {
+    await seedRecording();
+    await pumpScreen(tester, as: as);
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
   }
 
   testWidgets('an absent recording renders the not-found state', (
@@ -95,5 +144,60 @@ void main() {
 
     expect(find.text(l10n.recording_notFound), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('the recording plays from one bar, with edit audio and edit '
+      'details side by side and no actions grid', (tester) async {
+    await pumpLoaded(tester);
+
+    expect(find.bySemanticsLabel(l10n.a11y_playAudio), findsOneWidget);
+    expect(find.text('0:00 / 8:02'), findsOneWidget);
+    final audio = tester.getCenter(find.text(l10n.recording_editAudio));
+    final details = tester.getCenter(find.text(l10n.recording_editDetails));
+    expect(audio.dy, details.dy);
+    expect(audio.dx, lessThan(details.dx));
+    expect(find.text(l10n.action_actions), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('whoever may edit opens the details from the button', (
+    tester,
+  ) async {
+    await pumpLoaded(tester);
+
+    await tester.tap(find.text(l10n.recording_editDetails));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text(l10n.recording_saveChanges), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('whoever may not edit has both buttons off, heard as off', (
+    tester,
+  ) async {
+    await pumpLoaded(tester, as: 'someone-else');
+
+    for (final label in [
+      l10n.recording_editAudio,
+      l10n.recording_editDetails,
+    ]) {
+      expect(
+        tester.getSemantics(find.text(label)),
+        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+      );
+    }
+    await unmount(tester);
+  });
+
+  testWidgets('with no banner, the sections start 18 under the buttons', (
+    tester,
+  ) async {
+    await pumpLoaded(tester);
+
+    final buttons = tester.getRect(find.byType(RecordingEditButtons));
+    final sections = tester.getRect(find.byType(RecordingFileDetails));
+    expect(sections.top - buttons.bottom, 18);
+    await unmount(tester);
   });
 }

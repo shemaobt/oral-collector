@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:drift/native.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -13,19 +14,23 @@ import 'package:go_router/go_router.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
+import 'package:oral_collector/core/theme/tokens.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/data/services/audio_probe.dart';
 import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/pump_until.dart';
 import '../../../support/system_ffmpeg.dart';
 
 const _projectId = 'proj-1';
@@ -51,10 +56,11 @@ class _FakeRecordingsList extends RecordingsListNotifier {
 }
 
 class _Picker extends FilePicker {
-  _Picker(this.paths, {this.gate});
+  _Picker(this.paths, {this.gate, this.fails = 0});
 
   final List<String> paths;
   final Future<void>? gate;
+  final int fails;
   int calls = 0;
 
   @override
@@ -74,6 +80,7 @@ class _Picker extends FilePicker {
   }) async {
     calls++;
     await gate;
+    if (calls <= fails) throw PlatformException(code: 'unknown_path');
     if (paths.isEmpty) return null;
     return FilePickerResult([
       for (final path in paths)
@@ -103,11 +110,25 @@ void main() {
   final sources = Directory.systemTemp.createTempSync('eng3190_');
   final wav = '${sources.path}/relato-aldeia.wav';
   final m4a = '${sources.path}/canto-roca.m4a';
+  final wma = '${sources.path}/a.wma';
+  final mulaw = '${sources.path}/c.wav';
+  final adpcm = '${sources.path}/gravador.wav';
+  final huge = '${sources.path}/entrevista.wav';
   late AppDatabase db;
 
   setUpAll(() async {
     await runSystemFFmpeg('-y -f lavfi -i "sine=duration=1" "$wav"');
     await writeToneM4a(m4a, seconds: 2);
+    await runSystemFFmpeg(
+      '-y -f lavfi -i "sine=duration=1" -c:a pcm_mulaw "$mulaw"',
+    );
+    await runSystemFFmpeg(
+      '-y -f lavfi -i "sine=duration=1" -c:a adpcm_ms "$adpcm"',
+    );
+    File(wma).writeAsStringSync('wma');
+    File(huge).openSync(mode: FileMode.write)
+      ..truncateSync(2000000001)
+      ..closeSync();
   });
 
   tearDownAll(() => sources.deleteSync(recursive: true));
@@ -130,6 +151,8 @@ void main() {
     LocalRecordingRepository? repo,
     FilePicker? picker,
     bool choose = true,
+    String? playerOpens,
+    Future<bool> Function(String input, String output)? compress,
   }) async {
     FilePicker.platform = picker ?? _Picker(chosen);
     final router = GoRouter(
@@ -156,9 +179,19 @@ void main() {
         localRecordingRepositoryProvider.overrideWithValue(
           repo ?? LocalRecordingRepository(db),
         ),
+        audioProbeProvider.overrideWithValue(
+          AudioProbe(
+            player:
+                ({required source, required extension, required mime}) async =>
+                    extension == playerOpens
+                    ? const AudioProbeResult(durationSeconds: 1, playable: true)
+                    : const AudioProbeResult(),
+          ),
+        ),
         compressToM4aProvider.overrideWithValue(
-          (input, output) =>
-              compressToM4a(input, output, runner: runSystemFFmpeg),
+          compress ??
+              (input, output) =>
+                  compressToM4a(input, output, runner: runSystemFFmpeg),
         ),
       ],
     );
@@ -184,15 +217,8 @@ void main() {
     return router;
   }
 
-  Future<void> until(WidgetTester tester, bool Function() done) async {
-    for (var i = 0; i < 250 && !done(); i++) {
-      await tester.runAsync(() => Future<void>.delayed(Durations.short1));
-      await tester.pump(Durations.short1);
-    }
-  }
-
   Future<void> waitFor(WidgetTester tester, String text) async {
-    await until(tester, () => find.text(text).evaluate().isNotEmpty);
+    await pumpUntil(tester, () => find.text(text).evaluate().isNotEmpty);
     await tester.pumpAndSettle();
     expect(find.text(text), findsOneWidget);
   }
@@ -275,7 +301,7 @@ void main() {
       return gate.future;
     });
     final router = await openImport(tester, [m4a, wav], repo: repo);
-    await until(tester, () => held);
+    await pumpUntil(tester, () => held);
     router.pop();
     await tester.pumpAndSettle();
     gate.complete();
@@ -298,7 +324,7 @@ void main() {
         throw const FileSystemException('No space left on device');
       });
       final router = await openImport(tester, [wav, m4a], repo: repo);
-      await waitFor(tester, l10nEn.common_retry);
+      await waitFor(tester, l10nEn.import_writeFailed('canto-roca.m4a'));
       final kept = (await rows(tester)).single;
       expect(kept.title, 'relato-aldeia');
 
@@ -339,7 +365,7 @@ void main() {
     final third = File(m4a).copySync('${sources.path}/terceiro.m4a').path;
     FilePicker.platform = _Picker([third]);
     await tester.tap(find.text(l10nEn.import_chooseFiles));
-    await until(tester, () => cantoWrites == 2);
+    await pumpUntil(tester, () => cantoWrites == 2);
     await tester.tap(find.text(l10nEn.common_retry));
     gate.complete();
     await waitFor(tester, l10nEn.import_importedCount(3));
@@ -349,5 +375,93 @@ void main() {
       'relato-aldeia',
       'terceiro',
     ]);
+  });
+
+  testWidgets('a failed picker stays, and retry opens it again', (
+    tester,
+  ) async {
+    final picker = _Picker([m4a], fails: 1);
+    await openImport(tester, [], picker: picker);
+    await waitFor(tester, l10nEn.import_pickFailed);
+    expect(find.text(l10nEn.import_chooseFiles), findsOneWidget);
+
+    await tester.tap(find.text(l10nEn.common_retry));
+    await waitFor(tester, l10nEn.import_importedCount(1));
+    expect(picker.calls, 2);
+    expect(await rows(tester), hasLength(1));
+  });
+
+  testWidgets('a drop while another is being read is not read too', (
+    tester,
+  ) async {
+    await openImport(tester, [], choose: false);
+    final zone = tester.widget<ImportDropZone>(find.byType(ImportDropZone));
+    zone.onFilesDropped([XFile(wma)]);
+    zone.onFilesDropped([XFile(wma)]);
+    await waitFor(tester, l10nEn.import_didNotOpen(1, 'a.wma'));
+    await tester.pump(MotionScale.noticeStay);
+    await tester.pumpAndSettle();
+    expect(find.text(l10nEn.import_didNotOpen(1, 'a.wma')), findsNothing);
+  });
+
+  testWidgets('each kind of refusal is named in turn and the others enter', (
+    tester,
+  ) async {
+    await openImport(tester, [wma, huge, mulaw, m4a]);
+    for (final sentence in [
+      l10nEn.import_didNotOpen(1, 'a.wma'),
+      l10nEn.import_cannotPlay(1, 'c.wav'),
+      l10nEn.import_tooLarge(1, 'entrevista.wav'),
+    ]) {
+      await waitFor(tester, sentence);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    }
+    await waitFor(tester, l10nEn.import_importedCount(1));
+    expect((await rows(tester)).single.title, 'canto-roca');
+    await tester.pump(MotionScale.noticeStayAction);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a WAV that plays only once converted enters', (tester) async {
+    await openImport(tester, [adpcm], playerOpens: 'm4a');
+    await waitFor(tester, l10nEn.import_importedCount(1));
+    expect((await rows(tester)).single.format, 'm4a');
+  });
+
+  testWidgets('leaving while a file is judged converts no other', (
+    tester,
+  ) async {
+    final gate = Completer<bool>();
+    var conversions = 0;
+    final router = await openImport(
+      tester,
+      [adpcm, mulaw],
+      compress: (input, output) {
+        conversions++;
+        return gate.future;
+      },
+    );
+    await until(tester, () => conversions == 1);
+    router.pop();
+    await tester.pumpAndSettle();
+    gate.complete(false);
+    await until(tester, () => conversions == 2);
+
+    expect(conversions, 1);
+    expect(await rows(tester), isEmpty);
+  });
+
+  testWidgets('a choice where nothing enters stays on the screen', (
+    tester,
+  ) async {
+    await openImport(tester, [huge]);
+    await waitFor(tester, l10nEn.import_tooLarge(1, 'entrevista.wav'));
+
+    expect(find.text(l10nEn.import_chooseFiles), findsOneWidget);
+    expect(find.text('list'), findsNothing);
+    expect(await rows(tester), isEmpty);
+    await tester.pump(MotionScale.noticeStay);
+    await tester.pumpAndSettle();
   });
 }

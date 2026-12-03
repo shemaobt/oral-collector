@@ -902,10 +902,16 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     }
 
     if (outcome != null) {
-      if (outcome.degraded) {
-        state = state.copyWith(finalizationDegraded: true);
-      }
-      return outcome.result;
+      final result = outcome.result;
+      if (!outcome.degraded && !state.finalizationDegraded) return result;
+      state = state.copyWith(finalizationDegraded: true);
+      return RecordingResult(
+        filePath: result.filePath,
+        durationSeconds: result.durationSeconds,
+        format: result.format,
+        sessionId: result.sessionId,
+        degraded: true,
+      );
     }
 
     await sessionRepo.markCrashed(sessionId);

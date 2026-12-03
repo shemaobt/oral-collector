@@ -138,6 +138,10 @@ Path: @/lib/shared/widgets
   `showLeaveRecordingDialog`, the same one the back button uses; on the phone
   it keeps the recording for later without asking, as «Depois» does, and the
   phone bar is hidden while the form is up (ENG-3127).
+- **A screen with a pinned foot hides the bar too.** Under 1024 on the web
+  the shell drops `FloatingNavBar` while a `PinnedFoot` screen is shown, so
+  the screen's own foot sits at the bottom alone; the wide layout keeps its
+  menu.
 - **Text-scale resilience is a contract here.** Because these widgets render on
   nearly every screen, they must survive the system `TextScaler` up to the
   app-wide **2.0× ceiling** (the global clamp in
@@ -266,7 +270,8 @@ Path: @/lib/shared/widgets
 
 - **`showAppSheet`** ([app_sheet.dart](app_sheet.dart)) is the one way a sheet
   opens: its own route. The frame (corner 26, grab) is the helper's; content
-  leaves the top 24 free. The keyboard's insets are never read. `constraints`
+  leaves the top 24 free. The keyboard's insets are never read. A `PopScope` that
+  refuses the pop also holds against the swipe: the sheet springs back. `constraints`
   caps the sheet's width; `useRootNavigator` pushes it on the root navigator.
   Content asks `AppSheet.contains(context)` to know it sits on the phone sheet.
   From `AppShell.wideBreakpoint` the same call opens an **`AppWindow`**
@@ -280,15 +285,17 @@ Path: @/lib/shared/widgets
   `onCard` disc as `resting` (card with the printed paper shadow).
 - **`showQuickNotice`** ([quick_notice.dart](quick_notice.dart)) says a short
   message on a hand-cut bar on the root `Overlay`, margin to margin. A new
-  notice replaces a plain one on screen at once; one with an `action` is never
-  cut short: newcomers wait (all with an action, in order; of the plain ones
-  only the latest) and show when it has left. A `key` makes a notice replace
+  notice replaces a plain one on screen at once; one with an `action`, or asked
+  `uncut`, is never cut short: newcomers wait (all of those, in order; of the
+  plain ones only the latest) and show when it has left. A `key` makes a notice replace
   the showing or waiting one with the same key at once. Plain over plain is
   immediate only when nothing waits: the line holds. Tones:
-  calm and failed (`error`). It jumps in (`base`, `noticeJump`), stays
-  `noticeStay` even under less motion, leaves in `fast`; a live region. An
-  `action` (word and callback; `.undo` says «Desfazer») at its end keeps it
-  `noticeStayAction` and runs once, on a tap. A downward swipe sends it away.
+  calm and failed (`error`). It jumps in (`base`, `noticeJump`), leaves in
+  `fast`; a live region. It stays long enough to be read, even under less
+  motion: `noticeStay` up to `noticeShortLength` characters,
+  `noticeStayPerCharacter` for each further one, at most `noticeStayMax`. An
+  `action` (word and callback; `.undo` says «Desfazer») at its end keeps it at
+  least `noticeStayAction` and runs once, on a tap. A downward swipe sends it away.
   `onGone` runs once it is off screen, whether it left or a new one replaced it.
   It stands 10 above the safe area, the keyboard and the bar of a visible
   `QuickNoticeFloor` (the shell's body), read live; `quickNoticeOf(context)`
@@ -315,7 +322,8 @@ Path: @/lib/shared/widgets
 
 - **`AppField`** ([app_field.dart](app_field.dart)) is the one text field a screen
   may use. It wraps `TextFormField` and takes its whole look from the theme; it
-  has no style of its own. `onCard` gives the on-a-card field.
+  has no style of its own. `onCard` gives the on-a-card field; `lineHeight`
+  opens up the lines of a long text.
   `enabled: false` switches it off. `helper` is one sentence under the box,
   flush with its start edge, in the secondary style; an error takes its place,
   one sentence at a time, same slot.
@@ -379,6 +387,7 @@ Path: @/lib/shared/widgets
   caller writes («Enviando 42%»): left out of semantics.
 - **`AppShareBar`** ([app_share_bar.dart](app_share_bar.dart)) splits its width by each part's value: 12 high, parts 3 apart with corners of 3, none under 6 (a part at zero keeps 6), in the colours the caller passes; out of semantics.
 - **`ScreenFoot`** ([screen_foot.dart](screen_foot.dart)) is the band a screen's main buttons sit in at the bottom: the page's ground with a 1 px `border` line along its top and no shadow, 12 above, 16 at the sides, the device's bottom inset below (12 at least), `children` side by side 12 apart, one across the whole width. `shares` gives each its part of the width (`[5, 7]` is 1 : 1.4); equal when left out. The screen puts it under its scrolling page in a `Column` (the page `Expanded`), so the page's last part scrolls clear of it and, with the keyboard open, it rises above the keyboard. As a `Scaffold` bottom bar it would stay behind the keyboard: do not.
+- **`PinnedFoot`** ([pinned_foot.dart](pinned_foot.dart)) wraps a screen whose `ScreenFoot` must be the only thing at the bottom. While the screen's tickers are on (it is the shown route of the shown tab) it registers with the shell's `PinnedFootHost`, and the shell hides its bottom bar; a screen behind another route or tab does not count. Outside the shell (the phone's pushed routes) it does nothing.
 - **`TodoMark`** ([todo_mark.dart](todo_mark.dart)) is what is still to do: a
   dashed circle of 13 (stroke 1.5, no fill), 6 apart, then the caller's `label`
   at 13, weight 500, all in `foreground`; no fill and no outline around the
@@ -423,6 +432,7 @@ Path: @/lib/shared/widgets
 - **`AppWordButton`** ([app_word_button.dart](app_word_button.dart)) is a
   word in `error` («Descartar») with no fill and no printed shadow. An optional
   `sign` sits before the word at 14; `small` draws it 15 in a target 44 high.
+  `padding` and `semanticLabel` replace its padding and what is spoken.
 - **`AppLink`** ([app_link.dart](app_link.dart)) is an underlined word
   («Ver todas») with no fill. The underline sits flush with the word: Flutter
   has no offset for it, so the kit's 4px gap is not drawn. An optional `sign`

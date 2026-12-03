@@ -515,7 +515,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectSettings_updated => '项目已更新';
 
   @override
+  String get projectSettings_edit => '编辑';
+
+  @override
+  String get projectSettings_editTitle => '编辑项目';
+
+  @override
+  String get projectSettings_saveFailed => '保存失败。请重试。';
+
+  @override
   String get projectSettings_team => '团队';
+
+  @override
+  String get projectSettings_takeOutTitle => '移出团队？';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name 将无法再看到此项目。';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name 已离开团队';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => '移出失败。请重试。';
+
+  @override
+  String get projectSettings_teamEmpty => '团队里还没有人。';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name（你）';
+  }
+
+  @override
+  String get projectSettings_takeOut => '移出';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return '将 $name 移出团队';
+  }
 
   @override
   String get projectSettings_removeMember => '移除成员';
@@ -592,6 +633,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_editDetails => '编辑详情';
+
+  @override
+  String get recording_editAudio => '编辑音频';
 
   @override
   String get recording_saveChanges => '保存更改';
@@ -1105,6 +1149,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_lookCloserGroup => '放大查看波形';
 
   @override
+  String trim_cutStart(String time) {
+    return '开头 $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return '保留 $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return '结尾 $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => '拖动圆盘以去掉开头或结尾。';
+
+  @override
+  String get trim_cutStartDisc => '开头：拖动以去掉开头';
+
+  @override
+  String get trim_cutEndDisc => '结尾：拖动以去掉结尾';
+
+  @override
   String trim_recordedOn(String date) {
     return '录制于 $date';
   }
@@ -1166,11 +1234,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_accessFailed => '无法访问所选文件';
-
-  @override
-  String import_pickError(String error) {
-    return '选择文件出错：$error';
-  }
 
   @override
   String import_saveError(String error) {
@@ -1263,6 +1326,47 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_dropActive => '释放以导入';
+
+  @override
+  String get import_pickFailed => '无法打开文件。';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name 未能导入。';
+  }
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件未能打开：$names。请使用 MP3、WAV、M4A 或 OGG。',
+      one: '1 个文件未能打开：$names。请使用 MP3、WAV、M4A 或 OGG。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件未能打开：$names。请重新保存为普通 WAV 或 M4A。',
+      one: '$names 未能打开。请重新保存为普通 WAV 或 M4A。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件超过 2 GB：$names。',
+      one: '1 个文件超过 2 GB：$names。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {
@@ -2438,7 +2542,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_stageShortCompressing => '压缩中';
 
   @override
-  String get recording_savingPleaseWait => '正在保存您的录音，请稍候。';
+  String get recording_savedQualityReduced => '已保存。音质可能有所下降。';
+
+  @override
+  String get recording_savingPleaseWait => '正在保存录音，请稍等。';
 
   @override
   String get profile_defaultMicrophone => '默认麦克风';
@@ -3252,4 +3359,24 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => '简介';
+
+  @override
+  String get recording_fileDetails => '文件详情';
+
+  @override
+  String get recording_recordedOn => '录制时间';
+
+  @override
+  String get recording_part => '部分';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '第 $index 部分，共 $count 部分';
+  }
+
+  @override
+  String get recording_splitOrigin => '拆分自';
 }

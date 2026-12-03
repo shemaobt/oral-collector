@@ -187,7 +187,7 @@ Path: @/lib/features/recording/domain
   ENG-374, `isUnclassified` no longer calls `recordingIsUnclassified`
   directly — it reads through `recordingPendencies` (above) instead, so it
   inherits the server-decides rule for any recording the server already knows
-  about, and the breadcrumb/menu/quick-actions warning affordances can never
+  about, and the breadcrumb/menu warning affordances can never
   disagree with the guided completion flow about whether a recording is
   classified. The row-level `RecordingClassification` extension this used to
   mirror was deleted once the presentation layer finished moving onto the
@@ -404,15 +404,7 @@ Path: @/lib/features/recording/domain
   non-owner / null-user matrix without a widget or provider. Do not pull
   Riverpod, Drift, or `BuildContext` into this file — resolve those at
   the call site and pass primitives in.
-- **`upload_status_actions.dart` exists because `RecordingDetailScreen`
-  cannot be pumped in its loaded state in a widget test** — the hero
-  player takes near-unbounded height under the test font (see
-  [../presentation/docs.md](../presentation/docs.md)) — so a predicate
-  that stayed inline on that screen could only be exercised by mounting
-  something the test harness cannot render. Pulling it into a plain
-  function over primitives/an entity is the same move ENG-374 made for
-  `CompleteFichaOverlay`: when the screen a piece of logic lives on is
-  untestable as a whole, the logic moves somewhere it can be tested
-  directly instead of going unverified.
+- **`upload_status_actions.dart` keeps the retry predicate out of the
+  screen** — a plain function over primitives/an entity, tested directly.
 
 Created and maintained by Nori.

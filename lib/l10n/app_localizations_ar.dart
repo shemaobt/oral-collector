@@ -532,7 +532,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectSettings_updated => 'تم تحديث المشروع';
 
   @override
+  String get projectSettings_edit => 'تعديل';
+
+  @override
+  String get projectSettings_editTitle => 'تعديل المشروع';
+
+  @override
+  String get projectSettings_saveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
   String get projectSettings_team => 'الفريق';
+
+  @override
+  String get projectSettings_takeOutTitle => 'إخراج من الفريق؟';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return 'لن يرى $name المشروع بعد الآن.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return 'غادر $name الفريق';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => 'تعذّر الإخراج. حاول مرة أخرى.';
+
+  @override
+  String get projectSettings_teamEmpty => 'لا يوجد أحد في الفريق بعد.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (أنت)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'إخراج';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'إخراج $name من الفريق';
+  }
 
   @override
   String get projectSettings_removeMember => 'إزالة العضو';
@@ -610,6 +651,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_editDetails => 'تعديل التفاصيل';
+
+  @override
+  String get recording_editAudio => 'تعديل الصوت';
 
   @override
   String get recording_saveChanges => 'حفظ التغييرات';
@@ -1154,6 +1198,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_lookCloserGroup => 'عرض الموجة عن قرب';
 
   @override
+  String trim_cutStart(String time) {
+    return 'البداية $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'يبقى $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'النهاية $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => 'اسحب القرصين لحذف البداية أو النهاية.';
+
+  @override
+  String get trim_cutStartDisc => 'البداية: اسحب لحذف البداية';
+
+  @override
+  String get trim_cutEndDisc => 'النهاية: اسحب لحذف النهاية';
+
+  @override
   String trim_recordedOn(String date) {
     return 'سُجّل في $date';
   }
@@ -1219,11 +1287,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_accessFailed => 'تعذر الوصول إلى الملف المحدد';
-
-  @override
-  String import_pickError(String error) {
-    return 'خطأ في اختيار الملف: $error';
-  }
 
   @override
   String import_saveError(String error) {
@@ -1316,6 +1379,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_dropActive => 'حرر للاستيراد';
+
+  @override
+  String get import_pickFailed => 'تعذّر فتح الملفات.';
+
+  @override
+  String import_writeFailed(String name) {
+    return 'لم يُضَف $name.';
+  }
+
+  @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم يُفتح $count ملفًا: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      many: 'لم يُفتح $count ملفًا: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      few: 'لم تُفتح $count ملفات: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      two: 'لم يُفتح ملفان: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+      one: 'لم يُفتح ملف واحد: $names. استخدم MP3 أو WAV أو M4A أو OGG.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'لم يُفتح $count ملفًا: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      many:
+          'لم يُفتح $count ملفًا: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      few:
+          'لم تُفتح $count ملفات: $names. احفظها مرة أخرى بصيغة WAV عادية أو M4A.',
+      two: 'لم يُفتح ملفان: $names. احفظهما مرة أخرى بصيغة WAV عادية أو M4A.',
+      one: 'لم يُفتح $names. احفظه مرة أخرى بصيغة WAV عادية أو M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تجاوز $count ملفًا 2 GB: $names.',
+      many: 'تجاوز $count ملفًا 2 GB: $names.',
+      few: 'تجاوزت $count ملفات 2 GB: $names.',
+      two: 'تجاوز ملفان 2 GB: $names.',
+      one: 'تجاوز ملف واحد 2 GB: $names.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String import_rejectedTooLarge(int count, String names) {
@@ -2543,8 +2659,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_stageShortCompressing => 'الضغط';
 
   @override
-  String get recording_savingPleaseWait =>
-      'جارٍ حفظ تسجيلك — يرجى الانتظار لحظة.';
+  String get recording_savedQualityReduced =>
+      'تم الحفظ. ربما فقد الصوت بعض جودته.';
+
+  @override
+  String get recording_savingPleaseWait => 'جارٍ حفظ التسجيل. انتظر قليلاً.';
 
   @override
   String get profile_defaultMicrophone => 'الميكروفون الافتراضي';
@@ -3413,4 +3532,24 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'حول';
+
+  @override
+  String get recording_fileDetails => 'تفاصيل الملف';
+
+  @override
+  String get recording_recordedOn => 'تاريخ التسجيل';
+
+  @override
+  String get recording_part => 'الجزء';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index من $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'مقسّم من';
 }

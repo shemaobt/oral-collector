@@ -32,6 +32,7 @@ const _project = Project(
   languageId: 'l1',
   languageName: 'English',
   languageCode: 'en',
+  description: 'Old description',
 );
 
 class _FakeProjectRepository implements ProjectRepository {
@@ -62,7 +63,18 @@ class _FakeProjectNotifier extends ProjectNotifier {
     // rethrow.
     if (_failOnUpdate) {
       state = state.copyWith(error: const ServerException(statusCode: 500));
+      return;
     }
+    state = state.copyWith(
+      projects: [
+        _project.withDetails(
+          name: update.name ?? _project.name,
+          description: update.clearDescription
+              ? null
+              : update.description ?? _project.description,
+        ),
+      ],
+    );
   }
 }
 
@@ -70,8 +82,13 @@ class _FakeRoleNotifier extends RoleNotifier {
   @override
   RoleState build() => const RoleState();
 
+  _FakeRoleNotifier(this._manages);
+
+  final bool? _manages;
+
   @override
-  bool canManageProject(String projectId) => true;
+  bool canManageProject(String projectId) =>
+      _manages ?? super.canManageProject(projectId);
 
   @override
   Future<void> fetchRoleForProject(String projectId) async {}
@@ -90,40 +107,51 @@ class _FakeSyncNotifier extends SyncNotifier {
   SyncState build() => const SyncState(isOnline: true);
 }
 
-List<Override> _overrides({required bool failOnUpdate}) => [
-  syncNotifierProvider.overrideWith(_FakeSyncNotifier.new),
-  projectRepositoryProvider.overrideWithValue(_FakeProjectRepository()),
-  projectNotifierProvider.overrideWith(
-    () => _FakeProjectNotifier(failOnUpdate: failOnUpdate),
-  ),
-  roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
-  memberNotifierProvider.overrideWith(_FakeMemberNotifier.new),
-];
+List<Override> _overrides({required bool failOnUpdate, bool? manages = true}) =>
+    [
+      isPlatformAdminProvider.overrideWithValue(manages == null),
+      syncNotifierProvider.overrideWith(_FakeSyncNotifier.new),
+      projectRepositoryProvider.overrideWithValue(_FakeProjectRepository()),
+      projectNotifierProvider.overrideWith(
+        () => _FakeProjectNotifier(failOnUpdate: failOnUpdate),
+      ),
+      roleNotifierProvider.overrideWith(() => _FakeRoleNotifier(manages)),
+      memberNotifierProvider.overrideWith(_FakeMemberNotifier.new),
+    ];
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Future<void> _pumpPage(
+  WidgetTester tester, {
+  bool failOnUpdate = false,
+  bool? manages = true,
+}) async {
+  await pumpAtTextScale(
+    tester,
+    overrides: _overrides(failOnUpdate: failOnUpdate, manages: manages),
+    child: const ProjectSettingsScreen(projectId: 'p1'),
+  );
+  await _settle(tester);
+}
 
 Future<void> _pumpAndSave(
   WidgetTester tester, {
   required bool failOnUpdate,
+  String name = 'New Name',
+  String description = 'Old description',
 }) async {
-  await pumpAtTextScale(
-    tester,
-    overrides: _overrides(failOnUpdate: failOnUpdate),
-    child: const ProjectSettingsScreen(projectId: 'p1'),
-  );
-  // Let the deferred _fetchAll/_loadProject microtasks resolve and render form.
-  for (var i = 0; i < 5; i++) {
-    await tester.pump(const Duration(milliseconds: 50));
-  }
+  await _pumpPage(tester, failOnUpdate: failOnUpdate);
+  await tester.tap(find.text(_l10n.projectSettings_edit));
+  await _settle(tester);
 
-  // Editing the name enables the save button (AnimatedOpacity 0 -> 1).
-  await tester.enterText(find.byType(TextFormField).first, 'New Name');
-  await tester.pump(const Duration(milliseconds: 300));
-
-  await tester.tap(
-    find.widgetWithText(ElevatedButton, _l10n.projectSettings_saveChanges),
-  );
-  for (var i = 0; i < 5; i++) {
-    await tester.pump(const Duration(milliseconds: 50));
-  }
+  await tester.enterText(find.byType(TextFormField).first, name);
+  await tester.enterText(find.byType(TextFormField).last, description);
+  await tester.tap(find.text(_l10n.common_save));
+  await _settle(tester);
 }
 
 void main() {
@@ -132,15 +160,53 @@ void main() {
     (tester) async {
       await _pumpAndSave(tester, failOnUpdate: true);
 
-      expect(find.text(_l10n.error_serverFailure), findsOneWidget);
+      expect(find.text(_l10n.projectSettings_saveFailed), findsOneWidget);
       expect(find.text(_l10n.projectSettings_updated), findsNothing);
     },
   );
+
+  testWidgets('a refused save keeps what was typed and the page its name', (
+    tester,
+  ) async {
+    await _pumpAndSave(
+      tester,
+      failOnUpdate: true,
+      description: 'New description',
+    );
+
+    expect(find.text(_l10n.projectSettings_editTitle), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'New Name'), findsOneWidget);
+    expect(
+      find.widgetWithText(TextFormField, 'New description'),
+      findsOneWidget,
+    );
+    expect(find.text('Original Name'), findsOneWidget);
+  });
+
+  testWidgets('an emptied description leaves the page', (tester) async {
+    await _pumpAndSave(tester, failOnUpdate: false, description: '');
+
+    expect(find.text('New Name'), findsOneWidget);
+    expect(find.text('Old description'), findsNothing);
+  });
+
+  testWidgets('a platform admin finds «Editar»', (tester) async {
+    await _pumpPage(tester, manages: null);
+
+    expect(find.text(_l10n.projectSettings_edit), findsOneWidget);
+  });
+
+  testWidgets('a member finds no «Editar»', (tester) async {
+    await _pumpPage(tester, manages: false);
+
+    expect(find.text('Original Name'), findsOneWidget);
+    expect(find.text(_l10n.projectSettings_edit), findsNothing);
+  });
 
   testWidgets('save success surfaces the updated confirmation', (tester) async {
     await _pumpAndSave(tester, failOnUpdate: false);
 
     expect(find.text(_l10n.projectSettings_updated), findsOneWidget);
-    expect(find.text(_l10n.error_serverFailure), findsNothing);
+    expect(find.text(_l10n.projectSettings_saveFailed), findsNothing);
   });
 }

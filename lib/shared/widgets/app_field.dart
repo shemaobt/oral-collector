@@ -28,6 +28,7 @@ class AppField extends StatelessWidget {
     this.minLines,
     this.maxLines = 1,
     this.onCard = false,
+    this.lineHeight,
   });
 
   final TextEditingController? controller;
@@ -51,6 +52,7 @@ class AppField extends StatelessWidget {
   final int? minLines;
   final int maxLines;
   final bool onCard;
+  final double? lineHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +70,7 @@ class AppField extends StatelessWidget {
           : theme,
       child: TextFormField(
         controller: controller,
+        style: lineHeight == null ? null : TextStyle(height: lineHeight),
         validator: validator,
         onChanged: onChanged,
         onFieldSubmitted: onFieldSubmitted,
