@@ -1540,9 +1540,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_photoFailed => '사진을 바꾸지 못했어요. 다시 시도해 주세요.';
 
   @override
-  String get profile_syncStorage => '동기화 및 저장소';
-
-  @override
   String get profile_about => '정보';
 
   @override
@@ -1639,27 +1636,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_language => '언어';
 
   @override
-  String get profile_online => '온라인';
-
-  @override
-  String get profile_offline => '오프라인';
-
-  @override
   String profile_lastSync(String time) {
     return '마지막 동기화: $time';
-  }
-
-  @override
-  String get profile_neverSynced => '동기화한 적 없음';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count개 대기 중';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return '동기화 중... $percent%';
   }
 
   @override
@@ -1695,13 +1673,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_wifiOnly => 'Wi-Fi에서만 업로드';
 
   @override
-  String get profile_wifiOnlySubtitle => '모바일 데이터를 통한 업로드 방지';
-
-  @override
   String get profile_autoRemove => '보낸 녹음은 기기에서 삭제';
-
-  @override
-  String get profile_autoRemoveSubtitle => '업로드 성공 후 로컬 파일 삭제';
 
   @override
   String get profile_clearCache => '지금 공간 확보';
@@ -1732,9 +1704,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_freeUp => '확보';
 
   @override
-  String get profile_clearCacheSubtitle => '서버에 이미 있는 로컬 사본 삭제';
-
-  @override
   String get profile_invitations => '초대';
 
   @override
@@ -1754,15 +1723,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_accept => '수락';
-
-  @override
-  String get profile_storage => '저장소';
-
-  @override
-  String get profile_status => '상태';
-
-  @override
-  String get profile_pendingLabel => '대기 중';
 
   @override
   String get admin_title => '관리자 대시보드';

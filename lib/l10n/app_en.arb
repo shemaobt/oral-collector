@@ -903,7 +903,6 @@
   "profile_nameUpdated": "Name updated",
   "profile_uploadingPhoto": "Uploading photo",
   "profile_photoFailed": "Couldn't change the photo. Try again.",
-  "profile_syncStorage": "Sync & Storage",
   "profile_about": "About",
   "profile_appVersion": "App version",
   "profile_byShema": "Oral Collector by Shema",
@@ -963,30 +962,11 @@
   },
   "profile_inviteDeclined": "Invite declined",
   "profile_language": "Language",
-  "profile_online": "Online",
-  "profile_offline": "Offline",
   "profile_lastSync": "Last sync: {time}",
   "@profile_lastSync": {
     "placeholders": {
       "time": {
         "type": "String"
-      }
-    }
-  },
-  "profile_neverSynced": "Never synced",
-  "profile_pendingCount": "{count} pending",
-  "@profile_pendingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profile_syncingProgress": "Syncing... {percent}%",
-  "@profile_syncingProgress": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
       }
     }
   },
@@ -1010,9 +990,7 @@
   "profile_allSent": "All sent",
   "profile_syncNow": "Sync Now",
   "profile_wifiOnly": "Upload on Wi-Fi only",
-  "profile_wifiOnlySubtitle": "Prevent uploads over cellular data",
   "profile_autoRemove": "Delete from the device what has been sent",
-  "profile_autoRemoveSubtitle": "Delete local files after successful upload",
   "profile_clearCache": "Free up space now",
   "profile_device": "Device",
   "profile_deviceSpace": "Space on the device",
@@ -1035,7 +1013,6 @@
   "profile_freeSpaceUnknown": "Free space",
   "profile_cannotMeasure": "Could not measure it now",
   "profile_freeUp": "Free up",
-  "profile_clearCacheSubtitle": "Delete the local copies the server already has",
   "profile_invitations": "Invitations",
   "profile_refreshInvitations": "Refresh invitations",
   "profile_noInvitations": "No pending invitations",
@@ -1043,9 +1020,6 @@
   "profile_roleMember": "Role: Member",
   "profile_decline": "Decline",
   "profile_accept": "Accept",
-  "profile_storage": "Storage",
-  "profile_status": "Status",
-  "profile_pendingLabel": "Pending",
   "admin_title": "Admin Dashboard",
   "admin_overview": "Overview",
   "admin_projects": "Projects",

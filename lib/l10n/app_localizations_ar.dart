@@ -1604,9 +1604,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_photoFailed => 'تعذّر تغيير الصورة. حاول مرة أخرى.';
 
   @override
-  String get profile_syncStorage => 'المزامنة والتخزين';
-
-  @override
   String get profile_about => 'حول';
 
   @override
@@ -1716,27 +1713,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_language => 'اللغة';
 
   @override
-  String get profile_online => 'متصل';
-
-  @override
-  String get profile_offline => 'غير متصل';
-
-  @override
   String profile_lastSync(String time) {
     return 'آخر مزامنة: $time';
-  }
-
-  @override
-  String get profile_neverSynced => 'لم تتم المزامنة أبداً';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count قيد الانتظار';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return 'جارٍ المزامنة... $percent٪';
   }
 
   @override
@@ -1782,14 +1760,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_wifiOnly => 'الرفع عبر Wi-Fi فقط';
 
   @override
-  String get profile_wifiOnlySubtitle => 'منع الرفع عبر بيانات الجوال';
-
-  @override
   String get profile_autoRemove => 'حذف ما أُرسل من الجهاز';
-
-  @override
-  String get profile_autoRemoveSubtitle =>
-      'حذف الملفات المحلية بعد الرفع الناجح';
 
   @override
   String get profile_clearCache => 'تحرير المساحة الآن';
@@ -1820,10 +1791,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_freeUp => 'تحرير';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'حذف النسخ المحلية التي يمتلكها الخادم بالفعل';
-
-  @override
   String get profile_invitations => 'الدعوات';
 
   @override
@@ -1843,15 +1810,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_accept => 'قبول';
-
-  @override
-  String get profile_storage => 'التخزين';
-
-  @override
-  String get profile_status => 'الحالة';
-
-  @override
-  String get profile_pendingLabel => 'قيد الانتظار';
 
   @override
   String get admin_title => 'لوحة المشرف';

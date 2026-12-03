@@ -1599,9 +1599,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'फ़ोटो बदली नहीं जा सकी। फिर से कोशिश करें।';
 
   @override
-  String get profile_syncStorage => 'सिंक और संग्रहण';
-
-  @override
   String get profile_about => 'परिचय';
 
   @override
@@ -1702,27 +1699,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_language => 'भाषा';
 
   @override
-  String get profile_online => 'ऑनलाइन';
-
-  @override
-  String get profile_offline => 'ऑफ़लाइन';
-
-  @override
   String profile_lastSync(String time) {
     return 'अंतिम सिंक: $time';
-  }
-
-  @override
-  String get profile_neverSynced => 'कभी सिंक नहीं हुआ';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count लंबित';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return 'सिंक हो रहा है... $percent%';
   }
 
   @override
@@ -1760,14 +1738,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_wifiOnly => 'केवल Wi-Fi पर अपलोड करें';
 
   @override
-  String get profile_wifiOnlySubtitle => 'मोबाइल डेटा पर अपलोड रोकें';
-
-  @override
   String get profile_autoRemove => 'भेजी जा चुकी रिकॉर्डिंग डिवाइस से हटाएँ';
-
-  @override
-  String get profile_autoRemoveSubtitle =>
-      'सफल अपलोड के बाद स्थानीय फ़ाइलें हटाएँ';
 
   @override
   String get profile_clearCache => 'अभी जगह खाली करें';
@@ -1798,10 +1769,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_freeUp => 'खाली करें';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'सर्वर के पास पहले से मौजूद स्थानीय प्रतियाँ हटाएँ';
-
-  @override
   String get profile_invitations => 'आमंत्रण';
 
   @override
@@ -1821,15 +1788,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profile_accept => 'स्वीकार';
-
-  @override
-  String get profile_storage => 'संग्रहण';
-
-  @override
-  String get profile_status => 'स्थिति';
-
-  @override
-  String get profile_pendingLabel => 'लंबित';
 
   @override
   String get admin_title => 'एडमिन डैशबोर्ड';

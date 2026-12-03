@@ -2684,12 +2684,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t change the photo. Try again.'**
   String get profile_photoFailed;
 
-  /// No description provided for @profile_syncStorage.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync & Storage'**
-  String get profile_syncStorage;
-
   /// No description provided for @profile_about.
   ///
   /// In en, this message translates to:
@@ -2822,41 +2816,11 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get profile_language;
 
-  /// No description provided for @profile_online.
-  ///
-  /// In en, this message translates to:
-  /// **'Online'**
-  String get profile_online;
-
-  /// No description provided for @profile_offline.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline'**
-  String get profile_offline;
-
   /// No description provided for @profile_lastSync.
   ///
   /// In en, this message translates to:
   /// **'Last sync: {time}'**
   String profile_lastSync(String time);
-
-  /// No description provided for @profile_neverSynced.
-  ///
-  /// In en, this message translates to:
-  /// **'Never synced'**
-  String get profile_neverSynced;
-
-  /// No description provided for @profile_pendingCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} pending'**
-  String profile_pendingCount(int count);
-
-  /// No description provided for @profile_syncingProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Syncing... {percent}%'**
-  String profile_syncingProgress(int percent);
 
   /// No description provided for @profile_send.
   ///
@@ -2894,23 +2858,11 @@ abstract class AppLocalizations {
   /// **'Upload on Wi-Fi only'**
   String get profile_wifiOnly;
 
-  /// No description provided for @profile_wifiOnlySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Prevent uploads over cellular data'**
-  String get profile_wifiOnlySubtitle;
-
   /// No description provided for @profile_autoRemove.
   ///
   /// In en, this message translates to:
   /// **'Delete from the device what has been sent'**
   String get profile_autoRemove;
-
-  /// No description provided for @profile_autoRemoveSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete local files after successful upload'**
-  String get profile_autoRemoveSubtitle;
 
   /// No description provided for @profile_clearCache.
   ///
@@ -2960,12 +2912,6 @@ abstract class AppLocalizations {
   /// **'Free up'**
   String get profile_freeUp;
 
-  /// No description provided for @profile_clearCacheSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete the local copies the server already has'**
-  String get profile_clearCacheSubtitle;
-
   /// No description provided for @profile_invitations.
   ///
   /// In en, this message translates to:
@@ -3007,24 +2953,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accept'**
   String get profile_accept;
-
-  /// No description provided for @profile_storage.
-  ///
-  /// In en, this message translates to:
-  /// **'Storage'**
-  String get profile_storage;
-
-  /// No description provided for @profile_status.
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get profile_status;
-
-  /// No description provided for @profile_pendingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending'**
-  String get profile_pendingLabel;
 
   /// No description provided for @admin_title.
   ///

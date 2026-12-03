@@ -1582,9 +1582,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_photoFailed => 'I no inap senisim piksa. Traim gen.';
 
   @override
-  String get profile_syncStorage => 'Singk na Storis';
-
-  @override
   String get profile_about => 'Tok piksa';
 
   @override
@@ -1684,27 +1681,8 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_language => 'Tokples';
 
   @override
-  String get profile_online => 'Onlain';
-
-  @override
-  String get profile_offline => 'Oflain';
-
-  @override
   String profile_lastSync(String time) {
     return 'Las singk: $time';
-  }
-
-  @override
-  String get profile_neverSynced => 'I no singk yet';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count i wet';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return 'Singkim... $percent%';
   }
 
   @override
@@ -1740,14 +1718,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_wifiOnly => 'Salim long Wi-Fi tasol';
 
   @override
-  String get profile_wifiOnlySubtitle => 'No ken salim long mobal data';
-
-  @override
   String get profile_autoRemove => 'Rausim long masin ol samting i go pinis';
-
-  @override
-  String get profile_autoRemoveSubtitle =>
-      'Rausim lokal fail bihain long i go antap pinis';
 
   @override
   String get profile_clearCache => 'Mekim spes nau';
@@ -1778,10 +1749,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_freeUp => 'Mekim spes';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Rausim ol lokal kopi we seva i gat pinis';
-
-  @override
   String get profile_invitations => 'Ol Invitesen';
 
   @override
@@ -1801,15 +1768,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_accept => 'Orait';
-
-  @override
-  String get profile_storage => 'Storis';
-
-  @override
-  String get profile_status => 'Stetas';
-
-  @override
-  String get profile_pendingLabel => 'I wet';
 
   @override
   String get admin_title => 'Admin Dasbot';

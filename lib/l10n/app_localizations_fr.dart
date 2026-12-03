@@ -1625,9 +1625,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de changer la photo. Réessayez.';
 
   @override
-  String get profile_syncStorage => 'Synchronisation et Stockage';
-
-  @override
   String get profile_about => 'À propos';
 
   @override
@@ -1731,27 +1728,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_language => 'Langue';
 
   @override
-  String get profile_online => 'En ligne';
-
-  @override
-  String get profile_offline => 'Hors ligne';
-
-  @override
   String profile_lastSync(String time) {
     return 'Dernière synchronisation : $time';
-  }
-
-  @override
-  String get profile_neverSynced => 'Jamais synchronisé';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count en attente';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return 'Synchronisation... $percent%';
   }
 
   @override
@@ -1789,16 +1767,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_wifiOnly => 'Téléverser uniquement en Wi-Fi';
 
   @override
-  String get profile_wifiOnlySubtitle =>
-      'Empêcher les téléversements via les données mobiles';
-
-  @override
   String get profile_autoRemove =>
       'Supprimer de l\'appareil ce qui a été envoyé';
-
-  @override
-  String get profile_autoRemoveSubtitle =>
-      'Supprimer les fichiers locaux après un téléversement réussi';
 
   @override
   String get profile_clearCache => 'Libérer de l\'espace maintenant';
@@ -1829,10 +1799,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_freeUp => 'Libérer';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Supprimer les copies locales que le serveur possède déjà';
-
-  @override
   String get profile_invitations => 'Invitations';
 
   @override
@@ -1852,15 +1818,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profile_accept => 'Accepter';
-
-  @override
-  String get profile_storage => 'Stockage';
-
-  @override
-  String get profile_status => 'Statut';
-
-  @override
-  String get profile_pendingLabel => 'En attente';
 
   @override
   String get admin_title => 'Tableau de Bord Admin';

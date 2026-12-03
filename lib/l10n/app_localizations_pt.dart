@@ -1606,9 +1606,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não deu para trocar a foto. Tente de novo.';
 
   @override
-  String get profile_syncStorage => 'Sincronização e Armazenamento';
-
-  @override
   String get profile_about => 'Sobre';
 
   @override
@@ -1709,27 +1706,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_language => 'Idioma';
 
   @override
-  String get profile_online => 'Online';
-
-  @override
-  String get profile_offline => 'Offline';
-
-  @override
   String profile_lastSync(String time) {
     return 'Último envio $time';
-  }
-
-  @override
-  String get profile_neverSynced => 'Nunca sincronizado';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count pendente(s)';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return 'Sincronizando... $percent%';
   }
 
   @override
@@ -1767,14 +1745,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_wifiOnly => 'Enviar só no Wi-Fi';
 
   @override
-  String get profile_wifiOnlySubtitle => 'Impedir envios por dados móveis';
-
-  @override
   String get profile_autoRemove => 'Apagar do aparelho o que já foi enviado';
-
-  @override
-  String get profile_autoRemoveSubtitle =>
-      'Excluir arquivos locais após envio bem-sucedido';
 
   @override
   String get profile_clearCache => 'Liberar espaço agora';
@@ -1805,10 +1776,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_freeUp => 'Liberar';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Excluir as cópias locais que o servidor já tem';
-
-  @override
   String get profile_invitations => 'Convites';
 
   @override
@@ -1828,15 +1795,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profile_accept => 'Aceitar';
-
-  @override
-  String get profile_storage => 'Armazenamento';
-
-  @override
-  String get profile_status => 'Status';
-
-  @override
-  String get profile_pendingLabel => 'Pendente';
 
   @override
   String get admin_title => 'Painel do Admin';
