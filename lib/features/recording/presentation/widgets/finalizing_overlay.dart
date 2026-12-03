@@ -10,20 +10,11 @@ import '../notifiers/recording_session_state.dart';
 class FinalizingOverlay extends StatelessWidget {
   const FinalizingOverlay({
     super.key,
-    required this.stage,
+    required this.errorKind,
     required this.onDiscard,
-    this.hasError = false,
-    this.degraded = false,
-    this.errorKind,
   });
 
-  final FinalizationStage stage;
-  final bool hasError;
-  final bool degraded;
-
-  /// Drives the body copy. Without it the screen falls back to the
-  /// missing-segments wording, which is only true on the native path.
-  final FinalizationErrorKind? errorKind;
+  final FinalizationErrorKind errorKind;
   final VoidCallback onDiscard;
 
   @override
@@ -32,14 +23,12 @@ class FinalizingOverlay extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
-    final semanticsLabel = hasError
-        ? '${l10n.recording_finalizationFailed}. ${_errorBody(l10n, errorKind)}'
-        : _stageText(l10n, stage);
-
     return Semantics(
       container: true,
       liveRegion: true,
-      label: semanticsLabel,
+      label:
+          '${l10n.recording_finalizationFailed}. '
+          '${_errorBody(l10n, errorKind)}',
       child: SizedBox.expand(
         child: ColoredBox(
           color: colors.background,
@@ -49,73 +38,18 @@ class FinalizingOverlay extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                   horizontal: SpacingScale.s32,
                 ),
-                child: hasError
-                    ? _ErrorContent(
-                        colors: colors,
-                        theme: theme,
-                        l10n: l10n,
-                        errorKind: errorKind,
-                        onDiscard: onDiscard,
-                      )
-                    : _ProgressContent(
-                        colors: colors,
-                        theme: theme,
-                        l10n: l10n,
-                        stage: stage,
-                        degraded: degraded,
-                      ),
+                child: _ErrorContent(
+                  colors: colors,
+                  theme: theme,
+                  l10n: l10n,
+                  errorKind: errorKind,
+                  onDiscard: onDiscard,
+                ),
               ),
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ProgressContent extends StatelessWidget {
-  const _ProgressContent({
-    required this.colors,
-    required this.theme,
-    required this.l10n,
-    required this.stage,
-    required this.degraded,
-  });
-
-  final AppColorSet colors;
-  final ThemeData theme;
-  final AppLocalizations l10n;
-  final FinalizationStage stage;
-  final bool degraded;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: SpacingScale.s28,
-          height: SpacingScale.s28,
-          child: CircularProgressIndicator(
-            strokeWidth: 2.5,
-            color: colors.accent,
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s20),
-        Text(
-          _stageText(l10n, stage),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyLarge?.copyWith(color: colors.foreground),
-        ),
-        if (degraded) ...[
-          const SizedBox(height: SpacingScale.s8),
-          Text(
-            l10n.recording_finalizationDegradedHint,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.secondary),
-          ),
-        ],
-      ],
     );
   }
 }
@@ -132,7 +66,7 @@ class _ErrorContent extends StatelessWidget {
   final AppColorSet colors;
   final ThemeData theme;
   final AppLocalizations l10n;
-  final FinalizationErrorKind? errorKind;
+  final FinalizationErrorKind errorKind;
   final VoidCallback onDiscard;
 
   @override
@@ -168,7 +102,7 @@ class _ErrorContent extends StatelessWidget {
   }
 }
 
-String _errorBody(AppLocalizations l10n, FinalizationErrorKind? kind) {
+String _errorBody(AppLocalizations l10n, FinalizationErrorKind kind) {
   switch (kind) {
     case FinalizationErrorKind.noAudio:
       return l10n.recording_finalizationFailedBodyNoAudio;
@@ -184,20 +118,6 @@ String _errorBody(AppLocalizations l10n, FinalizationErrorKind? kind) {
     case FinalizationErrorKind.finalizationFailed:
       return l10n.recording_finalizationFailedBodyPipeline;
     case FinalizationErrorKind.noSegments:
-    case null:
       return l10n.recording_finalizationFailedBody;
-  }
-}
-
-String _stageText(AppLocalizations l10n, FinalizationStage stage) {
-  switch (stage) {
-    case FinalizationStage.finalizing:
-      return l10n.recording_finalizing;
-    case FinalizationStage.combiningSegments:
-      return l10n.recording_combiningSegments;
-    case FinalizationStage.compressingAudio:
-      return l10n.recording_compressingAudio;
-    case FinalizationStage.idle:
-      return '';
   }
 }

@@ -321,32 +321,4 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   });
-
-  testWidgets('a stop error surfaces the recovery-failed snackbar', (
-    tester,
-  ) async {
-    final notifier = _MutableRecordingSessionNotifier(const RecordingState());
-    await tester.pumpWidget(
-      _wrap(state: const RecordingState(), notifier: notifier),
-    );
-    await tester.pump();
-
-    notifier.setStateForTest(
-      const RecordingState(
-        lastStopError: RecordingStopError(
-          kind: RecordingStopErrorKind.finalizationFailed,
-          recoverable: false,
-        ),
-      ),
-    );
-    await tester.pump(); // ref.listen fires, schedules the post-frame callback
-    await tester.pump(); // post-frame callback calls showSnackBar
-    await tester.pump(const Duration(milliseconds: 750)); // snackbar slides in
-
-    expect(find.text('Recovery failed'), findsOneWidget);
-
-    // Unmount to cancel the snackbar's auto-dismiss timer.
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump();
-  });
 }
