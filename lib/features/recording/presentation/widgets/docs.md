@@ -101,8 +101,8 @@ Path: @/lib/features/recording/presentation/widgets
   edit sheet fixes it (see [/lib/features/sync/docs.md](../../../sync/docs.md)).
 - The file-import surfaces gate on the same predicate through
   [../file_import_validation.dart](../file_import_validation.dart):
-  `isImportEntryValid` folds the description rule in beside genre / register /
-  subcategory, and `descriptionErrorText` renders the one message both layouts
+  `isImportEntryValid` is the description rule alone, and
+  `descriptionErrorText` renders the one message both layouts
   show. `FileMetadataCard` (narrow) and the `FileMetadataEditor` data table
   (wide) each hang it off the description field's `errorText`, gated on the
   same `hasError` flag the classification fields already use — so the message

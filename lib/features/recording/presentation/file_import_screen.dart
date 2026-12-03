@@ -3,7 +3,6 @@ import 'dart:async';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -101,11 +100,11 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       final initial = widget.initialFiles;
       if (initial != null && initial.isNotEmpty) {
         _handleDrop(initial);
-      } else if (kIsWeb) {
-        _pickFile();
       }
     });
   }
+
+  bool get _onWeb => ref.read(isWebPlatformProvider);
 
   @override
   void dispose() {
@@ -123,7 +122,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       final candidates = <_Candidate>[];
       final unread = <RejectedFile>[];
 
-      if (kIsWeb) {
+      if (_onWeb) {
         final sources = await web_picker.pickAudioFiles(
           allowedExtensions: kSupportedAudioExtensions.toList(),
           multiple: true,
@@ -318,7 +317,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _isAnalyzing = false;
     });
     _showRejections(rejected);
-    if (!kIsWeb && newEntries.isNotEmpty) await _save();
+    if (!_onWeb && newEntries.isNotEmpty) await _save();
   }
 
   void _showRejections(List<RejectedFile> rejected) {
@@ -337,8 +336,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     }
   }
 
-  bool _isEntryValid(FileImportEntry e) =>
-      isImportEntryValid(e, ref.read(genreNotifierProvider).genres);
+  bool _isEntryValid(FileImportEntry e) => isImportEntryValid(e);
 
   void _clearErrorIfResolved(FileImportEntry e) {
     if (!_errorEntryIds.contains(e.id)) return;
@@ -524,6 +522,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             repo: repo,
             uploader: uploader,
             compress: compress,
+            onWeb: onWeb,
             onDetailsNotSaved: () => notice.show(
               l10n.recording_updateFailed,
               tone: QuickNoticeTone.failed,
@@ -551,7 +550,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         return;
       }
 
-      if (!kIsWeb) {
+      if (!onWeb) {
         unawaited(sync.processQueue());
         final firstId = _recordingIds[entries.first.id];
         notice.show(
@@ -575,13 +574,14 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     required LocalRecordingRepository repo,
     required DirectRecordingUploader uploader,
     required Future<bool> Function(String input, String output) compress,
+    required bool onWeb,
     required void Function() onDetailsNotSaved,
   }) async {
     String savedFilePath = entry.path;
     int fileSizeBytes = entry.sizeBytes;
     String format = entry.format;
 
-    if (kIsWeb) {
+    if (onWeb) {
       final source = entry.source;
       if (source == null || source.length <= 0) {
         throw Exception('Import "${entry.fileName}" has no source');
@@ -602,11 +602,11 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         onDetailsNotSaved: onDetailsNotSaved,
         meta: DirectUploadMetadata(
           projectId: projectId,
-          genreId: entry.genreId!,
+          genreId: entry.genreId ?? kUnclassifiedGenreId,
           subcategoryId:
               entry.subcategoryId != null && entry.subcategoryId!.isNotEmpty
               ? entry.subcategoryId!
-              : 'unclassified',
+              : kUnclassifiedSubcategoryId,
           registerId: entry.registerId,
           storytellerId: entry.storytellerId,
           userId: currentUserId,
@@ -698,7 +698,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         onFilesDropped: _handleDrop,
         enabled: !_isSaving && !_isAnalyzing,
         hoverLabel: l10n.import_dropHint,
-        child: !kIsWeb || _entries.isEmpty || _isAnalyzing
+        child: !_onWeb || _entries.isEmpty || _isAnalyzing
             ? _buildPickingState()
             : FileMetadataEditor(
                 entries: _entries,
