@@ -16,6 +16,7 @@ import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../auth/data/providers/role_provider.dart';
+import '../../home/presentation/widgets/home_not_loaded.dart';
 import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
 import '../../recording/presentation/notifiers/recordings_list_state.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -52,6 +53,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
 
   int _load = 0;
   bool _asking = false;
+  bool _failed = false;
 
   Project? _heldIn(List<Project> projects) =>
       projects.where((p) => p.id == widget.projectId).firstOrNull;
@@ -81,7 +83,10 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
 
   Future<void> _loadProject() async {
     final load = ++_load;
-    setState(() => _asking = true);
+    setState(() {
+      _asking = true;
+      _failed = false;
+    });
     final repo = ref.read(projectRepositoryProvider);
     try {
       final project = await repo.getProject(widget.projectId);
@@ -117,7 +122,10 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       await ref.read(projectNotifierProvider.notifier).holdFromServer(enriched);
     } on Exception catch (e) {
       if (!mounted || load != _load) return;
-      setState(() => _asking = false);
+      setState(() {
+        _asking = false;
+        _failed = true;
+      });
       showErrorNotice(context, e);
     }
   }
@@ -250,18 +258,22 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
                   children: [
                     _backRow(context),
                     const SizedBox(height: 18),
-                    if (shown == null) ...const [
-                      ProjectStillHead(),
-                      SizedBox(height: 18),
-                      ProjectStillNumbers(),
-                    ] else
-                      ..._held(context, l10n, shown, isManager),
-                    const SizedBox(height: SpacingScale.s28),
-                    MemberList(
-                      projectId: widget.projectId,
-                      canManage: isManager,
-                      onInvite: _showInviteDialog,
-                    ),
+                    if (shown == null && _failed)
+                      HomeNotLoaded(onRetry: _askServer)
+                    else ...[
+                      if (shown == null) ...const [
+                        ProjectStillHead(),
+                        SizedBox(height: 18),
+                        ProjectStillNumbers(),
+                      ] else
+                        ..._held(context, l10n, shown, isManager),
+                      const SizedBox(height: SpacingScale.s28),
+                      MemberList(
+                        projectId: widget.projectId,
+                        canManage: isManager,
+                        onInvite: _showInviteDialog,
+                      ),
+                    ],
                   ],
                 ),
         ),

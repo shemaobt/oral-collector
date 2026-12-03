@@ -253,6 +253,25 @@ void main() {
     expect(find.text('Held Name'), findsOneWidget);
   });
 
+  testWidgets('nothing held and a failed read: says so, retry loads', (
+    tester,
+  ) async {
+    _repo.unreachable = true;
+    await _pump(tester, held: false);
+
+    expect(find.text('Não deu para carregar o projeto.'), findsOneWidget);
+    expect(find.byType(StillRows), findsNothing);
+    expect(find.text(_offlineTitle), findsNothing);
+
+    _repo.unreachable = false;
+    await tester.tap(find.text(_retry));
+    await _settle(tester);
+
+    expect(find.text('Held Name'), findsOneWidget);
+    expect(find.text('Não deu para carregar o projeto.'), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('nothing held and the server silent: still shapes', (
     tester,
   ) async {
