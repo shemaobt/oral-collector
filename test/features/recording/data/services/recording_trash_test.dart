@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -129,6 +130,38 @@ void main() {
     expect(found, isTrue);
     expect([for (final p in paths) File(p).readAsBytesSync()], bytes);
     expect(trashed(), isEmpty);
+  });
+
+  test('a recording discarded twice at once is given back whole', () async {
+    final paths = await seedSession(anchor: '${docs.path}/final_s1.m4a');
+    final bytes = [for (final p in paths) File(p).readAsBytesSync()];
+
+    await Future.wait([
+      RecordingTrash.putRecordingInTrash(sessions, 's1'),
+      RecordingTrash.putRecordingInTrash(sessions, 's1'),
+    ]);
+    final found = await RecordingTrash.giveBackRecording(sessions, 's1');
+
+    expect(found, isTrue);
+    expect([for (final p in paths) File(p).readAsBytesSync()], bytes);
+    expect([await status(), trashed()], ['completed', isEmpty]);
+  });
+
+  test('a second discard arriving after the audio moved still lets the '
+      'first be given back whole', () async {
+    final held = _HeldDiscard(db);
+    final paths = await seedSession(anchor: '${docs.path}/final_s1.m4a');
+    final bytes = [for (final p in paths) File(p).readAsBytesSync()];
+
+    final first = RecordingTrash.putRecordingInTrash(held, 's1');
+    await held.reached.future;
+    final second = RecordingTrash.putRecordingInTrash(held, 's1');
+    held.release.complete();
+    await Future.wait([first, second]);
+    final found = await RecordingTrash.giveBackRecording(sessions, 's1');
+
+    expect(found, isTrue);
+    expect([for (final p in paths) File(p).readAsBytesSync()], bytes);
   });
 
   for (final before in ['active', 'crashed', 'completed']) {
@@ -424,4 +457,18 @@ class _Reported extends NoopErrorReporter {
     Map<String, Object?>? context,
     ErrorLevel level = ErrorLevel.error,
   }) => errors.add(error);
+}
+
+class _HeldDiscard extends RecordingSessionRepository {
+  _HeldDiscard(super.db);
+
+  final reached = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<void> markDiscarded(String sessionId) async {
+    if (!reached.isCompleted) reached.complete();
+    await release.future;
+    return super.markDiscarded(sessionId);
+  }
 }
