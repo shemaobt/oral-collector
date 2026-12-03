@@ -459,34 +459,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_selectLanguageTitle => '언어';
 
   @override
-  String get project_addLanguageTitle => '언어 추가';
+  String get project_addLanguageTitle => '새 언어';
 
   @override
-  String get project_addLanguageSubtitle => '찾는 언어가 없나요? 여기에서 추가하세요.';
+  String get project_addLanguageSubtitle => '언어를 찾지 못했나요? 이름과 코드를 입력하세요.';
 
   @override
-  String get project_languageName => '언어 이름';
+  String get project_languageName => '이름';
 
   @override
   String get project_languageNameHint => '예: 코스라에어';
 
   @override
-  String get project_languageNameRequired => '이름은 필수입니다';
+  String get project_languageNameRequired => '언어 이름을 입력하세요.';
 
   @override
-  String get project_languageCode => '언어 코드';
+  String get project_languageCode => '코드';
 
   @override
-  String get project_languageCodeHint => '예: kos (ISO 639-3)';
+  String get project_languageCodeHint => '예: kos';
 
   @override
-  String get project_languageCodeRequired => '코드는 필수입니다';
+  String get project_languageCodeHelp => '1~3글자.';
 
   @override
-  String get project_languageCodeTooLong => '코드는 1~3자여야 합니다';
+  String get project_languageCodeRequired => '코드를 입력하세요.';
 
   @override
-  String get project_addLanguage => '언어 추가';
+  String get project_languageCodeTooLong => '코드는 1~3글자입니다.';
+
+  @override
+  String get project_addLanguage => '추가';
 
   @override
   String get project_noLanguagesFound => '해당 이름의 언어가 없습니다.';
@@ -722,6 +725,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return '어떤 종류의 $genre인가요?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => '말투는 어땠나요?';
 
   @override
   String get saveForm_saved => '저장됨';
@@ -1603,6 +1609,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String profile_syncingProgress(int percent) {
     return '동기화 중... $percent%';
   }
+
+  @override
+  String get profile_send => '보내기';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 보내기 대기 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개 보내는 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => '모두 보냄';
 
   @override
   String get profile_syncNow => '지금 동기화';
@@ -2663,7 +2695,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_editTitle => '화자 편집';
 
   @override
-  String get storyteller_speakerName => '화자 이름';
+  String get storyteller_speakerName => '이름';
 
   @override
   String get storyteller_sex => '성별';
@@ -2675,24 +2707,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_sexFemale => '여성';
 
   @override
-  String get storyteller_age => '나이';
+  String get storyteller_age => '나이 (선택)';
 
   @override
-  String get storyteller_location => '위치';
+  String get storyteller_location => '장소 (선택)';
 
   @override
-  String get storyteller_dialect => '방언';
+  String get storyteller_dialect => '방언 (선택)';
 
   @override
   String get storyteller_externalAcceptanceTitle => '외부 수락 확인';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      '이 화자에 대해 외부 수락 검증이 완료되었음을 확인합니다.';
+      '이 사람이 서명한 동의서 또는 말로 하고 녹음한 동의를 통해 녹음에 동의했음을 확인합니다.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      '화자를 등록하기 전에 프로젝트 관리자는 앱 외부에서 화자의 동의를 받아야 합니다(예: 서명된 동의서 또는 녹음된 구두 동의). 이 체크박스는 해당 단계가 완료되었음을 기록합니다.';
+      '녹음하기 전에 당사자의 동의를 구하세요. 서명한 동의서나, 소리 내어 말하고 녹음한 동의가 필요합니다. 그 기록은 프로젝트를 맡은 사람에게 보관하세요.';
 
   @override
   String get storyteller_createRequiresConnection => '화자를 생성하려면 인터넷 연결이 필요합니다.';
@@ -2746,7 +2778,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_reassign => '재지정';
 
   @override
-  String get storyteller_ageValidator => '1에서 120 사이의 나이를 입력하세요';
+  String get storyteller_ageValidator => '1에서 120 사이의 나이를 입력하세요.';
+
+  @override
+  String get storyteller_howToRecordConsent => '동의를 기록하는 방법';
+
+  @override
+  String get storyteller_gotIt => '확인';
+
+  @override
+  String get storyteller_dialectHint => '예: 파라나의 카잉강어';
 
   @override
   String storyteller_ageYearsShort(int age) {

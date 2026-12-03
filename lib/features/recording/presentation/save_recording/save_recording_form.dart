@@ -27,6 +27,7 @@ import '../notifiers/recording_session_state.dart';
 import '../widgets/para_salvar_sheet.dart';
 import '../widgets/undo_discard.dart';
 import 'genre_step.dart';
+import 'register_step.dart';
 import 'save_recording_notifier.dart';
 import 'save_step_frame.dart';
 import 'subcategory_step.dart';
@@ -191,16 +192,18 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _chooseGenre(BuildContext step, Genre genre) async {
-    if (genre.subcategories.isEmpty) {
-      await _classify(step, genreId: genre.id);
-      return;
-    }
-    ref.read(saveRecordingProvider(widget.target).notifier).pickGenre(genre.id);
     final name = localizedGenreName(
       AppLocalizations.of(step),
       genre.name,
       id: genre.id,
     );
+    if (genre.subcategories.isEmpty) {
+      if (await _classify(step, genreId: genre.id) && step.mounted) {
+        await _toRegister(step, said: name, genreId: genre.id);
+      }
+      return;
+    }
+    ref.read(saveRecordingProvider(widget.target).notifier).pickGenre(genre.id);
     await Navigator.of(step).push(
       MaterialPageRoute<void>(
         builder: (route) => Scaffold(
@@ -210,11 +213,26 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
             genreName: name,
             recording: _row('${_storytellerName()} · $name', saved: true),
             onBack: () => Navigator.of(route).pop(),
-            onChosen: (subcategory) => _classify(
-              route,
-              genreId: genre.id,
-              subcategoryId: subcategory.id,
-            ),
+            onChosen: (subcategory) async {
+              final said = localizedSubcategoryName(
+                AppLocalizations.of(route),
+                subcategory.name,
+                id: subcategory.id,
+              );
+              if (await _classify(
+                    route,
+                    genreId: genre.id,
+                    subcategoryId: subcategory.id,
+                  ) &&
+                  route.mounted) {
+                await _toRegister(
+                  route,
+                  said: said,
+                  genreId: genre.id,
+                  subcategoryId: subcategory.id,
+                );
+              }
+            },
             later: _laterSavedButton(route),
           ),
         ),
@@ -222,25 +240,59 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     );
   }
 
-  Future<void> _classify(
+  Future<void> _toRegister(
+    BuildContext step, {
+    required String said,
+    required String genreId,
+    String? subcategoryId,
+  }) => Navigator.of(step).push(
+    MaterialPageRoute<void>(
+      builder: (route) => Scaffold(
+        body: RegisterStep(
+          target: widget.target,
+          recording: _row('${_storytellerName()} · $said', saved: true),
+          onBack: () => Navigator.of(route).pop(),
+          onChosen: (register) async {
+            if (await _classify(
+              route,
+              genreId: genreId,
+              subcategoryId: subcategoryId,
+              registerId: register.id,
+            )) {
+              _leaveSaved();
+            }
+          },
+          later: _laterSavedButton(route),
+        ),
+      ),
+    ),
+  );
+
+  Future<bool> _classify(
     BuildContext step, {
     required String genreId,
     String? subcategoryId,
+    String? registerId,
   }) async {
     final failed = AppLocalizations.of(step).recording_updateFailed;
     final outcome = await ref
         .read(saveRecordingProvider(widget.target).notifier)
-        .classify(genreId: genreId, subcategoryId: subcategoryId);
+        .classify(
+          genreId: genreId,
+          subcategoryId: subcategoryId,
+          registerId: registerId,
+        );
     switch (outcome) {
       case RecordingMutationResult.success ||
           RecordingMutationResult.savedLocallyOnly:
-        _leaveSaved();
+        return true;
       case RecordingMutationResult.failed ||
           RecordingMutationResult.forbidden ||
           RecordingMutationResult.titleConflict:
         if (step.mounted) {
           showQuickNotice(step, failed, tone: QuickNoticeTone.failed);
         }
+        return false;
     }
   }
 

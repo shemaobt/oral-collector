@@ -89,6 +89,7 @@ class SyncEngineImpl implements SyncEngine {
   final Random _random = Random();
   bool _isProcessing = false;
   bool _createLeftEditsOwed = false;
+  DateTime? _lastSentAt;
 
   SyncEngineImpl({
     required LocalRecordingRepository recordingRepo,
@@ -115,6 +116,9 @@ class SyncEngineImpl implements SyncEngine {
 
   @override
   bool get isProcessing => _isProcessing;
+
+  @override
+  DateTime? get lastSentAt => _lastSentAt;
 
   bool _isWithinBackoffWindow(int retryCount, DateTime? lastRetryAt) {
     if (retryCount <= 0 || lastRetryAt == null) return false;
@@ -502,6 +506,7 @@ class SyncEngineImpl implements SyncEngine {
         gcsUrl,
         _sendTimeOf(confirmData) ?? _now(),
       );
+      _lastSentAt = _now();
 
       if (deleteAfterUpload && !kIsWeb) {
         await file_ops.deleteFile(resolvedPath);

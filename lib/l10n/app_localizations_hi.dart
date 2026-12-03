@@ -474,35 +474,37 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_selectLanguageTitle => 'भाषा';
 
   @override
-  String get project_addLanguageTitle => 'भाषा जोड़ें';
+  String get project_addLanguageTitle => 'नई भाषा';
 
   @override
-  String get project_addLanguageSubtitle =>
-      'आपकी भाषा नहीं मिल रही? यहाँ जोड़ें।';
+  String get project_addLanguageSubtitle => 'भाषा नहीं मिली? नाम और कोड लिखें।';
 
   @override
-  String get project_languageName => 'भाषा का नाम';
+  String get project_languageName => 'नाम';
 
   @override
   String get project_languageNameHint => 'जैसे कोसरायन';
 
   @override
-  String get project_languageNameRequired => 'नाम आवश्यक है';
+  String get project_languageNameRequired => 'भाषा का नाम लिखें।';
 
   @override
-  String get project_languageCode => 'भाषा कोड';
+  String get project_languageCode => 'कोड';
 
   @override
-  String get project_languageCodeHint => 'जैसे kos (ISO 639-3)';
+  String get project_languageCodeHint => 'जैसे: kos';
 
   @override
-  String get project_languageCodeRequired => 'कोड आवश्यक है';
+  String get project_languageCodeHelp => '1 से 3 अक्षर।';
 
   @override
-  String get project_languageCodeTooLong => 'कोड 1-3 अक्षरों का होना चाहिए';
+  String get project_languageCodeRequired => 'कोड लिखें।';
 
   @override
-  String get project_addLanguage => 'भाषा जोड़ें';
+  String get project_languageCodeTooLong => 'कोड 1 से 3 अक्षरों का होता है।';
+
+  @override
+  String get project_addLanguage => 'जोड़ें';
 
   @override
   String get project_noLanguagesFound => 'इस नाम की कोई भाषा नहीं।';
@@ -742,6 +744,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return '$genre का प्रकार कौन सा है?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'बोलने का ढंग कैसा था?';
 
   @override
   String get saveForm_saved => 'सहेजी गई';
@@ -1668,6 +1673,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String profile_syncingProgress(int percent) {
     return 'सिंक हो रहा है... $percent%';
   }
+
+  @override
+  String get profile_send => 'भेजना';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भेजे जाने की प्रतीक्षा में',
+      one: '$count भेजे जाने की प्रतीक्षा में',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग भेजी जा रही हैं',
+      one: '$count रिकॉर्डिंग भेजी जा रही है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'सब भेज दिया गया';
 
   @override
   String get profile_syncNow => 'अभी सिंक करें';
@@ -2780,7 +2813,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_editTitle => 'कथाकार संपादित करें';
 
   @override
-  String get storyteller_speakerName => 'वक्ता का नाम';
+  String get storyteller_speakerName => 'नाम';
 
   @override
   String get storyteller_sex => 'लिंग';
@@ -2792,24 +2825,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_sexFemale => 'महिला';
 
   @override
-  String get storyteller_age => 'आयु';
+  String get storyteller_age => 'आयु (वैकल्पिक)';
 
   @override
-  String get storyteller_location => 'स्थान';
+  String get storyteller_location => 'स्थान (वैकल्पिक)';
 
   @override
-  String get storyteller_dialect => 'बोली';
+  String get storyteller_dialect => 'बोली (वैकल्पिक)';
 
   @override
   String get storyteller_externalAcceptanceTitle => 'बाहरी स्वीकृति सत्यापन';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'मैं पुष्टि करता हूँ कि इस वक्ता के लिए बाहरी स्वीकृति सत्यापन किया गया है।';
+      'मेरी पुष्टि है कि इस व्यक्ति ने रिकॉर्ड किए जाने की सहमति दी है, हस्ताक्षरित प्रपत्र से या बोलकर रिकॉर्ड की गई सहमति से।';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'कथाकार को दर्ज करने से पहले, परियोजना प्रबंधक को ऐप के बाहर (उदाहरण के लिए, हस्ताक्षरित प्रपत्र या रिकॉर्ड की गई मौखिक सहमति के माध्यम से) वक्ता की सहमति प्राप्त करनी चाहिए। यह चेकबॉक्स दर्शाता है कि यह चरण पूरा हो गया है।';
+      'रिकॉर्ड करने से पहले व्यक्ति की सहमति माँगें: हस्ताक्षरित प्रपत्र, या ज़ोर से बोलकर रिकॉर्ड की गई सहमति। यह रिकॉर्ड परियोजना की देखभाल करने वाले के पास रखें।';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2867,7 +2900,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_reassign => 'पुनः असाइन करें';
 
   @override
-  String get storyteller_ageValidator => '1 और 120 के बीच आयु दर्ज करें';
+  String get storyteller_ageValidator => '1 और 120 के बीच आयु लिखें।';
+
+  @override
+  String get storyteller_howToRecordConsent => 'सहमति कैसे दर्ज करें';
+
+  @override
+  String get storyteller_gotIt => 'समझ गया';
+
+  @override
+  String get storyteller_dialectHint => 'जैसे: पाराना की काइंगांग';
 
   @override
   String storyteller_ageYearsShort(int age) {

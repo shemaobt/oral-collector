@@ -476,34 +476,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_selectLanguageTitle => 'اللغة';
 
   @override
-  String get project_addLanguageTitle => 'إضافة لغة';
+  String get project_addLanguageTitle => 'لغة جديدة';
 
   @override
-  String get project_addLanguageSubtitle => 'لم تجد لغتك؟ أضفها هنا.';
+  String get project_addLanguageSubtitle => 'لم تجد اللغة؟ اكتب الاسم والرمز.';
 
   @override
-  String get project_languageName => 'اسم اللغة';
+  String get project_languageName => 'الاسم';
 
   @override
   String get project_languageNameHint => 'مثال: كوسراي';
 
   @override
-  String get project_languageNameRequired => 'الاسم مطلوب';
+  String get project_languageNameRequired => 'اكتب اسم اللغة.';
 
   @override
-  String get project_languageCode => 'رمز اللغة';
+  String get project_languageCode => 'الرمز';
 
   @override
-  String get project_languageCodeHint => 'مثال: kos (ISO 639-3)';
+  String get project_languageCodeHint => 'مثال: kos';
 
   @override
-  String get project_languageCodeRequired => 'الرمز مطلوب';
+  String get project_languageCodeHelp => 'من ١ إلى ٣ أحرف.';
 
   @override
-  String get project_languageCodeTooLong => 'يجب أن يكون الرمز من ١ إلى ٣ أحرف';
+  String get project_languageCodeRequired => 'اكتب الرمز.';
 
   @override
-  String get project_addLanguage => 'إضافة اللغة';
+  String get project_languageCodeTooLong => 'الرمز من ١ إلى ٣ أحرف.';
+
+  @override
+  String get project_addLanguage => 'إضافة';
 
   @override
   String get project_noLanguagesFound => 'لا توجد لغة بهذا الاسم.';
@@ -739,6 +742,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return 'ما نوع $genre؟';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'كيف كان الكلام؟';
 
   @override
   String get saveForm_saved => 'محفوظ';
@@ -1677,6 +1683,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String profile_syncingProgress(int percent) {
     return 'جارٍ المزامنة... $percent٪';
   }
+
+  @override
+  String get profile_send => 'الإرسال';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بانتظار الإرسال',
+      many: '$count بانتظار الإرسال',
+      few: '$count بانتظار الإرسال',
+      two: '$count بانتظار الإرسال',
+      one: '$count بانتظار الإرسال',
+      zero: '$count بانتظار الإرسال',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'جارٍ إرسال $count تسجيل',
+      many: 'جارٍ إرسال $count تسجيلًا',
+      few: 'جارٍ إرسال $count تسجيلات',
+      two: 'جارٍ إرسال تسجيلين',
+      one: 'جارٍ إرسال تسجيل واحد',
+      zero: 'جارٍ إرسال $count تسجيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'تم إرسال كل شيء';
 
   @override
   String get profile_syncNow => 'مزامنة الآن';
@@ -2773,7 +2815,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_editTitle => 'تعديل الراوي';
 
   @override
-  String get storyteller_speakerName => 'اسم المتحدث';
+  String get storyteller_speakerName => 'الاسم';
 
   @override
   String get storyteller_sex => 'الجنس';
@@ -2785,24 +2827,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_sexFemale => 'أنثى';
 
   @override
-  String get storyteller_age => 'العمر';
+  String get storyteller_age => 'العمر (اختياري)';
 
   @override
-  String get storyteller_location => 'الموقع';
+  String get storyteller_location => 'المكان (اختياري)';
 
   @override
-  String get storyteller_dialect => 'اللهجة';
+  String get storyteller_dialect => 'اللهجة (اختياري)';
 
   @override
   String get storyteller_externalAcceptanceTitle => 'تأكيد الموافقة الخارجية';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'أؤكد أنه تم إجراء التحقق من الموافقة الخارجية لهذا المتحدث.';
+      'أؤكد أن الشخص وافق على تسجيله، بنموذج موقّع أو بموافقة منطوقة ومسجلة.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'قبل تسجيل راوٍ، يجب على مدير المشروع الحصول على موافقة المتحدث خارج التطبيق (على سبيل المثال، من خلال نموذج موقّع أو اتفاقية شفهية مسجلة). يسجل هذا المربع أن هذه الخطوة قد اكتملت.';
+      'قبل التسجيل، اطلب موافقة الشخص: نموذجًا موقّعًا، أو موافقة منطوقة بصوت عالٍ ومسجلة. احتفظ بهذا السجل لدى من يتولى المشروع.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2860,7 +2902,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_reassign => 'إعادة التعيين';
 
   @override
-  String get storyteller_ageValidator => 'أدخل عمرًا بين 1 و 120';
+  String get storyteller_ageValidator => 'اكتب عمرًا بين 1 و120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'كيف تُسجَّل الموافقة';
+
+  @override
+  String get storyteller_gotIt => 'فهمت';
+
+  @override
+  String get storyteller_dialectHint => 'مثال: كاينغانغ من بارانا';
 
   @override
   String storyteller_ageYearsShort(int age) {

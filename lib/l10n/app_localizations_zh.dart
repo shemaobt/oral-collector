@@ -459,34 +459,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_selectLanguageTitle => '语言';
 
   @override
-  String get project_addLanguageTitle => '添加语言';
+  String get project_addLanguageTitle => '新语言';
 
   @override
-  String get project_addLanguageSubtitle => '找不到您的语言？在这里添加。';
+  String get project_addLanguageSubtitle => '没有找到语言？请填写名称和代码。';
 
   @override
-  String get project_languageName => '语言名称';
+  String get project_languageName => '名称';
 
   @override
   String get project_languageNameHint => '例如：科斯雷语';
 
   @override
-  String get project_languageNameRequired => '名称为必填项';
+  String get project_languageNameRequired => '请填写语言名称。';
 
   @override
-  String get project_languageCode => '语言代码';
+  String get project_languageCode => '代码';
 
   @override
-  String get project_languageCodeHint => '例如：kos (ISO 639-3)';
+  String get project_languageCodeHint => '例如：kos';
 
   @override
-  String get project_languageCodeRequired => '代码为必填项';
+  String get project_languageCodeHelp => '1到3个字母。';
 
   @override
-  String get project_languageCodeTooLong => '代码必须为1-3个字符';
+  String get project_languageCodeRequired => '请填写代码。';
 
   @override
-  String get project_addLanguage => '添加语言';
+  String get project_languageCodeTooLong => '代码为1到3个字母。';
+
+  @override
+  String get project_addLanguage => '添加';
 
   @override
   String get project_noLanguagesFound => '没有该名称的语言。';
@@ -720,6 +723,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return '是哪种$genre？';
   }
+
+  @override
+  String get saveForm_howWasSpeech => '说话方式是怎样的？';
 
   @override
   String get saveForm_saved => '已保存';
@@ -1592,6 +1598,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String profile_syncingProgress(int percent) {
     return '同步中... $percent%';
   }
+
+  @override
+  String get profile_send => '发送';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个等待发送',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在发送 $count 条录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => '全部已发送';
 
   @override
   String get profile_syncNow => '立即同步';
@@ -2646,7 +2678,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_editTitle => '编辑讲述者';
 
   @override
-  String get storyteller_speakerName => '讲述者姓名';
+  String get storyteller_speakerName => '姓名';
 
   @override
   String get storyteller_sex => '性别';
@@ -2658,23 +2690,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_sexFemale => '女';
 
   @override
-  String get storyteller_age => '年龄';
+  String get storyteller_age => '年龄（选填）';
 
   @override
-  String get storyteller_location => '位置';
+  String get storyteller_location => '地点（选填）';
 
   @override
-  String get storyteller_dialect => '方言';
+  String get storyteller_dialect => '方言（选填）';
 
   @override
   String get storyteller_externalAcceptanceTitle => '外部接受验证';
 
   @override
-  String get storyteller_externalAcceptanceDescription => '我确认已对此讲述者进行了外部接受验证。';
+  String get storyteller_externalAcceptanceDescription =>
+      '我确认此人已同意被录音，有签署的同意书或口头说出并录下的同意。';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      '在注册讲述者之前，项目管理员必须在应用之外获得讲述者的同意（例如，通过签署的同意书或录音的口头协议）。此复选框记录该步骤已完成。';
+      '录音前，请征得本人同意：签署的同意书，或大声说出并录下的同意。请将该记录交给项目负责人保管。';
 
   @override
   String get storyteller_createRequiresConnection => '创建讲述者需要联网。';
@@ -2728,7 +2761,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_reassign => '重新分配';
 
   @override
-  String get storyteller_ageValidator => '请输入 1 至 120 之间的年龄';
+  String get storyteller_ageValidator => '请填写 1 到 120 之间的年龄。';
+
+  @override
+  String get storyteller_howToRecordConsent => '如何记录同意';
+
+  @override
+  String get storyteller_gotIt => '知道了';
+
+  @override
+  String get storyteller_dialectHint => '例如：巴拉那州的 Kaingang 语';
 
   @override
   String storyteller_ageYearsShort(int age) {

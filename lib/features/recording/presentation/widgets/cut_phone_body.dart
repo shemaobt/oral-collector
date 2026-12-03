@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/screen_foot.dart';
@@ -41,6 +42,7 @@ class CutPhoneBody extends ConsumerWidget {
     this.onTakeOut,
     this.onCancelMarking,
     this.onConfirmMarking,
+    this.onBringBack,
   });
 
   final LocalRecordingEntity recording;
@@ -66,6 +68,10 @@ class CutPhoneBody extends ConsumerWidget {
   final VoidCallback? onTakeOut;
   final VoidCallback? onCancelMarking;
   final VoidCallback? onConfirmMarking;
+  final ValueChanged<ExcludedRange>? onBringBack;
+
+  Duration _at(double fraction) =>
+      Duration(milliseconds: (fraction * total.inMilliseconds).round());
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -215,7 +221,7 @@ class CutPhoneBody extends ConsumerWidget {
                     ),
                   ],
                 ),
-                if (marking == null)
+                if (marking == null && takenOut.isEmpty)
                   Row(
                     spacing: 10,
                     children: [
@@ -238,6 +244,26 @@ class CutPhoneBody extends ConsumerWidget {
                       ),
                     ],
                   ),
+                if (marking == null && takenOut.isNotEmpty) ...[
+                  Column(
+                    children: [
+                      for (final stretch in takenOut)
+                        _TakenOutRow(
+                          from: formatClock(_at(stretch.startFraction)),
+                          to: formatClock(_at(stretch.endFraction)),
+                          onBringBack: onBringBack == null
+                              ? null
+                              : () => onBringBack!(stretch),
+                        ),
+                    ],
+                  ),
+                  AppButton(
+                    label: l10n.trim_takeOutAnother,
+                    sign: Sign.scissors,
+                    tone: HandCutButtonTone.quiet,
+                    onPressed: onTakeOut,
+                  ),
+                ],
                 volume,
               ],
             ),
@@ -264,6 +290,64 @@ class CutPhoneBody extends ConsumerWidget {
             ],
           ),
       ],
+    );
+  }
+}
+
+const _fromMark = '\uE000';
+const _toMark = '\uE001';
+
+class _TakenOutRow extends StatelessWidget {
+  const _TakenOutRow({
+    required this.from,
+    required this.to,
+    required this.onBringBack,
+  });
+
+  final String from;
+  final String to;
+  final VoidCallback? onBringBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final style = Theme.of(
+      context,
+    ).textTheme.bodyLarge!.copyWith(fontSize: 15, color: colors.foreground);
+    final bold = style.copyWith(fontWeight: FontWeight.w600);
+    final spans = [
+      for (final piece
+          in l10n
+              .trim_takenOut(_fromMark, _toMark)
+              .split(
+                RegExp('(?=[$_fromMark$_toMark])|(?<=[$_fromMark$_toMark])'),
+              ))
+        switch (piece) {
+          _fromMark => TextSpan(text: from, style: bold),
+          _toMark => TextSpan(text: to, style: bold),
+          _ => TextSpan(text: piece),
+        },
+    ];
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          spacing: 10,
+          children: [
+            BrushSign(Sign.scissors, size: 15, color: colors.foreground),
+            Expanded(
+              child: Text.rich(TextSpan(style: style, children: spans)),
+            ),
+            AppLink(
+              label: l10n.common_undo,
+              sign: Sign.undo,
+              onPressed: onBringBack,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

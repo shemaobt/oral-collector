@@ -20,12 +20,31 @@ import 'package:oral_collector/features/recording/data/repositories/recording_se
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_switch.dart';
 
 import '../../../support/router_app.dart';
 
 const _title = 'Ainda há gravações neste aparelho';
+
+class _KeepsSyncSettings extends OnlineSync {
+  @override
+  SyncState build() => const SyncState(
+    isOnline: true,
+    pendingCount: 3,
+    autoRemoveAfterUpload: false,
+  );
+
+  @override
+  Future<void> updateSettings(SyncSettings settings) async =>
+      state = state.copyWith(
+        autoUploadWifiOnly: settings.autoUploadWifiOnly,
+        autoRemoveAfterUpload: settings.autoRemoveAfterUpload,
+      );
+}
 
 class _SignedInAsA extends AuthNotifier {
   @override
@@ -197,6 +216,38 @@ void main() {
         unorderedEquals(['a1', 'a2', 'a3', 'a4', 'b1']),
       );
     });
+  });
+
+  testWidgets('«Envio» says what waits and its switch keeps the Wi-Fi choice', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('pt')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final app = await pumpApp(
+      tester,
+      at: '/profile',
+      auth: _SignedInAsA.new,
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        syncNotifierProvider.overrideWith(_KeepsSyncSettings.new),
+        localRecordingRepositoryProvider.overrideWithValue(
+          LocalRecordingRepository(db),
+        ),
+      ],
+      settled: false,
+    );
+    await _quiet(tester);
+
+    expect(find.text('3 esperando envio'), findsOneWidget);
+    expect(find.text('Enviar agora'), findsOneWidget);
+    await tester.ensureVisible(find.byType(AppSwitch));
+    await tester.tap(find.byType(AppSwitch));
+    await _quiet(tester);
+
+    final sync = app.read(syncNotifierProvider);
+    expect(sync.autoUploadWifiOnly, isFalse);
+    expect(sync.autoRemoveAfterUpload, isFalse);
+    expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).on, isFalse);
   });
 
   testWidgets('with nothing of the person kept, «Sair» leaves at once', (
