@@ -128,6 +128,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       context,
       projectId: recording.projectId,
       showAddNew: true,
+      chosenId: recording.storytellerId,
     );
     if (picked == null) return;
     await _onStorytellerChanged(picked);

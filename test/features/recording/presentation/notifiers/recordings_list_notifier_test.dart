@@ -611,6 +611,30 @@ void main() {
       expect(read(container).isRefreshing, isFalse);
     });
 
+    test('the list follows the active project without being asked', () async {
+      final projects = _SwitchableProjectNotifier(
+        ProjectState(activeProject: activeProject),
+      );
+      when(
+        () => local.getAllRecordings('proj-1'),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => local.getAllRecordings('proj-2'),
+      ).thenAnswer((_) async => [_makeRecording('in-proj-2')]);
+      final container = makeContainer(online: false, projects: projects);
+      addTearDown(container.dispose);
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      projects.switchTo(
+        const Project(id: 'proj-2', name: 'Other', languageId: 'en'),
+      );
+      await pumpEventQueue();
+
+      expect(read(container).recordings.map((r) => r.id), ['in-proj-2']);
+    });
+
     test('a device read of the old project never reaches the new', () async {
       final slowA = Completer<List<LocalRecording>>();
       final projects = _SwitchableProjectNotifier(
@@ -1666,10 +1690,12 @@ void main() {
             localFilePath: seedFile('waiting.m4a').path,
             recordedAt: DateTime(2026, 1, 1),
             serverId: Value(serverId),
+            userId: const Value('u1'),
           ),
         );
         final container = ProviderContainer(
           overrides: [
+            signedInAs('u1'),
             recordingApiRepositoryProvider.overrideWithValue(api),
             localRecordingRepositoryProvider.overrideWithValue(realLocal),
             connectivityServiceProvider.overrideWithValue(_Offline()),

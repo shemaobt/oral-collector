@@ -38,7 +38,7 @@ Path: @/lib/features/recording/data
 - The sync feature
   ([/lib/features/sync/](../../sync/)) reads
   `localRecordingRepositoryProvider` to enumerate pending uploads
-  (`getPendingUploads`, `getPendingWebUploads`) and to mark rows as
+  (`getPendingUploadsOf`, `getPendingWebUploads`) and to mark rows as
   `uploading` / `uploaded` / `failed`. Those two queries also define the
   **order the upload queue is drained in** (`createdAt ASC, id ASC`, FIFO by
   enqueue time); the sync engine consumes the list in that order (applying its
@@ -232,7 +232,12 @@ Path: @/lib/features/recording/data
   failed resumable transfer — all genuinely transient, all correctly retried.
   **A create 409 held by this same recording is not a taken title
   (ENG-3288):** the uploader adopts the holder `findOwnServerRecording` finds
-  and sends the audio into it.
+  and sends the audio into it. Since ENG-3381 that holder may also be one a
+  cut send left `uploading` or `upload_failed` with no audio, as on the phone
+  (`@/lib/features/sync/docs.md`). After its audio is confirmed, the details
+  of this attempt that differ from it go up through the same edit call the
+  detail screen uses; a refused edit leaves the recording sent and calls
+  `onDetailsNotSaved`, which the screens show as a failed notice.
   **A 409 is only a taken title when it comes from the create call.** The
   backend deduplicates `POST /api/oc/recordings` on `(project_id, title)`, so
   that one 409 is a name clash the user can resolve by renaming; it is tagged
@@ -761,5 +766,20 @@ Path: @/lib/features/recording/data
   hand-picked insert is still dangerous — the stream re-pushes an entity with
   missing fields into the displayed state, blanking the UI even if the user did
   not change anything (the heal companion fills, never blanks).
+
+- **Going on from a finished recording keeps the finished file as the session's
+  first piece (ENG-3382).** The row keeps its anchor on the finished file and
+  lists it first, followed by the new pieces; `isContinued` names that shape,
+  and every reader takes the finished file from the anchor, never from a file
+  name (a short finished WAV is named like a piece). The stop joins them into a
+  new file: an M4A by copy after the new pieces are compressed once (up to
+  ~200 ms of added silence at the join, no second compression of the old
+  audio), a WAV losslessly then compressed once. The finished file is never
+  written over, and is deleted only after the row points at the joined file;
+  a failed join throws and changes nothing. «Descartar» while it goes on drops only the
+  new part: its pieces go to the trash under a `.part.json` note that the
+  launch reconcile ignores, the row returns to what it was before «Continuar
+  gravando», and «Desfazer» moves the pieces back and lists them after it
+  again. A continued interrupted recording still goes whole to the trash.
 
 Created and maintained by Nori.

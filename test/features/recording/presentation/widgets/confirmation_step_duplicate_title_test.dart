@@ -18,7 +18,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
@@ -36,13 +35,14 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_picker.dart';
-import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_tile.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/person_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../support/signed_in.dart';
 
 const _projectId = 'proj-1';
 
@@ -188,6 +188,7 @@ ProviderContainer _container({
 }) {
   return ProviderContainer(
     overrides: [
+      signedInAs('u1'),
       if (realSync)
         connectivityServiceProvider.overrideWithValue(_Offline())
       else
@@ -253,7 +254,7 @@ Future<void> _pickStoryteller(WidgetTester tester) async {
   await tester.tap(find.byType(StorytellerPicker));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400)); // open animation
-  await tester.tap(find.byType(StorytellerTile).first);
+  await tester.tap(find.byType(PersonRow).first);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400)); // close animation
   await tester.pump(); // resume _open() -> onChanged -> setState
@@ -559,6 +560,55 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
+    });
+
+    Future<LocalRecording> saveAndReadBack(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await tester.tap(find.byType(ElevatedButton));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pump();
+      final stored = await tester.runAsync(
+        () => repo.getAllRecordings(_projectId),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      return stored!.singleWhere((r) => !r.id.startsWith('local-'));
+    }
+
+    testWidgets('an untouched name is saved as automatic', (tester) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await pumpReady(tester, result: started);
+
+      final saved = await saveAndReadBack(tester);
+
+      expect(saved.title, '23 Nov, 14:32');
+      expect(saved.automaticTitle, '23 Nov, 14:32');
+    });
+
+    testWidgets('a name the device gave the seconds is still automatic', (
+      tester,
+    ) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await seed('23 Nov, 14:32');
+      await pumpReady(tester, result: started);
+
+      final saved = await saveAndReadBack(tester);
+
+      expect(saved.title, '23 Nov, 14:32:07');
+      expect(saved.automaticTitle, '23 Nov, 14:32');
+    });
+
+    testWidgets('a typed name is not automatic', (tester) async {
+      await startedAt(DateTime(2026, 11, 23, 14, 32, 7));
+      await pumpReady(tester, result: started);
+      await tester.enterText(_titleField, 'Grandma story');
+      await tester.pump();
+
+      final saved = await saveAndReadBack(tester);
+
+      expect(saved.title, 'Grandma story');
+      expect(saved.automaticTitle, isNull);
     });
 
     testWidgets('blocks the save while the typed title is already used', (

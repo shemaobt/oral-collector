@@ -28,6 +28,7 @@ void main() {
     uploadStatus: 'verified',
     cleaningStatus: 'cleaned',
     recordedAt: DateTime.utc(2026, 5, 1, 10),
+    uploadedAt: DateTime.utc(2026, 5, 2, 9, 30),
     splitFromId: 'parent-X',
     splitIndex: 2,
     splitSegmentCount: 3,
@@ -61,6 +62,7 @@ void main() {
     expect(local.splitFromId, 'parent-X');
     expect(local.splitIndex, 2);
     expect(local.splitSegmentCount, 3);
+    expect(local.uploadedAt, DateTime.utc(2026, 5, 2, 9, 30));
   });
 
   test('a recording from the server is dated in the phone\'s time, like the '
@@ -109,5 +111,6 @@ void main() {
     expect(local.splitFromId, isNull);
     expect(local.splitIndex, isNull);
     expect(local.splitSegmentCount, isNull);
+    expect(local.uploadedAt, isNull);
   });
 }

@@ -8,6 +8,7 @@ import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/pending_metadata_field.dart';
 import '../../domain/entities/review_flag.dart';
 import '../../domain/upload_refusal.dart';
+import '../../domain/upload_stop_cause.dart';
 import '../local_recording_entity_to_companion.dart';
 import '../local_recording_to_entity.dart';
 import '../shown_to.dart';
@@ -24,7 +25,15 @@ const _requeueCompanion = LocalRecordingsCompanion(
   uploadStatus: Value('local'),
   retryCount: Value(0),
   lastRetryAt: Value(null),
+  uploadStopCause: Value(null),
 );
+
+bool owesAudio(LocalRecording row) => decodePendingMetadataFields(
+  row.pendingMetadataJson,
+).contains(PendingMetadataField.audio);
+
+String? uploadSenderOf(LocalRecording row) =>
+    owesAudio(row) ? null : row.userId;
 
 class LocalRecordingRepository {
   final AppDatabase _db;
@@ -240,22 +249,21 @@ class LocalRecordingRepository {
     return rows > 0;
   }
 
-  Future<List<LocalRecording>> getPendingUploads() =>
-      _pendingUploadsWhere(const Constant(true));
-
   Future<List<LocalRecording>> getPendingUploadsOf(String? userId) async {
     if (userId == null) return [];
-    return _pendingUploadsWhere(_db.localRecordings.userId.equals(userId));
-  }
-
-  Future<List<LocalRecording>> _pendingUploadsWhere(Expression<bool> owner) {
-    return (_db.select(_db.localRecordings)
-          ..where((t) => t.uploadStatus.isIn(willSendStatuses) & owner)
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.id),
-          ]))
-        .get();
+    final rows =
+        await (_db.select(_db.localRecordings)
+              ..where(
+                (t) =>
+                    t.uploadStatus.isIn(willSendStatuses) &
+                    t.userId.equals(userId),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.createdAt),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
+    return rows.where((r) => uploadSenderOf(r) == userId).toList();
   }
 
   Future<int> countUnsentOf(String userId) async {
@@ -304,7 +312,7 @@ class LocalRecordingRepository {
   /// Recordings of [projectId] owned by [userId] that the server does not have
   /// yet, counted once each.
   ///
-  /// The home total used to add `getPendingUploads` to
+  /// The home total used to add the upload queue to
   /// [getLocalUnclassifiedStats]; those sets overlap (a `local` unclassified row
   /// is in both) and together still miss the terminal `failed_*` states, which
   /// are neither retryable nor unclassified. See ENG-355.
@@ -392,7 +400,10 @@ class LocalRecordingRepository {
         await (_db.update(
           _db.localRecordings,
         )..where((t) => t.id.equals(id))).write(
-          const LocalRecordingsCompanion(uploadStatus: Value('uploading')),
+          const LocalRecordingsCompanion(
+            uploadStatus: Value('uploading'),
+            uploadStopCause: Value(null),
+          ),
         );
     return rows > 0;
   }
@@ -401,6 +412,7 @@ class LocalRecordingRepository {
     String id,
     String serverId,
     String? gcsUrl,
+    DateTime uploadedAt,
   ) async {
     final rows =
         await (_db.update(
@@ -410,6 +422,8 @@ class LocalRecordingRepository {
             uploadStatus: const Value('uploaded'),
             serverId: Value(serverId),
             gcsUrl: Value(gcsUrl),
+            uploadedAt: Value(uploadedAt),
+            uploadStopCause: const Value(null),
           ),
         );
     return rows > 0;
@@ -778,27 +792,16 @@ class LocalRecordingRepository {
   /// The `serverId` clause is the correctness condition, not a defence: without
   /// one there is nothing to PATCH, because the recording's metadata rides along
   /// on the upload's create call instead. Ordering matches
-  /// [getPendingUploads] — `createdAt` is enqueue time, `id` the tiebreaker.
-  Future<List<LocalRecording>> getPendingMetadataSyncs() =>
-      _pendingMetadataSyncsWhere(const Constant(true));
-
+  /// [getPendingUploadsOf] — `createdAt` is enqueue time, `id` the tiebreaker.
   Future<List<LocalRecording>> getPendingMetadataSyncsOf(String? userId) async {
     if (userId == null) return [];
-    return _pendingMetadataSyncsWhere(
-      _db.localRecordings.metadataEditedByUserId.equals(userId),
-    );
-  }
-
-  Future<List<LocalRecording>> _pendingMetadataSyncsWhere(
-    Expression<bool> editedBy,
-  ) {
     return (_db.select(_db.localRecordings)
           ..where(
             (t) =>
                 t.metadataSyncStatus.equals(MetadataSyncStatus.pending) &
                 t.serverId.isNotNull() &
                 t.serverId.equals('').not() &
-                editedBy,
+                t.metadataEditedByUserId.equals(userId),
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.createdAt),
@@ -919,6 +922,7 @@ class LocalRecordingRepository {
           LocalRecordingsCompanion(
             localFilePath: Value(localFilePath),
             reviewFlagsJson: Value(encodeReviewFlags(recording.reviewFlags)),
+            uploadedAt: Value.absentIfNull(recording.uploadedAt),
           ),
         );
       } else {
@@ -957,6 +961,7 @@ class LocalRecordingRepository {
                 reviewFlagsJson: Value(
                   encodeReviewFlags(recording.reviewFlags),
                 ),
+                uploadedAt: Value(recording.uploadedAt),
               ),
             );
       }
@@ -1145,15 +1150,26 @@ class LocalRecordingRepository {
     return ids;
   }
 
+  Future<bool> renameAutomaticTitle(String id, String title) async {
+    final renamed =
+        await (_db.update(_db.localRecordings)
+              ..where((t) => t.id.equals(id) & t.automaticTitle.isNotNull()))
+            .write(LocalRecordingsCompanion(title: Value(title)));
+    return renamed > 0;
+  }
+
   /// Spends one retry, and retires the row when that was the last one.
   ///
   /// The ceiling is decided here rather than by the caller because this is
   /// where the count is read: an attempt that failed before it could read the
   /// row would otherwise start counting from zero and leave the row at `failed`
-  /// with a spent budget — queued by [getPendingUploads], refused by the drain,
+  /// with a spent budget — queued by [getPendingUploadsOf], refused by the drain,
   /// forever (ENG-377). `failed` therefore always means a retry is still
   /// coming, whatever threw and wherever.
-  Future<bool> markAsFailed(String id) async {
+  Future<bool> markAsFailed(
+    String id, {
+    UploadStopCause cause = UploadStopCause.other,
+  }) async {
     final recording = await getRecordingById(id);
     if (recording == null) return false;
 
@@ -1168,6 +1184,7 @@ class LocalRecordingRepository {
             ),
             retryCount: Value(spent),
             lastRetryAt: Value(DateTime.now()),
+            uploadStopCause: Value(cause.stored),
           ),
         );
     return rows > 0;

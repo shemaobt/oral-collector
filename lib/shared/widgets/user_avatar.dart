@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_shadows.dart';
 import 'hand_cut_disc.dart';
 
 class UserAvatar extends StatelessWidget {
@@ -10,12 +11,14 @@ class UserAvatar extends StatelessWidget {
     this.avatarUrl,
     this.displayName,
     this.email,
+    this.printed = false,
   });
 
   final double radius;
   final String? avatarUrl;
   final String? displayName;
   final String? email;
+  final bool printed;
 
   String get _initials {
     if (displayName != null && displayName!.isNotEmpty) {
@@ -53,7 +56,10 @@ class UserAvatar extends StatelessWidget {
     return SizedBox.square(
       dimension: diameter,
       child: CustomPaint(
-        painter: HandCutDiscPainter(fill: colors.pale),
+        painter: HandCutDiscPainter(
+          fill: printed ? colors.card : colors.pale,
+          shadow: printed ? PrintedShadows.of(context).paper : null,
+        ),
         child: _isRasterUrl
             ? ClipPath(
                 clipper: const HandCutDiscClipper(),

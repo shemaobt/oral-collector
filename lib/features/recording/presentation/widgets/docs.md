@@ -124,162 +124,16 @@ Path: @/lib/features/recording/presentation/widgets
   table gained a description column with ENG-354; before that it had no
   description input at all, which would have left the gate unsatisfiable on a
   desktop-width screen.
-- List-side widgets (recording card, filter chips, filter bar, filter
-  sheet) consume `recordingsListNotifierProvider` and the
-  genre/project notifiers; they emit user intent back to
-  `recordings_list_screen.dart`. `RecordingCard` takes a
-  `LocalRecordingEntity` (ENG-196), reading its classification via the
-  entity's `isUnclassified` / `hasSecondary` extension (see
-  [../../domain/docs.md](../../domain/docs.md)); it no longer touches Drift
-  or the row-level classification extension.
+- List-side widgets (filter line, filter sheet) consume
+  `recordingsListNotifierProvider` and the genre/project notifiers; they emit
+  user intent back to `recordings_list_screen.dart`.
 - `ActiveFilterLine` (`active_filter_line.dart`) names the filters that are on,
   in the sheet's order and with «marcadas para limpeza» last; a tap opens
   «Filtrar», and «Limpar» turns every filter off and empties «Buscar»
-  (ENG-3151). `ActiveFilterChips` no longer shows on any screen and leaves the
-  code in ENG-3166.
+  (ENG-3151).
 - `RecordingsFilterSheet` (`filter_sheet.dart`) edits a draft and applies it
   in one `applyFilter`; its number is the notifier's `previewCount`, asked
   through `previewFilter` on each change.
-- **The card is three rows, and the design package is what makes it three.**
-  Title line (title, upload glyph, date), an optional description line, and a
-  footer (tag, full classification, pendency chip, chevron). The title line is
-  the one that can become two: past a large text scale the date reflows below
-  the title rather than clipping (ENG-384, below). The upload glyph
-  moved up from the footer to the title line — it answers "is this one safe
-  yet", a property of the recording the title names — and the classification
-  moved down into the footer, which is what buys the ~76px/~92px heights the
-  package specifies. Two consequences worth knowing before touching either row:
-  the **register** is now part of the classification (`registerName` had been a
-  constructor parameter the list screen filled in and the card silently
-  dropped, so a recording classified down to its register read exactly like one
-  still missing it); and the duration, which ENG-382 had let back in ranked
-  below the chip, now ranks below the classification too and therefore does not
-  render at any phone width. It was **not** deleted — the package says it does
-  not come back, and the ranking is what delivers that, so a wider row still
-  shows it and nothing had to be argued away.
-- **Unclassified is italic in `secondary`, never `warning`.** The design package
-  reserves the warning token for system trouble — a corrupted recording, a
-  failed upload — and the card had been spending it on a field the user simply
-  had not filled in yet, which says something broke when nothing did.
-- **The pendency chip carries the glyph of the field it names**: tag for the
-  classification (the same tag the footer labels the classification with), a
-  page for the description, a struck-through person for the storyteller. Two or
-  more open fields collapse to `recording_pendencyCount(n)`, which has no kind,
-  so it falls back to the neutral dashed circle.
-- **Two width caps, both only ever binding at large text scales.** The chip may
-  take at most `_chipShare` (60%) of what it and the classification divide: it
-  outranks the classification — it is the call to action, and its label cannot
-  be guessed from an ellipsis — but a chip that takes everything leaves the card
-  unable to say which recording it is. The date may take at most `_dateShare`
-  (45%) of the title row: the date is non-flex so the title yields to it at
-  ordinary sizes (a truncated title is still recognisable, a truncated date is
-  not), and without a ceiling the Arabic spelled-out date at 2.0x pushed the
-  title off the card instead of merely shortening it. ENG-384 changed what
-  happens *at* that ceiling. It used to clamp the date, which stopped the
-  overflow but spent 45% of a narrow row on a date that was itself clipped
-  (`Dec 24, 2…`) while the title was rationed down to its ellipsis — in Arabic
-  at 2.0x on a 320dp phone the title's box was 42% of the line. Now `_TitleRow`
-  measures the date with `_textWidth` before laying the row out, exactly as
-  `_FooterRow` measures the duration, and where the whole label does not fit
-  inside the share the date **reflows to a line of its own** under the title
-  instead of clipping. Nothing is dropped: the date is the card's only anchor
-  in time, so clipping it would cost the fact it carries and the title's line
-  both, which is why this is the one ranked element on the card that moves
-  rather than yields. On a device the reflow is reached around 1.5x and above;
-  at 1.0x the date fits its share at every supported width, so the ordinary
-  card is unchanged.
-- `RecordingCard` (ENG-374, "card V3") was redesigned around one question —
-  "which recordings still need me?" — which cost the duration chip (and the
-  `formattedDuration` constructor param `recordings_list_screen.dart` used to
-  compute) and the standalone "unclassified" chip, and bought a description
-  line plus a pendency chip. The upload-status chip lost its text to make
-  room: `_statusIcon` still renders at 13px, but that glyph now sits inside a
-  `SizedBox.square(dimension: 24)` so its `Tooltip` has a touchable hit
-  target, and `_statusLabel` still exists — it feeds that `Tooltip` and the
-  icon's `semanticLabel` instead of painted text, so the state is not lost,
-  only moved off-screen, matching the design's requirement that colour never
-  be the only signal for status. `_visibleDescription` reads
-  `recording.description`, trims it, and only then applies `blankToNull` —
-  `blankToNull` alone disagreed with `isDescriptionSufficient` about whether
-  a whitespace-only string counts as present, and the card used to draw
-  quotation marks around three spaces. When the trimmed description falls
-  short of `isDescriptionSufficient`
-  ([/lib/shared/utils/recording_description.dart](/lib/shared/utils/recording_description.dart)),
-  `RecordingDescriptionLine` wraps it in curly quotes (`“ ”`, not ASCII `"`,
-  to avoid a description that already contains a straight quote rendering as
-  `""like this""`) rather than hiding it. The quotes are not localized per
-  script because neither `intl` nor `flutter_localizations` exposes CLDR's
-  quotation-mark data; that reasoning is a comment on the widget itself.
-  `RecordingDescriptionLine` is public (not private) so a test can assert the
-  line's absence by type instead of hunting for stray quotation marks — the
-  same reasoning as `PendingWebUploadCard`'s split, below. `_FooterRow`'s
-  `_pendencyLabel` calls `recordingPendencies`
-  ([../../domain/entities/review_pendency.dart](../../domain/entities/review_pendency.dart)),
-  the same function `CompleteFichaPill`/`CompleteFichaSheet` read (see
-  below), and shows at most one chip: a single open field is named, two or
-  more collapse into `recording_pendencyCount(n)`. A title-less recording
-  falls back to `formatUntitledRecordingTime`
-  ([/lib/shared/utils/format.dart](/lib/shared/utils/format.dart)), in
-  italics, instead of a generic "Untitled" label — the fallback carries
-  seconds because untitled recordings tend to arrive in bursts from the same
-  session, and minute precision would not tell siblings apart. It is a clock
-  time only: ENG-382 dropped the weekday the function used to prefix, because
-  the date column on the same row already places the recording in time. The
-  function kept `DateFormat.jms` (not `Hms`) through the rename — the clock
-  convention belongs to the locale, and forcing 24 hours is the defect PR #174
-  fixed for en/ar/hi/ko. `build()` was
-  split entirely into row-level widget classes — `_TitleRow`, `_FooterRow`,
-  `RecordingDescriptionLine`, and a few more — rather than
-  private build-returning methods, a convention local to this file; each
-  resolves its own `l10n`/theme off its own `BuildContext` instead of taking
-  them as parameters. The split happened because the redesign pushed the file
-  past the `dart_code_linter` SLOC gate's ceiling of 300 lines — before the
-  description line was even added. `_statusAccent` (not `_statusIconColor`)
-  returns `Color?`, null for the local (not-yet-uploaded) state that owns no
-  colour of its own; each caller picks its own fallback instead of the two
-  comparing colour values to infer which state produced them — the rail falls
-  back to `colors.border`, the icon to `colors.secondary`. The chip's
-  background is `colors.surfaceAlt`; the dedicated `chipSurface` token
-  was retired by ENG-3005. ENG-382 did put
-  the duration back in `_FooterRow`, between the chip and the chevron, which
-  amends the ENG-374 trade rule that had banned it — the description keeps the
-  room it won, and the duration is the element ranked below it. It uses
-  `formatDurationHMS`, not `formatDurationCompact`: the compact form is
-  hours-and-minutes only and renders both a three-second misfire and a real
-  forty-minute take as `0m`, which is the exact distinction the amendment
-  exists to restore. Its `semanticsLabel` is
-  `formatDurationCompactWithSeconds`, because `00:03` spoken aloud is
-  ambiguous between mm:ss and hh:mm while `3s` names its units.
-  That ranking is enforced by measurement, not by the flex factors: a `Row`
-  sizes its non-flex children at their intrinsic width **first** and hands
-  only the remainder to the `Expanded` one, so leaving the duration in the row
-  unconditionally made the chip — not the duration — pay for every pixel of a
-  shortfall (at 390dp and 2.0x the chip's paragraph was cut to 69.5px). So
-  `_FooterRow` takes the width the card measured for it, adds up the
-  classification's `_textWidth`, `_PendencyChip.widthFor` and the duration's own
-  `_textWidth`, and drops the duration from the row entirely when the three do
-  not all fit. Dropping it
-  whole rather than ellipsizing it is deliberate: `1:0…` reads as a wrong
-  duration, an absent one reads as nothing. The width is measured by a
-  `LayoutBuilder` at the very top of `RecordingCard.build` rather than around
-  the footer, because the rail's `IntrinsicHeight` asks its subtree for
-  intrinsic dimensions and `LayoutBuilder` throws on that query.
-  `recording_card_text_scale_test.dart` pins the ranking: it pumps the card
-  inside the 16dp padding the list really applies, at every phone width the app
-  supports (320, 360, 375 and 390dp), and asserts geometry — the chip reaches
-  the chevron once the duration yields, and wherever the duration does render
-  the chip's paragraph is uncut. (`find.text` is blind to all of this: it
-  matches `Text.data` whatever the layout did with it.) Until ENG-384 that
-  matrix demanded a clean frame only at 390dp; everywhere else a local helper
-  read the render tree and failed only when the overflowing node belonged to
-  the footer, so an overflow of the title line was found and swallowed on
-  purpose. The helper is gone, every case asserts `expectNoOverflow`, and the
-  title line carries two assertions of its own: it owns the majority of its
-  line at 2.0x, and at 1.0x nothing on it is clipped. No font is loaded in
-  `flutter_test`, so every glyph measures one em — roughly 1.7x real text —
-  which makes the gate conservative but also trips the reflow far earlier than
-  a device would, so no assertion there claims the date is *present* at a given
-  width.
 - `CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`
   ([complete_ficha_overlay.dart](complete_ficha_overlay.dart) /
   [complete_ficha_pill.dart](complete_ficha_pill.dart) /
@@ -395,32 +249,6 @@ Path: @/lib/features/recording/presentation/widgets
   `recording_finalizationErrorBack`, not "Discard and return", because
   `dismissFinalizationError` only clears state — it deletes no audio, and on a
   `finalizationFailed` the recording is still in the unsaved list.
-- **`RecordingCard`'s room is a trade, not free space (ENG-374, card V3).**
-  The description line only fits because the upload-status chip gave up its
-  visible text; the duration chip and the standalone "unclassified" chip are
-  simply gone. Reintroducing the duration chip, restoring text on the
-  status chip, or adding a second pendency chip will overflow the row
-  again. `recording_card_text_scale_test.dart` pins the fullest possible
-  card (long title, long description, a two-field pendency count, an
-  in-progress upload) at 1.0x/1.5x/2.0x in en and fr to catch that; the test
-  was checked against a real regression by briefly removing the breadcrumb's
-  `Flexible` while writing it.
-- **Every blocked-upload status must keep a distinct icon on
-  `RecordingCard`.** `_statusIcon` gives `failed_conflict` `LucideIcons.copy`,
-  `failed_description` `LucideIcons.fileText`, and (ENG-377)
-  `failed_exhausted` `LucideIcons.alertOctagon` and `failed_missing_file`
-  `LucideIcons.fileX`; the first two used to share `LucideIcons.alertCircle`,
-  which made the two states visually identical once the label moved from
-  painted text into the icon's tooltip/semantics — on this card the icon shape
-  is the only signal a sighted user gets for which of them blocked a recording.
-  `RecordingStatusSection`
-  ([recording_status_section.dart](recording_status_section.dart)) keeps
-  `failed_conflict` and `failed_description` on `LucideIcons.alertCircle`
-  deliberately, because there the icon sits next to its own text label and does
-  not need to carry the distinction alone — the two surfaces disagreeing on
-  iconography for those states is known, not a bug, and aligning them would be
-  a separate change. The ENG-377 pair matches across both surfaces only because
-  they were written once, not because the surfaces were reconciled.
 - **The hero player is not the owner of playback state.** The
   `AudioPlayer` lives in `RecordingPlayerNotifier` (an
   `AutoDisposeFamilyNotifier` keyed by recording id). The hero player
@@ -567,11 +395,9 @@ Path: @/lib/features/recording/presentation/widgets
   line instead of clipping — pinned by tests at both error branches in en + pt.
   The audit intentionally left several targets unchanged after the harness
   proved them safe: the confirmation **waveform `Stack`** is pure graphics (no
-  text → `TextScaler` cannot overflow it, so its fixed `height: 100` stays), the
-  `edit_recording_details_sheet.dart` save button and the
-  `filters_icon_button.dart` count badge (a `Stack(clipBehavior: none)`) do not
-  overflow, and `active_filter_chips.dart` already ellipsizes. Those keep a
-  text-scale regression test but no production change.
+  text → `TextScaler` cannot overflow it, so its fixed `height: 100` stays) and
+  the `edit_recording_details_sheet.dart` save button does not overflow. Those
+  keep a text-scale regression test but no production change.
 - **What the confirmation form holds survives the death of the process
   (ENG-518, slice 1) — but leaving the screen still does not.** Title,
   description and storyteller used to live only in `_titleController`,

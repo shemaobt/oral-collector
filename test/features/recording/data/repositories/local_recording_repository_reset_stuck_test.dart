@@ -42,6 +42,7 @@ void main() {
         genreId: const Value('genre-1'),
         localFilePath: Value('/tmp/$id.m4a'),
         uploadStatus: Value(uploadStatus),
+        userId: const Value('A'),
         retryCount: Value(retryCount),
         lastRetryAt: Value(lastRetryAt),
         serverId: Value(serverId),
@@ -78,7 +79,7 @@ void main() {
     );
 
     // Re-enqueued: the sync drain picks it up again.
-    final pending = await repo.getPendingUploads();
+    final pending = await repo.getPendingUploadsOf('A');
     expect(pending.map((r) => r.id), contains('stuck'));
 
     // Non-destructive: retry budget and resume offset preserved.

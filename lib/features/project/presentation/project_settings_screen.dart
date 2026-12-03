@@ -17,6 +17,8 @@ import '../../../shared/widgets/invite_dialog.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
 import '../../auth/data/providers/role_provider.dart';
+import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
+import '../../recording/presentation/notifiers/recordings_list_state.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/project.dart';
@@ -25,6 +27,7 @@ import '../domain/entities/project_stats.dart';
 import '../domain/entities/project_update.dart';
 import 'notifiers/member_notifier.dart';
 import 'notifiers/project_notifier.dart';
+import 'open_with_project_active.dart';
 import 'widgets/member_list.dart';
 import 'widgets/project_doors.dart';
 import 'widgets/project_numbers.dart';
@@ -247,6 +250,12 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     }
   }
 
+  void _showEveryMissing() {
+    final list = ref.read(recordingsListNotifierProvider.notifier);
+    unawaited(list.setView(RecordingsView.missing, refresh: false));
+    unawaited(list.clearAllFilters(clearSearch: true));
+  }
+
   Future<void> _showInviteDialog() async {
     final result = await showAppDialog<bool>(
       context: context,
@@ -434,6 +443,16 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
               ProjectNumbers(
                 project: project,
                 withoutRecord: _stats?.recordingsWithReviewFlags,
+                onIncomplete: () => unawaited(
+                  openWithProjectActive(
+                    context,
+                    ref,
+                    project,
+                    '/recordings?view=missing',
+                    backTo: '/project/${project.id}/settings',
+                    beforeOpen: _showEveryMissing,
+                  ),
+                ),
               ),
               const SizedBox(height: 18),
               ProjectDoors(

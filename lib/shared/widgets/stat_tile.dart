@@ -5,6 +5,7 @@ import '../../core/theme/app_spacing.dart';
 import 'app_tile.dart';
 import 'brush_number.dart';
 import 'brush_sign.dart';
+import 'pressable.dart';
 
 const double _radius = 18;
 const double _minWidth = 108;
@@ -19,6 +20,7 @@ class StatTile extends StatelessWidget {
     this.hot = false,
     this.semanticLabel,
     this.opens = false,
+    this.onTap,
   });
 
   final String value;
@@ -26,6 +28,7 @@ class StatTile extends StatelessWidget {
   final bool hot;
   final String? semanticLabel;
   final bool opens;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -36,48 +39,61 @@ class StatTile extends StatelessWidget {
       color: colors.secondary,
     );
     final ink = hot ? colors.accent : colors.foreground;
-    return Semantics(
-      container: true,
-      label: semanticLabel ?? '$value $label',
-      excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: _minWidth),
-        child: AppTile(
-          radius: _radius,
-          padding: EdgeInsetsDirectional.fromSTEB(14, 14, opens ? 10 : 14, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _Fit(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (final run in _runs(value))
-                      run.digits
-                          ? BrushNumber(
-                              run.text,
-                              height: _numberHeight,
-                              color: ink,
-                            )
-                          : Text(run.text, style: small),
-                  ],
-                ),
-              ),
-              const SizedBox(height: SpacingScale.s8),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 3,
+    final spoken = semanticLabel ?? '$value $label';
+    final body = ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: _minWidth),
+      child: AppTile(
+        radius: _radius,
+        padding: EdgeInsetsDirectional.fromSTEB(14, 14, opens ? 10 : 14, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _Fit(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Flexible(child: Text(label, style: small)),
-                  if (opens)
-                    BrushSign(Sign.next, size: 14, color: colors.secondary),
+                  for (final run in _runs(value))
+                    run.digits
+                        ? BrushNumber(
+                            run.text,
+                            height: _numberHeight,
+                            color: ink,
+                          )
+                        : Text(run.text, style: small),
                 ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: SpacingScale.s8),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 3,
+              children: [
+                Flexible(child: Text(label, style: small)),
+                if (opens)
+                  BrushSign(Sign.next, size: 14, color: colors.secondary),
+              ],
+            ),
+          ],
         ),
       ),
+    );
+    final tap = onTap;
+    if (tap == null) {
+      return Semantics(
+        container: true,
+        label: spoken,
+        excludeSemantics: true,
+        child: body,
+      );
+    }
+    return Pressable(
+      onTap: tap,
+      label: spoken,
+      customBorder: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_radius),
+      ),
+      child: ExcludeSemantics(child: body),
     );
   }
 }

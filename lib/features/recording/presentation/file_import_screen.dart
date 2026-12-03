@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -23,8 +22,14 @@ import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/utils/error_helpers.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_disc.dart';
+import '../../../shared/widgets/app_tile.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/screen_header.dart';
+import '../../../shared/widgets/still_rows.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../storyteller/domain/entities/storyteller.dart';
@@ -42,7 +47,6 @@ import 'import_save_runner.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'widgets/file_metadata_editor.dart';
 import 'widgets/import_drop_zone.dart';
-import 'widgets/supported_formats_banner.dart';
 
 class FileImportScreen extends ConsumerStatefulWidget {
   const FileImportScreen({super.key, this.initialFiles});
@@ -66,6 +70,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   final List<FileImportEntry> _entries = [];
   bool _isAnalyzing = false;
   bool _isSaving = false;
+  int _readingCount = 0;
+  bool _picking = false;
   int _saveProgress = 0;
   int _currentFileBytesSent = 0;
   int _currentFileBytesTotal = 0;
@@ -85,6 +91,9 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   @override
   void initState() {
     super.initState();
+    final dropped = widget.initialFiles?.length ?? 0;
+    _isAnalyzing = dropped > 0;
+    _readingCount = dropped;
     Future.microtask(() {
       if (!mounted) return;
       if (ref.read(syncNotifierProvider).isOnline) {
@@ -93,7 +102,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       final initial = widget.initialFiles;
       if (initial != null && initial.isNotEmpty) {
         _handleDrop(initial);
-      } else {
+      } else if (kIsWeb) {
         _pickFile();
       }
     });
@@ -109,6 +118,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   }
 
   Future<void> _pickFile() async {
+    if (_picking) return;
+    _picking = true;
     try {
       final candidates = <_Candidate>[];
 
@@ -133,12 +144,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           allowMultiple: true,
           withData: false,
         );
-        if (result == null || result.files.isEmpty) {
-          if (mounted && _entries.isEmpty) {
-            popOrGo(context, '/recordings');
-          }
-          return;
-        }
+        if (result == null || result.files.isEmpty) return;
         for (final f in result.files) {
           final path = f.path;
           if (path == null) continue;
@@ -161,6 +167,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           popOrGo(context, '/recordings');
         }
       }
+    } finally {
+      _picking = false;
     }
   }
 
@@ -189,7 +197,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   Future<void> _analyzeCandidates(List<_Candidate> candidates) async {
     if (!mounted || candidates.isEmpty) return;
-    setState(() => _isAnalyzing = true);
+    setState(() {
+      _isAnalyzing = true;
+      _readingCount = candidates.length;
+    });
 
     final newEntries = <FileImportEntry>[];
     final rejected = <RejectedFile>[];
@@ -484,6 +495,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             repo: repo,
             uploader: uploader,
             compress: compress,
+            onDetailsNotSaved: () => notice.show(
+              l10n.recording_updateFailed,
+              tone: QuickNoticeTone.failed,
+            ),
           ),
           onProgress: (count) {
             if (mounted) setState(() => _saveProgress = count);
@@ -525,6 +540,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     required LocalRecordingRepository repo,
     required DirectRecordingUploader uploader,
     required Future<bool> Function(String input, String output) compress,
+    required void Function() onDetailsNotSaved,
   }) async {
     String savedFilePath = entry.path;
     int fileSizeBytes = entry.sizeBytes;
@@ -548,6 +564,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
       await uploader.upload(
         source: source,
+        onDetailsNotSaved: onDetailsNotSaved,
         meta: DirectUploadMetadata(
           projectId: projectId,
           genreId: entry.genreId!,
@@ -638,9 +655,9 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final genreState = ref.watch(genreNotifierProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(onPressed: () => popOrGo(context, '/recordings')),
-        title: Text(l10n.import_title),
+      appBar: ScreenHeader(
+        title: l10n.import_title,
+        onBack: () => popOrGo(context, '/recordings'),
       ),
       body: ImportDropZone(
         onFilesDropped: _handleDrop,
@@ -692,52 +709,102 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   Widget _buildPickingState() {
     final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(SpacingScale.s24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (_isAnalyzing || _isSaving) ...[
-              const CircularProgressIndicator(),
-              const SizedBox(height: SpacingScale.s16),
-              Text(
-                l10n.import_analyzing,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: colors.foreground.withValues(alpha: 0.6),
-                ),
-              ),
-            ] else ...[
-              Icon(LucideIcons.fileAudio, size: 64, color: colors.border),
-              const SizedBox(height: SpacingScale.s16),
-              Text(
-                l10n.import_selectFile,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: colors.foreground.withValues(alpha: 0.6),
-                ),
-              ),
-              const SizedBox(height: SpacingScale.s20),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: const SupportedFormatsBanner(),
-              ),
-              const SizedBox(height: SpacingScale.s24),
-              ElevatedButton.icon(
-                onPressed: _pickFile,
-                icon: const Icon(LucideIcons.folderOpen),
-                label: Text(l10n.import_chooseFile),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: colors.primary,
-                  foregroundColor: AppColors.white,
-                  minimumSize: const Size(160, 48),
-                ),
-              ),
-            ],
-          ],
+    final reading = _isAnalyzing || _isSaving;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        SpacingScale.s12,
+        0,
+        SpacingScale.s12,
+        90,
+      ),
+      child: Center(
+        child: SingleChildScrollView(
+          child: reading
+              ? AppTile(
+                  padding: const EdgeInsets.all(18),
+                  child: Semantics(
+                    image: true,
+                    label: l10n.import_readingLabel,
+                    excludeSemantics: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l10n.import_reading(_readingCount),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                fontSize: 15,
+                                color: AppColors.of(context).foreground,
+                              ),
+                        ),
+                        const SizedBox(height: SpacingScale.s16),
+                        StillRows(count: _readingCount),
+                      ],
+                    ),
+                  ),
+                )
+              : _ImportIntro(onChoose: _pickFile),
         ),
       ),
+    );
+  }
+}
+
+class _ImportIntro extends StatelessWidget {
+  const _ImportIntro({required this.onChoose});
+
+  final VoidCallback onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final muted = AppColors.of(context).secondary;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const AppDisc(
+          size: DiscSize.empty,
+          tone: DiscTone.onCard,
+          child: BrushSign(Sign.file),
+        ),
+        const SizedBox(height: 14),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            l10n.import_introTitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          l10n.import_introNote,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: 15,
+            color: muted,
+          ),
+        ),
+        const SizedBox(height: 22),
+        SizedBox(
+          width: double.infinity,
+          child: AppButton(
+            label: l10n.import_chooseFiles,
+            sign: Sign.folder,
+            onPressed: onChoose,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          l10n.import_formatsLine,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(color: muted),
+        ),
+      ],
     );
   }
 }

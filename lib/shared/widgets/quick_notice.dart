@@ -27,8 +27,7 @@ class QuickNoticeAction {
   final VoidCallback onTap;
 }
 
-final _live = Expando<OverlayEntry>('quickNotice');
-final _goneOf = Expando<VoidCallback>('quickNoticeGone');
+final _stages = Expando<_Stage>('quickNotice');
 final _floors = Expando<ValueNotifier<double>>('quickNoticeFloor');
 
 ValueNotifier<double> _floorOf(OverlayState overlay) =>
@@ -41,9 +40,15 @@ void showQuickNotice(
   Sign? sign,
   QuickNoticeAction? action,
   VoidCallback? onGone,
-}) => quickNoticeOf(
-  context,
-).show(sentence, tone: tone, sign: sign, action: action, onGone: onGone);
+  Object? key,
+}) => quickNoticeOf(context).show(
+  sentence,
+  tone: tone,
+  sign: sign,
+  action: action,
+  onGone: onGone,
+  key: key,
+);
 
 QuickNotice quickNoticeOf(BuildContext context) =>
     QuickNotice._(Overlay.of(context, rootOverlay: true));
@@ -61,35 +66,81 @@ class QuickNotice {
     Sign? sign,
     QuickNoticeAction? action,
     VoidCallback? onGone,
-  }) => _show(_overlay, sentence, tone, sign, action, onGone);
+    Object? key,
+  }) => _ask(_overlay, _Request(sentence, tone, sign, action, onGone, key));
 }
 
-void _show(
-  OverlayState overlay,
-  String sentence,
-  QuickNoticeTone tone,
-  Sign? sign,
-  QuickNoticeAction? action,
-  VoidCallback? onGone,
-) {
+class _Request {
+  const _Request(
+    this.sentence,
+    this.tone,
+    this.sign,
+    this.action,
+    this.onGone,
+    this.key,
+  );
+
+  final String sentence;
+  final QuickNoticeTone tone;
+  final Sign? sign;
+  final QuickNoticeAction? action;
+  final VoidCallback? onGone;
+  final Object? key;
+}
+
+class _Stage {
+  OverlayEntry? entry;
+  _Request? request;
+  bool leaving = false;
+  final waiting = <_Request>[];
+
+  bool get holdsNewcomers =>
+      waiting.isNotEmpty || (request?.action != null && !leaving);
+}
+
+void _ask(OverlayState overlay, _Request ask) {
+  final stage = _stages[overlay] ??= _Stage();
+  final key = ask.key;
+  final waitingAt = key == null
+      ? -1
+      : stage.waiting.indexWhere((r) => r.key == key);
+  if (key != null && stage.request?.key == key) {
+    _present(overlay, stage, ask);
+  } else if (waitingAt >= 0) {
+    final dropped = stage.waiting[waitingAt];
+    stage.waiting[waitingAt] = ask;
+    dropped.onGone?.call();
+  } else if (stage.entry == null || !stage.holdsNewcomers) {
+    _present(overlay, stage, ask);
+  } else {
+    if (ask.action == null) {
+      final at = stage.waiting.lastIndexWhere((r) => r.action == null);
+      if (at >= 0) stage.waiting.removeAt(at).onGone?.call();
+    }
+    stage.waiting.add(ask);
+  }
+}
+
+void _present(OverlayState overlay, _Stage stage, _Request ask) {
   final context = overlay.context;
   final colors = AppColors.of(context);
   final motion = context.motion;
-  final failed = tone == QuickNoticeTone.failed;
+  final failed = ask.tone == QuickNoticeTone.failed;
   final dark = Theme.of(context).brightness == Brightness.dark;
   final actionInk = dark
       ? colors.pale
       : failed
       ? colors.onPrimary
       : colors.sand;
+  final action = ask.action;
   final word = action == null
       ? null
       : action.word ?? AppLocalizations.of(context).common_undo;
   late final OverlayEntry entry;
   entry = OverlayEntry(
     builder: (_) => _QuickNotice(
-      sentence: sentence,
-      sign: sign ?? (failed ? Sign.info : Sign.check),
+      sentence: ask.sentence,
+      sign: ask.sign ?? (failed ? Sign.info : Sign.check),
       fill: failed ? colors.error : colors.primary,
       ink: colors.onPrimary,
       actionInk: actionInk,
@@ -97,24 +148,34 @@ void _show(
       onAct: action?.onTap,
       motion: motion,
       floor: _floorOf(overlay),
+      onLeaving: () {
+        if (stage.entry == entry) stage.leaving = true;
+      },
       onGone: () {
-        if (_live[overlay] != entry) return;
-        _live[overlay] = null;
+        if (stage.entry != entry) return;
+        stage.entry = null;
+        stage.request = null;
         entry.remove();
         entry.dispose();
-        onGone?.call();
+        ask.onGone?.call();
+        if (stage.waiting.isNotEmpty) {
+          _present(overlay, stage, stage.waiting.removeAt(0));
+        }
       },
     ),
   );
-  final previous = _live[overlay];
+  final previous = stage.entry;
+  final previousRequest = stage.request;
   if (previous != null) {
     previous
       ..remove()
       ..dispose();
-    _goneOf[previous]?.call();
+    previousRequest?.onGone?.call();
   }
-  _goneOf[entry] = onGone;
-  _live[overlay] = entry;
+  stage
+    ..entry = entry
+    ..request = ask
+    ..leaving = false;
   overlay.insert(entry);
 }
 
@@ -166,6 +227,7 @@ class _QuickNotice extends StatefulWidget {
     required this.onAct,
     required this.motion,
     required this.floor,
+    required this.onLeaving,
     required this.onGone,
   });
 
@@ -178,6 +240,7 @@ class _QuickNotice extends StatefulWidget {
   final VoidCallback? onAct;
   final AppMotion motion;
   final ValueListenable<double> floor;
+  final VoidCallback onLeaving;
   final VoidCallback onGone;
 
   @override
@@ -218,6 +281,7 @@ class _QuickNoticeState extends State<_QuickNotice>
   void _leave() {
     if (_leaving) return;
     _leaving = true;
+    widget.onLeaving();
     _stay?.cancel();
     _controller.reverse();
   }

@@ -317,7 +317,7 @@ void main() {
   });
 
   testWidgets(
-    'a retry budget spent on transport errors keeps today\'s sentence',
+    'a retry budget spent on transport errors says the internet was missing',
     (tester) async {
       await tester.runAsync(() async {
         await insertRecording(
@@ -330,7 +330,7 @@ void main() {
       });
       await tester.pump();
 
-      expect(find.text(_exhausted), findsOneWidget);
+      expect(find.text('$_exhausted\nFaltou internet.'), findsOneWidget);
     },
   );
 
@@ -346,7 +346,7 @@ void main() {
             : http.Response(jsonEncode({'gcs_url': 'gs://b/new.m4a'}), 200);
       });
       await engine.processQueue();
-      expect(await repo.getPendingUploads(), isEmpty);
+      expect(await repo.getPendingUploadsOf('user-a'), isEmpty);
 
       final container = ProviderContainer(
         overrides: [

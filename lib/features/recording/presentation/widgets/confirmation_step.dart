@@ -562,6 +562,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
           storytellerId: _selectedStoryteller!.id,
           userId: currentUserId,
           title: resolvedTitle,
+          automaticTitle: _automaticTitle(localeTag),
           description: _descriptionController.text.trim(),
           durationSeconds: widget.result.durationSeconds,
           fileSizeBytes: fileSize,
@@ -597,6 +598,12 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
         setState(() => _isSaving = false);
       }
     }
+  }
+
+  String? _automaticTitle(String locale) {
+    final text = _titleController.text;
+    if (text != _generatedTitle && text.trim().isNotEmpty) return null;
+    return defaultRecordingTitle(locale: locale, now: _startedAt);
   }
 
   Future<void> _saveWebDirect(
@@ -635,8 +642,10 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
         mimeType: _mimeForFormat(widget.result.format),
       );
 
+      var detailsSaved = true;
       final serverId = await uploader.upload(
         source: source,
+        onDetailsNotSaved: () => detailsSaved = false,
         meta: DirectUploadMetadata(
           projectId: projectId,
           genreId: widget.genreId,
@@ -697,7 +706,15 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
 
       if (mounted) {
         unawaited(HapticFeedback.mediumImpact());
-        showQuickNotice(context, l10n.recording_saved);
+        if (detailsSaved) {
+          showQuickNotice(context, l10n.recording_saved);
+        } else {
+          showQuickNotice(
+            context,
+            l10n.recording_updateFailed,
+            tone: QuickNoticeTone.failed,
+          );
+        }
         context.go('/home');
       }
     } catch (e) {
