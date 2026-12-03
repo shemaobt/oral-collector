@@ -102,6 +102,8 @@ class _Sync extends SyncNotifier {
 
   @override
   SyncState build() => SyncState(isOnline: _online, connectivityKnown: true);
+
+  void comeBack() => state = state.copyWith(isOnline: true);
 }
 
 class _Role extends RoleNotifier {
@@ -194,13 +196,21 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('with no internet the held project shows', (tester) async {
+  testWidgets('with no internet the held project shows, then its team', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
-    await _pump(tester, online: false);
+    final container = await _pump(tester, online: false);
 
     _expectHeldPage();
-    expect(find.byType(StillRows), findsOneWidget);
+    expect(find.text(_l10n.projectSettings_teamOffline), findsOneWidget);
     expect(find.text(_l10n.projectSettings_teamEmpty), findsNothing);
+
+    (container.read(syncNotifierProvider.notifier) as _Sync).comeBack();
+    await _settle(tester);
+
+    expect(find.text(_l10n.projectSettings_teamEmpty), findsOneWidget);
+    expect(find.text(_l10n.projectSettings_teamOffline), findsNothing);
     semantics.dispose();
   });
 
