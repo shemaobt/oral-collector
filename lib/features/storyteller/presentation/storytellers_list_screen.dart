@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,14 +33,10 @@ class StorytellersListScreen extends ConsumerStatefulWidget {
 
 class _StorytellersListScreenState
     extends ConsumerState<StorytellersListScreen> {
-  bool get _isManager => ref
-      .read(roleNotifierProvider.notifier)
-      .canManageProject(widget.projectId);
-
   String? get _currentUserId => ref.read(authNotifierProvider).currentUser?.id;
 
   bool _canEdit(Storyteller st) {
-    if (_isManager) return true;
+    if (ref.watch(canManageProjectProvider(widget.projectId))) return true;
     final userId = _currentUserId;
     return userId != null && st.createdByUserId == userId;
   }
@@ -50,6 +48,11 @@ class _StorytellersListScreenState
   void initState() {
     super.initState();
     Future.microtask(() async {
+      unawaited(
+        ref
+            .read(roleNotifierProvider.notifier)
+            .fetchRoleForProject(widget.projectId),
+      );
       await ref
           .read(projectStorytellersNotifierProvider.notifier)
           .fetch(widget.projectId);
