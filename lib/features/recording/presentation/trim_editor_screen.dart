@@ -864,6 +864,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
                 ),
           onCancelMarking: () => setState(() => _excludeDraft = null),
           onConfirmMarking: state.isSaving ? null : _confirmExcludeRange,
+          onBringBack: state.isSaving ? null : _notifier.bringBack,
         ),
       ),
     ),
