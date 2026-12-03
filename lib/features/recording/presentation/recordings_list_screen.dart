@@ -1,6 +1,7 @@
 // ignore_for_file: only_kit_pieces
 import 'dart:async';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -236,6 +237,30 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     }
   }
 
+  Future<void> _open(LocalRecordingEntity recording) async {
+    await openScreen<void>(context, ref, '/recording/${recording.id}');
+    unawaited(
+      ref.read(recordingsListNotifierProvider.notifier).fetchRecordings(),
+    );
+  }
+
+  void _importDropped(List<XFile> files) {
+    if (!mounted || refusedWhileRecording(context, ref)) return;
+    context.push<void>('/import-file', extra: files);
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    ref.read(recordingsListNotifierProvider.notifier).setSearchQuery('');
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    ref
+        .read(recordingsListNotifierProvider.notifier)
+        .clearAllFilters(clearSearch: true);
+  }
+
   void _refreshAll() {
     final isOnline = ref.read(syncNotifierProvider).isOnline;
     ref.read(recordingsListNotifierProvider.notifier).fetchRecordings();
@@ -280,11 +305,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   Widget _emptyList(BuildContext context, bool projectIsEmpty) {
     final l10n = AppLocalizations.of(context);
     return ImportDropZone(
-      onFilesDropped: (files) {
-        if (!mounted) return;
-        if (refusedWhileRecording(context, ref)) return;
-        context.push<void>('/import-file', extra: files);
-      },
+      onFilesDropped: _importDropped,
       hoverLabel: l10n.import_dropHint,
       child: EmptyState.sign(
         sign: Sign.mic,
@@ -405,12 +426,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         onChanged: (value) => ref
                             .read(recordingsListNotifierProvider.notifier)
                             .setSearchQuery(value),
-                        onClear: () {
-                          _searchController.clear();
-                          ref
-                              .read(recordingsListNotifierProvider.notifier)
-                              .setSearchQuery('');
-                        },
+                        onClear: _clearSearch,
                       ),
                     ),
 
@@ -428,12 +444,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                         ),
                         child: ActiveFilterLine(
                           onOpen: () => _openFilters(context, activeProject.id),
-                          onClear: () {
-                            _searchController.clear();
-                            ref
-                                .read(recordingsListNotifierProvider.notifier)
-                                .clearAllFilters(clearSearch: true);
-                          },
+                          onClear: _clearFilters,
                         ),
                       ),
                     ),
@@ -542,21 +553,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                       child: RecordingRow(
                                         recording: recording,
                                         showsMissing: missingView,
-                                        onTap: () async {
-                                          await openScreen<void>(
-                                            context,
-                                            ref,
-                                            '/recording/${recording.id}',
-                                          );
-                                          unawaited(
-                                            ref
-                                                .read(
-                                                  recordingsListNotifierProvider
-                                                      .notifier,
-                                                )
-                                                .fetchRecordings(),
-                                          );
-                                        },
+                                        onTap: () => _open(recording),
                                       ),
                                     ),
                                   );
@@ -647,6 +644,11 @@ String _tally(AppLocalizations l10n, RecordingsListState state) {
   };
 }
 
+void _import(BuildContext context, WidgetRef ref) {
+  if (refusedWhileRecording(context, ref)) return;
+  openScreen<void>(context, ref, '/import-file');
+}
+
 Future<void> _openFilters(BuildContext context, String projectId) =>
     showAppSheet<void>(
       context: context,
@@ -693,10 +695,7 @@ class _Header extends ConsumerWidget {
           semanticLabel: l10n.recordings_importAudio,
           size: RoundButtonSize.small,
           tone: RoundButtonTone.resting,
-          onPressed: () {
-            if (refusedWhileRecording(context, ref)) return;
-            openScreen<void>(context, ref, '/import-file');
-          },
+          onPressed: () => _import(context, ref),
         ),
         RoundButton.sign(
           sign: Sign.filter,
