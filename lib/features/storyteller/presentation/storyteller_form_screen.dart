@@ -283,7 +283,7 @@ class _Consent extends StatelessWidget {
       actionsBuilder: (dialog) => [
         AppButton(
           label: l10n.storyteller_gotIt,
-          tone: HandCutButtonTone.quietOnCard,
+          tone: HandCutButtonTone.quiet,
           size: HandCutButtonSize.small,
           onPressed: () => Navigator.of(dialog).pop(),
         ),
