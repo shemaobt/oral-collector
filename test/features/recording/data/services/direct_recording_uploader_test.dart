@@ -281,16 +281,28 @@ void main() {
     storytellerId: 'st-old',
   );
 
-  test(
-    'a continued recording takes this attempt\'s details after its audio',
-    () async {
+  for (final patchStatus in [200, 503, 403, 409]) {
+    test('a continued recording sends this attempt\'s details after its '
+        'audio, answered $patchStatus', () async {
       final calls = <String>[];
       final patches = <Object?>[];
+      var told = 0;
 
-      await uploaderAgainst(
-        conflictHeldBy(cutAttempt, calls, patches: patches),
-      ).upload(source: sampleSource(Uint8List(10)), meta: sampleMeta());
+      final serverId =
+          await uploaderAgainst(
+            conflictHeldBy(
+              cutAttempt,
+              calls,
+              patches: patches,
+              patchStatus: patchStatus,
+            ),
+          ).upload(
+            source: sampleSource(Uint8List(10)),
+            meta: sampleMeta(),
+            onDetailsNotSaved: () => told++,
+          );
 
+      expect(serverId, 'srv-own');
       expect(patches.single, {
         'genre_id': 'unclassified',
         'storyteller_id': 'st-1',
@@ -301,27 +313,8 @@ void main() {
           calls.indexOf('POST /api/oc/recordings/srv-own/confirm-upload'),
         ),
       );
-    },
-  );
-
-  for (final patchStatus in [503, 403, 409]) {
-    test('a change of details answered $patchStatus leaves the recording sent '
-        'and says so', () async {
-      final calls = <String>[];
-      var told = 0;
-
-      final serverId =
-          await uploaderAgainst(
-            conflictHeldBy(cutAttempt, calls, patchStatus: patchStatus),
-          ).upload(
-            source: sampleSource(Uint8List(10)),
-            meta: sampleMeta(),
-            onDetailsNotSaved: () => told++,
-          );
-
-      expect(serverId, 'srv-own');
-      expect(told, 1);
       expect(calls.where((c) => c.contains('confirm-upload')), hasLength(1));
+      expect(told, patchStatus == 200 ? 0 : 1);
     });
   }
 

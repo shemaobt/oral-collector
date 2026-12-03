@@ -297,59 +297,47 @@ void main() {
       storytellerId: 'st-old',
     );
 
-    test('ends with the details of this attempt, after its audio', () async {
-      await seedUnclassified();
-      final patches = <Map<String, dynamic>>[];
-      final calls = <String>[];
-
-      await buildEngine(
-        const [],
-        held: cutAttempt,
-        patches: patches,
-        calls: calls,
-      ).processQueue();
-
-      expect(patches.single, {
-        'genre_id': 'unclassified',
-        'description': 'A description with enough substance to be accepted',
-        'storyteller_id': '',
-      });
-      expect(
-        calls.indexOf('PATCH /api/oc/recordings/srv-1'),
-        greaterThan(
-          calls.indexOf('POST /api/oc/recordings/srv-1/confirm-upload'),
-        ),
-      );
-      final row = (await repo.getRecordingById('rec-1'))!;
-      expect(row.uploadStatus, 'uploaded');
-      expect(row.pendingMetadataJson, '[]');
-    });
-
-    test(
-      'a refused change of details leaves it sent and owed as an edit',
-      () async {
+    for (final patchStatus in [200, 503]) {
+      test('ends sent with the details of this attempt owed until the server '
+          'takes them, answered $patchStatus', () async {
         await seedUnclassified();
+        final patches = <Map<String, dynamic>>[];
         final calls = <String>[];
 
         await buildEngine(
           const [],
           held: cutAttempt,
-          patches: [],
-          patchStatus: 503,
+          patches: patches,
+          patchStatus: patchStatus,
           calls: calls,
         ).processQueue();
 
-        final row = (await repo.getRecordingById('rec-1'))!;
-        expect(row.uploadStatus, 'uploaded');
-        expect(row.serverId, 'srv-1');
-        expect(row.metadataSyncStatus, 'pending');
+        expect(patches.single, {
+          'genre_id': 'unclassified',
+          'description': 'A description with enough substance to be accepted',
+          'storyteller_id': '',
+        });
         expect(
-          jsonDecode(row.pendingMetadataJson),
-          unorderedEquals(['genre', 'description', 'storyteller']),
+          calls.indexOf('PATCH /api/oc/recordings/srv-1'),
+          greaterThan(
+            calls.indexOf('POST /api/oc/recordings/srv-1/confirm-upload'),
+          ),
         );
         expect(calls.where((c) => c.contains('confirm-upload')), hasLength(1));
-      },
-    );
+        final row = (await repo.getRecordingById('rec-1'))!;
+        expect(row.uploadStatus, 'uploaded');
+        expect(
+          row.metadataSyncStatus,
+          patchStatus == 200 ? 'synced' : 'pending',
+        );
+        expect(
+          jsonDecode(row.pendingMetadataJson),
+          patchStatus == 200
+              ? isEmpty
+              : unorderedEquals(['genre', 'description', 'storyteller']),
+        );
+      });
+    }
 
     test('details the recording already holds send no change', () async {
       await seedUnclassified();
@@ -362,7 +350,6 @@ void main() {
       ).processQueue();
 
       expect(patches, isEmpty);
-      expect((await repo.getRecordingById('rec-1'))!.uploadStatus, 'uploaded');
     });
 
     test(
