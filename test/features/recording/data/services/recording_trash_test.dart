@@ -131,6 +131,21 @@ void main() {
     expect(trashed(), isEmpty);
   });
 
+  test('a recording discarded twice at once is given back whole', () async {
+    final paths = await seedSession(anchor: '${docs.path}/final_s1.m4a');
+    final bytes = [for (final p in paths) File(p).readAsBytesSync()];
+
+    await Future.wait([
+      RecordingTrash.putRecordingInTrash(sessions, 's1'),
+      RecordingTrash.putRecordingInTrash(sessions, 's1'),
+    ]);
+    final found = await RecordingTrash.giveBackRecording(sessions, 's1');
+
+    expect(found, isTrue);
+    expect([for (final p in paths) File(p).readAsBytesSync()], bytes);
+    expect([await status(), trashed()], ['completed', isEmpty]);
+  });
+
   for (final before in ['active', 'crashed', 'completed']) {
     test('given back, a session that was $before reads $before', () async {
       final paths = await seedSession(

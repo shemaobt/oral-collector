@@ -54,12 +54,24 @@ class RecordingTrash {
     await File('$trashedPath$_metadataSuffix').writeAsString(jsonEncode(meta));
   }
 
+  static final _discarding = <String, Future<void>>{};
+
   static Future<void> putRecordingInTrash(
     RecordingSessionRepository sessions,
     String sessionId, {
     bool isWeb = kIsWeb,
   }) async {
     if (isWeb) return;
+    return _discarding[sessionId] ??= _discard(sessions, sessionId)
+        .whenComplete(() {
+          _discarding.remove(sessionId);
+        });
+  }
+
+  static Future<void> _discard(
+    RecordingSessionRepository sessions,
+    String sessionId,
+  ) async {
     final session = await sessions.getById(sessionId);
     if (session == null || session.status == 'discarded') return;
 

@@ -55,6 +55,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     pendingRecordingDecisionProvider.notifier,
   );
   ({String title, DateTime? startedAt, bool kept})? _recording;
+  bool _discarding = false;
 
   RecordingResult get _result => widget.target;
 
@@ -260,6 +261,16 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _discard() async {
+    if (_discarding) return;
+    _discarding = true;
+    try {
+      await _putInTrash();
+    } finally {
+      _discarding = false;
+    }
+  }
+
+  Future<void> _putInTrash() async {
     final sessionId = _result.sessionId;
     if (sessionId == null) return;
     final l10n = AppLocalizations.of(context);
