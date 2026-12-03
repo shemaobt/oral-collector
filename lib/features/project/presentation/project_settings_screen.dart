@@ -203,8 +203,14 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       showEditProjectSheet(
         context,
         project: _project!,
-        onSaved: (project) {
-          if (mounted) setState(() => _project = project);
+        onSaved: (name, description) {
+          if (!mounted) return;
+          setState(
+            () => _project = _project!.withDetails(
+              name: name,
+              description: description,
+            ),
+          );
         },
       ),
     );
