@@ -1293,6 +1293,7 @@
   "common_resume": "继续",
   "common_undo": "撤销",
   "common_undoFailed": "无法撤销。",
+  "common_undoKept": "录音回来了，在“待保存”里。",
   "common_back": "返回",
   "import_dropActive": "释放以导入",
   "import_pickFailed": "无法打开文件。",

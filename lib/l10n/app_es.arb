@@ -1118,6 +1118,7 @@
   "common_resume": "Continuar",
   "common_undo": "Deshacer",
   "common_undoFailed": "No se pudo deshacer.",
+  "common_undoKept": "La grabación volvió. Está en «Por guardar».",
   "common_back": "Volver",
   "import_dropActive": "Suelta para importar",
   "import_pickFailed": "No se pudieron abrir los archivos.",

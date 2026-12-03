@@ -129,6 +129,7 @@ void main() {
   late RecordingSessionRepository sessions;
   late ProviderContainer container;
   late ReportedSessions reported;
+  var web = false;
 
   setUpAll(initializeDateFormatting);
 
@@ -144,9 +145,11 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = RecordingSessionRepository(db);
     reported = ReportedSessions();
+    web = false;
     container = ProviderContainer(
       overrides: [
         errorReporterProvider.overrideWithValue(reported),
+        isWebPlatformProvider.overrideWith((_) => web),
         appDatabaseProvider.overrideWithValue(db),
         authNotifierProvider.overrideWith(_SignedIn.new),
         projectNotifierProvider.overrideWith(_ActiveProject.new),
@@ -589,6 +592,68 @@ void main() {
 
       expect(File(result.filePath).existsSync(), isTrue);
       expect(find.text('Quem contou?'), findsOneWidget);
+    });
+
+    testWidgets('a Desfazer that throws says so, reports the session and '
+        'Tentar de novo gives it back', (tester) async {
+      final result = await openForm(tester);
+      await tap(tester, 'Descartar gravação', until: () => discarded == 1);
+      final trash = '${docs.path}/.trash';
+      Directory(trash).renameSync('$trash.away');
+      File(trash).writeAsStringSync('');
+
+      await tap(
+        tester,
+        'Desfazer',
+        until: () => find.text('Não deu para desfazer.').evaluate().isNotEmpty,
+      );
+
+      expect(
+        [givenBack, reported.ids],
+        [
+          0,
+          ['sess-1'],
+        ],
+      );
+
+      File(trash).deleteSync();
+      Directory('$trash.away').renameSync(trash);
+      await tap(tester, 'Tentar de novo', until: () => givenBack == 1);
+
+      expect(File(result.filePath).existsSync(), isTrue);
+      expect(find.text('Quem contou?'), findsOneWidget);
+    });
+
+    testWidgets('a Desfazer that throws on a session listed in para salvar '
+        'says it is there, with no Tentar de novo', (tester) async {
+      await openForm(tester);
+      await tap(tester, 'Descartar gravação', until: () => discarded == 1);
+      await tester.runAsync(() => sessions.markCrashed('sess-1'));
+      final trash = '${docs.path}/.trash';
+      Directory(trash).renameSync('$trash.away');
+      File(trash).writeAsStringSync('');
+      const back = 'A gravação voltou. Está em «para salvar».';
+
+      await tap(
+        tester,
+        'Desfazer',
+        until: () => find.text(back).evaluate().isNotEmpty,
+      );
+
+      expect(find.text('Tentar de novo'), findsNothing);
+      expect(reported.errors, [isA<FileSystemException>()]);
+    });
+
+    testWidgets('on the web the discarded notice offers no Desfazer', (
+      tester,
+    ) async {
+      web = true;
+      await openForm(tester);
+
+      await tap(tester, 'Descartar gravação', until: () => discarded == 1);
+
+      expect(find.text('Gravação descartada'), findsOneWidget);
+      expect(find.text('Desfazer'), findsNothing);
     });
 
     testWidgets('4a — a notice from elsewhere after Descartar gravação '

@@ -39,6 +39,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_undoFailed => 'Imeshindwa kutendua.';
 
   @override
+  String get common_undoKept => 'Rekodi imerudi. Iko katika «Za kuhifadhi».';
+
+  @override
   String get common_back => 'Rudi';
 
   @override
