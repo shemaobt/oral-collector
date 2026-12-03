@@ -254,7 +254,8 @@ Path: @/lib/features/recording/presentation
   and stops with a snackbar so the user can rename. **Only a typed name stops
   the save (ENG-3290).** A taken automatic name gets seconds as in the send
   queue (ENG-3289): two lookups, and on web three create calls. On web a
-  finished copy of this same recording is a save that worked, not a clash. **That lookup is
+  finished copy of this same recording is a save that worked, not a clash, and
+  the name the last press sent is looked up first. **That lookup is
   best-effort by contract**: offline, with no active project, or on any API
   failure it answers `false` and the save proceeds exactly as before — losing a
   recording to a flaky lookup would be far worse than a late 409. That includes

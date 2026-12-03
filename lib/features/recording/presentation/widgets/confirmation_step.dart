@@ -111,7 +111,6 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   DateTime _startedAt = DateTime.now();
   DateTime? _recordedAt;
   DirectUploadMetadata? _lastWebCreate;
-  String? _lastAutomaticSent;
   String? _generatedTitle;
   String? _descriptionError;
 
@@ -530,6 +529,14 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     String title,
     String? automatic,
   ) async {
+    final sent = _lastWebCreate?.title;
+    if (sent != null) {
+      final copy = await _holderOnServer(projectId, sent);
+      if (!mounted) return null;
+      if (copy != null && _isOwnFinished(copy)) {
+        return (title: sent, ownId: copy.id);
+      }
+    }
     var candidate = title;
     for (var lookups = 0; lookups < 2; lookups++) {
       final holder = await _holderOnServer(projectId, candidate);
@@ -580,7 +587,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
 
     final checked = await _titleToSaveOrWarn(
       projectId,
-      automatic == null ? resolvedTitle : _lastAutomaticSent ?? resolvedTitle,
+      resolvedTitle,
       automatic,
     );
     if (!mounted) return;
@@ -715,7 +722,6 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
           format: widget.result.format,
           recordedAt: recordedAt,
         );
-        _lastAutomaticSent = automatic == null ? null : sentTitle;
         try {
           serverId = await uploader.upload(
             source: source,

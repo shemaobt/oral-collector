@@ -900,7 +900,30 @@ void main() {
         });
       }
 
-      testWidgets('a finished copy first met at create is not sent twice', (
+      for (final (first, then) in [
+        ('Grandma story', ''),
+        ('Grandma story', 'Another story'),
+        (null, 'Grandma story'),
+      ]) {
+        testWidgets('after a lost answer for ${first ?? 'the automatic name'}, '
+            'a field now "$then" still adopts that copy', (tester) async {
+          final server = _TitleLookupApiRepo();
+          final uploader = _LostAnswerUploader(server);
+          await pumpOnWeb(tester, uploader, api: server);
+          if (first != null) await tester.enterText(_titleField, first);
+          await tester.pump();
+          await pressSave(tester);
+          await tester.enterText(_titleField, then);
+          await tester.pump();
+
+          await pressSave(tester);
+
+          expect(uploader.sent, [first ?? '23 Nov, 14:32']);
+          await expectSavedOnce(tester);
+        });
+      }
+
+      testWidgets('one failed lookup still finds the copy before sending', (
         tester,
       ) async {
         final server = _TitleLookupApiRepo();
@@ -908,6 +931,21 @@ void main() {
         await pumpOnWeb(tester, uploader, api: server);
         await pressSave(tester);
         server.failingLookups = 1;
+
+        await pressSave(tester);
+
+        expect(uploader.sent, hasLength(1));
+        await expectSavedOnce(tester);
+      });
+
+      testWidgets('a finished copy first met at create is not sent twice', (
+        tester,
+      ) async {
+        final server = _TitleLookupApiRepo();
+        final uploader = _LostAnswerUploader(server);
+        await pumpOnWeb(tester, uploader, api: server);
+        await pressSave(tester);
+        server.failingLookups = 2;
 
         await pressSave(tester);
 
