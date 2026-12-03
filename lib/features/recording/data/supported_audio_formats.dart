@@ -7,7 +7,7 @@ const kSupportedAudioMimeTypes = <String, String>{
   'ogg': 'audio/ogg',
 };
 
-const kMaxImportFileBytes = 2000000000;
+const kImportFileByteLimit = 2000000000;
 
 String kSupportedAudioExtensionsDisplay() =>
     kSupportedAudioExtensions.map((e) => e.toUpperCase()).join(', ');
