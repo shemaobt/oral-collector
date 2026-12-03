@@ -8,7 +8,7 @@ import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/errors/app_exception.dart'
-    show AppException, ConflictException;
+    show AppException, ConflictException, UnauthorizedException;
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../auth/data/providers/role_provider.dart';
@@ -464,13 +464,14 @@ class RecordingDetailNotifier
   }
 
   Future<bool> _sendOwedDetails() async {
-    if (kIsWeb || !ref.read(syncNotifierProvider).isOnline) return false;
+    if (kIsWeb) return false;
     final before = await _localRepo.getRecordingById(arg);
     final serverId = before?.serverId;
     if (before == null || serverId == null) return false;
     final owed = decodePendingMetadataFields(before.pendingMetadataJson);
     if (owed.isEmpty) return false;
     await _settleOutbox(arg, owed, owed: true);
+    if (!ref.read(syncNotifierProvider).isOnline) return true;
     final row = (await _localRepo.getRecordingById(arg))!;
     try {
       final outcome = await _apiRepo.updateRecording(
@@ -492,6 +493,8 @@ class RecordingDetailNotifier
       await _parkOwed(MetadataSyncStatus.failedForbidden);
     } on ConflictException {
       await _parkOwed(MetadataSyncStatus.failedConflict);
+    } on UnauthorizedException {
+      return true;
     } on AppException catch (e) {
       if (!e.retryable) await _parkOwed(MetadataSyncStatus.failedExhausted);
     } on Exception {

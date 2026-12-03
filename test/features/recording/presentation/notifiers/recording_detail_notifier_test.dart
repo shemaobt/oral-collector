@@ -16,7 +16,11 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/errors/api_exception.dart';
 import 'package:oral_collector/core/errors/app_exception.dart'
-    show ConflictException, NetworkException, ValidationException;
+    show
+        ConflictException,
+        NetworkException,
+        UnauthorizedException,
+        ValidationException;
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/member_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/member_state.dart';
@@ -1719,23 +1723,52 @@ void main() {
       expect(recordingNeeds(await stored()), [RecordingNeed.detailsNotSent]);
     });
 
-    test('a send that does not get through leaves the fields owed for the '
-        'queue, with a fresh budget', () async {
-      final api = _FakeApiRepo(updateError: const NetworkException());
-      final c = makeContainer(isOnline: true, api: api);
-      final recording = await seedOwing();
-
-      await notifierOf(
-        c,
-      ).saveDetails(recording, title: 'Story', description: 'initial');
-
+    Future<void> expectOwedForTheQueue() async {
       final row = (await repo.getRecordingById(recordingId))!;
       expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
       expect(decodePendingMetadataFields(row.pendingMetadataJson), {
         PendingMetadataField.genre,
         PendingMetadataField.description,
       });
-    });
+    }
+
+    for (final (name, error) in [
+      ('does not get through', const NetworkException() as Object),
+      (
+        'meets a session the server did not accept',
+        const UnauthorizedException(),
+      ),
+    ]) {
+      test('a send that $name leaves the fields owed for the queue, with a '
+          'fresh budget', () async {
+        final api = _FakeApiRepo(updateError: error);
+        final c = makeContainer(isOnline: true, api: api);
+        final recording = await seedOwing();
+
+        await notifierOf(
+          c,
+        ).saveDetails(recording, title: 'Story', description: 'initial');
+
+        await expectOwedForTheQueue();
+      });
+    }
+
+    test(
+      'offline, a save that changes nothing queues every field still owed',
+      () async {
+        final api = _FakeApiRepo();
+        final c = makeContainer(api: api);
+        final recording = await seedOwing();
+
+        await notifierOf(
+          c,
+        ).saveDetails(recording, title: 'Story', description: 'initial');
+
+        expect(api.updateCalls, 0);
+        await expectOwedForTheQueue();
+        expect(recordingNeeds(await stored()), isEmpty);
+      },
+    );
 
     test('nothing owed and nothing changed sends nothing', () async {
       final api = _FakeApiRepo();
