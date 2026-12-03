@@ -1155,6 +1155,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_lookCloserGroup => 'Look at the wave closer';
 
   @override
+  String trim_cutStart(String time) {
+    return 'Start $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'Keeps $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'End $time';
+  }
+
+  @override
+  String get trim_cutEndsHint =>
+      'Drag the discs to take off the start or the end.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'recorded on $date';
   }

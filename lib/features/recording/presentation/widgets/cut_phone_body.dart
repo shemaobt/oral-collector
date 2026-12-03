@@ -27,6 +27,9 @@ class CutPhoneBody extends ConsumerWidget {
     required this.onToggle,
     required this.onSeek,
     required this.onSave,
+    required this.start,
+    required this.end,
+    required this.kept,
   });
 
   final LocalRecordingEntity recording;
@@ -40,6 +43,9 @@ class CutPhoneBody extends ConsumerWidget {
   final VoidCallback onToggle;
   final ValueChanged<double> onSeek;
   final VoidCallback? onSave;
+  final double start;
+  final double end;
+  final Duration kept;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -159,10 +165,27 @@ class CutPhoneBody extends ConsumerWidget {
                     ],
                   ),
                 ),
-                CutWaveCard(
-                  bars: bars,
-                  playheadFraction: playheadFraction,
-                  onSeek: onSeek,
+                Column(
+                  spacing: 12,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CutWaveCard(
+                      bars: bars,
+                      playheadFraction: playheadFraction,
+                      onSeek: onSeek,
+                      total: total,
+                      start: start,
+                      end: end,
+                      kept: kept,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        l10n.trim_cutEndsHint,
+                        style: muted.copyWith(fontSize: 15),
+                      ),
+                    ),
+                  ],
                 ),
                 volume,
               ],

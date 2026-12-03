@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_selector.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
@@ -38,11 +39,19 @@ class CutWaveCard extends StatefulWidget {
     required this.bars,
     required this.playheadFraction,
     required this.onSeek,
+    required this.total,
+    required this.start,
+    required this.end,
+    required this.kept,
   });
 
   final List<double> bars;
   final double playheadFraction;
   final ValueChanged<double> onSeek;
+  final Duration total;
+  final double start;
+  final double end;
+  final Duration kept;
 
   @override
   State<CutWaveCard> createState() => _CutWaveCardState();
@@ -76,6 +85,12 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final meta = Theme.of(
       context,
     ).textTheme.bodyMedium!.copyWith(color: colors.secondary);
+    final clock = Theme.of(context).textTheme.bodySmall!.copyWith(
+      color: colors.secondary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    Duration at(double f) =>
+        Duration(milliseconds: (f * widget.total.inMilliseconds).round());
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final lookCloser = Row(
       spacing: 8,
@@ -172,20 +187,56 @@ class _CutWaveCardState extends State<CutWaveCard> {
               ),
             ),
           ),
-          Row(
-            spacing: 8,
-            children: [
-              Flexible(child: lookCloser),
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: _selectorWidth),
-                    child: selector,
+          Padding(
+            padding: const EdgeInsets.only(top: 18),
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.trim_cutStart(formatClock(at(widget.start))),
+                    style: clock,
                   ),
                 ),
-              ),
-            ],
+                Flexible(
+                  child: Text(
+                    l10n.trim_cutKeeps(formatClock(widget.kept)),
+                    style: clock.copyWith(
+                      color: colors.foreground,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    l10n.trim_cutEnd(formatClock(at(widget.end))),
+                    style: clock,
+                    textAlign: TextAlign.end,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Row(
+              spacing: 8,
+              children: [
+                Flexible(child: lookCloser),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: _selectorWidth,
+                      ),
+                      child: selector,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

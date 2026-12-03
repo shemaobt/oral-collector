@@ -2066,6 +2066,30 @@ abstract class AppLocalizations {
   /// **'Look at the wave closer'**
   String get trim_lookCloserGroup;
 
+  /// No description provided for @trim_cutStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {time}'**
+  String trim_cutStart(String time);
+
+  /// No description provided for @trim_cutKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps {time}'**
+  String trim_cutKeeps(String time);
+
+  /// No description provided for @trim_cutEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End {time}'**
+  String trim_cutEnd(String time);
+
+  /// No description provided for @trim_cutEndsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the discs to take off the start or the end.'**
+  String get trim_cutEndsHint;
+
   /// No description provided for @trim_recordedOn.
   ///
   /// In en, this message translates to:

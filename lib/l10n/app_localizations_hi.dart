@@ -1156,6 +1156,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_lookCloserGroup => 'तरंग को पास से देखें';
 
   @override
+  String trim_cutStart(String time) {
+    return 'शुरुआत $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'बचा $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'अंत $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => 'शुरुआत या अंत हटाने के लिए डिस्क खींचें।';
+
+  @override
   String trim_recordedOn(String date) {
     return '$date को रिकॉर्ड की गई';
   }

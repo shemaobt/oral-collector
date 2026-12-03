@@ -31,6 +31,10 @@ void main() {
           bars: bars,
           playheadFraction: playhead,
           onSeek: seeks.add,
+          total: const Duration(seconds: 192),
+          start: 0,
+          end: 1,
+          kept: const Duration(seconds: 192),
         ),
       ),
     );
@@ -159,5 +163,15 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('4×'), findsOneWidget);
+  });
+
+  testWidgets('with nothing taken off the whole recording stays', (
+    tester,
+  ) async {
+    await pumpCard(tester, locale: const Locale('pt'));
+
+    expect(find.text('Começo 0:00'), findsOneWidget);
+    expect(find.text('Fica com 3:12'), findsOneWidget);
+    expect(find.text('Fim 3:12'), findsOneWidget);
   });
 }

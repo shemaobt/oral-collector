@@ -622,6 +622,9 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
               onSave: state.isSaving || !state.decision.canSave
                   ? null
                   : _saveSplit,
+              start: state.startFraction,
+              end: state.endFraction,
+              kept: state.keptDuration,
             ),
           ),
         ),

@@ -1096,6 +1096,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_lookCloserGroup => '放大查看波形';
 
   @override
+  String trim_cutStart(String time) {
+    return '开头 $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return '保留 $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return '结尾 $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => '拖动圆盘以去掉开头或结尾。';
+
+  @override
   String trim_recordedOn(String date) {
     return '录制于 $date';
   }

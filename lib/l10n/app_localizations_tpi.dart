@@ -1139,6 +1139,25 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_lookCloserGroup => 'Lukim wev klostu';
 
   @override
+  String trim_cutStart(String time) {
+    return 'Stat $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'I stap $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'Pinis $time';
+  }
+
+  @override
+  String get trim_cutEndsHint =>
+      'Pulim ol raun samting long rausim stat o pinis.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'i rekodim long $date';
   }
