@@ -39,6 +39,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_undoFailed => 'Could not undo.';
 
   @override
+  String get common_undoKept => 'The recording is back. It is in “To save”.';
+
+  @override
   String get common_back => 'Back';
 
   @override

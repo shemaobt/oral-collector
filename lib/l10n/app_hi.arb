@@ -1100,6 +1100,7 @@
   "common_resume": "जारी रखें",
   "common_undo": "पूर्ववत करें",
   "common_undoFailed": "पूर्ववत नहीं हो सका।",
+  "common_undoKept": "रिकॉर्डिंग वापस आ गई। वह «सहेजने के लिए» में है।",
   "common_back": "वापस",
   "import_dropActive": "आयात के लिए छोड़ें",
   "import_pickFailed": "फ़ाइलें नहीं खुल सकीं।",

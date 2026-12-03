@@ -472,6 +472,7 @@
   "common_resume": "Retomar",
   "common_undo": "Desfazer",
   "common_undoFailed": "Não deu para desfazer.",
+  "common_undoKept": "A gravação voltou. Está em «para salvar».",
   "common_back": "Voltar",
   "common_discard": "Descartar",
   "moveCategory_title": "Mover Categoria",

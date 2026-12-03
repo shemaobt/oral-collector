@@ -39,6 +39,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_undoFailed => '无法撤销。';
 
   @override
+  String get common_undoKept => '录音回来了，在“待保存”里。';
+
+  @override
   String get common_back => '返回';
 
   @override

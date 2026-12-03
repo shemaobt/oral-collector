@@ -39,6 +39,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_undoFailed => 'تعذّر التراجع.';
 
   @override
+  String get common_undoKept => 'عاد التسجيل. تجده في «للحفظ».';
+
+  @override
   String get common_back => 'رجوع';
 
   @override
