@@ -627,10 +627,7 @@ void main() {
       unawaited(container.read(recordTabActionProvider)!());
       await tester.pump();
 
-      expect(
-        find.text('Saving your recording — please wait a moment.'),
-        findsOneWidget,
-      );
+      expect(find.text('Saving the recording. Wait a moment.'), findsOneWidget);
       expect(find.text('record page'), findsNothing);
     },
   );
@@ -657,12 +654,9 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Record tab'));
       await tester.pump(); // start notice animation
 
+      expect(find.text('Saving the recording. Wait a moment.'), findsOneWidget);
       expect(
-        find.text('Saving your recording — please wait a moment.'),
-        findsOneWidget,
-      );
-      expect(
-        noticeFill(tester, 'Saving your recording — please wait a moment.'),
+        noticeFill(tester, 'Saving the recording. Wait a moment.'),
         AppColors.light.primary,
       );
       expect(
@@ -697,12 +691,9 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Record tab'));
       await tester.pump();
 
+      expect(find.text('Saving the recording. Wait a moment.'), findsOneWidget);
       expect(
-        find.text('Saving your recording — please wait a moment.'),
-        findsOneWidget,
-      );
-      expect(
-        noticeFill(tester, 'Saving your recording — please wait a moment.'),
+        noticeFill(tester, 'Saving the recording. Wait a moment.'),
         AppColors.light.primary,
       );
       expect(
@@ -1357,10 +1348,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('record page'), findsOneWidget);
-    expect(
-      find.text('Saving your recording — please wait a moment.'),
-      findsNothing,
-    );
+    expect(find.text('Saving the recording. Wait a moment.'), findsNothing);
   });
 
   group('a minimised recording goes on (ENG-3123)', () {
@@ -1731,6 +1719,26 @@ void main() {
       );
     });
 
+    testWidgets('a stop from outside that lost quality says so over the form', (
+      tester,
+    ) async {
+      await minimisedAt(tester, '/recordings');
+
+      rec.stopFromOutside(
+        const RecordingResult(
+          filePath: '/s.m4a',
+          durationSeconds: 192,
+          degraded: true,
+        ),
+      );
+      await settle(tester);
+
+      expect(
+        find.text('Saved. The sound may have lost quality.'),
+        findsOneWidget,
+      );
+    });
+
     for (final inView in [false, true]) {
       testWidgets('a stop from the notification on «Recordings» (recording '
           'screen in view: $inView) opens one form with that recording, over '
@@ -1791,7 +1799,7 @@ void main() {
         await tester.pump();
 
         expect(
-          find.text('Saving your recording — please wait a moment.'),
+          find.text('Saving the recording. Wait a moment.'),
           findsOneWidget,
         );
         expect(find.text('profile page'), findsNothing);
@@ -1853,7 +1861,7 @@ void main() {
         await tester.pump();
 
         expect(
-          find.text('Saving your recording — please wait a moment.'),
+          find.text('Saving the recording. Wait a moment.'),
           findsOneWidget,
         );
         expect(find.text('record page'), findsNothing);

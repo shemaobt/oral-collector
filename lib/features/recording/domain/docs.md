@@ -17,7 +17,7 @@ Path: @/lib/features/recording/domain
   [./server_deletion_policy.dart](server_deletion_policy.dart).
 - Holds no Flutter, Riverpod, Drift, or `http` dependencies: every file
   here imports nothing but other domain types (the edit policy depends
-  only on the auth `User` entity; `canRetryUpload` and `isRetryableFailure` in
+  only on the auth `User` entity; `isRetryableFailure` in
   `upload_status_actions.dart` import nothing at all;
   `classification.dart` imports nothing at all). This keeps the rules
   headless-testable in isolation from any row or screen. The
@@ -218,20 +218,10 @@ Path: @/lib/features/recording/domain
   ([/lib/features/auth/domain/entities/user.dart](../../auth/domain/entities/user.dart))
   and is fed the boolean result of `RoleNotifier.canManageProject`
   ([/lib/features/auth/data/providers/role_provider.dart](../../auth/data/providers/role_provider.dart)).
-- `upload_status_actions.dart` (ENG-46) holds the predicate gating
-  `recording_detail_screen.dart`'s Retry button, `canRetryUpload`, built on
-  the shared `isRetryableFailure` (ENG-404). It started as an inline boolean
-  expression in the presentation layer and moved here in two steps —
-  extracted alongside the ENG-46 fix, then relocated from `presentation/`
-  into `domain/` as a pure follow-up refactor once it was clear the
-  predicate touches none of Flutter, Riverpod, or Drift — following the
-  `recording_edit_policy.dart` precedent above: same shape (a pure predicate
-  consumed by exactly the screen it gates), same test placement under
-  `test/features/recording/domain/`. ENG-407 deliberately did **not** add a
-  third one here: the "does the server have this recording?" question its
-  cache clear needed was already answered by `serverHasRecording` in
-  `server_deletion_policy.dart` below, and cloning a predicate that guards
-  against losing audio is how the two copies drift apart.
+- `upload_status_actions.dart` (ENG-46) holds `isRetryableFailure` (ENG-404).
+  ENG-407 deliberately did **not** add a second predicate here: the "does the
+  server have this recording?" question its cache clear needed was already
+  answered by `serverHasRecording` in `server_deletion_policy.dart` below.
 - `server_deletion_policy.dart` (ENG-45) is the single definition of which
   local row a hard delete on the server is *allowed* to erase. It is a
   necessary condition, never a sufficient one: both consumers pair it with a
@@ -261,14 +251,7 @@ Path: @/lib/features/recording/domain
   excluded: each would be refused the same way on the next attempt (a
   duplicate title, a description under the minimum, or no audio file at
   all), and each already has its own banner leading to its own fix.
-  `canRetryUpload` below and `LocalRecordingRepository.requeueFailedUploads`
-  agree on it.
-- `canRetryUpload(uploadStatus, retryCount)` returns true for
-  `isRetryableFailure(uploadStatus)` or `local` with `retryCount > 0` (a row
-  that already burned at least one attempt before landing back on `local`,
-  e.g. via `resetAndRetry`). It excludes `uploading`: the upload is already
-  happening, so offering Retry there would queue a second attempt on top of
-  the one in flight and reset a budget that has not actually been spent.
+  `LocalRecordingRepository.requeueFailedUploads` agrees on it.
 - `serverHasRecording({serverId, uploadStatus})` returns true only
   for a non-empty `serverId` whose `uploadStatus` is `uploaded` or
   `verified`; an empty string and a null id are the same "no id" case. Any
