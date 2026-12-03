@@ -442,11 +442,14 @@ void main() {
         return gate.future;
       },
     );
-    await until(tester, () => conversions == 1);
+    await pumpUntil(tester, () => conversions == 1);
     router.pop();
     await tester.pumpAndSettle();
     gate.complete(false);
-    await until(tester, () => conversions == 2);
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Durations.short1));
+      await tester.pump(Durations.short1);
+    }
 
     expect(conversions, 1);
     expect(await rows(tester), isEmpty);

@@ -777,9 +777,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_notFound => 'Rekodi haikupatikana';
 
   @override
-  String get recording_unknownGenre => 'Aina isiyojulikana';
-
-  @override
   String get recording_splitRecording => 'Hariri Rekodi';
 
   @override
@@ -1340,17 +1337,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ziliruka faili $count zisizotumika au zisizosomeka: $names',
-      one: 'Iliruka faili 1 isiyotumika au isiyosomeka: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1430,41 +1416,6 @@ class AppLocalizationsSw extends AppLocalizations {
       locale: localeName,
       other: 'Faili $count zilizidi GB 2: $names.',
       one: 'Faili 1 ilizidi GB 2: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Imeruka faili $count zenye zaidi ya GB 10: $names',
-      one: 'Imeruka faili 1 yenye zaidi ya GB 10: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Imeruka faili $count zenye kodeki za sauti zisizotegemewa: $names. Hamisha tena kama PCM WAV au M4A.',
-      one:
-          'Imeruka faili 1 yenye kodeki ya sauti isiyotegemewa: $names. Hamisha tena kama PCM WAV au M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Imeruka faili $count zisizoweza kusomeka: $names',
-      one: 'Imeruka faili 1 isiyoweza kusomeka: $names',
     );
     return '$_temp0';
   }
@@ -2455,9 +2406,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_secondaryRemoved => 'Ainisho mbadala imeondolewa';
 
   @override
-  String get recording_secondaryUpdated => 'Ainisho mbadala imesasishwa';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'Rekodi hii ina uainishaji msingi na wa pili sawa. Futa wa pili au badilisha msingi ili kusawazisha.';
 
@@ -2640,14 +2588,14 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_discardAndReturn => 'Tupa na urudi';
 
   @override
-  String get recording_savingRecording => 'Inahifadhi rekodi…';
+  String get recording_savingRecording => 'Inahifadhi';
 
   @override
   String get recording_processingYourAudio => 'Inachakata sauti yako';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Usifunge — tutafungua skrini ya kuhifadhi baada ya hapa.';
+      'Usifunge programu. Fomu itafunguka mara moja.';
 
   @override
   String get recording_stageShortFinalizing => 'KUKAMILISHA';
@@ -2659,8 +2607,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_stageShortCompressing => 'KUBANA';
 
   @override
-  String get recording_savingPleaseWait =>
-      'Inahifadhi rekodi yako — tafadhali subiri kidogo.';
+  String get recording_savedQualityReduced =>
+      'Imehifadhiwa. Huenda sauti imepoteza ubora.';
+
+  @override
+  String get recording_savingPleaseWait => 'Inahifadhi rekodi. Subiri kidogo.';
 
   @override
   String get profile_defaultMicrophone => 'Maikrofoni chaguomsingi';
@@ -3546,4 +3497,9 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Imegawanywa kutoka';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Pia imeainishwa kama $classification';
+  }
 }

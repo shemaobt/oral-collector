@@ -235,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "Detener",
   "recording_notFound": "Grabación no encontrada",
-  "recording_unknownGenre": "Género desconocido",
   "recording_splitRecording": "Editar Grabación",
   "recording_moveCategory": "Mover Categoría",
   "recording_downloadAudio": "Descargar Audio",
@@ -405,17 +404,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{Se omitió 1 archivo no compatible o ilegible: {names}} other{Se omitieron {count} archivos no compatibles o ilegibles: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -732,7 +720,6 @@
   "recording_addAlternative": "Añadir clasificación alternativa",
   "recording_removeSecondary": "Eliminar clasificación alternativa",
   "recording_secondaryRemoved": "Clasificación alternativa eliminada",
-  "recording_secondaryUpdated": "Clasificación alternativa actualizada",
   "recording_secondaryCollisionBanner": "Esta grabación tiene la misma clasificación primaria y secundaria. Borra la secundaria o cambia la primaria para sincronizar.",
   "recording_clearSecondary": "Borrar secundaria",
   "recording_unclassified": "Sin clasificar",
@@ -811,13 +798,14 @@
   "recording_finalizationFailedBodyPipeline": "No pudimos terminar de procesar esta grabación. Queda en tus grabaciones sin guardar.",
   "recording_finalizationErrorBack": "Volver",
   "recording_discardAndReturn": "Descartar y volver",
-  "recording_savingRecording": "Guardando grabación…",
+  "recording_savingRecording": "Guardando",
   "recording_processingYourAudio": "Procesando tu audio",
-  "recording_dontCloseSaveNext": "No cierres — abriremos la pantalla de guardado a continuación.",
+  "recording_dontCloseSaveNext": "No cierres la app. La ficha se abre enseguida.",
   "recording_stageShortFinalizing": "FINALIZANDO",
   "recording_stageShortCombining": "COMBINANDO",
   "recording_stageShortCompressing": "COMPRIMIENDO",
-  "recording_savingPleaseWait": "Guardando tu grabación — espera un momento.",
+  "recording_savedQualityReduced": "Guardada. El sonido puede haber perdido calidad.",
+  "recording_savingPleaseWait": "Guardando la grabación. Espera un poco.",
   "profile_defaultMicrophone": "Micrófono predeterminado",
   "profile_systemDefault": "Predeterminado del sistema",
   "settings_deviceStorageTitle": "Almacenamiento del dispositivo",
@@ -1102,9 +1090,6 @@
   "import_tooLarge": "{count, plural, =1{1 archivo pasó de 2 GB: {names}.} other{{count} archivos pasaron de 2 GB: {names}.}}",
   "import_dropHint": "Suelta archivos de audio para importar",
   "import_largeFileWarning": "Archivo grande ({size}). Mantén esta pestaña abierta hasta que termine la subida.",
-  "import_rejectedTooLarge": "{count, plural, =1{Se omitió 1 archivo de más de 10 GB: {names}} other{Se omitieron {count} archivos de más de 10 GB: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{Se omitió 1 archivo ilegible: {names}} other{Se omitieron {count} archivos ilegibles: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{Se omitió 1 archivo con códec de audio no compatible: {names}. Vuelve a exportarlo como PCM WAV o M4A.} other{Se omitieron {count} archivos con códecs de audio no compatibles: {names}. Vuelve a exportarlos como PCM WAV o M4A.}}",
   "recording_resumePromptTitle": "Reanudar subida interrumpida",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) no terminó de subirse. Continúa desde donde se detuvo.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) no terminó de subirse. Vuelve a elegir el mismo archivo para continuar.",
@@ -1175,5 +1160,6 @@
   "recording_recordedOn": "Grabado el",
   "recording_part": "Parte",
   "recording_partOfCount": "{index} de {count}",
-  "recording_splitOrigin": "Dividida de"
+  "recording_splitOrigin": "Dividida de",
+  "recording_alsoClassifiedAsLine": "También clasificada como {classification}"
 }

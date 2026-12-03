@@ -774,9 +774,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_notFound => 'रिकॉर्डिंग नहीं मिली';
 
   @override
-  String get recording_unknownGenre => 'अज्ञात विधा';
-
-  @override
   String get recording_splitRecording => 'रिकॉर्डिंग संपादित करें';
 
   @override
@@ -1339,17 +1336,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count असमर्थित या पठन न योग्य फ़ाइलें छोड़ दी गईं: $names',
-      one: '1 असमर्थित या पठन न योग्य फ़ाइल छोड़ दी: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1430,41 +1416,6 @@ class AppLocalizationsHi extends AppLocalizations {
       locale: localeName,
       other: '$count फ़ाइलें 2 GB से बड़ी थीं: $names.',
       one: '1 फ़ाइल 2 GB से बड़ी थी: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '10 जीबी से बड़ी $count फ़ाइलें छोड़ दी गईं: $names',
-      one: '10 जीबी से बड़ी 1 फ़ाइल छोड़ दी गई: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'असमर्थित ऑडियो कोडेक वाली $count फ़ाइलें छोड़ दी गईं: $names. उन्हें PCM WAV या M4A के रूप में पुनः निर्यात करें.',
-      one:
-          'असमर्थित ऑडियो कोडेक वाली 1 फ़ाइल छोड़ दी गई: $names. इसे PCM WAV या M4A के रूप में पुनः निर्यात करें.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count अपठनीय फ़ाइलें छोड़ दी गईं: $names',
-      one: '1 अपठनीय फ़ाइल छोड़ दी गई: $names',
     );
     return '$_temp0';
   }
@@ -2456,9 +2407,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_secondaryRemoved => 'वैकल्पिक वर्गीकरण हटा दिया गया';
 
   @override
-  String get recording_secondaryUpdated => 'वैकल्पिक वर्गीकरण अद्यतन किया गया';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'इस रिकॉर्डिंग की प्राथमिक और द्वितीयक वर्गीकरण समान हैं। समन्वयित करने के लिए द्वितीयक को साफ करें या प्राथमिक को बदलें।';
 
@@ -2644,14 +2592,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_discardAndReturn => 'त्यागें और लौटें';
 
   @override
-  String get recording_savingRecording => 'रिकॉर्डिंग सहेजी जा रही है…';
+  String get recording_savingRecording => 'सहेजा जा रहा है';
 
   @override
   String get recording_processingYourAudio => 'आपका ऑडियो प्रोसेस हो रहा है';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'बंद न करें — इसके बाद हम सहेजने की स्क्रीन खोलेंगे।';
+      'ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।';
 
   @override
   String get recording_stageShortFinalizing => 'समापन';
@@ -2663,8 +2611,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_stageShortCompressing => 'संपीड़न';
 
   @override
+  String get recording_savedQualityReduced =>
+      'सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।';
+
+  @override
   String get recording_savingPleaseWait =>
-      'आपकी रिकॉर्डिंग सहेजी जा रही है — कृपया एक क्षण प्रतीक्षा करें।';
+      'रिकॉर्डिंग सहेजी जा रही है। थोड़ा रुकें।';
 
   @override
   String get profile_defaultMicrophone => 'डिफ़ॉल्ट माइक्रोफ़ोन';
@@ -3547,4 +3499,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'इससे विभाजित';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'इस रूप में भी वर्गीकृत: $classification';
+  }
 }

@@ -792,9 +792,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_notFound => 'Enregistrement introuvable';
 
   @override
-  String get recording_unknownGenre => 'Genre inconnu';
-
-  @override
   String get recording_splitRecording => 'Modifier l\'Enregistrement';
 
   @override
@@ -1361,18 +1358,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count fichiers non pris en charge ou illisibles ont été ignorés : $names',
-      one: '1 fichier non pris en charge ou illisible a été ignoré : $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1455,41 +1440,6 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count fichiers dépassaient 2 Go : $names.',
       one: '1 fichier dépassait 2 Go : $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fichiers de plus de 10 Go ignorés : $names',
-      one: '1 fichier de plus de 10 Go ignoré : $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count fichiers avec des codecs audio non pris en charge ignorés : $names. Réexportez-les en PCM WAV ou M4A.',
-      one:
-          '1 fichier avec un codec audio non pris en charge ignoré : $names. Réexportez-le en PCM WAV ou M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fichiers illisibles ignorés : $names',
-      one: '1 fichier illisible ignoré : $names',
     );
     return '$_temp0';
   }
@@ -2500,10 +2450,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Classification alternative supprimée';
 
   @override
-  String get recording_secondaryUpdated =>
-      'Classification alternative mise à jour';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'Cet enregistrement a les mêmes classifications primaire et secondaire. Supprimez la secondaire ou modifiez la primaire pour synchroniser.';
 
@@ -2691,14 +2637,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_discardAndReturn => 'Ignorer et revenir';
 
   @override
-  String get recording_savingRecording => 'Sauvegarde de l\'enregistrement…';
+  String get recording_savingRecording => 'Sauvegarde';
 
   @override
   String get recording_processingYourAudio => 'Traitement de votre audio';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Ne fermez pas — l\'écran de sauvegarde s\'ouvrira juste après.';
+      'Ne fermez pas l\'application. La fiche s\'ouvre ensuite.';
 
   @override
   String get recording_stageShortFinalizing => 'FINALISATION';
@@ -2710,8 +2656,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_stageShortCompressing => 'COMPRESSION';
 
   @override
+  String get recording_savedQualityReduced =>
+      'Enregistré. Le son a peut-être perdu en qualité.';
+
+  @override
   String get recording_savingPleaseWait =>
-      'Sauvegarde de votre enregistrement — veuillez patienter un instant.';
+      'Sauvegarde de l\'enregistrement. Patientez un peu.';
 
   @override
   String get profile_defaultMicrophone => 'Microphone par défaut';
@@ -3605,4 +3555,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Issu de la division de';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Aussi classé comme $classification';
+  }
 }

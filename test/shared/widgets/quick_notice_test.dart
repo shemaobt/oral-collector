@@ -371,6 +371,34 @@ void main() {
     });
   });
 
+  for (final (characters, action, ms) in [
+    (60, false, 3000),
+    (150, false, 7500),
+    (400, false, 10000),
+    (60, true, 6000),
+    (150, true, 7500),
+  ]) {
+    testWidgets('a notice of $characters characters'
+        '${action ? ' with an action' : ''} stays $ms ms', (tester) async {
+      await _pump(tester);
+      await tester.pump();
+      final sentence = 'x' * characters;
+      showQuickNotice(
+        tester.element(find.text('show')),
+        sentence,
+        action: action ? QuickNoticeAction.undo(() {}) : null,
+      );
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+
+      await tester.pump(Duration(milliseconds: ms - 100));
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+      expect(find.text(sentence), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+      expect(find.text(sentence), findsNothing);
+    });
+  }
+
   testWidgets('uncut notices show one after the other, each whole, and one '
       'with an action waits behind them', (tester) async {
     await _pump(tester);

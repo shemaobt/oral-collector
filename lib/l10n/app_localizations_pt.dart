@@ -785,9 +785,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_notFound => 'Gravação não encontrada';
 
   @override
-  String get recording_unknownGenre => 'Gênero desconhecido';
-
-  @override
   String get recording_splitRecording => 'Editar Gravação';
 
   @override
@@ -1347,17 +1344,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ignorados $count arquivos não suportados ou ilegíveis: $names',
-      one: 'Ignorado 1 arquivo não suportado ou ilegível: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1437,41 +1423,6 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count arquivos passaram de 2 GB: $names.',
       one: '1 arquivo passou de 2 GB: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ignorados $count arquivos maiores que 10 GB: $names',
-      one: 'Ignorado 1 arquivo maior que 10 GB: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Ignorados $count arquivos com codec de áudio não suportado: $names. Reexporte como PCM WAV ou M4A.',
-      one:
-          'Ignorado 1 arquivo com codec de áudio não suportado: $names. Reexporte como PCM WAV ou M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ignorados $count arquivos ilegíveis: $names',
-      one: 'Ignorado 1 arquivo ilegível: $names',
     );
     return '$_temp0';
   }
@@ -2472,10 +2423,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_secondaryRemoved => 'Classificação alternativa removida';
 
   @override
-  String get recording_secondaryUpdated =>
-      'Classificação alternativa atualizada';
-
-  @override
   String get recording_secondaryCollisionBanner =>
       'Esta gravação tem as classificações primária e secundária iguais. Limpe a secundária ou altere a primária para sincronizar.';
 
@@ -2659,14 +2606,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_discardAndReturn => 'Descartar e voltar';
 
   @override
-  String get recording_savingRecording => 'Salvando gravação…';
+  String get recording_savingRecording => 'Salvando';
 
   @override
   String get recording_processingYourAudio => 'Processando seu áudio';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Não feche — vamos abrir a tela de salvar em seguida.';
+      'Não feche o app. A ficha abre em seguida.';
 
   @override
   String get recording_stageShortFinalizing => 'FINALIZANDO';
@@ -2678,8 +2625,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_stageShortCompressing => 'COMPRIMINDO';
 
   @override
+  String get recording_savedQualityReduced =>
+      'Salva. O som pode ter perdido qualidade.';
+
+  @override
   String get recording_savingPleaseWait =>
-      'Salvando sua gravação — aguarde um momento.';
+      'Salvando a gravação. Espere um pouco.';
 
   @override
   String get profile_defaultMicrophone => 'Microfone padrão';
@@ -3569,4 +3520,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_splitOrigin => 'Dividida de';
+
+  @override
+  String recording_alsoClassifiedAsLine(String classification) {
+    return 'Também classificada como $classification';
+  }
 }
