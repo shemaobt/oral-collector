@@ -26,6 +26,7 @@ import '../notifiers/recording_session_state.dart';
 import 'block_navigation_dialog.dart';
 import 'control_button.dart';
 import 'finalizing_overlay.dart';
+import 'para_salvar_sheet.dart';
 import 'reduced_quality_notice.dart';
 import 'scrolling_waveform.dart';
 
@@ -272,23 +273,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     });
   }
 
-  void _onStopError(RecordingState? prev, RecordingState next) {
-    final error = next.lastStopError;
-    if (error == null) return;
-    if (prev?.lastStopError == error) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ref
-          .read(recordingSessionNotifierProvider.notifier)
-          .acknowledgeLastStopError();
-      showQuickNotice(
-        context,
-        AppLocalizations.of(context).recording_recoveryFailed,
-        tone: QuickNoticeTone.failed,
-      );
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -300,7 +284,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       recordingSessionNotifierProvider,
       _onAutoStopped,
     );
-    ref.listen<RecordingState>(recordingSessionNotifierProvider, _onStopError);
 
     final isFinalizing = recState.isFinalizing;
     final hasError = recState.hasFinalizationError;
@@ -323,11 +306,12 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           child: SafeArea(
             child: hasError
                 ? FinalizingOverlay(
-                    stage: recState.finalizationStage,
-                    hasError: true,
-                    degraded: recState.finalizationDegraded,
-                    errorKind: recState.finalizationErrorKind,
+                    errorKind: recState.finalizationErrorKind!,
                     onDiscard: notifier.dismissFinalizationError,
+                    onSeeKept: () {
+                      notifier.dismissFinalizationError();
+                      unawaited(ParaSalvarSheet.show(context));
+                    },
                   )
                 : showsLive
                 ? _buildLive(colors, notifier, recState, l10n)
