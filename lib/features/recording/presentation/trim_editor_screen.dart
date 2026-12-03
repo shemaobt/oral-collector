@@ -622,10 +622,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       state: state,
       onCancel: _leave,
       onSave: _saveSplit,
-      onConfirmRange: _excludeDraft == null || state.isSaving
-          ? null
-          : _confirmExcludeRange,
-      onCancelRange: () => setState(() => _excludeDraft = null),
     );
     final segmentsList = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

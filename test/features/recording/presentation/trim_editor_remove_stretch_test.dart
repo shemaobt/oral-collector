@@ -19,6 +19,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_state.dart';
+import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_card.dart';
 
@@ -114,6 +115,10 @@ void main() {
     tester.element(find.byType(TrimEditorScreen)),
   ).read(trimEditorProvider(_recordingId));
 
+  TrimEditorNotifier editor(WidgetTester tester) => ProviderScope.containerOf(
+    tester.element(find.byType(TrimEditorScreen)),
+  ).read(trimEditorProvider(_recordingId).notifier);
+
   Rect waveRect(WidgetTester tester) => tester.getRect(
     find.descendant(
       of: find.byType(CutWaveCard),
@@ -136,6 +141,28 @@ void main() {
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text));
     await settle(tester);
+  }
+
+  Future<void> dragDiscBy(
+    WidgetTester tester,
+    String label,
+    double seconds,
+    int total,
+  ) async {
+    final pxPerSecond = waveRect(tester).width / total;
+    await tester.drag(
+      find.bySemanticsLabel(label),
+      Offset(seconds * pxPerSecond, 0),
+    );
+    await settle(tester);
+  }
+
+  Future<void> takeOut18To32(WidgetTester tester) async {
+    await placePlayheadAt(tester, 25, 60);
+    await tapText(tester, _takeOutStretch);
+    await dragDiscBy(tester, _stretchStart, -2, 60);
+    await dragDiscBy(tester, _stretchEnd, 2, 60);
+    await tapText(tester, _takeOut);
   }
 
   testWidgets('Pressing then cancelling «Tirar um trecho» takes nothing out', (
@@ -179,5 +206,101 @@ void main() {
     expect(editorState(tester).excludedRanges, isEmpty);
     expect(find.bySemanticsLabel(_stretchStart), findsNothing);
     expect(find.text('Salvar'), findsOneWidget);
+  });
+
+  testWidgets('The foot\'s «Tirar trecho» with the discs at 18 s and 32 s '
+      'takes that range out', (tester) async {
+    await openEditor(tester, seconds: 60);
+
+    await takeOut18To32(tester);
+
+    final state = editorState(tester);
+    expect(state.excludedRanges, hasLength(1));
+    expect(state.excludedRanges.single.startFraction * 60, closeTo(18, 0.05));
+    expect(state.excludedRanges.single.endFraction * 60, closeTo(32, 0.05));
+    expect(state.splitPoints, isEmpty);
+  });
+
+  testWidgets('While saving, «Tirar um trecho» cannot be opened', (
+    tester,
+  ) async {
+    await openEditor(tester, seconds: 60);
+    editor(tester).setStart(10 / 60);
+    await settle(tester);
+
+    unawaited(
+      editor(tester).saveSplit(
+        isWeb: false,
+        localeTag: 'pt',
+        mode: TrimSaveMode.removeStretch,
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.text(_takeOutStretch), warnIfMissed: false);
+    await settle(tester);
+
+    expect(editorState(tester).isSaving, isTrue);
+    expect(find.bySemanticsLabel(_stretchStart), findsNothing);
+  });
+
+  testWidgets('Pressing «Tirar um trecho» with the playhead at 25 s of a 60 s '
+      'recording marks «Começa 0:20» and «Acaba 0:30»', (tester) async {
+    await openEditor(tester, seconds: 60);
+    await placePlayheadAt(tester, 25, 60);
+
+    await tapText(tester, _takeOutStretch);
+
+    expect(find.text('Começa 0:20'), findsOneWidget);
+    expect(find.text('Acaba 0:30'), findsOneWidget);
+  });
+
+  for (final playhead in [2, 5.1]) {
+    testWidgets('With the playhead at $playhead s the stretch starts at 0:00', (
+      tester,
+    ) async {
+      await openEditor(tester, seconds: 60);
+      await placePlayheadAt(tester, playhead, 60);
+
+      await tapText(tester, _takeOutStretch);
+
+      expect(find.text('Começa 0:00'), findsOneWidget);
+    });
+  }
+
+  testWidgets('The start disc cannot be dragged past the end disc', (
+    tester,
+  ) async {
+    await openEditor(tester, seconds: 60);
+    await placePlayheadAt(tester, 25, 60);
+    await tapText(tester, _takeOutStretch);
+
+    await dragDiscBy(tester, _stretchStart, 25, 60);
+
+    expect(find.text('Começa 0:29'), findsOneWidget);
+    expect(find.text('Acaba 0:30'), findsOneWidget);
+  });
+
+  testWidgets('The end disc cannot be dragged back past the start disc', (
+    tester,
+  ) async {
+    await openEditor(tester, seconds: 60);
+    await placePlayheadAt(tester, 25, 60);
+    await tapText(tester, _takeOutStretch);
+
+    await dragDiscBy(tester, _stretchEnd, -25, 60);
+
+    expect(find.text('Começa 0:20'), findsOneWidget);
+    expect(find.text('Acaba 0:20'), findsOneWidget);
+  });
+
+  testWidgets('Dragging the start disc moves the stretch\'s start from 20 s '
+      'to 18 s', (tester) async {
+    await openEditor(tester, seconds: 60);
+    await placePlayheadAt(tester, 25, 60);
+    await tapText(tester, _takeOutStretch);
+
+    await dragDiscBy(tester, _stretchStart, -1.9, 60);
+
+    expect(find.text('Começa 0:18'), findsOneWidget);
   });
 }
