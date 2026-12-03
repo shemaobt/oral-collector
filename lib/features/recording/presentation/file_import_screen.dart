@@ -589,14 +589,9 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   Widget _body() {
     if (!_onWeb || _isAnalyzing) return _buildPickingState();
     if (_entries.isEmpty) {
-      return Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: WebImportDrop(onChoose: _pickFile),
-          ),
-        ),
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+        child: WebImportDrop(onChoose: _pickFile),
       );
     }
     return WebImportList(
