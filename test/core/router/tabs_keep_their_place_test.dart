@@ -64,7 +64,9 @@ class _GrowingStorage extends OnlineSync {
   final int Function() _bytes;
 
   @override
-  Future<int> getLocalStorageUsed() async => _bytes();
+  Future<({int usedBytes, int freeBytes, int totalBytes})>
+  getStorageSnapshot() async =>
+      (usedBytes: _bytes(), freeBytes: 0, totalBytes: 0);
 }
 
 class _OneGenre extends FakeGenreNotifier {
