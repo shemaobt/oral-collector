@@ -220,6 +220,42 @@
   "projectSettings_editTitle": "Edit project",
   "projectSettings_saveFailed": "Could not save. Try again.",
   "projectSettings_team": "Team",
+  "projectSettings_takeOutTitle": "Take out of the team?",
+  "projectSettings_takeOutMessage": "{name} no longer sees the project.",
+  "@projectSettings_takeOutMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "projectSettings_memberLeft": "{name} left the team",
+  "@projectSettings_memberLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "projectSettings_takeOutFailed": "Could not take them out. Try again.",
+  "projectSettings_teamEmpty": "There is no one in the team yet.",
+  "projectSettings_memberYou": "{name} (you)",
+  "@projectSettings_memberYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "projectSettings_takeOut": "Take out",
+  "projectSettings_takeOutLabel": "Take {name} out of the team",
+  "@projectSettings_takeOutLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "projectSettings_removeMember": "Remove Member",
   "projectSettings_removeMemberConfirm": "Remove {name} from this project?",
   "@projectSettings_removeMemberConfirm": {
@@ -336,7 +372,6 @@
   },
   "recording_serviceNotificationStopAction": "Stop",
   "recording_notFound": "Recording not found",
-  "recording_unknownGenre": "Unknown genre",
   "recording_splitRecording": "Edit Recording",
   "recording_moveCategory": "Move Category",
   "recording_downloadAudio": "Download Audio",
@@ -395,6 +430,9 @@
   "recordings_chooseProject": "Choose project",
   "recordings_noRecordings": "No recordings yet",
   "recordings_noRecordingsSubtitle": "Tap the microphone to record your first story, or import an audio file.",
+  "recordings_import": "Import",
+  "recordings_emptyProjectTitle": "No recordings in this project yet.",
+  "recordings_emptyProjectHint": "Record or drag an audio file onto this screen.",
   "recordings_offlineFilterTitle": "Not available offline",
   "@recordings_offlineFilterTitle": {
     "description": "Empty-state title when a review-flag filter is applied but the device is offline; the filter is server-computed and has no local equivalent (ENG-381)."
@@ -624,14 +662,6 @@
   "import_selectFile": "Select an audio file to import",
   "import_chooseFile": "Choose File",
   "import_accessFailed": "Could not access selected file",
-  "import_pickError": "Error picking file: {error}",
-  "@import_pickError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "import_saveError": "Error saving file: {error}",
   "@import_saveError": {
     "placeholders": {
@@ -658,17 +688,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{Skipped 1 unsupported or unreadable file: {names}} other{Skipped {count} unsupported or unreadable files: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -700,8 +719,17 @@
   },
   "import_dropHint": "Drop audio files to import",
   "import_dropActive": "Release to import",
-  "import_rejectedTooLarge": "{count, plural, =1{Skipped 1 file over 10 GB: {names}} other{Skipped {count} files over 10 GB: {names}}}",
-  "@import_rejectedTooLarge": {
+  "import_pickFailed": "Couldn't open the files.",
+  "import_writeFailed": "{name} didn't go in.",
+  "@import_writeFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "import_didNotOpen": "{count, plural, =1{1 file didn't open: {names}. Use MP3, WAV, M4A or OGG.} other{{count} files didn't open: {names}. Use MP3, WAV, M4A or OGG.}}",
+  "@import_didNotOpen": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -711,8 +739,8 @@
       }
     }
   },
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{Skipped 1 file with an unsupported audio codec: {names}. Re-export as PCM WAV or M4A.} other{Skipped {count} files with unsupported audio codecs: {names}. Re-export as PCM WAV or M4A.}}",
-  "@import_rejectedUnsupportedCodec": {
+  "import_cannotPlay": "{count, plural, =1{{names} didn't open. Save it again as a plain WAV or M4A.} other{{count} files didn't open: {names}. Save them again as a plain WAV or M4A.}}",
+  "@import_cannotPlay": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -722,8 +750,8 @@
       }
     }
   },
-  "import_rejectedUnreadable": "{count, plural, =1{Skipped 1 unreadable file: {names}} other{Skipped {count} unreadable files: {names}}}",
-  "@import_rejectedUnreadable": {
+  "import_tooLarge": "{count, plural, =1{1 file was over 2 GB: {names}.} other{{count} files were over 2 GB: {names}.}}",
+  "@import_tooLarge": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -1220,7 +1248,6 @@
   "recording_addAlternative": "Add alternative classification",
   "recording_removeSecondary": "Remove alternative classification",
   "recording_secondaryRemoved": "Alternative classification removed",
-  "recording_secondaryUpdated": "Alternative classification updated",
   "recording_secondaryCollisionBanner": "This recording's primary and secondary classifications are the same. Clear the secondary or change the primary to sync.",
   "recording_clearSecondary": "Clear secondary",
   "recording_unclassified": "Unclassified",
@@ -1868,6 +1895,24 @@
       "count": {
         "type": "int"
       }
+    }
+  },
+  "recording_aboutTitle": "About",
+  "recording_fileDetails": "File details",
+  "recording_recordedOn": "Recorded on",
+  "recording_part": "Part",
+  "recording_partOfCount": "{index} of {count}",
+  "@recording_partOfCount": {
+    "placeholders": {
+      "index": { "type": "int" },
+      "count": { "type": "int" }
+    }
+  },
+  "recording_splitOrigin": "Split from",
+  "recording_alsoClassifiedAsLine": "Also classified as {classification}",
+  "@recording_alsoClassifiedAsLine": {
+    "placeholders": {
+      "classification": { "type": "String" }
     }
   }
 }

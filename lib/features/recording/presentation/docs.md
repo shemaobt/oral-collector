@@ -103,6 +103,10 @@ Path: @/lib/features/recording/presentation
   notifier (see [./notifiers/docs.md](notifiers/docs.md)) — the screen no longer
   imports `drift`'s `Value`, `http`, `dart:io`, the heal companion, or
   `serverRecordingToLocal`.
+- The page ends with `RecordingFileDetails` (description, then file details).
+  The about, classification, storyteller, info grid and status sections are no
+  longer drawn (they leave in ENG-3167): notes here about their rows, labels,
+  retry or controls describe nothing on screen.
 - What stays in the widget: the dialogs / bottom sheets, the snackbar mapping,
   the `file_picker` invocation, the share/export UI (`AudioExporter`),
   `_probeDuration` (it spins up a real `AudioPlayer` to read the picked file's
@@ -203,6 +207,13 @@ Path: @/lib/features/recording/presentation
   `kIsWeb` is always false under test, so the branch-selecting orchestration
   is extracted to a headless-testable function while the screen keeps only
   the platform calls.
+- A refused file never stops the others: `rejectionSentences` in
+  [./file_import_rejection.dart](file_import_rejection.dart) gives one sentence
+  per kind (did not open, cannot play on the phone, above 2 GB), each shown as
+  an `uncut` quick notice so the next one, and what entered, wait for it. The
+  screen stays when nothing entered.
+  A failed picker or, on the phone, a failed write offers «Tentar de novo»; the
+  write retry skips what already entered.
 - Import validation lives in the same kind of seam:
   [./file_import_validation.dart](file_import_validation.dart) holds
   `isImportEntryValid` (genre, register, subcategory-when-the-genre-has-one,
@@ -739,7 +750,7 @@ Path: @/lib/features/recording/presentation
   complete an identical triple instead of letting the user build it and
   then complaining:
   [./widgets/secondary_classification_fields.dart](widgets/secondary_classification_fields.dart)
-  for classify / move / the detail screen's `_SecondaryEditDialog`, and
+  for classify / move, and
   [./widgets/segment_taxonomy_sheet.dart](widgets/segment_taxonomy_sheet.dart)
   for per-segment overrides in the trim editor. There is no inline "same
   as primary" error and the segment sheet's save button is never

@@ -13,6 +13,8 @@ import 'package:oral_collector/features/recording/domain/entities/server_recordi
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_file_details.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -185,6 +187,17 @@ void main() {
         isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
       );
     }
+    await unmount(tester);
+  });
+
+  testWidgets('with no banner, the sections start 18 under the buttons', (
+    tester,
+  ) async {
+    await pumpLoaded(tester);
+
+    final buttons = tester.getRect(find.byType(RecordingEditButtons));
+    final sections = tester.getRect(find.byType(RecordingFileDetails));
+    expect(sections.top - buttons.bottom, 18);
     await unmount(tester);
   });
 }

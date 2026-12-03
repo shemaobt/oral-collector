@@ -15,9 +15,13 @@ import 'package:oral_collector/core/observability/app_logger.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_concat_service.dart';
 import 'package:oral_collector/features/recording/data/services/recording_finalization_service.dart';
+import 'package:oral_collector/features/recording/data/services/recording_trash.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
+import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -41,11 +45,16 @@ class _FakeRecordPlatform implements RecordPlatform {
   Future<bool> hasPermission(String recorderId, {bool request = true}) async =>
       permitted;
 
+  int openings = 0;
+
   @override
   Future<Stream<Uint8List>> startStream(
     String recorderId,
     RecordConfig config,
-  ) async => _pcm;
+  ) async {
+    openings++;
+    return _pcm;
+  }
 
   @override
   Stream<RecordState> onStateChanged(String recorderId) => const Stream.empty();
@@ -78,6 +87,26 @@ class _FakeRecordPlatform implements RecordPlatform {
       throw UnimplementedError('${invocation.memberName} not expected');
 }
 
+class _Disk extends RecoveryDisk {
+  _Disk(String Function() docs) : super(documentsPath: () async => docs());
+
+  Completer<void>? held;
+  bool fails = false;
+
+  @override
+  Future<void> repairInFlightSegments(
+    RecordingSession session,
+    RecordingSessionRepository repo,
+  ) async {
+    await held?.future;
+    if (fails) {
+      fails = false;
+      throw StateError('the disk died');
+    }
+    await super.repairInFlightSegments(session, repo);
+  }
+}
+
 class _Reported implements ErrorReporter {
   final errors = <Object>[];
 
@@ -101,8 +130,9 @@ void main() {
   late AppDatabase db;
   late ProviderContainer container;
   late StreamController<Uint8List> pcm;
-  late RecordPlatform realPlatform;
   late _Reported reported;
+  late _FakeRecordPlatform microphone;
+  late _Disk disk;
   final anchorsWhenDeleting = <String?>[];
   const paths = MethodChannel('plugins.flutter.io/path_provider');
   const notices = MethodChannel('dexterous.com/flutter/local_notifications');
@@ -119,8 +149,10 @@ void main() {
       ProviderContainer(
         overrides: [
           deleteFileProvider.overrideWithValue((path) async {
-            final session = await db.select(db.recordingSessions).getSingle();
-            anchorsWhenDeleting.add(session.finalizedAudioPath);
+            final session = await (db.select(
+              db.recordingSessions,
+            )..where((t) => t.id.equals('s1'))).getSingleOrNull();
+            anchorsWhenDeleting.add(session?.finalizedAudioPath);
             await File(path).delete();
           }),
           appDatabaseProvider.overrideWithValue(db),
@@ -137,6 +169,9 @@ void main() {
           storageGuardProvider.overrideWithValue(
             StorageGuard(freeBytes: () async => 1 << 30),
           ),
+          recoveryCoordinatorProvider.overrideWith(
+            (ref) => RecoveryCoordinator(ref, disk: disk),
+          ),
         ],
       );
 
@@ -144,10 +179,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     docs = await Directory.systemTemp.createTemp('eng3382_');
     pcm = StreamController<Uint8List>.broadcast();
-    realPlatform = RecordPlatform.instance;
-    useMicrophone(permitted: true);
+    microphone = useMicrophone(permitted: true);
     reported = _Reported();
     anchorsWhenDeleting.clear();
+    disk = _Disk(() => docs.path);
     installLogging(reporter: reported, level: Level.SEVERE);
 
     messenger
@@ -163,7 +198,6 @@ void main() {
     container.dispose();
     await pumpEventQueue();
     Logger.root.clearListeners();
-    RecordPlatform.instance = realPlatform;
     await pcm.close();
     await db.close();
     if (docs.existsSync()) await docs.delete(recursive: true);
@@ -341,6 +375,152 @@ void main() {
     expect(anchorsWhenDeleting, everyElement(result.filePath));
   });
 
+  test('a recovery pass already running when going on from a finished '
+      'recording leaves the new part in the recording', () async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    await notifier().loadInterruptedSession('s1');
+
+    disk.held = Completer<void>();
+    final recovering = container.read(recoveryCoordinatorProvider).refresh();
+    final goingOn = notifier().resumeRecording();
+    await pumpEventQueue();
+    disk.held!.complete();
+    await recovering;
+    await goingOn;
+    for (var i = 0; i < 2; i++) {
+      pcm.add(Uint8List(32000));
+      await pumpEventQueue();
+    }
+    final result = await notifier().stopRecording();
+
+    expect(result, isNotNull);
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(4, 0.2));
+    expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+    expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
+  });
+
+  Future<void> crashedWithNothing(String id) => db
+      .into(db.recordingSessions)
+      .insert(
+        RecordingSessionsCompanion.insert(
+          id: id,
+          projectId: 'p1',
+          genreId: 'gen_narrative',
+          startedAt: DateTime(2026, 12, 1),
+          userId: const Value('u1'),
+          status: const Value('crashed'),
+        ),
+      );
+
+  Future<RecordingSession?> waitingToGoOn() async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    await notifier().loadInterruptedSession('s1');
+    await pumpEventQueue();
+    await container.read(recoveryCoordinatorProvider).refresh();
+    await crashedWithNothing('s2');
+    disk.held = Completer<void>();
+    return row();
+  }
+
+  final callingOff = <String, Future<void> Function()>{
+    '«Voltar à lista»': () => notifier().cancelPendingResume(),
+    '«Descartar»': () => notifier().discardRecording(),
+  };
+  for (final MapEntry(key: tap, value: callOff) in callingOff.entries) {
+    test('$tap while going on is getting ready never opens the microphone '
+        'and the recording in «Para salvar» as it was', () async {
+      final before = await waitingToGoOn();
+
+      final goingOn = notifier().resumeRecording();
+      await pumpEventQueue();
+      final leaving = callOff();
+      await pumpEventQueue();
+      disk.held!.complete();
+      await goingOn;
+      await leaving;
+
+      expect(microphone.openings, 0);
+      expect(await row(), before);
+      expect(
+        container.read(interruptedSessionsProvider).single.sessionId,
+        's1',
+      );
+    });
+
+    test('$tap while going on is getting ready, with the recovery pass '
+        'failing, still leaves the recording as it was', () async {
+      final before = await waitingToGoOn();
+      disk.fails = true;
+
+      final goingOn = notifier().resumeRecording();
+      await pumpEventQueue();
+      final leaving = callOff();
+      await pumpEventQueue();
+      disk.held!.complete();
+      await expectLater(goingOn, throwsStateError);
+      await leaving;
+
+      expect(microphone.openings, 0);
+      expect(
+        container.read(recordingSessionNotifierProvider).isRecording,
+        isFalse,
+      );
+      expect(await row(), before);
+    });
+  }
+
+  test('«Parar» while going on is getting ready keeps the finished recording '
+      'and never opens the microphone', () async {
+    await waitingToGoOn();
+
+    final goingOn = notifier().resumeRecording();
+    await pumpEventQueue();
+    final stopping = notifier().stopRecording();
+    await pumpEventQueue();
+    disk.held!.complete();
+    await goingOn;
+    final result = await stopping;
+
+    expect(microphone.openings, 0);
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(2, 0.1));
+    expect((await row())!.finalizedAudioPath, result.filePath);
+  });
+
+  test('a double tap on «Continuar» goes on once, and «Descartar» then drops '
+      'only the new part', () async {
+    final before = await waitingToGoOn();
+
+    final first = notifier().resumeRecording();
+    final second = notifier().resumeRecording();
+    await pumpEventQueue();
+    disk.held!.complete();
+    await first;
+    await second;
+    for (var i = 0; i < 2; i++) {
+      pcm.add(Uint8List(32000));
+      await pumpEventQueue();
+    }
+    final discarded = await notifier().discardRecording();
+
+    expect(discarded, (sessionId: 's1', newPart: true));
+    expect(await row(), before);
+    expect(container.read(interruptedSessionsProvider).single.sessionId, 's1');
+  });
+
+  test('a recovery pass that fails while going on is getting ready leaves the '
+      'microphone closed and the recording as it was', () async {
+    final before = await waitingToGoOn();
+    disk.fails = true;
+    disk.held!.complete();
+
+    await expectLater(notifier().resumeRecording(), throwsStateError);
+
+    expect(microphone.openings, 0);
+    expect(await row(), before);
+  });
+
   test('a join that fails leaves the finished file untouched, keeps the '
       'recording in «Para salvar» with it, and is reported once', () async {
     final head = await keepFinished('recording_s1.m4a', utf8.encode('OLD'));
@@ -449,5 +629,133 @@ void main() {
     expect(discarded, (sessionId: 's1', newPart: false));
     expect((await row())!.status, 'discarded');
     expect(File(piece).existsSync(), isFalse);
+  });
+
+  group('the startup scan, run late', () {
+    Future<void> scan() =>
+        container.read(recoveryCoordinatorProvider).scanOnStartup();
+
+    Future<String> startNew() async {
+      await notifier().startRecording('gen_narrative', '', projectId: 'p1');
+      return container.read(recordingSessionNotifierProvider).sessionId!;
+    }
+
+    Future<void> speak(int seconds) async {
+      for (var i = 0; i < seconds; i++) {
+        pcm.add(Uint8List(32000));
+        await pumpEventQueue();
+      }
+    }
+
+    Future<RecordingSession?> rowOf(String id) =>
+        container.read(recordingSessionRepositoryProvider).getById(id);
+
+    Future<void> leftActiveByEarlierRun(String id) async {
+      await tone(SegmentPaths.forSegment(docs.path, id, 0));
+      await db
+          .into(db.recordingSessions)
+          .insert(
+            RecordingSessionsCompanion.insert(
+              id: id,
+              projectId: 'p1',
+              genreId: 'gen_narrative',
+              startedAt: DateTime(2026, 12, 1),
+              userId: const Value('u1'),
+            ),
+          );
+    }
+
+    test('leaves a recording started in this run going, and «Parar e salvar» '
+        'keeps all its audio', () async {
+      final id = await startNew();
+      await speak(2);
+      final before = await rowOf(id);
+
+      await scan();
+
+      expect(await rowOf(id), before);
+      await speak(1);
+      final result = await notifier().stopRecording();
+      expect(await measuredDurationSeconds(result!.filePath), closeTo(3, 0.1));
+    });
+
+    test('leaves going on from a finished recording going, and the stop joins '
+        'the new part after the first', () async {
+      final head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      await goOnFor(2);
+      final before = await row();
+
+      await scan();
+
+      expect(await row(), before);
+      final result = await notifier().stopRecording();
+      expect(await measuredDurationSeconds(result!.filePath), closeTo(4, 0.2));
+      expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
+      expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
+    });
+
+    test('leaves a recording stopped in this run alone while its save form '
+        'is open', () async {
+      final id = await startNew();
+      await speak(2);
+      await notifier().stopRecording();
+      final before = await rowOf(id);
+
+      await scan();
+
+      expect(await rowOf(id), before);
+      expect(container.read(interruptedSessionsProvider), isEmpty);
+    });
+
+    test('still repairs a recording left by an earlier run and offers it in '
+        '«Para salvar», and leaves the new one alone', () async {
+      await leftActiveByEarlierRun('old');
+      final id = await startNew();
+      await speak(1);
+      final before = await rowOf(id);
+
+      await scan();
+
+      final offered = container.read(interruptedSessionsProvider).single;
+      expect(offered.sessionId, 'old');
+      expect(offered.segmentCount, 1);
+      expect(await rowOf(id), before);
+      expect(
+        container.read(recordingSessionNotifierProvider).isRecording,
+        true,
+      );
+    });
+
+    final launchesGoneWrong = <String, Future<void> Function()>{
+      'a scan that throws': () async {
+        await leftActiveByEarlierRun('old');
+        disk.fails = true;
+        await expectLater(scan(), throwsStateError);
+      },
+      'a trash tidy that returns early': () async {
+        File('${docs.path}/.trash').writeAsStringSync('not a folder');
+        await RecordingTrash.tidyAtLaunch(
+          container.read(recordingSessionRepositoryProvider),
+          thenScan: scan,
+          reporter: reported,
+        );
+      },
+    };
+    for (final MapEntry(key: launch, value: goWrong)
+        in launchesGoneWrong.entries) {
+      test('after $launch, a recording still starts and is saved', () async {
+        await goWrong();
+
+        await startNew();
+        await speak(2);
+        final result = await notifier().stopRecording();
+
+        expect(
+          await measuredDurationSeconds(result!.filePath),
+          closeTo(2, 0.1),
+        );
+      });
+    }
   });
 }
