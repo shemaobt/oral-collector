@@ -293,5 +293,127 @@ void main() {
       expect(movedOff, isTrue);
       expect(n.state.decision.canSave, isFalse);
     });
+
+    void takeOut(TrimEditorNotifier n, num from, num to) =>
+        n.confirmExcludedRange(startFraction: at(from), endFraction: at(to));
+
+    double shown(double fraction) =>
+        double.parse(seconds(fraction).toStringAsFixed(3));
+
+    List<(double, double)> takenOutSeconds(TrimEditorNotifier n) => [
+      for (final r in n.state.takenOut)
+        (shown(r.startFraction), shown(r.endFraction)),
+    ];
+
+    test('«Desfazer» on the stretch 70-92 s leaves only 120-130 s taken out, '
+        'and saving over joins 0-120 s and 130-192 s', () async {
+      await writeToneM4a(sourcePath, seconds: 192);
+      final n = await openEditor(total: long);
+      takeOut(n, 70, 92);
+      takeOut(n, 120, 130);
+
+      n.bringBack(n.state.takenOut.first);
+      await n.saveSplit(
+        isWeb: false,
+        localeTag: 'pt',
+        mode: TrimSaveMode.removeStretch,
+      );
+
+      expect(takenOutSeconds(n), [(120.0, 130.0)]);
+      expect(asSeconds(joinRequest!.keptRanges), [
+        (0.0, 120.0),
+        (130.0, 192.0),
+      ]);
+    });
+
+    test('two overlapping stretches are one stretch, and «Desfazer» brings '
+        'both back', () async {
+      final n = await openEditor(total: long);
+      takeOut(n, 70, 92);
+      takeOut(n, 85, 100);
+
+      final rows = takenOutSeconds(n);
+      n.bringBack(n.state.takenOut.single);
+
+      expect(rows, [(70.0, 100.0)]);
+      expect(n.state.takenOut, isEmpty);
+    });
+
+    test('with the ends at 12 s and 178 s and 70-92 s taken out, 12-70 s and '
+        '92-178 s stay and «Fica com» is 2:24', () async {
+      final n = await openEditor(total: long);
+      n.setStart(at(12));
+      n.setEnd(at(178));
+
+      takeOut(n, 70, 92);
+
+      expect(
+        [
+          for (final p in n.state.keptParts)
+            (shown(p.startFraction), shown(p.endFraction)),
+        ],
+        [(12.0, 70.0), (92.0, 178.0)],
+      );
+      expect(n.state.keptShown, const Duration(minutes: 2, seconds: 24));
+    });
+
+    test('with the start at 12.6 s and the end at 178.2 s «Fica com» is 2:46, '
+        'the end as shown less the start as shown', () async {
+      final n = await openEditor(total: long);
+
+      n.setStart(at(12.6));
+      n.setEnd(at(178.2));
+
+      expect(n.state.keptShown, const Duration(minutes: 2, seconds: 46));
+    });
+
+    test('stretches 70.6-92.4 s and 85-100.5 s count once, as shown, 1:10 to '
+        '1:40', () async {
+      final n = await openEditor(total: long);
+      takeOut(n, 70.6, 92.4);
+      takeOut(n, 85, 100.5);
+
+      expect(n.state.keptShown, const Duration(minutes: 2, seconds: 42));
+    });
+
+    test('only the part of a stretch between the ends counts', () async {
+      final n = await openEditor(total: long);
+      takeOut(n, 5, 20);
+      n.setStart(at(12));
+
+      expect(n.state.keptShown, const Duration(minutes: 2, seconds: 52));
+    });
+
+    test('«Trecho de» is «Acaba» as shown less «Começa» as shown', () async {
+      final n = await openEditor(total: long);
+
+      final length = n.state.shownLength((start: at(70.6), end: at(92.4)));
+
+      expect(length, const Duration(seconds: 22));
+    });
+
+    group('with the ends at 12 s and 178 s, the stretch offered', () {
+      Future<List<double>> offeredAt(num playhead) async {
+        final n = await openEditor(total: long);
+        n.setStart(at(12));
+        n.setEnd(at(178));
+        final draft = n.state.offeredStretch(
+          Duration(milliseconds: (playhead * 1000).round()),
+        );
+        return [shown(draft.start), shown(draft.end)];
+      }
+
+      test('with the playhead at 60 s is 55-65 s', () async {
+        expect(await offeredAt(60), [55.0, 65.0]);
+      });
+
+      test('with the playhead at 5 s, already taken off, is 12-17 s', () async {
+        expect(await offeredAt(5), [12.0, 17.0]);
+      });
+
+      test('with the playhead at 176 s is 171-178 s', () async {
+        expect(await offeredAt(176), [171.0, 178.0]);
+      });
+    });
   });
 }

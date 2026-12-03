@@ -218,6 +218,17 @@ class TrimEditorNotifier
     );
   }
 
+  void bringBack(ExcludedRange stretch) {
+    state = state.copyWith(
+      excludedRanges: [
+        for (final r in state.excludedRanges)
+          if (r.endFraction < stretch.startFraction ||
+              r.startFraction > stretch.endFraction)
+            r,
+      ],
+    );
+  }
+
   void setStart(double fraction) {
     final latest = state.endFraction - minSplitGapFraction(state.totalDuration);
     _applyIfSomethingStaysKept(

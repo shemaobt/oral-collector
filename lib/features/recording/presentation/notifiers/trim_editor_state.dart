@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show immutable;
 
 import '../../domain/entities/local_recording_entity.dart';
+import '../exclude_range_draft.dart';
 import '../excluded_range.dart';
 import '../trim_edit_decision.dart';
 
@@ -76,6 +77,30 @@ class TrimEditorState {
   Duration get keptDuration => keptParts.fold(
     Duration.zero,
     (sum, part) => sum + partEnd(part) - partStart(part),
+  );
+
+  List<ExcludedRange> get takenOut => mergedRanges(excludedRanges);
+
+  Duration get keptShown => takenOut.fold(
+    shownLength((start: startFraction, end: endFraction)),
+    (kept, stretch) =>
+        kept -
+        shownLength((
+          start: stretch.startFraction.clamp(startFraction, endFraction),
+          end: stretch.endFraction.clamp(startFraction, endFraction),
+        )),
+  );
+
+  Duration shownLength(ExcludeRangeDraft draft) =>
+      Duration(seconds: _atFraction(draft.end).inSeconds) -
+      Duration(seconds: _atFraction(draft.start).inSeconds);
+
+  ExcludeRangeDraft offeredStretch(Duration playhead) => initialExcludeDraft(
+    playhead: playhead,
+    total: totalDuration,
+    boundaryPoints: boundaryPointsOf(splitPoints, excludedRanges),
+    from: startFraction,
+    to: endFraction,
   );
 
   List<int> get keptSegmentIndices => [
