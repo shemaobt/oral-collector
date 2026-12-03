@@ -3356,4 +3356,24 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => '简介';
+
+  @override
+  String get recording_fileDetails => '文件详情';
+
+  @override
+  String get recording_recordedOn => '录制时间';
+
+  @override
+  String get recording_part => '部分';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '第 $index 部分，共 $count 部分';
+  }
+
+  @override
+  String get recording_splitOrigin => '拆分自';
 }

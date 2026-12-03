@@ -1169,5 +1169,11 @@
   "paraSalvar_sentence": "Zinabaki kwenye kifaa hiki hadi useme nani alizisimulia.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Tupa rekodi hii?} other{Tupa rekodi {count}?}}",
   "paraSalvar_cannotUndo": "Huwezi kutendua hili.",
-  "paraSalvar_discarded": "{count, plural, =1{Rekodi imefutwa} other{Rekodi {count} zimefutwa}}"
+  "paraSalvar_discarded": "{count, plural, =1{Rekodi imefutwa} other{Rekodi {count} zimefutwa}}",
+  "recording_aboutTitle": "Kuhusu",
+  "recording_fileDetails": "Maelezo ya faili",
+  "recording_recordedOn": "Ilirekodiwa tarehe",
+  "recording_part": "Sehemu",
+  "recording_partOfCount": "{index} kati ya {count}",
+  "recording_splitOrigin": "Imegawanywa kutoka"
 }

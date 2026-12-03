@@ -3494,4 +3494,24 @@ class AppLocalizationsTpi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'Toktok long en';
+
+  @override
+  String get recording_fileDetails => 'Ol samting bilong fail';
+
+  @override
+  String get recording_recordedOn => 'Rekodim long';
+
+  @override
+  String get recording_part => 'Hap';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index bilong $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Brukim long';
 }

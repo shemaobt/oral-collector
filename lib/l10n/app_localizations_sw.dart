@@ -3526,4 +3526,24 @@ class AppLocalizationsSw extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'Kuhusu';
+
+  @override
+  String get recording_fileDetails => 'Maelezo ya faili';
+
+  @override
+  String get recording_recordedOn => 'Ilirekodiwa tarehe';
+
+  @override
+  String get recording_part => 'Sehemu';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index kati ya $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Imegawanywa kutoka';
 }
