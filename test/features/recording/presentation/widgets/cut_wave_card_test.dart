@@ -16,6 +16,8 @@ void main() {
   Future<List<double>> pumpCard(
     WidgetTester tester, {
     double playhead = 0,
+    double start = 0,
+    double end = 1,
     Locale locale = const Locale('en'),
     double scale = 1.0,
     Size size = kPhoneSize,
@@ -36,8 +38,8 @@ void main() {
           playheadFraction: playhead,
           onSeek: seeks.add,
           total: const Duration(seconds: 192),
-          start: 0,
-          end: 1,
+          start: start,
+          end: end,
           kept: const Duration(seconds: 192),
           onStartChanged: starts.add,
           onEndChanged: ends.add,
@@ -211,4 +213,38 @@ void main() {
     expect(discAt, closeTo(wave.right, 1));
     expect(starts.last, closeTo(0.25, 0.01));
   });
+
+  for (final (name, locale, side, startLabel) in [
+    ('', const Locale('pt'), 1.0, 'Começo: arraste para tirar o começo'),
+    ('in Arabic ', const Locale('ar'), -1.0, 'البداية: اسحب لحذف البداية'),
+  ]) {
+    testWidgets('${name}at 2× near the end the end disc stays under its line, '
+        'below the wave, and drags; the start disc out of view is gone', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        locale: locale,
+        playhead: 0.9,
+        start: 0.3,
+        end: 0.7,
+      );
+      await tester.tap(find.text('2×'));
+      await tester.pump();
+      await tester.pump();
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+      final disc = find.byKey(kCutEndDiscKey);
+      final lineX = side > 0
+          ? wave.left + 0.4 * wave.width
+          : wave.right - 0.4 * wave.width;
+
+      final at = tester.getCenter(disc);
+      await tester.drag(disc, Offset(side * 0.1 * wave.width, 0));
+
+      expect(at.dx, closeTo(lineX, 1));
+      expect(at.dy, greaterThan(wave.bottom - 4));
+      expect(ends.last, closeTo(0.75, 0.005));
+      expect(find.semantics.byLabel(startLabel), findsNothing);
+    });
+  }
 }

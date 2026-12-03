@@ -109,8 +109,9 @@ class _CutWaveCardState extends State<CutWaveCard> {
     required ValueChanged<double> onChanged,
   }) {
     final offset = _scroll.hasClients ? _scroll.offset : 0.0;
-    final x = (rtl ? 1 - fraction : fraction) * content - offset + _inset;
-    if (x < _inset || x > viewport + _inset) return const SizedBox.shrink();
+    final fromStart = fraction * content - offset;
+    final x = (rtl ? viewport - fromStart : fromStart) + _inset;
+    final inView = fromStart >= 0 && fromStart <= viewport;
     final box = (x - kRangeTouchSize / 2).clamp(
       0.0,
       viewport + 2 * _inset - kRangeTouchSize,
@@ -120,28 +121,34 @@ class _CutWaveCardState extends State<CutWaveCard> {
       bottom: 0,
       width: kRangeTouchSize,
       height: kRangeTouchSize,
-      child: Semantics(
-        container: true,
-        label: label,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          dragStartBehavior: DragStartBehavior.down,
-          onHorizontalDragStart: (d) {
-            HapticFeedback.selectionClick();
-            _grab = _fractionAt(d.globalPosition, rtl) - fraction;
-          },
-          onHorizontalDragUpdate: (d) => onChanged(
-            (_fractionAt(d.globalPosition, rtl) - _grab).clamp(0.0, 1.0),
-          ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: x - box - kRangeDiscSize / 2,
-                bottom: 0,
-                child: RangeDisc(key: key, turns: isStart != rtl ? 0.5 : 0),
-              ),
-            ],
+      child: Visibility(
+        visible: inView,
+        maintainState: true,
+        maintainAnimation: true,
+        maintainSize: true,
+        child: Semantics(
+          container: true,
+          label: label,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            dragStartBehavior: DragStartBehavior.down,
+            onHorizontalDragStart: (d) {
+              HapticFeedback.selectionClick();
+              _grab = _fractionAt(d.globalPosition, rtl) - fraction;
+            },
+            onHorizontalDragUpdate: (d) => onChanged(
+              (_fractionAt(d.globalPosition, rtl) - _grab).clamp(0.0, 1.0),
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: x - box - kRangeDiscSize / 2,
+                  bottom: 0,
+                  child: RangeDisc(key: key, turns: isStart != rtl ? 0.5 : 0),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -308,32 +315,34 @@ class _CutWaveCardState extends State<CutWaveCard> {
                         ),
                       ),
                     ),
-                    ListenableBuilder(
-                      listenable: _scroll,
-                      builder: (context, _) => Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          _disc(
-                            key: kCutStartDiscKey,
-                            label: l10n.trim_cutStartDisc,
-                            fraction: widget.start,
-                            isStart: true,
-                            content: content,
-                            viewport: viewport,
-                            rtl: rtl,
-                            onChanged: widget.onStartChanged,
-                          ),
-                          _disc(
-                            key: kCutEndDiscKey,
-                            label: l10n.trim_cutEndDisc,
-                            fraction: widget.end,
-                            isStart: false,
-                            content: content,
-                            viewport: viewport,
-                            rtl: rtl,
-                            onChanged: widget.onEndChanged,
-                          ),
-                        ],
+                    Positioned.fill(
+                      child: ListenableBuilder(
+                        listenable: _scroll,
+                        builder: (context, _) => Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            _disc(
+                              key: kCutStartDiscKey,
+                              label: l10n.trim_cutStartDisc,
+                              fraction: widget.start,
+                              isStart: true,
+                              content: content,
+                              viewport: viewport,
+                              rtl: rtl,
+                              onChanged: widget.onStartChanged,
+                            ),
+                            _disc(
+                              key: kCutEndDiscKey,
+                              label: l10n.trim_cutEndDisc,
+                              fraction: widget.end,
+                              isStart: false,
+                              content: content,
+                              viewport: viewport,
+                              rtl: rtl,
+                              onChanged: widget.onEndChanged,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
