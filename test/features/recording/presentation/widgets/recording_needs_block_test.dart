@@ -43,9 +43,11 @@ LocalRecordingEntity _recording({
 void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
   final actions = <RecordingNeedAction>[];
+  var fichaOpened = 0;
 
   setUp(() {
     actions.clear();
+    fichaOpened = 0;
   });
 
   Future<void> pump(
@@ -60,6 +62,7 @@ void main() {
         recording: recording,
         canEdit: canEdit,
         onAction: actions.add,
+        onCompleteFicha: () => fichaOpened++,
       ),
     ),
   );
@@ -137,16 +140,55 @@ void main() {
     expect(find.text(l10n.recording_needDetailsNotSent), findsOneWidget);
     expect(buttonOf(tester, l10n.recording_needEditAgain), off);
   });
+  testWidgets('reasons come in order, then the incomplete record, which opens '
+      '«Completar ficha»', (tester) async {
+    await pump(
+      tester,
+      _recording(
+        status: 'failed_missing_file',
+        secondaryGenreId: 'g',
+        description: null,
+      ),
+    );
+
+    final lines = [
+      l10n.recording_needAudioGone,
+      l10n.recording_needSecondaryEqual,
+      l10n.recording_fichaIncomplete,
+    ].map((text) => tester.getTopLeft(find.text(text)).dy).toList();
+    expect(lines, [...lines]..sort());
+    expect(
+      find.text(
+        l10n.recordings_missingLine(l10n.recordings_missingDescription),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(l10n.recording_fichaSign), findsOneWidget);
+
+    await tester.tap(find.text(l10n.recording_completeFicha));
+    expect(fichaOpened, 1);
+  });
+
   testWidgets('a person who may not edit sees each button off, except retry', (
     tester,
   ) async {
     await pump(
       tester,
-      _recording(status: 'failed_exhausted', secondaryGenreId: 'g'),
+      _recording(
+        status: 'failed_exhausted',
+        secondaryGenreId: 'g',
+        description: null,
+      ),
       canEdit: false,
     );
 
     expect(buttonOf(tester, l10n.common_retry), on);
     expect(buttonOf(tester, l10n.recording_needRemoveSecondary), off);
+    expect(buttonOf(tester, l10n.recording_completeFicha), off);
+  });
+
+  test('with nothing missing there is no «Falta»', () {
+    expect(RecordingNeedsBlock.showsFor(_recording()), isFalse);
+    expect(RecordingNeedsBlock.showsFor(_recording(description: null)), isTrue);
   });
 }

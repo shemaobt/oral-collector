@@ -208,6 +208,14 @@ Path: @/lib/features/recording/presentation/widgets
   presentational — a `LocalRecordingEntity`, a `canEdit` flag and four
   callbacks, no providers. `canEdit` disables the action but never hides the
   banner: a viewer who cannot fix the problem should still be told what it is.
+  No longer on the page since ENG-3157; the file leaves in ENG-3170, with the
+  pill and overlay above.
+- `RecordingNeedsBlock` (ENG-3157) is the recording page's «Falta»: one row per
+  `RecordingNeed` (`recordingNeeds`, in its fixed order) with the button that
+  solves it, then «Ficha incompleta» when `whatIsMissing` is not empty. The
+  words and signs come from `recording_need_words.dart`, meant also for the
+  list's «Precisa de você» (ENG-3149). `needActionEnabled` decides each button: retry stays on
+  for everyone, a refused-for-permission details change is always off.
 
 ### Things to Know
 

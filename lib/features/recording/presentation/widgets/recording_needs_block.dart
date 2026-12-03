@@ -8,7 +8,9 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/row_group.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../../domain/entities/review_pendency.dart';
 import '../../domain/recording_row_state.dart';
+import '../pendency_label.dart';
 import '../recording_need_words.dart';
 
 class RecordingNeedsBlock extends StatelessWidget {
@@ -17,16 +19,23 @@ class RecordingNeedsBlock extends StatelessWidget {
     required this.recording,
     required this.canEdit,
     required this.onAction,
+    required this.onCompleteFicha,
   });
 
   final LocalRecordingEntity recording;
   final bool canEdit;
   final ValueChanged<RecordingNeedAction> onAction;
+  final VoidCallback onCompleteFicha;
+
+  static bool showsFor(LocalRecordingEntity recording) =>
+      recordingNeeds(recording).isNotEmpty ||
+      whatIsMissing(recording).isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final needs = recordingNeeds(recording);
+    final missing = whatIsMissing(recording);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
@@ -45,6 +54,23 @@ class RecordingNeedsBlock extends StatelessWidget {
                 title: l10n.sendState_needsYou,
                 text: needSentence(l10n, need),
                 button: _button(l10n, need),
+              ),
+            if (missing.isNotEmpty)
+              _NeedRow(
+                disc: AppDisc(
+                  size: DiscSize.small,
+                  tone: DiscTone.onCard,
+                  child: BrushSign(Sign.tag, label: l10n.recording_fichaSign),
+                ),
+                title: l10n.recording_fichaIncomplete,
+                text: missingDetailsLine(l10n, missing),
+                button: AppButton(
+                  label: l10n.recording_completeFicha,
+                  sign: Sign.tag,
+                  tone: HandCutButtonTone.quietOnCard,
+                  size: HandCutButtonSize.small,
+                  onPressed: canEdit ? onCompleteFicha : null,
+                ),
               ),
           ],
         ),
