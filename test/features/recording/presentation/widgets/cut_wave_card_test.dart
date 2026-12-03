@@ -26,6 +26,7 @@ void main() {
     Size size = kPhoneSize,
     ExcludeRangeDraft? marking,
     List<ExcludedRange> takenOut = const [],
+    List<WavePart> parts = const [],
   }) async {
     final seeks = <double>[];
     starts = [];
@@ -53,6 +54,7 @@ void main() {
           markedLength: const Duration(seconds: 22),
           onMarkingChanged: marks.add,
           takenOut: takenOut,
+          parts: parts,
         ),
       ),
     );
@@ -326,4 +328,51 @@ void main() {
       );
     },
   );
+
+  group('divided at 1:12 and 2:05 with the start at 0:12', () {
+    final parts = <WavePart>[
+      (start: at(12), end: at(72), out: false),
+      (start: at(72), end: at(125), out: true),
+      (start: at(125), end: 1, out: false),
+    ];
+
+    testWidgets('each division is heard as «Divisão em» its time', (
+      tester,
+    ) async {
+      await pumpCard(tester, locale: const Locale('pt'), parts: parts);
+
+      expect(find.bySemanticsLabel('Divisão em 1:12'), findsOneWidget);
+      expect(find.bySemanticsLabel('Divisão em 2:05'), findsOneWidget);
+    });
+
+    testWidgets('the parts are named in order, centred on their parts', (
+      tester,
+    ) async {
+      await pumpCard(tester, locale: const Locale('pt'), parts: parts);
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+
+      for (final (i, part) in parts.indexed) {
+        final name = tester.getCenter(find.text('Parte ${i + 1}'));
+        final middle = wave.left + (part.start + part.end) / 2 * wave.width;
+        expect(name.dx, closeTo(middle, 1));
+      }
+    });
+
+    testWidgets('no disc is drawn and a tap on a division only seeks', (
+      tester,
+    ) async {
+      final seeks = await pumpCard(tester, parts: parts);
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+
+      await tester.tapAt(
+        Offset(wave.left + at(72) * wave.width, wave.center.dy),
+      );
+
+      expect(find.byKey(kCutStartDiscKey), findsNothing);
+      expect(find.byKey(kCutEndDiscKey), findsNothing);
+      expect(seeks.single, closeTo(at(72), 0.01));
+      expect(starts, isEmpty);
+      expect(ends, isEmpty);
+    });
+  });
 }

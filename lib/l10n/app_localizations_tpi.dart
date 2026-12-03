@@ -1268,6 +1268,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_stretchTakenHere => 'Long hia wanpela hap i go pinis';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Brukim long $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Hap $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Stat bilong hap';
 
   @override

@@ -1269,6 +1269,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_stretchTakenHere => 'هنا حُذف مقطع';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'تقسيم عند $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'الجزء $n';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'بداية المقطع';
 
   @override

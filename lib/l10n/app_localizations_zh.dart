@@ -1220,6 +1220,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_stretchTakenHere => '这里去掉了一段';
 
   @override
+  String trim_divisionAt(String time) {
+    return '在 $time 分开';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return '第 $n 段';
+  }
+
+  @override
   String get trim_stretchStartDisc => '片段开头';
 
   @override

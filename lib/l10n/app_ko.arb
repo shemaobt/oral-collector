@@ -373,6 +373,8 @@
   "trim_takenOut": "{start}부터 {end}까지 잘라 냄",
   "trim_takeOutAnother": "다른 구간 잘라 내기",
   "trim_stretchTakenHere": "여기서 구간을 잘라 냈습니다",
+  "trim_divisionAt": "{time}에서 나눔",
+  "trim_partNumber": "{n}부분",
   "trim_stretchStartDisc": "구간 시작",
   "trim_stretchEndDisc": "구간 끝",
   "trim_somethingMustRemain": "녹음의 일부는 남아 있어야 합니다.",
