@@ -36,20 +36,14 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('a part of a split says which part and from what', (
+  testWidgets('only a split that left several pieces has parts', (
     tester,
   ) async {
     await pump(tester, pieces: 3);
-
     expect(find.text('1 of 3'), findsOneWidget);
     expect(find.text('The whole story'), findsOneWidget);
-  });
 
-  testWidgets('an edit that kept one piece is not a part of anything', (
-    tester,
-  ) async {
     await pump(tester, pieces: 1);
-
     expect(find.text('Part'), findsNothing);
     expect(find.text('Split from'), findsNothing);
   });
