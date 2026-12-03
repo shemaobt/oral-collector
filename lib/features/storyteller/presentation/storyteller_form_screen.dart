@@ -20,7 +20,7 @@ import '../domain/entities/storyteller.dart';
 import 'notifiers/project_storytellers_notifier.dart';
 
 const double _partGap = 18;
-const double _sentenceInset = 38;
+const double _linkGap = 6;
 const _sexes = [StorytellerSex.female, StorytellerSex.male];
 
 class StorytellerFormScreen extends ConsumerStatefulWidget {
@@ -309,7 +309,7 @@ class _Consent extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
+      spacing: _linkGap,
       children: [
         AppTick(
           marked: confirmed,
@@ -319,7 +319,7 @@ class _Consent extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsetsDirectional.only(
-            start: _sentenceInset - AppLink.flushInset,
+            start: AppTick.textInset - AppLink.flushInset,
           ),
           child: AppLink(
             label: l10n.storyteller_howToRecordConsent,
