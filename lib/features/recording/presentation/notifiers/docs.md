@@ -202,10 +202,16 @@ Path: @/lib/features/recording/presentation/notifiers
     `saveSecondary`, plus `saveDetails`) return `RecordingMutationResult` so the
     widget picks the snackbar (see Things to Know). `titleConflict` comes only
     from `saveDetails`: the 409 the backend raises for a title already used in
-    the project (ENG-71). Nothing is written when it fires, so the row keeps its
+    the project (ENG-71). The title is written first, so when it fires neither it
+    nor the storyteller nor the description is written, and the row keeps its
     old title and its `failed_conflict` status, and the rename banner stays up
     for another attempt. The other handlers treat it as a plain failure because
-    only a title edit can produce it. `saveDetails` owns the symmetric exit for
+    only a title edit can produce it. `saveDetails` also answers `failed` when
+    the server takes the request but not the change, and answers for the owed
+    send too (ENG-3158), so the sheet only reports saved when it was. A new
+    storyteller goes through `setStoryteller`, and a `failed_conflict` row is
+    requeued only after it, since the upload reads the storyteller off the row.
+    `saveDetails` owns the symmetric exit for
     `failed_description` (ENG-354): after the description write it calls
     `resetAndRetry` when the row was parked there, so a lengthened description
     puts the recording back in the queue instead of leaving it stuck. Unlike the

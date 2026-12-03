@@ -132,6 +132,7 @@ class _FakeApiRepo implements RecordingApiRepository {
 class _SyncSpy {
   int processQueueCalls = 0;
   int resetAndRetryCalls = 0;
+  String? storytellerWhenRetried;
 }
 
 class _SyncNotifier extends SyncNotifier {
@@ -148,7 +149,11 @@ class _SyncNotifier extends SyncNotifier {
     _spy.resetAndRetryCalls++;
     // Mirrors the real notifier's first step so the row's queue state is
     // observable in the DB instead of only in the spy counter.
-    await ref.read(localRecordingRepositoryProvider).resetRetryCount(id);
+    final repo = ref.read(localRecordingRepositoryProvider);
+    _spy.storytellerWhenRetried = (await repo.getRecordingById(
+      id,
+    ))?.storytellerId;
+    await repo.resetRetryCount(id);
   }
 }
 
@@ -1691,9 +1696,17 @@ void main() {
       expect(recordingNeeds(await stored()), isEmpty);
     });
 
-    for (final (refusal, reason) in [
-      (const ConflictException() as Object, RecordingNeed.nameTaken),
-      (const ForbiddenException(), RecordingNeed.detailsForbidden),
+    for (final (refusal, reason, answer) in [
+      (
+        const ConflictException() as Object,
+        RecordingNeed.nameTaken,
+        RecordingMutationResult.titleConflict,
+      ),
+      (
+        const ForbiddenException(),
+        RecordingNeed.detailsForbidden,
+        RecordingMutationResult.forbidden,
+      ),
     ]) {
       test(
         'a ${refusal.runtimeType} keeps the reason, as the server said',
@@ -1702,10 +1715,11 @@ void main() {
           final c = makeContainer(isOnline: true, api: api);
           final recording = await seedOwing();
 
-          await notifierOf(
+          final result = await notifierOf(
             c,
           ).saveDetails(recording, title: 'Story', description: 'initial');
 
+          expect(result, answer);
           expect(recordingNeeds(await stored()), [reason]);
         },
       );
@@ -1716,10 +1730,11 @@ void main() {
       final c = makeContainer(isOnline: true, api: api);
       final recording = await seedOwing();
 
-      await notifierOf(
+      final result = await notifierOf(
         c,
       ).saveDetails(recording, title: 'Story', description: 'initial');
 
+      expect(result, RecordingMutationResult.failed);
       expect(recordingNeeds(await stored()), [RecordingNeed.detailsNotSent]);
     });
 
@@ -1745,10 +1760,11 @@ void main() {
         final c = makeContainer(isOnline: true, api: api);
         final recording = await seedOwing();
 
-        await notifierOf(
+        final result = await notifierOf(
           c,
         ).saveDetails(recording, title: 'Story', description: 'initial');
 
+        expect(result, RecordingMutationResult.savedLocallyOnly);
         await expectOwedForTheQueue();
       });
     }
@@ -1760,10 +1776,11 @@ void main() {
         final c = makeContainer(api: api);
         final recording = await seedOwing();
 
-        await notifierOf(
+        final result = await notifierOf(
           c,
         ).saveDetails(recording, title: 'Story', description: 'initial');
 
+        expect(result, RecordingMutationResult.savedLocallyOnly);
         expect(api.updateCalls, 0);
         await expectOwedForTheQueue();
         expect(recordingNeeds(await stored()), isEmpty);
@@ -1780,6 +1797,115 @@ void main() {
       ).saveDetails(recording, title: 'Story', description: 'initial');
 
       expect(api.updateCalls, 0);
+    });
+  });
+
+  group('a save from the details sheet with a new storyteller', () {
+    final ana = Storyteller(
+      id: 'st-9',
+      projectId: 'proj',
+      name: 'Ana',
+      sex: StorytellerSex.female,
+      externalAcceptanceConfirmed: false,
+      createdAt: DateTime.utc(2026, 1, 1),
+    );
+
+    Future<RecordingMutationResult> save(
+      ProviderContainer c,
+      LocalRecordingEntity recording, {
+      String title = 'Story',
+    }) => notifierOf(c).saveDetails(
+      recording,
+      title: title,
+      description: 'initial',
+      storyteller: ana,
+    );
+
+    Future<LocalRecording> row() async =>
+        (await repo.getRecordingById(recordingId))!;
+
+    for (final (online, answer) in [
+      (true, RecordingMutationResult.success),
+      (false, RecordingMutationResult.savedLocallyOnly),
+    ]) {
+      test('writes it to the row, online: $online', () async {
+        final recording = await seed(
+          serverId: 'srv-1',
+          uploadStatus: 'uploaded',
+        );
+        final api = _FakeApiRepo();
+        final c = makeContainer(isOnline: online, api: api);
+
+        expect(await save(c, recording), answer);
+        expect((await row()).storytellerId, 'st-9');
+        expect(api.lastUpdate['storytellerId'], online ? 'st-9' : null);
+      });
+    }
+
+    for (final (error, answer) in [
+      (
+        const ConflictException() as Object,
+        RecordingMutationResult.titleConflict,
+      ),
+      (const ForbiddenException(), RecordingMutationResult.forbidden),
+    ]) {
+      test('a name refused with ${error.runtimeType} writes nothing', () async {
+        final recording = await seed(
+          serverId: 'srv-1',
+          uploadStatus: 'uploaded',
+        );
+        final api = _FakeApiRepo(updateError: error);
+        final c = makeContainer(isOnline: true, api: api);
+
+        expect(await save(c, recording, title: 'Taken'), answer);
+        expect(api.updateCalls, 1);
+        expect((await row()).title, 'Story');
+        expect((await row()).storytellerId, isNull);
+      });
+    }
+
+    for (final (title, description) in [
+      ('A New Title', 'initial'),
+      ('Story', 'a new note'),
+    ]) {
+      test('a rejected "$title" / "$description" is reported, and kept on '
+          'the device', () async {
+        final recording = await seed(
+          serverId: 'srv-1',
+          uploadStatus: 'uploaded',
+        );
+        final api = _FakeApiRepo(updateResult: false);
+        final c = makeContainer(isOnline: true, api: api);
+
+        final result = await notifierOf(
+          c,
+        ).saveDetails(recording, title: title, description: description);
+
+        expect(result, RecordingMutationResult.failed);
+        expect(
+          ((await row()).title, (await row()).description),
+          (title, description),
+        );
+      });
+    }
+
+    test('a server that does not take it is reported', () async {
+      final recording = await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+      final api = _FakeApiRepo(updateResult: false);
+      final c = makeContainer(isOnline: true, api: api);
+
+      expect(await save(c, recording), RecordingMutationResult.failed);
+      expect((await row()).storytellerId, isNull);
+    });
+
+    test('is on the row before a taken name goes back to the queue', () async {
+      final recording = await seed(uploadStatus: 'failed_conflict');
+      final spy = _SyncSpy();
+      final c = makeContainer(isOnline: true, syncSpy: spy);
+
+      await save(c, recording, title: 'A Free Name');
+
+      expect(spy.storytellerWhenRetried, 'st-9');
     });
   });
 }
