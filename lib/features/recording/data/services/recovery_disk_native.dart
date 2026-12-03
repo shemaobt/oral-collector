@@ -53,14 +53,27 @@ class RecoveryDisk {
     final prefix = SegmentPaths.prefixFor(documentsPath, session.id);
     final current = await repo.getById(session.id);
     if (current == null) return;
-    final declared = repo.decodeSegmentPaths(current);
-    final declaredNames = declared.map(p.basename).toSet();
+    final declaredNames = <String>{};
+    final declared = <String>[];
+    var doubledSeconds = 0.0;
+    final listed = repo.decodeSegmentPaths(current);
+    for (final path in listed) {
+      if (declaredNames.add(p.basename(path))) {
+        declared.add(path);
+      } else {
+        doubledSeconds += await _secondsOf(
+          '$documentsPath/${p.basename(path)}',
+        );
+      }
+    }
+    final holdsJoinedAudio = current.finalizedAudioPath != null;
     final candidates = <_OrphanedFile>[];
     for (final entry in await _list()) {
       if (entry is! File) continue;
       final index = SegmentPaths.parseIndex(entry.path, prefix);
       if (index == null) continue;
       if (declaredNames.contains(p.basename(entry.path))) continue;
+      if (holdsJoinedAudio && index <= current.lastSegmentIndex) continue;
       candidates.add(_OrphanedFile(entry, index));
     }
 
@@ -77,7 +90,7 @@ class RecoveryDisk {
         } catch (_) {}
       }
     }
-    if (attached.isEmpty) return;
+    if (attached.isEmpty && declared.length == listed.length) return;
 
     await repo.continueFrom(
       session.id,
@@ -86,8 +99,13 @@ class RecoveryDisk {
         attached,
         (path) => SegmentPaths.indexInName(path, session.id),
       ),
-      current.totalDurationSeconds + attachedSeconds,
+      current.totalDurationSeconds + attachedSeconds - doubledSeconds,
     );
+  }
+
+  Future<double> _secondsOf(String path) async {
+    final result = await _wavRepair.repair(path);
+    return result == null ? 0 : result.duration.inMilliseconds / 1000.0;
   }
 
   List<String> _inRecordingOrder(

@@ -778,16 +778,19 @@ Path: @/lib/features/recording/data/repositories
   the one after it was attached a second time. The repair now attaches every
   segment file with audio whose name the session does not declare, and places
   it by the index in its name, so the list stays in recording order.
-  `lastSegmentIndex` decides nothing any more. For the same reason a resumed
+  `lastSegmentIndex` still decides only for a session with a finished
+  file, as before: a leftover already joined into that file carries a name
+  no different from a piece recorded after it went on, so only a name above
+  the counter is attached there. A file the list names twice (as the old
+  repair left it) is listed once, and its time counted once. For the same
+  reason a resumed
   recording numbers its next segment after the highest index among the files
   it continues, not after their count: a list with a gap would otherwise
   reopen, and empty, a file it already holds.
   Loading a recording to continue it runs the same repair first, so a piece
   whose append failed in this run, or that an older build left unlisted, is
   attached before the sweep could delete it. Only for a session with no
-  finished file: in a continued one, a leftover already joined into the
-  finished file carries a name no different from a piece recorded after it
-  went on, so nothing tells the two apart and none is attached.
+  finished file, for the reason above.
 - **What the sweep spares is the *resolved* list, not the declared one
   (ENG-529 over ENG-531).** ENG-529 surfaced the sweep bug that ENG-531 then
   fixed (the bullet above), and the two land on the same call: the resume passes

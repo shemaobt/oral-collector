@@ -246,6 +246,62 @@ void main() {
       );
     });
 
+    test(
+      'a recording killed while going on from a finished one gets its new '
+      'pieces back, never a leftover the finished file already holds',
+      () async {
+        final finished = '${docs.path}/recording_sess-killed-on.m4a';
+        await File(finished).writeAsString('joined audio');
+        await seedSession(
+          'sess-killed-on',
+          declared: [finished, segment('sess-killed-on', 1)],
+          lastSegmentIndex: 1,
+          finished: finished,
+        );
+        for (var i = 0; i < 3; i++) {
+          await writeRepairableWav(segment('sess-killed-on', i));
+        }
+
+        await container.read(recoveryCoordinatorProvider).scanOnStartup();
+
+        expect(
+          sessions.decodeSegmentPaths(
+            (await sessions.getById('sess-killed-on'))!,
+          ),
+          [
+            finished,
+            segment('sess-killed-on', 1),
+            segment('sess-killed-on', 2),
+          ],
+        );
+      },
+    );
+
+    test('a piece an older build listed twice is listed once at load, and '
+        'the time counts it once', () async {
+      await seedSession(
+        'sess-doubled',
+        declared: [
+          segment('sess-doubled', 0),
+          segment('sess-doubled', 2),
+          segment('sess-doubled', 2),
+        ],
+        lastSegmentIndex: 2,
+        status: 'crashed',
+      );
+      for (var i = 0; i < 3; i++) {
+        await writeRepairableWav(segment('sess-doubled', i));
+      }
+
+      await load('sess-doubled');
+
+      final session = (await sessions.getById('sess-doubled'))!;
+      expect(sessions.decodeSegmentPaths(session), [
+        for (var i = 0; i < 3; i++) segment('sess-doubled', i),
+      ]);
+      expect(session.totalDurationSeconds, 3);
+    });
+
     test('a session whose numbering never diverged is untouched', () async {
       await seedSession(
         'sess-plain',
