@@ -49,10 +49,10 @@ import 'widgets/finish_recording_first.dart';
 import 'widgets/move_category_dialog.dart';
 import 'widgets/recording_action_menu.dart';
 import 'widgets/recording_classification_section.dart';
-import 'widgets/recording_hero_player.dart';
+import 'widgets/recording_edit_buttons.dart';
 import 'widgets/recording_info_grid.dart';
 import 'widgets/recording_page_header.dart';
-import 'widgets/recording_quick_actions.dart';
+import 'widgets/recording_player_bar.dart';
 import 'widgets/recording_status_section.dart';
 import 'widgets/recording_storyteller_section.dart';
 import 'widgets/recording_upload_banners.dart';
@@ -935,18 +935,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           : null,
     );
 
-    final quickActions = RecordingQuickActions(
-      recording: recording,
-      colors: colors,
-      theme: theme,
-      canEdit: _canEditRecording,
-      onTrim: _handleTrim,
-      onToggleCleaning: _toggleCleaningStatus,
-      onMoveCategory: isUnclassified ? _classifyRecording : _moveCategory,
-      onDelete: _deleteRecording,
-      isUnclassified: isUnclassified,
-    );
-
     final banners = RecordingUploadBanners(
       recording: recording,
       canEdit: _canEditRecording,
@@ -975,8 +963,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         infoGrid,
         const SizedBox(height: SpacingScale.s24),
         statusSection,
-        const SizedBox(height: SpacingScale.s24),
-        quickActions,
       ],
     );
 
@@ -1025,13 +1011,10 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
                     onBack: () => popOrGo(context, '/recordings'),
                     menu: menuButton,
                   ),
-                  SizedBox(
-                    height: 260,
-                    child: RecordingHeroPlayer(
-                      recording: recording,
-                      colors: colors,
-                      theme: theme,
-                    ),
+                  RecordingPlayerBar(recording: recording),
+                  RecordingEditButtons(
+                    onEditAudio: _canEditRecording ? _handleTrim : null,
+                    onEditDetails: _canEditRecording ? _openEditDetails : null,
                   ),
                   detailContent,
                 ],
