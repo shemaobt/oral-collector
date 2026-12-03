@@ -145,9 +145,11 @@ Path: @/lib/features/recording/presentation
   `ref.watch`es `trimEditorProvider(recordingId)` for the editing state
   and delegates every mutation and the save to `TrimEditorNotifier`
   (see [./notifiers/docs.md](notifiers/docs.md)). The widget retains
-  only the device-bound pieces: it owns the `AudioPlayer` (built from
-  `audioPlayerFactoryProvider`), the transport playback/seek listeners,
-  and the playhead. The load is split deliberately —
+  only the device-bound pieces: it plays through `trimPlayerProvider`,
+  the cut's one `AudioPlayer` per recording, which every screen of the
+  cut shares and which is freed when the editor is left; the transport
+  playback/seek listeners; and the playhead. The wave's bars live in the
+  editor state. The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the
   player, runs the `fileExistsProvider` availability check, loads the

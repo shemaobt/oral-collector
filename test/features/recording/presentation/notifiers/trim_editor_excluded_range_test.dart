@@ -506,6 +506,14 @@ void main() {
       },
     );
 
+    test('divided at 60 s, at 60 s the stretch offered is 55-65 s across '
+        'the division', () async {
+      final n = await openEditor(total: long);
+      n.setSplitPoints([at(60)]);
+
+      expect(offer(n, 60), [55.0, 65.0]);
+    });
+
     test('with 0-7 s out and the playhead at 2 s, 7-12 s is offered', () async {
       final n = await openEditor(total: long);
       takeOut(n, 0, 7);
