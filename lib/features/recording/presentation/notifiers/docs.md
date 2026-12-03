@@ -188,7 +188,16 @@ Path: @/lib/features/recording/presentation/notifiers
     one landing local-only makes the whole edit `savedLocallyOnly` — and binds
     both use-case results before returning, which a prior revision of this
     method did not do for the description half (a bug fixed by ENG-399, not a
-    behavior this doc is describing as new). The four
+    behavior this doc is describing as new).
+    Since ENG-3157, `saveDetails` also sends every field the row still owes,
+    not only the two the sheet wrote, even when nothing changed (offline it
+    queues them):
+    the «Falta» block's «Editar de novo» and «Trocar o nome» are the only way
+    out of a terminal details status, and the sheet cannot reach a field it
+    does not show (the genre). It revives the owed set with a fresh budget,
+    then parks the row under what the server said (403, 409, a non-retryable
+    refusal) or leaves it `pending` for the queue on a transport fault or a
+    401, as the drain does. The four
     that can fail visibly (`toggleCleaningStatus`/`moveCategory`/`classify`/
     `saveSecondary`, plus `saveDetails`) return `RecordingMutationResult` so the
     widget picks the snackbar (see Things to Know). `titleConflict` comes only
