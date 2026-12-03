@@ -26,6 +26,7 @@ class RecordingPageHeader extends ConsumerWidget {
     this.genreName,
     this.subcategoryName,
     this.registerName,
+    this.secondaryLine,
     required this.onBack,
     this.menu,
     this.now = DateTime.now,
@@ -36,6 +37,7 @@ class RecordingPageHeader extends ConsumerWidget {
   final String? genreName;
   final String? subcategoryName;
   final String? registerName;
+  final String? secondaryLine;
   final VoidCallback onBack;
   final Widget? menu;
   final DateTime Function() now;
@@ -116,6 +118,8 @@ class RecordingPageHeader extends ConsumerWidget {
                 style: muted,
               ),
               if (genreLine.isNotEmpty) Text(genreLine, style: muted),
+              if (secondaryLine case final line?)
+                Text(l10n.recording_alsoClassifiedAsLine(line), style: muted),
               ?_stateLine(context, state, percent),
             ],
           ),

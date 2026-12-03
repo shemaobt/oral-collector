@@ -163,6 +163,14 @@
   "projectSettings_editTitle": "تعديل المشروع",
   "projectSettings_saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
   "projectSettings_team": "الفريق",
+  "projectSettings_takeOutTitle": "إخراج من الفريق؟",
+  "projectSettings_takeOutMessage": "لن يرى {name} المشروع بعد الآن.",
+  "projectSettings_memberLeft": "غادر {name} الفريق",
+  "projectSettings_takeOutFailed": "تعذّر الإخراج. حاول مرة أخرى.",
+  "projectSettings_teamEmpty": "لا يوجد أحد في الفريق بعد.",
+  "projectSettings_memberYou": "{name} (أنت)",
+  "projectSettings_takeOut": "إخراج",
+  "projectSettings_takeOutLabel": "إخراج {name} من الفريق",
   "projectSettings_removeMember": "إزالة العضو",
   "projectSettings_removeMemberConfirm": "إزالة {name} من هذا المشروع؟",
   "projectSettings_memberRemoved": "تمت إزالة العضو",
@@ -227,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "إيقاف",
   "recording_notFound": "التسجيل غير موجود",
-  "recording_unknownGenre": "نوع غير معروف",
   "recording_splitRecording": "تحرير التسجيل",
   "recording_moveCategory": "نقل الفئة",
   "recording_downloadAudio": "تحميل الصوت",
@@ -276,6 +283,9 @@
   "recordings_chooseProject": "اختيار مشروع",
   "recordings_noRecordings": "لا توجد تسجيلات بعد",
   "recordings_noRecordingsSubtitle": "انقر على الميكروفون لتسجيل أول قصة لك، أو استورد ملفاً صوتياً.",
+  "recordings_import": "استيراد",
+  "recordings_emptyProjectTitle": "لا توجد تسجيلات في هذا المشروع بعد.",
+  "recordings_emptyProjectHint": "سجّل أو اسحب ملفًا صوتيًا إلى هذه الشاشة.",
   "recordings_count": "{count, plural, =1{تسجيل واحد} other{{count} تسجيلات}}",
   "recording_statusUploading": "جارٍ الرفع",
   "sendState_onDevice": "على الجهاز",
@@ -375,7 +385,6 @@
   "import_selectFile": "اختر ملفاً صوتياً للاستيراد",
   "import_chooseFile": "اختيار ملف",
   "import_accessFailed": "تعذر الوصول إلى الملف المحدد",
-  "import_pickError": "خطأ في اختيار الملف: {error}",
   "import_saveError": "خطأ في حفظ الملف: {error}",
   "import_unknownFile": "ملف غير معروف",
   "import_importAndSave": "استيراد وحفظ",
@@ -395,17 +404,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{تم تخطي ملف واحد غير مدعوم أو غير قابل للقراءة: {names}} other{تم تخطي {count} ملفات غير مدعومة أو غير قابلة للقراءة: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -722,7 +720,6 @@
   "recording_addAlternative": "إضافة تصنيف بديل",
   "recording_removeSecondary": "إزالة التصنيف البديل",
   "recording_secondaryRemoved": "تمت إزالة التصنيف البديل",
-  "recording_secondaryUpdated": "تم تحديث التصنيف البديل",
   "recording_secondaryCollisionBanner": "هذا التسجيل له نفس التصنيف الأساسي والثانوي. امسح الثانوي أو غيّر الأساسي للمزامنة.",
   "recording_clearSecondary": "مسح الثانوي",
   "recording_unclassified": "غير مصنف",
@@ -1089,11 +1086,13 @@
   "common_undo": "تراجع",
   "common_back": "رجوع",
   "import_dropActive": "حرر للاستيراد",
+  "import_pickFailed": "تعذّر فتح الملفات.",
+  "import_writeFailed": "لم يُضَف {name}.",
+  "import_didNotOpen": "{count, plural, =1{لم يُفتح ملف واحد: {names}. استخدم MP3 أو WAV أو M4A أو OGG.} =2{لم يُفتح ملفان: {names}. استخدم MP3 أو WAV أو M4A أو OGG.} few{لم تُفتح {count} ملفات: {names}. استخدم MP3 أو WAV أو M4A أو OGG.} many{لم يُفتح {count} ملفًا: {names}. استخدم MP3 أو WAV أو M4A أو OGG.} other{لم يُفتح {count} ملفًا: {names}. استخدم MP3 أو WAV أو M4A أو OGG.}}",
+  "import_cannotPlay": "{count, plural, =1{لم يُفتح {names}. احفظه مرة أخرى بصيغة WAV عادية أو M4A.} =2{لم يُفتح ملفان: {names}. احفظهما مرة أخرى بصيغة WAV عادية أو M4A.} few{لم تُفتح {count} ملفات: {names}. احفظها مرة أخرى بصيغة WAV عادية أو M4A.} many{لم يُفتح {count} ملفًا: {names}. احفظها مرة أخرى بصيغة WAV عادية أو M4A.} other{لم يُفتح {count} ملفًا: {names}. احفظها مرة أخرى بصيغة WAV عادية أو M4A.}}",
+  "import_tooLarge": "{count, plural, =1{تجاوز ملف واحد 2 GB: {names}.} =2{تجاوز ملفان 2 GB: {names}.} few{تجاوزت {count} ملفات 2 GB: {names}.} many{تجاوز {count} ملفًا 2 GB: {names}.} other{تجاوز {count} ملفًا 2 GB: {names}.}}",
   "import_dropHint": "أسقط ملفات الصوت للاستيراد",
   "import_largeFileWarning": "ملف كبير ({size}). أبقِ هذه التبويبة مفتوحة حتى ينتهي الرفع.",
-  "import_rejectedTooLarge": "{count, plural, =1{تم تخطي ملف واحد يتجاوز 10 غيغابايت: {names}} other{تم تخطي {count} ملفات تتجاوز 10 غيغابايت: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{تم تخطي ملف واحد غير قابل للقراءة: {names}} other{تم تخطي {count} ملفات غير قابلة للقراءة: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{تم تخطي ملف واحد بترميز صوتي غير مدعوم: {names}. أعد تصديره بصيغة PCM WAV أو M4A.} other{تم تخطي {count} ملفات بترميزات صوتية غير مدعومة: {names}. أعد تصديرها بصيغة PCM WAV أو M4A.}}",
   "recording_resumePromptTitle": "استئناف الرفع المتوقف",
   "recording_resumePromptBodyStored": "لم يكتمل رفع \"{name}\" ({size}). تابع من حيث توقف.",
   "recording_resumePromptBodyPickFile": "لم يكتمل رفع \"{name}\" ({size}). اختر الملف نفسه مرة أخرى للمتابعة.",
@@ -1160,5 +1159,12 @@
   "paraSalvar_sentence": "تبقى على هذا الجهاز حتى تقول من رواها.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{تجاهل التسجيل؟} other{تجاهل التسجيلات الـ {count}؟}}",
   "paraSalvar_cannotUndo": "لا يمكن التراجع عن ذلك.",
-  "paraSalvar_discarded": "{count, plural, =1{تم تجاهل التسجيل} other{تم تجاهل {count} تسجيلات}}"
+  "paraSalvar_discarded": "{count, plural, =1{تم تجاهل التسجيل} other{تم تجاهل {count} تسجيلات}}",
+  "recording_aboutTitle": "حول",
+  "recording_fileDetails": "تفاصيل الملف",
+  "recording_recordedOn": "تاريخ التسجيل",
+  "recording_part": "الجزء",
+  "recording_partOfCount": "{index} من {count}",
+  "recording_splitOrigin": "مقسّم من",
+  "recording_alsoClassifiedAsLine": "مصنّف أيضًا كـ {classification}"
 }

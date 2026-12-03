@@ -163,6 +163,14 @@
   "projectSettings_editTitle": "Editar projeto",
   "projectSettings_saveFailed": "Não deu para salvar. Tente de novo.",
   "projectSettings_team": "Equipe",
+  "projectSettings_takeOutTitle": "Tirar da equipe?",
+  "projectSettings_takeOutMessage": "{name} deixa de ver o projeto.",
+  "projectSettings_memberLeft": "{name} saiu da equipe",
+  "projectSettings_takeOutFailed": "Não deu para tirar. Tente de novo.",
+  "projectSettings_teamEmpty": "Ainda não há ninguém na equipe.",
+  "projectSettings_memberYou": "{name} (você)",
+  "projectSettings_takeOut": "Tirar",
+  "projectSettings_takeOutLabel": "Tirar {name} da equipe",
   "projectSettings_removeMember": "Remover Membro",
   "projectSettings_removeMemberConfirm": "Remover {name} deste projeto?",
   "projectSettings_memberRemoved": "Membro removido",
@@ -227,7 +235,6 @@
   },
   "recording_serviceNotificationStopAction": "Parar",
   "recording_notFound": "Gravação não encontrada",
-  "recording_unknownGenre": "Gênero desconhecido",
   "recording_splitRecording": "Editar Gravação",
   "recording_moveCategory": "Mover Categoria",
   "recording_downloadAudio": "Baixar Áudio",
@@ -276,6 +283,9 @@
   "recordings_chooseProject": "Escolher projeto",
   "recordings_noRecordings": "Ainda não tem gravações",
   "recordings_noRecordingsSubtitle": "Toque no microfone para gravar a primeira história, ou importe um áudio.",
+  "recordings_import": "Importar",
+  "recordings_emptyProjectTitle": "Ainda não tem gravações neste projeto.",
+  "recordings_emptyProjectHint": "Grave ou arraste um áudio para esta tela.",
   "recordings_offlineFilterTitle": "Indisponível offline",
   "recordings_offlineFilterDescription": "O servidor é quem define quais gravações ainda precisam de detalhes. Reconecte-se para vê-las ou remova o filtro para ver tudo o que está neste aparelho.",
   "recordings_filterErrorTitle": "Não deu para verificar agora",
@@ -386,7 +396,6 @@
   "import_selectFile": "Selecione um arquivo de áudio para importar",
   "import_chooseFile": "Escolher Arquivo",
   "import_accessFailed": "Não foi possível acessar o arquivo selecionado",
-  "import_pickError": "Erro ao selecionar arquivo: {error}",
   "import_saveError": "Erro ao salvar arquivo: {error}",
   "import_unknownFile": "Arquivo desconhecido",
   "import_importAndSave": "Importar e Salvar",
@@ -406,17 +415,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{Ignorado 1 arquivo não suportado ou ilegível: {names}} other{Ignorados {count} arquivos não suportados ou ilegíveis: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -448,9 +446,11 @@
   },
   "import_dropHint": "Solte arquivos de áudio para importar",
   "import_dropActive": "Solte para importar",
-  "import_rejectedTooLarge": "{count, plural, =1{Ignorado 1 arquivo maior que 10 GB: {names}} other{Ignorados {count} arquivos maiores que 10 GB: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{Ignorado 1 arquivo com codec de áudio não suportado: {names}. Reexporte como PCM WAV ou M4A.} other{Ignorados {count} arquivos com codec de áudio não suportado: {names}. Reexporte como PCM WAV ou M4A.}}",
-  "import_rejectedUnreadable": "{count, plural, =1{Ignorado 1 arquivo ilegível: {names}} other{Ignorados {count} arquivos ilegíveis: {names}}}",
+  "import_pickFailed": "Não deu para abrir os arquivos.",
+  "import_writeFailed": "{name} não entrou.",
+  "import_didNotOpen": "{count, plural, =1{1 arquivo não abriu: {names}. Use MP3, WAV, M4A ou OGG.} other{{count} arquivos não abriram: {names}. Use MP3, WAV, M4A ou OGG.}}",
+  "import_cannotPlay": "{count, plural, =1{{names} não abriu. Salve de novo como WAV comum ou M4A.} other{{count} arquivos não abriram: {names}. Salve de novo como WAV comum ou M4A.}}",
+  "import_tooLarge": "{count, plural, =1{1 arquivo passou de 2 GB: {names}.} other{{count} arquivos passaram de 2 GB: {names}.}}",
   "recording_resumePromptTitle": "Retomar envio interrompido",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) não terminou de subir. Continue de onde parou.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) não terminou de subir. Escolha o mesmo arquivo de novo para continuar.",
@@ -464,10 +464,10 @@
   "moveCategory_genre": "Gênero",
   "moveCategory_subcategory": "Subcategoria",
   "moveCategory_selectSubcategory": "Selecionar subcategoria",
-  "cleaning_needsCleaning": "Precisa de Limpeza",
-  "cleaning_cleaning": "Limpando...",
-  "cleaning_cleaned": "Limpo",
-  "cleaning_cleanFailed": "Falha na Limpeza",
+  "cleaning_needsCleaning": "Na fila",
+  "cleaning_cleaning": "Limpando",
+  "cleaning_cleaned": "Limpa",
+  "cleaning_cleanFailed": "A limpeza falhou",
   "sync_uploading": "Enviando...",
   "sync_pending": "{count} pendente(s)",
   "sync_waitingForWifi": "Os envios estão esperando Wi-Fi. Desative \"Enviar apenas por Wi-Fi\" para enviar por dados móveis.",
@@ -747,7 +747,6 @@
   "recording_addAlternative": "Adicionar classificação alternativa",
   "recording_removeSecondary": "Remover classificação alternativa",
   "recording_secondaryRemoved": "Classificação alternativa removida",
-  "recording_secondaryUpdated": "Classificação alternativa atualizada",
   "recording_secondaryCollisionBanner": "Esta gravação tem as classificações primária e secundária iguais. Limpe a secundária ou altere a primária para sincronizar.",
   "recording_clearSecondary": "Limpar secundária",
   "recording_unclassified": "Não Classificado",
@@ -892,8 +891,8 @@
   "storyteller_selectHint": "Escolha um narrador",
   "storyteller_required": "Um narrador é obrigatório",
   "storyteller_searchPlaceholder": "Buscar narradores",
-  "storyteller_empty": "Nenhum narrador ainda",
-  "storyteller_emptyDescription": "Crie um narrador para o projeto e atribua-o às gravações.",
+  "storyteller_empty": "Ainda não há narradores",
+  "storyteller_emptyDescription": "Crie um narrador para dizer quem contou cada gravação.",
   "storyteller_offlineNoCache": "Sem internet. Os narradores aparecem quando você conectar.",
   "storyteller_searchByNameOrPlace": "Buscar por nome ou lugar",
   "storyteller_recent": "Recentes",
@@ -902,7 +901,7 @@
   "storyteller_assign": "Atribuir",
   "storyteller_reassign": "Reatribuir",
   "storyteller_ageValidator": "Digite uma idade entre 1 e 120",
-  "storyteller_ageYearsShort": "{age} a",
+  "storyteller_ageYearsShort": "{age, plural, =1{1 ano} other{{age} anos}}",
   "@storyteller_ageYearsShort": {
     "placeholders": {
       "age": {
@@ -1108,5 +1107,12 @@
   "paraSalvar_sentence": "Ficam guardadas neste aparelho até você dizer quem contou.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Descartar a gravação?} other{Descartar as {count} gravações?}}",
   "paraSalvar_cannotUndo": "Não dá para desfazer.",
-  "paraSalvar_discarded": "{count, plural, =1{Gravação descartada} other{{count} gravações descartadas}}"
+  "paraSalvar_discarded": "{count, plural, =1{Gravação descartada} other{{count} gravações descartadas}}",
+  "recording_aboutTitle": "Sobre",
+  "recording_fileDetails": "Detalhes do arquivo",
+  "recording_recordedOn": "Gravado em",
+  "recording_part": "Parte",
+  "recording_partOfCount": "{index} de {count}",
+  "recording_splitOrigin": "Dividida de",
+  "recording_alsoClassifiedAsLine": "Também classificada como {classification}"
 }

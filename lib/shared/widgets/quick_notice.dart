@@ -41,6 +41,7 @@ void showQuickNotice(
   QuickNoticeAction? action,
   VoidCallback? onGone,
   Object? key,
+  bool uncut = false,
 }) => quickNoticeOf(context).show(
   sentence,
   tone: tone,
@@ -48,6 +49,7 @@ void showQuickNotice(
   action: action,
   onGone: onGone,
   key: key,
+  uncut: uncut,
 );
 
 QuickNotice quickNoticeOf(BuildContext context) =>
@@ -67,7 +69,19 @@ class QuickNotice {
     QuickNoticeAction? action,
     VoidCallback? onGone,
     Object? key,
-  }) => _ask(_overlay, _Request(sentence, tone, sign, action, onGone, key));
+    bool uncut = false,
+  }) => _ask(
+    _overlay,
+    _Request(
+      sentence,
+      tone,
+      sign,
+      action,
+      onGone,
+      key,
+      uncut: uncut || action != null,
+    ),
+  );
 }
 
 class _Request {
@@ -77,8 +91,9 @@ class _Request {
     this.sign,
     this.action,
     this.onGone,
-    this.key,
-  );
+    this.key, {
+    required this.uncut,
+  });
 
   final String sentence;
   final QuickNoticeTone tone;
@@ -86,6 +101,7 @@ class _Request {
   final QuickNoticeAction? action;
   final VoidCallback? onGone;
   final Object? key;
+  final bool uncut;
 }
 
 class _Stage {
@@ -95,7 +111,7 @@ class _Stage {
   final waiting = <_Request>[];
 
   bool get holdsNewcomers =>
-      waiting.isNotEmpty || (request?.action != null && !leaving);
+      waiting.isNotEmpty || ((request?.uncut ?? false) && !leaving);
 }
 
 void _ask(OverlayState overlay, _Request ask) {
@@ -113,8 +129,8 @@ void _ask(OverlayState overlay, _Request ask) {
   } else if (stage.entry == null || !stage.holdsNewcomers) {
     _present(overlay, stage, ask);
   } else {
-    if (ask.action == null) {
-      final at = stage.waiting.lastIndexWhere((r) => r.action == null);
+    if (!ask.uncut) {
+      final at = stage.waiting.lastIndexWhere((r) => !r.uncut);
       if (at >= 0) stage.waiting.removeAt(at).onGone?.call();
     }
     stage.waiting.add(ask);
@@ -216,6 +232,21 @@ class _QuickNoticeFloorState extends State<QuickNoticeFloor> {
   Widget build(BuildContext context) => widget.child;
 }
 
+Duration _stayFor(String sentence, bool acts) {
+  final extra = math.max(
+    0,
+    sentence.characters.length - MotionScale.noticeShortLength,
+  );
+  final read =
+      MotionScale.noticeStay + MotionScale.noticeStayPerCharacter * extra;
+  final capped = read > MotionScale.noticeStayMax
+      ? MotionScale.noticeStayMax
+      : read;
+  return acts && capped < MotionScale.noticeStayAction
+      ? MotionScale.noticeStayAction
+      : capped;
+}
+
 class _QuickNotice extends StatefulWidget {
   const _QuickNotice({
     required this.sentence,
@@ -267,12 +298,7 @@ class _QuickNoticeState extends State<_QuickNotice>
 
   void _onStatus(AnimationStatus status) {
     if (status == AnimationStatus.completed) {
-      _stay = Timer(
-        widget.onAct == null
-            ? MotionScale.noticeStay
-            : MotionScale.noticeStayAction,
-        _leave,
-      );
+      _stay = Timer(_stayFor(widget.sentence, widget.onAct != null), _leave);
     } else if (status == AnimationStatus.dismissed) {
       widget.onGone();
     }
