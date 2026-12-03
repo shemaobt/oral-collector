@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/errors/app_exception.dart' as app;
 import 'package:oral_collector/features/project/data/project_cache.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/language.dart';
@@ -220,6 +221,93 @@ void main() {
       expect(prefs.getString('active_project_id'), 'new');
     },
   );
+
+  group('a create that gets no answer in time', () {
+    const terena = Project(id: 'p-new', name: 'Terena', languageId: 'ter');
+    const sameNameListedBefore = Project(
+      id: 'p-old',
+      name: 'Terena',
+      languageId: 'ter',
+    );
+
+    Future<ProjectNotifier> listedBefore(
+      ProviderContainer container,
+      List<Project> projects,
+    ) async {
+      when(() => repo.listProjects()).thenAnswer((_) async => projects);
+      when(() => repo.listLanguages()).thenAnswer((_) async => []);
+      final notifier = container.read(projectNotifierProvider.notifier);
+      await notifier.fetchProjects();
+      when(
+        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+      ).thenThrow(const app.TimeoutException());
+      return notifier;
+    }
+
+    testWidgets('ends as a create that worked when the server has it', (
+      tester,
+    ) async {
+      final container = makeContainer(FakeProjectCache());
+      final notifier = await listedBefore(container, [sameNameListedBefore]);
+      when(
+        () => repo.listProjects(),
+      ).thenAnswer((_) async => [sameNameListedBefore, terena]);
+
+      await notifier.createProject(name: 'Terena', languageId: 'ter');
+
+      final state = container.read(projectNotifierProvider);
+      expect(state.error, isNull);
+      expect(state.isLoading, isFalse);
+      expect(state.projects.map((p) => p.id), ['p-old', 'p-new']);
+      expect(state.activeProject?.id, 'p-new');
+    });
+
+    testWidgets(
+      'fails when the server has none, and trying again creates one',
+      (tester) async {
+        final container = makeContainer(FakeProjectCache());
+        final notifier = await listedBefore(container, [sameNameListedBefore]);
+
+        await notifier.createProject(name: 'Terena', languageId: 'ter');
+
+        var state = container.read(projectNotifierProvider);
+        expect(state.error, isA<app.TimeoutException>());
+        expect(state.isLoading, isFalse);
+        expect(state.projects.map((p) => p.id), ['p-old']);
+        expect(state.activeProject?.id, 'p-old');
+
+        when(
+          () => repo.createProject(name: 'Terena', languageId: 'ter'),
+        ).thenAnswer((_) async => terena);
+        await notifier.createProject(name: 'Terena', languageId: 'ter');
+
+        state = container.read(projectNotifierProvider);
+        expect(state.error, isNull);
+        expect(state.projects.map((p) => p.id), ['p-old', 'p-new']);
+      },
+    );
+
+    testWidgets('fails when the list cannot be read in 30 s either', (
+      tester,
+    ) async {
+      final container = makeContainer(FakeProjectCache());
+      final notifier = await listedBefore(container, [_project('a')]);
+      when(
+        () => repo.listProjects(),
+      ).thenAnswer((_) => Completer<List<Project>>().future);
+
+      unawaited(notifier.createProject(name: 'Terena', languageId: 'ter'));
+      await tester.pump(const Duration(seconds: 29));
+      expect(container.read(projectNotifierProvider).isLoading, isTrue);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+
+      final state = container.read(projectNotifierProvider);
+      expect(state.isLoading, isFalse);
+      expect(state.error, isA<app.TimeoutException>());
+      expect(state.projects.map((p) => p.id), ['a']);
+    });
+  });
 
   test('a saved edit changes only the name and the description', () async {
     const listed = Project(

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/api_exception.dart';
+import '../../../../core/errors/app_exception.dart' as app;
 import '../../../../core/observability/error_reporter.dart';
 import '../../data/project_cache.dart';
 import '../../data/providers.dart';
@@ -20,6 +21,7 @@ final projectNotifierProvider = NotifierProvider<ProjectNotifier, ProjectState>(
 
 class ProjectNotifier extends Notifier<ProjectState> {
   static const _activeProjectIdKey = 'active_project_id';
+  static const _lookTimeout = Duration(seconds: 30);
 
   ProjectRepository get _repo => ref.read(projectRepositoryProvider);
   ProjectCache get _cache => ref.read(projectCacheProvider);
@@ -119,6 +121,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
     required String languageId,
     String? description,
   }) async {
+    final listedBefore = {for (final p in state.projects) p.id};
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -127,14 +130,47 @@ class ProjectNotifier extends Notifier<ProjectState> {
         languageId: languageId,
         description: description,
       );
-      state = state.copyWith(
-        projects: [...state.projects, project],
-        isLoading: false,
+      await _addCreated(project);
+    } on app.TimeoutException catch (e, st) {
+      final created = await _createdWithoutAnswer(
+        name: name,
+        languageId: languageId,
+        listedBefore: listedBefore,
       );
-      await setActiveProject(project);
+      if (created != null) return _addCreated(created);
+      ref.read(errorReporterProvider).reportError(e, st);
+      state = state.copyWith(isLoading: false, error: e);
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
       state = state.copyWith(isLoading: false, error: e);
+    }
+  }
+
+  Future<void> _addCreated(Project project) async {
+    state = state.copyWith(
+      projects: [...state.projects, project],
+      isLoading: false,
+    );
+    await setActiveProject(project);
+  }
+
+  Future<Project?> _createdWithoutAnswer({
+    required String name,
+    required String languageId,
+    required Set<String> listedBefore,
+  }) async {
+    try {
+      final onServer = await _repo.listProjects().timeout(_lookTimeout);
+      return onServer
+          .where(
+            (p) =>
+                !listedBefore.contains(p.id) &&
+                p.name == name &&
+                p.languageId == languageId,
+          )
+          .firstOrNull;
+    } on Exception {
+      return null;
     }
   }
 
