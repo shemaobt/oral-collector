@@ -159,18 +159,6 @@ String formatRecordingDate(
   return intl.DateFormat.yMMMd(locale).format(date);
 }
 
-String formatTimeAgo(DateTime time, AppLocalizations l10n) {
-  final now = DateTime.now();
-  final diff = now.difference(time);
-
-  if (diff.inSeconds < 60) return l10n.format_justNow;
-  if (diff.inMinutes < 60) return l10n.format_minutesAgo(diff.inMinutes);
-  if (diff.inHours < 24) return l10n.format_hoursAgo(diff.inHours);
-  if (diff.inDays < 7) return l10n.format_daysAgo(diff.inDays);
-  if (diff.inDays < 30) return l10n.format_weeksAgo(diff.inDays ~/ 7);
-  return l10n.format_monthsAgo(diff.inDays ~/ 30);
-}
-
 String formatDurationMinSec(double totalSeconds) {
   final dur = Duration(milliseconds: (totalSeconds * 1000).round());
   final h = dur.inHours;
