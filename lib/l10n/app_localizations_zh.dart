@@ -1275,17 +1275,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已跳过 $count 个不支持或无法读取的文件：$names',
-      one: '已跳过 1 个不支持或无法读取的文件：$names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1364,39 +1353,6 @@ class AppLocalizationsZh extends AppLocalizations {
       locale: localeName,
       other: '$count 个文件超过 2 GB：$names。',
       one: '1 个文件超过 2 GB：$names。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已跳过 $count 个超过 10 GB 的文件：$names',
-      one: '已跳过 1 个超过 10 GB 的文件：$names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已跳过 $count 个使用不支持的音频编解码器的文件：$names。请重新导出为 PCM WAV 或 M4A。',
-      one: '已跳过 1 个使用不支持的音频编解码器的文件：$names。请重新导出为 PCM WAV 或 M4A。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已跳过 $count 个无法读取的文件：$names',
-      one: '已跳过 1 个无法读取的文件：$names',
     );
     return '$_temp0';
   }
@@ -2524,13 +2480,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_discardAndReturn => '放弃并返回';
 
   @override
-  String get recording_savingRecording => '正在保存录音…';
+  String get recording_savingRecording => '正在保存';
 
   @override
   String get recording_processingYourAudio => '正在处理您的音频';
 
   @override
-  String get recording_dontCloseSaveNext => '请勿关闭，接下来会打开保存界面。';
+  String get recording_dontCloseSaveNext => '请不要关闭应用，表单马上打开。';
 
   @override
   String get recording_stageShortFinalizing => '完成中';

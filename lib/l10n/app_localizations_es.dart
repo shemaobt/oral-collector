@@ -1351,17 +1351,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Se omitieron $count archivos no compatibles o ilegibles: $names',
-      one: 'Se omitió 1 archivo no compatible o ilegible: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1441,41 +1430,6 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: '$count archivos pasaron de 2 GB: $names.',
       one: '1 archivo pasó de 2 GB: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Se omitieron $count archivos de más de 10 GB: $names',
-      one: 'Se omitió 1 archivo de más de 10 GB: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Se omitieron $count archivos con códecs de audio no compatibles: $names. Vuelve a exportarlos como PCM WAV o M4A.',
-      one:
-          'Se omitió 1 archivo con códec de audio no compatible: $names. Vuelve a exportarlo como PCM WAV o M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Se omitieron $count archivos ilegibles: $names',
-      one: 'Se omitió 1 archivo ilegible: $names',
     );
     return '$_temp0';
   }
@@ -2665,14 +2619,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_discardAndReturn => 'Descartar y volver';
 
   @override
-  String get recording_savingRecording => 'Guardando grabación…';
+  String get recording_savingRecording => 'Guardando';
 
   @override
   String get recording_processingYourAudio => 'Procesando tu audio';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'No cierres — abriremos la pantalla de guardado a continuación.';
+      'No cierres la app. La ficha se abre enseguida.';
 
   @override
   String get recording_stageShortFinalizing => 'FINALIZANDO';

@@ -137,7 +137,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Saving recording…'), findsOneWidget);
+    expect(find.text('Saving'), findsOneWidget);
   });
 
   testWidgets('status card shows the current stage tag', (tester) async {
@@ -163,7 +163,7 @@ void main() {
     );
     await tester.pump();
     expect(
-      find.text("Don't close — we'll open the save screen next."),
+      find.text("Don't close the app. The form opens next."),
       findsOneWidget,
     );
   });
@@ -182,7 +182,7 @@ void main() {
     await tester.pump();
     expect(find.text('Audio quality may be reduced.'), findsOneWidget);
     expect(
-      find.text("Don't close — we'll open the save screen next."),
+      find.text("Don't close the app. The form opens next."),
       findsNothing,
     );
   });

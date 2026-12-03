@@ -1338,17 +1338,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Skipped $count unsupported or unreadable files: $names',
-      one: 'Skipped 1 unsupported or unreadable file: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1428,41 +1417,6 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count files were over 2 GB: $names.',
       one: '1 file was over 2 GB: $names.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedTooLarge(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Skipped $count files over 10 GB: $names',
-      one: 'Skipped 1 file over 10 GB: $names',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Skipped $count files with unsupported audio codecs: $names. Re-export as PCM WAV or M4A.',
-      one:
-          'Skipped 1 file with an unsupported audio codec: $names. Re-export as PCM WAV or M4A.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String import_rejectedUnreadable(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Skipped $count unreadable files: $names',
-      one: 'Skipped 1 unreadable file: $names',
     );
     return '$_temp0';
   }
@@ -2644,14 +2598,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_discardAndReturn => 'Discard and return';
 
   @override
-  String get recording_savingRecording => 'Saving recording…';
+  String get recording_savingRecording => 'Saving';
 
   @override
   String get recording_processingYourAudio => 'Processing your audio';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Don\'t close — we\'ll open the save screen next.';
+      'Don\'t close the app. The form opens next.';
 
   @override
   String get recording_stageShortFinalizing => 'FINALIZING';

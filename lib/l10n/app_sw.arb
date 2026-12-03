@@ -409,17 +409,6 @@
       }
     }
   },
-  "import_rejectedFiles": "{count, plural, =1{Iliruka faili 1 isiyotumika au isiyosomeka: {names}} other{Ziliruka faili {count} zisizotumika au zisizosomeka: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{Faili 1} other{Faili {count}}}",
   "@import_countFiles": {
     "placeholders": {
@@ -811,9 +800,9 @@
   "recording_finalizationFailedBodyPipeline": "Hatukuweza kumaliza kuchakata rekodi hii. Imehifadhiwa katika rekodi zako ambazo hazijahifadhiwa.",
   "recording_finalizationErrorBack": "Rudi",
   "recording_discardAndReturn": "Tupa na urudi",
-  "recording_savingRecording": "Inahifadhi rekodi…",
+  "recording_savingRecording": "Inahifadhi",
   "recording_processingYourAudio": "Inachakata sauti yako",
-  "recording_dontCloseSaveNext": "Usifunge — tutafungua skrini ya kuhifadhi baada ya hapa.",
+  "recording_dontCloseSaveNext": "Usifunge programu. Fomu itafunguka mara moja.",
   "recording_stageShortFinalizing": "KUKAMILISHA",
   "recording_stageShortCombining": "KUUNGANISHA",
   "recording_stageShortCompressing": "KUBANA",
@@ -1103,9 +1092,6 @@
   "import_tooLarge": "{count, plural, =1{Faili 1 ilizidi GB 2: {names}.} other{Faili {count} zilizidi GB 2: {names}.}}",
   "import_dropHint": "Dondosha faili za sauti ili kuingiza",
   "import_largeFileWarning": "Faili kubwa ({size}). Acha kichupo hiki kifunguliwe hadi upakiaji ukamilike.",
-  "import_rejectedTooLarge": "{count, plural, =1{Imeruka faili 1 yenye zaidi ya GB 10: {names}} other{Imeruka faili {count} zenye zaidi ya GB 10: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{Imeruka faili 1 isiyoweza kusomeka: {names}} other{Imeruka faili {count} zisizoweza kusomeka: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{Imeruka faili 1 yenye kodeki ya sauti isiyotegemewa: {names}. Hamisha tena kama PCM WAV au M4A.} other{Imeruka faili {count} zenye kodeki za sauti zisizotegemewa: {names}. Hamisha tena kama PCM WAV au M4A.}}",
   "recording_resumePromptTitle": "Endelea upakiaji uliokatizwa",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) haikumaliza kupakiwa. Endelea kutoka mahali ilipoishia.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) haikumaliza kupakiwa. Chagua tena faili ileile ili kuendelea.",
