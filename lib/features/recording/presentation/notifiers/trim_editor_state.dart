@@ -119,6 +119,9 @@ class TrimEditorState {
     final gap = minSplitGapFraction(totalDuration) - 1e-9;
     return at >= startFraction + gap &&
         at <= endFraction - gap &&
+        excludedRanges.every(
+          (r) => at <= r.startFraction || at >= r.endFraction,
+        ) &&
         boundaryPointsOf(
           splitPoints,
           excludedRanges,
@@ -253,20 +256,14 @@ Set<int> remapExcludedSegments(
   List<double> previousBoundaries,
   List<double> newBoundaries,
 ) {
-  final kept = remapTaxonomyBySig(
-    {
-      for (final i in previous)
-        _sig((previousBoundaries[i] + previousBoundaries[i + 1]) / 2.0): null,
-    },
-    previousBoundaries,
-    newBoundaries,
-  );
+  if (previousBoundaries.length == newBoundaries.length) return previous;
+  bool allOut(double start, double end) => [
+    for (var i = 0; i < previousBoundaries.length - 1; i++)
+      if (previousBoundaries[i] < end && previousBoundaries[i + 1] > start) i,
+  ].every(previous.contains);
   return {
     for (var j = 0; j < newBoundaries.length - 1; j++)
-      if (kept.containsKey(
-        _sig((newBoundaries[j] + newBoundaries[j + 1]) / 2.0),
-      ))
-        j,
+      if (allOut(newBoundaries[j], newBoundaries[j + 1])) j,
   };
 }
 
