@@ -111,6 +111,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
   }
 
   Future<void> _submit() async {
+    if (!_canSubmit) return;
     if (!_formKey.currentState!.validate()) {
       setState(() => _refused = true);
       return;
@@ -124,6 +125,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
     final age = ageText.isEmpty ? null : int.tryParse(ageText);
     final loc = _locationCtrl.text.trim();
     final dia = _dialectCtrl.text.trim();
+    var leaving = false;
 
     try {
       Storyteller? created;
@@ -158,10 +160,11 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
           tone: QuickNoticeTone.failed,
         );
       } else {
+        leaving = true;
         popOrGo(context, '/project/${widget.projectId}/storytellers', created);
       }
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted && !leaving) setState(() => _isSaving = false);
     }
   }
 

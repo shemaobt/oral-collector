@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
@@ -37,6 +39,9 @@ class _FullPhone extends LocalStorytellerRepository {
 }
 
 class _Offline extends ProjectStorytellersNotifier {
+  var updates = 0;
+  final answer = Completer<void>();
+
   @override
   ProjectStorytellersState build() => ProjectStorytellersState(
     projectId: 'p1',
@@ -61,6 +66,8 @@ class _Offline extends ProjectStorytellersNotifier {
     String? location,
     String? dialect,
   }) async {
+    updates++;
+    await answer.future;
     state = state.copyWith(error: const NetworkException());
     return null;
   }
@@ -108,7 +115,9 @@ void main() {
     expect(await phone.getPendingSyncs(), isEmpty);
 
     await _tap(tester, _consent);
-    await _tap(tester, 'Save');
+    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await settle(tester);
 
     final [saved] = await phone.getPendingSyncs();
     expect(saved.name, 'Beto Nzinga');
@@ -134,13 +143,17 @@ void main() {
     expect(find.text('Could not save. Try again.'), findsOneWidget);
     expect(find.byType(StorytellerFormScreen), findsOneWidget);
     expect(find.text('Beto Nzinga'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Save')),
+      isSemantics(isEnabled: true),
+    );
     await settle(tester);
   });
 
   testWidgets('an edit that fails offline still says there is no connection', (
     tester,
   ) async {
-    await pumpApp(
+    final app = await pumpApp(
       tester,
       at: '/project/p1/storytellers/s1/edit',
       overrides: [
@@ -148,7 +161,12 @@ void main() {
       ],
     );
 
+    final notifier =
+        app.read(projectStorytellersNotifierProvider.notifier) as _Offline;
     await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    expect(notifier.updates, 1);
+    notifier.answer.complete();
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
