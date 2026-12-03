@@ -349,6 +349,8 @@
   "trim_cutKeeps": "Tersisa {time}",
   "trim_cutEnd": "Akhir {time}",
   "trim_cutEndsHint": "Seret cakram untuk membuang awal atau akhir.",
+  "trim_cutStartDisc": "Awal: seret untuk membuang awal",
+  "trim_cutEndDisc": "Akhir: seret untuk membuang akhir",
   "trim_recordedOn": "direkam pada {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "Impor Audio",

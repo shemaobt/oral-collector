@@ -1173,6 +1173,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_cutEndsHint => 'اسحب القرصين لحذف البداية أو النهاية.';
 
   @override
+  String get trim_cutStartDisc => 'البداية: اسحب لحذف البداية';
+
+  @override
+  String get trim_cutEndDisc => 'النهاية: اسحب لحذف النهاية';
+
+  @override
   String trim_recordedOn(String date) {
     return 'سُجّل في $date';
   }

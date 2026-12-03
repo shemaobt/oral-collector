@@ -1186,6 +1186,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drag the discs to take off the start or the end.';
 
   @override
+  String get trim_cutStartDisc => 'Start: drag to take off the start';
+
+  @override
+  String get trim_cutEndDisc => 'End: drag to take off the end';
+
+  @override
   String trim_recordedOn(String date) {
     return 'recorded on $date';
   }

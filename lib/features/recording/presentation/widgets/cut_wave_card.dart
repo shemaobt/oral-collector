@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -10,6 +12,9 @@ import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/waveform_visualizer.dart';
 import 'exclude_range_handles.dart';
+
+const Key kCutStartDiscKey = Key('cut_start_disc');
+const Key kCutEndDiscKey = Key('cut_end_disc');
 
 const _zooms = [1, 2, 4];
 const _bandHeight = 72.0;
@@ -49,6 +54,8 @@ class CutWaveCard extends StatefulWidget {
     required this.start,
     required this.end,
     required this.kept,
+    required this.onStartChanged,
+    required this.onEndChanged,
   });
 
   final List<double> bars;
@@ -58,6 +65,8 @@ class CutWaveCard extends StatefulWidget {
   final double start;
   final double end;
   final Duration kept;
+  final ValueChanged<double> onStartChanged;
+  final ValueChanged<double> onEndChanged;
 
   @override
   State<CutWaveCard> createState() => _CutWaveCardState();
@@ -65,7 +74,9 @@ class CutWaveCard extends StatefulWidget {
 
 class _CutWaveCardState extends State<CutWaveCard> {
   final _scroll = ScrollController();
+  final _content = GlobalKey();
   int _zoomIndex = 0;
+  double _grab = 0;
 
   @override
   void dispose() {
@@ -79,6 +90,69 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final x = widget.playheadFraction * content;
     if (x >= _scroll.offset && x <= _scroll.offset + viewport) return;
     _scroll.jumpTo((x - viewport / 2).clamp(0.0, content - viewport));
+  }
+
+  double _fractionAt(Offset global, bool rtl) {
+    final box = _content.currentContext!.findRenderObject()! as RenderBox;
+    final f = box.globalToLocal(global).dx / box.size.width;
+    return rtl ? 1 - f : f;
+  }
+
+  Widget _disc({
+    required Key key,
+    required String label,
+    required double fraction,
+    required bool isStart,
+    required double content,
+    required double viewport,
+    required bool rtl,
+    required ValueChanged<double> onChanged,
+  }) {
+    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+    final fromStart = fraction * content - offset;
+    final x = (rtl ? viewport - fromStart : fromStart) + _inset;
+    final inView = fromStart >= 0 && fromStart <= viewport;
+    final box = (x - kRangeTouchSize / 2).clamp(
+      0.0,
+      viewport + 2 * _inset - kRangeTouchSize,
+    );
+    return Positioned(
+      left: box,
+      bottom: 0,
+      width: kRangeTouchSize,
+      height: kRangeTouchSize,
+      child: Visibility(
+        visible: inView,
+        maintainState: true,
+        maintainAnimation: true,
+        maintainSize: true,
+        child: Semantics(
+          container: true,
+          label: label,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            dragStartBehavior: DragStartBehavior.down,
+            onHorizontalDragStart: (d) {
+              HapticFeedback.selectionClick();
+              _grab = _fractionAt(d.globalPosition, rtl) - fraction;
+            },
+            onHorizontalDragUpdate: (d) => onChanged(
+              (_fractionAt(d.globalPosition, rtl) - _grab).clamp(0.0, 1.0),
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: x - box - kRangeDiscSize / 2,
+                  bottom: 0,
+                  child: RangeDisc(key: key, turns: isStart != rtl ? 0.5 : 0),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _seekBy(double step) =>
@@ -166,6 +240,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
                               widget.onSeek(rtl ? 1 - fromStart : fromStart);
                             },
                             child: SizedBox(
+                              key: _content,
                               width: content,
                               child: Stack(
                                 children: [
@@ -237,6 +312,36 @@ class _CutWaveCardState extends State<CutWaveCard> {
                               ),
                             ),
                           ),
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: ListenableBuilder(
+                        listenable: _scroll,
+                        builder: (context, _) => Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            _disc(
+                              key: kCutStartDiscKey,
+                              label: l10n.trim_cutStartDisc,
+                              fraction: widget.start,
+                              isStart: true,
+                              content: content,
+                              viewport: viewport,
+                              rtl: rtl,
+                              onChanged: widget.onStartChanged,
+                            ),
+                            _disc(
+                              key: kCutEndDiscKey,
+                              label: l10n.trim_cutEndDisc,
+                              fraction: widget.end,
+                              isStart: false,
+                              content: content,
+                              viewport: viewport,
+                              rtl: rtl,
+                              onChanged: widget.onEndChanged,
+                            ),
+                          ],
                         ),
                       ),
                     ),

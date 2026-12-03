@@ -584,6 +584,8 @@
     }
   },
   "trim_cutEndsHint": "Drag the discs to take off the start or the end.",
+  "trim_cutStartDisc": "Start: drag to take off the start",
+  "trim_cutEndDisc": "End: drag to take off the end",
   "trim_recordedOn": "recorded on {date}",
   "@trim_recordedOn": {
     "placeholders": {

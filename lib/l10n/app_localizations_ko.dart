@@ -1135,6 +1135,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_cutEndsHint => '원판을 끌어 시작이나 끝을 잘라 내세요.';
 
   @override
+  String get trim_cutStartDisc => '시작: 끌어서 시작을 잘라 내기';
+
+  @override
+  String get trim_cutEndDisc => '끝: 끌어서 끝을 잘라 내기';
+
+  @override
   String trim_recordedOn(String date) {
     return '$date에 녹음';
   }

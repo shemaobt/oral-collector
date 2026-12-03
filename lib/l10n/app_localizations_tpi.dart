@@ -1170,6 +1170,12 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Pulim ol raun samting long rausim stat o pinis.';
 
   @override
+  String get trim_cutStartDisc => 'Stat: pulim long rausim stat';
+
+  @override
+  String get trim_cutEndDisc => 'Pinis: pulim long rausim pinis';
+
+  @override
   String trim_recordedOn(String date) {
     return 'i rekodim long $date';
   }

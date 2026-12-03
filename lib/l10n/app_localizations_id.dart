@@ -1166,6 +1166,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_cutEndsHint => 'Seret cakram untuk membuang awal atau akhir.';
 
   @override
+  String get trim_cutStartDisc => 'Awal: seret untuk membuang awal';
+
+  @override
+  String get trim_cutEndDisc => 'Akhir: seret untuk membuang akhir';
+
+  @override
   String trim_recordedOn(String date) {
     return 'direkam pada $date';
   }

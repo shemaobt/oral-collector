@@ -30,6 +30,8 @@ class CutPhoneBody extends ConsumerWidget {
     required this.start,
     required this.end,
     required this.kept,
+    required this.onStartChanged,
+    required this.onEndChanged,
   });
 
   final LocalRecordingEntity recording;
@@ -46,6 +48,8 @@ class CutPhoneBody extends ConsumerWidget {
   final double start;
   final double end;
   final Duration kept;
+  final ValueChanged<double> onStartChanged;
+  final ValueChanged<double> onEndChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -177,6 +181,8 @@ class CutPhoneBody extends ConsumerWidget {
                       start: start,
                       end: end,
                       kept: kept,
+                      onStartChanged: onStartChanged,
+                      onEndChanged: onEndChanged,
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),

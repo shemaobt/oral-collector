@@ -349,6 +349,8 @@
   "trim_cutKeeps": "Reste {time}",
   "trim_cutEnd": "Fin {time}",
   "trim_cutEndsHint": "Faites glisser les disques pour retirer le début ou la fin.",
+  "trim_cutStartDisc": "Début : faites glisser pour retirer le début",
+  "trim_cutEndDisc": "Fin : faites glisser pour retirer la fin",
   "trim_recordedOn": "enregistrée le {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "Importer l'Audio",
