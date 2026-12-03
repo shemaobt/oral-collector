@@ -647,34 +647,34 @@ void main() {
       expect(await File(head).readAsBytes(), _buildWavFile([1, 2, 3]));
     });
 
-    test(
-      'a finished M4A is joined by copy with the new pieces compressed '
-      'once, its own bytes untouched, and only the two files remain',
-      () async {
-        final old = utf8.encode('OLD');
-        final head = await write('recording_sess.m4a', old);
-        final p1 = await write('rec_sess_001.wav', _buildWavFile([4, 5]));
-        final p2 = await write('rec_sess_002.wav', _buildWavFile([6]));
+    test('a finished M4A is joined by copy with the new pieces compressed '
+        'once, its own bytes untouched, and no source deleted', () async {
+      final old = utf8.encode('OLD');
+      final head = await write('recording_sess.m4a', old);
+      final p1 = await write('rec_sess_001.wav', _buildWavFile([4, 5]));
+      final p2 = await write('rec_sess_002.wav', _buildWavFile([6]));
 
-        final outcome = await service().finalize(
-          sessionId: 'sess',
-          segmentPaths: [p1, p2, head],
-          totalDuration: const Duration(seconds: 15),
-          finishedHead: head,
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-
-        final result = outcome!.result.filePath;
-        expect(result, isNot(head));
-        expect(await File(result).readAsBytes(), [
-          ...old,
-          ...aac,
-          ..._buildWavFile([4, 5, 6]),
-        ]);
-        expect(await File(head).readAsBytes(), old);
-        expect(filesInDocs(), {'recording_sess.m4a', result.split('/').last});
-      },
-    );
+      final outcome = await service().finalize(
+        sessionId: 'sess',
+        segmentPaths: [p1, p2, head],
+        totalDuration: const Duration(seconds: 15),
+        finishedHead: head,
+      );
+      final result = outcome!.result.filePath;
+      expect(result, isNot(head));
+      expect(await File(result).readAsBytes(), [
+        ...old,
+        ...aac,
+        ..._buildWavFile([4, 5, 6]),
+      ]);
+      expect(await File(head).readAsBytes(), old);
+      expect(filesInDocs(), {
+        'recording_sess.m4a',
+        'rec_sess_001.wav',
+        'rec_sess_002.wav',
+        result.split('/').last,
+      });
+    });
 
     test('when the copy join fails it throws and leaves the finished file and '
         'the new pieces as they were', () async {

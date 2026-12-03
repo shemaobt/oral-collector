@@ -185,6 +185,9 @@ class InterruptedSessionsNotifier extends Notifier<void> {
       return null;
     }
 
+    final head = continued
+        ? await resolveRecordingPath(session.finalizedAudioPath!)
+        : null;
     FinalizationOutcome? outcome;
     try {
       outcome = await ref
@@ -196,9 +199,7 @@ class InterruptedSessionsNotifier extends Notifier<void> {
               milliseconds: (session.totalDurationSeconds * 1000).round(),
             ),
             deleteSources: false,
-            finishedHead: continued
-                ? await resolveRecordingPath(session.finalizedAudioPath!)
-                : null,
+            finishedHead: head,
           );
     } catch (e, st) {
       _log.severe('finalize failed for ${session.id}', e, st);
@@ -207,6 +208,18 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     if (outcome == null) {
       await ref.read(recoveryCoordinatorProvider).refresh();
       return null;
+    }
+    if (head != null) {
+      final joined = outcome.result;
+      await sessionRepo.keepJoined(
+        session.id,
+        filePath: joined.filePath,
+        durationSeconds: joined.durationSeconds,
+      );
+      for (final source in {head, ...validPaths}..remove(joined.filePath)) {
+        await _deleteFileSafe(source);
+      }
+      await ref.read(recoveryCoordinatorProvider).refresh();
     }
 
     // markRecovered + segment cleanup are deferred to confirmRecovery(), which
