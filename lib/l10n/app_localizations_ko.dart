@@ -515,7 +515,48 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectSettings_updated => '프로젝트가 업데이트되었습니다';
 
   @override
+  String get projectSettings_edit => '편집';
+
+  @override
+  String get projectSettings_editTitle => '프로젝트 편집';
+
+  @override
+  String get projectSettings_saveFailed => '저장하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
   String get projectSettings_team => '팀';
+
+  @override
+  String get projectSettings_takeOutTitle => '팀에서 내보내시겠습니까?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name 님은 더 이상 이 프로젝트를 볼 수 없습니다.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name 님이 팀에서 나갔습니다';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed => '내보내지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get projectSettings_teamEmpty => '아직 팀에 아무도 없습니다.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (나)';
+  }
+
+  @override
+  String get projectSettings_takeOut => '내보내기';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return '팀에서 $name 내보내기';
+  }
 
   @override
   String get projectSettings_removeMember => '구성원 제거';
@@ -593,6 +634,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_editDetails => '세부 정보 편집';
+
+  @override
+  String get recording_editAudio => '오디오 편집';
 
   @override
   String get recording_saveChanges => '변경사항 저장';
@@ -1114,6 +1158,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_lookCloserGroup => '파형을 가까이 보기';
 
   @override
+  String trim_cutStart(String time) {
+    return '시작 $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return '남는 길이 $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return '끝 $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => '원판을 끌어 시작이나 끝을 잘라 내세요.';
+
+  @override
+  String get trim_cutStartDisc => '시작: 끌어서 시작을 잘라 내기';
+
+  @override
+  String get trim_cutEndDisc => '끝: 끌어서 끝을 잘라 내기';
+
+  @override
   String trim_recordedOn(String date) {
     return '$date에 녹음';
   }
@@ -1177,11 +1245,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_accessFailed => '선택한 파일에 접근할 수 없습니다';
 
   @override
-  String import_pickError(String error) {
-    return '파일 선택 오류: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return '파일 저장 오류: $error';
   }
@@ -1218,17 +1281,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String import_supportedFormats(String formats) {
     return '지원되는 형식: $formats. 지원되지 않거나 읽을 수 없는 파일은 건너뜁니다.';
-  }
-
-  @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '지원되지 않거나 읽을 수 없는 파일 $count개 건너뜀: $names',
-      one: '지원되지 않거나 읽을 수 없는 파일 1개 건너뜀: $names',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1274,35 +1326,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_dropActive => '가져오려면 놓으세요';
 
   @override
-  String import_rejectedTooLarge(int count, String names) {
+  String get import_pickFailed => '파일을 열 수 없습니다.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name 파일이 추가되지 않았습니다.';
+  }
+
+  @override
+  String import_didNotOpen(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '10GB가 넘는 파일 $count개 건너뜀: $names',
-      one: '10GB가 넘는 파일 1개 건너뜀: $names',
+      other: '파일 $count개가 열리지 않았습니다: $names. MP3, WAV, M4A 또는 OGG를 사용하세요.',
+      one: '파일 1개가 열리지 않았습니다: $names. MP3, WAV, M4A 또는 OGG를 사용하세요.',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
+  String import_cannotPlay(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '지원되지 않는 오디오 코덱이 포함된 파일 $count개 건너뜀: $names. PCM WAV 또는 M4A로 다시 내보내세요.',
-      one: '지원되지 않는 오디오 코덱이 포함된 파일 1개 건너뜀: $names. PCM WAV 또는 M4A로 다시 내보내세요.',
+      other: '파일 $count개가 열리지 않았습니다: $names. 일반 WAV 또는 M4A로 다시 저장하세요.',
+      one: '$names 파일이 열리지 않았습니다. 일반 WAV 또는 M4A로 다시 저장하세요.',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnreadable(int count, String names) {
+  String import_tooLarge(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '읽을 수 없는 파일 $count개 건너뜀: $names',
-      one: '읽을 수 없는 파일 1개 건너뜀: $names',
+      other: '파일 $count개가 2GB를 넘었습니다: $names.',
+      one: '파일 1개가 2GB를 넘었습니다: $names.',
     );
     return '$_temp0';
   }
@@ -2438,13 +2497,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_discardAndReturn => '버리고 돌아가기';
 
   @override
-  String get recording_savingRecording => '녹음 저장 중…';
+  String get recording_savingRecording => '저장 중';
 
   @override
   String get recording_processingYourAudio => '오디오 처리 중';
 
   @override
-  String get recording_dontCloseSaveNext => '닫지 마세요 — 곧 저장 화면이 열립니다.';
+  String get recording_dontCloseSaveNext => '앱을 닫지 마세요. 곧 기록지가 열려요.';
 
   @override
   String get recording_stageShortFinalizing => '마무리 중';
@@ -2456,7 +2515,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_stageShortCompressing => '압축 중';
 
   @override
-  String get recording_savingPleaseWait => '녹음을 저장하는 중입니다 — 잠시만 기다려 주세요.';
+  String get recording_savedQualityReduced => '저장했어요. 음질이 떨어졌을 수 있어요.';
+
+  @override
+  String get recording_savingPleaseWait => '녹음을 저장하는 중이에요. 잠시만 기다려 주세요.';
 
   @override
   String get profile_defaultMicrophone => '기본 마이크';
@@ -3277,4 +3339,24 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => '소개';
+
+  @override
+  String get recording_fileDetails => '파일 정보';
+
+  @override
+  String get recording_recordedOn => '녹음 일시';
+
+  @override
+  String get recording_part => '부분';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$count개 중 $index번째';
+  }
+
+  @override
+  String get recording_splitOrigin => '분할 원본';
 }

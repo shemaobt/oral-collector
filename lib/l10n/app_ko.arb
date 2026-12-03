@@ -159,7 +159,18 @@
   "projectSettings_saving": "저장 중...",
   "projectSettings_saveChanges": "변경 사항 저장",
   "projectSettings_updated": "프로젝트가 업데이트되었습니다",
+  "projectSettings_edit": "편집",
+  "projectSettings_editTitle": "프로젝트 편집",
+  "projectSettings_saveFailed": "저장하지 못했습니다. 다시 시도해 주세요.",
   "projectSettings_team": "팀",
+  "projectSettings_takeOutTitle": "팀에서 내보내시겠습니까?",
+  "projectSettings_takeOutMessage": "{name} 님은 더 이상 이 프로젝트를 볼 수 없습니다.",
+  "projectSettings_memberLeft": "{name} 님이 팀에서 나갔습니다",
+  "projectSettings_takeOutFailed": "내보내지 못했습니다. 다시 시도해 주세요.",
+  "projectSettings_teamEmpty": "아직 팀에 아무도 없습니다.",
+  "projectSettings_memberYou": "{name} (나)",
+  "projectSettings_takeOut": "내보내기",
+  "projectSettings_takeOutLabel": "팀에서 {name} 내보내기",
   "projectSettings_removeMember": "구성원 제거",
   "projectSettings_removeMemberConfirm": "이 프로젝트에서 {name}을(를) 제거하시겠습니까?",
   "projectSettings_memberRemoved": "구성원이 제거되었습니다",
@@ -184,6 +195,7 @@
   "recording_title": "제목",
   "recording_description": "설명",
   "recording_editDetails": "세부 정보 편집",
+  "recording_editAudio": "오디오 편집",
   "recording_saveChanges": "변경사항 저장",
   "recording_saveRecording": "녹음 저장",
   "recording_recordAgain": "다시 녹음",
@@ -344,6 +356,12 @@
   "trim_listen": "듣기",
   "trim_lookCloser": "가까이 보기",
   "trim_lookCloserGroup": "파형을 가까이 보기",
+  "trim_cutStart": "시작 {time}",
+  "trim_cutKeeps": "남는 길이 {time}",
+  "trim_cutEnd": "끝 {time}",
+  "trim_cutEndsHint": "원판을 끌어 시작이나 끝을 잘라 내세요.",
+  "trim_cutStartDisc": "시작: 끌어서 시작을 잘라 내기",
+  "trim_cutEndDisc": "끝: 끌어서 끝을 잘라 내기",
   "trim_recordedOn": "{date}에 녹음",
   "trim_zoomLevel": "{level}×",
   "import_title": "오디오 가져오기",
@@ -368,7 +386,6 @@
   "import_selectFile": "가져올 오디오 파일을 선택하세요",
   "import_chooseFile": "파일 선택",
   "import_accessFailed": "선택한 파일에 접근할 수 없습니다",
-  "import_pickError": "파일 선택 오류: {error}",
   "import_saveError": "파일 저장 오류: {error}",
   "import_unknownFile": "알 수 없는 파일",
   "import_importAndSave": "가져오기 및 저장",
@@ -388,17 +405,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{지원되지 않거나 읽을 수 없는 파일 1개 건너뜀: {names}} other{지원되지 않거나 읽을 수 없는 파일 {count}개 건너뜀: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -794,13 +800,14 @@
   "recording_finalizationFailedBodyPipeline": "이 녹음의 처리를 끝내지 못했습니다. 저장되지 않은 녹음에 보관되어 있습니다.",
   "recording_finalizationErrorBack": "뒤로",
   "recording_discardAndReturn": "버리고 돌아가기",
-  "recording_savingRecording": "녹음 저장 중…",
+  "recording_savingRecording": "저장 중",
   "recording_processingYourAudio": "오디오 처리 중",
-  "recording_dontCloseSaveNext": "닫지 마세요 — 곧 저장 화면이 열립니다.",
+  "recording_dontCloseSaveNext": "앱을 닫지 마세요. 곧 기록지가 열려요.",
   "recording_stageShortFinalizing": "마무리 중",
   "recording_stageShortCombining": "결합 중",
   "recording_stageShortCompressing": "압축 중",
-  "recording_savingPleaseWait": "녹음을 저장하는 중입니다 — 잠시만 기다려 주세요.",
+  "recording_savedQualityReduced": "저장했어요. 음질이 떨어졌을 수 있어요.",
+  "recording_savingPleaseWait": "녹음을 저장하는 중이에요. 잠시만 기다려 주세요.",
   "profile_defaultMicrophone": "기본 마이크",
   "profile_systemDefault": "시스템 기본값",
   "settings_deviceStorageTitle": "기기 저장 공간",
@@ -1078,11 +1085,13 @@
   "common_undo": "실행 취소",
   "common_back": "뒤로",
   "import_dropActive": "가져오려면 놓으세요",
+  "import_pickFailed": "파일을 열 수 없습니다.",
+  "import_writeFailed": "{name} 파일이 추가되지 않았습니다.",
+  "import_didNotOpen": "{count, plural, =1{파일 1개가 열리지 않았습니다: {names}. MP3, WAV, M4A 또는 OGG를 사용하세요.} other{파일 {count}개가 열리지 않았습니다: {names}. MP3, WAV, M4A 또는 OGG를 사용하세요.}}",
+  "import_cannotPlay": "{count, plural, =1{{names} 파일이 열리지 않았습니다. 일반 WAV 또는 M4A로 다시 저장하세요.} other{파일 {count}개가 열리지 않았습니다: {names}. 일반 WAV 또는 M4A로 다시 저장하세요.}}",
+  "import_tooLarge": "{count, plural, =1{파일 1개가 2GB를 넘었습니다: {names}.} other{파일 {count}개가 2GB를 넘었습니다: {names}.}}",
   "import_dropHint": "가져올 오디오 파일을 놓으세요",
   "import_largeFileWarning": "큰 파일({size}). 업로드가 완료될 때까지 이 탭을 열어 두세요.",
-  "import_rejectedTooLarge": "{count, plural, =1{10GB가 넘는 파일 1개 건너뜀: {names}} other{10GB가 넘는 파일 {count}개 건너뜀: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{읽을 수 없는 파일 1개 건너뜀: {names}} other{읽을 수 없는 파일 {count}개 건너뜀: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{지원되지 않는 오디오 코덱이 포함된 파일 1개 건너뜀: {names}. PCM WAV 또는 M4A로 다시 내보내세요.} other{지원되지 않는 오디오 코덱이 포함된 파일 {count}개 건너뜀: {names}. PCM WAV 또는 M4A로 다시 내보내세요.}}",
   "recording_resumePromptTitle": "중단된 업로드 재개",
   "recording_resumePromptBodyStored": "\"{name}\"({size}) 업로드가 끝나지 않았습니다. 중단된 지점부터 이어서 올립니다.",
   "recording_resumePromptBodyPickFile": "\"{name}\"({size}) 업로드가 끝나지 않았습니다. 계속하려면 같은 파일을 다시 선택하세요.",
@@ -1147,5 +1156,11 @@
   "paraSalvar_sentence": "누가 이야기했는지 알려 줄 때까지 이 기기에 남아 있어요.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{녹음을 삭제할까요?} other{녹음 {count}개를 삭제할까요?}}",
   "paraSalvar_cannotUndo": "되돌릴 수 없어요.",
-  "paraSalvar_discarded": "{count, plural, =1{녹음을 버렸어요} other{녹음 {count}개를 버렸어요}}"
+  "paraSalvar_discarded": "{count, plural, =1{녹음을 버렸어요} other{녹음 {count}개를 버렸어요}}",
+  "recording_aboutTitle": "소개",
+  "recording_fileDetails": "파일 정보",
+  "recording_recordedOn": "녹음 일시",
+  "recording_part": "부분",
+  "recording_partOfCount": "{count}개 중 {index}번째",
+  "recording_splitOrigin": "분할 원본"
 }

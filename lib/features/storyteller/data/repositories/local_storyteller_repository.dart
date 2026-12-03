@@ -187,6 +187,7 @@ class LocalStorytellerRepository {
       location: row.location,
       dialect: row.dialect,
       externalAcceptanceConfirmed: row.externalAcceptanceConfirmed,
+      createdByUserId: row.createdByUserId,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     );

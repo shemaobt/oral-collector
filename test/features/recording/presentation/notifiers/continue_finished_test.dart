@@ -237,7 +237,8 @@ void main() {
       await goOnFor(3);
       final result = await notifier().stopRecording();
 
-      expect(await measuredDurationSeconds(result!.filePath), closeTo(5, 0.2));
+      expect(result!.degraded, isFalse);
+      expect(await measuredDurationSeconds(result.filePath), closeTo(5, 0.2));
       expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
       expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
       expect((await row())!.finalizedAudioPath, result.filePath);
@@ -286,6 +287,7 @@ void main() {
     expect(await measuredDurationSeconds(result!.filePath), closeTo(2, 0.1));
     expect(File(head).existsSync(), isTrue);
     expect((await row())!.finalizedAudioPath, result.filePath);
+    expect(result.degraded, isTrue);
   });
 
   test('a recorder that dies at the stop still joins the new audio after the '
@@ -298,7 +300,8 @@ void main() {
     microphone.disposeFails = true;
     final result = await notifier().stopRecording();
 
-    expect(await measuredDurationSeconds(result!.filePath), closeTo(5, 0.2));
+    expect(result!.degraded, isTrue);
+    expect(await measuredDurationSeconds(result.filePath), closeTo(5, 0.2));
     expect(await loudness(result.filePath, '-t 1.8'), greaterThan(-30));
     expect(await loudness(result.filePath, '-ss 2.4'), lessThan(-60));
     expect((await row())!.finalizedAudioPath, result.filePath);

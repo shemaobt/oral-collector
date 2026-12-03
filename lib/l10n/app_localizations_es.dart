@@ -545,7 +545,50 @@ class AppLocalizationsEs extends AppLocalizations {
   String get projectSettings_updated => 'Proyecto actualizado';
 
   @override
+  String get projectSettings_edit => 'Editar';
+
+  @override
+  String get projectSettings_editTitle => 'Editar proyecto';
+
+  @override
+  String get projectSettings_saveFailed =>
+      'No se pudo guardar. Inténtelo de nuevo.';
+
+  @override
   String get projectSettings_team => 'Equipo';
+
+  @override
+  String get projectSettings_takeOutTitle => '¿Sacar del equipo?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name deja de ver el proyecto.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name salió del equipo';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'No se pudo sacar. Inténtelo de nuevo.';
+
+  @override
+  String get projectSettings_teamEmpty => 'Todavía no hay nadie en el equipo.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (usted)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Sacar';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Sacar a $name del equipo';
+  }
 
   @override
   String get projectSettings_removeMember => 'Quitar Miembro';
@@ -623,6 +666,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_editDetails => 'Editar detalles';
+
+  @override
+  String get recording_editAudio => 'Editar audio';
 
   @override
   String get recording_saveChanges => 'Guardar cambios';
@@ -1176,6 +1222,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_lookCloserGroup => 'Ver la onda de cerca';
 
   @override
+  String trim_cutStart(String time) {
+    return 'Inicio $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'Queda $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'Fin $time';
+  }
+
+  @override
+  String get trim_cutEndsHint =>
+      'Arrastra los discos para quitar el inicio o el final.';
+
+  @override
+  String get trim_cutStartDisc => 'Inicio: arrastra para quitar el inicio';
+
+  @override
+  String get trim_cutEndDisc => 'Fin: arrastra para quitar el final';
+
+  @override
   String trim_recordedOn(String date) {
     return 'grabada el $date';
   }
@@ -1241,11 +1312,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo acceder al archivo seleccionado';
 
   @override
-  String import_pickError(String error) {
-    return 'Error al seleccionar archivo: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Error al guardar archivo: $error';
   }
@@ -1282,17 +1348,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String import_supportedFormats(String formats) {
     return 'Formatos compatibles: $formats. Los archivos no compatibles o ilegibles se omiten.';
-  }
-
-  @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Se omitieron $count archivos no compatibles o ilegibles: $names',
-      one: 'Se omitió 1 archivo no compatible o ilegible: $names',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1338,36 +1393,43 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import_dropActive => 'Suelta para importar';
 
   @override
-  String import_rejectedTooLarge(int count, String names) {
+  String get import_pickFailed => 'No se pudieron abrir los archivos.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name no entró.';
+  }
+
+  @override
+  String import_didNotOpen(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Se omitieron $count archivos de más de 10 GB: $names',
-      one: 'Se omitió 1 archivo de más de 10 GB: $names',
+      other: '$count archivos no se abrieron: $names. Usa MP3, WAV, M4A u OGG.',
+      one: '1 archivo no se abrió: $names. Usa MP3, WAV, M4A u OGG.',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
+  String import_cannotPlay(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'Se omitieron $count archivos con códecs de audio no compatibles: $names. Vuelve a exportarlos como PCM WAV o M4A.',
-      one:
-          'Se omitió 1 archivo con códec de audio no compatible: $names. Vuelve a exportarlo como PCM WAV o M4A.',
+          '$count archivos no se abrieron: $names. Guárdalos de nuevo como WAV común o M4A.',
+      one: '$names no se abrió. Guárdalo de nuevo como WAV común o M4A.',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnreadable(int count, String names) {
+  String import_tooLarge(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Se omitieron $count archivos ilegibles: $names',
-      one: 'Se omitió 1 archivo ilegible: $names',
+      other: '$count archivos pasaron de 2 GB: $names.',
+      one: '1 archivo pasó de 2 GB: $names.',
     );
     return '$_temp0';
   }
@@ -2557,14 +2619,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_discardAndReturn => 'Descartar y volver';
 
   @override
-  String get recording_savingRecording => 'Guardando grabación…';
+  String get recording_savingRecording => 'Guardando';
 
   @override
   String get recording_processingYourAudio => 'Procesando tu audio';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'No cierres — abriremos la pantalla de guardado a continuación.';
+      'No cierres la app. La ficha se abre enseguida.';
 
   @override
   String get recording_stageShortFinalizing => 'FINALIZANDO';
@@ -2576,8 +2638,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_stageShortCompressing => 'COMPRIMIENDO';
 
   @override
+  String get recording_savedQualityReduced =>
+      'Guardada. El sonido puede haber perdido calidad.';
+
+  @override
   String get recording_savingPleaseWait =>
-      'Guardando tu grabación — espera un momento.';
+      'Guardando la grabación. Espera un poco.';
 
   @override
   String get profile_defaultMicrophone => 'Micrófono predeterminado';
@@ -3444,4 +3510,24 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'Acerca de';
+
+  @override
+  String get recording_fileDetails => 'Detalles del archivo';
+
+  @override
+  String get recording_recordedOn => 'Grabado el';
+
+  @override
+  String get recording_part => 'Parte';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index de $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Dividida de';
 }

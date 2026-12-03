@@ -49,7 +49,7 @@ Path: @/lib/core/router
   returns to the branch's last screen, or to its first when the tab is already
   in use. On a device the Record tab is the exception: it pushes `/record-flow`
   outside the shell; on the web it is `goBranch`, and the shell hides the bar
-  on `/record` and `/quick-record`.
+  on `/record` and `/quick-record`, and while a `PinnedFoot` screen is shown.
 - **A tab's screen outlives its visit, so it refreshes on return.** The shell
   counts the entries into each tab (`TabVisits`), whether by a tap or by a `go`
   that lands in another tab (a save goes to `/home`). Home, Recordings
@@ -115,7 +115,8 @@ Path: @/lib/core/router
   `ShellTab` and of the tabs. A web-only route sits in the list of the tab it
   belongs to, under `isWeb`. There is no list of projects (ENG-3103): the
   project's page and its storytellers open from Home's «Trocar projeto», so
-  on the web they sit in Home's list and their back falls to `/home`.
+  on the web they sit in Home's list. The project's page falls back to
+  `/home`, its storytellers to the project's page.
 - Routes that need an active project (`/record`, `/record-flow`,
   `/quick-record`, `/recovery-confirm`, and the device-side `/import-file`)
   share `_requireActiveProject`: no active project, back to `/home`. The web

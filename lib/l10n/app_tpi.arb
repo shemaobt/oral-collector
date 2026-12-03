@@ -159,7 +159,18 @@
   "projectSettings_saving": "Sevim...",
   "projectSettings_saveChanges": "Sevim Ol Senis",
   "projectSettings_updated": "Projek i apdet pinis",
+  "projectSettings_edit": "Editim",
+  "projectSettings_editTitle": "Editim projek",
+  "projectSettings_saveFailed": "I no inap sevim. Traim gen.",
   "projectSettings_team": "Tim",
+  "projectSettings_takeOutTitle": "Rausim long tim?",
+  "projectSettings_takeOutMessage": "{name} bai i no lukim projek moa.",
+  "projectSettings_memberLeft": "{name} i lusim tim pinis",
+  "projectSettings_takeOutFailed": "I no inap rausim. Traim gen.",
+  "projectSettings_teamEmpty": "I no gat man yet long tim.",
+  "projectSettings_memberYou": "{name} (yu)",
+  "projectSettings_takeOut": "Rausim",
+  "projectSettings_takeOutLabel": "Rausim {name} long tim",
   "projectSettings_removeMember": "Rausim Memba",
   "projectSettings_removeMemberConfirm": "Rausim {name} long dispela projek?",
   "projectSettings_memberRemoved": "Memba i raus pinis",
@@ -184,6 +195,7 @@
   "recording_title": "Nem",
   "recording_description": "Stori",
   "recording_editDetails": "Senisim ol detail",
+  "recording_editAudio": "Senisim audio",
   "recording_saveChanges": "Sevim ol senis",
   "recording_saveRecording": "Sevim Rekoding",
   "recording_recordAgain": "Rekodim Gen",
@@ -344,6 +356,12 @@
   "trim_listen": "Harim",
   "trim_lookCloser": "Lukim klostu",
   "trim_lookCloserGroup": "Lukim wev klostu",
+  "trim_cutStart": "Stat {time}",
+  "trim_cutKeeps": "I stap {time}",
+  "trim_cutEnd": "Pinis {time}",
+  "trim_cutEndsHint": "Pulim ol raun samting long rausim stat o pinis.",
+  "trim_cutStartDisc": "Stat: pulim long rausim stat",
+  "trim_cutEndDisc": "Pinis: pulim long rausim pinis",
   "trim_recordedOn": "i rekodim long {date}",
   "trim_zoomLevel": "{level}×",
   "import_title": "Importim Audio",
@@ -368,7 +386,6 @@
   "import_selectFile": "Makim wanpela audio fail bilong importim",
   "import_chooseFile": "Makim Fail",
   "import_accessFailed": "No inap opim fail yu makim",
-  "import_pickError": "Hevi long makim fail: {error}",
   "import_saveError": "Hevi long sevim fail: {error}",
   "import_unknownFile": "Fail i no save",
   "import_importAndSave": "Importim na Sevim",
@@ -388,17 +405,6 @@
   "@import_supportedFormats": {
     "placeholders": {
       "formats": {
-        "type": "String"
-      }
-    }
-  },
-  "import_rejectedFiles": "{count, plural, =1{Lusim 1 fail i no orait o i no redim: {names}} other{Lusim {count} fail i no orait o i no redim: {names}}}",
-  "@import_rejectedFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
         "type": "String"
       }
     }
@@ -794,13 +800,14 @@
   "recording_finalizationFailedBodyPipeline": "Mipela i no inap pinisim wok long dispela rekoding. Em i stap long ol rekoding yu no bin sevim.",
   "recording_finalizationErrorBack": "Go bek",
   "recording_discardAndReturn": "Lusim na go bek",
-  "recording_savingRecording": "Wok long sevim rekoding…",
+  "recording_savingRecording": "I sevim",
   "recording_processingYourAudio": "Wok long stretim audio bilong yu",
-  "recording_dontCloseSaveNext": "No ken pasim — bihain mipela bai opim skrin bilong sevim.",
+  "recording_dontCloseSaveNext": "Noken pasim ep. Pom bai i op bihain liklik.",
   "recording_stageShortFinalizing": "PINISIM",
   "recording_stageShortCombining": "BUNGIM",
   "recording_stageShortCompressing": "PRESIM",
-  "recording_savingPleaseWait": "Wok long sevim rekoding bilong yu — plis wet liklik.",
+  "recording_savedQualityReduced": "Em i sevim pinis. Ating saun i no gutpela olsem bipo.",
+  "recording_savingPleaseWait": "Mipela i sevim rekoding. Wet liklik.",
   "profile_defaultMicrophone": "Defolt maikrofon",
   "profile_systemDefault": "Defolt bilong sistem",
   "settings_deviceStorageTitle": "Spes bilong divais",
@@ -1078,11 +1085,13 @@
   "common_undo": "Rausim bek",
   "common_back": "Go bek",
   "import_dropActive": "Lusim na imotim",
+  "import_pickFailed": "Mipela i no inap opim ol fail.",
+  "import_writeFailed": "{name} i no go insait.",
+  "import_didNotOpen": "{count, plural, =1{1 fail i no op: {names}. Yusim MP3, WAV, M4A o OGG.} other{{count} fail i no op: {names}. Yusim MP3, WAV, M4A o OGG.}}",
+  "import_cannotPlay": "{count, plural, =1{{names} i no op. Sevim gen olsem WAV nating o M4A.} other{{count} fail i no op: {names}. Sevim ol gen olsem WAV nating o M4A.}}",
+  "import_tooLarge": "{count, plural, =1{1 fail i winim 2 GB: {names}.} other{{count} fail i winim 2 GB: {names}.}}",
   "import_dropHint": "Drop ol audio fail bilong imotim",
   "import_largeFileWarning": "Bikpela fail ({size}). Larim dispela tab i op inap long aplotim i pinis.",
-  "import_rejectedTooLarge": "{count, plural, =1{Skipim 1 fail bikpela tumas long 10 GB: {names}} other{Skipim {count} fail bikpela tumas long 10 GB: {names}}}",
-  "import_rejectedUnreadable": "{count, plural, =1{Skipim 1 fail i no inap kaunim: {names}} other{Skipim {count} fail i no inap kaunim: {names}}}",
-  "import_rejectedUnsupportedCodec": "{count, plural, =1{Skipim 1 fail wantaim odio kodek i no inap: {names}. Ekspot gen olsem PCM WAV o M4A.} other{Skipim {count} fail wantaim odio kodek i no inap: {names}. Ekspot gen olsem PCM WAV o M4A.}}",
   "recording_resumePromptTitle": "Statim gen aplotim i no pinis",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) i no pinis long aplotim. Em bai go het long ples em i bin stop.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) i no pinis long aplotim. Makim gen wankain fail bilong go het.",
@@ -1147,5 +1156,11 @@
   "paraSalvar_sentence": "Ol i stap long dispela masin inap yu tok husat i stori.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Rausim dispela rekoding?} other{Rausim {count} rekoding?}}",
   "paraSalvar_cannotUndo": "Yu no inap senisim bek.",
-  "paraSalvar_discarded": "{count, plural, =1{Rekoding i go pinis} other{{count} rekoding i go pinis}}"
+  "paraSalvar_discarded": "{count, plural, =1{Rekoding i go pinis} other{{count} rekoding i go pinis}}",
+  "recording_aboutTitle": "Toktok long en",
+  "recording_fileDetails": "Ol samting bilong fail",
+  "recording_recordedOn": "Rekodim long",
+  "recording_part": "Hap",
+  "recording_partOfCount": "{index} bilong {count}",
+  "recording_splitOrigin": "Brukim long"
 }

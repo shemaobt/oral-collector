@@ -534,7 +534,49 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectSettings_updated => 'Mradi umesasishwa';
 
   @override
+  String get projectSettings_edit => 'Hariri';
+
+  @override
+  String get projectSettings_editTitle => 'Hariri mradi';
+
+  @override
+  String get projectSettings_saveFailed => 'Imeshindwa kuhifadhi. Jaribu tena.';
+
+  @override
   String get projectSettings_team => 'Timu';
+
+  @override
+  String get projectSettings_takeOutTitle => 'Ondoa kwenye timu?';
+
+  @override
+  String projectSettings_takeOutMessage(String name) {
+    return '$name hataona tena mradi huu.';
+  }
+
+  @override
+  String projectSettings_memberLeft(String name) {
+    return '$name ameondoka kwenye timu';
+  }
+
+  @override
+  String get projectSettings_takeOutFailed =>
+      'Imeshindwa kuondoa. Jaribu tena.';
+
+  @override
+  String get projectSettings_teamEmpty => 'Bado hakuna mtu kwenye timu.';
+
+  @override
+  String projectSettings_memberYou(String name) {
+    return '$name (wewe)';
+  }
+
+  @override
+  String get projectSettings_takeOut => 'Ondoa';
+
+  @override
+  String projectSettings_takeOutLabel(String name) {
+    return 'Ondoa $name kwenye timu';
+  }
 
   @override
   String get projectSettings_removeMember => 'Ondoa Mwanachama';
@@ -613,6 +655,9 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_editDetails => 'Hariri maelezo';
+
+  @override
+  String get recording_editAudio => 'Hariri sauti';
 
   @override
   String get recording_saveChanges => 'Hifadhi mabadiliko';
@@ -1169,6 +1214,30 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_lookCloserGroup => 'Tazama wimbi kwa karibu';
 
   @override
+  String trim_cutStart(String time) {
+    return 'Mwanzo $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'Inabaki $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'Mwisho $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => 'Buruta diski ili kuondoa mwanzo au mwisho.';
+
+  @override
+  String get trim_cutStartDisc => 'Mwanzo: buruta ili kuondoa mwanzo';
+
+  @override
+  String get trim_cutEndDisc => 'Mwisho: buruta ili kuondoa mwisho';
+
+  @override
   String trim_recordedOn(String date) {
     return 'ilirekodiwa $date';
   }
@@ -1232,11 +1301,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_accessFailed => 'Haiwezi kufikia faili iliyochaguliwa';
 
   @override
-  String import_pickError(String error) {
-    return 'Hitilafu ya kuchagua faili: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Hitilafu ya kuhifadhi faili: $error';
   }
@@ -1273,17 +1337,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String import_supportedFormats(String formats) {
     return 'Miundo inayotumika: $formats. Faili zisizotumika au zisizosomeka zinarukwa.';
-  }
-
-  @override
-  String import_rejectedFiles(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ziliruka faili $count zisizotumika au zisizosomeka: $names',
-      one: 'Iliruka faili 1 isiyotumika au isiyosomeka: $names',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1329,36 +1382,43 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_dropActive => 'Achia ili kuingiza';
 
   @override
-  String import_rejectedTooLarge(int count, String names) {
+  String get import_pickFailed => 'Imeshindikana kufungua faili.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name haikuingia.';
+  }
+
+  @override
+  String import_didNotOpen(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Imeruka faili $count zenye zaidi ya GB 10: $names',
-      one: 'Imeruka faili 1 yenye zaidi ya GB 10: $names',
+      other: 'Faili $count hazikufunguka: $names. Tumia MP3, WAV, M4A au OGG.',
+      one: 'Faili 1 haikufunguka: $names. Tumia MP3, WAV, M4A au OGG.',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnsupportedCodec(int count, String names) {
+  String import_cannotPlay(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'Imeruka faili $count zenye kodeki za sauti zisizotegemewa: $names. Hamisha tena kama PCM WAV au M4A.',
-      one:
-          'Imeruka faili 1 yenye kodeki ya sauti isiyotegemewa: $names. Hamisha tena kama PCM WAV au M4A.',
+          'Faili $count hazikufunguka: $names. Zihifadhi tena kama WAV ya kawaida au M4A.',
+      one: '$names haikufunguka. Ihifadhi tena kama WAV ya kawaida au M4A.',
     );
     return '$_temp0';
   }
 
   @override
-  String import_rejectedUnreadable(int count, String names) {
+  String import_tooLarge(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Imeruka faili $count zisizoweza kusomeka: $names',
-      one: 'Imeruka faili 1 isiyoweza kusomeka: $names',
+      other: 'Faili $count zilizidi GB 2: $names.',
+      one: 'Faili 1 ilizidi GB 2: $names.',
     );
     return '$_temp0';
   }
@@ -2534,14 +2594,14 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_discardAndReturn => 'Tupa na urudi';
 
   @override
-  String get recording_savingRecording => 'Inahifadhi rekodi…';
+  String get recording_savingRecording => 'Inahifadhi';
 
   @override
   String get recording_processingYourAudio => 'Inachakata sauti yako';
 
   @override
   String get recording_dontCloseSaveNext =>
-      'Usifunge — tutafungua skrini ya kuhifadhi baada ya hapa.';
+      'Usifunge programu. Fomu itafunguka mara moja.';
 
   @override
   String get recording_stageShortFinalizing => 'KUKAMILISHA';
@@ -2553,8 +2613,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_stageShortCompressing => 'KUBANA';
 
   @override
-  String get recording_savingPleaseWait =>
-      'Inahifadhi rekodi yako — tafadhali subiri kidogo.';
+  String get recording_savedQualityReduced =>
+      'Imehifadhiwa. Huenda sauti imepoteza ubora.';
+
+  @override
+  String get recording_savingPleaseWait => 'Inahifadhi rekodi. Subiri kidogo.';
 
   @override
   String get profile_defaultMicrophone => 'Maikrofoni chaguomsingi';
@@ -3420,4 +3483,24 @@ class AppLocalizationsSw extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'Kuhusu';
+
+  @override
+  String get recording_fileDetails => 'Maelezo ya faili';
+
+  @override
+  String get recording_recordedOn => 'Ilirekodiwa tarehe';
+
+  @override
+  String get recording_part => 'Sehemu';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index kati ya $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Imegawanywa kutoka';
 }

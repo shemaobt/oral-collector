@@ -25,6 +25,17 @@ class _MutableRecordingSessionNotifier extends RecordingSessionNotifier {
   }
 }
 
+class _DegradedStopNotifier extends _MutableRecordingSessionNotifier {
+  _DegradedStopNotifier(super.initial);
+
+  @override
+  Future<RecordingResult?> stopRecording() async => const RecordingResult(
+    filePath: '/tmp/stopped.wav',
+    durationSeconds: 12,
+    degraded: true,
+  );
+}
+
 class _FakeInputDeviceNotifier extends InputDeviceNotifier {
   @override
   InputDeviceState build() => const InputDeviceState();
@@ -126,7 +137,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Saving recording…'), findsOneWidget);
+    expect(find.text('Saving'), findsOneWidget);
   });
 
   testWidgets('status card shows the current stage tag', (tester) async {
@@ -152,7 +163,7 @@ void main() {
     );
     await tester.pump();
     expect(
-      find.text("Don't close — we'll open the save screen next."),
+      find.text("Don't close the app. The form opens next."),
       findsOneWidget,
     );
   });
@@ -171,7 +182,7 @@ void main() {
     await tester.pump();
     expect(find.text('Audio quality may be reduced.'), findsOneWidget);
     expect(
-      find.text("Don't close — we'll open the save screen next."),
+      find.text("Don't close the app. The form opens next."),
       findsNothing,
     );
   });
@@ -296,6 +307,57 @@ void main() {
 
     expect(completed, isNotNull);
     expect(completed!.filePath, '/tmp/auto.m4a');
+  });
+
+  testWidgets('a stop that lost quality says so as the form opens', (
+    tester,
+  ) async {
+    final notifier = _MutableRecordingSessionNotifier(const RecordingState());
+    await tester.pumpWidget(
+      _wrap(state: const RecordingState(), notifier: notifier),
+    );
+    await tester.pump();
+
+    notifier.setStateForTest(
+      const RecordingState(
+        autoStoppedResult: RecordingResult(
+          filePath: '/tmp/auto.m4a',
+          durationSeconds: 12,
+          degraded: true,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 750));
+
+    expect(
+      find.text('Saved. The sound may have lost quality.'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('«Stop» that ends with lost quality says so', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        state: const RecordingState(isRecording: true),
+        notifier: _DegradedStopNotifier(
+          const RecordingState(isRecording: true),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.bySemanticsLabel('Stop and save'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 750));
+
+    expect(
+      find.text('Saved. The sound may have lost quality.'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('a stop error surfaces the recovery-failed snackbar', (

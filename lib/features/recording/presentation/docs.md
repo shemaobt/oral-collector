@@ -107,6 +107,10 @@ Path: @/lib/features/recording/presentation
   notifier (see [./notifiers/docs.md](notifiers/docs.md)) — the screen no longer
   imports `drift`'s `Value`, `http`, `dart:io`, the heal companion, or
   `serverRecordingToLocal`.
+- The page ends with `RecordingFileDetails` (description, then file details).
+  The about, classification, storyteller, info grid and status sections are no
+  longer drawn (they leave in ENG-3167): notes here about their rows, labels,
+  retry or controls describe nothing on screen.
 - What stays in the widget: the dialogs / bottom sheets, the snackbar mapping,
   the `file_picker` invocation, the share/export UI (`AudioExporter`),
   `_probeDuration` (it spins up a real `AudioPlayer` to read the picked file's
@@ -167,14 +171,14 @@ Path: @/lib/features/recording/presentation
 - The detail screen's audio playback is owned by
   `RecordingPlayerNotifier` at
   [./notifiers/recording_player_notifier.dart](notifiers/recording_player_notifier.dart).
-  Once `RecordingDetailNotifier.load` resolves the row into state, the hero
-  widget `RecordingHeroPlayer`
-  ([./widgets/recording_hero_player.dart](widgets/recording_hero_player.dart))
+  Once `RecordingDetailNotifier.load` resolves the row into state,
+  `RecordingPlayerBar`
+  ([./widgets/recording_player_bar.dart](widgets/recording_player_bar.dart))
   — handed that `recording` — calls
   `ref.read(recordingPlayerProvider(id).notifier).load(filePath, url)` and
   watches the provider to render the play controls / loading / error sub-views;
   the replace-audio and storyteller-change paths re-resolve the row (notifier
-  `load`) which re-drives the hero. Path resolution (stored path → docs dir →
+  `load`) which re-drives the bar. Path resolution (stored path → docs dir →
   `recordings/` subdir) is delegated to
   [../data/services/audio_path_resolver.dart](../data/services/audio_path_resolver.dart).
 - `file_import_screen.dart` is the multi-file import flow: it picks /
@@ -207,6 +211,13 @@ Path: @/lib/features/recording/presentation
   `kIsWeb` is always false under test, so the branch-selecting orchestration
   is extracted to a headless-testable function while the screen keeps only
   the platform calls.
+- A refused file never stops the others: `rejectionSentences` in
+  [./file_import_rejection.dart](file_import_rejection.dart) gives one sentence
+  per kind (did not open, cannot play on the phone, above 2 GB), each shown as
+  an `uncut` quick notice so the next one, and what entered, wait for it. The
+  screen stays when nothing entered.
+  A failed picker or, on the phone, a failed write offers «Tentar de novo»; the
+  write retry skips what already entered.
 - Import validation lives in the same kind of seam:
   [./file_import_validation.dart](file_import_validation.dart) holds
   `isImportEntryValid` (genre, register, subcategory-when-the-genre-has-one,
@@ -222,9 +233,10 @@ Path: @/lib/features/recording/presentation
   once, hence the per-entry inline error rather than a single banner.
 - The `_canEditRecording` getter on the detail screen is the single
   client-side authorization chokepoint for the recording. It gates the
-  "⋮" popup menu (split/trim, export, replace, move, classify, delete)
-  and is passed as `canEdit:` into the section widgets
-  (`RecordingAboutSection`, `RecordingQuickActions`,
+  "⋮" popup menu (split/trim, export, replace, move, classify, cleaning
+  flag, delete), switches off the two buttons under the player
+  (`RecordingEditButtons`, shown to everyone) and is passed as `canEdit:`
+  into the section widgets (`RecordingAboutSection`,
   `RecordingStorytellerSection`), which hide their own controls when it
   is false. The getter is now a thin delegate to the pure policy
   `canEditRecording` in
@@ -294,8 +306,8 @@ Path: @/lib/features/recording/presentation
   not offer a retry: `_resolveFilePath` already looked in all three places the
   app puts a recording and the app hard-deletes, so another attempt finds the
   same nothing; the action is `common_delete`, gated on `canEdit` — the same
-  gate `RecordingQuickActions` and `RecordingActionMenu` already put on delete,
-  so the screen answers "who may delete this" the same way in all three places.
+  gate `RecordingActionMenu` already puts on delete,
+  so the screen answers "who may delete this" the same way in both places.
   Retry is gated nowhere, on the same screen, because requeueing an upload the
   device already owns is not an edit of the recording.
   The missing-file status gets its own label on `RecordingStatusSection`
@@ -306,7 +318,7 @@ Path: @/lib/features/recording/presentation
   ([./widgets/recording_upload_banners.dart](widgets/recording_upload_banners.dart)),
   one widget the screen drops into `build` — which keeps `build` under the
   source-lines metric gate as banners are added, and makes the set testable
-  without mounting the hero player.
+  without mounting the whole screen.
 - **The "what does this recording still owe" prompt is a guided flow, not a
   banner (ENG-374).** The detail screen no longer renders a classify banner.
   `Scaffold.body` is now a `Stack`: the base layer is the existing wide/phone
@@ -379,7 +391,7 @@ Path: @/lib/features/recording/presentation
   `isUnclassified` / `hasSecondary` reads resolve through the entity's
   classification extension (see [../domain/docs.md](../domain/docs.md)) instead
   of the row's. As of ENG-199/ENG-200 the **detail tree is migrated too**: the
-  detail-screen section widgets (status / info-grid / quick-actions / hero player
+  detail-screen section widgets (status / info-grid / player bar
   / classification section) type their `recording` as `LocalRecordingEntity`, the
   screen's own `_ensureLocalFile` / `_persistSecondary` / `_deleteRecording`
   paths deal in the entity (`_deleteRecording` no longer wraps with
@@ -707,20 +719,12 @@ Path: @/lib/features/recording/presentation
   ceiling (2× max) lives at the `MaterialApp` builder; that invariant is owned
   by [/lib/core/theme/docs.md](/lib/core/theme/docs.md). This screen is the
   first slice of the staged app-wide a11y program (ENG-177).
-- **Detail screen `LayoutBuilder` swap is what makes audio playback
-  fragile.** The screen pivots between a `Column`/`AppBar` wide layout
-  and a `CustomScrollView`/`SliverAppBar` phone layout at the 700 dp
-  width threshold. Any orientation change that crosses that threshold
-  rebuilds the entire subtree under a different ancestor. Long-lived
-  resources used by the hero — most notably the `AudioPlayer` — must
-  therefore live outside the widget tree. ENG-69 was the regression
-  where the player lived inside a `StatefulWidget` State and was
-  disposed by this swap mid-playback; the fix hoists it into
+- **The `AudioPlayer` lives outside the widget tree.** ENG-69 was the
+  regression where it lived inside a `StatefulWidget` State and a layout swap
+  on rotation disposed it mid-playback; the fix hoists it into
   `RecordingPlayerNotifier`.
 - **The guided-completion flow is tested through its widgets, never through the
-  screen (ENG-374).** `RecordingDetailScreen` cannot be pumped in its loaded
-  state in a widget test — the hero player takes near-unbounded height under
-  the test font (see above) — so `_onFichaStep`'s wiring to the real
+  screen (ENG-374).** `_onFichaStep`'s wiring to the real
   `_classifyRecording`/`_openEditDetails`/`_pickStoryteller` handlers stays
   unverified by any test. Everything geometric was pulled out into
   `CompleteFichaOverlay` precisely so it *could* be tested: its placement
@@ -750,7 +754,7 @@ Path: @/lib/features/recording/presentation
   complete an identical triple instead of letting the user build it and
   then complaining:
   [./widgets/secondary_classification_fields.dart](widgets/secondary_classification_fields.dart)
-  for classify / move / the detail screen's `_SecondaryEditDialog`, and
+  for classify / move, and
   [./widgets/segment_taxonomy_sheet.dart](widgets/segment_taxonomy_sheet.dart)
   for per-segment overrides in the trim editor. There is no inline "same
   as primary" error and the segment sheet's save button is never

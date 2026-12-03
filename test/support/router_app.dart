@@ -51,12 +51,7 @@ final serverRecording = ServerRecording(
 );
 
 /// Lists the one recording the list screen shows, and refuses to resolve it
-/// afterwards.
-///
-/// The refusal is what keeps the detail screen in its not-found state, the one
-/// state that renders without the hero player — the player takes near-unbounded
-/// constraints under the test font and overflows (see
-/// this file asserts, and that is the same in either state.
+/// afterwards, which keeps the detail screen in its not-found state.
 class FakeApi implements RecordingApiRepository {
   @override
   Future<List<ServerRecording>> listRecordings(
