@@ -1214,6 +1214,6 @@
   "recording_needWriteDescription": "विवरण लिखें",
   "recording_needRemoveSecondary": "दूसरा हटाएँ",
   "recording_needEditAgain": "फिर से संपादित करें",
-  "recording_fichaIncomplete": "ब्योरा अधूरा है",
-  "recording_fichaSign": "ब्योरा"
+  "recording_fichaIncomplete": "विवरण अधूरा है",
+  "recording_fichaSign": "विवरण"
 }
