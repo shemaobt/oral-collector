@@ -245,6 +245,18 @@ void main() {
     }
   }
 
+  testWidgets('«Escrever descrição» opens the details saying the description '
+      'is short', (tester) async {
+    await pumpLoaded(tester, uploadStatus: 'failed_description');
+
+    await tester.tap(find.text(l10n.recording_needWriteDescription));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text(l10n.recording_descriptionTooShortToSend), findsOneWidget);
+    await unmount(tester);
+  });
+
   testWidgets('«Tentar de novo» puts a stopped send back in the queue', (
     tester,
   ) async {
