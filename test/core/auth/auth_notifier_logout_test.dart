@@ -1,5 +1,6 @@
 import 'dart:async' show Completer;
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -14,6 +15,8 @@ import 'package:oral_collector/core/providers/secure_storage_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
+
+final photo = XFile('f');
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -233,9 +236,9 @@ void main() {
       },
       'failing avatar upload': () {
         when(
-          () => repo.uploadImage('a1', 'f'),
+          () => repo.uploadImage('a1', photo),
         ).thenAnswer((_) => heldFailure());
-        return notifier().uploadAvatar('f').catchError((_) {});
+        return notifier().uploadAvatar(photo).catchError((_) {});
       },
       'refresh': () {
         when(
@@ -255,11 +258,11 @@ void main() {
         return notifier().updateProfile(displayName: 'Ana');
       },
       'avatar upload': () {
-        when(() => repo.uploadImage('a1', 'f')).thenAnswer((_) async => 'u');
+        when(() => repo.uploadImage('a1', photo)).thenAnswer((_) async => 'u');
         when(
           () => repo.updateMe('a1', avatarUrl: 'u'),
         ).thenAnswer((_) => held(user));
-        return notifier().uploadAvatar('f');
+        return notifier().uploadAvatar(photo);
       },
     };
 
@@ -326,11 +329,13 @@ void main() {
       'an avatar upload': (
         'access_token',
         () {
-          when(() => repo.uploadImage('a1', 'f')).thenAnswer((_) async => 'u');
+          when(
+            () => repo.uploadImage('a1', photo),
+          ).thenAnswer((_) async => 'u');
           when(
             () => repo.updateMe('a1', avatarUrl: 'u'),
           ).thenAnswer((_) async => user);
-          return notifier().uploadAvatar('f');
+          return notifier().uploadAvatar(photo);
         },
       ),
     };

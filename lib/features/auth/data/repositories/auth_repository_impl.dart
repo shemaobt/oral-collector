@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:path/path.dart' as p;
@@ -167,7 +168,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<String> uploadImage(
     String accessToken,
-    String filePath, {
+    XFile file, {
     String folder = 'avatars',
   }) async {
     final request = http.MultipartRequest(
@@ -176,22 +177,25 @@ class AuthRepositoryImpl implements AuthRepository {
     );
     request.headers['Authorization'] = 'Bearer $accessToken';
 
-    final ext = p.extension(filePath).toLowerCase();
-    final mimeType = switch (ext) {
-      '.png' => MediaType('image', 'png'),
-      '.webp' => MediaType('image', 'webp'),
-      _ => MediaType('image', 'jpeg'),
-    };
+    final declared = file.mimeType;
+    final mimeType = declared != null && declared.isNotEmpty
+        ? MediaType.parse(declared)
+        : switch (p.extension(file.name).toLowerCase()) {
+            '.png' => MediaType('image', 'png'),
+            '.webp' => MediaType('image', 'webp'),
+            _ => MediaType('image', 'jpeg'),
+          };
 
     request.files.add(
-      await http.MultipartFile.fromPath(
+      http.MultipartFile.fromBytes(
         'file',
-        filePath,
+        await file.readAsBytes(),
+        filename: file.name,
         contentType: mimeType,
       ),
     );
 
-    final streamed = await request.send();
+    final streamed = await _client.send(request);
     final response = await http.Response.fromStream(streamed);
 
     if (response.statusCode != 200) {

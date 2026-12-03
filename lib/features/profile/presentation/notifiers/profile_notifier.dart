@@ -35,7 +35,7 @@ class ProfileNotifier extends Notifier<ProfileState> {
       await ref
           .read(authNotifierProvider.notifier)
           .uploadAvatar(
-            image.path,
+            image,
             onSent: () => state = const ProfileState(uploadShare: 50),
           );
       state = const ProfileState(uploadShare: 100);
