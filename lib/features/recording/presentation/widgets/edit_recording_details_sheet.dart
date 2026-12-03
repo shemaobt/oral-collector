@@ -6,11 +6,14 @@ import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/app_labelled.dart';
+import '../../../../shared/widgets/app_pick_field.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/round_button.dart';
+import '../../../storyteller/domain/entities/storyteller.dart';
+import '../../../storyteller/presentation/widgets/storyteller_picker.dart';
 import '../notifiers/recording_detail_notifier.dart';
 
 const double _partGap = 18;
@@ -22,10 +25,14 @@ class EditRecordingDetailsResult {
   const EditRecordingDetailsResult({
     required this.title,
     required this.description,
+    this.storyteller,
   });
 
   final String title;
   final String description;
+
+  /// Null while the recording's storyteller was not changed.
+  final Storyteller? storyteller;
 }
 
 typedef SaveDetails =
@@ -39,7 +46,10 @@ Future<void> showEditRecordingDetailsSheet(
   BuildContext context, {
   required String initialTitle,
   required String initialDescription,
+  required String projectId,
   required SaveDetails onSave,
+  Storyteller? initialStoryteller,
+  String? initialStorytellerId,
   bool forDescription = false,
 }) {
   return showAppSheet<void>(
@@ -48,6 +58,9 @@ Future<void> showEditRecordingDetailsSheet(
     builder: (ctx) => _EditRecordingDetailsSheet(
       initialTitle: initialTitle,
       initialDescription: initialDescription,
+      projectId: projectId,
+      initialStoryteller: initialStoryteller,
+      initialStorytellerId: initialStorytellerId,
       onSave: onSave,
       forDescription: forDescription,
     ),
@@ -58,12 +71,18 @@ class _EditRecordingDetailsSheet extends StatefulWidget {
   const _EditRecordingDetailsSheet({
     required this.initialTitle,
     required this.initialDescription,
+    required this.projectId,
+    required this.initialStoryteller,
+    required this.initialStorytellerId,
     required this.onSave,
     required this.forDescription,
   });
 
   final String initialTitle;
   final String initialDescription;
+  final String projectId;
+  final Storyteller? initialStoryteller;
+  final String? initialStorytellerId;
   final SaveDetails onSave;
   final bool forDescription;
 
@@ -81,6 +100,17 @@ class _EditRecordingDetailsSheetState
       widget.forDescription &&
       !isDescriptionSufficient(widget.initialDescription.trim());
   bool _saving = false;
+  Storyteller? _chosen;
+
+  Future<void> _pickStoryteller() async {
+    final picked = await showStorytellerPickerSheet(
+      context,
+      projectId: widget.projectId,
+      showAddNew: true,
+      chosenId: _chosen?.id ?? widget.initialStorytellerId,
+    );
+    if (picked != null && mounted) setState(() => _chosen = picked);
+  }
 
   @override
   void initState() {
@@ -114,8 +144,13 @@ class _EditRecordingDetailsSheetState
     final route = ModalRoute.of(context)!;
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
+    final chosen = _chosen?.id == widget.initialStorytellerId ? null : _chosen;
     final outcome = await widget.onSave(
-      EditRecordingDetailsResult(title: title, description: description),
+      EditRecordingDetailsResult(
+        title: title,
+        description: description,
+        storyteller: chosen,
+      ),
     );
     if (mounted) setState(() => _saving = false);
     void close() {
@@ -145,6 +180,7 @@ class _EditRecordingDetailsSheetState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final titleStyle = Theme.of(context).textTheme.displayMedium;
+    final narrator = (_chosen ?? widget.initialStoryteller)?.name;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -201,6 +237,21 @@ class _EditRecordingDetailsSheetState
                       setState(() => _titleError = null);
                     }
                   },
+                ),
+              ),
+              AppLabelled(
+                label: l10n.detail_storyteller,
+                gap: _fieldGap,
+                spoken: false,
+                child: AppPickField(
+                  placeholder: l10n.recordings_noStoryteller,
+                  value: narrator,
+                  sign: Sign.person,
+                  semanticLabel: l10n.recording_narratorChange(
+                    narrator ?? l10n.recordings_noStoryteller,
+                  ),
+                  onCard: true,
+                  onTap: _saving ? null : _pickStoryteller,
                 ),
               ),
               AppLabelled(
