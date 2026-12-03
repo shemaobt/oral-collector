@@ -7,7 +7,6 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../notifiers/trim_editor_state.dart';
 import '../trim_edit_decision.dart';
-import 'exclude_range_handles.dart';
 
 class TrimActionBar extends StatelessWidget {
   const TrimActionBar({
@@ -15,26 +14,17 @@ class TrimActionBar extends StatelessWidget {
     required this.state,
     required this.onCancel,
     required this.onSave,
-    required this.onCancelRange,
-    this.onConfirmRange,
   });
 
   final TrimEditorState state;
   final VoidCallback onCancel;
   final VoidCallback onSave;
-  final VoidCallback onCancelRange;
-  final VoidCallback? onConfirmRange;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
-    final confirming = onConfirmRange != null;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(RadiusScale.r12),
-    );
-    const padding = EdgeInsets.symmetric(vertical: SpacingScale.s16);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(
@@ -55,10 +45,7 @@ class TrimActionBar extends StatelessWidget {
           children: [
             Expanded(
               child: OutlinedButton(
-                key: confirming ? kExcludeRangeCancelKey : null,
-                onPressed: confirming
-                    ? onCancelRange
-                    : (state.isSaving ? null : onCancel),
+                onPressed: state.isSaving ? null : onCancel,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colors.foreground.withValues(
                     alpha: isDark ? 0.8 : 0.7,
@@ -66,29 +53,19 @@ class TrimActionBar extends StatelessWidget {
                   side: BorderSide(
                     color: colors.border.withValues(alpha: isDark ? 0.4 : 0.35),
                   ),
-                  padding: padding,
-                  shape: shape,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: SpacingScale.s16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(RadiusScale.r12),
+                  ),
                 ),
                 child: Text(l10n.common_cancel),
               ),
             ),
             const SizedBox(width: SpacingScale.s12),
             Expanded(
-              child: confirming
-                  ? FilledButton(
-                      key: kExcludeRangeConfirmKey,
-                      onPressed: onConfirmRange,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: colors.accent,
-                        foregroundColor: isDark
-                            ? AppColors.black
-                            : AppColors.white,
-                        padding: padding,
-                        shape: shape,
-                      ),
-                      child: Text(l10n.trim_excludeRange),
-                    )
-                  : _SaveButton(state: state, onSave: onSave),
+              child: _SaveButton(state: state, onSave: onSave),
             ),
           ],
         ),
