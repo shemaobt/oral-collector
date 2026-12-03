@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/api_exception.dart';
+import '../../../../core/errors/app_exception.dart' as app;
 import '../../../../core/observability/error_reporter.dart';
 import '../../data/project_cache.dart';
 import '../../data/providers.dart';
@@ -20,6 +21,7 @@ final projectNotifierProvider = NotifierProvider<ProjectNotifier, ProjectState>(
 
 class ProjectNotifier extends Notifier<ProjectState> {
   static const _activeProjectIdKey = 'active_project_id';
+  static const _lookTimeout = Duration(seconds: 30);
 
   ProjectRepository get _repo => ref.read(projectRepositoryProvider);
   ProjectCache get _cache => ref.read(projectCacheProvider);
@@ -114,27 +116,68 @@ class ProjectNotifier extends Notifier<ProjectState> {
     }
   }
 
-  Future<void> createProject({
+  Future<Object?> createProject({
     required String name,
     required String languageId,
     String? description,
   }) async {
+    final listedBefore = {for (final p in state.projects) p.id};
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      final project = await _repo.createProject(
-        name: name,
-        languageId: languageId,
-        description: description,
+      return await _adopt(
+        await _repo.createProject(
+          name: name,
+          languageId: languageId,
+          description: description,
+        ),
       );
-      state = state.copyWith(
-        projects: [...state.projects, project],
-        isLoading: false,
-      );
-      await setActiveProject(project);
     } on Exception catch (e, st) {
+      if (e is app.TimeoutException || e is app.NetworkException) {
+        final created = await _createdWithoutAnswer(
+          name: name,
+          languageId: languageId,
+          listedBefore: listedBefore,
+        );
+        if (created != null) return _adopt(created);
+      }
       ref.read(errorReporterProvider).reportError(e, st);
       state = state.copyWith(isLoading: false, error: e);
+      return e;
+    }
+  }
+
+  Future<Object?> _adopt(Project project) async {
+    state = state.copyWith(
+      projects: [
+        for (final p in state.projects)
+          if (p.id != project.id) p,
+        project,
+      ],
+      isLoading: false,
+    );
+    await setActiveProject(project);
+    return null;
+  }
+
+  Future<Project?> _createdWithoutAnswer({
+    required String name,
+    required String languageId,
+    required Set<String> listedBefore,
+  }) async {
+    try {
+      final onServer = await _repo.listProjects().timeout(_lookTimeout);
+      return onServer
+          .where(
+            (p) =>
+                !listedBefore.contains(p.id) &&
+                p.name == name &&
+                p.languageId == languageId,
+          )
+          .firstOrNull;
+    } on Exception catch (e, st) {
+      ref.read(errorReporterProvider).reportError(e, st);
+      return null;
     }
   }
 

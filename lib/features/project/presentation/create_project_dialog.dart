@@ -99,7 +99,7 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
     final notice = quickNoticeOf(context);
     final projects = ProviderScope.containerOf(context);
     final description = _descriptionController.text.trim();
-    await projects
+    final error = await projects
         .read(projectNotifierProvider.notifier)
         .createProject(
           name: _nameController.text.trim(),
@@ -107,7 +107,6 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
           description: description.isEmpty ? null : description,
         );
 
-    final error = projects.read(projectNotifierProvider).error;
     if (error != null) {
       if (mounted) setState(() => _isSubmitting = false);
       notice.show(friendlyErrorFor(error, l10n), tone: QuickNoticeTone.failed);
