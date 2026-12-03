@@ -22,6 +22,7 @@ import '../../../project/domain/entities/project.dart';
 import '../../../project/presentation/create_project_dialog.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../recording/presentation/widgets/finish_recording_first.dart';
+import '../../../sync/presentation/notifiers/sync_notifier.dart';
 
 Future<void> createProjectAndRefresh(
   BuildContext context,
@@ -55,9 +56,15 @@ class ProjectSwitcherSheet extends ConsumerStatefulWidget {
 }
 
 class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
+  var _asking = false;
+
   @override
   void initState() {
     super.initState();
+    if (ref.read(syncNotifierProvider).isOnline) {
+      _asking = true;
+      Future.microtask(_askServer);
+    }
     final projects = ref.read(projectNotifierProvider).projects;
     unawaited(
       ref.read(roleNotifierProvider.notifier).fetchRolesForProjects([
@@ -66,10 +73,25 @@ class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
     );
   }
 
+  Future<void> _askServer() async {
+    await ref.read(projectNotifierProvider.notifier).fetchProjects();
+    if (mounted) setState(() => _asking = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectNotifierProvider);
+    final offline = ref.watch(
+      syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
+    );
+    final answered = state.lastFetched != null;
+    final running = _asking || state.isLoading;
+    final failed =
+        !running &&
+        !answered &&
+        state.cacheRead &&
+        (state.error != null || offline);
     final canCreate = ref.watch(canCreateProjectProvider);
     final active = state.activeProject;
     final window = AppWindow.contains(context);
@@ -91,8 +113,17 @@ class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
           spacing: 10,
           children: [
             const _Title(),
-            if (state.projects.isEmpty && state.isLoading)
+            if (state.projects.isEmpty && failed)
+              _Words(title: l10n.home_loadFailed)
+            else if (state.projects.isEmpty && (running || !answered))
               const StillRows()
+            else if (state.projects.isEmpty)
+              _Words(
+                title: l10n.home_noProject,
+                description: canCreate
+                    ? l10n.home_noProjectCreateOrAsk
+                    : l10n.home_noProjectAskInvite,
+              )
             else
               Flexible(
                 child: ListView(
@@ -177,6 +208,34 @@ class _Title extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _Words extends StatelessWidget {
+  const _Words({required this.title, this.description});
+
+  final String title;
+  final String? description;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 1,
+      children: [
+        Text(
+          title,
+          style: text.bodyLarge?.copyWith(fontSize: 17, height: 1.25),
+        ),
+        if (description case final description?)
+          Text(
+            description,
+            style: text.bodySmall?.copyWith(color: colors.secondary),
+          ),
+      ],
     );
   }
 }
