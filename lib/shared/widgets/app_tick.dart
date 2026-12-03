@@ -23,6 +23,8 @@ class AppTick extends StatelessWidget {
     this.sentence = false,
   });
 
+  static const double textInset = _size + _gap;
+
   final bool marked;
   final ValueChanged<bool>? onChanged;
   final String? label;

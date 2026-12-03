@@ -862,7 +862,7 @@
   "storyteller_location": "स्थान (वैकल्पिक)",
   "storyteller_dialect": "बोली (वैकल्पिक)",
   "storyteller_externalAcceptanceTitle": "बाहरी स्वीकृति सत्यापन",
-  "storyteller_externalAcceptanceDescription": "मैं पुष्टि करता हूँ कि इस व्यक्ति ने रिकॉर्ड किए जाने की सहमति दी है, हस्ताक्षरित प्रपत्र से या बोलकर रिकॉर्ड की गई सहमति से।",
+  "storyteller_externalAcceptanceDescription": "मेरी पुष्टि है कि इस व्यक्ति ने रिकॉर्ड किए जाने की सहमति दी है, हस्ताक्षरित प्रपत्र से या बोलकर रिकॉर्ड की गई सहमति से।",
   "storyteller_externalAcceptanceInfo": "रिकॉर्ड करने से पहले व्यक्ति की सहमति माँगें: हस्ताक्षरित प्रपत्र, या ज़ोर से बोलकर रिकॉर्ड की गई सहमति। यह रिकॉर्ड परियोजना की देखभाल करने वाले के पास रखें।",
   "storyteller_createRequiresConnection": "कथाकार बनाने के लिए इंटरनेट कनेक्शन की आवश्यकता है।",
   "storyteller_deleteTitle": "कथाकार हटाएं?",
