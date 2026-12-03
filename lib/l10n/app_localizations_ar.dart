@@ -2803,7 +2803,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_editTitle => 'تعديل الراوي';
 
   @override
-  String get storyteller_speakerName => 'اسم المتحدث';
+  String get storyteller_speakerName => 'الاسم';
 
   @override
   String get storyteller_sex => 'الجنس';
@@ -2815,24 +2815,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_sexFemale => 'أنثى';
 
   @override
-  String get storyteller_age => 'العمر';
+  String get storyteller_age => 'العمر (اختياري)';
 
   @override
-  String get storyteller_location => 'الموقع';
+  String get storyteller_location => 'المكان (اختياري)';
 
   @override
-  String get storyteller_dialect => 'اللهجة';
+  String get storyteller_dialect => 'اللهجة (اختياري)';
 
   @override
   String get storyteller_externalAcceptanceTitle => 'تأكيد الموافقة الخارجية';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'أؤكد أنه تم إجراء التحقق من الموافقة الخارجية لهذا المتحدث.';
+      'أؤكد أن الشخص وافق على تسجيله، بنموذج موقّع أو بموافقة منطوقة ومسجلة.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'قبل تسجيل راوٍ، يجب على مدير المشروع الحصول على موافقة المتحدث خارج التطبيق (على سبيل المثال، من خلال نموذج موقّع أو اتفاقية شفهية مسجلة). يسجل هذا المربع أن هذه الخطوة قد اكتملت.';
+      'قبل التسجيل، اطلب موافقة الشخص: نموذجًا موقّعًا، أو موافقة منطوقة بصوت عالٍ ومسجلة. احتفظ بهذا السجل لدى من يتولى المشروع.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2890,7 +2890,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_reassign => 'إعادة التعيين';
 
   @override
-  String get storyteller_ageValidator => 'أدخل عمرًا بين 1 و 120';
+  String get storyteller_ageValidator => 'اكتب عمرًا بين 1 و120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'كيف تُسجَّل الموافقة';
+
+  @override
+  String get storyteller_gotIt => 'فهمت';
+
+  @override
+  String get storyteller_dialectHint => 'مثال: كاينغانغ من بارانا';
 
   @override
   String storyteller_ageYearsShort(int age) {

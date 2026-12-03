@@ -2817,7 +2817,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyteller_editTitle => 'Editar narrador';
 
   @override
-  String get storyteller_speakerName => 'Nome do orador';
+  String get storyteller_speakerName => 'Nome';
 
   @override
   String get storyteller_sex => 'Sexo';
@@ -2829,13 +2829,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyteller_sexFemale => 'Feminino';
 
   @override
-  String get storyteller_age => 'Idade';
+  String get storyteller_age => 'Idade (opcional)';
 
   @override
-  String get storyteller_location => 'Localização';
+  String get storyteller_location => 'Lugar (opcional)';
 
   @override
-  String get storyteller_dialect => 'Dialeto';
+  String get storyteller_dialect => 'Dialeto (opcional)';
 
   @override
   String get storyteller_externalAcceptanceTitle =>
@@ -2843,11 +2843,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Confirmo que a validação de aceitação externa foi realizada para este orador.';
+      'Confirmo que a pessoa aceitou ser gravada, com um termo assinado ou o aceite dito e gravado.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Antes de registrar um narrador, o gerente do projeto deve obter o consentimento do orador fora do aplicativo (por exemplo, por meio de um termo assinado ou acordo verbal gravado). Esta caixa registra que essa etapa foi concluída.';
+      'Antes de gravar, peça o aceite da pessoa: um termo assinado, ou o aceite dito em voz alta e gravado. Guarde esse registro com quem cuida do projeto.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2905,7 +2905,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyteller_reassign => 'Reatribuir';
 
   @override
-  String get storyteller_ageValidator => 'Digite uma idade entre 1 e 120';
+  String get storyteller_ageValidator => 'Escreva uma idade entre 1 e 120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'Como registrar o aceite';
+
+  @override
+  String get storyteller_gotIt => 'Entendi';
+
+  @override
+  String get storyteller_dialectHint => 'Ex.: Kaingang do Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {
