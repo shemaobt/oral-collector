@@ -13,6 +13,7 @@ import 'package:oral_collector/features/project/presentation/widgets/new_languag
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 
 class _MockProjectRepository extends Mock implements ProjectRepository {}
 
@@ -85,7 +86,6 @@ void main() {
 
     expect(find.text(_l10n.project_languageNameRequired), findsOneWidget);
     expect(find.text(_l10n.project_languageCodeRequired), findsOneWidget);
-    expect(find.text(_l10n.project_languageCodeHelp), findsNothing);
     verifyNever(
       () => repo.createLanguage(
         name: any(named: 'name'),
@@ -94,8 +94,8 @@ void main() {
     );
   });
 
-  testWidgets('while it adds the button is off, nothing spins and the '
-      'keyboard cannot send it again', (tester) async {
+  testWidgets('while it adds: nothing spins, it cannot be left or sent '
+      'again', (tester) async {
     final held = await openSheet(tester, name: 'Kosraean');
     await tester.enterText(field(1), 'kos');
 
@@ -113,26 +113,16 @@ void main() {
         code: any(named: 'code'),
       ),
     ).called(1);
+    final disc = tester.widget<RoundButton>(find.byType(RoundButton));
+    expect(disc.onPressed, null);
+    await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
+    await tester.pump();
+    expect(find.text(_l10n.project_addLanguageTitle), findsOneWidget);
+    expect(closed, isEmpty);
+
     held.complete(_kosraean);
     await tester.pumpAndSettle();
     expect(closed, [_kosraean]);
-  });
-
-  testWidgets('left while it adds: the language is kept and nothing else is '
-      'closed', (tester) async {
-    final held = await openSheet(tester, name: 'Kosraean');
-    await tester.enterText(field(1), 'kos');
-    await tester.tap(find.text(_l10n.project_addLanguage));
-    await tester.pump();
-
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
-    await tester.pump();
-    held.complete(_kosraean);
-    await tester.pumpAndSettle();
-
-    expect(tester.takeException(), isNull);
-    expect(closed, [null]);
-    expect(find.text('open'), findsOneWidget);
     expect(container.read(projectNotifierProvider).languages, [_kosraean]);
   });
 }

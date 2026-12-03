@@ -69,9 +69,7 @@ class _NewLanguageSheetState extends ConsumerState<_NewLanguageSheet> {
         ...projects.read(projectNotifierProvider).languages,
         language,
       ]);
-      if (mounted && ModalRoute.of(context)!.isCurrent) {
-        Navigator.of(context).pop(language);
-      }
+      if (mounted) Navigator.of(context).pop(language);
     } on Exception catch (e) {
       if (!mounted) return;
       setState(() => _adding = false);
@@ -83,78 +81,82 @@ class _NewLanguageSheetState extends ConsumerState<_NewLanguageSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    return SingleChildScrollView(
-      padding: AppWindow.contains(context)
-          ? EdgeInsets.zero
-          : EdgeInsets.fromLTRB(
-              SpacingScale.s20,
-              SpacingScale.s24,
-              SpacingScale.s20,
-              keyboard > 0
-                  ? keyboard + SpacingScale.s16
-                  : AppShell.scrollPaddingFor(context),
-            ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            SheetTitle(l10n.project_addLanguageTitle, closing: false),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: SpacingScale.s4),
-                  child: Text(
-                    l10n.project_addLanguageSubtitle,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: 15,
-                      height: 1.45,
-                      color: AppColors.of(context).secondary,
+    return PopScope(
+      canPop: !_adding,
+      child: SingleChildScrollView(
+        padding: AppWindow.contains(context)
+            ? EdgeInsets.zero
+            : EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                SpacingScale.s24,
+                SpacingScale.s20,
+                keyboard > 0
+                    ? keyboard + SpacingScale.s16
+                    : AppShell.scrollPaddingFor(context),
+              ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              SheetTitle(l10n.project_addLanguageTitle, closing: _adding),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: SpacingScale.s4),
+                    child: Text(
+                      l10n.project_addLanguageSubtitle,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 15,
+                        height: 1.45,
+                        color: AppColors.of(context).secondary,
+                      ),
                     ),
                   ),
-                ),
-                LabelledField(
-                  label: l10n.project_languageName,
-                  child: AppField(
-                    controller: _name,
-                    autofocus: true,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    onCard: true,
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? l10n.project_languageNameRequired
-                        : null,
+                  LabelledField(
+                    label: l10n.project_languageName,
+                    child: AppField(
+                      controller: _name,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      onCard: true,
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? l10n.project_languageNameRequired
+                          : null,
+                    ),
                   ),
-                ),
-                LabelledField(
-                  label: l10n.project_languageCode,
-                  child: AppField(
-                    controller: _code,
-                    hint: l10n.project_languageCodeHint,
-                    helper: l10n.project_languageCodeHelp,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _add(),
-                    onCard: true,
-                    validator: (value) => switch (value?.trim() ?? '') {
-                      '' => l10n.project_languageCodeRequired,
-                      String(length: > 3) => l10n.project_languageCodeTooLong,
-                      _ => null,
-                    },
+                  LabelledField(
+                    label: l10n.project_languageCode,
+                    child: AppField(
+                      controller: _code,
+                      hint: l10n.project_languageCodeHint,
+                      helper: l10n.project_languageCodeHelp,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _add(),
+                      onCard: true,
+                      validator: (value) => switch (value?.trim() ?? '') {
+                        '' => l10n.project_languageCodeRequired,
+                        String(length: > 3) => l10n.project_languageCodeTooLong,
+                        _ => null,
+                      },
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: SpacingScale.s8),
-                  child: AppButton(
-                    label: l10n.project_addLanguage,
-                    onPressed: _adding ? null : _add,
+                  Padding(
+                    padding: const EdgeInsets.only(top: SpacingScale.s8),
+                    child: AppButton(
+                      label: l10n.project_addLanguage,
+                      onPressed: _adding ? null : _add,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

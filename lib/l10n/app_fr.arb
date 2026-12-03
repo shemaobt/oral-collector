@@ -144,7 +144,7 @@
   "project_languageName": "Nom",
   "project_languageNameHint": "ex. Kosraéen",
   "project_languageNameRequired": "Saisissez le nom de la langue.",
-  "project_languageCode": "Code de la langue",
+  "project_languageCode": "Code",
   "project_languageCodeHint": "Ex. : kos",
   "project_languageCodeHelp": "De 1 à 3 lettres.",
   "project_languageCodeRequired": "Saisissez le code.",

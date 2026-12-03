@@ -499,7 +499,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get project_languageNameRequired => 'Saisissez le nom de la langue.';
 
   @override
-  String get project_languageCode => 'Code de la langue';
+  String get project_languageCode => 'Code';
 
   @override
   String get project_languageCodeHint => 'Ex. : kos';
