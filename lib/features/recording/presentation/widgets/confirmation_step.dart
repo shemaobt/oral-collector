@@ -111,6 +111,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   DateTime _startedAt = DateTime.now();
   DateTime? _recordedAt;
   DirectUploadMetadata? _lastWebCreate;
+  String? _lastAutomaticSent;
   String? _generatedTitle;
   String? _descriptionError;
 
@@ -579,9 +580,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
 
     final checked = await _titleToSaveOrWarn(
       projectId,
-      automatic == null
-          ? resolvedTitle
-          : _lastWebCreate?.title ?? resolvedTitle,
+      automatic == null ? resolvedTitle : _lastAutomaticSent ?? resolvedTitle,
       automatic,
     );
     if (!mounted) return;
@@ -716,6 +715,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
           format: widget.result.format,
           recordedAt: recordedAt,
         );
+        _lastAutomaticSent = automatic == null ? null : sentTitle;
         try {
           serverId = await uploader.upload(
             source: source,

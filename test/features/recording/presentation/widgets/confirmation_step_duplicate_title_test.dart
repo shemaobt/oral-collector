@@ -201,6 +201,22 @@ class _LostAnswerUploader implements DirectRecordingUploader {
   }
 }
 
+class _FailingOnceUploader implements DirectRecordingUploader {
+  final sent = <String>[];
+
+  @override
+  Future<String> upload({
+    required FileSource source,
+    required DirectUploadMetadata meta,
+    void Function(int sent, int total)? onProgress,
+    void Function()? onDetailsNotSaved,
+  }) async {
+    sent.add(meta.title!);
+    if (sent.length == 1) throw Exception('no signal');
+    return 'srv-new';
+  }
+}
+
 class _FakeProjectNotifier extends ProjectNotifier {
   @override
   ProjectState build() => const ProjectState(
@@ -911,6 +927,22 @@ void main() {
         await pressSave(tester);
 
         expect(uploader.sent, ['23 Nov, 14:32', '23 Nov, 14:32:07']);
+      });
+
+      testWidgets('a typed name the person emptied is not sent again', (
+        tester,
+      ) async {
+        final uploader = _FailingOnceUploader();
+        await pumpOnWeb(tester, uploader);
+        await tester.enterText(_titleField, 'Grandma story');
+        await tester.pump();
+        await pressSave(tester);
+        await tester.enterText(_titleField, '');
+        await tester.pump();
+
+        await pressSave(tester);
+
+        expect(uploader.sent, ['Grandma story', '23 Nov, 14:32']);
       });
 
       testWidgets('a typed name refused at create is not sent again', (
