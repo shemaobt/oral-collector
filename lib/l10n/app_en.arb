@@ -872,10 +872,10 @@
   "profile_deleteAccountConfirm": "Confirm Deletion",
   "profile_deleteAccountWarning": "This action is permanent and cannot be undone. Your account will be deleted, but your uploaded recordings will be preserved for the language projects.",
   "profile_typeDelete": "Type DELETE to confirm account deletion:",
-  "profile_clearCacheTitle": "Clear local cache?",
-  "profile_clearCacheMessage": "This will delete the locally stored recordings the server already has. Recordings that have not been uploaded yet are kept on this device.",
-  "profile_cacheCleared": "Local cache cleared",
-  "profile_cacheClearedKept": "{count, plural, =1{Local cache cleared. 1 recording was kept because it has not been uploaded yet.} other{Local cache cleared. {count} recordings were kept because they have not been uploaded yet.}}",
+  "profile_clearCacheTitle": "Free up space?",
+  "profile_clearCacheMessage": "Deletes from the device the recordings that have already been sent. Those not sent yet stay here.",
+  "profile_cacheCleared": "Space freed",
+  "profile_cacheClearedKept": "{count, plural, =1{Space freed. 1 recording stayed, because it has not been sent yet.} other{Space freed. {count} recordings stayed, because they have not been sent yet.}}",
   "@profile_cacheClearedKept": {
     "placeholders": {
       "count": {
@@ -883,7 +883,7 @@
       }
     }
   },
-  "profile_cacheKeptUnsent": "{count, plural, =1{1 recording was kept because it has not been uploaded yet.} other{{count} recordings were kept because they have not been uploaded yet.}}",
+  "profile_cacheKeptUnsent": "{count, plural, =1{1 recording stayed, because it has not been sent yet.} other{{count} recordings stayed, because they have not been sent yet.}}",
   "@profile_cacheKeptUnsent": {
     "description": "Pairs with profile_cacheNotFreed. Says the same as profile_cacheClearedKept without claiming the cache was cleared, which would contradict a delete that failed.",
     "placeholders": {
@@ -892,7 +892,7 @@
       }
     }
   },
-  "profile_cacheNotFreed": "{count, plural, =1{1 recording could not be deleted, so that space was not freed.} other{{count} recordings could not be deleted, so that space was not freed.}}",
+  "profile_cacheNotFreed": "{count, plural, =1{1 recording could not be deleted. That space was not freed.} other{{count} recordings could not be deleted. That space was not freed.}}",
   "@profile_cacheNotFreed": {
     "description": "Shown when the clear kept a recording because its file would not delete, which is space the user asked for and did not get.",
     "placeholders": {
@@ -959,9 +959,29 @@
   "profile_syncNow": "Sync Now",
   "profile_wifiOnly": "Upload on Wi-Fi only",
   "profile_wifiOnlySubtitle": "Prevent uploads over cellular data",
-  "profile_autoRemove": "Auto-remove after upload",
+  "profile_autoRemove": "Delete from the device what has been sent",
   "profile_autoRemoveSubtitle": "Delete local files after successful upload",
-  "profile_clearCache": "Clear local cache",
+  "profile_clearCache": "Free up space now",
+  "profile_deviceSpace": "Space on the device",
+  "profile_freeSpace": "{size} free",
+  "@profile_freeSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_recordingsUse": "Recordings use {size}",
+  "@profile_recordingsUse": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_freeSpaceUnknown": "Free space",
+  "profile_cannotMeasure": "Could not measure it now",
+  "profile_freeUp": "Free up",
   "profile_clearCacheSubtitle": "Delete the local copies the server already has",
   "profile_invitations": "Invitations",
   "profile_refreshInvitations": "Refresh invitations",

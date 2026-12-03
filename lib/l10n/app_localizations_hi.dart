@@ -1581,14 +1581,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'खाता हटाने की पुष्टि के लिए DELETE टाइप करें:';
 
   @override
-  String get profile_clearCacheTitle => 'स्थानीय कैश साफ़ करें?';
+  String get profile_clearCacheTitle => 'जगह खाली करें?';
 
   @override
   String get profile_clearCacheMessage =>
-      'इससे वे स्थानीय रूप से संग्रहीत रिकॉर्डिंग्स हट जाएँगी जो सर्वर के पास पहले से हैं। जो रिकॉर्डिंग्स अभी तक अपलोड नहीं हुई हैं, वे इस डिवाइस पर बनी रहेंगी।';
+      'भेजी जा चुकी रिकॉर्डिंग्स डिवाइस से हट जाएँगी। जो अभी तक नहीं भेजी गईं, वे यहीं रहेंगी।';
 
   @override
-  String get profile_cacheCleared => 'स्थानीय कैश साफ़ हो गया';
+  String get profile_cacheCleared => 'जगह खाली हो गई';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1596,9 +1596,9 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'स्थानीय कैश साफ़ हो गया। $count रिकॉर्डिंग्स रखी गईं क्योंकि वे अभी तक अपलोड नहीं हुई हैं।',
+          'जगह खाली हो गई। $count रिकॉर्डिंग्स रह गईं, क्योंकि वे अभी तक नहीं भेजी गई हैं।',
       one:
-          'स्थानीय कैश साफ़ हो गया। 1 रिकॉर्डिंग रखी गई क्योंकि वह अभी तक अपलोड नहीं हुई है।',
+          'जगह खाली हो गई। 1 रिकॉर्डिंग रह गई, क्योंकि वह अभी तक नहीं भेजी गई है।',
     );
     return '$_temp0';
   }
@@ -1608,9 +1608,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count रिकॉर्डिंग्स रखी गईं क्योंकि वे अभी तक अपलोड नहीं हुई हैं।',
-      one: '1 रिकॉर्डिंग रखी गई क्योंकि वह अभी तक अपलोड नहीं हुई है।',
+      other: '$count रिकॉर्डिंग्स रह गईं, क्योंकि वे अभी तक नहीं भेजी गई हैं।',
+      one: '1 रिकॉर्डिंग रह गई, क्योंकि वह अभी तक नहीं भेजी गई है।',
     );
     return '$_temp0';
   }
@@ -1620,9 +1619,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count रिकॉर्डिंग्स हटाई नहीं जा सकीं, इसलिए वह जगह खाली नहीं हुई।',
-      one: '1 रिकॉर्डिंग हटाई नहीं जा सकी, इसलिए वह जगह खाली नहीं हुई।',
+      other: '$count रिकॉर्डिंग्स हटाई नहीं जा सकीं। वह जगह खाली नहीं हुई।',
+      one: '1 रिकॉर्डिंग हटाई नहीं जा सकी। वह जगह खाली नहीं हुई।',
     );
     return '$_temp0';
   }
@@ -1700,14 +1698,36 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_wifiOnlySubtitle => 'मोबाइल डेटा पर अपलोड रोकें';
 
   @override
-  String get profile_autoRemove => 'अपलोड के बाद स्वतः हटाएँ';
+  String get profile_autoRemove => 'भेजी जा चुकी रिकॉर्डिंग डिवाइस से हटाएँ';
 
   @override
   String get profile_autoRemoveSubtitle =>
       'सफल अपलोड के बाद स्थानीय फ़ाइलें हटाएँ';
 
   @override
-  String get profile_clearCache => 'स्थानीय कैश साफ़ करें';
+  String get profile_clearCache => 'अभी जगह खाली करें';
+
+  @override
+  String get profile_deviceSpace => 'डिवाइस में जगह';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '$size खाली';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'रिकॉर्डिंग्स $size जगह लेती हैं';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'खाली जगह';
+
+  @override
+  String get profile_cannotMeasure => 'अभी नापा नहीं जा सका';
+
+  @override
+  String get profile_freeUp => 'खाली करें';
 
   @override
   String get profile_clearCacheSubtitle =>

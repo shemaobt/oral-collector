@@ -1579,14 +1579,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_typeDelete => 'Type DELETE to confirm account deletion:';
 
   @override
-  String get profile_clearCacheTitle => 'Clear local cache?';
+  String get profile_clearCacheTitle => 'Free up space?';
 
   @override
   String get profile_clearCacheMessage =>
-      'This will delete the locally stored recordings the server already has. Recordings that have not been uploaded yet are kept on this device.';
+      'Deletes from the device the recordings that have already been sent. Those not sent yet stay here.';
 
   @override
-  String get profile_cacheCleared => 'Local cache cleared';
+  String get profile_cacheCleared => 'Space freed';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1594,9 +1594,8 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Local cache cleared. $count recordings were kept because they have not been uploaded yet.',
-      one:
-          'Local cache cleared. 1 recording was kept because it has not been uploaded yet.',
+          'Space freed. $count recordings stayed, because they have not been sent yet.',
+      one: 'Space freed. 1 recording stayed, because it has not been sent yet.',
     );
     return '$_temp0';
   }
@@ -1606,9 +1605,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count recordings were kept because they have not been uploaded yet.',
-      one: '1 recording was kept because it has not been uploaded yet.',
+      other: '$count recordings stayed, because they have not been sent yet.',
+      one: '1 recording stayed, because it has not been sent yet.',
     );
     return '$_temp0';
   }
@@ -1619,8 +1617,8 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count recordings could not be deleted, so that space was not freed.',
-      one: '1 recording could not be deleted, so that space was not freed.',
+          '$count recordings could not be deleted. That space was not freed.',
+      one: '1 recording could not be deleted. That space was not freed.',
     );
     return '$_temp0';
   }
@@ -1698,14 +1696,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_wifiOnlySubtitle => 'Prevent uploads over cellular data';
 
   @override
-  String get profile_autoRemove => 'Auto-remove after upload';
+  String get profile_autoRemove => 'Delete from the device what has been sent';
 
   @override
   String get profile_autoRemoveSubtitle =>
       'Delete local files after successful upload';
 
   @override
-  String get profile_clearCache => 'Clear local cache';
+  String get profile_clearCache => 'Free up space now';
+
+  @override
+  String get profile_deviceSpace => 'Space on the device';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '$size free';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'Recordings use $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'Free space';
+
+  @override
+  String get profile_cannotMeasure => 'Could not measure it now';
+
+  @override
+  String get profile_freeUp => 'Free up';
 
   @override
   String get profile_clearCacheSubtitle =>
