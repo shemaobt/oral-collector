@@ -470,35 +470,39 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_selectLanguageTitle => 'Bahasa';
 
   @override
-  String get project_addLanguageTitle => 'Tambah Bahasa';
+  String get project_addLanguageTitle => 'Bahasa baru';
 
   @override
   String get project_addLanguageSubtitle =>
-      'Tidak menemukan bahasa Anda? Tambahkan di sini.';
+      'Tidak menemukan bahasanya? Tulis nama dan kodenya.';
 
   @override
-  String get project_languageName => 'Nama Bahasa';
+  String get project_languageName => 'Nama';
 
   @override
   String get project_languageNameHint => 'mis. Kosrae';
 
   @override
-  String get project_languageNameRequired => 'Nama wajib diisi';
+  String get project_languageNameRequired => 'Tulis nama bahasa.';
 
   @override
-  String get project_languageCode => 'Kode Bahasa';
+  String get project_languageCode => 'Kode';
 
   @override
-  String get project_languageCodeHint => 'mis. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Mis.: kos';
 
   @override
-  String get project_languageCodeRequired => 'Kode wajib diisi';
+  String get project_languageCodeHelp => '1 sampai 3 huruf.';
 
   @override
-  String get project_languageCodeTooLong => 'Kode harus 1-3 karakter';
+  String get project_languageCodeRequired => 'Tulis kodenya.';
 
   @override
-  String get project_addLanguage => 'Tambah Bahasa';
+  String get project_languageCodeTooLong =>
+      'Kode terdiri dari 1 sampai 3 huruf.';
+
+  @override
+  String get project_addLanguage => 'Tambah';
 
   @override
   String get project_noLanguagesFound => 'Tidak ada bahasa dengan nama itu.';
@@ -736,6 +740,9 @@ class AppLocalizationsId extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return 'Jenis $genre apa?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'Bagaimana tuturannya?';
 
   @override
   String get saveForm_saved => 'Tersimpan';
@@ -1647,6 +1654,32 @@ class AppLocalizationsId extends AppLocalizations {
   String profile_syncingProgress(int percent) {
     return 'Menyinkronkan... $percent%';
   }
+
+  @override
+  String get profile_send => 'Pengiriman';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count menunggu dikirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mengirim $count rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'Semua terkirim';
 
   @override
   String get profile_syncNow => 'Sinkronkan Sekarang';
@@ -2768,7 +2801,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_editTitle => 'Ubah pencerita';
 
   @override
-  String get storyteller_speakerName => 'Nama pembicara';
+  String get storyteller_speakerName => 'Nama';
 
   @override
   String get storyteller_sex => 'Jenis kelamin';
@@ -2780,13 +2813,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_sexFemale => 'Perempuan';
 
   @override
-  String get storyteller_age => 'Usia';
+  String get storyteller_age => 'Usia (opsional)';
 
   @override
-  String get storyteller_location => 'Lokasi';
+  String get storyteller_location => 'Tempat (opsional)';
 
   @override
-  String get storyteller_dialect => 'Dialek';
+  String get storyteller_dialect => 'Dialek (opsional)';
 
   @override
   String get storyteller_externalAcceptanceTitle =>
@@ -2794,11 +2827,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Saya mengonfirmasi bahwa validasi persetujuan eksternal telah dilakukan untuk pembicara ini.';
+      'Saya mengonfirmasi bahwa orang ini setuju direkam, dengan formulir bertanda tangan atau persetujuan yang diucapkan dan direkam.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Sebelum mendaftarkan pencerita, manajer proyek harus memperoleh persetujuan pembicara di luar aplikasi (misalnya, melalui formulir yang ditandatangani atau persetujuan lisan yang direkam). Kotak centang ini mencatat bahwa langkah tersebut telah diselesaikan.';
+      'Sebelum merekam, mintalah persetujuan orang tersebut: formulir bertanda tangan, atau persetujuan yang diucapkan dengan lantang dan direkam. Simpan bukti itu pada orang yang mengurus proyek.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2857,7 +2890,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_reassign => 'Tetapkan ulang';
 
   @override
-  String get storyteller_ageValidator => 'Masukkan usia antara 1 dan 120';
+  String get storyteller_ageValidator => 'Tulis usia antara 1 dan 120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'Cara mencatat persetujuan';
+
+  @override
+  String get storyteller_gotIt => 'Mengerti';
+
+  @override
+  String get storyteller_dialectHint => 'Mis.: Kaingang dari Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {

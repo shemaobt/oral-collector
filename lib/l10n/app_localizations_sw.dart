@@ -478,34 +478,38 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_selectLanguageTitle => 'Lugha';
 
   @override
-  String get project_addLanguageTitle => 'Ongeza Lugha';
+  String get project_addLanguageTitle => 'Lugha mpya';
 
   @override
-  String get project_addLanguageSubtitle => 'Hupati lugha yako? Iongeze hapa.';
+  String get project_addLanguageSubtitle =>
+      'Hukuipata lugha? Andika jina na msimbo.';
 
   @override
-  String get project_languageName => 'Jina la Lugha';
+  String get project_languageName => 'Jina';
 
   @override
   String get project_languageNameHint => 'mf. Kikosrae';
 
   @override
-  String get project_languageNameRequired => 'Jina linahitajika';
+  String get project_languageNameRequired => 'Andika jina la lugha.';
 
   @override
-  String get project_languageCode => 'Msimbo wa Lugha';
+  String get project_languageCode => 'Msimbo';
 
   @override
-  String get project_languageCodeHint => 'mf. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Mf.: kos';
 
   @override
-  String get project_languageCodeRequired => 'Msimbo unahitajika';
+  String get project_languageCodeHelp => 'Herufi 1 hadi 3.';
 
   @override
-  String get project_languageCodeTooLong => 'Msimbo lazima uwe herufi 1-3';
+  String get project_languageCodeRequired => 'Andika msimbo.';
 
   @override
-  String get project_addLanguage => 'Ongeza Lugha';
+  String get project_languageCodeTooLong => 'Msimbo una herufi 1 hadi 3.';
+
+  @override
+  String get project_addLanguage => 'Ongeza';
 
   @override
   String get project_noLanguagesFound => 'Hakuna lugha yenye jina hilo.';
@@ -744,6 +748,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return 'Ni aina gani ya $genre?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'Usemi ulikuwaje?';
 
   @override
   String get saveForm_saved => 'Imehifadhiwa';
@@ -1665,6 +1672,34 @@ class AppLocalizationsSw extends AppLocalizations {
   String profile_syncingProgress(int percent) {
     return 'Inasawazisha... $percent%';
   }
+
+  @override
+  String get profile_send => 'Utumaji';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zinasubiri kutumwa',
+      one: '$count inasubiri kutumwa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Inatuma rekodi $count',
+      one: 'Inatuma rekodi $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'Zote zimetumwa';
 
   @override
   String get profile_syncNow => 'Sawazisha Sasa';
@@ -2776,7 +2811,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_editTitle => 'Hariri msimulizi';
 
   @override
-  String get storyteller_speakerName => 'Jina la msemaji';
+  String get storyteller_speakerName => 'Jina';
 
   @override
   String get storyteller_sex => 'Jinsia';
@@ -2788,13 +2823,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_sexFemale => 'Mwanamke';
 
   @override
-  String get storyteller_age => 'Umri';
+  String get storyteller_age => 'Umri (si lazima)';
 
   @override
-  String get storyteller_location => 'Mahali';
+  String get storyteller_location => 'Mahali (si lazima)';
 
   @override
-  String get storyteller_dialect => 'Lahaja';
+  String get storyteller_dialect => 'Lahaja (si lazima)';
 
   @override
   String get storyteller_externalAcceptanceTitle =>
@@ -2802,11 +2837,11 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Ninathibitisha kuwa uthibitisho wa kukubaliwa kwa nje umefanyika kwa msemaji huyu.';
+      'Ninathibitisha kwamba mtu huyu alikubali kurekodiwa, kwa fomu iliyosainiwa au kibali kilichotamkwa na kurekodiwa.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Kabla ya kusajili msimulizi, meneja wa mradi lazima apate idhini ya msemaji nje ya programu (kwa mfano, kupitia fomu iliyosainiwa au makubaliano ya mdomo yaliyorekodiwa). Kisanduku hiki kinarekodi kuwa hatua hiyo imekamilika.';
+      'Kabla ya kurekodi, omba kibali cha mtu huyo: fomu iliyosainiwa, au kibali kilichotamkwa kwa sauti na kurekodiwa. Hifadhi rekodi hiyo kwa anayesimamia mradi.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2864,7 +2899,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_reassign => 'Mpangie upya';
 
   @override
-  String get storyteller_ageValidator => 'Weka umri kati ya 1 na 120';
+  String get storyteller_ageValidator => 'Andika umri kati ya 1 na 120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'Jinsi ya kurekodi kibali';
+
+  @override
+  String get storyteller_gotIt => 'Nimeelewa';
+
+  @override
+  String get storyteller_dialectHint => 'Mf.: Kaingang wa Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {

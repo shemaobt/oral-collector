@@ -36,8 +36,10 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/proje
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 
+import 'package:oral_collector/shared/widgets/app_field.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
+import 'package:oral_collector/shared/widgets/app_tick.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/brush_signs.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
@@ -464,7 +466,7 @@ void main() {
     expect(addressOf(app), '/project/p1/storytellers/new');
     expect(find.byType(StorytellerFormScreen), findsOneWidget);
 
-    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await settle(tester);
     expect(addressOf(app), '/project/p1/storytellers');
 
@@ -472,7 +474,7 @@ void main() {
     await settle(tester);
     expect(addressOf(app), '/project/p1/storytellers/s1/edit');
 
-    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await settle(tester);
     await tester.tap(find.bySemanticsLabel('Back'));
     await settle(tester);
@@ -577,12 +579,11 @@ void main() {
         projectStorytellersNotifierProvider.overrideWith(_Server.new),
       ],
     );
-    await tester.enterText(find.byType(TextFormField).first, 'Beto Nzinga');
+    await tester.enterText(find.byType(AppField).first, 'Beto Nzinga');
     await tester.tap(find.text('Male'));
-    await tester.tap(find.byType(CheckboxListTile));
-    tester.view.physicalSize = const Size(1170, 4500);
+    await tester.tap(find.byType(AppTick));
     await tester.pump();
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.text('Save'));
     await settle(tester);
 
     expect(addressOf(app), '/project/p1/storytellers');

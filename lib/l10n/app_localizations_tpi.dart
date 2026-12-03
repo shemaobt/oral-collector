@@ -471,35 +471,38 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_selectLanguageTitle => 'Tokples';
 
   @override
-  String get project_addLanguageTitle => 'Putim Tokples';
+  String get project_addLanguageTitle => 'Nupela tokples';
 
   @override
   String get project_addLanguageSubtitle =>
-      'Yu no painim tokples bilong yu? Putim hia.';
+      'Yu no painim tokples? Raitim nem na kod.';
 
   @override
-  String get project_languageName => 'Nem bilong Tokples';
+  String get project_languageName => 'Nem';
 
   @override
   String get project_languageNameHint => 'olsem. Kosrae';
 
   @override
-  String get project_languageNameRequired => 'Nem i mas i stap';
+  String get project_languageNameRequired => 'Raitim nem bilong tokples.';
 
   @override
-  String get project_languageCode => 'Kod bilong Tokples';
+  String get project_languageCode => 'Kod';
 
   @override
-  String get project_languageCodeHint => 'olsem. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Olsem: kos';
 
   @override
-  String get project_languageCodeRequired => 'Kod i mas i stap';
+  String get project_languageCodeHelp => '1 inap 3 leta.';
 
   @override
-  String get project_languageCodeTooLong => 'Kod i mas gat 1 inap 3 leta';
+  String get project_languageCodeRequired => 'Raitim kod.';
 
   @override
-  String get project_addLanguage => 'Putim Tokples';
+  String get project_languageCodeTooLong => 'Kod i gat 1 inap 3 leta.';
+
+  @override
+  String get project_addLanguage => 'Putim';
 
   @override
   String get project_noLanguagesFound =>
@@ -737,6 +740,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return 'Em i wanem kain $genre?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'Toktok i bin olsem wanem?';
 
   @override
   String get saveForm_saved => 'Sevim pinis';
@@ -1650,6 +1656,32 @@ class AppLocalizationsTpi extends AppLocalizations {
   String profile_syncingProgress(int percent) {
     return 'Singkim... $percent%';
   }
+
+  @override
+  String get profile_send => 'Salim';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count i wet long salim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'I salim $count rekod',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'Olgeta i go pinis';
 
   @override
   String get profile_syncNow => 'Singkim Nau';
@@ -2760,7 +2792,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_editTitle => 'Senisim stori man';
 
   @override
-  String get storyteller_speakerName => 'Nem bilong toktok man';
+  String get storyteller_speakerName => 'Nem';
 
   @override
   String get storyteller_sex => 'Man o meri';
@@ -2772,24 +2804,24 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_sexFemale => 'Meri';
 
   @override
-  String get storyteller_age => 'Krismas';
+  String get storyteller_age => 'Krismas (sapos yu laik)';
 
   @override
-  String get storyteller_location => 'Hap';
+  String get storyteller_location => 'Hap (sapos yu laik)';
 
   @override
-  String get storyteller_dialect => 'Tok ples';
+  String get storyteller_dialect => 'Tok ples (sapos yu laik)';
 
   @override
   String get storyteller_externalAcceptanceTitle => 'Pruvim tok orait aurait';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Mi tok tru olsem pruvim tok orait aurait i bin kamap long dispela toktok man.';
+      'Mi tok tru olsem dispela man o meri i tok orait long ol i rekotim em, long wanpela fom em i sainim o tok orait em i tokim na ol i rekotim.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Paslain long rejistaim wanpela stori man, bosmanmeri bilong projek i mas kisim tok orait bilong toktok man ausait long app (olsem long wanpela fom ol i sainim o tok orait ol i rekotim). Dispela tiktik bokis i makim olsem dispela wok i pinis.';
+      'Paslain long rekot, askim tok orait bilong dispela man o meri: wanpela fom em i sainim, o tok orait em i tokim strong na ol i rekotim. Holim dispela rekot wantaim man o meri i lukautim projek.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2847,7 +2879,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_reassign => 'Makim gen';
 
   @override
-  String get storyteller_ageValidator => 'Raitim krismas namel long 1 na 120';
+  String get storyteller_ageValidator => 'Raitim krismas namel long 1 na 120.';
+
+  @override
+  String get storyteller_howToRecordConsent =>
+      'Olsem wanem long rekotim tok orait';
+
+  @override
+  String get storyteller_gotIt => 'Mi save pinis';
+
+  @override
+  String get storyteller_dialectHint => 'Olsem: Kaingang bilong Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {

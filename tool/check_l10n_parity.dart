@@ -38,6 +38,10 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr'],
     reason: '"genre" é a palavra francesa para gênero.',
   ),
+  'project_languageCode': (
+    locales: ['fr'],
+    reason: '"Code" é a palavra francesa para código.',
+  ),
   'recordings_missingDescription': (
     locales: ['fr'],
     reason: '"description" é a palavra francesa para descrição.',

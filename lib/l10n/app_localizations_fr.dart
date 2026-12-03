@@ -490,36 +490,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String get project_selectLanguageTitle => 'Langue';
 
   @override
-  String get project_addLanguageTitle => 'Ajouter une Langue';
+  String get project_addLanguageTitle => 'Nouvelle langue';
 
   @override
   String get project_addLanguageSubtitle =>
-      'Vous ne trouvez pas votre langue ? Ajoutez-la ici.';
+      'Vous n\'avez pas trouvé la langue ? Saisissez le nom et le code.';
 
   @override
-  String get project_languageName => 'Nom de la Langue';
+  String get project_languageName => 'Nom';
 
   @override
   String get project_languageNameHint => 'ex. Kosraéen';
 
   @override
-  String get project_languageNameRequired => 'Le nom est requis';
+  String get project_languageNameRequired => 'Saisissez le nom de la langue.';
 
   @override
-  String get project_languageCode => 'Code de la Langue';
+  String get project_languageCode => 'Code';
 
   @override
-  String get project_languageCodeHint => 'ex. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Ex. : kos';
 
   @override
-  String get project_languageCodeRequired => 'Le code est requis';
+  String get project_languageCodeHelp => 'De 1 à 3 lettres.';
 
   @override
-  String get project_languageCodeTooLong =>
-      'Le code doit contenir 1 à 3 caractères';
+  String get project_languageCodeRequired => 'Saisissez le code.';
 
   @override
-  String get project_addLanguage => 'Ajouter la Langue';
+  String get project_languageCodeTooLong => 'Le code a de 1 à 3 lettres.';
+
+  @override
+  String get project_addLanguage => 'Ajouter';
 
   @override
   String get project_noLanguagesFound => 'Aucune langue portant ce nom.';
@@ -760,6 +762,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return 'Quel type de $genre ?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'Comment était la parole ?';
 
   @override
   String get saveForm_saved => 'Enregistrée';
@@ -1696,6 +1701,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String profile_syncingProgress(int percent) {
     return 'Synchronisation... $percent%';
   }
+
+  @override
+  String get profile_send => 'Envoi';
+
+  @override
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en attente d\'envoi',
+      one: '$count en attente d\'envoi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Envoi de $count enregistrements',
+      one: 'Envoi de $count enregistrement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_allSent => 'Tout est envoyé';
 
   @override
   String get profile_syncNow => 'Synchroniser Maintenant';
@@ -2828,7 +2861,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyteller_editTitle => 'Modifier le narrateur';
 
   @override
-  String get storyteller_speakerName => 'Nom du locuteur';
+  String get storyteller_speakerName => 'Nom';
 
   @override
   String get storyteller_sex => 'Sexe';
@@ -2840,13 +2873,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyteller_sexFemale => 'Féminin';
 
   @override
-  String get storyteller_age => 'Âge';
+  String get storyteller_age => 'Âge (facultatif)';
 
   @override
-  String get storyteller_location => 'Lieu';
+  String get storyteller_location => 'Lieu (facultatif)';
 
   @override
-  String get storyteller_dialect => 'Dialecte';
+  String get storyteller_dialect => 'Dialecte (facultatif)';
 
   @override
   String get storyteller_externalAcceptanceTitle =>
@@ -2854,11 +2887,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Je confirme que la validation d’acceptation externe a été effectuée pour ce locuteur.';
+      'Je confirme que la personne a accepté d’être enregistrée, par un formulaire signé ou un accord dit et enregistré.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Avant d’enregistrer un narrateur, le gestionnaire du projet doit obtenir le consentement du locuteur en dehors de l’application (par exemple, via un formulaire signé ou un accord verbal enregistré). Cette case indique que cette étape a été effectuée.';
+      'Avant d’enregistrer, demandez l’accord de la personne : un formulaire signé, ou un accord dit à voix haute et enregistré. Conservez cette preuve auprès de la personne qui s’occupe du projet.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2916,7 +2949,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyteller_reassign => 'Réattribuer';
 
   @override
-  String get storyteller_ageValidator => 'Entrez un âge entre 1 et 120';
+  String get storyteller_ageValidator => 'Écrivez un âge entre 1 et 120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'Comment consigner l’accord';
+
+  @override
+  String get storyteller_gotIt => 'Compris';
+
+  @override
+  String get storyteller_dialectHint => 'Ex. : kaingang du Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {
