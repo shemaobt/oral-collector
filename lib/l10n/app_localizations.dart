@@ -1700,6 +1700,24 @@ abstract class AppLocalizations {
   /// **'Tap the microphone to record your first story, or import an audio file.'**
   String get recordings_noRecordingsSubtitle;
 
+  /// No description provided for @recordings_import.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get recordings_import;
+
+  /// No description provided for @recordings_emptyProjectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings in this project yet.'**
+  String get recordings_emptyProjectTitle;
+
+  /// No description provided for @recordings_emptyProjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record or drag an audio file onto this screen.'**
+  String get recordings_emptyProjectHint;
+
   /// Empty-state title when a review-flag filter is applied but the device is offline; the filter is server-computed and has no local equivalent (ENG-381).
   ///
   /// In en, this message translates to:
@@ -2276,12 +2294,6 @@ abstract class AppLocalizations {
   /// **'Could not access selected file'**
   String get import_accessFailed;
 
-  /// No description provided for @import_pickError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error picking file: {error}'**
-  String import_pickError(String error);
-
   /// No description provided for @import_saveError.
   ///
   /// In en, this message translates to:
@@ -2377,6 +2389,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Release to import'**
   String get import_dropActive;
+
+  /// No description provided for @import_pickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the files.'**
+  String get import_pickFailed;
+
+  /// No description provided for @import_writeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} didn\'t go in.'**
+  String import_writeFailed(String name);
 
   /// No description provided for @import_didNotOpen.
   ///

@@ -928,6 +928,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'Toque no microfone para gravar a primeira história, ou importe um áudio.';
 
   @override
+  String get recordings_import => 'Importar';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'Ainda não tem gravações neste projeto.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Grave ou arraste um áudio para esta tela.';
+
+  @override
   String get recordings_offlineFilterTitle => 'Indisponível offline';
 
   @override
@@ -1297,11 +1308,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível acessar o arquivo selecionado';
 
   @override
-  String import_pickError(String error) {
-    return 'Erro ao selecionar arquivo: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Erro ao salvar arquivo: $error';
   }
@@ -1392,6 +1398,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Solte para importar';
+
+  @override
+  String get import_pickFailed => 'Não deu para abrir os arquivos.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name não entrou.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {
@@ -2818,11 +2832,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyteller_searchPlaceholder => 'Buscar narradores';
 
   @override
-  String get storyteller_empty => 'Nenhum narrador ainda';
+  String get storyteller_empty => 'Ainda não há narradores';
 
   @override
   String get storyteller_emptyDescription =>
-      'Crie um narrador para o projeto e atribua-o às gravações.';
+      'Crie um narrador para dizer quem contou cada gravação.';
 
   @override
   String get storyteller_offlineNoCache =>
@@ -2851,7 +2865,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String storyteller_ageYearsShort(int age) {
-    return '$age a';
+    String _temp0 = intl.Intl.pluralLogic(
+      age,
+      locale: localeName,
+      other: '$age anos',
+      one: '1 ano',
+    );
+    return '$_temp0';
   }
 
   @override

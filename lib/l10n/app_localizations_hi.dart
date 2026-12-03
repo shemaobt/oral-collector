@@ -916,6 +916,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'अपनी पहली कहानी रिकॉर्ड करने के लिए माइक्रोफ़ोन पर टैप करें, या एक ऑडियो फ़ाइल आयात करें।';
 
   @override
+  String get recordings_import => 'आयात करें';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'इस प्रोजेक्ट में अभी कोई रिकॉर्डिंग नहीं है।';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'रिकॉर्ड करें या कोई ऑडियो इस स्क्रीन पर खींचें।';
+
+  @override
   String get recordings_offlineFilterTitle => 'ऑफ़लाइन उपलब्ध नहीं';
 
   @override
@@ -1289,11 +1300,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_accessFailed => 'चयनित फ़ाइल तक पहुँच नहीं हो सकी';
 
   @override
-  String import_pickError(String error) {
-    return 'फ़ाइल चुनने में त्रुटि: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'फ़ाइल सहेजने में त्रुटि: $error';
   }
@@ -1384,6 +1390,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get import_dropActive => 'आयात के लिए छोड़ें';
+
+  @override
+  String get import_pickFailed => 'फ़ाइलें नहीं खुल सकीं।';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name शामिल नहीं हुई।';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {

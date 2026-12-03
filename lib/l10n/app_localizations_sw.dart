@@ -919,6 +919,17 @@ class AppLocalizationsSw extends AppLocalizations {
       'Gusa maikrofoni ili kurekodi hadithi yako ya kwanza, au ingiza faili ya sauti.';
 
   @override
+  String get recordings_import => 'Ingiza';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'Bado hakuna rekodi katika mradi huu.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Rekodi au buruta sauti kwenye skrini hii.';
+
+  @override
   String get recordings_offlineFilterTitle => 'Haipatikani nje ya mtandao';
 
   @override
@@ -1290,11 +1301,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_accessFailed => 'Haiwezi kufikia faili iliyochaguliwa';
 
   @override
-  String import_pickError(String error) {
-    return 'Hitilafu ya kuchagua faili: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Hitilafu ya kuhifadhi faili: $error';
   }
@@ -1385,6 +1391,14 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Achia ili kuingiza';
+
+  @override
+  String get import_pickFailed => 'Imeshindikana kufungua faili.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name haikuingia.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {

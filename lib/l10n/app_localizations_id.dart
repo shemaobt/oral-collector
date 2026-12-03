@@ -909,6 +909,16 @@ class AppLocalizationsId extends AppLocalizations {
       'Ketuk mikrofon untuk merekam cerita pertama Anda, atau impor file audio.';
 
   @override
+  String get recordings_import => 'Impor';
+
+  @override
+  String get recordings_emptyProjectTitle => 'Belum ada rekaman di proyek ini.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Rekam atau seret audio ke layar ini.';
+
+  @override
   String get recordings_offlineFilterTitle => 'Tidak tersedia offline';
 
   @override
@@ -1269,11 +1279,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_accessFailed => 'Tidak dapat mengakses file yang dipilih';
 
   @override
-  String import_pickError(String error) {
-    return 'Kesalahan memilih file: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Kesalahan menyimpan file: $error';
   }
@@ -1366,6 +1371,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Lepaskan untuk mengimpor';
+
+  @override
+  String get import_pickFailed => 'Berkas tidak bisa dibuka.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name tidak masuk.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {

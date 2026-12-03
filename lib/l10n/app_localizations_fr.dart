@@ -935,6 +935,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Appuyez sur le micro pour enregistrer votre première histoire, ou importez un fichier audio.';
 
   @override
+  String get recordings_import => 'Importer';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'Aucun enregistrement dans ce projet pour le moment.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Enregistrez ou faites glisser un audio sur cet écran.';
+
+  @override
   String get recordings_offlineFilterTitle => 'Indisponible hors ligne';
 
   @override
@@ -1311,11 +1322,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'accéder au fichier sélectionné';
 
   @override
-  String import_pickError(String error) {
-    return 'Erreur de sélection du fichier : $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Erreur de sauvegarde du fichier : $error';
   }
@@ -1407,6 +1413,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Relâcher pour importer';
+
+  @override
+  String get import_pickFailed => 'Impossible d\'ouvrir les fichiers.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name n\'a pas été ajouté.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {
