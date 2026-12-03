@@ -91,7 +91,10 @@ class _Disk extends RecoveryDisk {
     RecordingSessionRepository repo,
   ) async {
     await held?.future;
-    if (fails) throw StateError('the disk died');
+    if (fails) {
+      fails = false;
+      throw StateError('the disk died');
+    }
     await super.repairInFlightSegments(session, repo);
   }
 }
@@ -403,15 +406,18 @@ void main() {
     return row();
   }
 
-  test(
-    '«Voltar à lista» while going on is getting ready leaves the '
-    'microphone closed and the recording in «Para salvar» as it was',
-    () async {
+  final callingOff = <String, Future<void> Function()>{
+    '«Voltar à lista»': () => notifier().cancelPendingResume(),
+    '«Descartar»': () => notifier().discardRecording(),
+  };
+  for (final MapEntry(key: tap, value: callOff) in callingOff.entries) {
+    test('$tap while going on is getting ready leaves the microphone closed '
+        'and the recording in «Para salvar» as it was', () async {
       final before = await waitingToGoOn();
 
       final goingOn = notifier().resumeRecording();
       await pumpEventQueue();
-      final leaving = notifier().cancelPendingResume();
+      final leaving = callOff();
       await pumpEventQueue();
       disk.held!.complete();
       await goingOn;
@@ -423,8 +429,46 @@ void main() {
         container.read(interruptedSessionsProvider).single.sessionId,
         's1',
       );
-    },
-  );
+    });
+
+    test('$tap while going on is getting ready, with the recovery pass '
+        'failing, still leaves the recording as it was', () async {
+      final before = await waitingToGoOn();
+      disk.fails = true;
+
+      final goingOn = notifier().resumeRecording();
+      await pumpEventQueue();
+      final leaving = callOff();
+      await pumpEventQueue();
+      disk.held!.complete();
+      await expectLater(goingOn, throwsStateError);
+      await leaving;
+
+      expect(pcm.hasListener, isFalse);
+      expect(
+        container.read(recordingSessionNotifierProvider).isRecording,
+        isFalse,
+      );
+      expect(await row(), before);
+    });
+  }
+
+  test('«Parar» while going on is getting ready keeps the finished recording '
+      'and never opens the microphone', () async {
+    await waitingToGoOn();
+
+    final goingOn = notifier().resumeRecording();
+    await pumpEventQueue();
+    final stopping = notifier().stopRecording();
+    await pumpEventQueue();
+    disk.held!.complete();
+    await goingOn;
+    final result = await stopping;
+
+    expect(pcm.hasListener, isFalse);
+    expect(await measuredDurationSeconds(result!.filePath), closeTo(2, 0.1));
+    expect((await row())!.finalizedAudioPath, result.filePath);
+  });
 
   test('a double tap on «Continuar» goes on once, and «Descartar» then drops '
       'only the new part', () async {

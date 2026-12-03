@@ -253,10 +253,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   Future<void> cancelPendingResume() async {
     if (kIsWeb) return;
     await _abandonResumeInFlight();
-    await _cancelPendingResume();
+    await _dropPendingResume();
   }
 
-  Future<void> _cancelPendingResume() async {
+  Future<void> _dropPendingResume() async {
     final pendingSessionId = _pendingResumeSessionId;
 
     if (pendingSessionId != null && _segRecorder == null) {
@@ -566,7 +566,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
 
   Future<void> _abandonResumeInFlight() async {
     _resumeWanted = false;
-    await _resumeInFlight;
+    await _resumeInFlight?.then((_) {}, onError: (Object _) {});
   }
 
   Future<void> _resume() async {
@@ -577,7 +577,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       _resumeWanted = true;
       final ok = await _startRecorderForResume();
       if (!ok) {
-        if (_resumeWanted) await _cancelPendingResume();
+        if (_resumeWanted) await _dropPendingResume();
         return;
       }
       state = state.copyWith(isPaused: false);
@@ -1202,6 +1202,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   }
 
   Future<Discarded?> _discard() async {
+    await _abandonResumeInFlight();
     _elapsedTimer?.cancel();
     _toastTimer?.cancel();
     Discarded? trashed;
@@ -1212,7 +1213,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       await _abandonWebSession(_webSessionId);
       await _disposeWebRecorder();
     } else {
-      await _abandonResumeInFlight();
       final pendingSessionId = _pendingResumeSessionId;
       if (pendingSessionId != null && _segRecorder == null) {
         final paths = _pendingResumeSegmentPaths ?? const <String>[];
