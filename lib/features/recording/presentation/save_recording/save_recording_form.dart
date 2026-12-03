@@ -264,13 +264,13 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     if (_discarding) return;
     _discarding = true;
     try {
-      await _putInTrash();
+      await _trashRecording();
     } finally {
       _discarding = false;
     }
   }
 
-  Future<void> _putInTrash() async {
+  Future<void> _trashRecording() async {
     final sessionId = _result.sessionId;
     if (sessionId == null) return;
     final l10n = AppLocalizations.of(context);
