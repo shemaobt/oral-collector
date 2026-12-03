@@ -2884,8 +2884,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyteller_deleteTitle => 'Delete storyteller?';
 
   @override
-  String get storyteller_deleteMessage =>
-      'Recordings previously assigned to this storyteller will show as unassigned.';
+  String storyteller_deleteMessage(String name) {
+    return '$name\'s recordings will have no storyteller.';
+  }
+
+  @override
+  String get storyteller_delete => 'Delete storyteller';
+
+  @override
+  String get storyteller_deleted => 'Storyteller deleted';
+
+  @override
+  String get storyteller_deleteFailed => 'Could not delete. Try again.';
 
   @override
   String get storyteller_noneAssigned => 'No storyteller assigned';

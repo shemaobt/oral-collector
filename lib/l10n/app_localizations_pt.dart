@@ -2898,8 +2898,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyteller_deleteTitle => 'Excluir narrador?';
 
   @override
-  String get storyteller_deleteMessage =>
-      'As gravações atribuídas anteriormente a este narrador aparecerão como não atribuídas.';
+  String storyteller_deleteMessage(String name) {
+    return 'As gravações de $name ficam sem narrador.';
+  }
+
+  @override
+  String get storyteller_delete => 'Excluir narrador';
+
+  @override
+  String get storyteller_deleted => 'Narrador excluído';
+
+  @override
+  String get storyteller_deleteFailed => 'Não deu para excluir. Tente de novo.';
 
   @override
   String get storyteller_noneAssigned => 'Nenhum narrador atribuído';

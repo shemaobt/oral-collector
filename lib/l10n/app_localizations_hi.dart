@@ -2882,8 +2882,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_deleteTitle => 'कथाकार हटाएं?';
 
   @override
-  String get storyteller_deleteMessage =>
-      'इस कथाकार को पहले सौंपी गई रिकॉर्डिंग अब असाइन न की गई के रूप में दिखेंगी।';
+  String storyteller_deleteMessage(String name) {
+    return '$name की रिकॉर्डिंग बिना कथाकार के रह जाएंगी।';
+  }
+
+  @override
+  String get storyteller_delete => 'कथाकार हटाएं';
+
+  @override
+  String get storyteller_deleted => 'कथाकार हटा दिया गया';
+
+  @override
+  String get storyteller_deleteFailed =>
+      'हटाया नहीं जा सका। फिर से कोशिश करें।';
 
   @override
   String get storyteller_noneAssigned => 'कोई कथाकार नहीं सौंपा गया';
