@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
@@ -11,8 +13,10 @@ import 'package:oral_collector/features/storyteller/domain/repositories/storytel
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
+import 'package:oral_collector/features/storyteller/presentation/storytellers_list_screen.dart';
 import 'package:oral_collector/shared/widgets/app_field.dart';
 
+import '../../../support/notice_fill.dart';
 import '../../../support/router_app.dart';
 
 const _consent =
@@ -27,6 +31,60 @@ class _EmptyServer implements StorytellerRepository {
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} not expected in test');
 }
+
+class _Server extends _EmptyServer {
+  _Server(this.held);
+
+  final List<Storyteller> held;
+  final asked = <String>[];
+  Completer<void>? answer;
+
+  @override
+  Future<List<Storyteller>> listByProject(String projectId) async => [...held];
+
+  @override
+  Future<void> delete(String storytellerId) async {
+    asked.add(storytellerId);
+    await answer?.future;
+    held.removeWhere((s) => s.id == storytellerId);
+  }
+}
+
+final _iraci = Storyteller(
+  id: 's1',
+  projectId: 'p1',
+  name: 'Dona Iraci',
+  sex: StorytellerSex.female,
+  externalAcceptanceConfirmed: true,
+  createdAt: DateTime(2026),
+  createdByUserId: 'u1',
+);
+
+Future<(LocalStorytellerRepository, ProviderContainer)> _openEdit(
+  WidgetTester tester,
+  _Server server, {
+  String syncStatus = 'synced',
+}) async {
+  final db = AppDatabase.forTesting(NativeDatabase.memory());
+  addTearDown(db.close);
+  final phone = LocalStorytellerRepository(db);
+  await phone.insertLocal(_iraci, syncStatus: syncStatus);
+  final app = await pumpApp(
+    tester,
+    at: '/project/p1/storytellers',
+    overrides: [
+      localStorytellerRepositoryProvider.overrideWithValue(phone),
+      storytellerApiRepositoryProvider.overrideWithValue(server),
+    ],
+  );
+  await _tap(tester, 'Dona Iraci');
+  return (phone, app);
+}
+
+List<String> _listed(ProviderContainer app) => [
+  for (final s in app.read(projectStorytellersNotifierProvider).storytellers)
+    s.id,
+];
 
 class _FullPhone extends LocalStorytellerRepository {
   _FullPhone(super.db);
@@ -152,9 +210,8 @@ void main() {
     await settle(tester);
   });
 
-  testWidgets('an edit that fails offline still says there is no connection', (
-    tester,
-  ) async {
+  testWidgets('an edit that fails offline keeps the screen and says it could '
+      'not save', (tester) async {
     final answer = Completer<void>();
     final updates = <String>[];
     await pumpApp(
@@ -174,8 +231,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.textContaining('connection'), findsOneWidget);
-    expect(find.text('Could not save. Try again.'), findsNothing);
+    expect(find.text('Could not save. Try again.'), findsOneWidget);
+    expect(find.textContaining('connection'), findsNothing);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(find.text('Ana Mbala'), findsOneWidget);
     await settle(tester);
   });
 
@@ -227,5 +286,71 @@ void main() {
     await _tap(tester, 'Got it');
     expect(find.text(explanation), findsNothing);
     expect(find.text('Beto Nzinga'), findsOneWidget);
+  });
+
+  for (final (status, asked) in [
+    ('synced', ['s1']),
+    ('local', <String>[]),
+  ]) {
+    testWidgets('deleting a $status storyteller asks first, removes them and '
+        'returns to the list', (tester) async {
+      final server = _Server([if (status == 'synced') _iraci]);
+      final (phone, app) = await _openEdit(tester, server, syncStatus: status);
+
+      await _tap(tester, 'Delete storyteller');
+      expect(find.text('Delete storyteller?'), findsOneWidget);
+      expect(
+        find.text("Dona Iraci's recordings will have no storyteller."),
+        findsOneWidget,
+      );
+      await _tap(tester, 'Delete');
+
+      expect(server.asked, asked);
+      expect(_listed(app), isEmpty);
+      expect(await phone.getById('s1'), isNull);
+      expect(find.byType(StorytellerFormScreen), findsNothing);
+      expect(find.byType(StorytellersListScreen), findsOneWidget);
+      expect(find.text('Dona Iraci'), findsNothing);
+      expect(find.text('Storyteller deleted'), findsOneWidget);
+    });
+  }
+
+  testWidgets('«Cancel» in the question deletes nothing', (tester) async {
+    final server = _Server([_iraci]);
+    final (phone, app) = await _openEdit(tester, server);
+
+    await _tap(tester, 'Delete storyteller');
+    await _tap(tester, 'Cancel');
+
+    expect(find.text('Delete storyteller?'), findsNothing);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(server.asked, isEmpty);
+    expect(_listed(app), ['s1']);
+    expect(await phone.getById('s1'), isNotNull);
+  });
+
+  testWidgets('a refused delete keeps the storyteller and the screen and says '
+      'so', (tester) async {
+    final server = _Server([_iraci])..answer = Completer<void>();
+    final (phone, app) = await _openEdit(tester, server);
+
+    await _tap(tester, 'Delete storyteller');
+    await _tap(tester, 'Delete');
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Save')),
+      isSemantics(isEnabled: false),
+    );
+    server.answer!.completeError(Exception('refused'));
+    await settle(tester);
+
+    const refused = 'Could not delete. Try again.';
+    expect(noticeFill(tester, refused), AppColors.light.error);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(_listed(app), ['s1']);
+    expect(await phone.getById('s1'), isNotNull);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Save')),
+      isSemantics(isEnabled: true),
+    );
   });
 }

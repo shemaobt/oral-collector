@@ -2854,8 +2854,18 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_deleteTitle => 'Rausim stori man?';
 
   @override
-  String get storyteller_deleteMessage =>
-      'Ol rekoding yumi bin makim long dispela stori man bai kamap olsem i no gat stori man.';
+  String storyteller_deleteMessage(String name) {
+    return 'Ol rekoding bilong $name bai i stap nating, i no gat stori man.';
+  }
+
+  @override
+  String get storyteller_delete => 'Rausim stori man';
+
+  @override
+  String get storyteller_deleted => 'Stori man i raus pinis';
+
+  @override
+  String get storyteller_deleteFailed => 'I no inap rausim. Traim gen.';
 
   @override
   String get storyteller_noneAssigned => 'I no gat stori man i stap';

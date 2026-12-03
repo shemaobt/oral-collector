@@ -2874,8 +2874,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_deleteTitle => 'حذف الراوي؟';
 
   @override
-  String get storyteller_deleteMessage =>
-      'ستظهر التسجيلات التي تم تعيينها سابقًا لهذا الراوي على أنها غير مخصصة.';
+  String storyteller_deleteMessage(String name) {
+    return 'ستبقى تسجيلات $name بلا راوٍ.';
+  }
+
+  @override
+  String get storyteller_delete => 'حذف الراوي';
+
+  @override
+  String get storyteller_deleted => 'تم حذف الراوي';
+
+  @override
+  String get storyteller_deleteFailed => 'تعذّر الحذف. حاول مرة أخرى.';
 
   @override
   String get storyteller_noneAssigned => 'لم يُعيَّن راوٍ';

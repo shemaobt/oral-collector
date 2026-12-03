@@ -2758,7 +2758,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_deleteTitle => '화자를 삭제하시겠습니까?';
 
   @override
-  String get storyteller_deleteMessage => '이 화자에게 할당되었던 녹음은 할당되지 않음으로 표시됩니다.';
+  String storyteller_deleteMessage(String name) {
+    return '$name의 녹음은 화자 없이 남습니다.';
+  }
+
+  @override
+  String get storyteller_delete => '화자 삭제';
+
+  @override
+  String get storyteller_deleted => '화자를 삭제했습니다';
+
+  @override
+  String get storyteller_deleteFailed => '삭제하지 못했습니다. 다시 시도해 주세요.';
 
   @override
   String get storyteller_noneAssigned => '지정된 화자 없음';

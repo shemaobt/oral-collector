@@ -444,7 +444,7 @@ Path: @/lib/shared/widgets
   confirms and nowhere else.
 - **`AppWordButton`** ([app_word_button.dart](app_word_button.dart)) is a
   word in `error` («Descartar») with no fill and no printed shadow. An optional
-  `sign` sits before the word at 14; `small` draws it 15 in a target 44 high.
+  `sign` sits before the word at 14, or `signSize`; `small` draws it 15 in a target 44 high.
   `padding` and `semanticLabel` replace its padding and what is spoken.
 - **`AppLink`** ([app_link.dart](app_link.dart)) is an underlined word
   («Ver todas») with no fill. The underline sits flush with the word: Flutter
