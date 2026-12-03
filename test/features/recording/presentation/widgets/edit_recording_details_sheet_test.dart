@@ -350,7 +350,13 @@ void main() {
       expect(find.text('Typed'), closes ? findsNothing : findsOneWidget);
       expect(find.text(sentence), findsOneWidget);
       expect(
-        find.byWidgetPredicate((w) => w is BrushSign && w.sign == sign),
+        find.byWidgetPredicate(
+          (w) =>
+              w is BrushSign &&
+              (sign == null
+                  ? const {Sign.check, Sign.device, Sign.info}.contains(w.sign)
+                  : w.sign == sign),
+        ),
         sign == null ? findsNothing : findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 10));
@@ -394,13 +400,17 @@ void main() {
       }
     }
 
-    Future<void> openOverNotifier(WidgetTester tester) async {
+    Future<void> openOverNotifier(
+      WidgetTester tester, {
+      String? storytellerId,
+    }) async {
       await repo.insertRecording(
         localRecordingEntityToCompanion(
           LocalRecordingEntity(
             id: _id,
             projectId: 'p1',
             genreId: 'g1',
+            storytellerId: storytellerId,
             userId: 'owner',
             serverId: 'srv-1',
             title: 'Old',
@@ -449,6 +459,7 @@ void main() {
                     initialTitle: recording!.title!,
                     initialDescription: recording.description!,
                     projectId: recording.projectId,
+                    initialStorytellerId: recording.storytellerId,
                     onSave: (details) => notifier.saveDetails(
                       recording,
                       title: details.title,
@@ -497,6 +508,26 @@ void main() {
               as UpdateRecordingRequest;
       expect(request.storytellerId, 'st-9');
       expect((await repo.getRecordingById(_id))!.storytellerId, 'st-9');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('choosing the storyteller it already has changes none', (
+      tester,
+    ) async {
+      when(
+        () => api.updateRecording(any(), any()),
+      ).thenAnswer((_) async => (success: true, reviewFlags: null));
+      await openOverNotifier(tester, storytellerId: 'st-9');
+
+      await tester.tap(find.byType(AppPickField));
+      await settle(tester);
+      await tester.tap(find.text('Seu Antônio').last);
+      await settle(tester);
+      await tester.tap(find.text(l10nEn.common_save));
+      await settle(tester);
+
+      verifyNever(() => api.updateRecording(any(), any()));
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 10));
     });

@@ -1838,7 +1838,12 @@ void main() {
 
         expect(await save(c, recording), answer);
         expect((await row()).storytellerId, 'st-9');
+        expect(api.updateCalls, online ? 1 : 0);
         expect(api.lastUpdate['storytellerId'], online ? 'st-9' : null);
+        expect(
+          decodePendingMetadataFields((await row()).pendingMetadataJson),
+          online ? isEmpty : {PendingMetadataField.storyteller},
+        );
       });
     }
 

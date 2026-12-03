@@ -182,6 +182,14 @@ void main() {
     });
   }
 
+  test('on the web, a refusal is not swallowed', () async {
+    when(
+      () => apiRepo.updateRecording(any(), any()),
+    ).thenThrow(const ForbiddenException());
+
+    await expectLater(save(isWeb: true), throwsA(isA<ForbiddenException>()));
+  });
+
   test('on the web, a write that does not get through is rejected', () async {
     when(
       () => apiRepo.updateRecording(any(), any()),
