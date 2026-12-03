@@ -948,6 +948,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   void dismissFinalizationError() {
     state = state.copyWith(
       clearFinalizationError: true,
+      elapsed: Duration.zero,
       finalizationStage: FinalizationStage.idle,
       finalizationDegraded: false,
     );

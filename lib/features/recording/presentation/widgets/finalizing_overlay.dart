@@ -26,12 +26,10 @@ class FinalizingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
-    if (errorKind == FinalizationErrorKind.finalizationFailed) {
-      return Semantics(
+    return switch (errorKind) {
+      FinalizationErrorKind.finalizationFailed => Semantics(
         liveRegion: true,
         child: EmptyState.sign(
           sign: Sign.info,
@@ -44,22 +42,42 @@ class FinalizingOverlay extends StatelessWidget {
           ),
           padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
         ),
-      );
-    }
-
-    if (errorKind == FinalizationErrorKind.noSegments) {
-      return Semantics(
+      ),
+      FinalizationErrorKind.noSegments => Semantics(
         liveRegion: true,
         child: _NothingKept(onRecordAgain: onDiscard),
-      );
-    }
+      ),
+      FinalizationErrorKind.noAudio => _browserFailure(
+        context,
+        l10n.recording_finalizationFailedBodyNoAudio,
+      ),
+      FinalizationErrorKind.downloadFailed => _browserFailure(
+        context,
+        l10n.recording_finalizationFailedBodyDownload,
+      ),
+      // Deliberately the generic line: every specific body here would be false
+      // for a refused write — the read worked, and nothing was kept anywhere.
+      // Generic and true beats specific and wrong (ENG-408, ENG-421).
+      FinalizationErrorKind.storageUnavailable => _browserFailure(
+        context,
+        l10n.error_generic,
+      ),
+      FinalizationErrorKind.captureInterrupted => _browserFailure(
+        context,
+        l10n.recording_finalizationFailedBodyCaptureInterrupted,
+      ),
+    };
+  }
+
+  Widget _browserFailure(BuildContext context, String body) {
+    final colors = AppColors.of(context);
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Semantics(
       container: true,
       liveRegion: true,
-      label:
-          '${l10n.recording_finalizationFailed}. '
-          '${_errorBody(l10n, errorKind)}',
+      label: '${l10n.recording_finalizationFailed}. $body',
       child: SizedBox.expand(
         child: ColoredBox(
           color: colors.background,
@@ -73,7 +91,7 @@ class FinalizingOverlay extends StatelessWidget {
                   colors: colors,
                   theme: theme,
                   l10n: l10n,
-                  errorKind: errorKind,
+                  body: body,
                   onDiscard: onDiscard,
                 ),
               ),
@@ -136,14 +154,14 @@ class _ErrorContent extends StatelessWidget {
     required this.colors,
     required this.theme,
     required this.l10n,
-    required this.errorKind,
+    required this.body,
     required this.onDiscard,
   });
 
   final AppColorSet colors;
   final ThemeData theme;
   final AppLocalizations l10n;
-  final FinalizationErrorKind errorKind;
+  final String body;
   final VoidCallback onDiscard;
 
   @override
@@ -163,7 +181,7 @@ class _ErrorContent extends StatelessWidget {
         ),
         const SizedBox(height: SpacingScale.s8),
         Text(
-          _errorBody(l10n, errorKind),
+          body,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: colors.secondary),
         ),
@@ -176,21 +194,5 @@ class _ErrorContent extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-String _errorBody(AppLocalizations l10n, FinalizationErrorKind kind) {
-  switch (kind) {
-    case FinalizationErrorKind.noAudio:
-      return l10n.recording_finalizationFailedBodyNoAudio;
-    case FinalizationErrorKind.downloadFailed:
-      return l10n.recording_finalizationFailedBodyDownload;
-    // Deliberately the generic line: every specific body here would be false
-    // for a refused write — the read worked, and nothing was kept anywhere.
-    // Generic and true beats specific and wrong (ENG-408, ENG-421).
-    case FinalizationErrorKind.storageUnavailable:
-      return l10n.error_generic;
-    default:
-      return l10n.recording_finalizationFailedBodyCaptureInterrupted;
   }
 }

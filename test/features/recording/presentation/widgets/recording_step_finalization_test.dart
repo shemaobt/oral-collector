@@ -397,6 +397,22 @@ void main() {
     expect(find.text(_dontClose), findsNothing);
   });
 
+  testWidgets('«Record again» starts the clock from zero', (tester) async {
+    const failed = RecordingState(
+      elapsed: Duration(seconds: 192),
+      finalizationErrorKind: FinalizationErrorKind.noSegments,
+    );
+    await tester.pumpWidget(_wrap(state: failed));
+    await tester.pump();
+
+    await tester.tap(find.text('Record again'));
+    await tester.pump();
+
+    expect(find.bySemanticsLabel('0:00'), findsOneWidget);
+    expect(find.bySemanticsLabel('3:12'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('inline UI appears when state transitions idle → finalizing', (
     tester,
   ) async {
