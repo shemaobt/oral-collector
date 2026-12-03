@@ -1398,6 +1398,40 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import_dropActive => 'Suelta para importar';
 
   @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos no se abrieron: $names. Usa MP3, WAV, M4A u OGG.',
+      one: '1 archivo no se abrió: $names. Usa MP3, WAV, M4A u OGG.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count archivos no se abrieron: $names. Guárdalos de nuevo como WAV común o M4A.',
+      one: '$names no se abrió. Guárdalo de nuevo como WAV común o M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos pasaron de 2 GB: $names.',
+      one: '1 archivo pasó de 2 GB: $names.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String import_rejectedTooLarge(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

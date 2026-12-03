@@ -1387,6 +1387,40 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_dropActive => 'Achia ili kuingiza';
 
   @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faili $count hazikufunguka: $names. Tumia MP3, WAV, M4A au OGG.',
+      one: 'Faili 1 haikufunguka: $names. Tumia MP3, WAV, M4A au OGG.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Faili $count hazikufunguka: $names. Zihifadhi tena kama WAV ya kawaida au M4A.',
+      one: '$names haikufunguka. Ihifadhi tena kama WAV ya kawaida au M4A.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faili $count zilizidi GB 2: $names.',
+      one: 'Faili 1 ilizidi GB 2: $names.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String import_rejectedTooLarge(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

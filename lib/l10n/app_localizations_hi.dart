@@ -1386,6 +1386,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_dropActive => 'आयात के लिए छोड़ें';
 
   @override
+  String import_didNotOpen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count फ़ाइलें नहीं खुलीं: $names. MP3, WAV, M4A या OGG इस्तेमाल करें।',
+      one: '1 फ़ाइल नहीं खुली: $names. MP3, WAV, M4A या OGG इस्तेमाल करें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_cannotPlay(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count फ़ाइलें नहीं खुलीं: $names. इन्हें सामान्य WAV या M4A के रूप में फिर से सहेजें।',
+      one: '$names नहीं खुली। इसे सामान्य WAV या M4A के रूप में फिर से सहेजें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_tooLarge(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फ़ाइलें 2 GB से बड़ी थीं: $names.',
+      one: '1 फ़ाइल 2 GB से बड़ी थी: $names.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String import_rejectedTooLarge(int count, String names) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
