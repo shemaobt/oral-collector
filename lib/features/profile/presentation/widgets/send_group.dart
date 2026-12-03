@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -38,13 +37,18 @@ class SendGroup extends StatelessWidget {
         RowGroup(
           children: [
             MergeSemantics(
-              child: AppRow(
-                kind: AppRowKind.status,
-                lead: const BrushSign(Sign.up),
-                title: l10n.profile_wifiOnly,
-                state: AppSwitch(
-                  on: syncState.autoUploadWifiOnly,
-                  onChanged: onWifiOnlyChanged,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: () => onWifiOnlyChanged(!syncState.autoUploadWifiOnly),
+                child: AppRow(
+                  kind: AppRowKind.status,
+                  lead: const BrushSign(Sign.up),
+                  title: l10n.profile_wifiOnly,
+                  state: AppSwitch(
+                    on: syncState.autoUploadWifiOnly,
+                    onChanged: onWifiOnlyChanged,
+                  ),
                 ),
               ),
             ),
@@ -101,7 +105,7 @@ class SendGroup extends StatelessWidget {
       lead: const BrushSign(Sign.up),
       title: l10n.profile_sendingCount(syncState.pendingCount),
       state: Text(
-        intl.NumberFormat.percentPattern(l10n.localeName).format(percent / 100),
+        formatPercent(percent, l10n.localeName),
         style: Theme.of(
           context,
         ).textTheme.labelMedium?.copyWith(color: AppColors.of(context).deep),

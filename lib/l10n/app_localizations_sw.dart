@@ -1235,6 +1235,54 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_cutEndDisc => 'Mwisho: buruta ili kuondoa mwisho';
 
   @override
+  String get trim_takeOutStretch => 'Ondoa kipande';
+
+  @override
+  String get trim_divideIntoParts => 'Gawanya katika sehemu';
+
+  @override
+  String trim_stretchStarts(String time) {
+    return 'Inaanza $time';
+  }
+
+  @override
+  String trim_stretchLength(String time) {
+    return 'Kipande cha $time';
+  }
+
+  @override
+  String trim_stretchEnds(String time) {
+    return 'Inaisha $time';
+  }
+
+  @override
+  String get trim_markStretchHint =>
+      'Buruta diski mbili kuweka alama kipande kinachoondoka.';
+
+  @override
+  String get trim_takeOut => 'Ondoa kipande';
+
+  @override
+  String trim_takenOut(String start, String end) {
+    return 'Kimeondolewa $start hadi $end';
+  }
+
+  @override
+  String get trim_takeOutAnother => 'Ondoa kipande kingine';
+
+  @override
+  String get trim_stretchTakenHere => 'Hapa kipande kiliondolewa';
+
+  @override
+  String get trim_stretchStartDisc => 'Mwanzo wa kipande';
+
+  @override
+  String get trim_stretchEndDisc => 'Mwisho wa kipande';
+
+  @override
+  String get trim_somethingMustRemain => 'Lazima kibaki kipande cha rekodi.';
+
+  @override
   String trim_recordedOn(String date) {
     return 'ilirekodiwa $date';
   }

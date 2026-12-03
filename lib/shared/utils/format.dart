@@ -194,6 +194,15 @@ String formatLength(double totalSeconds) {
   return '${seconds ~/ 3600}:$mm:$ss';
 }
 
+String formatPercent(int percent, String locale) =>
+    intl.NumberFormat.percentPattern(
+      intl.Intl.verifiedLocale(
+        locale,
+        intl.NumberFormat.localeExists,
+        onFailure: (_) => 'en',
+      ),
+    ).format(percent / 100);
+
 String formatWhen(
   DateTime date, {
   required DateTime now,
@@ -211,7 +220,7 @@ String formatWhen(
   if (day == DateTime(now.year, now.month, now.day - 1)) {
     return l10n.when_yesterday;
   }
-  return intl.DateFormat.MMMd(locale).format(date);
+  return intl.DateFormat.MMMd(_knownDateLocale(locale)).format(date);
 }
 
 String formatDayMonthYear(DateTime date, String locale) {
