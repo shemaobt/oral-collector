@@ -9,7 +9,7 @@ import '../../../../shared/widgets/brush_sign.dart';
 class WebImportDrop extends StatelessWidget {
   const WebImportDrop({super.key, required this.onChoose, this.more = false});
 
-  final VoidCallback onChoose;
+  final VoidCallback? onChoose;
   final bool more;
 
   @override
