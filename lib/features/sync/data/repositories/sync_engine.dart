@@ -654,7 +654,7 @@ class SyncEngineImpl implements SyncEngine {
       if (!stillOnline || _signedInUserId() != userId) return;
 
       try {
-        await _storytellerRepo.markUploading(row.id);
+        if (!await _storytellerRepo.markUploading(row.id)) continue;
 
         final body = <String, dynamic>{
           'name': row.name,

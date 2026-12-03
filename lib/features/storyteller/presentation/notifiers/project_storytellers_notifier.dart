@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/observability/error_reporter.dart';
+import '../../../recording/data/providers.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/local_storyteller_repository.dart';
@@ -152,12 +153,20 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
       final row = await _local.getRowById(id);
-      final isLocalOnly = row != null && row.syncStatus != 'synced';
-      if (!isLocalOnly) {
-        await _api.delete(id);
+      if (row != null && row.syncStatus != 'synced') {
+        if (!await _local.deleteUnsent(id)) {
+          state = state.copyWith(isMutating: false);
+          return false;
+        }
+      } else {
+        await _api.delete(row?.serverId ?? id);
+        await _local.delete(id);
       }
+      await ref.read(localRecordingRepositoryProvider).clearStoryteller([
+        id,
+        ?row?.serverId,
+      ]);
       final next = state.storytellers.where((s) => s.id != id).toList();
-      await _local.delete(id);
       state = state.copyWith(storytellers: next, isMutating: false);
       return true;
     } on Exception catch (e, st) {

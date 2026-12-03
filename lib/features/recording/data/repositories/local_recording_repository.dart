@@ -242,6 +242,12 @@ class LocalRecordingRepository {
         .write(LocalRecordingsCompanion(storytellerId: Value(toId)));
   }
 
+  Future<int> clearStoryteller(List<String> storytellerIds) {
+    return (_db.update(_db.localRecordings)
+          ..where((t) => t.storytellerId.isIn(storytellerIds)))
+        .write(const LocalRecordingsCompanion(storytellerId: Value(null)));
+  }
+
   Future<bool> deleteRecording(String id) async {
     final rows = await (_db.delete(
       _db.localRecordings,
