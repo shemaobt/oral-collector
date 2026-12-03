@@ -188,7 +188,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(_l10n.projectPage_incomplete), findsNothing);
-    expect(find.text(_l10n.projectSettings_saveChanges), findsOneWidget);
+    expect(find.text(_l10n.projectSettings_edit), findsOneWidget);
     semantics.dispose();
   });
 

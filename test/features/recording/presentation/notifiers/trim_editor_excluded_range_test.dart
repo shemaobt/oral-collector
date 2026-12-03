@@ -74,7 +74,7 @@ void main() {
     docs.deleteSync(recursive: true);
   });
 
-  Future<TrimEditorNotifier> openEditor() async {
+  Future<TrimEditorNotifier> openEditor({Duration total = _total}) async {
     final c = ProviderContainer(
       overrides: [
         localRecordingRepositoryProvider.overrideWithValue(repo),
@@ -92,7 +92,7 @@ void main() {
     addTearDown(c.dispose);
     final notifier = c.read(trimEditorProvider(_recordingId).notifier);
     await notifier.load(isWeb: false);
-    notifier.completeLoad(totalDuration: _total);
+    notifier.completeLoad(totalDuration: total);
     return notifier;
   }
 
@@ -244,5 +244,54 @@ void main() {
     exclude(n, 20, 59.75);
 
     expect(keptSeconds(n), [(0.0, 20.0), (59.75, 60.0)]);
+  });
+
+  group('on a 192 s recording', () {
+    const long = Duration(seconds: 192);
+    double at(num seconds) => seconds / 192;
+    double seconds(double fraction) => fraction * 192;
+
+    test('the start asked at 177.9 s stops at 177.75 s, 250 ms before an end '
+        'at 178 s', () async {
+      final n = await openEditor(total: long);
+      n.setEnd(at(178));
+
+      n.setStart(at(177.9));
+
+      expect(seconds(n.state.startFraction), closeTo(177.75, 1e-6));
+      expect(seconds(n.state.endFraction), closeTo(178, 1e-6));
+    });
+
+    test('the end asked at 12.1 s stops at 12.25 s, 250 ms after a start '
+        'at 12 s', () async {
+      final n = await openEditor(total: long);
+      n.setStart(at(12));
+
+      n.setEnd(at(12.1));
+
+      expect(seconds(n.state.endFraction), closeTo(12.25, 1e-6));
+      expect(seconds(n.state.startFraction), closeTo(12, 1e-6));
+    });
+
+    test('with the start at 12 s and the end at 178 s, 2:46 stays', () async {
+      final n = await openEditor(total: long);
+
+      n.setStart(at(12));
+      n.setEnd(at(178));
+
+      expect(n.state.keptDuration, const Duration(seconds: 166));
+    });
+
+    test('moving the start off 0:00 allows saving, and moving it back to 0:00 '
+        'does not', () async {
+      final n = await openEditor(total: long);
+
+      n.setStart(at(12));
+      final movedOff = n.state.decision.canSave;
+      n.setStart(0);
+
+      expect(movedOff, isTrue);
+      expect(n.state.decision.canSave, isFalse);
+    });
   });
 }
