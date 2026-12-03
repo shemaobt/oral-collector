@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -484,6 +485,96 @@ void main() {
       test('and 70-92 s out, at 68 s is 63-70 s', () async {
         expect(await offeredAt(68, with70To92Out: true), [63.0, 70.0]);
       });
+    });
+
+    List<double> offer(TrimEditorNotifier n, num playhead) {
+      final draft = n.state.offeredStretch(
+        Duration(milliseconds: (playhead * 1000).round()),
+      );
+      return [shown(draft.start), shown(draft.end)];
+    }
+
+    test(
+      'a start moved to 100 ms before the stretch 70-92 s lands on 70 s',
+      () async {
+        final n = await openEditor(total: long);
+        takeOut(n, 70, 92);
+
+        n.setStart(at(69.9));
+
+        expect(keptAt(n), [(92.0, 192.0)]);
+      },
+    );
+
+    test('with 0-7 s out and the playhead at 2 s, 7-12 s is offered', () async {
+      final n = await openEditor(total: long);
+      takeOut(n, 0, 7);
+
+      expect(offer(n, 2), [7.0, 12.0]);
+    });
+
+    test('with the ends at 12 s and 178 s and 171-178 s out, at 177 s '
+        '166-171 s is offered', () async {
+      final n = await openEditor(total: long);
+      n.setStart(at(12));
+      n.setEnd(at(178));
+      takeOut(n, 171, 178);
+
+      expect(offer(n, 177), [166.0, 171.0]);
+    });
+
+    test(
+      'with 5-20 s out and the start moved to 12 s, 20-25 s is offered',
+      () async {
+        final n = await openEditor(total: long);
+        takeOut(n, 5, 20);
+        n.setStart(at(12));
+
+        expect(offer(n, 12), [20.0, 25.0]);
+      },
+    );
+
+    test('with 170-185 s out and the end moved to 178 s, 165-170 s is '
+        'offered', () async {
+      final n = await openEditor(total: long);
+      takeOut(n, 170, 185);
+      n.setEnd(at(178));
+
+      expect(offer(n, 178), [165.0, 170.0]);
+    });
+
+    test('over random ends and stretches the offer never throws, is never '
+        'empty and never holds audio already out', () async {
+      final n = await openEditor(total: long);
+      final random = Random(3182);
+      for (var round = 0; round < 300; round++) {
+        n.restoreAllExcluded();
+        n.setStart(0);
+        n.setEnd(1);
+        n.setStart(random.nextDouble() * 0.3);
+        n.setEnd(1 - random.nextDouble() * 0.3);
+        for (var k = random.nextInt(4); k > 0; k--) {
+          final from = random.nextDouble();
+          takeOut(n, from * 192, (from + random.nextDouble() * 0.3) * 192);
+        }
+        final playhead = random.nextDouble() * 192;
+
+        final draft = n.state.offeredStretch(
+          Duration(milliseconds: (playhead * 1000).round()),
+        );
+
+        final reason = 'round $round, playhead $playhead';
+        expect(draft.end, greaterThan(draft.start), reason: reason);
+        expect(
+          n.state.keptParts.any(
+            (p) =>
+                p.startFraction <= draft.start + 1e-9 &&
+                draft.end <= p.endFraction + 1e-9,
+          ),
+          isTrue,
+          reason: reason,
+        );
+      }
     });
   });
 }
