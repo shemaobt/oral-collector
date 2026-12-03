@@ -576,6 +576,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectSettings_teamEmpty => 'Bado hakuna mtu kwenye timu.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'Hakuna intaneti. Timu itaonekana ukiunganishwa.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'Imeshindwa kupakia timu.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (wewe)';
   }
@@ -1542,6 +1549,89 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String import_largeFileWarning(String size) {
     return 'Faili kubwa ($size). Acha kichupo hiki kifunguliwe hadi upakiaji ukamilike.';
+  }
+
+  @override
+  String get import_dropTitle => 'Buruta sauti hapa';
+
+  @override
+  String get import_needsDescription =>
+      'Kila sauti inahitaji maelezo kabla ya kutuma.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauti $count za kutuma',
+      one: 'Sauti 1 ya kutuma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Ondoa $name kwenye orodha';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'Sauti hii inahusu nini, kwa angalau herufi 20';
+
+  @override
+  String get import_genreField => 'Aina na kategoria ndogo';
+
+  @override
+  String get import_speechField => 'Jinsi usemi ulivyokuwa';
+
+  @override
+  String get import_toldByField => 'Aliyesimulia';
+
+  @override
+  String get import_chooseLater => 'Chagua baadaye';
+
+  @override
+  String get import_dropMore => 'Buruta sauti zaidi hapa';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauti $count',
+      one: 'Sauti 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Kila sauti inahitaji maelezo. Bila aina, kategoria ndogo, jinsi usemi ulivyokuwa au aliyesimulia, sauti inapakiwa na kubaki katika «Kinakosekana» hadi ikamilike. Ukigusa «Tuma», sauti zinapakiwa mara moja.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tuma sauti $count',
+      one: 'Tuma sauti 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Andika sauti hii inahusu nini, kwa angalau herufi 20.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauti $count hazina maelezo.',
+      one: 'Sauti 1 haina maelezo.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -569,6 +569,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get projectSettings_teamEmpty => 'Belum ada orang di tim ini.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'Tidak ada internet. Tim muncul saat Anda terhubung.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'Tim tidak dapat dimuat.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (Anda)';
   }
@@ -1523,6 +1530,89 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String import_largeFileWarning(String size) {
     return 'Berkas besar ($size). Biarkan tab ini terbuka hingga unggahan selesai.';
+  }
+
+  @override
+  String get import_dropTitle => 'Seret audio ke sini';
+
+  @override
+  String get import_needsDescription =>
+      'Setiap audio perlu deskripsi sebelum dikirim.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio untuk dikirim',
+      one: '1 audio untuk dikirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Hapus $name dari daftar';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'Tentang apa audio ini, minimal 20 huruf';
+
+  @override
+  String get import_genreField => 'Genre dan subkategori';
+
+  @override
+  String get import_speechField => 'Bagaimana tuturannya';
+
+  @override
+  String get import_toldByField => 'Siapa yang bercerita';
+
+  @override
+  String get import_chooseLater => 'Pilih nanti';
+
+  @override
+  String get import_dropMore => 'Seret audio lain ke sini';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio',
+      one: '1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Setiap audio perlu deskripsi. Tanpa genre, subkategori, cara bertutur, atau pencerita, audio tetap diunggah dan berada di «Belum lengkap» sampai dilengkapi. Saat Anda mengetuk «Kirim», audio langsung diunggah.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kirim $count audio',
+      one: 'Kirim 1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Tulis tentang apa audio ini, minimal 20 huruf.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio belum punya deskripsi.',
+      one: '1 audio belum punya deskripsi.',
+    );
+    return '$_temp0';
   }
 
   @override

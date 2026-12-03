@@ -555,6 +555,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectSettings_teamEmpty => '团队里还没有人。';
 
   @override
+  String get projectSettings_teamOffline => '没有网络。连接后会显示团队。';
+
+  @override
+  String get projectSettings_teamLoadFailed => '无法加载团队。';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name（你）';
   }
@@ -1473,6 +1479,86 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String import_largeFileWarning(String size) {
     return '大文件（$size）。请保持此标签页打开,直至上传完成。';
+  }
+
+  @override
+  String get import_dropTitle => '把音频拖到这里';
+
+  @override
+  String get import_needsDescription => '每个音频发送前都需要描述。';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个音频待发送',
+      one: '1 个音频待发送',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return '将 $name 移出列表';
+  }
+
+  @override
+  String get import_descriptionHint => '这个音频讲的是什么，至少 20 个字';
+
+  @override
+  String get import_genreField => '类型和子类别';
+
+  @override
+  String get import_speechField => '说话方式';
+
+  @override
+  String get import_toldByField => '讲述人';
+
+  @override
+  String get import_chooseLater => '稍后选择';
+
+  @override
+  String get import_dropMore => '把更多音频拖到这里';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个音频',
+      one: '1 个音频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      '每个音频都需要描述。没有类型、子类别、说话方式或讲述人时，音频照样上传，并留在「缺少信息」中直到补全。点击「发送」后，音频立即上传。';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '发送 $count 个音频',
+      one: '发送 1 个音频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt => '写下这个音频讲的是什么，至少 20 个字。';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个音频没有描述。',
+      one: '1 个音频没有描述。',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -572,6 +572,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectSettings_teamEmpty => 'لا يوجد أحد في الفريق بعد.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'لا يوجد إنترنت. يظهر الفريق عند اتصالك.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'تعذّر تحميل الفريق.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (أنت)';
   }
@@ -1547,6 +1554,101 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String import_largeFileWarning(String size) {
     return 'ملف كبير ($size). أبقِ هذه التبويبة مفتوحة حتى ينتهي الرفع.';
+  }
+
+  @override
+  String get import_dropTitle => 'اسحب الملفات الصوتية إلى هنا';
+
+  @override
+  String get import_needsDescription =>
+      'يحتاج كل ملف صوتي إلى وصف قبل الإرسال.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملف صوتي للإرسال',
+      many: '$count ملفًا صوتيًا للإرسال',
+      few: '$count ملفات صوتية للإرسال',
+      two: 'ملفان صوتيان للإرسال',
+      one: 'ملف صوتي واحد للإرسال',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'إزالة $name من القائمة';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'عمّ يتحدث هذا الملف الصوتي، في 20 حرفًا على الأقل';
+
+  @override
+  String get import_genreField => 'النوع والفئة الفرعية';
+
+  @override
+  String get import_speechField => 'كيف كان الكلام';
+
+  @override
+  String get import_toldByField => 'من رواه';
+
+  @override
+  String get import_chooseLater => 'اختر لاحقًا';
+
+  @override
+  String get import_dropMore => 'اسحب المزيد من الملفات الصوتية إلى هنا';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملف صوتي',
+      many: '$count ملفًا صوتيًا',
+      few: '$count ملفات صوتية',
+      two: 'ملفان صوتيان',
+      one: 'ملف صوتي واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'يحتاج كل ملف صوتي إلى وصف. من دون النوع أو الفئة الفرعية أو كيف كان الكلام أو من رواه، يُرفع الملف ويبقى في «ينقصه شيء» حتى يكتمل. عند الضغط على «إرسال»، تُرفع الملفات فورًا.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إرسال $count ملف صوتي',
+      many: 'إرسال $count ملفًا صوتيًا',
+      few: 'إرسال $count ملفات صوتية',
+      two: 'إرسال ملفين صوتيين',
+      one: 'إرسال ملف صوتي واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'اكتب عمّ يتحدث هذا الملف الصوتي، في 20 حرفًا على الأقل.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملف صوتي بلا وصف.',
+      many: '$count ملفًا صوتيًا بلا وصف.',
+      few: '$count ملفات صوتية بلا وصف.',
+      two: 'ملفان صوتيان بلا وصف.',
+      one: 'ملف صوتي واحد بلا وصف.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -555,6 +555,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectSettings_teamEmpty => '아직 팀에 아무도 없습니다.';
 
   @override
+  String get projectSettings_teamOffline => '인터넷이 없습니다. 연결하면 팀이 나타납니다.';
+
+  @override
+  String get projectSettings_teamLoadFailed => '팀을 불러오지 못했습니다.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (나)';
   }
@@ -1483,6 +1489,86 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String import_largeFileWarning(String size) {
     return '큰 파일($size). 업로드가 완료될 때까지 이 탭을 열어 두세요.';
+  }
+
+  @override
+  String get import_dropTitle => '오디오를 여기로 끌어다 놓으세요';
+
+  @override
+  String get import_needsDescription => '보내기 전에 오디오마다 설명이 필요합니다.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '보낼 오디오 $count개',
+      one: '보낼 오디오 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return '목록에서 $name 빼기';
+  }
+
+  @override
+  String get import_descriptionHint => '이 오디오가 무엇에 관한 것인지 20자 이상으로';
+
+  @override
+  String get import_genreField => '장르와 하위 분류';
+
+  @override
+  String get import_speechField => '말하기 방식';
+
+  @override
+  String get import_toldByField => '이야기한 사람';
+
+  @override
+  String get import_chooseLater => '나중에 선택';
+
+  @override
+  String get import_dropMore => '오디오를 더 끌어다 놓으세요';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개',
+      one: '오디오 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      '오디오마다 설명이 필요합니다. 장르, 하위 분류, 말하기 방식, 이야기한 사람이 없으면 오디오는 올라가되 다 채울 때까지 «빠진 정보»에 남습니다. «보내기»를 누르면 오디오가 바로 올라갑니다.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개 보내기',
+      one: '오디오 1개 보내기',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt => '이 오디오가 무엇에 관한 것인지 20자 이상 적어 주세요.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개에 설명이 없습니다.',
+      one: '오디오 1개에 설명이 없습니다.',
+    );
+    return '$_temp0';
   }
 
   @override

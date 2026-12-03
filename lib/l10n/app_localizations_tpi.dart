@@ -569,6 +569,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get projectSettings_teamEmpty => 'I no gat man yet long tim.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'Nogat intanet. Tim bai kamap taim yu konek.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'I no inap lodim tim.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (yu)';
   }
@@ -1525,6 +1532,89 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String import_largeFileWarning(String size) {
     return 'Bikpela fail ($size). Larim dispela tab i op inap long aplotim i pinis.';
+  }
+
+  @override
+  String get import_dropTitle => 'Pulim ol audio i kam hia';
+
+  @override
+  String get import_needsDescription =>
+      'Olgeta audio i mas i gat stori bilong en pastaim long salim.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio long salim',
+      one: '1 audio long salim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Rausim $name long lis';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'Dispela audio i toktok long wanem, long 20 leta o moa';
+
+  @override
+  String get import_genreField => 'Kain na liklik kain';
+
+  @override
+  String get import_speechField => 'Tok i bin olsem wanem';
+
+  @override
+  String get import_toldByField => 'Husat i stori';
+
+  @override
+  String get import_chooseLater => 'Makim bihain';
+
+  @override
+  String get import_dropMore => 'Pulim moa audio i kam hia';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio',
+      one: '1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Olgeta audio i mas i gat stori bilong en. Sapos i no gat kain, liklik kain, tok i bin olsem wanem o husat i stori, audio i go antap na i stap long «I no pinis» inap yu pinisim. Taim yu presim «Salim», ol audio i go antap kwiktaim.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salim $count audio',
+      one: 'Salim 1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Raitim dispela audio i toktok long wanem, long 20 leta o moa.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio i no gat stori bilong en.',
+      one: '1 audio i no gat stori bilong en.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -586,6 +586,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get projectSettings_teamEmpty => 'Todavía no hay nadie en el equipo.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'Sin internet. El equipo aparece cuando te conectes.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'No se pudo cargar el equipo.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (usted)';
   }
@@ -1552,6 +1559,89 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String import_largeFileWarning(String size) {
     return 'Archivo grande ($size). Mantén esta pestaña abierta hasta que termine la subida.';
+  }
+
+  @override
+  String get import_dropTitle => 'Arrastra los audios aquí';
+
+  @override
+  String get import_needsDescription =>
+      'Cada audio necesita una descripción antes de enviarlo.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios para enviar',
+      one: '1 audio para enviar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Quitar $name de la lista';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'De qué trata este audio, en al menos 20 letras';
+
+  @override
+  String get import_genreField => 'Género y subcategoría';
+
+  @override
+  String get import_speechField => 'Cómo fue el habla';
+
+  @override
+  String get import_toldByField => 'Quién lo contó';
+
+  @override
+  String get import_chooseLater => 'Elegir después';
+
+  @override
+  String get import_dropMore => 'Arrastra más audios aquí';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios',
+      one: '1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Cada audio necesita una descripción. Sin género, subcategoría, cómo fue el habla o quién lo contó, el audio sube y queda en «Falta algo» hasta completarlo. Al tocar «Enviar», los audios suben en el acto.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enviar $count audios',
+      one: 'Enviar 1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Escribe de qué trata este audio, en al menos 20 letras.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios no tienen descripción.',
+      one: '1 audio no tiene descripción.',
+    );
+    return '$_temp0';
   }
 
   @override
