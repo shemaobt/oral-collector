@@ -2755,7 +2755,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_editTitle => 'Hariri msimulizi';
 
   @override
-  String get storyteller_speakerName => 'Jina la msemaji';
+  String get storyteller_speakerName => 'Jina';
 
   @override
   String get storyteller_sex => 'Jinsia';
@@ -2767,13 +2767,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_sexFemale => 'Mwanamke';
 
   @override
-  String get storyteller_age => 'Umri';
+  String get storyteller_age => 'Umri (si lazima)';
 
   @override
-  String get storyteller_location => 'Mahali';
+  String get storyteller_location => 'Mahali (si lazima)';
 
   @override
-  String get storyteller_dialect => 'Lahaja';
+  String get storyteller_dialect => 'Lahaja (si lazima)';
 
   @override
   String get storyteller_externalAcceptanceTitle =>
@@ -2781,11 +2781,11 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Ninathibitisha kuwa uthibitisho wa kukubaliwa kwa nje umefanyika kwa msemaji huyu.';
+      'Ninathibitisha kwamba mtu huyu alikubali kurekodiwa, kwa fomu iliyosainiwa au kibali kilichotamkwa na kurekodiwa.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Kabla ya kusajili msimulizi, meneja wa mradi lazima apate idhini ya msemaji nje ya programu (kwa mfano, kupitia fomu iliyosainiwa au makubaliano ya mdomo yaliyorekodiwa). Kisanduku hiki kinarekodi kuwa hatua hiyo imekamilika.';
+      'Kabla ya kurekodi, omba kibali cha mtu huyo: fomu iliyosainiwa, au kibali kilichotamkwa kwa sauti na kurekodiwa. Hifadhi rekodi hiyo kwa anayesimamia mradi.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2843,7 +2843,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_reassign => 'Mpangie upya';
 
   @override
-  String get storyteller_ageValidator => 'Weka umri kati ya 1 na 120';
+  String get storyteller_ageValidator => 'Andika umri kati ya 1 na 120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'Jinsi ya kurekodi kibali';
+
+  @override
+  String get storyteller_gotIt => 'Nimeelewa';
+
+  @override
+  String get storyteller_dialectHint => 'Mf.: Kaingang wa Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {

@@ -2758,7 +2758,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyteller_editTitle => 'Edit storyteller';
 
   @override
-  String get storyteller_speakerName => 'Speaker name';
+  String get storyteller_speakerName => 'Name';
 
   @override
   String get storyteller_sex => 'Sex';
@@ -2770,13 +2770,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyteller_sexFemale => 'Female';
 
   @override
-  String get storyteller_age => 'Age';
+  String get storyteller_age => 'Age (optional)';
 
   @override
-  String get storyteller_location => 'Location';
+  String get storyteller_location => 'Place (optional)';
 
   @override
-  String get storyteller_dialect => 'Dialect';
+  String get storyteller_dialect => 'Dialect (optional)';
 
   @override
   String get storyteller_externalAcceptanceTitle =>
@@ -2784,11 +2784,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'I confirm that external acceptance validation has been performed for this speaker.';
+      'I confirm that the person agreed to be recorded, with a signed form or consent spoken and recorded.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Before registering a storyteller, the project manager must obtain the speaker\'s consent outside the app (for example, through a signed release form or recorded verbal agreement). This checkbox records that this step was completed.';
+      'Before recording, ask for the person\'s consent: a signed form, or consent spoken aloud and recorded. Keep that record with whoever looks after the project.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2846,7 +2846,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyteller_reassign => 'Reassign';
 
   @override
-  String get storyteller_ageValidator => 'Enter an age between 1 and 120';
+  String get storyteller_ageValidator => 'Write an age between 1 and 120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'How to record consent';
+
+  @override
+  String get storyteller_gotIt => 'Got it';
+
+  @override
+  String get storyteller_dialectHint => 'E.g. Kaingang from Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {

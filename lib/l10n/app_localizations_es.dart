@@ -2780,7 +2780,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyteller_editTitle => 'Editar narrador';
 
   @override
-  String get storyteller_speakerName => 'Nombre del hablante';
+  String get storyteller_speakerName => 'Nombre';
 
   @override
   String get storyteller_sex => 'Sexo';
@@ -2792,13 +2792,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyteller_sexFemale => 'Femenino';
 
   @override
-  String get storyteller_age => 'Edad';
+  String get storyteller_age => 'Edad (opcional)';
 
   @override
-  String get storyteller_location => 'Ubicación';
+  String get storyteller_location => 'Lugar (opcional)';
 
   @override
-  String get storyteller_dialect => 'Dialecto';
+  String get storyteller_dialect => 'Dialecto (opcional)';
 
   @override
   String get storyteller_externalAcceptanceTitle =>
@@ -2806,11 +2806,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Confirmo que se ha realizado la validación de aceptación externa para este hablante.';
+      'Confirmo que la persona aceptó ser grabada, con un formulario firmado o su consentimiento dicho y grabado.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Antes de registrar un narrador, el gerente del proyecto debe obtener el consentimiento del hablante fuera de la aplicación (por ejemplo, mediante un formulario firmado o un acuerdo verbal grabado). Esta casilla registra que ese paso se completó.';
+      'Antes de grabar, pida el consentimiento de la persona: un formulario firmado, o el consentimiento dicho en voz alta y grabado. Guarde ese registro con quien cuida el proyecto.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2868,7 +2868,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyteller_reassign => 'Reasignar';
 
   @override
-  String get storyteller_ageValidator => 'Introduce una edad entre 1 y 120';
+  String get storyteller_ageValidator => 'Escriba una edad entre 1 y 120.';
+
+  @override
+  String get storyteller_howToRecordConsent =>
+      'Cómo registrar el consentimiento';
+
+  @override
+  String get storyteller_gotIt => 'Entendido';
+
+  @override
+  String get storyteller_dialectHint => 'Ej.: Kaingang de Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {
