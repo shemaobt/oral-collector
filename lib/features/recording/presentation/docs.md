@@ -349,10 +349,7 @@ Path: @/lib/features/recording/presentation
   ([./widgets/complete_ficha_sheet.dart](widgets/complete_ficha_sheet.dart)) in
   a modal bottom sheet; `_onFichaStep` routes each step to the existing editor
   (`_classifyRecording`, `_openEditDetails`, or the new `_pickStoryteller`,
-  which now owns opening `showStorytellerPickerSheet` directly — the section
-  widget takes an `onEditStoryteller` callback instead of building its own
-  picker call, so the sheet and the section's "assign"/"reassign" controls
-  share one entry point). The step list itself is frozen at open time so the
+  which now owns opening `showStorytellerPickerSheet`). The step list itself is frozen at open time so the
   sheet's ordering never reshuffles under the user's finger; only which steps
   count as *resolved* is recomputed, by a `Consumer` that re-reads
   `recordingDetailProvider` and diffs against the frozen list on every
