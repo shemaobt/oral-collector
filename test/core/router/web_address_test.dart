@@ -479,6 +479,59 @@ void main() {
     expect(addressOf(app), '/project/p1/settings');
   });
 
+  group('the storytellers list pins its foot', () {
+    Future<void> pump(WidgetTester tester, {required double width}) async {
+      await _pumpWeb(
+        tester,
+        at: '/project/p1/storytellers',
+        overrides: [
+          projectStorytellersNotifierProvider.overrideWith(_Server.new),
+          projectRepositoryProvider.overrideWithValue(_LoadedProject()),
+        ],
+      );
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      await settle(tester);
+    }
+
+    testWidgets('under 1024 the bottom bar is gone, and back with the page', (
+      tester,
+    ) async {
+      await pump(tester, width: 600);
+      expect(find.byType(FloatingNavBar), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await settle(tester);
+      expect(find.byType(FloatingNavBar), findsOneWidget);
+    });
+
+    testWidgets('from 1024 the menu stays', (tester) async {
+      await pump(tester, width: 1280);
+      expect(find.byType(WebSidebar), findsOneWidget);
+      expect(find.byType(FloatingNavBar), findsNothing);
+    });
+
+    testWidgets('a list left behind another tab does not hide the bar', (
+      tester,
+    ) async {
+      await pump(tester, width: 1280);
+      await tester.tap(
+        find.ancestor(
+          of: find.descendant(
+            of: find.byType(WebSidebar),
+            matching: find.text('Recordings'),
+          ),
+          matching: find.byType(Pressable),
+        ),
+      );
+      await settle(tester);
+
+      tester.view.physicalSize = const Size(600, 900);
+      await settle(tester);
+      expect(find.byType(FloatingNavBar), findsOneWidget);
+    });
+  });
+
   testWidgets('a list left behind another tab shows its project on return', (
     tester,
   ) async {

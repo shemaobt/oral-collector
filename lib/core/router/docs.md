@@ -49,7 +49,7 @@ Path: @/lib/core/router
   returns to the branch's last screen, or to its first when the tab is already
   in use. On a device the Record tab is the exception: it pushes `/record-flow`
   outside the shell; on the web it is `goBranch`, and the shell hides the bar
-  on `/record` and `/quick-record`.
+  on `/record` and `/quick-record`, and while a `PinnedFoot` screen is shown.
 - **A tab's screen outlives its visit, so it refreshes on return.** The shell
   counts the entries into each tab (`TabVisits`), whether by a tap or by a `go`
   that lands in another tab (a save goes to `/home`). Home, Recordings

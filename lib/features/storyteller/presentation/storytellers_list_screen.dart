@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/arrive.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/pinned_foot.dart';
 import '../../../shared/widgets/row_group.dart';
 import '../../../shared/widgets/screen_foot.dart';
 import '../../../shared/widgets/screen_header.dart';
@@ -115,31 +116,33 @@ class _StorytellersListScreenState
 
     return UpdatingLine(
       checking: state.isLoading && held.isNotEmpty,
-      child: Scaffold(
-        appBar: ScreenHeader(
-          title: l10n.storyteller_title,
-          onBack: () =>
-              popOrGo(context, '/project/${widget.projectId}/settings'),
-        ),
-        body: Column(
-          children: [
-            Expanded(
-              child: _body(context, held, state.isLoading || !own, l10n),
-            ),
-            ScreenFoot(
-              children: [
-                AppButton(
-                  label: l10n.storyteller_createTitle,
-                  sign: Sign.plus,
-                  onPressed: () => openScreen<void>(
-                    context,
-                    ref,
-                    '/project/${widget.projectId}/storytellers/new',
+      child: PinnedFoot(
+        child: Scaffold(
+          appBar: ScreenHeader(
+            title: l10n.storyteller_title,
+            onBack: () =>
+                popOrGo(context, '/project/${widget.projectId}/settings'),
+          ),
+          body: Column(
+            children: [
+              Expanded(
+                child: _body(context, held, state.isLoading || !own, l10n),
+              ),
+              ScreenFoot(
+                children: [
+                  AppButton(
+                    label: l10n.storyteller_createTitle,
+                    sign: Sign.plus,
+                    onPressed: () => openScreen<void>(
+                      context,
+                      ref,
+                      '/project/${widget.projectId}/storytellers/new',
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
