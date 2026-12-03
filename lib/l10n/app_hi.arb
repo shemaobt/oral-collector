@@ -483,7 +483,6 @@
   "profile_account": "खाता",
   "profile_logOut": "लॉग आउट",
   "profile_deleteAccount": "खाता हटाएं",
-  "profile_deleteAccountConfirm": "हटाने की पुष्टि करें",
   "profile_deleteAccountTitle": "अपना खाता हटाएं?",
   "profile_deleteAccountFailed": "खाता नहीं हटाया जा सका। फिर से कोशिश करें।",
   "profile_deleteAccountWarning": "यह क्रिया स्थायी है और इसे पूर्ववत नहीं किया जा सकता। आपका खाता हटा दिया जाएगा, लेकिन आपकी अपलोड की गई रिकॉर्डिंग भाषा परियोजनाओं के लिए संरक्षित रहेंगी।",

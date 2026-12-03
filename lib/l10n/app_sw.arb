@@ -483,7 +483,6 @@
   "profile_account": "Akaunti",
   "profile_logOut": "Ondoka",
   "profile_deleteAccount": "Futa akaunti",
-  "profile_deleteAccountConfirm": "Thibitisha Kufuta",
   "profile_deleteAccountTitle": "Futa akaunti yako?",
   "profile_deleteAccountFailed": "Imeshindwa kufuta akaunti. Jaribu tena.",
   "profile_deleteAccountWarning": "Kitendo hiki ni cha kudumu na hakiwezi kutenduliwa. Akaunti yako itafutwa, lakini rekodi zako zilizopakiwa zitahifadhiwa kwa miradi ya lugha.",

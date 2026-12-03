@@ -1565,9 +1565,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_deleteAccount => '删除账户';
 
   @override
-  String get profile_deleteAccountConfirm => '确认删除';
-
-  @override
   String get profile_deleteAccountTitle => '删除您的账户？';
 
   @override

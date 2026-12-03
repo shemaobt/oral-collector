@@ -1646,9 +1646,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profile_deleteAccount => 'Eliminar cuenta';
 
   @override
-  String get profile_deleteAccountConfirm => 'Confirmar Eliminación';
-
-  @override
   String get profile_deleteAccountTitle => '¿Eliminar tu cuenta?';
 
   @override

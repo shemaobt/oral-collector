@@ -1616,9 +1616,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_deleteAccount => 'Hapus akun';
 
   @override
-  String get profile_deleteAccountConfirm => 'Konfirmasi Penghapusan';
-
-  @override
   String get profile_deleteAccountTitle => 'Hapus akun Anda?';
 
   @override

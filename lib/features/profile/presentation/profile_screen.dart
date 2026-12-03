@@ -3,7 +3,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -33,6 +32,7 @@ import '../../sync/presentation/notifiers/sync_state.dart';
 import 'notifiers/profile_notifier.dart';
 import 'widgets/account_group.dart';
 import 'widgets/clear_cache_notice.dart';
+import 'widgets/delete_account_question.dart';
 import 'widgets/device_group.dart';
 import 'widgets/device_space_group.dart';
 import 'widgets/edit_name_question.dart';
@@ -185,7 +185,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
     final accountSection = AccountGroup(
       onSignOut: () => signOut(context, ref),
-      onDeleteAccount: () => _showDeleteAccountDialog(context),
+      onDeleteAccount: () => deleteAccount(context, ref),
     );
 
     final onPhone = !ref.watch(isWebPlatformProvider);
@@ -284,86 +284,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         },
       ),
     );
-  }
-
-  Future<void> _showDeleteAccountDialog(BuildContext context) async {
-    if (refusedWhileRecording(context, ref)) return;
-    final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.profile_deleteAccount),
-        content: Text(l10n.profile_deleteAccountWarning),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: colors.error),
-            child: Text(l10n.profile_deleteAccountConfirm),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !context.mounted) return;
-
-    final router = GoRouter.of(context);
-    final controller = TextEditingController();
-    final finalConfirm = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          title: Text(l10n.profile_deleteAccountConfirm),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.profile_typeDelete(l10n.profile_typeDeleteWord)),
-              const SizedBox(height: SpacingScale.s12),
-              TextField(
-                controller: controller,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: l10n.profile_typeDeleteWord,
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l10n.common_cancel),
-            ),
-            FilledButton(
-              onPressed: () {
-                final expected = l10n.profile_typeDeleteWord.toUpperCase();
-                if (controller.text.trim().toUpperCase() == expected) {
-                  Navigator.of(ctx).pop(true);
-                }
-              },
-              style: FilledButton.styleFrom(backgroundColor: colors.error),
-              child: Text(l10n.common_delete),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (finalConfirm != true || !context.mounted) return;
-    final notice = quickNoticeOf(context);
-    if (await ref.read(authNotifierProvider.notifier).deleteAccount()) {
-      router.go('/login');
-    } else {
-      notice.show(
-        l10n.profile_deleteAccountFailed,
-        tone: QuickNoticeTone.failed,
-      );
-    }
   }
 
   Future<void> _showClearCacheConfirmation(BuildContext context) async {

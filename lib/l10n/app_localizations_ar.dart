@@ -1640,9 +1640,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_deleteAccount => 'حذف الحساب';
 
   @override
-  String get profile_deleteAccountConfirm => 'تأكيد الحذف';
-
-  @override
   String get profile_deleteAccountTitle => 'حذف حسابك؟';
 
   @override

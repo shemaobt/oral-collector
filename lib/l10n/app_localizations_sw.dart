@@ -1636,9 +1636,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_deleteAccount => 'Futa akaunti';
 
   @override
-  String get profile_deleteAccountConfirm => 'Thibitisha Kufuta';
-
-  @override
   String get profile_deleteAccountTitle => 'Futa akaunti yako?';
 
   @override

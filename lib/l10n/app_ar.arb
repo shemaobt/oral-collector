@@ -483,7 +483,6 @@
   "profile_account": "الحساب",
   "profile_logOut": "تسجيل الخروج",
   "profile_deleteAccount": "حذف الحساب",
-  "profile_deleteAccountConfirm": "تأكيد الحذف",
   "profile_deleteAccountTitle": "حذف حسابك؟",
   "profile_deleteAccountFailed": "تعذّر حذف الحساب. حاول مرة أخرى.",
   "profile_deleteAccountWarning": "هذا الإجراء دائم ولا يمكن التراجع عنه. سيتم حذف حسابك، لكن تسجيلاتك المرفوعة ستبقى محفوظة لمشاريع اللغات.",
