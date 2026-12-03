@@ -994,13 +994,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'O envio parou após várias tentativas. Você pode tentar de novo.';
 
   @override
-  String get recording_uploadStoppedNoNetwork => 'Faltou internet.';
-
-  @override
-  String get recording_uploadStoppedProjectRefused =>
-      'O projeto não deixou enviar.';
-
-  @override
   String get recording_fileMissingMessage =>
       'O arquivo de áudio desta gravação não está mais neste aparelho, então ela não pode ser enviada.';
 

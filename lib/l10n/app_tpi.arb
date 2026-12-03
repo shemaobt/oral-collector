@@ -298,8 +298,6 @@
   "recording_metadataSyncConflict": "Senis i no orait: narapela rekoding i gat dispela nem pinis",
   "recording_metadataSyncExhausted": "Senis i no go — senisim gen bilong traim gen",
   "recording_uploadExhaustedMessage": "Salim i stop bihain long planti traim. Yu inap traim gen.",
-  "recording_uploadStoppedNoNetwork": "I no gat intanet.",
-  "recording_uploadStoppedProjectRefused": "Projek i no larim yu salim.",
   "recording_fileMissingMessage": "Odio fail bilong dispela rekod i no stap moa long dispela masin, olsem na yu no inap salim.",
   "recording_duplicateTitleTitle": "Nem i stap pinis",
   "recording_duplicateTitleMessage": "Wanpela odio wantaim nem \"{title}\" i stap pinis long dispela projek. Makim narapela nem.",

@@ -6,7 +6,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/upload_refusal.dart';
-import '../../domain/upload_stop_cause.dart';
 import 'recording_action_banner.dart';
 
 /// Everything that explains a blocked upload, stacked in a fixed order.
@@ -63,16 +62,6 @@ class RecordingUploadBanners extends StatelessWidget {
         : l10n.recording_uploadRefusedEditMessage(reason);
   }
 
-  String _exhaustedMessage(AppLocalizations l10n) {
-    final why = switch (recording.uploadStopCause) {
-      UploadStopCause.noNetwork => l10n.recording_uploadStoppedNoNetwork,
-      UploadStopCause.projectRefused =>
-        l10n.recording_uploadStoppedProjectRefused,
-      UploadStopCause.other || null => null,
-    };
-    return [l10n.recording_uploadExhaustedMessage, ?why].join('\n');
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -119,7 +108,7 @@ class RecordingUploadBanners extends StatelessWidget {
       if (recording.uploadStatus == 'failed_exhausted')
         banner(
           icon: LucideIcons.alertOctagon,
-          message: _exhaustedMessage(l10n),
+          message: l10n.recording_uploadExhaustedMessage,
           actionLabel: l10n.detail_retry,
           onAction: onRetryUpload,
         ),

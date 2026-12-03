@@ -1004,14 +1004,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'envoi s\'est arrêté après plusieurs tentatives. Vous pouvez réessayer.';
 
   @override
-  String get recording_uploadStoppedNoNetwork =>
-      'Il n\'y avait pas d\'internet.';
-
-  @override
-  String get recording_uploadStoppedProjectRefused =>
-      'Le projet n\'a pas permis de l\'envoyer.';
-
-  @override
   String get recording_fileMissingMessage =>
       'Le fichier audio de cet enregistrement n\'est plus sur cet appareil, il ne peut donc pas être envoyé.';
 

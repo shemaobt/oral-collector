@@ -10,7 +10,6 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
-import 'package:oral_collector/features/recording/domain/upload_stop_cause.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_action_banner.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_upload_banners.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -18,7 +17,6 @@ import 'package:oral_collector/l10n/app_localizations.dart';
 LocalRecordingEntity _makeRecording({
   String uploadStatus = 'local',
   String? secondaryGenreId,
-  UploadStopCause? uploadStopCause,
 }) => LocalRecordingEntity(
   id: 'rec-1',
   projectId: 'proj-1',
@@ -40,7 +38,6 @@ LocalRecordingEntity _makeRecording({
   retryCount: 0,
   resumableSessionUri: null,
   uploadedBytes: 0,
-  uploadStopCause: uploadStopCause,
 );
 
 Widget _harness(
@@ -88,74 +85,6 @@ void main() {
       findsOneWidget,
     );
     expect(_actionLabels(tester), ['Retry']);
-  });
-
-  for (final (cause, why) in [
-    (UploadStopCause.noNetwork, 'There was no internet.'),
-    (UploadStopCause.projectRefused, 'The project did not let it be sent.'),
-  ]) {
-    testWidgets('an upload stopped by ${cause.name} says why, under the stop', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _harness(
-          _makeRecording(
-            uploadStatus: 'failed_exhausted',
-            uploadStopCause: cause,
-          ),
-        ),
-      );
-
-      expect(
-        find.text(
-          'The upload stopped after several attempts. You can try again.\n'
-          '$why',
-        ),
-        findsOneWidget,
-      );
-      expect(_actionLabels(tester), ['Retry']);
-    });
-  }
-
-  testWidgets('an upload stopped for any other cause says only that it '
-      'stopped', (tester) async {
-    await tester.pumpWidget(
-      _harness(
-        _makeRecording(
-          uploadStatus: 'failed_exhausted',
-          uploadStopCause: UploadStopCause.other,
-        ),
-      ),
-    );
-
-    expect(
-      find.text(
-        'The upload stopped after several attempts. You can try again.',
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('a notice that says its own reason says no cause', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _harness(
-        _makeRecording(
-          uploadStatus: 'failed_missing_file',
-          uploadStopCause: UploadStopCause.noNetwork,
-        ),
-      ),
-    );
-
-    expect(
-      find.text(
-        'The audio file for this recording is no longer on this device, so '
-        'it can\'t be uploaded.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.textContaining('There was no internet.'), findsNothing);
   });
 
   testWidgets('tapping retry on an exhausted upload requeues it', (

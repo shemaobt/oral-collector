@@ -998,13 +998,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'La subida se detuvo tras varios intentos. Puedes volver a intentarlo.';
 
   @override
-  String get recording_uploadStoppedNoNetwork => 'Faltó internet.';
-
-  @override
-  String get recording_uploadStoppedProjectRefused =>
-      'El proyecto no dejó enviarla.';
-
-  @override
   String get recording_fileMissingMessage =>
       'El archivo de audio de esta grabación ya no está en este dispositivo, así que no se puede subir.';
 

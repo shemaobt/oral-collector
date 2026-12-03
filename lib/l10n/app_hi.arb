@@ -298,8 +298,6 @@
   "recording_metadataSyncConflict": "संपादन अस्वीकृत: इस शीर्षक वाली दूसरी रिकॉर्डिंग पहले से मौजूद है",
   "recording_metadataSyncExhausted": "संपादन नहीं भेजा गया — फिर से कोशिश करने के लिए दोबारा संपादित करें",
   "recording_uploadExhaustedMessage": "कई प्रयासों के बाद अपलोड रुक गया। आप फिर से कोशिश कर सकते हैं।",
-  "recording_uploadStoppedNoNetwork": "इंटरनेट नहीं था।",
-  "recording_uploadStoppedProjectRefused": "प्रोजेक्ट ने इसे भेजने नहीं दिया।",
   "recording_fileMissingMessage": "इस रिकॉर्डिंग की ऑडियो फ़ाइल अब इस डिवाइस पर नहीं है, इसलिए इसे अपलोड नहीं किया जा सकता।",
   "recording_duplicateTitleTitle": "नाम पहले से उपयोग में है",
   "recording_duplicateTitleMessage": "इस प्रोजेक्ट में \"{title}\" नाम का ऑडियो पहले से मौजूद है। दूसरा नाम चुनें।",

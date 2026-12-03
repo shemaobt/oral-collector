@@ -302,8 +302,6 @@
   "recording_metadataSyncConflict": "Edição recusada: outra gravação já tem este título",
   "recording_metadataSyncExhausted": "Edição não enviada — edite de novo para tentar",
   "recording_uploadExhaustedMessage": "O envio parou após várias tentativas. Você pode tentar de novo.",
-  "recording_uploadStoppedNoNetwork": "Faltou internet.",
-  "recording_uploadStoppedProjectRefused": "O projeto não deixou enviar.",
   "recording_fileMissingMessage": "O arquivo de áudio desta gravação não está mais neste aparelho, então ela não pode ser enviada.",
   "recording_duplicateTitleTitle": "Nome já utilizado",
   "recording_duplicateTitleMessage": "Já existe um áudio chamado \"{title}\" neste projeto. Escolha outro nome.",

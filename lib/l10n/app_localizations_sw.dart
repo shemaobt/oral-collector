@@ -997,13 +997,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Upakiaji ulisimama baada ya majaribio kadhaa. Unaweza kujaribu tena.';
 
   @override
-  String get recording_uploadStoppedNoNetwork => 'Hapakuwa na intaneti.';
-
-  @override
-  String get recording_uploadStoppedProjectRefused =>
-      'Mradi haukuruhusu kutumwa.';
-
-  @override
   String get recording_fileMissingMessage =>
       'Faili ya sauti ya rekodi hii haipo tena kwenye kifaa hiki, kwa hivyo haiwezi kupakiwa.';
 

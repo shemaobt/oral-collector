@@ -989,13 +989,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The upload stopped after several attempts. You can try again.';
 
   @override
-  String get recording_uploadStoppedNoNetwork => 'There was no internet.';
-
-  @override
-  String get recording_uploadStoppedProjectRefused =>
-      'The project did not let it be sent.';
-
-  @override
   String get recording_fileMissingMessage =>
       'The audio file for this recording is no longer on this device, so it can\'t be uploaded.';
 

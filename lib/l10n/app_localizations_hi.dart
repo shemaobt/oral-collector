@@ -983,13 +983,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'कई प्रयासों के बाद अपलोड रुक गया। आप फिर से कोशिश कर सकते हैं।';
 
   @override
-  String get recording_uploadStoppedNoNetwork => 'इंटरनेट नहीं था।';
-
-  @override
-  String get recording_uploadStoppedProjectRefused =>
-      'प्रोजेक्ट ने इसे भेजने नहीं दिया।';
-
-  @override
   String get recording_fileMissingMessage =>
       'इस रिकॉर्डिंग की ऑडियो फ़ाइल अब इस डिवाइस पर नहीं है, इसलिए इसे अपलोड नहीं किया जा सकता।';
 

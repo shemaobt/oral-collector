@@ -319,8 +319,6 @@
   "recording_metadataSyncConflict": "编辑被拒绝：已有其他录音使用此标题",
   "recording_metadataSyncExhausted": "编辑未发送 — 再次编辑以重试",
   "recording_uploadExhaustedMessage": "多次尝试后上传已停止。你可以重试。",
-  "recording_uploadStoppedNoNetwork": "没有网络。",
-  "recording_uploadStoppedProjectRefused": "项目不允许发送。",
   "recording_fileMissingMessage": "这段录音的音频文件已不在本设备上，因此无法上传。",
   "recording_duplicateTitleTitle": "名称已被使用",
   "recording_duplicateTitleMessage": "此项目中已存在名为“{title}”的音频。请另选一个名称。",
