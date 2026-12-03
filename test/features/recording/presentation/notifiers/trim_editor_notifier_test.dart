@@ -326,6 +326,82 @@ void main() {
       expect(stateOf(c).excludedSegments, isEmpty);
     });
 
+    Future<ProviderContainer> opened(Duration total) async {
+      await seed();
+      final c = makeContainer();
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c).completeLoad(totalDuration: total);
+      return c;
+    }
+
+    List<(int, int)> keptOf(ProviderContainer c) => [
+      for (final part in stateOf(c).keptParts)
+        (
+          stateOf(c).partStart(part).inSeconds,
+          stateOf(c).partEnd(part).inSeconds,
+        ),
+    ];
+
+    test('a part taken out stays out when an earlier division is taken '
+        'back', () async {
+      final c = await opened(const Duration(minutes: 3));
+      notifierOf(c)
+        ..divideAt(const Duration(minutes: 1))
+        ..divideAt(const Duration(minutes: 2))
+        ..toggleExclude(2);
+
+      notifierOf(c).setSplitPoints(stateOf(c).splitPoints.sublist(1));
+
+      expect(stateOf(c).segmentCount, 2);
+      expect(keptOf(c), [(0, 120)]);
+    });
+
+    test('taking back an earlier division leaves the same part out', () async {
+      final c = await opened(const Duration(minutes: 4));
+      notifierOf(c)
+        ..divideAt(const Duration(minutes: 1))
+        ..divideAt(const Duration(minutes: 2))
+        ..divideAt(const Duration(minutes: 3))
+        ..toggleExclude(2);
+
+      notifierOf(c).setSplitPoints(stateOf(c).splitPoints.sublist(1));
+
+      expect(keptOf(c), [(0, 120), (180, 240)]);
+    });
+
+    test('«Desfazer a última» takes back the last division, and the part '
+        'taken out after it no longer exists', () async {
+      final c = await opened(const Duration(minutes: 3, seconds: 12));
+      notifierOf(c)
+        ..divideAt(const Duration(minutes: 1, seconds: 12))
+        ..divideAt(const Duration(minutes: 2, seconds: 5))
+        ..toggleExclude(2);
+
+      notifierOf(c).undoLastDivision();
+
+      expect(keptOf(c), [(0, 72), (72, 192)]);
+    });
+
+    test('«Dividir aqui» 100 ms from a division adds nothing', () async {
+      final c = await opened(const Duration(minutes: 3));
+      notifierOf(c).divideAt(const Duration(milliseconds: 48100));
+
+      expect(stateOf(c).canDivideAt(const Duration(seconds: 48)), isFalse);
+      notifierOf(c).divideAt(const Duration(seconds: 48));
+
+      expect(stateOf(c).segmentCount, 2);
+    });
+
+    test('«Dividir aqui» adds nothing outside what «Cortar» keeps', () async {
+      final c = await opened(const Duration(minutes: 3));
+      notifierOf(c)
+        ..setStart(12 / 180)
+        ..divideAt(const Duration(seconds: 5))
+        ..divideAt(const Duration(milliseconds: 12100));
+
+      expect(stateOf(c).segmentCount, 1);
+    });
+
     test('toggleExclude refuses to exclude the last kept segment', () async {
       await seed();
       final c = makeContainer();

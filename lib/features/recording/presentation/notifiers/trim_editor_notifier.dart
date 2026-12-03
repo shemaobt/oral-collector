@@ -159,8 +159,6 @@ class TrimEditorNotifier
   }
 
   void setSplitPoints(List<double> points) {
-    final newSegCount = points.length + 1;
-    final pruned = state.excludedSegments.where((i) => i < newSegCount).toSet();
     final previousBoundaries = state.boundaries;
     final newBoundaries = [
       0.0,
@@ -169,7 +167,11 @@ class TrimEditorNotifier
     ];
     state = state.copyWith(
       splitPoints: points,
-      excludedSegments: pruned,
+      excludedSegments: remapExcludedSegments(
+        state.excludedSegments,
+        previousBoundaries,
+        newBoundaries,
+      ),
       segGenreBySig: remapTaxonomyBySig(
         state.segGenreBySig,
         previousBoundaries,
@@ -186,6 +188,19 @@ class TrimEditorNotifier
         newBoundaries,
       ),
     );
+  }
+
+  void divideAt(Duration playhead) {
+    if (!state.canDivideAt(playhead)) return;
+    setSplitPoints([
+      ...state.splitPoints,
+      playhead.inMilliseconds / state.totalDuration.inMilliseconds,
+    ]);
+  }
+
+  void undoLastDivision() {
+    if (state.splitPoints.isEmpty) return;
+    setSplitPoints(state.splitPoints.sublist(0, state.splitPoints.length - 1));
   }
 
   /// Returns false when the "at least one segment" guard blocks the exclusion

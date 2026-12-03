@@ -114,6 +114,17 @@ class TrimEditorState {
     );
   }
 
+  bool canDivideAt(Duration playhead) {
+    final at = playhead.inMilliseconds / totalDuration.inMilliseconds;
+    final gap = minSplitGapFraction(totalDuration);
+    return at >= startFraction + gap &&
+        at <= endFraction - gap &&
+        boundaryPointsOf(
+          splitPoints,
+          excludedRanges,
+        ).every((point) => (point - at).abs() >= gap);
+  }
+
   List<KeptPart> get _keptStretches => keptParts.fold([], (joined, part) {
     if (joined.isNotEmpty && joined.last.endFraction == part.startFraction) {
       final last = joined.removeLast();
@@ -236,6 +247,28 @@ String _sig(double midpointFraction) => midpointFraction.toStringAsFixed(6);
 /// Ceiling on how far a segment midpoint may travel and still keep its
 /// overrides, for segmentations coarse enough that half a segment is wider.
 const double _maxRemapDistance = 0.02;
+
+Set<int> remapExcludedSegments(
+  Set<int> previous,
+  List<double> previousBoundaries,
+  List<double> newBoundaries,
+) {
+  final kept = remapTaxonomyBySig(
+    {
+      for (final i in previous)
+        _sig((previousBoundaries[i] + previousBoundaries[i + 1]) / 2.0): null,
+    },
+    previousBoundaries,
+    newBoundaries,
+  );
+  return {
+    for (var j = 0; j < newBoundaries.length - 1; j++)
+      if (kept.containsKey(
+        _sig((newBoundaries[j] + newBoundaries[j + 1]) / 2.0),
+      ))
+        j,
+  };
+}
 
 /// Remaps per-segment taxonomy overrides from the old segmentation onto the new
 /// one by nearest segment midpoint. Used when split points change so a small
