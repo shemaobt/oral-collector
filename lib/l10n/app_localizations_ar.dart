@@ -532,6 +532,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectSettings_updated => 'تم تحديث المشروع';
 
   @override
+  String get projectSettings_edit => 'تعديل';
+
+  @override
+  String get projectSettings_editTitle => 'تعديل المشروع';
+
+  @override
+  String get projectSettings_saveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
   String get projectSettings_team => 'الفريق';
 
   @override
@@ -610,6 +619,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_editDetails => 'تعديل التفاصيل';
+
+  @override
+  String get recording_editAudio => 'تعديل الصوت';
 
   @override
   String get recording_saveChanges => 'حفظ التغييرات';
@@ -1141,6 +1153,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_lookCloserGroup => 'عرض الموجة عن قرب';
+
+  @override
+  String trim_cutStart(String time) {
+    return 'البداية $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'يبقى $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'النهاية $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => 'اسحب القرصين لحذف البداية أو النهاية.';
+
+  @override
+  String get trim_cutStartDisc => 'البداية: اسحب لحذف البداية';
+
+  @override
+  String get trim_cutEndDisc => 'النهاية: اسحب لحذف النهاية';
 
   @override
   String trim_recordedOn(String date) {

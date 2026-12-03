@@ -19,10 +19,9 @@ const Key kExcludeRangeDiscKey = Key('exclude_range_disc');
 
 const double kExcludeRangeHandleWidth = 48.0;
 const double kExcludeRangeDiscReach = 26.0;
-
-const double _lineWidth = 3.0;
-const double _discSize = 28.0;
-const double _touchSize = 44.0;
+const double kRangeLineWidth = 3.0;
+const double kRangeDiscSize = 28.0;
+const double kRangeTouchSize = 44.0;
 
 class ExcludeRangeEditing {
   const ExcludeRangeEditing({required this.draft, required this.onChanged});
@@ -121,6 +120,37 @@ class _ExcludeRangeHandlesState extends State<ExcludeRangeHandles> {
   }
 }
 
+class RangeDisc extends StatelessWidget {
+  const RangeDisc({super.key, required this.turns});
+
+  final double turns;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return SizedBox.square(
+      dimension: kRangeDiscSize,
+      child: CustomPaint(
+        painter: HandCutDiscPainter(
+          fill: colors.accent,
+          shadow: PrintedShadows.of(context).tile,
+        ),
+        child: Center(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: BrushSign(
+              Sign.next,
+              size: kRangeDiscSize * 0.46,
+              color: colors.card,
+              turns: turns,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Handle extends StatelessWidget {
   const _Handle({
     required this.handleKey,
@@ -176,7 +206,7 @@ class _Handle extends StatelessWidget {
                 Expanded(
                   child: Center(
                     child: SizedBox(
-                      width: _lineWidth,
+                      width: kRangeLineWidth,
                       height: double.infinity,
                       child: ColoredBox(
                         key: kExcludeRangeLineKey,
@@ -192,29 +222,9 @@ class _Handle extends StatelessWidget {
               left: 0,
               right: 0,
               bottom: 0,
-              height: _touchSize,
+              height: kRangeTouchSize,
               child: Center(
-                child: SizedBox.square(
-                  key: kExcludeRangeDiscKey,
-                  dimension: _discSize,
-                  child: CustomPaint(
-                    painter: HandCutDiscPainter(
-                      fill: colors.accent,
-                      shadow: PrintedShadows.of(context).tile,
-                    ),
-                    child: Center(
-                      child: Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: BrushSign(
-                          Sign.next,
-                          size: _discSize * 0.46,
-                          color: colors.card,
-                          turns: turns,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                child: RangeDisc(key: kExcludeRangeDiscKey, turns: turns),
               ),
             ),
           ],

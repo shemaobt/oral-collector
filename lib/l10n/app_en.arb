@@ -216,6 +216,9 @@
   "projectSettings_saving": "Saving...",
   "projectSettings_saveChanges": "Save Changes",
   "projectSettings_updated": "Project updated",
+  "projectSettings_edit": "Edit",
+  "projectSettings_editTitle": "Edit project",
+  "projectSettings_saveFailed": "Could not save. Try again.",
   "projectSettings_team": "Team",
   "projectSettings_removeMember": "Remove Member",
   "projectSettings_removeMemberConfirm": "Remove {name} from this project?",
@@ -255,6 +258,7 @@
   "recording_title": "Title",
   "recording_description": "Description",
   "recording_editDetails": "Edit details",
+  "recording_editAudio": "Edit audio",
   "recording_saveChanges": "Save changes",
   "recording_saveRecording": "Save Recording",
   "recording_recordAgain": "Record Again",
@@ -555,6 +559,33 @@
   "trim_listen": "Listen",
   "trim_lookCloser": "Look closer",
   "trim_lookCloserGroup": "Look at the wave closer",
+  "trim_cutStart": "Start {time}",
+  "@trim_cutStart": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trim_cutKeeps": "Keeps {time}",
+  "@trim_cutKeeps": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trim_cutEnd": "End {time}",
+  "@trim_cutEnd": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trim_cutEndsHint": "Drag the discs to take off the start or the end.",
+  "trim_cutStartDisc": "Start: drag to take off the start",
+  "trim_cutEndDisc": "End: drag to take off the end",
   "trim_recordedOn": "recorded on {date}",
   "@trim_recordedOn": {
     "placeholders": {
