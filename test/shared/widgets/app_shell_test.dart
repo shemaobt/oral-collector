@@ -72,15 +72,15 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
   Future<Discarded?> discardRecording() async {
     _discardCallCount++;
     state = const RecordingState();
-    return (sessionId: 'sess-1', newPart: newPart);
+    return (sessionId: 'sess-1', newPart: _newPart);
   }
 
-  bool newPart = false;
-  final newPartGivenBack = <String>[];
+  bool _newPart = false;
+  final _newPartGivenBack = <String>[];
 
   @override
   Future<bool> giveBackNewPart(String sessionId) async {
-    newPartGivenBack.add(sessionId);
+    _newPartGivenBack.add(sessionId);
     return true;
   }
 
@@ -1490,7 +1490,7 @@ void main() {
 
     testWidgets('«Discard» while going on from a finished recording says «New '
         'part discarded», and «Undo» gives that part back', (tester) async {
-      rec.newPart = true;
+      rec._newPart = true;
       await minimisedAt(tester, '/home');
       await openRecordingScreen(tester);
 
@@ -1500,7 +1500,7 @@ void main() {
       await tester.tap(find.text('Undo'));
       await settle(tester);
 
-      expect(rec.newPartGivenBack, ['sess-1']);
+      expect(rec._newPartGivenBack, ['sess-1']);
       expect(find.text('Who told it?'), findsNothing);
     });
 
