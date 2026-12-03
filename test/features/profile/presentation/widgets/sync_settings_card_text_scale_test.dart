@@ -33,8 +33,6 @@ Future<void> _pump(WidgetTester tester, double scale) async {
         syncState: _syncState,
         theme: ThemeData.light(),
         colors: AppColors.light,
-        onSyncNow: () {},
-        onWifiOnlyChanged: (_) {},
         onAutoRemoveChanged: (_) {},
         onClearCache: () {},
       ),

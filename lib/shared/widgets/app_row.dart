@@ -7,7 +7,16 @@ enum AppRowKind {
   recording(height: 44, leadWidth: 44, pad: 11),
   setting(height: 40, leadWidth: 28, pad: 9),
   compact(height: 38, leadWidth: 28, pad: 8),
-  choice(height: 56, leadWidth: 28, pad: 8, detailGap: 2, detailLines: 2);
+  choice(height: 56, leadWidth: 28, pad: 8, detailGap: 2, detailLines: 2),
+  status(
+    height: 40,
+    leadWidth: 28,
+    pad: 9,
+    detailGap: 2,
+    detailLines: 2,
+    titleLines: 3,
+    belowPad: 10,
+  );
 
   const AppRowKind({
     required this.height,
@@ -15,6 +24,8 @@ enum AppRowKind {
     required this.pad,
     this.detailGap = 0,
     this.detailLines = 1,
+    this.titleLines = 1,
+    this.belowPad = 12,
   });
 
   final double height;
@@ -22,10 +33,11 @@ enum AppRowKind {
   final double pad;
   final double detailGap;
   final int detailLines;
+  final int titleLines;
+  final double belowPad;
 }
 
 const double _gap = 14;
-const double _belowPadBottom = 12;
 const double _padBottomWithBelow = 8;
 
 class AppRow extends StatelessWidget {
@@ -75,6 +87,7 @@ class AppRow extends StatelessWidget {
               children: [
                 Text(
                   title,
+                  maxLines: kind.titleLines,
                   style: text.bodyLarge?.copyWith(
                     color: ink,
                     fontSize: 17,
@@ -97,7 +110,7 @@ class AppRow extends StatelessWidget {
     return Padding(
       padding: EdgeInsetsDirectional.only(
         top: kind.pad,
-        bottom: below != null ? _belowPadBottom : kind.pad,
+        bottom: below != null ? kind.belowPad : kind.pad,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
