@@ -13,8 +13,8 @@ import 'package:oral_collector/features/recording/domain/entities/server_recordi
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/recording_file_details.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_file_details.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
