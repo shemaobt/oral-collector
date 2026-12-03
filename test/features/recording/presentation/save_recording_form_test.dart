@@ -585,6 +585,22 @@ void main() {
       expect(unsaved(), isEmpty);
     });
 
+    testWidgets('4c — Descartar tapped twice is announced once, and '
+        'Desfazer gives the recording back', (tester) async {
+      final result = await openForm(tester);
+
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Descartar gravação'));
+        await tester.tap(find.text('Descartar gravação'));
+      });
+      await pumpUntil(tester, () => discarded > 0);
+      await settle(tester);
+      await tap(tester, 'Desfazer', until: () => givenBack == 1);
+
+      expect(File(result.filePath).existsSync(), isTrue);
+      expect([discarded, givenBack], [1, 1]);
+    });
+
     Future<void> saveThroughStepTwo(WidgetTester tester) async {
       await tap(tester, 'Dona Iraci');
       await tester.enterText(find.byType(EditableText), _thirtyTwoLetters);

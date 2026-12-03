@@ -372,6 +372,8 @@ Path: @/lib/features/recording/data
 - `RecordingTrash.putRecordingInTrash` moves a discarded session's segments and
   finalized file to `.trash` for 24 h, with the row's prior status beside
   them; `giveBackRecording` restores files and status, all or nothing (ENG-3120).
+  Discards of one session that overlap share a single run, so a second tap
+  can neither write an empty note nor delete the first one's.
   The row is the commit mark: at launch `tidyAtLaunch` moves back every trashed
   session whose row is not `discarded`, prunes, then runs the recovery scan; a
   kill mid-discard or mid-give-back loses nothing. A filesystem error there is
