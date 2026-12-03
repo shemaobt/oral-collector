@@ -11,11 +11,13 @@ class ScrollingWaveform extends StatefulWidget {
     this.amplitudeStream,
     this.height = 200,
     this.isPaused = false,
+    this.color,
   });
 
   final Stream<double>? amplitudeStream;
   final double height;
   final bool isPaused;
+  final Color? color;
 
   @override
   State<ScrollingWaveform> createState() => _ScrollingWaveformState();
@@ -77,7 +79,7 @@ class _ScrollingWaveformState extends State<ScrollingWaveform> {
             painter: _ScrollingWaveformPainter(
               amplitudes: _amplitudes,
               revision: _revision,
-              barColor: AppColors.of(context).mic,
+              barColor: widget.color ?? AppColors.of(context).mic,
               isPaused: widget.isPaused,
             ),
           );
