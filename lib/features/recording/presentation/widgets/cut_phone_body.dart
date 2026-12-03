@@ -9,6 +9,8 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/screen_foot.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../exclude_range_draft.dart';
+import '../excluded_range.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/storyteller_names_provider.dart';
 import 'cut_wave_card.dart';
@@ -32,6 +34,13 @@ class CutPhoneBody extends ConsumerWidget {
     required this.kept,
     required this.onStartChanged,
     required this.onEndChanged,
+    this.marking,
+    this.markedLength = Duration.zero,
+    this.onMarkingChanged,
+    this.takenOut = const [],
+    this.onTakeOut,
+    this.onCancelMarking,
+    this.onConfirmMarking,
   });
 
   final LocalRecordingEntity recording;
@@ -50,6 +59,13 @@ class CutPhoneBody extends ConsumerWidget {
   final Duration kept;
   final ValueChanged<double> onStartChanged;
   final ValueChanged<double> onEndChanged;
+  final ExcludeRangeDraft? marking;
+  final Duration markedLength;
+  final ValueChanged<ExcludeRangeDraft>? onMarkingChanged;
+  final List<ExcludedRange> takenOut;
+  final VoidCallback? onTakeOut;
+  final VoidCallback? onCancelMarking;
+  final VoidCallback? onConfirmMarking;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -183,24 +199,70 @@ class CutPhoneBody extends ConsumerWidget {
                       kept: kept,
                       onStartChanged: onStartChanged,
                       onEndChanged: onEndChanged,
+                      marking: marking,
+                      markedLength: markedLength,
+                      onMarkingChanged: onMarkingChanged,
+                      takenOut: takenOut,
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Text(
-                        l10n.trim_cutEndsHint,
+                        marking == null
+                            ? l10n.trim_cutEndsHint
+                            : l10n.trim_markStretchHint,
                         style: muted.copyWith(fontSize: 15),
                       ),
                     ),
                   ],
                 ),
+                if (marking == null)
+                  Row(
+                    spacing: 10,
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.trim_takeOutStretch,
+                          sign: Sign.scissors,
+                          tone: HandCutButtonTone.quiet,
+                          size: HandCutButtonSize.band,
+                          onPressed: onTakeOut,
+                        ),
+                      ),
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.trim_divideIntoParts,
+                          tone: HandCutButtonTone.quiet,
+                          size: HandCutButtonSize.band,
+                          onPressed: null,
+                        ),
+                      ),
+                    ],
+                  ),
                 volume,
               ],
             ),
           ),
         ),
-        ScreenFoot(
-          children: [AppButton(label: l10n.common_save, onPressed: onSave)],
-        ),
+        if (marking == null)
+          ScreenFoot(
+            children: [AppButton(label: l10n.common_save, onPressed: onSave)],
+          )
+        else
+          ScreenFoot(
+            shares: const [5, 7],
+            children: [
+              AppButton(
+                label: l10n.common_cancel,
+                tone: HandCutButtonTone.quiet,
+                onPressed: onCancelMarking,
+              ),
+              AppButton(
+                label: l10n.trim_takeOut,
+                sign: Sign.scissors,
+                onPressed: onConfirmMarking,
+              ),
+            ],
+          ),
       ],
     );
   }

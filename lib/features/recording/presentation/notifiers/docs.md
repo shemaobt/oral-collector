@@ -273,7 +273,9 @@ Path: @/lib/features/recording/presentation/notifiers
     decided, never `excludedRanges`),
     `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `clearAllSplits`
     (marks and excluded segments; excluded ranges stay) and
-    `restoreAllExcluded` (excluded segments and ranges).
+    `restoreAllExcluded` (excluded segments and ranges), and `bringBack`
+    (one merged stretch of `takenOut`). `keptShown` and `shownLength` add up
+    the times cut to the second, as shown; the save keeps the exact times.
   - **`saveSplit`**, which returns a sealed `TrimSaveOutcome`
     (`TrimSaveSucceeded` / `TrimSaveAborted` / `TrimSaveFailed`) so the
     **widget**, not the notifier, picks the snackbar and navigates. Its

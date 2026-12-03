@@ -11,10 +11,15 @@ import '../../../../shared/widgets/app_selector.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/waveform_visualizer.dart';
+import '../exclude_range_draft.dart';
+import '../excluded_range.dart';
+import '../trim_edit_decision.dart';
 import 'exclude_range_handles.dart';
 
 const Key kCutStartDiscKey = Key('cut_start_disc');
 const Key kCutEndDiscKey = Key('cut_end_disc');
+const Key kStretchStartDiscKey = Key('stretch_start_disc');
+const Key kStretchEndDiscKey = Key('stretch_end_disc');
 
 const _zooms = [1, 2, 4];
 const _bandHeight = 72.0;
@@ -30,6 +35,8 @@ const _lineReach = 4.0;
 const _discBelow = 18.0;
 const _dimOpacity = 0.72;
 const _areaHeight = _lineReach + _bandHeight + _discBelow;
+const _dashWidth = 2.0;
+const _dash = 4.0;
 
 List<double> _peaksForWidth(List<double> bars, double width) {
   final count = math.min(bars.length, (width / _barPitch).floor());
@@ -56,6 +63,10 @@ class CutWaveCard extends StatefulWidget {
     required this.kept,
     required this.onStartChanged,
     required this.onEndChanged,
+    this.marking,
+    this.markedLength = Duration.zero,
+    this.onMarkingChanged,
+    this.takenOut = const [],
   });
 
   final List<double> bars;
@@ -67,6 +78,10 @@ class CutWaveCard extends StatefulWidget {
   final Duration kept;
   final ValueChanged<double> onStartChanged;
   final ValueChanged<double> onEndChanged;
+  final ExcludeRangeDraft? marking;
+  final Duration markedLength;
+  final ValueChanged<ExcludeRangeDraft>? onMarkingChanged;
+  final List<ExcludedRange> takenOut;
 
   @override
   State<CutWaveCard> createState() => _CutWaveCardState();
@@ -155,6 +170,46 @@ class _CutWaveCardState extends State<CutWaveCard> {
     );
   }
 
+  Widget _takenOutLine({
+    required String label,
+    required Color color,
+    required double fraction,
+    required double content,
+    required double viewport,
+    required bool rtl,
+  }) {
+    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+    final fromStart = fraction * content - offset;
+    final x = (rtl ? viewport - fromStart : fromStart) + _inset;
+    return Positioned(
+      left: x - _dashWidth / 2,
+      top: 0,
+      width: _dashWidth,
+      height: _bandHeight + 2 * _lineReach,
+      child: Visibility(
+        visible: fromStart >= 0 && fromStart <= viewport,
+        child: Semantics(
+          image: true,
+          label: label,
+          child: CustomPaint(painter: _DashPainter(color)),
+        ),
+      ),
+    );
+  }
+
+  void _moveMarking({double? start, double? end}) {
+    final m = widget.marking!;
+    final gap = minSplitGapFraction(widget.total);
+    widget.onMarkingChanged?.call((
+      start: start == null
+          ? m.start
+          : start.clamp(widget.start, math.max(widget.start, m.end - gap)),
+      end: end == null
+          ? m.end
+          : end.clamp(math.min(widget.end, m.start + gap), widget.end),
+    ));
+  }
+
   void _seekBy(double step) =>
       widget.onSeek((widget.playheadFraction + step).clamp(0.0, 1.0));
 
@@ -165,13 +220,10 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final meta = Theme.of(
       context,
     ).textTheme.bodyMedium!.copyWith(color: colors.secondary);
-    final clock = Theme.of(context).textTheme.bodySmall!.copyWith(
-      color: colors.secondary,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
     Duration at(double f) =>
         Duration(milliseconds: (f * widget.total.inMilliseconds).round());
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final marking = widget.marking;
     final lookCloser = Row(
       spacing: 8,
       children: [
@@ -251,6 +303,18 @@ class _CutWaveCardState extends State<CutWaveCard> {
                                     height: _bandHeight,
                                     child: Stack(
                                       children: [
+                                        if (marking != null)
+                                          PositionedDirectional(
+                                            start: marking.start * content,
+                                            width:
+                                                (marking.end - marking.start) *
+                                                content,
+                                            top: 0,
+                                            bottom: 0,
+                                            child: ColoredBox(
+                                              color: colors.stretch,
+                                            ),
+                                          ),
                                         Positioned(
                                           top: (_bandHeight - _waveHeight) / 2,
                                           left: 0,
@@ -284,6 +348,8 @@ class _CutWaveCardState extends State<CutWaveCard> {
                                         for (final (from, to) in [
                                           (0.0, widget.start),
                                           (widget.end, 1.0),
+                                          for (final r in widget.takenOut)
+                                            (r.startFraction, r.endFraction),
                                         ])
                                           if (to > from)
                                             PositionedDirectional(
@@ -300,7 +366,10 @@ class _CutWaveCardState extends State<CutWaveCard> {
                                       ],
                                     ),
                                   ),
-                                  for (final f in [widget.start, widget.end])
+                                  for (final f
+                                      in marking == null
+                                          ? [widget.start, widget.end]
+                                          : [marking.start, marking.end])
                                     PositionedDirectional(
                                       start: f * content - 1,
                                       width: kRangeLineWidth,
@@ -321,26 +390,58 @@ class _CutWaveCardState extends State<CutWaveCard> {
                         builder: (context, _) => Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            _disc(
-                              key: kCutStartDiscKey,
-                              label: l10n.trim_cutStartDisc,
-                              fraction: widget.start,
-                              isStart: true,
-                              content: content,
-                              viewport: viewport,
-                              rtl: rtl,
-                              onChanged: widget.onStartChanged,
-                            ),
-                            _disc(
-                              key: kCutEndDiscKey,
-                              label: l10n.trim_cutEndDisc,
-                              fraction: widget.end,
-                              isStart: false,
-                              content: content,
-                              viewport: viewport,
-                              rtl: rtl,
-                              onChanged: widget.onEndChanged,
-                            ),
+                            for (final r in widget.takenOut)
+                              _takenOutLine(
+                                label: l10n.trim_stretchTakenHere,
+                                color: colors.foreground,
+                                fraction: r.startFraction,
+                                content: content,
+                                viewport: viewport,
+                                rtl: rtl,
+                              ),
+                            if (marking == null) ...[
+                              _disc(
+                                key: kCutStartDiscKey,
+                                label: l10n.trim_cutStartDisc,
+                                fraction: widget.start,
+                                isStart: true,
+                                content: content,
+                                viewport: viewport,
+                                rtl: rtl,
+                                onChanged: widget.onStartChanged,
+                              ),
+                              _disc(
+                                key: kCutEndDiscKey,
+                                label: l10n.trim_cutEndDisc,
+                                fraction: widget.end,
+                                isStart: false,
+                                content: content,
+                                viewport: viewport,
+                                rtl: rtl,
+                                onChanged: widget.onEndChanged,
+                              ),
+                            ] else ...[
+                              _disc(
+                                key: kStretchStartDiscKey,
+                                label: l10n.trim_stretchStartDisc,
+                                fraction: marking.start,
+                                isStart: true,
+                                content: content,
+                                viewport: viewport,
+                                rtl: rtl,
+                                onChanged: (f) => _moveMarking(start: f),
+                              ),
+                              _disc(
+                                key: kStretchEndDiscKey,
+                                label: l10n.trim_stretchEndDisc,
+                                fraction: marking.end,
+                                isStart: false,
+                                content: content,
+                                viewport: viewport,
+                                rtl: rtl,
+                                onChanged: (f) => _moveMarking(end: f),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -350,36 +451,16 @@ class _CutWaveCardState extends State<CutWaveCard> {
               },
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: _inset),
-            child: Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.trim_cutStart(formatClock(at(widget.start))),
-                    style: clock,
-                  ),
-                ),
-                Flexible(
-                  child: Text(
-                    l10n.trim_cutKeeps(formatClock(widget.kept)),
-                    style: clock.copyWith(
-                      color: colors.foreground,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    l10n.trim_cutEnd(formatClock(at(widget.end))),
-                    style: clock,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
-            ),
+          _Times(
+            start: marking == null
+                ? l10n.trim_cutStart(formatClock(at(widget.start)))
+                : l10n.trim_stretchStarts(formatClock(at(marking.start))),
+            middle: marking == null
+                ? l10n.trim_cutKeeps(formatClock(widget.kept))
+                : l10n.trim_stretchLength(formatClock(widget.markedLength)),
+            end: marking == null
+                ? l10n.trim_cutEnd(formatClock(at(widget.end)))
+                : l10n.trim_stretchEnds(formatClock(at(marking.end))),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(_inset, 2, _inset, 0),
@@ -405,4 +486,63 @@ class _CutWaveCardState extends State<CutWaveCard> {
       ),
     );
   }
+}
+
+class _Times extends StatelessWidget {
+  const _Times({required this.start, required this.middle, required this.end});
+
+  final String start;
+  final String middle;
+  final String end;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final clock = Theme.of(context).textTheme.bodySmall!.copyWith(
+      color: colors.secondary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _inset),
+      child: Row(
+        spacing: 8,
+        children: [
+          Expanded(child: Text(start, style: clock)),
+          Flexible(
+            child: Text(
+              middle,
+              style: clock.copyWith(
+                color: colors.foreground,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Expanded(
+            child: Text(end, style: clock, textAlign: TextAlign.end),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashPainter extends CustomPainter {
+  const _DashPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var y = 0.0; y < size.height; y += 2 * _dash) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, y, size.width, math.min(_dash, size.height - y)),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => old.color != color;
 }
