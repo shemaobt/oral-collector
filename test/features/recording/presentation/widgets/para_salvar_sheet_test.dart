@@ -328,11 +328,14 @@ void main() {
     expect(find.text('Descartar todas').hitTestable(), findsOneWidget);
   });
 
-  testWidgets('«Continuar gravando» shows on the interrupted 3:12 and on the '
-      'finished 0:45', (tester) async {
+  testWidgets('«Continuar gravando» shows only on the interrupted 3:12, '
+      'not on the finished 0:45', (tester) async {
     await _open(tester);
 
-    expect(find.text('Continuar gravando'), findsNWidgets(2));
+    final link = find.text('Continuar gravando');
+    expect(link, findsOneWidget);
+    final row = find.ancestor(of: link, matching: find.byType(ParaSalvarRow));
+    expect(tester.widget<ParaSalvarRow>(row).session.sessionId, 'today');
   });
 
   testWidgets('on the web no row offers «Continuar gravando»', (tester) async {
