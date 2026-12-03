@@ -70,6 +70,11 @@ class TrimEditorState {
 
   List<double> get boundaries => [0.0, ...sortedSplits, 1.0];
 
+  List<double> get countedSplits => [
+    for (final p in sortedSplits)
+      if (p > startFraction && p < endFraction) p,
+  ];
+
   int get segmentCount => boundaries.length - 1;
 
   List<KeptPart> get keptParts => decision.keptParts;
@@ -206,17 +211,18 @@ class TrimEditorState {
     );
     return [
       for (var i = 0; i < segmentCount; i++)
-        (
-          start: math.max(boundaries[i], startFraction),
-          end: math.min(boundaries[i + 1], endFraction),
-          kept: [
-            for (final p in kept)
-              if (p.segmentIndex == i) p,
-          ],
-          out:
-              excludedSegments.contains(i) ||
-              kept.every((p) => p.segmentIndex != i),
-        ),
+        if (boundaries[i] < endFraction && boundaries[i + 1] > startFraction)
+          (
+            start: math.max(boundaries[i], startFraction),
+            end: math.min(boundaries[i + 1], endFraction),
+            kept: [
+              for (final p in kept)
+                if (p.segmentIndex == i) p,
+            ],
+            out:
+                excludedSegments.contains(i) ||
+                kept.every((p) => p.segmentIndex != i),
+          ),
     ];
   }
 

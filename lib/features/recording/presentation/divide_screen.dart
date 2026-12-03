@@ -80,7 +80,7 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
             for (final part in state.divisionParts)
               (start: part.start, end: part.end, out: part.out),
           ],
-          divisions: state.splitPoints.length,
+          divisions: state.countedSplits.length,
           onDivideHere: state.canDivideAt(_position)
               ? () => notifier.divideAt(_position)
               : null,

@@ -462,25 +462,56 @@ void main() {
       expect(stateOf(c).splitPoints, isEmpty);
     });
 
-    test('a start moved past a division takes the division away', () async {
+    List<(int, int)> partsOf(ProviderContainer c) => [
+      for (final part in stateOf(c).divisionParts)
+        ((part.start * 180).round(), (part.end * 180).round()),
+    ];
+
+    test('a start moved past a division and back keeps the division; past '
+        'it, the division does not count', () async {
       final c = await opened(const Duration(minutes: 3));
       notifierOf(c)
-        ..divideAt(const Duration(seconds: 30))
-        ..setStart(60 / 180);
+        ..divideAt(const Duration(minutes: 1))
+        ..setStart(80 / 180);
 
-      expect(stateOf(c).splitPoints, isEmpty);
-      expect(keptOf(c), [(60, 180)]);
+      expect(partsOf(c), [(80, 180)]);
+      expect(stateOf(c).countedSplits, isEmpty);
+
+      notifierOf(c).setStart(10 / 180);
+
+      expect(partsOf(c), [(10, 60), (60, 180)]);
+      expect(stateOf(c).countedSplits, [60 / 180]);
     });
 
-    test('an end moved within 250 ms of a division takes it away', () async {
+    test('an end moved within 250 ms of a division lands on it, and the '
+        'division counts again when the end comes back', () async {
       final c = await opened(const Duration(minutes: 3));
       notifierOf(c)
         ..divideAt(const Duration(minutes: 2))
         ..setEnd(120.1 / 180);
 
-      expect(stateOf(c).splitPoints, isEmpty);
-      expect(stateOf(c).keptParts, hasLength(1));
+      expect(stateOf(c).endFraction, 120 / 180);
+      expect(partsOf(c), [(0, 120)]);
+
+      notifierOf(c).setEnd(1);
+
+      expect(partsOf(c), [(0, 120), (120, 180)]);
     });
+
+    test(
+      '«Desfazer a última» takes back the last division that counts',
+      () async {
+        final c = await opened(const Duration(minutes: 3));
+        notifierOf(c)
+          ..divideAt(const Duration(minutes: 1))
+          ..divideAt(const Duration(seconds: 30))
+          ..setStart(40 / 180)
+          ..undoLastDivision()
+          ..setStart(0);
+
+        expect(partsOf(c), [(0, 30), (30, 180)]);
+      },
+    );
 
     test('a division leaves «Cortar» nothing to save, and with a stretch out '
         'it still removes the stretch', () async {
