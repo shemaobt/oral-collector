@@ -2669,7 +2669,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_editTitle => '编辑讲述者';
 
   @override
-  String get storyteller_speakerName => '讲述者姓名';
+  String get storyteller_speakerName => '姓名';
 
   @override
   String get storyteller_sex => '性别';
@@ -2681,23 +2681,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_sexFemale => '女';
 
   @override
-  String get storyteller_age => '年龄';
+  String get storyteller_age => '年龄（选填）';
 
   @override
-  String get storyteller_location => '位置';
+  String get storyteller_location => '地点（选填）';
 
   @override
-  String get storyteller_dialect => '方言';
+  String get storyteller_dialect => '方言（选填）';
 
   @override
   String get storyteller_externalAcceptanceTitle => '外部接受验证';
 
   @override
-  String get storyteller_externalAcceptanceDescription => '我确认已对此讲述者进行了外部接受验证。';
+  String get storyteller_externalAcceptanceDescription =>
+      '我确认此人已同意被录音，有签署的同意书或口头说出并录下的同意。';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      '在注册讲述者之前，项目管理员必须在应用之外获得讲述者的同意（例如，通过签署的同意书或录音的口头协议）。此复选框记录该步骤已完成。';
+      '录音前，请征得本人同意：签署的同意书，或大声说出并录下的同意。请将该记录交给项目负责人保管。';
 
   @override
   String get storyteller_createRequiresConnection => '创建讲述者需要联网。';
@@ -2751,7 +2752,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_reassign => '重新分配';
 
   @override
-  String get storyteller_ageValidator => '请输入 1 至 120 之间的年龄';
+  String get storyteller_ageValidator => '请填写 1 到 120 之间的年龄。';
+
+  @override
+  String get storyteller_howToRecordConsent => '如何记录同意';
+
+  @override
+  String get storyteller_gotIt => '知道了';
+
+  @override
+  String get storyteller_dialectHint => '例如：巴拉那州的 Kaingang 语';
 
   @override
   String storyteller_ageYearsShort(int age) {

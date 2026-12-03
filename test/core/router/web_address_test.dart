@@ -36,6 +36,7 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/proje
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 
+import 'package:oral_collector/shared/widgets/app_field.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
@@ -577,7 +578,7 @@ void main() {
         projectStorytellersNotifierProvider.overrideWith(_Server.new),
       ],
     );
-    await tester.enterText(find.byType(TextFormField).first, 'Beto Nzinga');
+    await tester.enterText(find.byType(AppField).first, 'Beto Nzinga');
     await tester.tap(find.text('Male'));
     await tester.tap(find.byType(CheckboxListTile));
     tester.view.physicalSize = const Size(1170, 4500);

@@ -2782,7 +2782,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_editTitle => 'Senisim stori man';
 
   @override
-  String get storyteller_speakerName => 'Nem bilong toktok man';
+  String get storyteller_speakerName => 'Nem';
 
   @override
   String get storyteller_sex => 'Man o meri';
@@ -2794,24 +2794,24 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_sexFemale => 'Meri';
 
   @override
-  String get storyteller_age => 'Krismas';
+  String get storyteller_age => 'Krismas (sapos yu laik)';
 
   @override
-  String get storyteller_location => 'Hap';
+  String get storyteller_location => 'Hap (sapos yu laik)';
 
   @override
-  String get storyteller_dialect => 'Tok ples';
+  String get storyteller_dialect => 'Tok ples (sapos yu laik)';
 
   @override
   String get storyteller_externalAcceptanceTitle => 'Pruvim tok orait aurait';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Mi tok tru olsem pruvim tok orait aurait i bin kamap long dispela toktok man.';
+      'Mi tok tru olsem dispela man o meri i tok orait long ol i rekotim em, long wanpela fom em i sainim o tok orait em i tokim na ol i rekotim.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Paslain long rejistaim wanpela stori man, bosmanmeri bilong projek i mas kisim tok orait bilong toktok man ausait long app (olsem long wanpela fom ol i sainim o tok orait ol i rekotim). Dispela tiktik bokis i makim olsem dispela wok i pinis.';
+      'Paslain long rekot, askim tok orait bilong dispela man o meri: wanpela fom em i sainim, o tok orait em i tokim strong na ol i rekotim. Holim dispela rekot wantaim man o meri i lukautim projek.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2869,7 +2869,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_reassign => 'Makim gen';
 
   @override
-  String get storyteller_ageValidator => 'Raitim krismas namel long 1 na 120';
+  String get storyteller_ageValidator => 'Raitim krismas namel long 1 na 120.';
+
+  @override
+  String get storyteller_howToRecordConsent =>
+      'Olsem wanem long rekotim tok orait';
+
+  @override
+  String get storyteller_gotIt => 'Mi save pinis';
+
+  @override
+  String get storyteller_dialectHint => 'Olsem: Kaingang bilong Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {
