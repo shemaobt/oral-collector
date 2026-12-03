@@ -147,9 +147,6 @@ void main() {
   Duration elapsed() =>
       container.read(recordingSessionNotifierProvider).elapsed;
 
-  StorageBand band() =>
-      container.read(recordingSessionNotifierProvider).storageBand;
-
   String shown() => formatElapsed(elapsed());
 
   Future<void> startNative() async {
@@ -278,17 +275,19 @@ void main() {
       'band', () async {
     freeBytes = 60 << 20;
     await startNative();
+    final bandChanged = Completer<StorageBand>();
+    final listening = container.listen(
+      recordingSessionNotifierProvider.select((s) => s.storageBand),
+      (_, next) {
+        if (!bandChanged.isCompleted) bandChanged.complete(next);
+      },
+    );
+    addTearDown(listening.close);
 
     await feed(60);
-    for (
-      var i = 0;
-      i < 50 && band().severity == StorageBannerSeverity.none;
-      i++
-    ) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    }
+    final shownBand = await bandChanged.future;
 
-    expect(band().severity, StorageBannerSeverity.critical);
-    expect(band().minutesLeft, 21);
+    expect(shownBand.severity, StorageBannerSeverity.critical);
+    expect(shownBand.minutesLeft, 21);
   });
 }
