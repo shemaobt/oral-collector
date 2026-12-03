@@ -542,6 +542,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectSettings_updated => 'Projeto atualizado';
 
   @override
+  String get projectSettings_edit => 'Editar';
+
+  @override
+  String get projectSettings_editTitle => 'Editar projeto';
+
+  @override
+  String get projectSettings_saveFailed =>
+      'Não deu para salvar. Tente de novo.';
+
+  @override
   String get projectSettings_team => 'Equipe';
 
   @override
@@ -620,6 +630,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_editDetails => 'Editar detalhes';
+
+  @override
+  String get recording_editAudio => 'Editar áudio';
 
   @override
   String get recording_saveChanges => 'Salvar alterações';
@@ -1160,6 +1173,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trim_lookCloserGroup => 'Ver a onda de perto';
+
+  @override
+  String trim_cutStart(String time) {
+    return 'Começo $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return 'Fica com $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return 'Fim $time';
+  }
+
+  @override
+  String get trim_cutEndsHint =>
+      'Arraste os discos para tirar o começo ou o fim.';
+
+  @override
+  String get trim_cutStartDisc => 'Começo: arraste para tirar o começo';
+
+  @override
+  String get trim_cutEndDisc => 'Fim: arraste para tirar o fim';
 
   @override
   String trim_recordedOn(String date) {

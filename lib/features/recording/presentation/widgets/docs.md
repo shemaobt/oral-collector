@@ -7,12 +7,12 @@ Path: @/lib/features/recording/presentation/widgets
 - Shared widgets used by the recording feature screens: dialogs (move
   category, classify, replace audio, edit details, leave-without-saving),
   sections of the
-  detail screen (status, info grid, storyteller, quick actions,
+  detail screen (status, info grid, storyteller,
   about, upload progress), the guided ficha-completion overlay/pill/sheet
   (`CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`, ENG-374),
   recording flow widgets
   (segment cards, waveforms, finalizing overlays, recording step), the list
-  card and the pending-web-upload card, and the hero player + playback
+  card and the pending-web-upload card, and the player bar + playback
   controls.
 - These widgets are leaf consumers: they `ref.watch` notifiers and
   data-layer providers but do not own long-lived resources. Anything
@@ -49,14 +49,11 @@ Path: @/lib/features/recording/presentation/widgets
 
 ### Core Implementation
 
-- `RecordingHeroPlayer` (the hero card at the top of the detail
-  screen) is a `ConsumerWidget` that watches
-  `recordingPlayerProvider(recording.id)` and dispatches to one of
-  four sub-views: loading spinner, error label, "no audio available"
-  text, or `RecordingPlayerControls`. It reads `MediaQuery` to pick a
-  wide vs phone layout for its own chrome, but the underlying player
-  is the same provider entry across both layouts — rotation does not
-  recreate it.
+- `RecordingPlayerBar` (under the detail screen's header) watches
+  `recordingPlayerProvider(recording.id)`, asks it to load, and shows one
+  of four things: a still `ClayBar` while loading, an error label, "no
+  audio available", or `RecordingPlayerControls`. `RecordingEditButtons`
+  is the pair under it; a null callback switches a button off.
 - `RecordingPlayerControls` renders one bar: the play/pause disc, the
   `SeekWave` and a "position / duration" label that shrinks before the
   wave loses width. It reads the long-lived `AudioPlayer` via
@@ -241,14 +238,11 @@ Path: @/lib/features/recording/presentation/widgets
   the kind by what «Para salvar» lists.** `finalizationFailed` means listed;
   the screen leads there. `dismissFinalizationError` deletes no audio. The
   browser's kinds keep their own sentences and «Back» (ENG-408).
-- **The hero player is not the owner of playback state.** The
+- **The player bar is not the owner of playback state.** The
   `AudioPlayer` lives in `RecordingPlayerNotifier` (an
-  `AutoDisposeFamilyNotifier` keyed by recording id). The hero player
-  watches that notifier's `RecordingPlayerState` for the loading /
-  error / hasAudio fork. This split was introduced by ENG-69: when
-  the player lived in a widget `State`, the detail screen's
-  `LayoutBuilder` swap at the 700 dp threshold disposed it
-  mid-playback on rotation. See [../notifiers/docs.md](../notifiers/docs.md)
+  `AutoDisposeFamilyNotifier` keyed by recording id). ENG-69 was the
+  regression where it lived in a widget `State` and rotation disposed it
+  mid-playback. See [../notifiers/docs.md](../notifiers/docs.md)
   for the lifecycle contract.
 - **The widgets in this folder do not call repositories directly.**
   Edits flow up through callbacks to the owning screen
@@ -260,8 +254,8 @@ Path: @/lib/features/recording/presentation/widgets
   [../docs.md](../docs.md) and
   [../../data/repositories/docs.md](../../data/repositories/docs.md).
 - **The detail-screen sections do not decide who may edit.** The
-  `canEdit` flag passed into `RecordingAboutSection`,
-  `RecordingQuickActions`, and `RecordingStorytellerSection` only toggles
+  `canEdit` flag passed into `RecordingAboutSection`
+  and `RecordingStorytellerSection` only toggles
   control visibility; the actual role/ownership decision is the screen's
   `_canEditRecording` getter delegating to the policy in
   [../../domain/docs.md](../../domain/docs.md). A section showing its
@@ -281,7 +275,7 @@ Path: @/lib/features/recording/presentation/widgets
   `scrolling_waveform.dart` and `trim_waveform.dart` consume the
   `WaveformExtractor` service from
   [../../data/services/](../../data/services/) for visualization; they
-  do not share an `AudioPlayer` instance with the hero player.
+  do not share an `AudioPlayer` instance with the player bar.
 - **`PlaybackKeyHandler` is web-only.** On non-web platforms it
   returns `child` as-is. The Focus + space-bar shortcut is meant to
   match desktop-browser audio player conventions; mobile does not get
@@ -375,16 +369,9 @@ Path: @/lib/features/recording/presentation/widgets
   `ConstrainedBox(minHeight: maxHeight)`) so the previously-fixed bottom section
   (title, storyteller picker, description, action buttons) scrolls instead of
   overflowing the column — `IntrinsicHeight` is deliberately avoided because the
-  waveform's `LayoutBuilder` cannot report intrinsics; `ActionTile`
-  (`recording_quick_actions.dart`) drops its fixed `height: 76` for a
-  `ConstrainedBox(minHeight: 76)` + `Column(mainAxisSize: min)` so labels grow
-  downward (width stays 80, parent `Wrap` reflows); the header `Row`s of
+  waveform's `LayoutBuilder` cannot report intrinsics; the header `Row`s of
   `segment_taxonomy_sheet.dart` and `input_device_picker_sheet.dart` wrap their
-  title `Text` in `Expanded` to kill a horizontal overflow at scale; and
-  `recording_hero_player.dart`'s error box swaps its fixed `height: 64` for a
-  `ConstrainedBox(minHeight: 64)` so a long localized error message (the worst
-  case is the `fileNotFound` string, longer in pt than en) can grow a second
-  line instead of clipping — pinned by tests at both error branches in en + pt.
+  title `Text` in `Expanded` to kill a horizontal overflow at scale.
   The audit intentionally left several targets unchanged after the harness
   proved them safe: the confirmation **waveform `Stack`** is pure graphics (no
   text → `TextScaler` cannot overflow it, so its fixed `height: 100` stays) and

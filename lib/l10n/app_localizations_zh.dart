@@ -515,6 +515,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectSettings_updated => '项目已更新';
 
   @override
+  String get projectSettings_edit => '编辑';
+
+  @override
+  String get projectSettings_editTitle => '编辑项目';
+
+  @override
+  String get projectSettings_saveFailed => '保存失败。请重试。';
+
+  @override
   String get projectSettings_team => '团队';
 
   @override
@@ -592,6 +601,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_editDetails => '编辑详情';
+
+  @override
+  String get recording_editAudio => '编辑音频';
 
   @override
   String get recording_saveChanges => '保存更改';
@@ -1094,6 +1106,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_lookCloserGroup => '放大查看波形';
+
+  @override
+  String trim_cutStart(String time) {
+    return '开头 $time';
+  }
+
+  @override
+  String trim_cutKeeps(String time) {
+    return '保留 $time';
+  }
+
+  @override
+  String trim_cutEnd(String time) {
+    return '结尾 $time';
+  }
+
+  @override
+  String get trim_cutEndsHint => '拖动圆盘以去掉开头或结尾。';
+
+  @override
+  String get trim_cutStartDisc => '开头：拖动以去掉开头';
+
+  @override
+  String get trim_cutEndDisc => '结尾：拖动以去掉结尾';
 
   @override
   String trim_recordedOn(String date) {
