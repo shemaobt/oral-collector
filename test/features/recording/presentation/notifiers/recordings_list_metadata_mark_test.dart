@@ -43,6 +43,8 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 class _MockApi extends Mock implements RecordingApiRepository {}
 
 class _MockConnectivity extends Mock implements ConnectivityService {}
@@ -137,6 +139,8 @@ LocalRecordingsCompanion _pendingRow() => LocalRecordingsCompanion.insert(
   uploadStatus: const Value('uploaded'),
   serverId: const Value(_serverId),
   cleaningStatus: const Value('none'),
+  userId: const Value('A'),
+  metadataEditedByUserId: const Value('A'),
   // The shape ENG-403 leaves behind after an edit the server could not be
   // told about: the new title is on the row, and the row remembers it is owed.
   metadataSyncStatus: const Value(MetadataSyncStatus.pending),
@@ -208,6 +212,7 @@ void main() {
 
     container = ProviderContainer(
       overrides: [
+        signedInAs('A'),
         appDatabaseProvider.overrideWithValue(db),
         recordingApiRepositoryProvider.overrideWithValue(api),
         connectivityServiceProvider.overrideWithValue(connectivity),

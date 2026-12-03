@@ -28,12 +28,14 @@ class RecordingSplitPersister {
   Future<List<String>> persist({
     required LocalRecordingEntity parent,
     required List<SplitSegmentSpec> segments,
+    required String? maker,
   }) async {
     // One transaction: insert the children and delete the parent row together,
     // so a failure can't leave orphaned children beside a surviving parent.
     final ids = await localRepo.splitRecordingReplacingParent(
       parent: parent,
       segments: segments,
+      owner: maker,
     );
 
     // Archive the (now-orphaned) parent audio AFTER the split commits. The trash

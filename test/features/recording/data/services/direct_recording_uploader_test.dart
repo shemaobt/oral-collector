@@ -170,93 +170,187 @@ void main() {
     );
   });
 
-  Map<String, dynamic> holder({String userId = 'user-1'}) => {
+  Map<String, dynamic> holder({
+    String userId = 'user-1',
+    String uploadStatus = 'local',
+    String recordedAt = '2026-04-15T10:00:00.000Z',
+    String? gcsUrl,
+    String genreId = 'unclassified',
+    String storytellerId = 'st-1',
+  }) => {
     'id': 'srv-own',
     'project_id': 'proj-1',
-    'genre_id': 'unclassified',
+    'genre_id': genreId,
+    'subcategory_id': 'unclassified',
+    'storyteller_id': storytellerId,
     'user_id': userId,
     'title': 'Web recording',
     'duration_seconds': 12.3,
     'file_size_bytes': 10,
     'format': 'm4a',
-    'gcs_url': null,
-    'upload_status': 'local',
+    'gcs_url': gcsUrl,
+    'upload_status': uploadStatus,
     'cleaning_status': 'none',
-    'recorded_at': '2026-04-15T10:00:00.000Z',
+    'recorded_at': recordedAt,
   };
 
-  MockClient conflictHeldBy(Map<String, dynamic> held, List<String> calls) =>
-      MockClient((request) async {
-        final path = request.url.path;
-        calls.add('${request.method} $path');
-        if (path == '/api/oc/recordings') {
-          return request.method == 'POST'
-              ? http.Response('title already used', 409)
-              : http.Response(
-                  jsonEncode(
-                    request.url.queryParameters['upload_status'] == 'local'
-                        ? [held]
-                        : [],
-                  ),
-                  200,
-                );
-        }
-        if (path == '/api/oc/recordings/upload-url') {
-          return http.Response(
-            jsonEncode({
-              'upload_url': 'https://storage.googleapis.com/bucket/object',
-            }),
-            200,
+  MockClient conflictHeldBy(
+    Map<String, dynamic> held,
+    List<String> calls, {
+    List<Object?>? patches,
+    int patchStatus = 200,
+  }) => MockClient((request) async {
+    final path = request.url.path;
+    calls.add('${request.method} $path');
+    if (request.method == 'PATCH' && path == '/api/oc/recordings/srv-own') {
+      patches?.add(jsonDecode(request.body));
+      return http.Response('{}', patchStatus);
+    }
+    if (path == '/api/oc/recordings') {
+      return request.method == 'POST'
+          ? http.Response('title already used', 409)
+          : http.Response(
+              jsonEncode(
+                request.url.queryParameters['upload_status'] ==
+                        held['upload_status']
+                    ? [held]
+                    : [],
+              ),
+              200,
+            );
+    }
+    if (path == '/api/oc/recordings/upload-url') {
+      return http.Response(
+        jsonEncode({
+          'upload_url': 'https://storage.googleapis.com/bucket/object',
+        }),
+        200,
+      );
+    }
+    if (request.method == 'PUT') return http.Response('', 200);
+    if (path == '/api/oc/recordings/srv-own/confirm-upload') {
+      return http.Response('{}', 200);
+    }
+    return http.Response('unexpected', 500);
+  });
+
+  DirectRecordingUploader uploaderAgainst(MockClient client) {
+    final auth = AuthenticatedClient(client: client, storage: storage);
+    return DirectRecordingUploader(
+      client: auth,
+      recordingApi: apiRepoFor(auth),
+      resumableUploadService: resumable,
+      recordingRepo: repo,
+    );
+  }
+
+  final sameRecording = <String, Map<String, dynamic>>{
+    'local': holder(),
+    'uploading': holder(
+      uploadStatus: 'uploading',
+      recordedAt: '2026-04-16T08:00:00.000Z',
+    ),
+  };
+  for (final MapEntry(key: state, value: held) in sameRecording.entries) {
+    test(
+      'a 409 held by this same recording in $state continues into it',
+      () async {
+        final calls = <String>[];
+
+        final serverId = await uploaderAgainst(
+          conflictHeldBy(held, calls),
+        ).upload(source: sampleSource(Uint8List(10)), meta: sampleMeta());
+
+        expect(serverId, 'srv-own');
+        expect(
+          calls,
+          contains('POST /api/oc/recordings/srv-own/confirm-upload'),
+        );
+        expect(
+          calls.where((c) => c == 'POST /api/oc/recordings'),
+          hasLength(1),
+        );
+        expect(calls.where((c) => c.startsWith('PATCH')), isEmpty);
+      },
+    );
+  }
+
+  final cutAttempt = holder(
+    uploadStatus: 'uploading',
+    genreId: 'g-old',
+    storytellerId: 'st-old',
+  );
+
+  for (final patchStatus in [200, 503, 403, 409]) {
+    test('a continued recording sends this attempt\'s details after its '
+        'audio, answered $patchStatus', () async {
+      final calls = <String>[];
+      final patches = <Object?>[];
+      var told = 0;
+
+      final serverId =
+          await uploaderAgainst(
+            conflictHeldBy(
+              cutAttempt,
+              calls,
+              patches: patches,
+              patchStatus: patchStatus,
+            ),
+          ).upload(
+            source: sampleSource(Uint8List(10)),
+            meta: sampleMeta(),
+            onDetailsNotSaved: () => told++,
           );
-        }
-        if (request.method == 'PUT') return http.Response('', 200);
-        if (path == '/api/oc/recordings/srv-own/confirm-upload') {
-          return http.Response('{}', 200);
-        }
-        return http.Response('unexpected', 500);
+
+      expect(serverId, 'srv-own');
+      expect(patches.single, {
+        'genre_id': 'unclassified',
+        'storyteller_id': 'st-1',
       });
+      expect(
+        calls.indexOf('PATCH /api/oc/recordings/srv-own'),
+        greaterThan(
+          calls.indexOf('POST /api/oc/recordings/srv-own/confirm-upload'),
+        ),
+      );
+      expect(calls.where((c) => c.contains('confirm-upload')), hasLength(1));
+      expect(told, patchStatus == 200 ? 0 : 1);
+    });
+  }
 
-  test('a 409 held by this same recording continues into it', () async {
-    final calls = <String>[];
-    final auth = AuthenticatedClient(
-      client: conflictHeldBy(holder(), calls),
-      storage: storage,
-    );
-    final uploader = DirectRecordingUploader(
-      client: auth,
-      recordingApi: apiRepoFor(auth),
-      resumableUploadService: resumable,
-      recordingRepo: repo,
-    );
+  final takenBy = <String, Map<String, dynamic>>{
+    'another person': holder(userId: 'user-2'),
+    'a recording that has audio': holder(
+      uploadStatus: 'uploading',
+      gcsUrl: 'https://storage.googleapis.com/bucket/object',
+    ),
+  };
+  for (final MapEntry(key: who, value: held) in takenBy.entries) {
+    test('a 409 held by $who is reported as a taken title', () async {
+      final calls = <String>[];
+      final auth = AuthenticatedClient(
+        client: conflictHeldBy(held, calls),
+        storage: storage,
+      );
+      final uploader = DirectRecordingUploader(
+        client: auth,
+        recordingApi: apiRepoFor(auth),
+        resumableUploadService: resumable,
+        recordingRepo: repo,
+      );
 
-    final serverId = await uploader.upload(
-      source: sampleSource(Uint8List(10)),
-      meta: sampleMeta(),
-    );
-
-    expect(serverId, 'srv-own');
-    expect(calls, contains('POST /api/oc/recordings/srv-own/confirm-upload'));
-    expect(calls.where((c) => c == 'POST /api/oc/recordings'), hasLength(1));
-  });
-
-  test('a 409 from create is reported as a taken title', () async {
-    final bytes = Uint8List(10);
-    final httpClient = conflictHeldBy(holder(userId: 'user-2'), []);
-    final auth = AuthenticatedClient(client: httpClient, storage: storage);
-    final uploader = DirectRecordingUploader(
-      client: auth,
-      recordingApi: apiRepoFor(auth),
-      resumableUploadService: resumable,
-      recordingRepo: repo,
-    );
-
-    await expectLater(
-      uploader.upload(source: sampleSource(bytes), meta: sampleMeta()),
-      throwsA(
-        allOf(isA<ConflictException>(), predicate(isDuplicateRecordingTitle)),
-      ),
-    );
-  });
+      await expectLater(
+        uploader.upload(
+          source: sampleSource(Uint8List(10)),
+          meta: sampleMeta(),
+        ),
+        throwsA(
+          allOf(isA<ConflictException>(), predicate(isDuplicateRecordingTitle)),
+        ),
+      );
+      expect(calls.where((c) => c.contains('confirm-upload')), isEmpty);
+    });
+  }
 
   // ENG-354 regression: a 409 on confirm-upload means the recording is already
   // registered and its bytes are already in GCS. Reporting it as a taken title

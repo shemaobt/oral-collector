@@ -16,24 +16,30 @@ class EmptyState extends StatelessWidget {
     this.action,
     this.tone = EmptyTone.calm,
     this.padding = _padding,
-  }) : sign = null;
+    this.textGap = _gap,
+  }) : sign = null,
+       signColor = null;
   const EmptyState.sign({
     super.key,
     required Sign this.sign,
+    this.signColor,
     required this.title,
     this.description,
     this.action,
     this.tone = EmptyTone.calm,
     this.padding = _padding,
+    this.textGap = _gap,
   }) : icon = null;
 
   final IconData? icon;
   final Sign? sign;
+  final Color? signColor;
   final String title;
   final String? description;
   final Widget? action;
   final EmptyTone tone;
   final EdgeInsets padding;
+  final double textGap;
   static const _gap = 14.0;
   static const _padding = EdgeInsets.all(SpacingScale.s32);
 
@@ -45,7 +51,10 @@ class EmptyState extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            minHeight: constraints.maxHeight,
+          ),
           child: IntrinsicHeight(
             child: Padding(
               padding: padding,
@@ -57,7 +66,9 @@ class EmptyState extends StatelessWidget {
                     tone: tone == EmptyTone.failed
                         ? DiscTone.failed
                         : DiscTone.onCard,
-                    child: sign == null ? Icon(icon) : BrushSign(sign!),
+                    child: sign == null
+                        ? Icon(icon)
+                        : BrushSign(sign!, color: signColor),
                   ),
                   const SizedBox(height: _gap),
                   Text(
@@ -71,7 +82,7 @@ class EmptyState extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   if (description != null) ...[
-                    const SizedBox(height: _gap),
+                    SizedBox(height: textGap),
                     Text(
                       description!,
                       textAlign: TextAlign.center,
@@ -82,10 +93,7 @@ class EmptyState extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (action != null) ...[
-                    const SizedBox(height: _gap),
-                    action!,
-                  ],
+                  if (action != null) ...[SizedBox(height: textGap), action!],
                 ],
               ),
             ),

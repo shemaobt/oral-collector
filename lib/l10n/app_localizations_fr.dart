@@ -413,9 +413,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get home_noGenres => 'Ce projet n’a pas encore de genres.';
 
   @override
-  String get home_browseProjects => 'Parcourir les Projets';
-
-  @override
   String get stats_recordings => 'enregistrements';
 
   @override
@@ -483,7 +480,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get project_created => 'Projet créé';
 
   @override
-  String get project_selectLanguageTitle => 'Sélectionner la Langue';
+  String get project_selectLanguageTitle => 'Langue';
 
   @override
   String get project_addLanguageTitle => 'Ajouter une Langue';
@@ -518,18 +515,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get project_addLanguage => 'Ajouter la Langue';
 
   @override
-  String get project_noLanguagesFound => 'Aucune langue trouvée';
+  String get project_noLanguagesFound => 'Aucune langue portant ce nom.';
 
   @override
-  String get project_addNewLanguage => 'Ajouter une nouvelle langue';
+  String get project_addNewLanguage => 'Ajouter une autre langue';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Ajouter \"$query\" comme nouvelle langue';
+    return 'Ajouter «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Rechercher des langues...';
+  String get project_searchLanguages => 'Rechercher une langue';
 
   @override
   String get project_backToList => 'Retour à la liste';
@@ -670,6 +667,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get saveForm_discarded => 'Enregistrement supprimé';
+
+  @override
+  String get recording_newPartDiscarded => 'Nouvelle partie supprimée';
 
   @override
   String get saveForm_later => 'Plus tard';
@@ -879,6 +879,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez un projet pour voir ses enregistrements';
 
   @override
+  String get recordings_chooseProject => 'Choisir un projet';
+
+  @override
   String get recordings_noRecordings => 'Aucun enregistrement pour le moment';
 
   @override
@@ -901,10 +904,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le serveur n\'a pas répondu : impossible de dire quels enregistrements manquent encore de détails. Réessayez, ou retirez le filtre pour parcourir tout ce qui se trouve sur cet appareil.';
 
   @override
-  String get recordings_dropToImport =>
-      'Astuce : faites glisser des fichiers audio sur cette fenêtre pour les importer.';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -917,16 +916,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => 'Téléversé';
-
-  @override
   String get recording_statusUploading => 'Téléversement';
-
-  @override
-  String get recording_statusFailed => 'Échoué';
-
-  @override
-  String get recording_statusLocal => 'Local';
 
   @override
   String get sendState_onDevice => 'Sur l\'appareil';
@@ -991,9 +981,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cet enregistrement ne peut pas être envoyé tant que vous n\'ajoutez pas une description plus longue.';
 
   @override
-  String get recording_statusRetriesExhausted => 'Tentatives épuisées';
-
-  @override
   String get recording_statusFileMissing => 'Fichier audio introuvable';
 
   @override
@@ -1015,6 +1002,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recording_uploadExhaustedMessage =>
       'L\'envoi s\'est arrêté après plusieurs tentatives. Vous pouvez réessayer.';
+
+  @override
+  String get recording_uploadStoppedNoNetwork =>
+      'Il n\'y avait pas d\'internet.';
+
+  @override
+  String get recording_uploadStoppedProjectRefused =>
+      'Le projet n\'a pas permis de l\'envoyer.';
 
   @override
   String get recording_fileMissingMessage =>
@@ -1167,7 +1162,56 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_volumeLouder => 'Plus fort';
 
   @override
+  String get trim_cutTitle => 'Couper';
+
+  @override
+  String get trim_listen => 'Écouter';
+
+  @override
+  String get trim_lookCloser => 'Voir de près';
+
+  @override
+  String get trim_lookCloserGroup => 'Voir l\'onde de près';
+
+  @override
+  String trim_recordedOn(String date) {
+    return 'enregistrée le $date';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => 'Importer l\'Audio';
+
+  @override
+  String get import_introTitle => 'Apporter des audios de l\'appareil';
+
+  @override
+  String get import_introNote => 'Vous complétez la fiche ensuite.';
+
+  @override
+  String get import_chooseFiles => 'Choisir des fichiers';
+
+  @override
+  String get import_formatsLine =>
+      'MP3, WAV, M4A ou OGG · jusqu\'à 2 Go chacun';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lecture de $count audios…',
+      one: 'Lecture de 1 audio…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'Lecture des audios';
 
   @override
   String get import_selectGenre => 'Sélectionner le Genre';
@@ -2119,9 +2163,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get filter_missingDescription => 'Sans description';
 
   @override
-  String get filter_allGenres => 'Tous les genres';
-
-  @override
   String get detail_duration => 'Durée';
 
   @override
@@ -2324,10 +2365,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_alsoClassifiedAs => 'Également classé comme';
 
   @override
-  String get recording_alsoClassifiedAsTooltip =>
-      'A une classification alternative';
-
-  @override
   String get recording_addAlternative =>
       'Ajouter une classification alternative';
 
@@ -2362,30 +2399,25 @@ class AppLocalizationsFr extends AppLocalizations {
       'Contient les enregistrements encore en attente de classification';
 
   @override
-  String get recording_inputSource => 'Entrée';
+  String get recording_selectMicrophone => 'Micro';
 
   @override
-  String get recording_selectMicrophone => 'Sélectionner le microphone';
-
-  @override
-  String get recording_builtInMicrophone => 'Par défaut du système';
+  String get recording_builtInMicrophone => 'Par défaut de l\'appareil';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Autorisez l\'accès au microphone pour voir le nom des appareils';
+      'Autorisez le micro pour voir la liste.';
 
   @override
-  String get recording_micPermissionButton => 'Accorder l\'autorisation';
+  String get recording_micPermissionButton => 'Autoriser';
 
   @override
   String get recording_micPermissionDenied =>
-      'Autorisation du microphone refusée. Activez-la dans les paramètres du navigateur ou du système.';
+      'Le micro est bloqué dans les réglages de l\'appareil.';
 
   @override
-  String get recording_micPermissionTitle => 'Accès au microphone requis';
-
-  @override
-  String get recording_noDevicesFound => 'Aucun microphone trouvé';
+  String get recording_noDevicesFound =>
+      'Aucun micro trouvé. L\'appareil garde son réglage par défaut.';
 
   @override
   String get recording_storageLowWarnTitle => 'Peu d\'espace';
@@ -2411,6 +2443,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_storageRecord => 'Enregistrer';
+
+  @override
+  String get recording_micBlockedTitle => 'Le micro est bloqué';
+
+  @override
+  String get recording_micBlockedBody =>
+      'Autorisez le micro dans les réglages de l\'appareil pour enregistrer.';
+
+  @override
+  String get recording_micBlockedOpenSettings => 'Ouvrir les réglages';
 
   @override
   String get recording_storageBandTitle => 'Peu d\'espace.';
@@ -2708,7 +2750,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'Les narrateurs n’ont pas encore été synchronisés. Connectez-vous à Internet pour les charger.';
+      'Pas d’internet. Les narrateurs apparaissent dès que vous êtes connecté.';
+
+  @override
+  String get storyteller_searchByNameOrPlace => 'Rechercher par nom ou lieu';
+
+  @override
+  String get storyteller_recent => 'Récents';
+
+  @override
+  String get storyteller_all => 'Tous';
+
+  @override
+  String get storyteller_newOne => 'Nouveau narrateur';
 
   @override
   String get storyteller_assign => 'Attribuer';
@@ -2723,9 +2777,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return '$age a';
   }
-
-  @override
-  String get filters_buttonLabel => 'Filtres';
 
   @override
   String get filters_sheetTitle => 'Filtrer';
@@ -2784,6 +2835,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filter_userAll => 'N\'importe quel utilisateur';
+
+  @override
+  String get filter_userSearchHint => 'Rechercher par nom ou e-mail';
+
+  @override
+  String filter_userYou(String email) {
+    return 'Vous · $email';
+  }
 
   @override
   String get filter_storytellerAll => 'N\'importe quel narrateur';
@@ -2914,6 +2973,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'Définissez votre nom';
+
+  @override
+  String get profile_changePhoto => 'Changer la photo';
+
+  @override
+  String get profile_edit => 'Modifier';
 
   @override
   String get profile_inviteAcceptFailed =>
@@ -3125,10 +3190,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recovery_backToList => 'Pas maintenant';
 
   @override
-  String get upload_pausedWhileRecording =>
-      'Téléversement en pause pendant l\'enregistrement';
-
-  @override
   String get upload_inProgressNotificationTitle =>
       'Téléversement de l\'enregistrement';
 
@@ -3193,16 +3254,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Qui raconte cette histoire.';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count champs à compléter',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => 'Exclure l\'extrait';

@@ -16,8 +16,11 @@ String defaultRecordingTitle({
   final title =
       '${recordingDayAndMonth(known, at)}${_two(at.hour)}:${_two(at.minute)}';
   if (!isTitleTaken(existing, title)) return title;
-  return '$title:${_two(at.second)}';
+  return recordingTitleWithSeconds(title, at);
 }
+
+String recordingTitleWithSeconds(String title, DateTime at) =>
+    '$title:${_two(at.second)}';
 
 String _two(int n) => n.toString().padLeft(2, '0');
 

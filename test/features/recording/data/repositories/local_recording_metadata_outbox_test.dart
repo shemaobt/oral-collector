@@ -51,6 +51,37 @@ void main() {
     );
   }
 
+  group('whose marks show (ENG-3308)', () {
+    test('the outbox holds only the edits the person made', () async {
+      await seed(id: 'a', serverId: 's-a');
+      await seed(id: 'b', serverId: 's-b');
+      await markPending('a', {PendingMetadataField.title}, editedBy: 'A');
+      await markPending('b', {PendingMetadataField.title}, editedBy: 'B');
+      await seed(id: 'c', serverId: 's-c', userId: 'A');
+      await repo.markMetadataPending('c', {
+        PendingMetadataField.title,
+      }, editedBy: null);
+
+      final outbox = await repo.watchMetadataOutbox('A').first;
+
+      expect(outbox.keys, unorderedEquals(['a', 's-a', 'c', 's-c']));
+    });
+
+    test('an unsettled upload shows only to who made the change', () async {
+      await seed(id: 'a', serverId: 's-a', userId: 'A');
+      await seed(id: 'b', serverId: 's-b', userId: 'B');
+      await seed(id: 'c', serverId: 's-c', userId: 'B');
+      await markPending('c', {PendingMetadataField.audio}, editedBy: 'A');
+      for (final id in ['a', 'b', 'c']) {
+        await repo.resetRetryCount(id);
+      }
+
+      final unsettled = await repo.watchUnsettledUploads('A').first;
+
+      expect(unsettled.keys, unorderedEquals(['a', 's-a', 'c', 's-c']));
+    });
+  });
+
   group('marking an edit as owed', () {
     test('names the fields and queues the row', () async {
       await seed();
@@ -90,7 +121,10 @@ void main() {
       expect(decodePendingMetadataFields(row.pendingMetadataJson), {
         PendingMetadataField.title,
       });
-      expect(await afterRestart.getPendingMetadataSyncs(), hasLength(1));
+      expect(
+        await afterRestart.getPendingMetadataSyncsOf('user-a'),
+        hasLength(1),
+      );
     });
 
     test('unions successive edits instead of replacing them', () async {
@@ -134,7 +168,7 @@ void main() {
       await markPending('newer', {PendingMetadataField.title});
       await markPending('older', {PendingMetadataField.title});
 
-      final pending = await repo.getPendingMetadataSyncs();
+      final pending = await repo.getPendingMetadataSyncsOf('user-a');
 
       expect(pending.map((r) => r.id), ['older', 'newer']);
     });
@@ -164,7 +198,7 @@ void main() {
       await seed(id: 'rec-1', serverId: null);
       await markPending('rec-1', {PendingMetadataField.title});
 
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
     });
 
     test('never a row parked in a terminal state', () async {
@@ -175,7 +209,7 @@ void main() {
         status: MetadataSyncStatus.failedForbidden,
       );
 
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
     });
   });
 
@@ -193,7 +227,7 @@ void main() {
         final row = (await repo.getRecordingById('rec-1'))!;
         expect(row.metadataSyncStatus, MetadataSyncStatus.synced);
         expect(row.pendingMetadataJson, '[]');
-        expect(await repo.getPendingMetadataSyncs(), isEmpty);
+        expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
       },
     );
 
@@ -222,7 +256,7 @@ void main() {
       expect(decodePendingMetadataFields(row.pendingMetadataJson), {
         PendingMetadataField.title,
       });
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
     });
 
     test('releases a terminal row once nothing is owed', () async {
@@ -293,7 +327,7 @@ void main() {
       expect(decodePendingMetadataFields(row.pendingMetadataJson), {
         PendingMetadataField.title,
       });
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
     });
   });
 }

@@ -393,9 +393,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_noGenres => 'Proyek ini belum punya genre.';
 
   @override
-  String get home_browseProjects => 'Jelajahi Proyek';
-
-  @override
   String get stats_recordings => 'rekaman';
 
   @override
@@ -463,7 +460,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_created => 'Proyek dibuat';
 
   @override
-  String get project_selectLanguageTitle => 'Pilih Bahasa';
+  String get project_selectLanguageTitle => 'Bahasa';
 
   @override
   String get project_addLanguageTitle => 'Tambah Bahasa';
@@ -497,18 +494,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_addLanguage => 'Tambah Bahasa';
 
   @override
-  String get project_noLanguagesFound => 'Tidak ada bahasa ditemukan';
+  String get project_noLanguagesFound => 'Tidak ada bahasa dengan nama itu.';
 
   @override
-  String get project_addNewLanguage => 'Tambah bahasa baru';
+  String get project_addNewLanguage => 'Tambah bahasa lain';
 
   @override
   String project_addAsNewLanguage(String query) {
-    return 'Tambah \"$query\" sebagai bahasa baru';
+    return 'Tambah «$query»';
   }
 
   @override
-  String get project_searchLanguages => 'Cari bahasa...';
+  String get project_searchLanguages => 'Cari bahasa';
 
   @override
   String get project_backToList => 'Kembali ke daftar';
@@ -648,6 +645,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get saveForm_discarded => 'Rekaman dibuang';
+
+  @override
+  String get recording_newPartDiscarded => 'Bagian baru dibuang';
 
   @override
   String get saveForm_later => 'Nanti';
@@ -854,6 +854,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Pilih proyek untuk melihat rekamannya';
 
   @override
+  String get recordings_chooseProject => 'Pilih proyek';
+
+  @override
   String get recordings_noRecordings => 'Belum ada rekaman';
 
   @override
@@ -875,10 +878,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Server tidak menjawab, jadi kami tidak bisa menyebutkan rekaman mana yang masih memerlukan detail. Coba lagi, atau hapus filter untuk menelusuri semua yang ada di perangkat ini.';
 
   @override
-  String get recordings_dropToImport =>
-      'Tip: seret berkas audio ke jendela ini untuk mengimpor.';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -890,16 +889,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploaded => 'Diunggah';
-
-  @override
   String get recording_statusUploading => 'Mengunggah';
-
-  @override
-  String get recording_statusFailed => 'Gagal';
-
-  @override
-  String get recording_statusLocal => 'Lokal';
 
   @override
   String get sendState_onDevice => 'Di perangkat';
@@ -963,9 +953,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Rekaman ini tidak dapat diunggah sampai Anda menambahkan deskripsi yang lebih panjang.';
 
   @override
-  String get recording_statusRetriesExhausted => 'Percobaan habis';
-
-  @override
   String get recording_statusFileMissing => 'Berkas audio hilang';
 
   @override
@@ -986,6 +973,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_uploadExhaustedMessage =>
       'Unggahan berhenti setelah beberapa percobaan. Anda dapat mencoba lagi.';
+
+  @override
+  String get recording_uploadStoppedNoNetwork => 'Tidak ada internet.';
+
+  @override
+  String get recording_uploadStoppedProjectRefused =>
+      'Proyek tidak mengizinkannya dikirim.';
 
   @override
   String get recording_fileMissingMessage =>
@@ -1130,7 +1124,56 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_volumeLouder => 'Lebih keras';
 
   @override
+  String get trim_cutTitle => 'Potong';
+
+  @override
+  String get trim_listen => 'Dengarkan';
+
+  @override
+  String get trim_lookCloser => 'Lihat dari dekat';
+
+  @override
+  String get trim_lookCloserGroup => 'Lihat gelombang dari dekat';
+
+  @override
+  String trim_recordedOn(String date) {
+    return 'direkam pada $date';
+  }
+
+  @override
+  String trim_zoomLevel(int level) {
+    return '$level×';
+  }
+
+  @override
   String get import_title => 'Impor Audio';
+
+  @override
+  String get import_introTitle => 'Bawa audio dari perangkat';
+
+  @override
+  String get import_introNote => 'Anda melengkapi data nanti.';
+
+  @override
+  String get import_chooseFiles => 'Pilih berkas';
+
+  @override
+  String get import_formatsLine =>
+      'MP3, WAV, M4A atau OGG · hingga 2 GB per berkas';
+
+  @override
+  String import_reading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Membaca $count audio…',
+      one: 'Membaca 1 audio…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_readingLabel => 'Membaca audio';
 
   @override
   String get import_selectGenre => 'Pilih Genre';
@@ -2075,9 +2118,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get filter_missingDescription => 'Tanpa deskripsi';
 
   @override
-  String get filter_allGenres => 'Semua genre';
-
-  @override
   String get detail_duration => 'Durasi';
 
   @override
@@ -2280,10 +2320,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_alsoClassifiedAs => 'Juga diklasifikasikan sebagai';
 
   @override
-  String get recording_alsoClassifiedAsTooltip =>
-      'Memiliki klasifikasi alternatif';
-
-  @override
   String get recording_addAlternative => 'Tambah klasifikasi alternatif';
 
   @override
@@ -2313,30 +2349,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Menyimpan rekaman yang masih menunggu klasifikasi';
 
   @override
-  String get recording_inputSource => 'Input';
+  String get recording_selectMicrophone => 'Mikrofon';
 
   @override
-  String get recording_selectMicrophone => 'Pilih mikrofon';
-
-  @override
-  String get recording_builtInMicrophone => 'Default sistem';
+  String get recording_builtInMicrophone => 'Default perangkat';
 
   @override
   String get recording_micPermissionNeeded =>
-      'Izinkan akses mikrofon untuk melihat nama perangkat';
+      'Izinkan mikrofon untuk melihat daftar.';
 
   @override
-  String get recording_micPermissionButton => 'Berikan izin';
+  String get recording_micPermissionButton => 'Izinkan';
 
   @override
   String get recording_micPermissionDenied =>
-      'Izin mikrofon ditolak. Aktifkan di pengaturan browser atau sistem.';
+      'Mikrofon diblokir di pengaturan perangkat.';
 
   @override
-  String get recording_micPermissionTitle => 'Akses mikrofon diperlukan';
-
-  @override
-  String get recording_noDevicesFound => 'Tidak ada mikrofon ditemukan';
+  String get recording_noDevicesFound =>
+      'Tidak ada mikrofon ditemukan. Tetap memakai default perangkat.';
 
   @override
   String get recording_storageLowWarnTitle => 'Ruang sedikit';
@@ -2361,6 +2392,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_storageRecord => 'Rekam';
+
+  @override
+  String get recording_micBlockedTitle => 'Mikrofon diblokir';
+
+  @override
+  String get recording_micBlockedBody =>
+      'Izinkan mikrofon di pengaturan perangkat untuk merekam.';
+
+  @override
+  String get recording_micBlockedOpenSettings => 'Buka pengaturan';
 
   @override
   String get recording_storageBandTitle => 'Ruang sedikit.';
@@ -2655,7 +2696,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyteller_offlineNoCache =>
-      'Pencerita belum disinkronkan. Sambungkan ke internet untuk memuatnya.';
+      'Tidak ada internet. Para narator muncul saat Anda terhubung.';
+
+  @override
+  String get storyteller_searchByNameOrPlace =>
+      'Cari berdasarkan nama atau tempat';
+
+  @override
+  String get storyteller_recent => 'Terbaru';
+
+  @override
+  String get storyteller_all => 'Semua';
+
+  @override
+  String get storyteller_newOne => 'Narator baru';
 
   @override
   String get storyteller_assign => 'Tetapkan';
@@ -2670,9 +2724,6 @@ class AppLocalizationsId extends AppLocalizations {
   String storyteller_ageYearsShort(int age) {
     return '$age thn';
   }
-
-  @override
-  String get filters_buttonLabel => 'Filter';
 
   @override
   String get filters_sheetTitle => 'Saring';
@@ -2731,6 +2782,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get filter_userAll => 'Semua pengguna';
+
+  @override
+  String get filter_userSearchHint => 'Cari berdasarkan nama atau email';
+
+  @override
+  String filter_userYou(String email) {
+    return 'Anda · $email';
+  }
 
   @override
   String get filter_storytellerAll => 'Semua pencerita';
@@ -2861,6 +2920,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profile_setYourName => 'Tetapkan nama Anda';
+
+  @override
+  String get profile_changePhoto => 'Ganti foto';
+
+  @override
+  String get profile_edit => 'Ubah';
 
   @override
   String get profile_inviteAcceptFailed => 'Gagal menerima undangan';
@@ -3066,9 +3131,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recovery_backToList => 'Nanti saja';
 
   @override
-  String get upload_pausedWhileRecording => 'Unggahan dijeda saat merekam';
-
-  @override
   String get upload_inProgressNotificationTitle => 'Mengunggah rekaman';
 
   @override
@@ -3130,16 +3192,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Siapa yang menceritakan kisah ini.';
-
-  @override
-  String recording_pendencyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count bidang perlu diisi',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trim_excludeRange => 'Kecualikan bagian';

@@ -28,6 +28,7 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/services/audio_downloader.dart';
 import 'package:oral_collector/features/recording/data/services/recording_file_importer.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
@@ -46,6 +47,8 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+
+import '../../../../support/signed_in.dart';
 
 const recordingId = 'rec-1';
 
@@ -256,6 +259,7 @@ void main() {
     String localFilePath = '/audio/in.m4a',
     String? gcsUrl = 'https://gcs/in.m4a',
     List<ReviewFlag> reviewFlags = const [],
+    DateTime? uploadedAt,
   }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
@@ -280,6 +284,7 @@ void main() {
         cleaningStatus: Value(cleaningStatus),
         recordedAt: Value(DateTime.utc(2026, 5, 1)),
         reviewFlagsJson: Value(encodeReviewFlags(reviewFlags)),
+        uploadedAt: Value(uploadedAt),
       ),
     );
     return localRecordingToEntity((await repo.getRecordingById(recordingId))!);
@@ -293,15 +298,19 @@ void main() {
     _CacheDownloaderSpy? cacheDownloader,
     _ExportDownloaderSpy? exportDownloader,
     _ImporterSpy? importer,
+    String signedIn = 'u1',
+    bool liveRow = false,
   }) {
     final container = ProviderContainer(
       overrides: [
+        signedInAs(signedIn),
         appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         // Avoid the Drift watch stream's pending Timer under flutter_test.
-        localRecordingStreamProvider(
-          recordingId,
-        ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
+        if (!liveRow)
+          localRecordingStreamProvider(
+            recordingId,
+          ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
         syncNotifierProvider.overrideWith(
           () => _SyncNotifier(isOnline, syncSpy ?? _SyncSpy()),
@@ -341,6 +350,75 @@ void main() {
 
       expect(stateOf(c).recording?.id, recordingId);
       expect(stateOf(c).isLoading, isFalse);
+    });
+
+    test('another person\'s unsent recording opens as not found', () async {
+      await seed(userId: 'B');
+      final c = makeContainer(signedIn: 'A');
+
+      await notifierOf(c).load();
+
+      expect(stateOf(c).recording, isNull);
+      expect(stateOf(c).isLoading, isFalse);
+    });
+
+    test('another person\'s recording whose first send never finished opens as '
+        'not found', () async {
+      await seed(userId: 'B', serverId: 'srv-1', gcsUrl: null);
+      final c = makeContainer(signedIn: 'A');
+
+      await notifierOf(c).load();
+
+      expect(stateOf(c).recording, isNull);
+    });
+
+    test(
+      'another person\'s recording waiting to send a new audio opens',
+      () async {
+        await seed(userId: 'B', serverId: 'srv-1');
+        final c = makeContainer(signedIn: 'A');
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.id, recordingId);
+      },
+    );
+
+    test('another person\'s uploaded recording opens', () async {
+      await seed(userId: 'B', serverId: 'srv-1', uploadStatus: 'uploaded');
+      final c = makeContainer(signedIn: 'A');
+
+      await notifierOf(c).load();
+
+      expect(stateOf(c).recording?.id, recordingId);
+    });
+
+    test('a write after the page opened never brings back another person\'s '
+        'edit mark', () async {
+      await seed(userId: 'B', serverId: 'srv-1', uploadStatus: 'uploaded');
+      await repo.markMetadataPending(recordingId, {
+        PendingMetadataField.title,
+      }, editedBy: 'B');
+      final c = makeContainer(signedIn: 'A', liveRow: true);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+      await notifierOf(c).load();
+
+      await repo.updateCleaningStatus(recordingId, 'needs_cleaning');
+      for (
+        var i = 0;
+        i < 50 && stateOf(c).recording?.cleaningStatus != 'needs_cleaning';
+        i++
+      ) {
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      expect(stateOf(c).recording?.cleaningStatus, 'needs_cleaning');
+      expect(
+        stateOf(c).recording?.metadataSyncStatus,
+        MetadataSyncStatus.synced,
+      );
     });
 
     test('leaves recording null and stops loading when absent', () async {
@@ -393,6 +471,7 @@ void main() {
         gcsUrl: 'https://gcs/in.m4a',
         uploadStatus: 'uploaded',
         userId: 'u1',
+        uploadedAt: DateTime(2026, 5, 2),
       );
       final api = _FakeApiRepo();
       final c = makeContainer(isOnline: true, api: api);
@@ -475,7 +554,7 @@ void main() {
           statusCode: 404,
         ),
       );
-      final c = makeContainer(isOnline: true, api: api);
+      final c = makeContainer(isOnline: true, api: api, signedIn: '');
 
       await notifierOf(c).load();
 
@@ -494,6 +573,59 @@ void main() {
       expect(await repo.getRecordingById(recordingId), isNotNull);
       expect(stateOf(c).recording?.id, recordingId);
     });
+  });
+
+  group('a sent recording with no send time', () {
+    final sentAt = DateTime.utc(2026, 5, 2, 8);
+    ServerRecording server() => ServerRecording(
+      id: 'srv-1',
+      projectId: 'proj',
+      genreId: 'genre-1',
+      durationSeconds: 30,
+      fileSizeBytes: 1000,
+      format: 'm4a',
+      gcsUrl: 'https://gcs/in.m4a',
+      uploadStatus: 'uploaded',
+      cleaningStatus: 'none',
+      userId: 'u1',
+      recordedAt: DateTime.utc(2026, 5, 1),
+      uploadedAt: sentAt,
+    );
+    Future<void> open(_FakeApiRepo api, {bool isOnline = true}) =>
+        notifierOf(makeContainer(isOnline: isOnline, api: api)).load();
+
+    test('asks the server once, keeps its time and never asks again', () async {
+      await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+      final api = _FakeApiRepo(getRecordingResult: server());
+
+      await open(api);
+      await open(api);
+
+      expect(api.getRecordingCalls, 1);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(row.uploadedAt!.toUtc(), sentAt);
+    });
+
+    for (final (name, isOnline, error) in [
+      ('offline', false, null),
+      ('on a failure', true, const NetworkException()),
+    ]) {
+      test('$name opens without it and asks on the next opening', () async {
+        await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+        final c = makeContainer(
+          isOnline: isOnline,
+          api: _FakeApiRepo(getRecordingError: error),
+        );
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.uploadedAt, isNull);
+        expect(stateOf(c).recording?.uploadStatus, 'uploaded');
+        await open(_FakeApiRepo(getRecordingResult: server()));
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect(row.uploadedAt!.toUtc(), sentAt);
+      });
+    }
   });
 
   group('setStoryteller', () {

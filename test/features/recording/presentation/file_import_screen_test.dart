@@ -51,9 +51,11 @@ class _FakeRecordingsList extends RecordingsListNotifier {
 }
 
 class _Picker extends FilePicker {
-  _Picker(this.paths);
+  _Picker(this.paths, {this.gate});
 
   final List<String> paths;
+  final Future<void>? gate;
+  int calls = 0;
 
   @override
   Future<FilePickerResult?> pickFiles({
@@ -69,14 +71,19 @@ class _Picker extends FilePicker {
     bool withReadStream = false,
     bool lockParentWindow = false,
     bool readSequential = false,
-  }) async => FilePickerResult([
-    for (final path in paths)
-      PlatformFile(
-        path: path,
-        name: path.split('/').last,
-        size: File(path).lengthSync(),
-      ),
-  ]);
+  }) async {
+    calls++;
+    await gate;
+    if (paths.isEmpty) return null;
+    return FilePickerResult([
+      for (final path in paths)
+        PlatformFile(
+          path: path,
+          name: path.split('/').last,
+          size: File(path).lengthSync(),
+        ),
+    ]);
+  }
 }
 
 class _Repo extends LocalRecordingRepository {
@@ -121,8 +128,10 @@ void main() {
     WidgetTester tester,
     List<String> chosen, {
     LocalRecordingRepository? repo,
+    FilePicker? picker,
+    bool choose = true,
   }) async {
-    FilePicker.platform = _Picker(chosen);
+    FilePicker.platform = picker ?? _Picker(chosen);
     final router = GoRouter(
       initialLocation: '/recordings',
       routes: [
@@ -170,6 +179,8 @@ void main() {
       ),
     );
     unawaited(router.push('/import-file'));
+    await tester.pumpAndSettle();
+    if (choose) await tester.tap(find.text(l10nEn.import_chooseFiles));
     return router;
   }
 
@@ -216,6 +227,36 @@ void main() {
     await tester.tap(find.text(l10nEn.recording_completeFicha));
     await tester.pumpAndSettle();
     expect(find.text('ficha ${written.first.id}'), findsOneWidget);
+  });
+
+  testWidgets('the picker opens only from the button and cancelling stays', (
+    tester,
+  ) async {
+    final picker = _Picker([]);
+    await openImport(tester, [], picker: picker, choose: false);
+    expect(picker.calls, 0);
+    expect(find.text(l10nEn.import_introTitle), findsOneWidget);
+
+    await tester.tap(find.text(l10nEn.import_chooseFiles));
+    await tester.pumpAndSettle();
+    expect(picker.calls, 1);
+    expect(find.text(l10nEn.import_introTitle), findsOneWidget);
+    expect(find.text('list'), findsNothing);
+  });
+
+  testWidgets('a second tap while the picker is open does not open another', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final picker = _Picker([m4a], gate: gate.future);
+    await openImport(tester, [], picker: picker);
+    await tester.tap(find.text(l10nEn.import_chooseFiles));
+    await tester.pump();
+    expect(picker.calls, 1);
+
+    gate.complete();
+    await waitFor(tester, l10nEn.import_importedCount(1));
+    expect(find.text('list'), findsOneWidget);
   });
 
   testWidgets('one file is announced in the singular', (tester) async {
@@ -267,7 +308,7 @@ void main() {
       }
       await tester.tap(find.text(l10nEn.common_retry));
       await tester.pump();
-      expect(find.text(l10nEn.import_chooseFile), findsNothing);
+      expect(find.text(l10nEn.import_chooseFiles), findsNothing);
       await waitFor(tester, l10nEn.import_importedCount(2));
 
       final written = await rows(tester);
@@ -297,7 +338,7 @@ void main() {
 
     final third = File(m4a).copySync('${sources.path}/terceiro.m4a').path;
     FilePicker.platform = _Picker([third]);
-    await tester.tap(find.text(l10nEn.import_chooseFile));
+    await tester.tap(find.text(l10nEn.import_chooseFiles));
     await until(tester, () => cantoWrites == 2);
     await tester.tap(find.text(l10nEn.common_retry));
     gate.complete();
