@@ -282,6 +282,16 @@ void main() {
     expect(find.text('Recording'), findsNothing);
   });
 
+  testWidgets('off the web, a 1280 px window keeps the phone list', (
+    tester,
+  ) async {
+    await _pumpList(tester, _GatedApi(2), width: 1280);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Story 1'), findsOneWidget);
+    expect(find.text('Recording'), findsNothing);
+  });
+
   testWidgets('the empty project card shows only for an empty project', (
     tester,
   ) async {
