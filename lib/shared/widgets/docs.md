@@ -138,6 +138,10 @@ Path: @/lib/shared/widgets
   `showLeaveRecordingDialog`, the same one the back button uses; on the phone
   it keeps the recording for later without asking, as «Depois» does, and the
   phone bar is hidden while the form is up (ENG-3127).
+- **A screen with a pinned foot hides the bar too.** Under 1024 on the web
+  the shell drops `FloatingNavBar` while a `PinnedFoot` screen is shown, so
+  the screen's own foot sits at the bottom alone; the wide layout keeps its
+  menu.
 - **Text-scale resilience is a contract here.** Because these widgets render on
   nearly every screen, they must survive the system `TextScaler` up to the
   app-wide **2.0× ceiling** (the global clamp in
@@ -379,6 +383,7 @@ Path: @/lib/shared/widgets
   caller writes («Enviando 42%»): left out of semantics.
 - **`AppShareBar`** ([app_share_bar.dart](app_share_bar.dart)) splits its width by each part's value: 12 high, parts 3 apart with corners of 3, none under 6 (a part at zero keeps 6), in the colours the caller passes; out of semantics.
 - **`ScreenFoot`** ([screen_foot.dart](screen_foot.dart)) is the band a screen's main buttons sit in at the bottom: the page's ground with a 1 px `border` line along its top and no shadow, 12 above, 16 at the sides, the device's bottom inset below (12 at least), `children` side by side 12 apart, one across the whole width. `shares` gives each its part of the width (`[5, 7]` is 1 : 1.4); equal when left out. The screen puts it under its scrolling page in a `Column` (the page `Expanded`), so the page's last part scrolls clear of it and, with the keyboard open, it rises above the keyboard. As a `Scaffold` bottom bar it would stay behind the keyboard: do not.
+- **`PinnedFoot`** ([pinned_foot.dart](pinned_foot.dart)) wraps a screen whose `ScreenFoot` must be the only thing at the bottom. While the screen's tickers are on (it is the shown route of the shown tab) it registers with the shell's `PinnedFootHost`, and the shell hides its bottom bar; a screen behind another route or tab does not count. Outside the shell (the phone's pushed routes) it does nothing.
 - **`TodoMark`** ([todo_mark.dart](todo_mark.dart)) is what is still to do: a
   dashed circle of 13 (stroke 1.5, no fill), 6 apart, then the caller's `label`
   at 13, weight 500, all in `foreground`; no fill and no outline around the

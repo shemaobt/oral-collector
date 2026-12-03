@@ -510,6 +510,26 @@ void main() {
       expect(find.byType(WebSidebar), findsOneWidget);
       expect(find.byType(FloatingNavBar), findsNothing);
     });
+
+    testWidgets('a list left behind another tab does not hide the bar', (
+      tester,
+    ) async {
+      await pump(tester, width: 1280);
+      await tester.tap(
+        find.ancestor(
+          of: find.descendant(
+            of: find.byType(WebSidebar),
+            matching: find.text('Recordings'),
+          ),
+          matching: find.byType(Pressable),
+        ),
+      );
+      await settle(tester);
+
+      tester.view.physicalSize = const Size(600, 900);
+      await settle(tester);
+      expect(find.byType(FloatingNavBar), findsOneWidget);
+    });
   });
 
   testWidgets('a list left behind another tab shows its project on return', (
