@@ -73,6 +73,7 @@ class KitFrame extends StatelessWidget {
             ),
           ],
         ),
+        const ScreenHeader(title: 'Novo narrador', onClose: _nothing),
         const HomeTop(
           projectName: 'Kaingang · Rute',
           displayName: 'Rute Silva',
