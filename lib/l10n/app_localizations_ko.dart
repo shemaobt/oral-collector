@@ -886,6 +886,15 @@ class AppLocalizationsKo extends AppLocalizations {
       '마이크를 탭하여 첫 번째 이야기를 녹음하거나 오디오 파일을 가져오세요.';
 
   @override
+  String get recordings_import => '가져오기';
+
+  @override
+  String get recordings_emptyProjectTitle => '이 프로젝트에는 아직 녹음이 없습니다.';
+
+  @override
+  String get recordings_emptyProjectHint => '녹음하거나 오디오를 이 화면으로 끌어 놓으세요.';
+
+  @override
   String get recordings_offlineFilterTitle => '오프라인에서는 볼 수 없음';
 
   @override
@@ -1236,11 +1245,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_accessFailed => '선택한 파일에 접근할 수 없습니다';
 
   @override
-  String import_pickError(String error) {
-    return '파일 선택 오류: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return '파일 저장 오류: $error';
   }
@@ -1331,6 +1335,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get import_dropActive => '가져오려면 놓으세요';
+
+  @override
+  String get import_pickFailed => '파일을 열 수 없습니다.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name 파일이 추가되지 않았습니다.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {
@@ -3395,4 +3407,24 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => '소개';
+
+  @override
+  String get recording_fileDetails => '파일 정보';
+
+  @override
+  String get recording_recordedOn => '녹음 일시';
+
+  @override
+  String get recording_part => '부분';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$count개 중 $index번째';
+  }
+
+  @override
+  String get recording_splitOrigin => '분할 원본';
 }

@@ -932,6 +932,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca el micrófono para grabar tu primera historia, o importa un archivo de audio.';
 
   @override
+  String get recordings_import => 'Importar';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'Aún no hay grabaciones en este proyecto.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Graba o arrastra un audio a esta pantalla.';
+
+  @override
   String get recordings_offlineFilterTitle => 'No disponible sin conexión';
 
   @override
@@ -1301,11 +1312,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo acceder al archivo seleccionado';
 
   @override
-  String import_pickError(String error) {
-    return 'Error al seleccionar archivo: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Error al guardar archivo: $error';
   }
@@ -1396,6 +1402,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Suelta para importar';
+
+  @override
+  String get import_pickFailed => 'No se pudieron abrir los archivos.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name no entró.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {
@@ -3566,4 +3580,24 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'Acerca de';
+
+  @override
+  String get recording_fileDetails => 'Detalles del archivo';
+
+  @override
+  String get recording_recordedOn => 'Grabado el';
+
+  @override
+  String get recording_part => 'Parte';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index de $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Dividida de';
 }

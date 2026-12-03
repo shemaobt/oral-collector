@@ -911,6 +911,17 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Presim maikorofon bilong rekodim fes stori bilong yu, o importim wanpela audio fail.';
 
   @override
+  String get recordings_import => 'Importim';
+
+  @override
+  String get recordings_emptyProjectTitle =>
+      'I no gat rekoding long dispela projek yet.';
+
+  @override
+  String get recordings_emptyProjectHint =>
+      'Rekodim o pulim wanpela audio i kam long dispela skrin.';
+
+  @override
   String get recordings_offlineFilterTitle => 'I no stap taim yu no gat net';
 
   @override
@@ -1272,11 +1283,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_accessFailed => 'No inap opim fail yu makim';
 
   @override
-  String import_pickError(String error) {
-    return 'Hevi long makim fail: $error';
-  }
-
-  @override
   String import_saveError(String error) {
     return 'Hevi long sevim fail: $error';
   }
@@ -1367,6 +1373,14 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get import_dropActive => 'Lusim na imotim';
+
+  @override
+  String get import_pickFailed => 'Mipela i no inap opim ol fail.';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name i no go insait.';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {
@@ -3506,4 +3520,24 @@ class AppLocalizationsTpi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => 'Toktok long en';
+
+  @override
+  String get recording_fileDetails => 'Ol samting bilong fail';
+
+  @override
+  String get recording_recordedOn => 'Rekodim long';
+
+  @override
+  String get recording_part => 'Hap';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '$index bilong $count';
+  }
+
+  @override
+  String get recording_splitOrigin => 'Brukim long';
 }

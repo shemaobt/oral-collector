@@ -248,3 +248,12 @@ String formatDayMonthYear(DateTime date, String locale) {
   final month = intl.DateFormat.MMM(locale).format(date).replaceAll('.', '');
   return '${date.day} $month ${date.year}';
 }
+
+String formatDateAndClock(DateTime date, String locale) {
+  final known = _knownDateLocale(locale);
+  return '${formatDayMonthYear(date, known)}, '
+      '${intl.DateFormat.Hm(known).format(date)}';
+}
+
+String formatSizeAndFormat(int bytes, String format, {String locale = 'en'}) =>
+    '${formatFileSize(bytes, locale: locale)} · ${format.toUpperCase()}';

@@ -160,7 +160,7 @@ Path: @/lib/core/errors
   etc. — so a correctly-localized message can be silently rewritten into the wrong
   one. Localization happens exactly once, inside `friendlyErrorFor`. An optional
   `template` (`String Function(String friendly)`) wraps that mapped message with a
-  contextual prefix (e.g. `import_pickError`, `recording_uploadFailed`) without
+  contextual prefix (e.g. `recording_uploadFailed`) without
   re-entering the regex; the recording-share `Result.error` paths route through it
   instead of embedding the raw `result.error` (ENG-186). This is also
   why the hardcoded English permission string in project-settings was deleted:

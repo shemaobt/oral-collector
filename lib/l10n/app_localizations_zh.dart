@@ -880,6 +880,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordings_noRecordingsSubtitle => '点击麦克风录制您的第一个故事，或导入音频文件。';
 
   @override
+  String get recordings_import => '导入';
+
+  @override
+  String get recordings_emptyProjectTitle => '此项目中还没有录音。';
+
+  @override
+  String get recordings_emptyProjectHint => '录音，或将音频拖到此屏幕。';
+
+  @override
   String get recordings_offlineFilterTitle => '离线时不可用';
 
   @override
@@ -1227,11 +1236,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_accessFailed => '无法访问所选文件';
 
   @override
-  String import_pickError(String error) {
-    return '选择文件出错：$error';
-  }
-
-  @override
   String import_saveError(String error) {
     return '保存文件出错：$error';
   }
@@ -1322,6 +1326,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_dropActive => '释放以导入';
+
+  @override
+  String get import_pickFailed => '无法打开文件。';
+
+  @override
+  String import_writeFailed(String name) {
+    return '$name 未能导入。';
+  }
 
   @override
   String import_didNotOpen(int count, String names) {
@@ -3370,4 +3382,24 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recording_aboutTitle => '简介';
+
+  @override
+  String get recording_fileDetails => '文件详情';
+
+  @override
+  String get recording_recordedOn => '录制时间';
+
+  @override
+  String get recording_part => '部分';
+
+  @override
+  String recording_partOfCount(int index, int count) {
+    return '第 $index 部分，共 $count 部分';
+  }
+
+  @override
+  String get recording_splitOrigin => '拆分自';
 }
