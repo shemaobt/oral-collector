@@ -171,12 +171,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     }
   }
 
-  void acknowledgeLastStopError() {
-    if (state.lastStopError != null) {
-      state = state.copyWith(clearLastStopError: true);
-    }
-  }
-
   Future<void> reactivateAudioSession() async {
     if (!state.isRecording || kIsWeb) return;
     try {
@@ -817,7 +811,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       }
       state = state.copyWith(
         finalizationStage: FinalizationStage.idle,
-        finalizationErrorKind: FinalizationErrorKind.noSegments,
+        finalizationErrorKind: _failureOf(recoverable),
         lastStopError: RecordingStopError(
           kind: RecordingStopErrorKind.finishProducedNoSegments,
           recoverable: recoverable,
@@ -919,16 +913,9 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final recoverable = ref
         .read(interruptedSessionsProvider)
         .any((s) => s.sessionId == sessionId);
-    // outcome == null with non-empty segmentPaths only happens when the
-    // service threw (every other branch returns a FinalizationOutcome).
-    // Empty segments are filtered before reaching this method, so an error
-    // here means the pipeline crashed — surface the more precise kind.
-    final errorKind = error != null
-        ? FinalizationErrorKind.finalizationFailed
-        : FinalizationErrorKind.noSegments;
     state = state.copyWith(
       finalizationStage: FinalizationStage.idle,
-      finalizationErrorKind: errorKind,
+      finalizationErrorKind: _failureOf(recoverable),
       lastStopError: RecordingStopError(
         kind: RecordingStopErrorKind.finalizationFailed,
         recoverable: recoverable,
@@ -937,6 +924,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     );
     return null;
   }
+
+  FinalizationErrorKind _failureOf(bool keptInParaSalvar) => keptInParaSalvar
+      ? FinalizationErrorKind.finalizationFailed
+      : FinalizationErrorKind.noSegments;
 
   Future<SegmentedRecordingResult?> _recoverFromDisk(String? sessionId) async {
     if (sessionId == null) return null;

@@ -21,6 +21,7 @@ import 'package:oral_collector/features/recording/data/services/recovery_coordin
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -114,29 +115,30 @@ void main() {
     return microphone;
   }
 
-  ProviderContainer start({bool compresses = true}) => ProviderContainer(
-    overrides: [
-      deleteFileProvider.overrideWithValue((path) async {
-        final session = await db.select(db.recordingSessions).getSingle();
-        anchorsWhenDeleting.add(session.finalizedAudioPath);
-        await File(path).delete();
-      }),
-      appDatabaseProvider.overrideWithValue(db),
-      isWebPlatformProvider.overrideWithValue(false),
-      signedInAs('u1'),
-      recordingFinalizationServiceProvider.overrideWithValue(
-        RecordingFinalizationService(
-          concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
-          compressFn: (src, dst) async =>
-              compresses &&
-              await compressToM4a(src, dst, runner: runSystemFFmpeg),
-        ),
-      ),
-      storageGuardProvider.overrideWithValue(
-        StorageGuard(freeBytes: () async => 1 << 30),
-      ),
-    ],
-  );
+  ProviderContainer start({bool compresses = true, String user = 'u1'}) =>
+      ProviderContainer(
+        overrides: [
+          deleteFileProvider.overrideWithValue((path) async {
+            final session = await db.select(db.recordingSessions).getSingle();
+            anchorsWhenDeleting.add(session.finalizedAudioPath);
+            await File(path).delete();
+          }),
+          appDatabaseProvider.overrideWithValue(db),
+          isWebPlatformProvider.overrideWithValue(false),
+          signedInAs(user),
+          recordingFinalizationServiceProvider.overrideWithValue(
+            RecordingFinalizationService(
+              concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
+              compressFn: (src, dst) async =>
+                  compresses &&
+                  await compressToM4a(src, dst, runner: runSystemFFmpeg),
+            ),
+          ),
+          storageGuardProvider.overrideWithValue(
+            StorageGuard(freeBytes: () async => 1 << 30),
+          ),
+        ],
+      );
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -172,6 +174,9 @@ void main() {
 
   RecordingSessionNotifier notifier() =>
       container.read(recordingSessionNotifierProvider.notifier);
+
+  FinalizationErrorKind? failure() =>
+      container.read(recordingSessionNotifierProvider).finalizationErrorKind;
 
   Future<RecordingSession?> row() =>
       container.read(recordingSessionRepositoryProvider).getById('s1');
@@ -349,9 +354,40 @@ void main() {
       isNotNull,
     );
     expect(File(head).readAsStringSync(), 'OLD');
+    expect(failure(), FinalizationErrorKind.finalizationFailed);
     final kept = container.read(interruptedSessionsProvider).single;
     expect(kept.totalDuration, const Duration(seconds: 4));
     expect(reported.errors.whereType<FinishedJoinFailed>(), hasLength(1));
+  });
+
+  test('a recorder that dies with nothing to read back still says the audio '
+      'is kept while «Para salvar» lists the earlier one', () async {
+    await keepFinished('recording_s1.m4a', utf8.encode('OLD'));
+
+    final microphone = useMicrophone(permitted: true);
+    await goOnFor(0);
+    microphone.disposeFails = true;
+    messenger.setMockMethodCallHandler(
+      paths,
+      (_) async => throw PlatformException(code: 'no_documents'),
+    );
+    expect(await notifier().stopRecording(), isNull);
+
+    expect(failure(), FinalizationErrorKind.finalizationFailed);
+    expect(container.read(interruptedSessionsProvider).single.sessionId, 's1');
+  });
+
+  test('a join that fails on a recording «Para salvar» does not list says '
+      'nothing was kept', () async {
+    container.dispose();
+    container = start(user: 'u2');
+    await keepFinished('recording_s1.m4a', utf8.encode('OLD'));
+
+    await goOnFor(2);
+    expect(await notifier().stopRecording(), isNull);
+
+    expect(failure(), FinalizationErrorKind.noSegments);
+    expect(container.read(interruptedSessionsProvider), isEmpty);
   });
 
   test(
