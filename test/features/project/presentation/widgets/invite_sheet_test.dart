@@ -255,6 +255,7 @@ void main() {
 
   testWidgets('«Trocar» goes back to an empty search', (tester) async {
     await chooseAna(tester);
+    await tap(tester, 'Gestor');
 
     await tap(tester, 'Trocar');
 
@@ -263,6 +264,13 @@ void main() {
     expect(find.text('ana'), findsNothing);
     expect(find.text('Ana Lima'), findsNothing);
     expect(sendIsOff(tester), isTrue);
+
+    const bruno = UserLookup(id: 'u2', email: 'bruno@exemplo.org');
+    when(() => search.search('bru')).thenAnswer((_) async => [bruno]);
+    await type(tester, 'bru');
+    await tap(tester, 'bruno@exemplo.org');
+
+    expect(role(tester), 0);
   });
 
   testWidgets('it opens asking for 2 letters, with the send off', (

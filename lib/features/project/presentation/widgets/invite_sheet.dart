@@ -97,6 +97,7 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
     setState(() {
       _found = null;
       _chosen = user;
+      _role = 0;
     });
   }
 
