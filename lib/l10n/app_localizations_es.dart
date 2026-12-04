@@ -665,12 +665,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => 'Agregar descripción';
-
-  @override
-  String get recording_titleEmpty => 'Agregar título';
-
-  @override
   String get recording_titleRequired => 'El título no puede estar vacío';
 
   @override
@@ -983,9 +977,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => 'Subiendo';
-
-  @override
   String get sendState_onDevice => 'En el dispositivo';
 
   @override
@@ -1037,33 +1028,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => 'Conflicto de nombre';
-
-  @override
-  String get recording_statusDescriptionTooShort =>
-      'Descripción demasiado corta';
-
-  @override
   String get recording_descriptionGapMessage =>
       'Esta grabación no se puede subir hasta que añadas una descripción más larga.';
-
-  @override
-  String get recording_statusFileMissing => 'Falta el archivo de audio';
-
-  @override
-  String get recording_metadataSyncPending => 'Edición pendiente de envío';
-
-  @override
-  String get recording_metadataSyncForbidden =>
-      'Edición rechazada: no puedes modificar esta grabación';
-
-  @override
-  String get recording_metadataSyncConflict =>
-      'Edición rechazada: otra grabación ya tiene este título';
-
-  @override
-  String get recording_metadataSyncExhausted =>
-      'Edición no enviada — edita de nuevo para reintentar';
 
   @override
   String get recording_uploadExhaustedMessage =>
@@ -2640,12 +2606,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get classify_clearAlternative => 'Borrar alternativa';
 
   @override
-  String get recording_alsoClassifiedAs => 'También clasificado como';
-
-  @override
-  String get recording_addAlternative => 'Añadir clasificación alternativa';
-
-  @override
   String get recording_removeSecondary => 'Eliminar clasificación alternativa';
 
   @override
@@ -3358,16 +3318,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_uploadQueue => 'Cola de subida';
 
   @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/s';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return '~$eta restantes';
-  }
-
-  @override
   String get recording_previewSelection => 'Vista previa de la selección';
 
   @override
@@ -3395,16 +3345,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => 'Archivo de audio no encontrado';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return 'Parte $part de $total';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return 'Dividido de $sourceId';
-  }
 
   @override
   String trim_segmentRemoved(int index) {
