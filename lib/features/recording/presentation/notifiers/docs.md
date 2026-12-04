@@ -284,14 +284,17 @@ Path: @/lib/features/recording/presentation/notifiers
     taken back a part is out only when all the audio it covers was out, so
     a division never changes which audio is kept), `divideAt` (at the
     playhead, refused within 250 ms of a division or the kept ends, or
-    inside a stretch taken out) and `undoLastDivision`, `toggleExclude` and `confirmExcludedRange` (which first snaps
+    inside a stretch taken out) and `undoLastDivision` (the last division
+    that counts), `toggleExclude` and `confirmExcludedRange` (which first snaps
     each range edge to a boundary within 250 ms; both return `false`
     when nothing would be kept, counting excluded ranges as well as excluded
     segments, so the widget surfaces the snackbar),
     `setStart`/`setEnd` (the ends of the recording, kept at least 250 ms
     apart; they join the decision's `removedRanges` only when the save is
-    decided, never `excludedRanges`; a division they leave within 250 ms of
-    an end, or outside them, is taken away),
+    decided, never `excludedRanges`; an end let go within 250 ms of a
+    division or a stretch's edge lands on it; an end never takes a division
+    away: one on or outside the ends does not count, in `countedSplits` or
+    `divisionParts`, and counts again when the end comes back),
     `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `clearAllSplits`
     (marks and excluded segments; excluded ranges stay) and
     `restoreAllExcluded` (excluded segments and ranges), and `bringBack`
@@ -304,6 +307,16 @@ Path: @/lib/features/recording/presentation/notifiers
     divisions out until the parts are saved on their own screen, so a
     division never makes «Cortar» savable or changes how it saves
     (`saveSplit(withDivisions: false)`).
+  - **A part under a second becomes no recording.** With a division that
+    counts, a part of `divisionParts` with under `kShortestPart` (1 s) of
+    audio left is `out`, like one taken out, so it is listed «Tirada» and
+    never saved; an edit that would leave every part so is refused like
+    one that leaves nothing. A recording not divided keeps its rule.
+  - **`saveParts`** saves «As partes» on the phone: one recording per
+    part of `divisionParts` not taken out, each the part's audio between
+    the ends with its stretches removed and joined, through the split
+    persister, so the original always leaves (even for one part). Its
+    `TrimSaveSucceeded.keptCount` is the parts saved.
   - **`saveSplit`**, which returns a sealed `TrimSaveOutcome`
     (`TrimSaveSucceeded` / `TrimSaveAborted` / `TrimSaveFailed`) so the
     **widget**, not the notifier, picks the snackbar and navigates. Its
@@ -405,6 +418,9 @@ Path: @/lib/features/recording/presentation/notifiers
   Offline the text sieves the list as it was without a search (the pages the
   server answered unsearched plus the device's rows); a list a search
   narrowed is never that base. Opened offline, the device's rows.
+  `unnarrowed` holds the rows last read with no filter, search or «Falta algo»,
+  for `filterStorytellersProvider`; a deleted recording is dropped from it, and a
+  project or account change forgets it.
   `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`
   rather than Drift's `Value(...)` wrapper.
