@@ -108,7 +108,7 @@ class CutNotOpenedCard extends StatelessWidget {
             AppButton(
               label: AppLocalizations.of(context).common_retry,
               sign: Sign.again,
-              tone: HandCutButtonTone.quiet,
+              tone: HandCutButtonTone.quietOnCard,
               size: HandCutButtonSize.small,
               onPressed: onRetry,
             ),
