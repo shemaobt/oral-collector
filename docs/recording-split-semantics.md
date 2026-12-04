@@ -23,7 +23,7 @@ Both joining options produce one file from one ffmpeg re-encode over the kept ra
 | | Remove the stretch | Save as a new recording |
 |---|---|---|
 | Persister | `RecordingBoostPersister`, as for gain only | `RecordingSaveAsNewPersister` |
-| Recording | same row: same id, title, `serverId`, classification and metadata; new audio, duration and size | one new row, inserted through the split's child insert, so every field follows the table below with N=1 |
+| Recording | same row: same id, title, `serverId`, classification and metadata; new audio, duration and size | one new row, inserted through the split's child insert, so every field follows the table below with N=1, except the title (below) and the lineage, which stays unset: it is not a part |
 | Title | unchanged | `{original} (2)`, or the next free number among the project's local recordings (same exact-match rule as `isTitleTaken`) |
 | Classification | unchanged | the original's; per-segment overrides set in the editor do not apply to a join |
 | Format | unchanged when the server has the recording, because the server confirms the upload against the blob its format names; the joined file's (`m4a`) when it was never uploaded | the joined file's (`m4a`) |
@@ -53,7 +53,7 @@ Two implementations write child rows independently — the Flutter client (`_sav
 | `storytellerId` / `storyteller_id` | **inherit** | parent.storytellerId |
 | `userId` / `user_id` | **inherit** | parent.userId |
 | `description` | **inherit** | parent.description |
-| `title` | segment-specific | original title if N=1, otherwise `"{original} ({k+1}/{N})"` |
+| `title` | inherited from parent | the original's title, whatever N (ENG-2984 on the server, ENG-3189 on the client) |
 | `durationSeconds` / `duration_seconds` | segment-specific | end - start (from ffmpeg) |
 | `fileSizeBytes` / `file_size_bytes` | segment-specific | size of the cut file |
 | `format` | inherit | parent.format (typically `m4a`) |
@@ -68,9 +68,9 @@ Two implementations write child rows independently — the Flutter client (`_sav
 | `cleaning_status` / `cleaningStatus` | **reset** | `'none'` / `CleaningStatus.NONE` — split children must be re-cleaned |
 | `cleaning_error` (server) | reset | `null` |
 | `splitting_status` (server-only column) | reset | `SplittingStatus.NONE` (children are not themselves being split). The client schema has no equivalent column. |
-| `splitFromId` / `split_from_id` | lineage | `parent.id` on server; **not set** on client (client deletes parent, so the link would dangle) |
-| `splitIndex` / `split_index` | lineage | `k` (zero-based index) on server; not set on client |
-| `splitSegmentCount` / `split_segment_count` | lineage | `N` (total kept segments) on server; not set on client |
+| `splitFromId` / `split_from_id` | lineage | `parent.id` on server; on client the parent's `serverId`, else its local id. It may name a recording the server no longer has, or never had: the client deletes the parent. The create request sends it, which keeps the part out of the server's one-title-per-project rule (ENG-3117) |
+| `splitIndex` / `split_index` | lineage | `k` (zero-based index), on both |
+| `splitSegmentCount` / `split_segment_count` | lineage | `N` (total kept segments), on both |
 | `recordedAt` / `recorded_at` | inherit | parent.recordedAt |
 | `retryCount` (client) | reset | `0` |
 | `lastRetryAt` (client) | reset | `null` |
