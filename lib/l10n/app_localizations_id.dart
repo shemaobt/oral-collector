@@ -36,6 +36,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_undo => 'Urungkan';
 
   @override
+  String get common_undoFailed => 'Tidak bisa mengurungkan.';
+
+  @override
+  String get common_undoKept =>
+      'Rekaman sudah kembali. Ada di «Untuk disimpan».';
+
+  @override
   String get common_back => 'Kembali';
 
   @override
@@ -463,35 +470,39 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_selectLanguageTitle => 'Bahasa';
 
   @override
-  String get project_addLanguageTitle => 'Tambah Bahasa';
+  String get project_addLanguageTitle => 'Bahasa baru';
 
   @override
   String get project_addLanguageSubtitle =>
-      'Tidak menemukan bahasa Anda? Tambahkan di sini.';
+      'Tidak menemukan bahasanya? Tulis nama dan kodenya.';
 
   @override
-  String get project_languageName => 'Nama Bahasa';
+  String get project_languageName => 'Nama';
 
   @override
   String get project_languageNameHint => 'mis. Kosrae';
 
   @override
-  String get project_languageNameRequired => 'Nama wajib diisi';
+  String get project_languageNameRequired => 'Tulis nama bahasa.';
 
   @override
-  String get project_languageCode => 'Kode Bahasa';
+  String get project_languageCode => 'Kode';
 
   @override
-  String get project_languageCodeHint => 'mis. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Mis.: kos';
 
   @override
-  String get project_languageCodeRequired => 'Kode wajib diisi';
+  String get project_languageCodeHelp => '1 sampai 3 huruf.';
 
   @override
-  String get project_languageCodeTooLong => 'Kode harus 1-3 karakter';
+  String get project_languageCodeRequired => 'Tulis kodenya.';
 
   @override
-  String get project_addLanguage => 'Tambah Bahasa';
+  String get project_languageCodeTooLong =>
+      'Kode terdiri dari 1 sampai 3 huruf.';
+
+  @override
+  String get project_addLanguage => 'Tambah';
 
   @override
   String get project_noLanguagesFound => 'Tidak ada bahasa dengan nama itu.';
@@ -556,6 +567,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get projectSettings_teamEmpty => 'Belum ada orang di tim ini.';
+
+  @override
+  String get projectSettings_teamOffline =>
+      'Tidak ada internet. Tim muncul saat Anda terhubung.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'Tim tidak dapat dimuat.';
 
   @override
   String projectSettings_memberYou(String name) {
@@ -729,6 +747,9 @@ class AppLocalizationsId extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return 'Jenis $genre apa?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'Bagaimana tuturannya?';
 
   @override
   String get saveForm_saved => 'Tersimpan';
@@ -1251,6 +1272,130 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_stretchTakenHere => 'Di sini satu bagian dibuang';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Pembagian di $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Bagian $n';
+  }
+
+  @override
+  String get trim_divideTitle => 'Dibagi di mana?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'Bagi di sini · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions pembagian',
+      one: '1 pembagian',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts bagian',
+      one: '1 bagian',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'Belum ada pembagian';
+
+  @override
+  String get trim_undoLastDivision => 'Batalkan yang terakhir';
+
+  @override
+  String get trim_partsTitle => 'Bagian-bagian';
+
+  @override
+  String get trim_partsBack => 'Kembali ke pembagian';
+
+  @override
+  String get trim_partsLead =>
+      'Setiap bagian menjadi rekaman. Ketuk salah satu untuk mendengar atau mengubahnya.';
+
+  @override
+  String get trim_partSameAsRecording => 'Sama dengan rekaman';
+
+  @override
+  String get trim_partTakenOut => 'Dikeluarkan: tidak menjadi rekaman';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Simpan $count bagian',
+      one: 'Simpan 1 bagian',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bagi menjadi $count rekaman?',
+      one: 'Bagi menjadi 1 rekaman?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekaman asli dihapus dan $count bagian tetap, masing-masing sebagai rekaman. Tindakan ini tidak dapat dibatalkan.',
+      one:
+          'Rekaman asli dihapus dan bagian itu tetap sebagai rekaman. Tindakan ini tidak dapat dibatalkan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekaman asli dihapus dan $count bagian tetap, masing-masing sebagai rekaman.',
+      one: 'Rekaman asli dihapus dan bagian itu tetap sebagai rekaman.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Bagian-bagian yang dikeluarkan dibuang.',
+      one: 'Bagian yang dikeluarkan dibuang.',
+    );
+    return '$_temp0 $_temp1 Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String get trim_divide => 'Bagi';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dibagi menjadi $count rekaman',
+      one: 'Dibagi menjadi 1 rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Awal bagian';
 
   @override
@@ -1471,6 +1616,89 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'Seret audio ke sini';
+
+  @override
+  String get import_needsDescription =>
+      'Setiap audio perlu deskripsi sebelum dikirim.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio untuk dikirim',
+      one: '1 audio untuk dikirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Hapus $name dari daftar';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'Tentang apa audio ini, minimal 20 huruf';
+
+  @override
+  String get import_genreField => 'Genre dan subkategori';
+
+  @override
+  String get import_speechField => 'Bagaimana tuturannya';
+
+  @override
+  String get import_toldByField => 'Siapa yang bercerita';
+
+  @override
+  String get import_chooseLater => 'Pilih nanti';
+
+  @override
+  String get import_dropMore => 'Seret audio lain ke sini';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio',
+      one: '1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Setiap audio perlu deskripsi. Tanpa genre, subkategori, cara bertutur, atau pencerita, audio tetap diunggah dan berada di «Belum lengkap» sampai dilengkapi. Saat Anda mengetuk «Kirim», audio langsung diunggah.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kirim $count audio',
+      one: 'Kirim 1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Tulis tentang apa audio ini, minimal 20 huruf.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio belum punya deskripsi.',
+      one: '1 audio belum punya deskripsi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'Pindah Kategori';
 
   @override
@@ -1519,7 +1747,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_nameUpdated => 'Nama diperbarui';
 
   @override
-  String get profile_syncStorage => 'Sinkronisasi & Penyimpanan';
+  String get profile_uploadingPhoto => 'Mengunggah foto';
+
+  @override
+  String get profile_photoFailed => 'Foto tidak bisa diganti. Coba lagi.';
 
   @override
   String get profile_about => 'Tentang';
@@ -1529,6 +1760,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector oleh Shema';
+
+  @override
+  String profile_version(String version) {
+    return 'Versi $version';
+  }
 
   @override
   String get profile_administration => 'Administrasi';
@@ -1547,28 +1783,33 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_logOut => 'Keluar';
 
   @override
-  String get profile_deleteAccount => 'Hapus Akun';
+  String get profile_deleteAccount => 'Hapus akun';
 
   @override
-  String get profile_deleteAccountConfirm => 'Konfirmasi Penghapusan';
+  String get profile_deleteAccountTitle => 'Hapus akun Anda?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'Akun tidak bisa dihapus. Coba lagi.';
 
   @override
   String get profile_deleteAccountWarning =>
       'Tindakan ini bersifat permanen dan tidak dapat dibatalkan. Akun Anda akan dihapus, tetapi rekaman yang telah diunggah akan dipertahankan untuk proyek bahasa.';
 
   @override
-  String get profile_typeDelete =>
-      'Ketik DELETE untuk mengonfirmasi penghapusan akun:';
+  String profile_typeDelete(String word) {
+    return 'Ketik $word untuk mengonfirmasi';
+  }
 
   @override
-  String get profile_clearCacheTitle => 'Bersihkan cache lokal?';
+  String get profile_clearCacheTitle => 'Kosongkan ruang?';
 
   @override
   String get profile_clearCacheMessage =>
-      'Ini akan menghapus rekaman tersimpan lokal yang sudah ada di server. Rekaman yang belum diunggah tetap disimpan di perangkat ini.';
+      'Menghapus dari perangkat rekaman yang sudah terkirim. Yang belum terkirim tetap di sini.';
 
   @override
-  String get profile_cacheCleared => 'Cache lokal dibersihkan';
+  String get profile_cacheCleared => 'Ruang sudah dikosongkan';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1576,9 +1817,9 @@ class AppLocalizationsId extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Cache lokal dibersihkan. $count rekaman tetap disimpan karena belum diunggah.',
+          'Ruang sudah dikosongkan. $count rekaman tetap ada, karena belum terkirim.',
       one:
-          'Cache lokal dibersihkan. 1 rekaman tetap disimpan karena belum diunggah.',
+          'Ruang sudah dikosongkan. 1 rekaman tetap ada, karena belum terkirim.',
     );
     return '$_temp0';
   }
@@ -1588,8 +1829,8 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rekaman tetap disimpan karena belum diunggah.',
-      one: '1 rekaman tetap disimpan karena belum diunggah.',
+      other: '$count rekaman tetap ada, karena belum terkirim.',
+      one: '1 rekaman tetap ada, karena belum terkirim.',
     );
     return '$_temp0';
   }
@@ -1599,9 +1840,8 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count rekaman tidak dapat dihapus, jadi ruang itu tidak dibebaskan.',
-      one: '1 rekaman tidak dapat dihapus, jadi ruang itu tidak dibebaskan.',
+      other: '$count rekaman tidak dapat dihapus. Ruang itu tidak dikosongkan.',
+      one: '1 rekaman tidak dapat dihapus. Ruang itu tidak dikosongkan.',
     );
     return '$_temp0';
   }
@@ -1618,28 +1858,35 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_language => 'Bahasa';
 
   @override
-  String get profile_online => 'Online';
-
-  @override
-  String get profile_offline => 'Offline';
-
-  @override
   String profile_lastSync(String time) {
     return 'Sinkronisasi terakhir: $time';
   }
 
   @override
-  String get profile_neverSynced => 'Belum pernah disinkronkan';
+  String get profile_send => 'Pengiriman';
 
   @override
-  String profile_pendingCount(int count) {
-    return '$count tertunda';
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count menunggu dikirim',
+    );
+    return '$_temp0';
   }
 
   @override
-  String profile_syncingProgress(int percent) {
-    return 'Menyinkronkan... $percent%';
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mengirim $count rekaman',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get profile_allSent => 'Semua terkirim';
 
   @override
   String get profile_syncNow => 'Sinkronkan Sekarang';
@@ -1648,22 +1895,35 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_wifiOnly => 'Unggah hanya melalui Wi-Fi';
 
   @override
-  String get profile_wifiOnlySubtitle =>
-      'Cegah pengunggahan melalui data seluler';
+  String get profile_autoRemove => 'Hapus dari perangkat yang sudah terkirim';
 
   @override
-  String get profile_autoRemove => 'Hapus otomatis setelah unggah';
+  String get profile_clearCache => 'Kosongkan ruang sekarang';
 
   @override
-  String get profile_autoRemoveSubtitle =>
-      'Hapus file lokal setelah pengunggahan berhasil';
+  String get profile_device => 'Perangkat';
 
   @override
-  String get profile_clearCache => 'Bersihkan cache lokal';
+  String get profile_deviceSpace => 'Ruang di perangkat';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Hapus salinan lokal yang sudah ada di server';
+  String profile_freeSpace(String size) {
+    return '$size kosong';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'Rekaman memakai $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'Ruang kosong';
+
+  @override
+  String get profile_cannotMeasure => 'Tidak bisa diukur sekarang';
+
+  @override
+  String get profile_freeUp => 'Kosongkan';
 
   @override
   String get profile_invitations => 'Undangan';
@@ -1685,15 +1945,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profile_accept => 'Terima';
-
-  @override
-  String get profile_storage => 'Penyimpanan';
-
-  @override
-  String get profile_status => 'Status';
-
-  @override
-  String get profile_pendingLabel => 'Tertunda';
 
   @override
   String get admin_title => 'Dasbor Admin';
@@ -1876,34 +2127,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return 'Pembersihan dimulai untuk $success dari $total rekaman';
-  }
-
-  @override
-  String get format_justNow => 'baru saja';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '${count}m lalu';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '${count}j lalu';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '${count}h lalu';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '${count}mg lalu';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '${count}bl lalu';
   }
 
   @override
@@ -2664,18 +2887,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Menyimpan rekaman. Tunggu sebentar.';
 
   @override
-  String get profile_defaultMicrophone => 'Mikrofon default';
+  String get profile_defaultMicrophone => 'Mikrofon';
 
   @override
-  String get profile_systemDefault => 'Default sistem';
-
-  @override
-  String get settings_deviceStorageTitle => 'Penyimpanan perangkat';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'Terpakai $used · Bebas $free';
-  }
+  String get profile_systemDefault => 'Default perangkat';
 
   @override
   String get error_network =>
@@ -2755,7 +2970,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_editTitle => 'Ubah pencerita';
 
   @override
-  String get storyteller_speakerName => 'Nama pembicara';
+  String get storyteller_speakerName => 'Nama';
 
   @override
   String get storyteller_sex => 'Jenis kelamin';
@@ -2767,13 +2982,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_sexFemale => 'Perempuan';
 
   @override
-  String get storyteller_age => 'Usia';
+  String get storyteller_age => 'Usia (opsional)';
 
   @override
-  String get storyteller_location => 'Lokasi';
+  String get storyteller_location => 'Tempat (opsional)';
 
   @override
-  String get storyteller_dialect => 'Dialek';
+  String get storyteller_dialect => 'Dialek (opsional)';
 
   @override
   String get storyteller_externalAcceptanceTitle =>
@@ -2781,11 +2996,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Saya mengonfirmasi bahwa validasi persetujuan eksternal telah dilakukan untuk pembicara ini.';
+      'Saya mengonfirmasi bahwa orang ini setuju direkam, dengan formulir bertanda tangan atau persetujuan yang diucapkan dan direkam.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Sebelum mendaftarkan pencerita, manajer proyek harus memperoleh persetujuan pembicara di luar aplikasi (misalnya, melalui formulir yang ditandatangani atau persetujuan lisan yang direkam). Kotak centang ini mencatat bahwa langkah tersebut telah diselesaikan.';
+      'Sebelum merekam, mintalah persetujuan orang tersebut: formulir bertanda tangan, atau persetujuan yang diucapkan dengan lantang dan direkam. Simpan bukti itu pada orang yang mengurus proyek.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2795,8 +3010,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_deleteTitle => 'Hapus pencerita?';
 
   @override
-  String get storyteller_deleteMessage =>
-      'Rekaman yang sebelumnya ditetapkan ke pencerita ini akan ditampilkan sebagai tidak ditetapkan.';
+  String storyteller_deleteMessage(String name) {
+    return 'Rekaman $name menjadi tanpa pencerita.';
+  }
+
+  @override
+  String get storyteller_delete => 'Hapus pencerita';
+
+  @override
+  String get storyteller_deleted => 'Pencerita dihapus';
+
+  @override
+  String get storyteller_deleteFailed => 'Tidak bisa menghapus. Coba lagi.';
 
   @override
   String get storyteller_noneAssigned => 'Tidak ada pencerita yang ditetapkan';
@@ -2844,7 +3069,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_reassign => 'Tetapkan ulang';
 
   @override
-  String get storyteller_ageValidator => 'Masukkan usia antara 1 dan 120';
+  String get storyteller_ageValidator => 'Tulis usia antara 1 dan 120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'Cara mencatat persetujuan';
+
+  @override
+  String get storyteller_gotIt => 'Mengerti';
+
+  @override
+  String get storyteller_dialectHint => 'Mis.: Kaingang dari Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {
@@ -2936,6 +3170,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => 'Lainnya';
+
+  @override
+  String get filters_anyStoryteller => 'Siapa saja';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Cari pencerita lain';
 
   @override
   String get filters_anyone => 'Siapa saja';
@@ -3542,4 +3782,55 @@ class AppLocalizationsId extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'Juga diklasifikasikan sebagai $classification';
   }
+
+  @override
+  String get recording_needsTitle => 'Kurang';
+
+  @override
+  String get recording_needNameTaken => 'Sudah ada rekaman dengan nama ini.';
+
+  @override
+  String get recording_needDescriptionShort =>
+      'Tulis sedikit lagi di deskripsi agar bisa dikirim.';
+
+  @override
+  String get recording_needSendStopped =>
+      'Pengiriman berhenti setelah beberapa kali mencoba.';
+
+  @override
+  String get recording_needAudioRefused => 'Proyek tidak menerima audionya.';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      'Proyek tidak menerima audio yang diedit. Yang sebelumnya tetap ada di proyek.';
+
+  @override
+  String get recording_needAudioGone =>
+      'Audio rekaman ini sudah tidak ada di perangkat ini.';
+
+  @override
+  String get recording_needSecondaryEqual =>
+      'Klasifikasi lainnya sama dengan yang utama.';
+
+  @override
+  String get recording_needDetailsNotSent =>
+      'Perubahan pada detail tidak terkirim.';
+
+  @override
+  String get recording_needRename => 'Ganti nama';
+
+  @override
+  String get recording_needWriteDescription => 'Tulis deskripsi';
+
+  @override
+  String get recording_needRemoveSecondary => 'Hapus yang lain';
+
+  @override
+  String get recording_needEditAgain => 'Edit lagi';
+
+  @override
+  String get recording_fichaIncomplete => 'Data belum lengkap';
+
+  @override
+  String get recording_fichaSign => 'Data';
 }

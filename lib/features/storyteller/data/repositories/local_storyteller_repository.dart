@@ -98,6 +98,16 @@ class LocalStorytellerRepository {
     )..where((tbl) => tbl.id.equals(id))).go();
   }
 
+  Future<bool> deleteUnsent(String id) async {
+    final rows =
+        await (_db.delete(_db.localStorytellers)..where(
+              (tbl) =>
+                  tbl.id.equals(id) & tbl.syncStatus.isIn(['local', 'failed']),
+            ))
+            .go();
+    return rows > 0;
+  }
+
   Future<void> insertLocal(
     Storyteller storyteller, {
     String syncStatus = 'local',
@@ -128,12 +138,14 @@ class LocalStorytellerRepository {
         .get();
   }
 
-  Future<void> markUploading(String id) async {
-    await (_db.update(
-      _db.localStorytellers,
-    )..where((tbl) => tbl.id.equals(id))).write(
-      const LocalStorytellersCompanion(syncStatus: Value('uploading')),
-    );
+  Future<bool> markUploading(String id) async {
+    final rows =
+        await (_db.update(
+          _db.localStorytellers,
+        )..where((tbl) => tbl.id.equals(id))).write(
+          const LocalStorytellersCompanion(syncStatus: Value('uploading')),
+        );
+    return rows > 0;
   }
 
   Future<void> markUploaded(String localId, String serverId) async {

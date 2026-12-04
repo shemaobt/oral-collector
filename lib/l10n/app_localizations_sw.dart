@@ -36,6 +36,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_undo => 'Tendua';
 
   @override
+  String get common_undoFailed => 'Imeshindwa kutendua.';
+
+  @override
+  String get common_undoKept => 'Rekodi imerudi. Iko katika «Za kuhifadhi».';
+
+  @override
   String get common_back => 'Rudi';
 
   @override
@@ -472,34 +478,38 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_selectLanguageTitle => 'Lugha';
 
   @override
-  String get project_addLanguageTitle => 'Ongeza Lugha';
+  String get project_addLanguageTitle => 'Lugha mpya';
 
   @override
-  String get project_addLanguageSubtitle => 'Hupati lugha yako? Iongeze hapa.';
+  String get project_addLanguageSubtitle =>
+      'Hukuipata lugha? Andika jina na msimbo.';
 
   @override
-  String get project_languageName => 'Jina la Lugha';
+  String get project_languageName => 'Jina';
 
   @override
   String get project_languageNameHint => 'mf. Kikosrae';
 
   @override
-  String get project_languageNameRequired => 'Jina linahitajika';
+  String get project_languageNameRequired => 'Andika jina la lugha.';
 
   @override
-  String get project_languageCode => 'Msimbo wa Lugha';
+  String get project_languageCode => 'Msimbo';
 
   @override
-  String get project_languageCodeHint => 'mf. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Mf.: kos';
 
   @override
-  String get project_languageCodeRequired => 'Msimbo unahitajika';
+  String get project_languageCodeHelp => 'Herufi 1 hadi 3.';
 
   @override
-  String get project_languageCodeTooLong => 'Msimbo lazima uwe herufi 1-3';
+  String get project_languageCodeRequired => 'Andika msimbo.';
 
   @override
-  String get project_addLanguage => 'Ongeza Lugha';
+  String get project_languageCodeTooLong => 'Msimbo una herufi 1 hadi 3.';
+
+  @override
+  String get project_addLanguage => 'Ongeza';
 
   @override
   String get project_noLanguagesFound => 'Hakuna lugha yenye jina hilo.';
@@ -564,6 +574,13 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get projectSettings_teamEmpty => 'Bado hakuna mtu kwenye timu.';
+
+  @override
+  String get projectSettings_teamOffline =>
+      'Hakuna intaneti. Timu itaonekana ukiunganishwa.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'Imeshindwa kupakia timu.';
 
   @override
   String projectSettings_memberYou(String name) {
@@ -738,6 +755,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return 'Ni aina gani ya $genre?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'Usemi ulikuwaje?';
 
   @override
   String get saveForm_saved => 'Imehifadhiwa';
@@ -1274,6 +1294,130 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_stretchTakenHere => 'Hapa kipande kiliondolewa';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Mgawanyo kwenye $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Sehemu ya $n';
+  }
+
+  @override
+  String get trim_divideTitle => 'Ugawanye wapi?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'Gawanya hapa · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: 'migawanyo $divisions',
+      one: 'mgawanyo 1',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: 'sehemu $parts',
+      one: 'sehemu 1',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'Hakuna mgawanyo';
+
+  @override
+  String get trim_undoLastDivision => 'Tendua wa mwisho';
+
+  @override
+  String get trim_partsTitle => 'Sehemu';
+
+  @override
+  String get trim_partsBack => 'Rudi kwenye migawanyo';
+
+  @override
+  String get trim_partsLead =>
+      'Kila sehemu inakuwa rekodi. Gusa moja kuisikiliza au kuibadilisha.';
+
+  @override
+  String get trim_partSameAsRecording => 'Sawa na rekodi';
+
+  @override
+  String get trim_partTakenOut => 'Imeondolewa: haiwi rekodi';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hifadhi sehemu $count',
+      one: 'Hifadhi sehemu 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gawanya kuwa rekodi $count?',
+      one: 'Gawanya kuwa rekodi 1?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi ya awali inaondoka na sehemu $count zinabaki, kila moja kama rekodi. Kitendo hiki hakiwezi kubatilishwa.',
+      one:
+          'Rekodi ya awali inaondoka na sehemu inabaki kama rekodi. Kitendo hiki hakiwezi kubatilishwa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi ya awali inaondoka na sehemu $count zinabaki, kila moja kama rekodi.',
+      one: 'Rekodi ya awali inaondoka na sehemu inabaki kama rekodi.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Sehemu zilizoondolewa zinatupwa.',
+      one: 'Sehemu iliyoondolewa inatupwa.',
+    );
+    return '$_temp0 $_temp1 Kitendo hiki hakiwezi kubatilishwa.';
+  }
+
+  @override
+  String get trim_divide => 'Gawanya';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imegawanywa kuwa rekodi $count',
+      one: 'Imegawanywa kuwa rekodi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Mwanzo wa kipande';
 
   @override
@@ -1491,6 +1635,89 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'Buruta sauti hapa';
+
+  @override
+  String get import_needsDescription =>
+      'Kila sauti inahitaji maelezo kabla ya kutuma.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauti $count za kutuma',
+      one: 'Sauti 1 ya kutuma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Ondoa $name kwenye orodha';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'Sauti hii inahusu nini, kwa angalau herufi 20';
+
+  @override
+  String get import_genreField => 'Aina na kategoria ndogo';
+
+  @override
+  String get import_speechField => 'Jinsi usemi ulivyokuwa';
+
+  @override
+  String get import_toldByField => 'Aliyesimulia';
+
+  @override
+  String get import_chooseLater => 'Chagua baadaye';
+
+  @override
+  String get import_dropMore => 'Buruta sauti zaidi hapa';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauti $count',
+      one: 'Sauti 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Kila sauti inahitaji maelezo. Bila aina, kategoria ndogo, jinsi usemi ulivyokuwa au aliyesimulia, sauti inapakiwa na kubaki katika «Kinakosekana» hadi ikamilike. Ukigusa «Tuma», sauti zinapakiwa mara moja.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tuma sauti $count',
+      one: 'Tuma sauti 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Andika sauti hii inahusu nini, kwa angalau herufi 20.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauti $count hazina maelezo.',
+      one: 'Sauti 1 haina maelezo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'Hamisha Kategoria';
 
   @override
@@ -1539,7 +1766,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_nameUpdated => 'Jina limesasishwa';
 
   @override
-  String get profile_syncStorage => 'Usawazishaji na Hifadhi';
+  String get profile_uploadingPhoto => 'Inatuma picha';
+
+  @override
+  String get profile_photoFailed =>
+      'Imeshindikana kubadilisha picha. Jaribu tena.';
 
   @override
   String get profile_about => 'Kuhusu';
@@ -1549,6 +1780,11 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector na Shema';
+
+  @override
+  String profile_version(String version) {
+    return 'Toleo $version';
+  }
 
   @override
   String get profile_administration => 'Utawala';
@@ -1567,27 +1803,33 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_logOut => 'Ondoka';
 
   @override
-  String get profile_deleteAccount => 'Futa Akaunti';
+  String get profile_deleteAccount => 'Futa akaunti';
 
   @override
-  String get profile_deleteAccountConfirm => 'Thibitisha Kufuta';
+  String get profile_deleteAccountTitle => 'Futa akaunti yako?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'Imeshindwa kufuta akaunti. Jaribu tena.';
 
   @override
   String get profile_deleteAccountWarning =>
       'Kitendo hiki ni cha kudumu na hakiwezi kutenduliwa. Akaunti yako itafutwa, lakini rekodi zako zilizopakiwa zitahifadhiwa kwa miradi ya lugha.';
 
   @override
-  String get profile_typeDelete => 'Andika DELETE kuthibitisha kufuta akaunti:';
+  String profile_typeDelete(String word) {
+    return 'Andika $word kuthibitisha';
+  }
 
   @override
-  String get profile_clearCacheTitle => 'Futa akiba ya ndani?';
+  String get profile_clearCacheTitle => 'Upate nafasi?';
 
   @override
   String get profile_clearCacheMessage =>
-      'Hii itafuta rekodi zilizohifadhiwa ndani ambazo seva tayari inazo. Rekodi ambazo bado hazijapakiwa zitabaki kwenye kifaa hiki.';
+      'Hufuta kwenye kifaa rekodi zilizokwisha tumwa. Ambazo bado hazijatumwa zinabaki hapa.';
 
   @override
-  String get profile_cacheCleared => 'Akiba ya ndani imefutwa';
+  String get profile_cacheCleared => 'Nafasi imepatikana';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1595,9 +1837,8 @@ class AppLocalizationsSw extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Akiba ya ndani imefutwa. Rekodi $count zimebaki kwa sababu bado hazijapakiwa.',
-      one:
-          'Akiba ya ndani imefutwa. Rekodi 1 imebaki kwa sababu bado haijapakiwa.',
+          'Nafasi imepatikana. Rekodi $count zimebaki, kwa sababu bado hazijatumwa.',
+      one: 'Nafasi imepatikana. Rekodi 1 imebaki, kwa sababu bado haijatumwa.',
     );
     return '$_temp0';
   }
@@ -1607,8 +1848,8 @@ class AppLocalizationsSw extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Rekodi $count zimebaki kwa sababu bado hazijapakiwa.',
-      one: 'Rekodi 1 imebaki kwa sababu bado haijapakiwa.',
+      other: 'Rekodi $count zimebaki, kwa sababu bado hazijatumwa.',
+      one: 'Rekodi 1 imebaki, kwa sababu bado haijatumwa.',
     );
     return '$_temp0';
   }
@@ -1618,9 +1859,8 @@ class AppLocalizationsSw extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Rekodi $count hazikuweza kufutwa, kwa hivyo nafasi hiyo haikupatikana.',
-      one: 'Rekodi 1 haikuweza kufutwa, kwa hivyo nafasi hiyo haikupatikana.',
+      other: 'Rekodi $count hazikuweza kufutwa. Nafasi hiyo haikupatikana.',
+      one: 'Rekodi 1 haikuweza kufutwa. Nafasi hiyo haikupatikana.',
     );
     return '$_temp0';
   }
@@ -1637,28 +1877,37 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_language => 'Lugha';
 
   @override
-  String get profile_online => 'Mtandaoni';
-
-  @override
-  String get profile_offline => 'Nje ya mtandao';
-
-  @override
   String profile_lastSync(String time) {
     return 'Usawazishaji wa mwisho: $time';
   }
 
   @override
-  String get profile_neverSynced => 'Haijawahi kusawazishwa';
+  String get profile_send => 'Utumaji';
 
   @override
-  String profile_pendingCount(int count) {
-    return '$count zinasubiri';
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zinasubiri kutumwa',
+      one: '$count inasubiri kutumwa',
+    );
+    return '$_temp0';
   }
 
   @override
-  String profile_syncingProgress(int percent) {
-    return 'Inasawazisha... $percent%';
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Inatuma rekodi $count',
+      one: 'Inatuma rekodi $count',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get profile_allSent => 'Zote zimetumwa';
 
   @override
   String get profile_syncNow => 'Sawazisha Sasa';
@@ -1667,21 +1916,35 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_wifiOnly => 'Pakia kupitia Wi-Fi pekee';
 
   @override
-  String get profile_wifiOnlySubtitle => 'Zuia upakiaji kupitia data ya simu';
+  String get profile_autoRemove => 'Futa kwenye kifaa zilizokwisha tumwa';
 
   @override
-  String get profile_autoRemove => 'Ondoa moja kwa moja baada ya kupakia';
+  String get profile_clearCache => 'Futa ili kupata nafasi sasa';
 
   @override
-  String get profile_autoRemoveSubtitle =>
-      'Futa faili za ndani baada ya kupakiwa';
+  String get profile_device => 'Kifaa';
 
   @override
-  String get profile_clearCache => 'Futa akiba ya ndani';
+  String get profile_deviceSpace => 'Nafasi kwenye kifaa';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Futa nakala za ndani ambazo seva tayari inazo';
+  String profile_freeSpace(String size) {
+    return '$size zinapatikana';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'Rekodi zinatumia $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'Nafasi iliyobaki';
+
+  @override
+  String get profile_cannotMeasure => 'Haikuweza kupimwa sasa';
+
+  @override
+  String get profile_freeUp => 'Futa';
 
   @override
   String get profile_invitations => 'Mialiko';
@@ -1703,15 +1966,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get profile_accept => 'Kubali';
-
-  @override
-  String get profile_storage => 'Hifadhi';
-
-  @override
-  String get profile_status => 'Hali';
-
-  @override
-  String get profile_pendingLabel => 'Inasubiri';
 
   @override
   String get admin_title => 'Dashibodi ya Msimamizi';
@@ -1894,34 +2148,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return 'Usafishaji umeanzishwa kwa $success kati ya $total rekodi';
-  }
-
-  @override
-  String get format_justNow => 'sasa hivi';
-
-  @override
-  String format_minutesAgo(int count) {
-    return 'dakika $count zilizopita';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return 'saa $count zilizopita';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return 'siku $count zilizopita';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return 'wiki $count zilizopita';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return 'miezi $count iliyopita';
   }
 
   @override
@@ -2672,18 +2898,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_savingPleaseWait => 'Inahifadhi rekodi. Subiri kidogo.';
 
   @override
-  String get profile_defaultMicrophone => 'Maikrofoni chaguomsingi';
+  String get profile_defaultMicrophone => 'Maikrofoni';
 
   @override
-  String get profile_systemDefault => 'Chaguomsingi cha mfumo';
-
-  @override
-  String get settings_deviceStorageTitle => 'Hifadhi ya kifaa';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'Imetumika $used · Ipo $free';
-  }
+  String get profile_systemDefault => 'Chaguomsingi cha kifaa';
 
   @override
   String get error_network =>
@@ -2764,7 +2982,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_editTitle => 'Hariri msimulizi';
 
   @override
-  String get storyteller_speakerName => 'Jina la msemaji';
+  String get storyteller_speakerName => 'Jina';
 
   @override
   String get storyteller_sex => 'Jinsia';
@@ -2776,13 +2994,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_sexFemale => 'Mwanamke';
 
   @override
-  String get storyteller_age => 'Umri';
+  String get storyteller_age => 'Umri (si lazima)';
 
   @override
-  String get storyteller_location => 'Mahali';
+  String get storyteller_location => 'Mahali (si lazima)';
 
   @override
-  String get storyteller_dialect => 'Lahaja';
+  String get storyteller_dialect => 'Lahaja (si lazima)';
 
   @override
   String get storyteller_externalAcceptanceTitle =>
@@ -2790,11 +3008,11 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Ninathibitisha kuwa uthibitisho wa kukubaliwa kwa nje umefanyika kwa msemaji huyu.';
+      'Ninathibitisha kwamba mtu huyu alikubali kurekodiwa, kwa fomu iliyosainiwa au kibali kilichotamkwa na kurekodiwa.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Kabla ya kusajili msimulizi, meneja wa mradi lazima apate idhini ya msemaji nje ya programu (kwa mfano, kupitia fomu iliyosainiwa au makubaliano ya mdomo yaliyorekodiwa). Kisanduku hiki kinarekodi kuwa hatua hiyo imekamilika.';
+      'Kabla ya kurekodi, omba kibali cha mtu huyo: fomu iliyosainiwa, au kibali kilichotamkwa kwa sauti na kurekodiwa. Hifadhi rekodi hiyo kwa anayesimamia mradi.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2804,8 +3022,18 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_deleteTitle => 'Futa msimulizi?';
 
   @override
-  String get storyteller_deleteMessage =>
-      'Rekodi zilizopangiwa msimulizi huyu hapo awali zitaonekana kama hazijapangwa.';
+  String storyteller_deleteMessage(String name) {
+    return 'Rekodi za $name zitabaki bila msimulizi.';
+  }
+
+  @override
+  String get storyteller_delete => 'Futa msimulizi';
+
+  @override
+  String get storyteller_deleted => 'Msimulizi amefutwa';
+
+  @override
+  String get storyteller_deleteFailed => 'Imeshindwa kufuta. Jaribu tena.';
 
   @override
   String get storyteller_noneAssigned => 'Hakuna msimulizi aliyepangwa';
@@ -2852,7 +3080,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_reassign => 'Mpangie upya';
 
   @override
-  String get storyteller_ageValidator => 'Weka umri kati ya 1 na 120';
+  String get storyteller_ageValidator => 'Andika umri kati ya 1 na 120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'Jinsi ya kurekodi kibali';
+
+  @override
+  String get storyteller_gotIt => 'Nimeelewa';
+
+  @override
+  String get storyteller_dialectHint => 'Mf.: Kaingang wa Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {
@@ -2944,6 +3181,12 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => 'Mwingine';
+
+  @override
+  String get filters_anyStoryteller => 'Yeyote';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Tafuta msimulizi mwingine';
 
   @override
   String get filters_anyone => 'Mtu yeyote';
@@ -3560,4 +3803,55 @@ class AppLocalizationsSw extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'Pia imeainishwa kama $classification';
   }
+
+  @override
+  String get recording_needsTitle => 'Kinakosekana';
+
+  @override
+  String get recording_needNameTaken => 'Tayari kuna rekodi yenye jina hili.';
+
+  @override
+  String get recording_needDescriptionShort =>
+      'Andika zaidi kidogo kwenye maelezo ili kuituma.';
+
+  @override
+  String get recording_needSendStopped =>
+      'Kutuma kulisimama baada ya majaribio kadhaa.';
+
+  @override
+  String get recording_needAudioRefused => 'Mradi haukukubali sauti.';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      'Mradi haukukubali sauti iliyohaririwa. Ile ya awali inabaki kwenye mradi.';
+
+  @override
+  String get recording_needAudioGone =>
+      'Sauti ya rekodi hii haipo tena kwenye kifaa hiki.';
+
+  @override
+  String get recording_needSecondaryEqual =>
+      'Uainishaji mwingine ni sawa na ule mkuu.';
+
+  @override
+  String get recording_needDetailsNotSent =>
+      'Mabadiliko ya maelezo hayakutumwa.';
+
+  @override
+  String get recording_needRename => 'Badilisha jina';
+
+  @override
+  String get recording_needWriteDescription => 'Andika maelezo';
+
+  @override
+  String get recording_needRemoveSecondary => 'Ondoa ule mwingine';
+
+  @override
+  String get recording_needEditAgain => 'Hariri tena';
+
+  @override
+  String get recording_fichaIncomplete => 'Maelezo hayajakamilika';
+
+  @override
+  String get recording_fichaSign => 'Maelezo';
 }

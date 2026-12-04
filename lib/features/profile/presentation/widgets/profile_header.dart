@@ -1,4 +1,3 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
@@ -9,6 +8,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
+import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/domain/entities/user.dart';
 
@@ -18,7 +18,7 @@ class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     super.key,
     required this.user,
-    required this.isUploadingAvatar,
+    required this.uploadShare,
     required this.colors,
     required this.theme,
     required this.onPickAvatar,
@@ -26,7 +26,7 @@ class ProfileHeader extends StatelessWidget {
   });
 
   final User? user;
-  final bool isUploadingAvatar;
+  final int? uploadShare;
   final AppColorSet colors;
   final ThemeData theme;
   final VoidCallback onPickAvatar;
@@ -36,6 +36,8 @@ class ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final name = user?.displayName;
+    final share = uploadShare;
+    final pick = share == null ? onPickAvatar : null;
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 0),
@@ -46,9 +48,9 @@ class ProfileHeader extends StatelessWidget {
             label: l10n.profile_changePhoto,
             button: true,
             excludeSemantics: true,
-            onTap: isUploadingAvatar ? null : onPickAvatar,
+            onTap: pick,
             child: Pressable(
-              onTap: isUploadingAvatar ? null : onPickAvatar,
+              onTap: pick,
               child: SizedBox(
                 width: _photo + 4,
                 height: _photo + 2,
@@ -65,30 +67,7 @@ class ProfileHeader extends StatelessWidget {
                         printed: true,
                       ),
                     ),
-                    if (isUploadingAvatar)
-                      PositionedDirectional(
-                        start: 0,
-                        top: 0,
-                        child: Container(
-                          width: _photo,
-                          height: _photo,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.black.withValues(alpha: 0.5),
-                          ),
-                          child: const Center(
-                            child: SizedBox(
-                              width: SpacingScale.s28,
-                              height: SpacingScale.s28,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: AppColors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                    else
+                    if (share == null)
                       const PositionedDirectional(
                         end: 0,
                         bottom: 0,
@@ -122,6 +101,21 @@ class ProfileHeader extends StatelessWidget {
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colors.secondary,
                     ),
+                  ),
+                if (share != null)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      ProgressBeads(percent: share),
+                      Text(
+                        l10n.profile_uploadingPhoto,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 13,
+                          color: colors.secondary,
+                        ),
+                      ),
+                    ],
                   ),
                 const SizedBox(height: SpacingScale.s4),
                 AppButton(

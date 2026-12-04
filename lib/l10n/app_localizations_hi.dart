@@ -36,6 +36,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_undo => 'पूर्ववत करें';
 
   @override
+  String get common_undoFailed => 'पूर्ववत नहीं हो सका।';
+
+  @override
+  String get common_undoKept =>
+      'रिकॉर्डिंग वापस आ गई। वह «सहेजने के लिए» में है।';
+
+  @override
   String get common_back => 'वापस';
 
   @override
@@ -467,35 +474,37 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_selectLanguageTitle => 'भाषा';
 
   @override
-  String get project_addLanguageTitle => 'भाषा जोड़ें';
+  String get project_addLanguageTitle => 'नई भाषा';
 
   @override
-  String get project_addLanguageSubtitle =>
-      'आपकी भाषा नहीं मिल रही? यहाँ जोड़ें।';
+  String get project_addLanguageSubtitle => 'भाषा नहीं मिली? नाम और कोड लिखें।';
 
   @override
-  String get project_languageName => 'भाषा का नाम';
+  String get project_languageName => 'नाम';
 
   @override
   String get project_languageNameHint => 'जैसे कोसरायन';
 
   @override
-  String get project_languageNameRequired => 'नाम आवश्यक है';
+  String get project_languageNameRequired => 'भाषा का नाम लिखें।';
 
   @override
-  String get project_languageCode => 'भाषा कोड';
+  String get project_languageCode => 'कोड';
 
   @override
-  String get project_languageCodeHint => 'जैसे kos (ISO 639-3)';
+  String get project_languageCodeHint => 'जैसे: kos';
 
   @override
-  String get project_languageCodeRequired => 'कोड आवश्यक है';
+  String get project_languageCodeHelp => '1 से 3 अक्षर।';
 
   @override
-  String get project_languageCodeTooLong => 'कोड 1-3 अक्षरों का होना चाहिए';
+  String get project_languageCodeRequired => 'कोड लिखें।';
 
   @override
-  String get project_addLanguage => 'भाषा जोड़ें';
+  String get project_languageCodeTooLong => 'कोड 1 से 3 अक्षरों का होता है।';
+
+  @override
+  String get project_addLanguage => 'जोड़ें';
 
   @override
   String get project_noLanguagesFound => 'इस नाम की कोई भाषा नहीं।';
@@ -561,6 +570,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get projectSettings_teamEmpty => 'टीम में अभी कोई नहीं है।';
+
+  @override
+  String get projectSettings_teamOffline =>
+      'इंटरनेट नहीं है। जुड़ने पर टीम दिखेगी।';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'टीम लोड नहीं हो सकी।';
 
   @override
   String projectSettings_memberYou(String name) {
@@ -735,6 +751,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return '$genre का प्रकार कौन सा है?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'बोलने का ढंग कैसा था?';
 
   @override
   String get saveForm_saved => 'सहेजी गई';
@@ -1273,6 +1292,130 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_stretchTakenHere => 'यहाँ एक अंश हटाया गया';
 
   @override
+  String trim_divisionAt(String time) {
+    return '$time पर विभाजन';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'भाग $n';
+  }
+
+  @override
+  String get trim_divideTitle => 'कहाँ बाँटें?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'यहाँ बाँटें · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions विभाजन',
+      one: '1 विभाजन',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts भाग',
+      one: '1 भाग',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'कोई विभाजन नहीं';
+
+  @override
+  String get trim_undoLastDivision => 'आख़िरी वाला वापस लें';
+
+  @override
+  String get trim_partsTitle => 'भाग';
+
+  @override
+  String get trim_partsBack => 'विभाजनों पर वापस';
+
+  @override
+  String get trim_partsLead =>
+      'हर भाग एक रिकॉर्डिंग बनता है। सुनने या बदलने के लिए किसी एक पर टैप करें।';
+
+  @override
+  String get trim_partSameAsRecording => 'रिकॉर्डिंग जैसा ही';
+
+  @override
+  String get trim_partTakenOut => 'निकाला गया: रिकॉर्डिंग नहीं बनेगा';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भाग सहेजें',
+      one: '1 भाग सहेजें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग में बाँटें?',
+      one: '1 रिकॉर्डिंग में बाँटें?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'मूल रिकॉर्डिंग हट जाती है और $count भाग रहते हैं, हर एक अलग रिकॉर्डिंग के रूप में। इसे पूर्ववत नहीं किया जा सकता।',
+      one:
+          'मूल रिकॉर्डिंग हट जाती है और भाग एक रिकॉर्डिंग के रूप में रहता है। इसे पूर्ववत नहीं किया जा सकता।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'मूल रिकॉर्डिंग हट जाती है और $count भाग रहते हैं, हर एक अलग रिकॉर्डिंग के रूप में।',
+      one: 'मूल रिकॉर्डिंग हट जाती है और भाग एक रिकॉर्डिंग के रूप में रहता है।',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'निकाले गए भाग हटा दिए जाते हैं।',
+      one: 'निकाला गया भाग हटा दिया जाता है।',
+    );
+    return '$_temp0 $_temp1 इसे पूर्ववत नहीं किया जा सकता।';
+  }
+
+  @override
+  String get trim_divide => 'बाँटें';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग में बाँटी गई',
+      one: '1 रिकॉर्डिंग में बाँटी गई',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'अंश की शुरुआत';
 
   @override
@@ -1491,6 +1634,89 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'ऑडियो यहाँ खींचकर लाएँ';
+
+  @override
+  String get import_needsDescription =>
+      'भेजने से पहले हर ऑडियो का विवरण ज़रूरी है।';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'भेजने के लिए $count ऑडियो',
+      one: 'भेजने के लिए 1 ऑडियो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return '$name को सूची से हटाएँ';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'यह ऑडियो किस बारे में है, कम से कम 20 अक्षरों में';
+
+  @override
+  String get import_genreField => 'शैली और उपश्रेणी';
+
+  @override
+  String get import_speechField => 'बोली कैसी थी';
+
+  @override
+  String get import_toldByField => 'किसने सुनाया';
+
+  @override
+  String get import_chooseLater => 'बाद में चुनें';
+
+  @override
+  String get import_dropMore => 'और ऑडियो यहाँ खींचकर लाएँ';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो',
+      one: '1 ऑडियो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'हर ऑडियो का विवरण ज़रूरी है। शैली, उपश्रेणी, बोली कैसी थी या किसने सुनाया — इनके बिना ऑडियो अपलोड होकर पूरा होने तक «कुछ बाकी» में रहता है। «भेजें» दबाते ही ऑडियो तुरंत अपलोड होते हैं।';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो भेजें',
+      one: '1 ऑडियो भेजें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'लिखें कि यह ऑडियो किस बारे में है, कम से कम 20 अक्षरों में।';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो का विवरण नहीं है।',
+      one: '1 ऑडियो का विवरण नहीं है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'श्रेणी बदलें';
 
   @override
@@ -1539,7 +1765,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_nameUpdated => 'नाम अपडेट हुआ';
 
   @override
-  String get profile_syncStorage => 'सिंक और संग्रहण';
+  String get profile_uploadingPhoto => 'फ़ोटो भेजी जा रही है';
+
+  @override
+  String get profile_photoFailed =>
+      'फ़ोटो बदली नहीं जा सकी। फिर से कोशिश करें।';
 
   @override
   String get profile_about => 'परिचय';
@@ -1549,6 +1779,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector, Shema द्वारा';
+
+  @override
+  String profile_version(String version) {
+    return 'संस्करण $version';
+  }
 
   @override
   String get profile_administration => 'प्रशासन';
@@ -1570,25 +1805,30 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_deleteAccount => 'खाता हटाएं';
 
   @override
-  String get profile_deleteAccountConfirm => 'हटाने की पुष्टि करें';
+  String get profile_deleteAccountTitle => 'अपना खाता हटाएं?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'खाता नहीं हटाया जा सका। फिर से कोशिश करें।';
 
   @override
   String get profile_deleteAccountWarning =>
       'यह क्रिया स्थायी है और इसे पूर्ववत नहीं किया जा सकता। आपका खाता हटा दिया जाएगा, लेकिन आपकी अपलोड की गई रिकॉर्डिंग भाषा परियोजनाओं के लिए संरक्षित रहेंगी।';
 
   @override
-  String get profile_typeDelete =>
-      'खाता हटाने की पुष्टि के लिए DELETE टाइप करें:';
+  String profile_typeDelete(String word) {
+    return 'पुष्टि के लिए $word टाइप करें';
+  }
 
   @override
-  String get profile_clearCacheTitle => 'स्थानीय कैश साफ़ करें?';
+  String get profile_clearCacheTitle => 'जगह खाली करें?';
 
   @override
   String get profile_clearCacheMessage =>
-      'इससे वे स्थानीय रूप से संग्रहीत रिकॉर्डिंग्स हट जाएँगी जो सर्वर के पास पहले से हैं। जो रिकॉर्डिंग्स अभी तक अपलोड नहीं हुई हैं, वे इस डिवाइस पर बनी रहेंगी।';
+      'भेजी जा चुकी रिकॉर्डिंग्स डिवाइस से हट जाएँगी। जो अभी तक नहीं भेजी गईं, वे यहीं रहेंगी।';
 
   @override
-  String get profile_cacheCleared => 'स्थानीय कैश साफ़ हो गया';
+  String get profile_cacheCleared => 'जगह खाली हो गई';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1596,9 +1836,9 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'स्थानीय कैश साफ़ हो गया। $count रिकॉर्डिंग्स रखी गईं क्योंकि वे अभी तक अपलोड नहीं हुई हैं।',
+          'जगह खाली हो गई। $count रिकॉर्डिंग्स रह गईं, क्योंकि वे अभी तक नहीं भेजी गई हैं।',
       one:
-          'स्थानीय कैश साफ़ हो गया। 1 रिकॉर्डिंग रखी गई क्योंकि वह अभी तक अपलोड नहीं हुई है।',
+          'जगह खाली हो गई। 1 रिकॉर्डिंग रह गई, क्योंकि वह अभी तक नहीं भेजी गई है।',
     );
     return '$_temp0';
   }
@@ -1608,9 +1848,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count रिकॉर्डिंग्स रखी गईं क्योंकि वे अभी तक अपलोड नहीं हुई हैं।',
-      one: '1 रिकॉर्डिंग रखी गई क्योंकि वह अभी तक अपलोड नहीं हुई है।',
+      other: '$count रिकॉर्डिंग्स रह गईं, क्योंकि वे अभी तक नहीं भेजी गई हैं।',
+      one: '1 रिकॉर्डिंग रह गई, क्योंकि वह अभी तक नहीं भेजी गई है।',
     );
     return '$_temp0';
   }
@@ -1620,9 +1859,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count रिकॉर्डिंग्स हटाई नहीं जा सकीं, इसलिए वह जगह खाली नहीं हुई।',
-      one: '1 रिकॉर्डिंग हटाई नहीं जा सकी, इसलिए वह जगह खाली नहीं हुई।',
+      other: '$count रिकॉर्डिंग्स हटाई नहीं जा सकीं। वह जगह खाली नहीं हुई।',
+      one: '1 रिकॉर्डिंग हटाई नहीं जा सकी। वह जगह खाली नहीं हुई।',
     );
     return '$_temp0';
   }
@@ -1639,28 +1877,37 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_language => 'भाषा';
 
   @override
-  String get profile_online => 'ऑनलाइन';
-
-  @override
-  String get profile_offline => 'ऑफ़लाइन';
-
-  @override
   String profile_lastSync(String time) {
     return 'अंतिम सिंक: $time';
   }
 
   @override
-  String get profile_neverSynced => 'कभी सिंक नहीं हुआ';
+  String get profile_send => 'भेजना';
 
   @override
-  String profile_pendingCount(int count) {
-    return '$count लंबित';
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भेजे जाने की प्रतीक्षा में',
+      one: '$count भेजे जाने की प्रतीक्षा में',
+    );
+    return '$_temp0';
   }
 
   @override
-  String profile_syncingProgress(int percent) {
-    return 'सिंक हो रहा है... $percent%';
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग भेजी जा रही हैं',
+      one: '$count रिकॉर्डिंग भेजी जा रही है',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get profile_allSent => 'सब भेज दिया गया';
 
   @override
   String get profile_syncNow => 'अभी सिंक करें';
@@ -1669,21 +1916,35 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_wifiOnly => 'केवल Wi-Fi पर अपलोड करें';
 
   @override
-  String get profile_wifiOnlySubtitle => 'मोबाइल डेटा पर अपलोड रोकें';
+  String get profile_autoRemove => 'भेजी जा चुकी रिकॉर्डिंग डिवाइस से हटाएँ';
 
   @override
-  String get profile_autoRemove => 'अपलोड के बाद स्वतः हटाएँ';
+  String get profile_clearCache => 'अभी जगह खाली करें';
 
   @override
-  String get profile_autoRemoveSubtitle =>
-      'सफल अपलोड के बाद स्थानीय फ़ाइलें हटाएँ';
+  String get profile_device => 'डिवाइस';
 
   @override
-  String get profile_clearCache => 'स्थानीय कैश साफ़ करें';
+  String get profile_deviceSpace => 'डिवाइस में जगह';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'सर्वर के पास पहले से मौजूद स्थानीय प्रतियाँ हटाएँ';
+  String profile_freeSpace(String size) {
+    return '$size खाली';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'रिकॉर्डिंग्स $size जगह लेती हैं';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'खाली जगह';
+
+  @override
+  String get profile_cannotMeasure => 'अभी नापा नहीं जा सका';
+
+  @override
+  String get profile_freeUp => 'खाली करें';
 
   @override
   String get profile_invitations => 'आमंत्रण';
@@ -1705,15 +1966,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profile_accept => 'स्वीकार';
-
-  @override
-  String get profile_storage => 'संग्रहण';
-
-  @override
-  String get profile_status => 'स्थिति';
-
-  @override
-  String get profile_pendingLabel => 'लंबित';
 
   @override
   String get admin_title => 'एडमिन डैशबोर्ड';
@@ -1896,34 +2148,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return '$total में से $success रिकॉर्डिंग्स के लिए सफ़ाई शुरू की गई';
-  }
-
-  @override
-  String get format_justNow => 'अभी';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '$count मिनट पहले';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '$count घंटे पहले';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '$count दिन पहले';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '$count सप्ताह पहले';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '$count महीने पहले';
   }
 
   @override
@@ -2677,18 +2901,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिकॉर्डिंग सहेजी जा रही है। थोड़ा रुकें।';
 
   @override
-  String get profile_defaultMicrophone => 'डिफ़ॉल्ट माइक्रोफ़ोन';
+  String get profile_defaultMicrophone => 'माइक्रोफ़ोन';
 
   @override
-  String get profile_systemDefault => 'सिस्टम डिफ़ॉल्ट';
-
-  @override
-  String get settings_deviceStorageTitle => 'डिवाइस स्टोरेज';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'उपयोग $used · उपलब्ध $free';
-  }
+  String get profile_systemDefault => 'डिवाइस डिफ़ॉल्ट';
 
   @override
   String get error_network =>
@@ -2767,7 +2983,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_editTitle => 'कथाकार संपादित करें';
 
   @override
-  String get storyteller_speakerName => 'वक्ता का नाम';
+  String get storyteller_speakerName => 'नाम';
 
   @override
   String get storyteller_sex => 'लिंग';
@@ -2779,24 +2995,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_sexFemale => 'महिला';
 
   @override
-  String get storyteller_age => 'आयु';
+  String get storyteller_age => 'आयु (वैकल्पिक)';
 
   @override
-  String get storyteller_location => 'स्थान';
+  String get storyteller_location => 'स्थान (वैकल्पिक)';
 
   @override
-  String get storyteller_dialect => 'बोली';
+  String get storyteller_dialect => 'बोली (वैकल्पिक)';
 
   @override
   String get storyteller_externalAcceptanceTitle => 'बाहरी स्वीकृति सत्यापन';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'मैं पुष्टि करता हूँ कि इस वक्ता के लिए बाहरी स्वीकृति सत्यापन किया गया है।';
+      'मेरी पुष्टि है कि इस व्यक्ति ने रिकॉर्ड किए जाने की सहमति दी है, हस्ताक्षरित प्रपत्र से या बोलकर रिकॉर्ड की गई सहमति से।';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'कथाकार को दर्ज करने से पहले, परियोजना प्रबंधक को ऐप के बाहर (उदाहरण के लिए, हस्ताक्षरित प्रपत्र या रिकॉर्ड की गई मौखिक सहमति के माध्यम से) वक्ता की सहमति प्राप्त करनी चाहिए। यह चेकबॉक्स दर्शाता है कि यह चरण पूरा हो गया है।';
+      'रिकॉर्ड करने से पहले व्यक्ति की सहमति माँगें: हस्ताक्षरित प्रपत्र, या ज़ोर से बोलकर रिकॉर्ड की गई सहमति। यह रिकॉर्ड परियोजना की देखभाल करने वाले के पास रखें।';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2806,8 +3022,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_deleteTitle => 'कथाकार हटाएं?';
 
   @override
-  String get storyteller_deleteMessage =>
-      'इस कथाकार को पहले सौंपी गई रिकॉर्डिंग अब असाइन न की गई के रूप में दिखेंगी।';
+  String storyteller_deleteMessage(String name) {
+    return '$name की रिकॉर्डिंग बिना कथाकार के रह जाएंगी।';
+  }
+
+  @override
+  String get storyteller_delete => 'कथाकार हटाएं';
+
+  @override
+  String get storyteller_deleted => 'कथाकार हटा दिया गया';
+
+  @override
+  String get storyteller_deleteFailed =>
+      'हटाया नहीं जा सका। फिर से कोशिश करें।';
 
   @override
   String get storyteller_noneAssigned => 'कोई कथाकार नहीं सौंपा गया';
@@ -2854,7 +3081,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_reassign => 'पुनः असाइन करें';
 
   @override
-  String get storyteller_ageValidator => '1 और 120 के बीच आयु दर्ज करें';
+  String get storyteller_ageValidator => '1 और 120 के बीच आयु लिखें।';
+
+  @override
+  String get storyteller_howToRecordConsent => 'सहमति कैसे दर्ज करें';
+
+  @override
+  String get storyteller_gotIt => 'समझ गया';
+
+  @override
+  String get storyteller_dialectHint => 'जैसे: पाराना की काइंगांग';
 
   @override
   String storyteller_ageYearsShort(int age) {
@@ -2946,6 +3182,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => 'अन्य';
+
+  @override
+  String get filters_anyStoryteller => 'कोई भी';
+
+  @override
+  String get filters_searchOtherStoryteller => 'दूसरा कथावाचक खोजें';
 
   @override
   String get filters_anyone => 'कोई भी व्यक्ति';
@@ -3562,4 +3804,55 @@ class AppLocalizationsHi extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'इस रूप में भी वर्गीकृत: $classification';
   }
+
+  @override
+  String get recording_needsTitle => 'बाकी है';
+
+  @override
+  String get recording_needNameTaken => 'इस नाम की एक रिकॉर्डिंग पहले से है।';
+
+  @override
+  String get recording_needDescriptionShort =>
+      'भेजने के लिए विवरण में थोड़ा और लिखें।';
+
+  @override
+  String get recording_needSendStopped => 'कई कोशिशों के बाद भेजना रुक गया।';
+
+  @override
+  String get recording_needAudioRefused =>
+      'प्रोजेक्ट ने ऑडियो स्वीकार नहीं किया।';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      'प्रोजेक्ट ने संपादित ऑडियो स्वीकार नहीं किया। पिछला ऑडियो प्रोजेक्ट में बना रहेगा।';
+
+  @override
+  String get recording_needAudioGone =>
+      'इस रिकॉर्डिंग का ऑडियो अब इस डिवाइस पर नहीं है।';
+
+  @override
+  String get recording_needSecondaryEqual =>
+      'दूसरा वर्गीकरण मुख्य वर्गीकरण जैसा ही है।';
+
+  @override
+  String get recording_needDetailsNotSent =>
+      'विवरण में किया गया बदलाव नहीं भेजा गया।';
+
+  @override
+  String get recording_needRename => 'नाम बदलें';
+
+  @override
+  String get recording_needWriteDescription => 'विवरण लिखें';
+
+  @override
+  String get recording_needRemoveSecondary => 'दूसरा हटाएँ';
+
+  @override
+  String get recording_needEditAgain => 'फिर से संपादित करें';
+
+  @override
+  String get recording_fichaIncomplete => 'विवरण अधूरा है';
+
+  @override
+  String get recording_fichaSign => 'विवरण';
 }

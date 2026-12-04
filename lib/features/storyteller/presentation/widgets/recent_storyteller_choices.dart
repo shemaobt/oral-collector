@@ -1,12 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_filter_choice.dart';
+import '../../../../shared/widgets/app_link.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/big_choice.dart';
 import '../../../../shared/widgets/brush_sign.dart';
-import '../../domain/entities/storyteller.dart';
+import '../../../recording/presentation/notifiers/filter_storytellers.dart';
 import '../notifiers/project_storytellers_notifier.dart';
-import '../notifiers/recent_storytellers.dart';
 import 'storyteller_picker.dart';
 
 String _initials(String name) {
@@ -38,16 +41,19 @@ class RecentStorytellerChoices extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final recents =
-        ref.watch(recentStorytellersProvider).valueOrNull ?? const [];
-    final Storyteller? picked = recents.any((s) => s.id == chosenId)
+    final recents = ref.watch(filterStorytellersProvider);
+    final FilterStoryteller? picked = recents.any((s) => s.id == chosenId)
         ? null
         : ref
               .watch(projectStorytellersNotifierProvider)
               .storytellers
               .where((s) => s.id == chosenId)
+              .map((s) => (id: s.id, name: s.name))
               .firstOrNull;
-    BigChoice choice(Storyteller s) => BigChoice.person(
+    if (AppWindow.contains(context)) {
+      return _chips(context, [...recents, ?picked]);
+    }
+    BigChoice choice(FilterStoryteller s) => BigChoice.person(
       label: s.name,
       initials: _initials(s.name),
       chosen: s.id == chosenId,
@@ -65,6 +71,39 @@ class RecentStorytellerChoices extends ConsumerWidget {
             chosen: false,
             onTap: () => _pickOther(context),
           ),
+      ],
+    );
+  }
+
+  Widget _chips(BuildContext context, List<FilterStoryteller> storytellers) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Wrap(
+          spacing: SpacingScale.s8,
+          runSpacing: SpacingScale.s8,
+          children: [
+            AppFilterChoice(
+              label: l10n.filters_anyStoryteller,
+              chosen: chosenId == null,
+              onTap: () => onChanged(null),
+            ),
+            for (final s in storytellers)
+              AppFilterChoice(
+                label: s.name,
+                chosen: s.id == chosenId,
+                onTap: () => onChanged(s.id),
+              ),
+          ],
+        ),
+        AppLink(
+          label: l10n.filters_searchOtherStoryteller,
+          sign: Sign.search,
+          flush: true,
+          onPressed: () => _pickOther(context),
+        ),
       ],
     );
   }

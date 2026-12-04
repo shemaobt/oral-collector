@@ -52,7 +52,9 @@ class UpdateRecordingRequest {
       body['secondary_subcategory_id'] = keep ? secondarySubcategoryId : null;
       body['secondary_register_id'] = keep ? secondaryRegisterId : null;
     }
-    if (storytellerId != null) body['storyteller_id'] = storytellerId;
+    if (storytellerId case final id?) {
+      body['storyteller_id'] = id.isEmpty ? null : id;
+    }
     if (cleaningStatus != null) body['cleaning_status'] = cleaningStatus;
     if (durationSeconds != null) body['duration_seconds'] = durationSeconds;
     if (fileSizeBytes != null) body['file_size_bytes'] = fileSizeBytes;

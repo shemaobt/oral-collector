@@ -133,6 +133,7 @@ class RecordingPageHeader extends ConsumerWidget {
     RecordingRowState state,
     int? percent,
   ) {
+    if (recordingNeeds(recording).isNotEmpty) return null;
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     final (sign, color, word) = switch (state) {

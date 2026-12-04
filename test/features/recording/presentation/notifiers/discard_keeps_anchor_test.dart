@@ -28,6 +28,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/platform/file_ops.dart' as file_ops;
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
@@ -42,6 +43,7 @@ import 'package:path/path.dart' as p;
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/reported_sessions.dart';
 import '../../../../support/signed_in.dart';
 
 class _FakeRecordPlatform implements RecordPlatform {
@@ -113,6 +115,8 @@ void main() {
 
   /// Set inside a test to drive a delete that refuses; null keeps the real one.
   Future<void> Function(String path)? deleteOverride;
+  late bool joinFails;
+  late ReportedSessions reported;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -138,9 +142,12 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = RecordingSessionRepository(db);
     deleteOverride = null;
+    joinFails = false;
+    reported = ReportedSessions();
     container = ProviderContainer(
       overrides: [
         signedInAs('user-a'),
+        errorReporterProvider.overrideWithValue(reported),
         appDatabaseProvider.overrideWithValue(db),
         recoveryCoordinatorProvider.overrideWith(
           (ref) => RecoveryCoordinator(
@@ -155,7 +162,9 @@ void main() {
         recordingFinalizationServiceProvider.overrideWithValue(
           RecordingFinalizationService(
             concat: _ByteCopyConcat(),
-            documentsDirFn: () async => docs,
+            documentsDirFn: () async => joinFails
+                ? throw const FileSystemException('no room for the join')
+                : docs,
             compressFn: (src, dst) async {
               await File(dst).writeAsBytes(await File(src).readAsBytes());
               return true;
@@ -421,6 +430,19 @@ void main() {
       expect(going.isRecording, isTrue);
       expect(going.sessionId, second);
       await sessionNotifier().stopRecording();
+    });
+
+    test('Desfazer whose join fails keeps the recording in para salvar and '
+        'reports it', () async {
+      final sessionId = await recordThreeTwelve();
+      await sessionNotifier().discardRecording();
+      joinFails = true;
+
+      final back = await sessionNotifier().giveBackDiscarded(sessionId);
+
+      expect(back.form, isNull);
+      expect(unsavedIds(), contains(sessionId));
+      expect(reported.errors, [isA<FileSystemException>()]);
     });
 
     test('without Desfazer the recording stays in the trash and out of '

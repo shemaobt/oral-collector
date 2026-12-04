@@ -53,6 +53,27 @@ void main() {
     }
   });
 
+  group('formatPercent, the share of the language', () {
+    test('Portuguese reads 42%', () {
+      expect(formatPercent(42, 'pt'), '42%');
+    });
+    test('a language without number data reads as English', () {
+      expect(formatPercent(42, 'tpi'), '42%');
+    });
+  });
+
+  test('an older day reads as English where the language has no dates', () {
+    expect(
+      formatWhen(
+        DateTime(2026, 11, 26),
+        now: DateTime(2026, 11, 28),
+        locale: 'tpi',
+        l10n: lookupAppLocalizations(const Locale('tpi')),
+      ),
+      'Nov 26',
+    );
+  });
+
   group('formatWhen, the when of a recording, by the civil day', () {
     final afternoon = DateTime(2026, 11, 28, 14);
     final early = DateTime(2026, 11, 29, 3);

@@ -114,6 +114,8 @@ Use only these stack choices unless the project already uses something else. Do 
 
 **Toolchain:** run Flutter through `fvm`; in a worktree, symlink `.env` and `.fvm`. Mass `ink_sparkle.frag` failures or an `ffmpegkit` linker error on the iOS simulator mean a stale build: `fvm flutter clean && fvm flutter pub get`.
 
+**App version:** a build shows it only when given `--dart-define=APP_VERSION=<pubspec version, without +build>`, as the CI builds do.
+
 **Branches:** feature PRs target `dev`; only the release merge targets `main`. `dev` is deleted after each release: check `git ls-remote --heads origin`, recreate it from `main`, and branch worktrees from `origin/dev`.
 
 ---

@@ -1,5 +1,8 @@
 abstract class SyncEngine {
   bool get isProcessing;
+
+  /// When the last recording this engine sent reached the project.
+  DateTime? get lastSentAt;
   Future<void> processQueue({
     bool deleteAfterUpload = false,
     bool wifiOnly = false,

@@ -36,6 +36,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_undo => '撤销';
 
   @override
+  String get common_undoFailed => '无法撤销。';
+
+  @override
+  String get common_undoKept => '录音回来了，在“待保存”里。';
+
+  @override
   String get common_back => '返回';
 
   @override
@@ -453,34 +459,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_selectLanguageTitle => '语言';
 
   @override
-  String get project_addLanguageTitle => '添加语言';
+  String get project_addLanguageTitle => '新语言';
 
   @override
-  String get project_addLanguageSubtitle => '找不到您的语言？在这里添加。';
+  String get project_addLanguageSubtitle => '没有找到语言？请填写名称和代码。';
 
   @override
-  String get project_languageName => '语言名称';
+  String get project_languageName => '名称';
 
   @override
   String get project_languageNameHint => '例如：科斯雷语';
 
   @override
-  String get project_languageNameRequired => '名称为必填项';
+  String get project_languageNameRequired => '请填写语言名称。';
 
   @override
-  String get project_languageCode => '语言代码';
+  String get project_languageCode => '代码';
 
   @override
-  String get project_languageCodeHint => '例如：kos (ISO 639-3)';
+  String get project_languageCodeHint => '例如：kos';
 
   @override
-  String get project_languageCodeRequired => '代码为必填项';
+  String get project_languageCodeHelp => '1到3个字母。';
 
   @override
-  String get project_languageCodeTooLong => '代码必须为1-3个字符';
+  String get project_languageCodeRequired => '请填写代码。';
 
   @override
-  String get project_addLanguage => '添加语言';
+  String get project_languageCodeTooLong => '代码为1到3个字母。';
+
+  @override
+  String get project_addLanguage => '添加';
 
   @override
   String get project_noLanguagesFound => '没有该名称的语言。';
@@ -544,6 +553,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get projectSettings_teamEmpty => '团队里还没有人。';
+
+  @override
+  String get projectSettings_teamOffline => '没有网络。连接后会显示团队。';
+
+  @override
+  String get projectSettings_teamLoadFailed => '无法加载团队。';
 
   @override
   String projectSettings_memberYou(String name) {
@@ -714,6 +729,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return '是哪种$genre？';
   }
+
+  @override
+  String get saveForm_howWasSpeech => '说话方式是怎样的？';
 
   @override
   String get saveForm_saved => '已保存';
@@ -1208,6 +1226,126 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_stretchTakenHere => '这里去掉了一段';
 
   @override
+  String trim_divisionAt(String time) {
+    return '在 $time 分开';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return '第 $n 段';
+  }
+
+  @override
+  String get trim_divideTitle => '在哪里分开？';
+
+  @override
+  String trim_divideHere(String time) {
+    return '在这里分开 · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions 处分开',
+      one: '1 处分开',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts 段',
+      one: '1 段',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => '没有分开';
+
+  @override
+  String get trim_undoLastDivision => '撤销最后一处';
+
+  @override
+  String get trim_partsTitle => '各段';
+
+  @override
+  String get trim_partsBack => '返回分开处';
+
+  @override
+  String get trim_partsLead => '每一段都会成为一条录音。点一段来听或修改。';
+
+  @override
+  String get trim_partSameAsRecording => '与录音相同';
+
+  @override
+  String get trim_partTakenOut => '已去掉：不会成为录音';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保存 $count 段',
+      one: '保存 1 段',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '分成 $count 条录音？',
+      one: '分成 1 条录音？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '原录音会移除，$count 段各自保留为一条录音。此操作无法撤消。',
+      one: '原录音会移除，这一段保留为一条录音。此操作无法撤消。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '原录音会移除，$count 段各自保留为一条录音。',
+      one: '原录音会移除，这一段保留为一条录音。',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: '去掉的各段会被丢弃。',
+      one: '去掉的那段会被丢弃。',
+    );
+    return '$_temp0$_temp1此操作无法撤消。';
+  }
+
+  @override
+  String get trim_divide => '分开';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已分成 $count 条录音',
+      one: '已分成 1 条录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => '片段开头';
 
   @override
@@ -1423,6 +1561,86 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => '把音频拖到这里';
+
+  @override
+  String get import_needsDescription => '每个音频发送前都需要描述。';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个音频待发送',
+      one: '1 个音频待发送',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return '将 $name 移出列表';
+  }
+
+  @override
+  String get import_descriptionHint => '这个音频讲的是什么，至少 20 个字';
+
+  @override
+  String get import_genreField => '类型和子类别';
+
+  @override
+  String get import_speechField => '说话方式';
+
+  @override
+  String get import_toldByField => '讲述人';
+
+  @override
+  String get import_chooseLater => '稍后选择';
+
+  @override
+  String get import_dropMore => '把更多音频拖到这里';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个音频',
+      one: '1 个音频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      '每个音频都需要描述。没有类型、子类别、说话方式或讲述人时，音频照样上传，并留在「缺少信息」中直到补全。点击「发送」后，音频立即上传。';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '发送 $count 个音频',
+      one: '发送 1 个音频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt => '写下这个音频讲的是什么，至少 20 个字。';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个音频没有描述。',
+      one: '1 个音频没有描述。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => '移动分类';
 
   @override
@@ -1471,7 +1689,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_nameUpdated => '名称已更新';
 
   @override
-  String get profile_syncStorage => '同步与存储';
+  String get profile_uploadingPhoto => '正在上传照片';
+
+  @override
+  String get profile_photoFailed => '无法更换照片。请重试。';
 
   @override
   String get profile_about => '关于';
@@ -1481,6 +1702,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector 由 Shema 提供';
+
+  @override
+  String profile_version(String version) {
+    return '版本 $version';
+  }
 
   @override
   String get profile_administration => '管理';
@@ -1501,31 +1727,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_deleteAccount => '删除账户';
 
   @override
-  String get profile_deleteAccountConfirm => '确认删除';
+  String get profile_deleteAccountTitle => '删除您的账户？';
+
+  @override
+  String get profile_deleteAccountFailed => '无法删除账户。请重试。';
 
   @override
   String get profile_deleteAccountWarning =>
       '此操作是永久性的，无法撤消。您的账户将被删除，但已上传的录音将为语言项目保留。';
 
   @override
-  String get profile_typeDelete => '输入 DELETE 以确认删除账户：';
+  String profile_typeDelete(String word) {
+    return '输入 $word 以确认';
+  }
 
   @override
-  String get profile_clearCacheTitle => '清除本地缓存？';
+  String get profile_clearCacheTitle => '释放空间？';
 
   @override
-  String get profile_clearCacheMessage => '此操作将删除服务器已有的本地存储录音。尚未上传的录音会保留在本设备上。';
+  String get profile_clearCacheMessage => '从设备上删除已发送的录音。尚未发送的录音仍保留在这里。';
 
   @override
-  String get profile_cacheCleared => '本地缓存已清除';
+  String get profile_cacheCleared => '空间已释放';
 
   @override
   String profile_cacheClearedKept(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '本地缓存已清除。有 $count 条录音因尚未上传而被保留。',
-      one: '本地缓存已清除。有 1 条录音因尚未上传而被保留。',
+      other: '空间已释放。有 $count 条录音尚未发送，因此保留。',
+      one: '空间已释放。有 1 条录音尚未发送，因此保留。',
     );
     return '$_temp0';
   }
@@ -1535,8 +1766,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '有 $count 条录音因尚未上传而被保留。',
-      one: '有 1 条录音因尚未上传而被保留。',
+      other: '有 $count 条录音尚未发送，因此保留。',
+      one: '有 1 条录音尚未发送，因此保留。',
     );
     return '$_temp0';
   }
@@ -1546,8 +1777,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '有 $count 条录音无法删除，因此该空间未被释放。',
-      one: '有 1 条录音无法删除，因此该空间未被释放。',
+      other: '有 $count 条录音无法删除。这部分空间未被释放。',
+      one: '有 1 条录音无法删除。这部分空间未被释放。',
     );
     return '$_temp0';
   }
@@ -1564,28 +1795,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_language => '语言';
 
   @override
-  String get profile_online => '在线';
-
-  @override
-  String get profile_offline => '离线';
-
-  @override
   String profile_lastSync(String time) {
     return '上次同步：$time';
   }
 
   @override
-  String get profile_neverSynced => '从未同步';
+  String get profile_send => '发送';
 
   @override
-  String profile_pendingCount(int count) {
-    return '$count 待处理';
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个等待发送',
+    );
+    return '$_temp0';
   }
 
   @override
-  String profile_syncingProgress(int percent) {
-    return '同步中... $percent%';
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在发送 $count 条录音',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get profile_allSent => '全部已发送';
 
   @override
   String get profile_syncNow => '立即同步';
@@ -1594,19 +1832,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_wifiOnly => '仅在 Wi-Fi 下上传';
 
   @override
-  String get profile_wifiOnlySubtitle => '防止通过移动数据上传';
+  String get profile_autoRemove => '从设备上删除已发送的录音';
 
   @override
-  String get profile_autoRemove => '上传后自动删除';
+  String get profile_clearCache => '立即释放空间';
 
   @override
-  String get profile_autoRemoveSubtitle => '上传成功后删除本地文件';
+  String get profile_device => '设备';
 
   @override
-  String get profile_clearCache => '清除本地缓存';
+  String get profile_deviceSpace => '设备空间';
 
   @override
-  String get profile_clearCacheSubtitle => '删除服务器已有的本地副本';
+  String profile_freeSpace(String size) {
+    return '可用 $size';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return '录音占用 $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => '可用空间';
+
+  @override
+  String get profile_cannotMeasure => '暂时无法测量';
+
+  @override
+  String get profile_freeUp => '释放';
 
   @override
   String get profile_invitations => '邀请';
@@ -1628,15 +1882,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profile_accept => '接受';
-
-  @override
-  String get profile_storage => '存储';
-
-  @override
-  String get profile_status => '状态';
-
-  @override
-  String get profile_pendingLabel => '待处理';
 
   @override
   String get admin_title => '管理面板';
@@ -1817,34 +2062,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return '已触发 $total 条录音中 $success 条的清理';
-  }
-
-  @override
-  String get format_justNow => '刚刚';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '$count分钟前';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '$count小时前';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '$count天前';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '$count周前';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '$count个月前';
   }
 
   @override
@@ -2554,18 +2771,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_savingPleaseWait => '正在保存录音，请稍等。';
 
   @override
-  String get profile_defaultMicrophone => '默认麦克风';
+  String get profile_defaultMicrophone => '麦克风';
 
   @override
-  String get profile_systemDefault => '系统默认';
-
-  @override
-  String get settings_deviceStorageTitle => '设备存储';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return '已用 $used · 可用 $free';
-  }
+  String get profile_systemDefault => '设备默认';
 
   @override
   String get error_network => '无法连接到服务器。请检查您的网络连接并重试。';
@@ -2634,7 +2843,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_editTitle => '编辑讲述者';
 
   @override
-  String get storyteller_speakerName => '讲述者姓名';
+  String get storyteller_speakerName => '姓名';
 
   @override
   String get storyteller_sex => '性别';
@@ -2646,23 +2855,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_sexFemale => '女';
 
   @override
-  String get storyteller_age => '年龄';
+  String get storyteller_age => '年龄（选填）';
 
   @override
-  String get storyteller_location => '位置';
+  String get storyteller_location => '地点（选填）';
 
   @override
-  String get storyteller_dialect => '方言';
+  String get storyteller_dialect => '方言（选填）';
 
   @override
   String get storyteller_externalAcceptanceTitle => '外部接受验证';
 
   @override
-  String get storyteller_externalAcceptanceDescription => '我确认已对此讲述者进行了外部接受验证。';
+  String get storyteller_externalAcceptanceDescription =>
+      '我确认此人已同意被录音，有签署的同意书或口头说出并录下的同意。';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      '在注册讲述者之前，项目管理员必须在应用之外获得讲述者的同意（例如，通过签署的同意书或录音的口头协议）。此复选框记录该步骤已完成。';
+      '录音前，请征得本人同意：签署的同意书，或大声说出并录下的同意。请将该记录交给项目负责人保管。';
 
   @override
   String get storyteller_createRequiresConnection => '创建讲述者需要联网。';
@@ -2671,7 +2881,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_deleteTitle => '删除讲述者？';
 
   @override
-  String get storyteller_deleteMessage => '之前分配给此讲述者的录音将显示为未分配。';
+  String storyteller_deleteMessage(String name) {
+    return '$name 的录音将没有讲述者。';
+  }
+
+  @override
+  String get storyteller_delete => '删除讲述者';
+
+  @override
+  String get storyteller_deleted => '讲述者已删除';
+
+  @override
+  String get storyteller_deleteFailed => '删除失败。请重试。';
 
   @override
   String get storyteller_noneAssigned => '未分配讲述者';
@@ -2716,7 +2937,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_reassign => '重新分配';
 
   @override
-  String get storyteller_ageValidator => '请输入 1 至 120 之间的年龄';
+  String get storyteller_ageValidator => '请填写 1 到 120 之间的年龄。';
+
+  @override
+  String get storyteller_howToRecordConsent => '如何记录同意';
+
+  @override
+  String get storyteller_gotIt => '知道了';
+
+  @override
+  String get storyteller_dialectHint => '例如：巴拉那州的 Kaingang 语';
 
   @override
   String storyteller_ageYearsShort(int age) {
@@ -2806,6 +3036,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => '其他';
+
+  @override
+  String get filters_anyStoryteller => '任何人';
+
+  @override
+  String get filters_searchOtherStoryteller => '查找其他讲述者';
 
   @override
   String get filters_anyone => '任何人';
@@ -3390,4 +3626,49 @@ class AppLocalizationsZh extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return '同时归类为$classification';
   }
+
+  @override
+  String get recording_needsTitle => '还缺';
+
+  @override
+  String get recording_needNameTaken => '已有同名的录音。';
+
+  @override
+  String get recording_needDescriptionShort => '请在描述中再多写一些才能发送。';
+
+  @override
+  String get recording_needSendStopped => '多次尝试后发送已停止。';
+
+  @override
+  String get recording_needAudioRefused => '项目没有接受这段音频。';
+
+  @override
+  String get recording_needEditedAudioRefused => '项目没有接受编辑后的音频。之前的音频仍在项目中。';
+
+  @override
+  String get recording_needAudioGone => '这条录音的音频已不在这台设备上。';
+
+  @override
+  String get recording_needSecondaryEqual => '另一个分类与主分类相同。';
+
+  @override
+  String get recording_needDetailsNotSent => '详情的修改没有发送。';
+
+  @override
+  String get recording_needRename => '改名';
+
+  @override
+  String get recording_needWriteDescription => '写描述';
+
+  @override
+  String get recording_needRemoveSecondary => '去掉另一个';
+
+  @override
+  String get recording_needEditAgain => '再次编辑';
+
+  @override
+  String get recording_fichaIncomplete => '信息不完整';
+
+  @override
+  String get recording_fichaSign => '信息';
 }

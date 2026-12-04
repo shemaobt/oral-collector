@@ -15,6 +15,7 @@ import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_state.dart';
+import '../notifiers/recordings_list_notifier.dart';
 import '../widgets/classify_recording_dialog.dart' show ClassifyResult;
 
 typedef SaveRecordingTarget = RecordingResult;
@@ -122,6 +123,7 @@ class SaveRecordingNotifier
     final projectId = ref.read(projectNotifierProvider).activeProject?.id ?? '';
     final repo = ref.read(localRecordingRepositoryProvider);
     final sync = ref.read(syncNotifierProvider.notifier);
+    final list = ref.read(recordingsListNotifierProvider.notifier);
     final userId = ref.read(authNotifierProvider).currentUser?.id;
     final sessionId = result.sessionId;
     final (:title, :startedAt, :kept) = await recording(locale);
@@ -162,16 +164,19 @@ class SaveRecordingNotifier
     final owner = _owner;
     if (owner != null) await _drafts.clear(owner, result.filePath);
     _savedId = id;
+    unawaited(list.fetchRecordings());
     unawaited(sync.processQueue());
   }
 
   Future<RecordingMutationResult> classify({
     required String genreId,
     String? subcategoryId,
+    String? registerId,
   }) async {
     final id = _savedId;
     if (id == null || state.classifying) return RecordingMutationResult.failed;
     state = state.copyWith(classifying: true);
+    final list = ref.read(recordingsListNotifierProvider.notifier);
     try {
       final recording = await ref
           .read(localRecordingRepositoryProvider)
@@ -180,12 +185,18 @@ class SaveRecordingNotifier
       final detail = recordingDetailProvider(recording.id);
       final kept = ref.listen(detail, (_, _) {});
       try {
-        return await ref
+        final outcome = await ref
             .read(detail.notifier)
             .classify(
               recording,
-              ClassifyResult(genreId: genreId, subcategoryId: subcategoryId),
+              ClassifyResult(
+                genreId: genreId,
+                subcategoryId: subcategoryId,
+                registerId: registerId,
+              ),
             );
+        unawaited(list.fetchRecordings());
+        return outcome;
       } finally {
         kept.close();
       }

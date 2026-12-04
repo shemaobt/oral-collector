@@ -188,7 +188,16 @@ Path: @/lib/features/recording/presentation/notifiers
     one landing local-only makes the whole edit `savedLocallyOnly` — and binds
     both use-case results before returning, which a prior revision of this
     method did not do for the description half (a bug fixed by ENG-399, not a
-    behavior this doc is describing as new). The four
+    behavior this doc is describing as new).
+    Since ENG-3157, `saveDetails` also sends every field the row still owes,
+    not only the two the sheet wrote, even when nothing changed (offline it
+    queues them):
+    the «Falta» block's «Editar de novo» and «Trocar o nome» are the only way
+    out of a terminal details status, and the sheet cannot reach a field it
+    does not show (the genre). It revives the owed set with a fresh budget,
+    then parks the row under what the server said (403, 409, a non-retryable
+    refusal) or leaves it `pending` for the queue on a transport fault or a
+    401, as the drain does. The four
     that can fail visibly (`toggleCleaningStatus`/`moveCategory`/`classify`/
     `saveSecondary`, plus `saveDetails`) return `RecordingMutationResult` so the
     widget picks the snackbar (see Things to Know). `titleConflict` comes only
@@ -264,18 +273,44 @@ Path: @/lib/features/recording/presentation/notifiers
   - **Editing mutations**: `setSplitPoints` (re-derives boundaries and
     remaps per-segment taxonomy via the top-level `remapTaxonomyBySig`
     so a small edit keeps a segment's overrides while a re-split drops
-    them), `toggleExclude` and `confirmExcludedRange` (which first snaps
+    them; a part taken out follows the part, not its position: a moved
+    division keeps removals by order, and after a division is added or
+    taken back a part is out only when all the audio it covers was out, so
+    a division never changes which audio is kept), `divideAt` (at the
+    playhead, refused within 250 ms of a division or the kept ends, or
+    inside a stretch taken out) and `undoLastDivision` (the last division
+    that counts), `toggleExclude` and `confirmExcludedRange` (which first snaps
     each range edge to a boundary within 250 ms; both return `false`
     when nothing would be kept, counting excluded ranges as well as excluded
     segments, so the widget surfaces the snackbar),
     `setStart`/`setEnd` (the ends of the recording, kept at least 250 ms
     apart; they join the decision's `removedRanges` only when the save is
-    decided, never `excludedRanges`),
+    decided, never `excludedRanges`; an end let go within 250 ms of a
+    division or a stretch's edge lands on it; an end never takes a division
+    away: one on or outside the ends does not count, in `countedSplits` or
+    `divisionParts`, and counts again when the end comes back),
     `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `clearAllSplits`
     (marks and excluded segments; excluded ranges stay) and
     `restoreAllExcluded` (excluded segments and ranges), and `bringBack`
     (one merged stretch of `takenOut`). `keptShown` and `shownLength` add up
     the times cut to the second, as shown; the save keeps the exact times.
+  - **Parts and stretches are different things.** `divisionParts` gives the
+    parts the divisions make; a stretch taken out never makes a part, it
+    removes audio from inside its part, and a part left with no audio is
+    out. On the phone «Cortar» saves `cutDecision`, which leaves the
+    divisions out until the parts are saved on their own screen, so a
+    division never makes «Cortar» savable or changes how it saves
+    (`saveSplit(withDivisions: false)`).
+  - **A part under a second becomes no recording.** With a division that
+    counts, a part of `divisionParts` with under `kShortestPart` (1 s) of
+    audio left is `out`, like one taken out, so it is listed «Tirada» and
+    never saved; an edit that would leave every part so is refused like
+    one that leaves nothing. A recording not divided keeps its rule.
+  - **`saveParts`** saves «As partes» on the phone: one recording per
+    part of `divisionParts` not taken out, each the part's audio between
+    the ends with its stretches removed and joined, through the split
+    persister, so the original always leaves (even for one part). Its
+    `TrimSaveSucceeded.keptCount` is the parts saved.
   - **`saveSplit`**, which returns a sealed `TrimSaveOutcome`
     (`TrimSaveSucceeded` / `TrimSaveAborted` / `TrimSaveFailed`) so the
     **widget**, not the notifier, picks the snackbar and navigates. Its
@@ -377,6 +412,9 @@ Path: @/lib/features/recording/presentation/notifiers
   Offline the text sieves the list as it was without a search (the pages the
   server answered unsearched plus the device's rows); a list a search
   narrowed is never that base. Opened offline, the device's rows.
+  `unnarrowed` holds the rows last read with no filter, search or «Falta algo»,
+  for `filterStorytellersProvider`; a deleted recording is dropped from it, and a
+  project or account change forgets it.
   `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`
   rather than Drift's `Value(...)` wrapper.

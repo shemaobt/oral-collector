@@ -9,6 +9,8 @@
   "common_cancel": "Cancel",
   "common_resume": "Resume",
   "common_undo": "Undo",
+  "common_undoFailed": "Could not undo.",
+  "common_undoKept": "The recording is back. It is in “To save”.",
   "common_back": "Back",
   "common_discard": "Discard",
   "common_save": "Save",
@@ -189,16 +191,17 @@
   "project_languageRequired": "Choose the project's language.",
   "project_created": "Project created",
   "project_selectLanguageTitle": "Language",
-  "project_addLanguageTitle": "Add Language",
-  "project_addLanguageSubtitle": "Can't find your language? Add it here.",
-  "project_languageName": "Language Name",
+  "project_addLanguageTitle": "New language",
+  "project_addLanguageSubtitle": "Didn't find the language? Write the name and the code.",
+  "project_languageName": "Name",
   "project_languageNameHint": "e.g. Kosraean",
-  "project_languageNameRequired": "Name is required",
-  "project_languageCode": "Language Code",
-  "project_languageCodeHint": "e.g. kos (ISO 639-3)",
-  "project_languageCodeRequired": "Code is required",
-  "project_languageCodeTooLong": "Code must be 1-3 characters",
-  "project_addLanguage": "Add Language",
+  "project_languageNameRequired": "Write the language name.",
+  "project_languageCode": "Code",
+  "project_languageCodeHint": "E.g.: kos",
+  "project_languageCodeHelp": "1 to 3 letters.",
+  "project_languageCodeRequired": "Write the code.",
+  "project_languageCodeTooLong": "The code has 1 to 3 letters.",
+  "project_addLanguage": "Add",
   "project_noLanguagesFound": "No language with that name.",
   "project_addNewLanguage": "Add another language",
   "project_addAsNewLanguage": "Add «{query}»",
@@ -239,6 +242,8 @@
   },
   "projectSettings_takeOutFailed": "Could not take them out. Try again.",
   "projectSettings_teamEmpty": "There is no one in the team yet.",
+  "projectSettings_teamOffline": "No internet. The team appears when you connect.",
+  "projectSettings_teamLoadFailed": "Could not load the team.",
   "projectSettings_memberYou": "{name} (you)",
   "@projectSettings_memberYou": {
     "placeholders": {
@@ -343,6 +348,7 @@
       }
     }
   },
+  "saveForm_howWasSpeech": "How was the speech?",
   "saveForm_saved": "Saved",
   "saveForm_laterSavedSpoken": "Later. The recording is already saved and waits in «Missing something»",
   "saveForm_atLeastLetters": "At least {count} letters.",
@@ -665,6 +671,93 @@
   },
   "trim_takeOutAnother": "Take out another stretch",
   "trim_stretchTakenHere": "A stretch was taken out here",
+  "trim_divisionAt": "Division at {time}",
+  "@trim_divisionAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trim_partNumber": "Part {n}",
+  "@trim_partNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divideTitle": "Where to divide?",
+  "trim_divideHere": "Divide here · {time}",
+  "@trim_divideHere": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trim_divisionCount": "{divisions, plural, =1{1 division} other{{divisions} divisions}} · {parts, plural, =1{1 part} other{{parts} parts}}",
+  "@trim_divisionCount": {
+    "placeholders": {
+      "divisions": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_noDivision": "No division",
+  "trim_undoLastDivision": "Undo the last one",
+  "trim_partsTitle": "The parts",
+  "trim_partsBack": "Back to the divisions",
+  "trim_partsLead": "Each part becomes a recording. Tap one to listen or change it.",
+  "trim_partSameAsRecording": "Same as the recording",
+  "trim_partTakenOut": "Taken out: does not become a recording",
+  "trim_saveParts": "{count, plural, =1{Save 1 part} other{Save {count} parts}}",
+  "@trim_saveParts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divideQuestion": "{count, plural, =1{Divide into 1 recording?} other{Divide into {count} recordings?}}",
+  "@trim_divideQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divideBody": "{count, plural, =1{The original recording goes, and the part stays as a recording. This cannot be undone.} other{The original recording goes, and the {count} parts stay, each as a recording. This cannot be undone.}}",
+  "@trim_divideBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divideBodyTakenOut": "{count, plural, =1{The original recording goes, and the part stays as a recording.} other{The original recording goes, and the {count} parts stay, each as a recording.}} {out, plural, =1{The part taken out is discarded.} other{The parts taken out are discarded.}} This cannot be undone.",
+  "@trim_divideBodyTakenOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "out": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divide": "Divide",
+  "trim_dividedInto": "{count, plural, =1{Divided into 1 recording} other{Divided into {count} recordings}}",
+  "@trim_dividedInto": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "trim_stretchStartDisc": "Start of the stretch",
   "trim_stretchEndDisc": "End of the stretch",
   "trim_somethingMustRemain": "A piece of the recording has to remain.",
@@ -837,6 +930,56 @@
       }
     }
   },
+  "import_dropTitle": "Drag the audios here",
+  "import_needsDescription": "Each audio needs a description before sending.",
+  "import_toSend": "{count, plural, =1{1 audio to send} other{{count} audios to send}}",
+  "@import_toSend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_takeOff": "Take {name} off the list",
+  "@import_takeOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "import_descriptionHint": "What this audio is about, in at least 20 letters",
+  "import_genreField": "Genre and subcategory",
+  "import_speechField": "How the speech was",
+  "import_toldByField": "Who told it",
+  "import_chooseLater": "Choose later",
+  "import_dropMore": "Drag more audios here",
+  "import_audioCount": "{count, plural, =1{1 audio} other{{count} audios}}",
+  "@import_audioCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_sendSummary": "Each audio needs a description. Without a genre, subcategory, how the speech was or who told it, the audio goes up and stays in «Missing something» until it is complete. When you tap «Send», the audios go up right away.",
+  "import_sendCount": "{count, plural, =1{Send 1 audio} other{Send {count} audios}}",
+  "@import_sendCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_describeIt": "Write what this audio is about, in at least 20 letters.",
+  "import_undescribed": "{count, plural, =1{1 audio has no description.} other{{count} audios have no description.}}",
+  "@import_undescribed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "Move Category",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",
@@ -859,23 +1002,40 @@
   "profile_editName": "Edit display name",
   "profile_nameHint": "Your name",
   "profile_nameUpdated": "Name updated",
-  "profile_syncStorage": "Sync & Storage",
+  "profile_uploadingPhoto": "Uploading photo",
+  "profile_photoFailed": "Couldn't change the photo. Try again.",
   "profile_about": "About",
   "profile_appVersion": "App version",
   "profile_byShema": "Oral Collector by Shema",
+  "profile_version": "Version {version}",
+  "@profile_version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "profile_administration": "Administration",
   "profile_adminDashboard": "Admin Dashboard",
   "profile_adminSubtitle": "System stats, projects & genre management",
   "profile_account": "Account",
   "profile_logOut": "Log Out",
-  "profile_deleteAccount": "Delete Account",
-  "profile_deleteAccountConfirm": "Confirm Deletion",
+  "profile_deleteAccount": "Delete account",
+  "profile_deleteAccountTitle": "Delete your account?",
+  "profile_deleteAccountFailed": "Couldn't delete the account. Try again.",
   "profile_deleteAccountWarning": "This action is permanent and cannot be undone. Your account will be deleted, but your uploaded recordings will be preserved for the language projects.",
-  "profile_typeDelete": "Type DELETE to confirm account deletion:",
-  "profile_clearCacheTitle": "Clear local cache?",
-  "profile_clearCacheMessage": "This will delete the locally stored recordings the server already has. Recordings that have not been uploaded yet are kept on this device.",
-  "profile_cacheCleared": "Local cache cleared",
-  "profile_cacheClearedKept": "{count, plural, =1{Local cache cleared. 1 recording was kept because it has not been uploaded yet.} other{Local cache cleared. {count} recordings were kept because they have not been uploaded yet.}}",
+  "profile_typeDelete": "Type {word} to confirm",
+  "@profile_typeDelete": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_clearCacheTitle": "Free up space?",
+  "profile_clearCacheMessage": "Deletes from the device the recordings that have already been sent. Those not sent yet stay here.",
+  "profile_cacheCleared": "Space freed",
+  "profile_cacheClearedKept": "{count, plural, =1{Space freed. 1 recording stayed, because it has not been sent yet.} other{Space freed. {count} recordings stayed, because they have not been sent yet.}}",
   "@profile_cacheClearedKept": {
     "placeholders": {
       "count": {
@@ -883,7 +1043,7 @@
       }
     }
   },
-  "profile_cacheKeptUnsent": "{count, plural, =1{1 recording was kept because it has not been uploaded yet.} other{{count} recordings were kept because they have not been uploaded yet.}}",
+  "profile_cacheKeptUnsent": "{count, plural, =1{1 recording stayed, because it has not been sent yet.} other{{count} recordings stayed, because they have not been sent yet.}}",
   "@profile_cacheKeptUnsent": {
     "description": "Pairs with profile_cacheNotFreed. Says the same as profile_cacheClearedKept without claiming the cache was cleared, which would contradict a delete that failed.",
     "placeholders": {
@@ -892,7 +1052,7 @@
       }
     }
   },
-  "profile_cacheNotFreed": "{count, plural, =1{1 recording could not be deleted, so that space was not freed.} other{{count} recordings could not be deleted, so that space was not freed.}}",
+  "profile_cacheNotFreed": "{count, plural, =1{1 recording could not be deleted. That space was not freed.} other{{count} recordings could not be deleted. That space was not freed.}}",
   "@profile_cacheNotFreed": {
     "description": "Shown when the clear kept a recording because its file would not delete, which is space the user asked for and did not get.",
     "placeholders": {
@@ -911,8 +1071,6 @@
   },
   "profile_inviteDeclined": "Invite declined",
   "profile_language": "Language",
-  "profile_online": "Online",
-  "profile_offline": "Offline",
   "profile_lastSync": "Last sync: {time}",
   "@profile_lastSync": {
     "placeholders": {
@@ -921,30 +1079,49 @@
       }
     }
   },
-  "profile_neverSynced": "Never synced",
-  "profile_pendingCount": "{count} pending",
-  "@profile_pendingCount": {
+  "profile_send": "Upload",
+  "profile_waitingToSend": "{count, plural, one{{count} waiting to send} other{{count} waiting to send}}",
+  "@profile_waitingToSend": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "profile_syncingProgress": "Syncing... {percent}%",
-  "@profile_syncingProgress": {
+  "profile_sendingCount": "{count, plural, one{Sending {count} recording} other{Sending {count} recordings}}",
+  "@profile_sendingCount": {
     "placeholders": {
-      "percent": {
+      "count": {
         "type": "int"
       }
     }
   },
+  "profile_allSent": "All sent",
   "profile_syncNow": "Sync Now",
   "profile_wifiOnly": "Upload on Wi-Fi only",
-  "profile_wifiOnlySubtitle": "Prevent uploads over cellular data",
-  "profile_autoRemove": "Auto-remove after upload",
-  "profile_autoRemoveSubtitle": "Delete local files after successful upload",
-  "profile_clearCache": "Clear local cache",
-  "profile_clearCacheSubtitle": "Delete the local copies the server already has",
+  "profile_autoRemove": "Delete from the device what has been sent",
+  "profile_clearCache": "Free up space now",
+  "profile_device": "Device",
+  "profile_deviceSpace": "Space on the device",
+  "profile_freeSpace": "{size} free",
+  "@profile_freeSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_recordingsUse": "Recordings use {size}",
+  "@profile_recordingsUse": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_freeSpaceUnknown": "Free space",
+  "profile_cannotMeasure": "Could not measure it now",
+  "profile_freeUp": "Free up",
   "profile_invitations": "Invitations",
   "profile_refreshInvitations": "Refresh invitations",
   "profile_noInvitations": "No pending invitations",
@@ -952,9 +1129,6 @@
   "profile_roleMember": "Role: Member",
   "profile_decline": "Decline",
   "profile_accept": "Accept",
-  "profile_storage": "Storage",
-  "profile_status": "Status",
-  "profile_pendingLabel": "Pending",
   "admin_title": "Admin Dashboard",
   "admin_overview": "Overview",
   "admin_projects": "Projects",
@@ -1046,47 +1220,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "format_justNow": "just now",
-  "format_minutesAgo": "{count}m ago",
-  "@format_minutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_hoursAgo": "{count}h ago",
-  "@format_hoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_daysAgo": "{count}d ago",
-  "@format_daysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_weeksAgo": "{count}w ago",
-  "@format_weeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_monthsAgo": "{count}mo ago",
-  "@format_monthsAgo": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -1411,20 +1544,8 @@
   "@recording_savingPleaseWait": {
     "description": "Snackbar shown when the user taps a navigation tab while audio is being finalized"
   },
-  "profile_defaultMicrophone": "Default microphone",
-  "profile_systemDefault": "System default",
-  "settings_deviceStorageTitle": "Device storage",
-  "settings_deviceStorageSubtitle": "Used {used} · Free {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
+  "profile_defaultMicrophone": "Microphone",
+  "profile_systemDefault": "Device default",
   "error_network": "Unable to reach the server. Please check your internet connection and try again.",
   "error_secureConnection": "A secure connection could not be established. Please try again later.",
   "error_timeout": "The request timed out. Please check your connection and try again.",
@@ -1447,19 +1568,29 @@
   "storyteller_addNew": "Add storyteller",
   "storyteller_createTitle": "New storyteller",
   "storyteller_editTitle": "Edit storyteller",
-  "storyteller_speakerName": "Speaker name",
+  "storyteller_speakerName": "Name",
   "storyteller_sex": "Sex",
   "storyteller_sexMale": "Male",
   "storyteller_sexFemale": "Female",
-  "storyteller_age": "Age",
-  "storyteller_location": "Location",
-  "storyteller_dialect": "Dialect",
+  "storyteller_age": "Age (optional)",
+  "storyteller_location": "Place (optional)",
+  "storyteller_dialect": "Dialect (optional)",
   "storyteller_externalAcceptanceTitle": "External acceptance validation",
-  "storyteller_externalAcceptanceDescription": "I confirm that external acceptance validation has been performed for this speaker.",
-  "storyteller_externalAcceptanceInfo": "Before registering a storyteller, the project manager must obtain the speaker's consent outside the app (for example, through a signed release form or recorded verbal agreement). This checkbox records that this step was completed.",
+  "storyteller_externalAcceptanceDescription": "I confirm that the person agreed to be recorded, with a signed form or consent spoken and recorded.",
+  "storyteller_externalAcceptanceInfo": "Before recording, ask for the person's consent: a signed form, or consent spoken aloud and recorded. Keep that record with whoever looks after the project.",
   "storyteller_createRequiresConnection": "Creating a storyteller requires an internet connection.",
   "storyteller_deleteTitle": "Delete storyteller?",
-  "storyteller_deleteMessage": "Recordings previously assigned to this storyteller will show as unassigned.",
+  "storyteller_deleteMessage": "{name}'s recordings will have no storyteller.",
+  "@storyteller_deleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storyteller_delete": "Delete storyteller",
+  "storyteller_deleted": "Storyteller deleted",
+  "storyteller_deleteFailed": "Could not delete. Try again.",
   "storyteller_noneAssigned": "No storyteller assigned",
   "storyteller_unknown": "Unknown storyteller",
   "storyteller_selectHint": "Pick a storyteller",
@@ -1474,7 +1605,10 @@
   "storyteller_newOne": "New storyteller",
   "storyteller_assign": "Assign",
   "storyteller_reassign": "Reassign",
-  "storyteller_ageValidator": "Enter an age between 1 and 120",
+  "storyteller_ageValidator": "Write an age between 1 and 120.",
+  "storyteller_howToRecordConsent": "How to record consent",
+  "storyteller_gotIt": "Got it",
+  "storyteller_dialectHint": "E.g. Kaingang from Paraná",
   "storyteller_ageYearsShort": "{age}y",
   "@storyteller_ageYearsShort": {
     "placeholders": {
@@ -1546,6 +1680,8 @@
   },
   "filters_anySubcategory": "Any",
   "filters_otherStoryteller": "Other",
+  "filters_anyStoryteller": "Anyone",
+  "filters_searchOtherStoryteller": "Search for another storyteller",
   "filters_anyone": "Anyone",
   "filters_onlyNeedsCleaning": "Only the ones marked for cleaning",
   "filters_show": "{count, plural, =0{See {count} recordings} =1{See 1 recording} other{See {count} recordings}}",
@@ -1955,5 +2091,20 @@
     "placeholders": {
       "classification": { "type": "String" }
     }
-  }
+  },
+  "recording_needsTitle": "Missing",
+  "recording_needNameTaken": "A recording with this name already exists.",
+  "recording_needDescriptionShort": "Write a little more in the description to send it.",
+  "recording_needSendStopped": "Sending stopped after several tries.",
+  "recording_needAudioRefused": "The project did not accept the audio.",
+  "recording_needEditedAudioRefused": "The project did not accept the edited audio. The previous one stays in the project.",
+  "recording_needAudioGone": "The audio of this recording is no longer on this device.",
+  "recording_needSecondaryEqual": "The other classification is the same as the main one.",
+  "recording_needDetailsNotSent": "The change to the details was not sent.",
+  "recording_needRename": "Change the name",
+  "recording_needWriteDescription": "Write description",
+  "recording_needRemoveSecondary": "Remove the other",
+  "recording_needEditAgain": "Edit again",
+  "recording_fichaIncomplete": "Details incomplete",
+  "recording_fichaSign": "Details"
 }
