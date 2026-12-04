@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/l10n/content_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
@@ -9,8 +10,11 @@ import '../../../../shared/widgets/app_pick_field.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../genre/domain/entities/genre.dart';
+import '../../domain/entities/register.dart';
 import '../file_import_entry.dart';
 import '../file_import_validation.dart';
+
+enum ImportField { speech }
 
 class WebImportEntry extends StatelessWidget {
   const WebImportEntry({
@@ -19,6 +23,7 @@ class WebImportEntry extends StatelessWidget {
     required this.genres,
     required this.flagged,
     required this.onRemove,
+    required this.onPick,
     required this.sending,
   });
 
@@ -26,6 +31,7 @@ class WebImportEntry extends StatelessWidget {
   final List<Genre> genres;
   final bool flagged;
   final VoidCallback onRemove;
+  final ValueChanged<ImportField> onPick;
   final bool sending;
 
   String? _genreLabel() {
@@ -49,6 +55,9 @@ class WebImportEntry extends StatelessWidget {
       formatFileSize(entry.sizeBytes, locale: locale),
     ].join(' · ');
     final missing = flagged && !isImportEntryValid(entry);
+    final register = getRegisterName(entry.registerId);
+    VoidCallback? pick(ImportField field) =>
+        sending ? null : () => onPick(field);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 18),
       child: Column(
@@ -106,9 +115,13 @@ class WebImportEntry extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              _Pick(l10n.import_genreField, _genreLabel()),
-              _Pick(l10n.import_speechField, null),
-              _Pick(l10n.import_toldByField, entry.storyteller?.name),
+              _Pick(l10n.import_genreField, _genreLabel(), null),
+              _Pick(
+                l10n.import_speechField,
+                register == null ? null : localizedRegisterName(l10n, register),
+                pick(ImportField.speech),
+              ),
+              _Pick(l10n.import_toldByField, entry.storyteller?.name, null),
             ],
           ),
         ],
@@ -118,10 +131,11 @@ class WebImportEntry extends StatelessWidget {
 }
 
 class _Pick extends StatelessWidget {
-  const _Pick(this.label, this.value);
+  const _Pick(this.label, this.value, this.onTap);
 
   final String label;
   final String? value;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Expanded(
@@ -130,7 +144,7 @@ class _Pick extends StatelessWidget {
       child: AppPickField(
         placeholder: AppLocalizations.of(context).import_chooseLater,
         value: value,
-        onTap: null,
+        onTap: onTap,
         onCard: true,
         wraps: true,
       ),

@@ -43,7 +43,9 @@ import 'import_save_runner.dart';
 import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/recordings_list_notifier.dart';
 import 'widgets/import_drop_zone.dart';
+import 'widgets/web_import_choice_windows.dart';
 import 'widgets/web_import_drop.dart';
+import 'widgets/web_import_entry.dart';
 import 'widgets/web_import_list.dart';
 
 class FileImportScreen extends ConsumerStatefulWidget {
@@ -350,6 +352,17 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     });
   }
 
+  Future<void> _pickFor(FileImportEntry entry, ImportField field) async {
+    switch (field) {
+      case ImportField.speech:
+        final chosen = await showImportSpeechWindow(context, (
+          registerId: entry.registerId,
+        ));
+        if (chosen == null || !mounted) return;
+        setState(() => entry.registerId = chosen.registerId);
+    }
+  }
+
   Future<void> _onSavePressed() async {
     final invalid = _entries.where((e) => !_isEntryValid(e)).toList();
     if (invalid.isNotEmpty) {
@@ -616,6 +629,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       errorKeys: _errorKeys,
       scrollController: _scrollController,
       onRemove: _removeEntry,
+      onPick: _pickFor,
       onChoose: _pickFile,
       onSend: _onSavePressed,
       sending: _isSaving,

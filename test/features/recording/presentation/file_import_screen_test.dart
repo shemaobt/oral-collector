@@ -31,6 +31,9 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
+import 'package:oral_collector/shared/widgets/app_labelled.dart';
+import 'package:oral_collector/shared/widgets/app_pick_field.dart';
 import 'package:oral_collector/shared/widgets/app_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -539,6 +542,43 @@ void main() {
       await tester.tap(button);
     }
 
+    Future<void> press(WidgetTester tester, Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    Finder fieldOf(String label, int file) => find
+        .descendant(
+          of: find.byWidgetPredicate(
+            (w) => w is AppLabelled && w.label == label,
+          ),
+          matching: find.byType(AppPickField),
+        )
+        .at(file);
+
+    Future<void> open(WidgetTester tester, String field, int file) =>
+        press(tester, fieldOf(field, file));
+
+    String? fieldReads(WidgetTester tester, String field, int file) => tester
+        .widget<Text>(
+          find.descendant(
+            of: fieldOf(field, file),
+            matching: find.byType(Text),
+          ),
+        )
+        .data;
+
+    Future<void> chooseCasual(WidgetTester tester, int file) async {
+      await open(tester, l10nEn.import_speechField, file);
+      await press(
+        tester,
+        find.widgetWithText(AppFilterChoice, l10nEn.register_casual),
+      );
+      await press(tester, find.text(l10nEn.import_done));
+    }
+
     testWidgets('the empty card spans the page under the title', (
       tester,
     ) async {
@@ -600,6 +640,26 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('how the speech was is chosen, sent, and may be taken back', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 2);
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await chooseCasual(tester, 0);
+      await chooseCasual(tester, 1);
+      await open(tester, l10nEn.import_speechField, 1);
+      await press(tester, find.text(l10nEn.import_chooseLater).last);
+
+      expect(
+        fieldReads(tester, l10nEn.import_speechField, 0),
+        l10nEn.register_casual,
+      );
+      await send(tester, 2);
+      await waitFor(tester, 'list');
+      expect(uploader.sent.map((m) => m.registerId), ['casual', null]);
+    });
+
     testWidgets('while sending, the list holds still and shows how far it is', (
       tester,
     ) async {
@@ -621,6 +681,14 @@ void main() {
       }
       expect(find.text('cantiga'), findsOneWidget);
       expect(find.text(l10nEn.import_pickFailed), findsNothing);
+      for (final control in [
+        for (var i = 0; i < 3; i++) find.text(l10nEn.import_chooseLater).at(i),
+      ]) {
+        await tester.ensureVisible(control);
+        await tester.tap(control, warnIfMissed: false);
+        await tester.pumpAndSettle(Durations.short1);
+        expect(find.bySemanticsLabel(l10nEn.common_close), findsNothing);
+      }
       expect(
         tester
             .widgetList<TextField>(find.byType(TextField))
