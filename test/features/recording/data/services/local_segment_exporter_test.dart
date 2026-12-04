@@ -60,7 +60,7 @@ void main() {
     });
 
     test('split with gain emits trim + volume re-encode per kept segment with '
-        'indexed titles', () async {
+        'its own overrides', () async {
       final commands = <String>[];
       final specs = await exportLocalSegments(
         const ExportLocalSegmentsRequest(
@@ -97,12 +97,41 @@ void main() {
         '-y -i "/audio/in.m4a" -ss 5.5 -to 10.0 -af "volume=-2.00dB" '
             '-c:a aac -b:a 128k "/docs/split_${ts}_1.m4a"',
       ]);
-      expect(specs.map((s) => s.title), ['Tale (1/2)', 'Tale (2/2)']);
       expect(specs[0].subcategoryOverride, 'sub1');
       expect(specs[1].registerOverride, 'reg1');
       expect(specs[0].durationSeconds, 5.5);
       expect(specs[1].durationSeconds, closeTo(4.5, 1e-9));
     });
+
+    test(
+      'every kept part keeps the title of the recording it came from',
+      () async {
+        final specs = await exportLocalSegments(
+          const ExportLocalSegmentsRequest(
+            sourceFilePath: '/audio/in.m4a',
+            segments: [
+              SegmentExportSpec(startSeconds: 0.0, endSeconds: 4.0),
+              SegmentExportSpec(startSeconds: 4.0, endSeconds: 8.0),
+              SegmentExportSpec(startSeconds: 8.0, endSeconds: 12.0),
+            ],
+            gainDb: 0.0,
+            boostOnly: false,
+            originalTitle: 'Chegada da família ao rio',
+            parentGenreId: 'g',
+          ),
+          runner: (_) async => true,
+          fileLength: (_) async => 100,
+          clock: () => fixedNow,
+          documentsDirectoryPath: () async => '/docs',
+        );
+
+        expect(specs.map((s) => s.title), [
+          'Chegada da família ao rio',
+          'Chegada da família ao rio',
+          'Chegada da família ao rio',
+        ]);
+      },
+    );
 
     test('split without gain emits a stream-copy trim command', () async {
       final commands = <String>[];
