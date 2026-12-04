@@ -110,11 +110,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
   ),
 
   // Subtítulos do seletor: o nome do idioma na língua de quem lê.
-  'recording_uploadSpeed': (
-    locales: ['es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi'],
-    reason: '"s" é o símbolo SI de segundo; ar e zh optaram por localizar.',
-  ),
-
   // Cognatos e empréstimos.
   'admin_cleaningActions': (
     locales: ['fr'],

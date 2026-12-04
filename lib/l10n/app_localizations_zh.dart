@@ -632,12 +632,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => '添加描述';
-
-  @override
-  String get recording_titleEmpty => '添加标题';
-
-  @override
   String get recording_titleRequired => '标题不能为空';
 
   @override
@@ -929,9 +923,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => '上传中';
-
-  @override
   String get sendState_onDevice => '在设备上';
 
   @override
@@ -983,28 +974,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => '名称冲突';
-
-  @override
-  String get recording_statusDescriptionTooShort => '描述太短';
-
-  @override
   String get recording_descriptionGapMessage => '补充更长的描述后才能上传这段录音。';
-
-  @override
-  String get recording_statusFileMissing => '音频文件丢失';
-
-  @override
-  String get recording_metadataSyncPending => '编辑等待发送';
-
-  @override
-  String get recording_metadataSyncForbidden => '编辑被拒绝：您无法更改此录音';
-
-  @override
-  String get recording_metadataSyncConflict => '编辑被拒绝：已有其他录音使用此标题';
-
-  @override
-  String get recording_metadataSyncExhausted => '编辑未发送 — 再次编辑以重试';
 
   @override
   String get recording_uploadExhaustedMessage => '多次尝试后上传已停止。你可以重试。';
@@ -2511,12 +2481,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get classify_clearAlternative => '清除替代';
 
   @override
-  String get recording_alsoClassifiedAs => '也归类为';
-
-  @override
-  String get recording_addAlternative => '添加替代分类';
-
-  @override
   String get recording_removeSecondary => '移除替代分类';
 
   @override
@@ -3151,16 +3115,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_uploadQueue => '上传队列';
 
   @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/秒';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return '剩余约 $eta';
-  }
-
-  @override
   String get recording_previewSelection => '预览选区';
 
   @override
@@ -3186,16 +3140,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => '未找到音频文件';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return '第 $part 部分，共 $total 部分';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return '从 $sourceId 拆分';
-  }
 
   @override
   String trim_segmentRemoved(int index) {
