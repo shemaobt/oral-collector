@@ -2369,25 +2369,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detail_size => '大小';
 
   @override
-  String get detail_format => '格式';
-
-  @override
-  String get detail_status => '状态';
-
-  @override
-  String get detail_upload => '上传';
-
-  @override
-  String get detail_uploaded => '已上传';
-
-  @override
   String get detail_cleaning => '清理';
-
-  @override
-  String get detail_metadataSync => '编辑';
-
-  @override
-  String get detail_recorded => '录制时间';
 
   @override
   String get detail_retry => '重试';
@@ -2396,40 +2378,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detail_notFlagged => '未标记';
 
   @override
-  String get detail_uploadStuck => '卡住 — 点击重试';
-
-  @override
-  String get detail_uploading => '上传中...';
-
-  @override
-  String get detail_maxRetries => '已达最大重试次数 — 点击重试';
-
-  @override
-  String get detail_uploadFailed => '上传失败';
-
-  @override
-  String get detail_pendingRetried => '待处理（已重试）';
-
-  @override
-  String get detail_notSynced => '未同步';
-
-  @override
-  String get action_actions => '操作';
-
-  @override
-  String get action_split => '编辑';
-
-  @override
   String get action_flagClean => '标记清理';
 
   @override
   String get action_clearFlag => '清除标记';
-
-  @override
-  String get action_move => '移动';
-
-  @override
-  String get action_delete => '删除';
 
   @override
   String get projectPage_recordings => '录音';
@@ -2901,12 +2853,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_deleteFailed => '删除失败。请重试。';
 
   @override
-  String get storyteller_noneAssigned => '未分配讲述者';
-
-  @override
-  String get storyteller_unknown => '未知讲述者';
-
-  @override
   String get storyteller_selectHint => '选择讲述者';
 
   @override
@@ -2935,12 +2881,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyteller_newOne => '新讲述人';
-
-  @override
-  String get storyteller_assign => '分配';
-
-  @override
-  String get storyteller_reassign => '重新分配';
 
   @override
   String get storyteller_ageValidator => '请填写 1 到 120 之间的年龄。';

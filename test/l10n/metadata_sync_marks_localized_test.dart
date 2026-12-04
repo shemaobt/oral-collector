@@ -1,6 +1,6 @@
 /// ENG-410: the pending-edit warnings have to arrive in the reader's language.
 ///
-/// These five strings tell someone that an edit is still waiting for a
+/// These four strings tell someone that an edit is still waiting for a
 /// connection, or that it will never leave the phone unless they act. Landing
 /// them in English in nine of the eleven locales means they fail exactly for
 /// the people who most depend on them.
@@ -21,7 +21,6 @@ final _marks = <String, String Function(AppLocalizations)>{
   'recording_metadataSyncForbidden': (l) => l.recording_metadataSyncForbidden,
   'recording_metadataSyncConflict': (l) => l.recording_metadataSyncConflict,
   'recording_metadataSyncExhausted': (l) => l.recording_metadataSyncExhausted,
-  'detail_metadataSync': (l) => l.detail_metadataSync,
 };
 
 void main() {

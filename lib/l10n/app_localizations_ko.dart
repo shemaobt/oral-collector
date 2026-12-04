@@ -2381,25 +2381,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get detail_size => '크기';
 
   @override
-  String get detail_format => '형식';
-
-  @override
-  String get detail_status => '상태';
-
-  @override
-  String get detail_upload => '업로드';
-
-  @override
-  String get detail_uploaded => '업로드됨';
-
-  @override
   String get detail_cleaning => '클리닝';
-
-  @override
-  String get detail_metadataSync => '수정';
-
-  @override
-  String get detail_recorded => '녹음일';
 
   @override
   String get detail_retry => '재시도';
@@ -2408,40 +2390,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get detail_notFlagged => '미표시';
 
   @override
-  String get detail_uploadStuck => '멈춤 — 재시도를 탭하세요';
-
-  @override
-  String get detail_uploading => '업로드 중...';
-
-  @override
-  String get detail_maxRetries => '최대 재시도 — 재시도를 탭하세요';
-
-  @override
-  String get detail_uploadFailed => '업로드 실패';
-
-  @override
-  String get detail_pendingRetried => '대기 중 (재시도됨)';
-
-  @override
-  String get detail_notSynced => '동기화되지 않음';
-
-  @override
-  String get action_actions => '작업';
-
-  @override
-  String get action_split => '편집';
-
-  @override
   String get action_flagClean => '클리닝 표시';
 
   @override
   String get action_clearFlag => '표시 해제';
-
-  @override
-  String get action_move => '이동';
-
-  @override
-  String get action_delete => '삭제';
 
   @override
   String get projectPage_recordings => '녹음';
@@ -2918,12 +2870,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_deleteFailed => '삭제하지 못했습니다. 다시 시도해 주세요.';
 
   @override
-  String get storyteller_noneAssigned => '지정된 화자 없음';
-
-  @override
-  String get storyteller_unknown => '알 수 없는 화자';
-
-  @override
   String get storyteller_selectHint => '화자를 선택하세요';
 
   @override
@@ -2952,12 +2898,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyteller_newOne => '새 화자';
-
-  @override
-  String get storyteller_assign => '지정';
-
-  @override
-  String get storyteller_reassign => '재지정';
 
   @override
   String get storyteller_ageValidator => '1에서 120 사이의 나이를 입력하세요.';
