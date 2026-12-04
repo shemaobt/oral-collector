@@ -3296,6 +3296,13 @@ class AppLocalizationsSw extends AppLocalizations {
       'Maelezo ya mradi hayawezi kupakiwa bila muunganisho wa intaneti. Yatapakiwa kiotomatiki utakapounganishwa tena.';
 
   @override
+  String get projectSettings_noInternet => 'Hakuna intaneti';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      'Mradi utafunguka intaneti ikirudi.';
+
+  @override
   String get recording_noAudioAvailable => 'Hakuna sauti inayopatikana';
 
   @override

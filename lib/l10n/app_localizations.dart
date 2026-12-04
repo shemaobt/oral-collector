@@ -5492,6 +5492,18 @@ abstract class AppLocalizations {
   /// **'Project details can\'t be loaded without an internet connection. They will load automatically when you reconnect.'**
   String get projectSettings_offlineDescription;
 
+  /// No description provided for @projectSettings_noInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet'**
+  String get projectSettings_noInternet;
+
+  /// No description provided for @projectSettings_noInternetDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The project opens when the internet is back.'**
+  String get projectSettings_noInternetDescription;
+
   /// No description provided for @recording_noAudioAvailable.
   ///
   /// In en, this message translates to:
