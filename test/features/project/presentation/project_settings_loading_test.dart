@@ -29,6 +29,9 @@ import '../../../support/text_scale.dart';
 final _l10n = AppLocalizationsPt();
 
 const _offlineTitle = 'Sem internet';
+const _offlineBody = 'O projeto abre quando a internet voltar.';
+const _retry = 'Tentar de novo';
+
 const _held = Project(
   id: 'p1',
   name: 'Held Name',
@@ -51,11 +54,13 @@ class _Repo implements ProjectRepository {
   String name = 'Held Name';
   Completer<void>? projectGate;
   Completer<void>? membersGate;
+  bool unreachable = false;
 
   @override
   Future<Project> getProject(String id) async {
     final answer = _fromServer(name);
     await projectGate?.future;
+    if (unreachable) throw const NetworkException();
     return answer;
   }
 
@@ -214,16 +219,57 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('a role that arrives after the page brings «Editar»', (
+  testWidgets('nothing held and no internet: retry stays, then loads', (
     tester,
   ) async {
-    final container = await _pump(tester, online: false);
-    expect(find.text(_l10n.projectSettings_edit), findsNothing);
+    _repo.unreachable = true;
+    await _pump(tester, online: false, held: false);
 
-    (container.read(roleNotifierProvider.notifier) as _Role).becomeManager();
+    expect(find.text(_offlineTitle), findsOneWidget);
+    expect(find.text(_offlineBody), findsOneWidget);
+
+    await tester.tap(find.text(_retry));
+    await _settle(tester);
+    expect(find.text(_offlineTitle), findsOneWidget);
+
+    _repo.unreachable = false;
+    await tester.tap(find.text(_retry));
+    await _settle(tester);
+    expect(find.text('Held Name'), findsOneWidget);
+    expect(find.text(_offlineTitle), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('nothing held: the internet returning loads the page', (
+    tester,
+  ) async {
+    final container = await _pump(tester, online: false, held: false);
+    expect(find.text(_offlineTitle), findsOneWidget);
+    expect(find.text('Held Name'), findsNothing);
+
+    (container.read(syncNotifierProvider.notifier) as _Sync).comeBack();
     await _settle(tester);
 
-    expect(find.text(_l10n.projectSettings_edit), findsOneWidget);
+    expect(find.text('Held Name'), findsOneWidget);
+  });
+
+  testWidgets('nothing held and a failed read: says so, retry loads', (
+    tester,
+  ) async {
+    _repo.unreachable = true;
+    await _pump(tester, held: false);
+
+    expect(find.text('Não deu para carregar o projeto.'), findsOneWidget);
+    expect(find.byType(StillRows), findsNothing);
+    expect(find.text(_offlineTitle), findsNothing);
+
+    _repo.unreachable = false;
+    await tester.tap(find.text(_retry));
+    await _settle(tester);
+
+    expect(find.text('Held Name'), findsOneWidget);
+    expect(find.text('Não deu para carregar o projeto.'), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
   });
 
   testWidgets('nothing held and the server silent: still shapes', (
@@ -301,5 +347,17 @@ void main() {
     );
     expect(_cache.projects.single.name, 'Saved Name');
     await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a role that arrives after the page brings «Editar»', (
+    tester,
+  ) async {
+    final container = await _pump(tester, online: false);
+    expect(find.text(_l10n.projectSettings_edit), findsNothing);
+
+    (container.read(roleNotifierProvider.notifier) as _Role).becomeManager();
+    await _settle(tester);
+
+    expect(find.text(_l10n.projectSettings_edit), findsOneWidget);
   });
 }

@@ -993,6 +993,8 @@
   "a11y_minimapScrubber": "Piksa bilong olgeta sat. Klikim o pulim bilong go long wanpela hap.",
   "projectSettings_offlineTitle": "Yu no gat intenet",
   "projectSettings_offlineDescription": "Ol detail bilong projek i no inap kamap sapos yu no gat intenet. Em bai kamap wanpela yet taim yu konek gen.",
+  "projectSettings_noInternet": "No gat intanet",
+  "projectSettings_noInternetDescription": "Projek bai op taim intanet i kam bek.",
   "recording_noAudioAvailable": "I no gat sat i stap",
   "recording_noPendingUploads": "I no gat aplot i wet",
   "recording_uploadQueue": "Lain bilong aplot",
