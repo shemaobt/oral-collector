@@ -58,8 +58,9 @@ Path: @/lib/shared/widgets
   used by the home, recordings, profile, and recording-flow screens.
 - `EmptyState` is the shared "no content yet" placeholder for the recordings
   and storytellers lists; `EmptyState.sign` puts a brush `Sign` on
-  the disc in place of an icon (Home and Recordings with no project, and an
-  empty project, where `signColor` paints the sign).
+  the disc in place of an icon (Home and Recordings with no project, an empty
+  project, where `signColor` paints the sign, and the project page with no
+  internet and nothing held). `titleGap` moves the title down from the disc.
 - These widgets are downstream of [/lib/core/theme](/lib/core/theme) (their
   only design dependency) and of [/lib/l10n](/lib/l10n); they do not own domain
   state, so they fit the app as a thin, reusable presentation layer over the
