@@ -110,6 +110,9 @@ class _Repo extends LocalRecordingRepository {
 }
 
 class _Uploader extends Fake implements DirectRecordingUploader {
+  _Uploader({this.hold});
+
+  final Future<void>? hold;
   final sent = <DirectUploadMetadata>[];
 
   @override
@@ -119,6 +122,8 @@ class _Uploader extends Fake implements DirectRecordingUploader {
     void Function(int sent, int total)? onProgress,
     void Function()? onDetailsNotSaved,
   }) async {
+    onProgress?.call(0, source.length);
+    await hold;
     sent.add(meta);
     return 'server-${sent.length}';
   }
@@ -495,8 +500,12 @@ void main() {
   group('on the web', () {
     const told = 'Grandmother Ama retells the flood story at dusk.';
 
-    Future<_Uploader> dropOnWeb(WidgetTester tester, int count) async {
-      final uploader = _Uploader();
+    Future<_Uploader> dropOnWeb(
+      WidgetTester tester,
+      int count, {
+      Future<void>? hold,
+    }) async {
+      final uploader = _Uploader(hold: hold);
       await openImport(
         tester,
         [],
@@ -589,6 +598,39 @@ void main() {
       expect(find.text('list'), findsNothing);
       await tester.pump(MotionScale.noticeStay);
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('while sending, the list holds still and shows how far it is', (
+      tester,
+    ) async {
+      final hold = Completer<void>();
+      final uploader = await dropOnWeb(tester, 2, hold: hold.future);
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await send(tester, 2);
+      await tester.pump();
+
+      expect(find.textContaining('0 / 2'), findsOneWidget);
+      for (final control in [
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+        find.text(l10nEn.import_chooseFiles),
+      ]) {
+        await tester.ensureVisible(control);
+        await tester.tap(control, warnIfMissed: false);
+        await tester.pump();
+      }
+      expect(find.text('cantiga'), findsOneWidget);
+      expect(find.text(l10nEn.import_pickFailed), findsNothing);
+      expect(
+        tester
+            .widgetList<TextField>(find.byType(TextField))
+            .map((f) => f.enabled),
+        everyElement(isFalse),
+      );
+
+      hold.complete();
+      await waitFor(tester, 'list');
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
     });
   });
 }

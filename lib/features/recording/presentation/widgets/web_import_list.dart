@@ -7,12 +7,15 @@ import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../genre/domain/entities/genre.dart';
 import '../file_import_entry.dart';
 
 import 'web_import_drop.dart';
 import 'web_import_entry.dart';
+
+typedef SendProgress = ({int done, int sent, int total});
 
 class WebImportList extends StatelessWidget {
   const WebImportList({
@@ -26,6 +29,7 @@ class WebImportList extends StatelessWidget {
     required this.onChoose,
     required this.onSend,
     required this.sending,
+    this.progress,
   });
 
   final List<FileImportEntry> entries;
@@ -37,6 +41,7 @@ class WebImportList extends StatelessWidget {
   final VoidCallback onChoose;
   final VoidCallback onSend;
   final bool sending;
+  final SendProgress? progress;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +76,11 @@ class WebImportList extends StatelessWidget {
       spacing: 12,
       children: [
         WebImportDrop(onChoose: sending ? null : onChoose, more: true),
-        _Summary(entries: entries, onSend: sending ? null : onSend),
+        _Summary(
+          entries: entries,
+          onSend: sending ? null : onSend,
+          progress: progress,
+        ),
       ],
     );
     return LayoutBuilder(
@@ -100,10 +109,15 @@ class WebImportList extends StatelessWidget {
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary({required this.entries, required this.onSend});
+  const _Summary({
+    required this.entries,
+    required this.onSend,
+    required this.progress,
+  });
 
   final List<FileImportEntry> entries;
   final VoidCallback? onSend;
+  final SendProgress? progress;
 
   @override
   Widget build(BuildContext context) {
@@ -139,6 +153,7 @@ class _Summary extends StatelessWidget {
               color: AppColors.of(context).secondary,
             ),
           ),
+          ?_progressOf(context),
           AppButton(
             label: l10n.import_sendCount(entries.length),
             sign: Sign.up,
@@ -146,6 +161,33 @@ class _Summary extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget? _progressOf(BuildContext context) {
+    final p = progress;
+    if (p == null) return null;
+    final locale = AppLocalizations.of(context).localeName;
+    final share = p.total > 0 ? p.sent / p.total : 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        ProgressBeads(
+          percent: ((p.done + share) / entries.length * 100).round(),
+        ),
+        Text(
+          [
+            '${p.done} / ${entries.length}',
+            if (p.total > 0)
+              '${formatFileSize(p.sent, locale: locale)} / '
+                  '${formatFileSize(p.total, locale: locale)}',
+          ].join(' · '),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: AppColors.of(context).secondary,
+          ),
+        ),
+      ],
     );
   }
 }
