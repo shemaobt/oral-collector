@@ -3250,6 +3250,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invite_sendFailed => 'Échec de l\'envoi de l\'invitation';
 
   @override
+  String get invite_nameOrEmail => 'Nom ou e-mail';
+
+  @override
+  String get invite_atLeastTwo => 'Écrivez au moins 2 lettres.';
+
+  @override
+  String get invite_nobodyFound =>
+      'Personne de ce nom n’a de compte dans l’application.';
+
+  @override
+  String get invite_who => 'Qui';
+
+  @override
+  String get invite_change => 'Changer';
+
+  @override
+  String get invite_joinsAs => 'Rejoint en tant que';
+
+  @override
+  String get invite_managerCan =>
+      'Le gestionnaire peut aussi inviter, retirer de l’équipe et modifier le projet.';
+
+  @override
+  String get invite_failed => 'Impossible d’inviter. Réessayez.';
+
+  @override
+  String get invite_onlyAccounts =>
+      'Seules les personnes ayant déjà un compte apparaissent. Écrivez au moins 2 lettres.';
+
+  @override
   String get recording_recoveryInProgress => 'Récupération en cours…';
 
   @override

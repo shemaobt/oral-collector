@@ -3071,6 +3071,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String get invite_sendFailed => '초대 전송 실패';
 
   @override
+  String get invite_nameOrEmail => '이름 또는 이메일';
+
+  @override
+  String get invite_atLeastTwo => '2글자 이상 입력하세요.';
+
+  @override
+  String get invite_nobodyFound => '그 이름으로 앱에 계정이 있는 사람이 없습니다.';
+
+  @override
+  String get invite_who => '누구';
+
+  @override
+  String get invite_change => '변경';
+
+  @override
+  String get invite_joinsAs => '참여 역할';
+
+  @override
+  String get invite_managerCan => '관리자는 초대하고, 팀에서 내보내고, 프로젝트를 수정할 수도 있습니다.';
+
+  @override
+  String get invite_failed => '초대하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get invite_onlyAccounts => '앱에 이미 계정이 있는 사람만 표시됩니다. 2글자 이상 입력하세요.';
+
+  @override
   String get recording_recoveryInProgress => '복구 중…';
 
   @override
