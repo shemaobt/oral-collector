@@ -69,6 +69,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   _FakeApiRepo({
     this.updateResult = true,
     this.updateError,
+    this.laterError,
     this.getRecordingResult,
     this.getRecordingError,
     this.updateReviewFlags,
@@ -77,6 +78,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   bool updateResult;
   List<ReviewFlag>? updateReviewFlags;
   Object? updateError;
+  Object? laterError;
   ServerRecording? getRecordingResult;
   Object? getRecordingError;
 
@@ -111,6 +113,7 @@ class _FakeApiRepo implements RecordingApiRepository {
       'fileSizeBytes': request.fileSizeBytes,
     };
     if (updateError != null) throw updateError!;
+    if (updateCalls > 1 && laterError != null) throw laterError!;
     return (success: updateResult, reviewFlags: updateReviewFlags);
   }
 
@@ -133,6 +136,7 @@ class _SyncSpy {
   int processQueueCalls = 0;
   int resetAndRetryCalls = 0;
   String? storytellerWhenRetried;
+  String? descriptionWhenRetried;
 }
 
 class _SyncNotifier extends SyncNotifier {
@@ -150,9 +154,9 @@ class _SyncNotifier extends SyncNotifier {
     // Mirrors the real notifier's first step so the row's queue state is
     // observable in the DB instead of only in the spy counter.
     final repo = ref.read(localRecordingRepositoryProvider);
-    _spy.storytellerWhenRetried = (await repo.getRecordingById(
-      id,
-    ))?.storytellerId;
+    final row = await repo.getRecordingById(id);
+    _spy.storytellerWhenRetried = row?.storytellerId;
+    _spy.descriptionWhenRetried = row?.description;
     await repo.resetRetryCount(id);
   }
 }
@@ -1738,6 +1742,23 @@ void main() {
       expect(recordingNeeds(await stored()), [RecordingNeed.detailsNotSent]);
     });
 
+    test('a rejected change is not hidden by an owed field left on the '
+        'device', () async {
+      final api = _FakeApiRepo(
+        updateResult: false,
+        laterError: const NetworkException(),
+      );
+      final c = makeContainer(isOnline: true, api: api);
+      final recording = await seedOwing(owed: {PendingMetadataField.genre});
+
+      final result = await notifierOf(
+        c,
+      ).saveDetails(recording, title: 'A New Title', description: 'initial');
+
+      expect(result, RecordingMutationResult.failed);
+      expect(api.updateCalls, 2);
+    });
+
     Future<void> expectOwedForTheQueue() async {
       final row = (await repo.getRecordingById(recordingId))!;
       expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
@@ -1903,14 +1924,24 @@ void main() {
       expect((await row()).storytellerId, isNull);
     });
 
-    test('is on the row before a taken name goes back to the queue', () async {
+    test('and a new description are on the row before a taken name goes back '
+        'to the queue', () async {
       final recording = await seed(uploadStatus: 'failed_conflict');
       final spy = _SyncSpy();
       final c = makeContainer(isOnline: true, syncSpy: spy);
 
-      await save(c, recording, title: 'A Free Name');
+      await notifierOf(c).saveDetails(
+        recording,
+        title: 'A Free Name',
+        description: 'a new note',
+        storyteller: ana,
+      );
 
-      expect(spy.storytellerWhenRetried, 'st-9');
+      expect(
+        (spy.storytellerWhenRetried, spy.descriptionWhenRetried),
+        ('st-9', 'a new note'),
+      );
+      expect(spy.resetAndRetryCalls, 1);
     });
   });
 }

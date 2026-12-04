@@ -183,9 +183,9 @@ Path: @/lib/features/recording/presentation/notifiers
     gets the same fallback through the ENG-380 use-cases
     (`saveRecordingTitle`/`saveRecordingDescription` — see
     [../../data/docs.md](../../data/docs.md)) rather than `_pushMetadata`
-    directly, since it does not call `updateRecording` itself; it tracks a
-    single `localOnly` flag across the title and description halves — either
-    one landing local-only makes the whole edit `savedLocallyOnly` — and binds
+    directly, since it does not call `updateRecording` itself; it answers with
+    the worst outcome of its writes (`RecordingMutationResult` is declared from
+    best to worst) — and binds
     both use-case results before returning, which a prior revision of this
     method did not do for the description half (a bug fixed by ENG-399, not a
     behavior this doc is describing as new).
@@ -210,7 +210,7 @@ Path: @/lib/features/recording/presentation/notifiers
     the server takes the request but not the change, and answers for the owed
     send too (ENG-3158), so the sheet only reports saved when it was. A new
     storyteller goes through `setStoryteller`, and a `failed_conflict` row is
-    requeued only after it, since the upload reads the storyteller off the row.
+    requeued only after every write, since the upload reads them off the row.
     `saveDetails` owns the symmetric exit for
     `failed_description` (ENG-354): after the description write it calls
     `resetAndRetry` when the row was parked there, so a lengthened description

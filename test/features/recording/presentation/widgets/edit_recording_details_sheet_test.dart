@@ -34,6 +34,7 @@ import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/recording_description.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_pick_field.dart';
+import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
 import '../../../../support/signed_in.dart';
@@ -246,6 +247,7 @@ void main() {
     final save = tester.getRect(find.byType(AppButton));
     expect(save.top - box(1).bottom, 28);
     expect(save.width, kPhoneSize.width - 40);
+    expect(kPhoneSize.height - save.bottom, AppShell.scrollBottomPadding);
 
     final resting = box(0).height;
     await tester.enterText(find.byType(TextField).last, _validDescription);
@@ -303,6 +305,10 @@ void main() {
     await tester.tap(find.byType(ElevatedButton));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Typed');
+    await tester.enterText(
+      find.byType(TextField).last,
+      '$_validDescription Typed too.',
+    );
     await tester.tap(find.text(l10nEn.common_save));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -347,7 +353,9 @@ void main() {
       await saveAnswering(tester, outcome, onDone: () => done = true);
 
       expect(done, closes);
-      expect(find.text('Typed'), closes ? findsNothing : findsOneWidget);
+      for (final typed in ['Typed', '$_validDescription Typed too.']) {
+        expect(find.text(typed), closes ? findsNothing : findsOneWidget);
+      }
       expect(find.text(sentence), findsOneWidget);
       expect(
         find.byWidgetPredicate(
