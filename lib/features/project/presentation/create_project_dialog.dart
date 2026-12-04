@@ -1,7 +1,5 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
@@ -18,15 +16,14 @@ import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/app_window.dart';
 import '../../../shared/widgets/brush_sign.dart';
-import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/pressable.dart';
 import '../../../shared/widgets/quick_notice.dart';
-import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/still_rows.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
-import '../data/providers.dart';
 import '../domain/entities/language.dart';
 import 'notifiers/project_notifier.dart';
+import 'widgets/new_language_sheet.dart';
+import 'widgets/sheet_parts.dart';
 
 Future<bool?> showCreateProjectSheet(BuildContext context) {
   return showAppSheet<bool>(
@@ -102,7 +99,7 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
     final notice = quickNoticeOf(context);
     final projects = ProviderScope.containerOf(context);
     final description = _descriptionController.text.trim();
-    await projects
+    final error = await projects
         .read(projectNotifierProvider.notifier)
         .createProject(
           name: _nameController.text.trim(),
@@ -110,7 +107,6 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
           description: description.isEmpty ? null : description,
         );
 
-    final error = projects.read(projectNotifierProvider).error;
     if (error != null) {
       if (mounted) setState(() => _isSubmitting = false);
       notice.show(friendlyErrorFor(error, l10n), tone: QuickNoticeTone.failed);
@@ -146,12 +142,12 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              _Title(l10n.project_newProject, closing: _isSubmitting),
+              SheetTitle(l10n.project_newProject, closing: _isSubmitting),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  _Labelled(
+                  LabelledField(
                     label: l10n.admin_projectName,
                     child: AppField(
                       controller: _nameController,
@@ -165,7 +161,7 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
                           : null,
                     ),
                   ),
-                  _Labelled(
+                  LabelledField(
                     label: l10n.project_language,
                     child: AppPickField(
                       placeholder: l10n.project_selectLanguage,
@@ -174,7 +170,7 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
                       onCard: true,
                     ),
                   ),
-                  _Labelled(
+                  LabelledField(
                     label: l10n.admin_descriptionOptional,
                     child: AppField(
                       controller: _descriptionController,
@@ -202,66 +198,6 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
   }
 }
 
-class _Title extends StatelessWidget {
-  const _Title(this.text, {required this.closing});
-
-  final String text;
-  final bool closing;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(
-                context,
-              ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
-            ),
-          ),
-          RoundButton.sign(
-            sign: Sign.plus,
-            size: RoundButtonSize.small,
-            turns: 0.125,
-            tone: RoundButtonTone.onCard,
-            semanticLabel: AppLocalizations.of(context).common_close,
-            onPressed: closing ? null : () => Navigator.pop(context),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: AppColors.of(context).secondary,
-          ),
-        ),
-        child,
-      ],
-    );
-  }
-}
-
 class _LanguagePickerSheet extends ConsumerStatefulWidget {
   const _LanguagePickerSheet({required this.selected});
 
@@ -276,17 +212,9 @@ class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
   final _searchController = TextEditingController();
   String _query = '';
 
-  bool _isAddingNew = false;
-  final _newNameController = TextEditingController();
-  final _newCodeController = TextEditingController();
-  final _addFormKey = GlobalKey<FormState>();
-  bool _isCreatingLanguage = false;
-
   @override
   void dispose() {
     _searchController.dispose();
-    _newNameController.dispose();
-    _newCodeController.dispose();
     super.dispose();
   }
 
@@ -299,33 +227,13 @@ class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
     }).toList();
   }
 
-  Future<void> _createLanguage() async {
-    if (!_addFormKey.currentState!.validate()) return;
-
-    setState(() => _isCreatingLanguage = true);
-
-    final projects = ProviderScope.containerOf(context);
-    try {
-      final lang = await projects
-          .read(projectRepositoryProvider)
-          .createLanguage(
-            name: _newNameController.text.trim(),
-            code: _newCodeController.text.trim().toLowerCase(),
-          );
-      projects.read(projectNotifierProvider.notifier).setLanguages([
-        ...projects.read(projectNotifierProvider).languages,
-        lang,
-      ]);
-      if (!mounted) return;
-      Navigator.of(context).pop(lang);
-    } on Exception catch (e) {
-      if (!mounted) return;
-      setState(() => _isCreatingLanguage = false);
-      showErrorNotice(context, e);
-    }
+  Future<void> _addLanguage([String name = '']) async {
+    final language = await showNewLanguageSheet(context, name: name);
+    if (language != null && mounted) Navigator.of(context).pop(language);
   }
 
-  Widget _buildList(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectNotifierProvider);
     final filtered = _filtered(state.languages);
@@ -356,7 +264,7 @@ class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              _Title(l10n.project_selectLanguageTitle, closing: false),
+              SheetTitle(l10n.project_selectLanguageTitle, closing: false),
               AppField(
                 controller: _searchController,
                 hint: l10n.project_searchLanguages,
@@ -381,10 +289,7 @@ class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
                       else if (filtered.isEmpty && state.languages.isNotEmpty)
                         _NoMatch(
                           query: _query.trim(),
-                          onAdd: () {
-                            _newNameController.text = _query.trim();
-                            setState(() => _isAddingNew = true);
-                          },
+                          onAdd: () => _addLanguage(_query.trim()),
                         ),
                       for (final (index, lang) in filtered.indexed) ...[
                         if (index > 0) const AppRule(),
@@ -401,8 +306,7 @@ class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
                             label: l10n.project_addNewLanguage,
                             sign: Sign.plus,
                             tone: HandCutButtonTone.quietOnCard,
-                            onPressed: () =>
-                                setState(() => _isAddingNew = true),
+                            onPressed: _addLanguage,
                           ),
                         ),
                     ],
@@ -412,127 +316,6 @@ class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_isAddingNew) return _buildList(context);
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    final l10n = AppLocalizations.of(context);
-    final keyboardInset = MediaQuery.of(context).viewInsets.bottom;
-    final navBarPadding = keyboardInset > 0
-        ? keyboardInset + 16
-        : AppShell.scrollPaddingFor(context);
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.7,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: SpacingScale.s24),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s24),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.project_addLanguageTitle,
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => setState(() => _isAddingNew = false),
-                  icon: const Icon(LucideIcons.arrowLeft, size: 20),
-                  tooltip: l10n.project_backToList,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s12),
-
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              SpacingScale.s24,
-              0,
-              SpacingScale.s24,
-              navBarPadding,
-            ),
-            child: Form(
-              key: _addFormKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.project_addLanguageSubtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.secondary,
-                    ),
-                  ),
-                  const SizedBox(height: SpacingScale.s16),
-                  TextFormField(
-                    controller: _newNameController,
-                    autofocus: true,
-                    decoration: InputDecoration(
-                      labelText: l10n.project_languageName,
-                      hintText: l10n.project_languageNameHint,
-                    ),
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) {
-                        return l10n.project_languageNameRequired;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: SpacingScale.s12),
-                  TextFormField(
-                    controller: _newCodeController,
-                    decoration: InputDecoration(
-                      labelText: l10n.project_languageCode,
-                      hintText: l10n.project_languageCodeHint,
-                    ),
-                    textCapitalization: TextCapitalization.none,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _createLanguage(),
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) {
-                        return l10n.project_languageCodeRequired;
-                      }
-                      if (v.trim().length > 3) {
-                        return l10n.project_languageCodeTooLong;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: SpacingScale.s20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _isCreatingLanguage ? null : _createLanguage,
-                      child: _isCreatingLanguage
-                          ? const SizedBox(
-                              width: SpacingScale.s20,
-                              height: SpacingScale.s20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.white,
-                              ),
-                            )
-                          : Text(l10n.project_addLanguage),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

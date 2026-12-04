@@ -15,11 +15,13 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/project/presentation/project_settings_screen.dart';
 import '../../features/recording/domain/entities/review_pendency.dart';
+import '../../features/recording/presentation/divide_screen.dart';
 import '../../features/recording/presentation/file_import_screen.dart';
 import '../../features/recording/presentation/microphone_blocked_screen.dart';
 import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_state.dart';
+import '../../features/recording/presentation/parts_screen.dart';
 import '../../features/recording/presentation/quick_recording_screen.dart';
 import '../../features/recording/presentation/recording_detail_screen.dart';
 import '../../features/recording/presentation/recording_flow_screen.dart';
@@ -90,7 +92,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-const _waitsForRecording = {'/import-file', '/recording/:id/trim'};
+const _waitsForRecording = {
+  '/import-file',
+  '/recording/:id/trim',
+  '/recording/:id/trim/divide',
+  '/recording/:id/trim/divide/parts',
+};
 
 String? _waitForRecording(Ref ref, GoRouter router, GoRouterState state) {
   if (!_waitsForRecording.contains(state.fullPath)) return null;
@@ -163,6 +170,20 @@ List<RouteBase> _routesFor(
       path: '/recording/:id/trim',
       builder: (context, state) =>
           TrimEditorScreen(recordingId: state.pathParameters['id'] ?? ''),
+      routes: [
+        GoRoute(
+          path: 'divide',
+          builder: (context, state) =>
+              DivideScreen(recordingId: state.pathParameters['id'] ?? ''),
+          routes: [
+            GoRoute(
+              path: 'parts',
+              builder: (context, state) =>
+                  PartsScreen(recordingId: state.pathParameters['id'] ?? ''),
+            ),
+          ],
+        ),
+      ],
     ),
     GoRoute(
       path: '/import-file',

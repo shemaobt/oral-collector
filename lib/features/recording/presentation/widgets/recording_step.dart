@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/router/navigation.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
@@ -28,6 +29,7 @@ import 'finalizing_overlay.dart';
 import 'para_salvar_sheet.dart';
 import 'reduced_quality_notice.dart';
 import 'scrolling_waveform.dart';
+import 'undo_discard.dart';
 
 class RecordingStep extends ConsumerStatefulWidget {
   const RecordingStep({
@@ -127,31 +129,58 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final router = GoRouter.of(context);
+    final reporter = ref.read(errorReporterProvider);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final kept = keptForLater(
+      ref,
+      show: () => unawaited(ParaSalvarSheet.show(navigator.context)),
+    );
     final trashed = await notifier.discardRecording();
+    void undo(
+      String sessionId,
+      Future<bool> Function(String) giveBack, [
+      KeptForLater? kept,
+    ]) => unawaited(
+      undoDiscard(
+        notice: notice,
+        l10n: l10n,
+        reporter: reporter,
+        sessionIds: [sessionId],
+        giveBack: giveBack,
+        kept: kept,
+      ),
+    );
     if (trashed case (:final sessionId, newPart: true)) {
       notice.show(
         l10n.recording_newPartDiscarded,
         sign: Sign.trash,
         action: QuickNoticeAction.undo(
-          () => unawaited(notifier.giveBackNewPart(sessionId)),
+          () => undo(sessionId, notifier.giveBackNewPart),
         ),
       );
     } else if (trashed case (:final sessionId, newPart: false)) {
       var givenBack = false;
-      Future<void> giveBack() async {
+      Future<bool> giveBack(String id) async {
         givenBack = true;
-        final back = await notifier.giveBackDiscarded(sessionId);
-        if (back.keptForLater) return notice.show(l10n.recording_notSavedKept);
+        final back = await notifier.giveBackDiscarded(id);
+        if (back.keptForLater) {
+          notice.show(l10n.recording_notSavedKept);
+          return true;
+        }
         final result = back.form;
-        if (result == null) return;
-        if (onWeb) return router.go('/record', extra: result);
-        unawaited(router.push('/record-flow', extra: result));
+        if (result == null) return false;
+        if (onWeb) {
+          router.go('/record', extra: result);
+        } else {
+          unawaited(router.push('/record-flow', extra: result));
+        }
+        return true;
       }
 
       notice.show(
         l10n.saveForm_discarded,
         sign: Sign.trash,
-        action: QuickNoticeAction.undo(() => unawaited(giveBack())),
+        action: QuickNoticeAction.undo(() => undo(sessionId, giveBack, kept)),
         onGone: onWeb
             ? () {
                 if (!givenBack) unawaited(notifier.forgetDiscarded(sessionId));

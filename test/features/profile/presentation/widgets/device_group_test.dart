@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oral_collector/core/theme/app_colors.dart';
-import 'package:oral_collector/features/profile/presentation/widgets/recording_settings_card.dart';
+import 'package:oral_collector/features/profile/presentation/widgets/device_group.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/input_device_picker_sheet.dart';
 
 import '../../../../support/text_scale.dart';
 
@@ -24,22 +24,24 @@ void main() {
       child: Navigator(
         key: nested,
         onGenerateRoute: (_) => MaterialPageRoute<void>(
-          builder: (context) => RecordingSettingsCard(
-            theme: Theme.of(context),
-            colors: AppColors.of(context),
-          ),
+          builder: (context) => const Material(child: DeviceGroup()),
         ),
       ),
     );
 
-    await tester.tap(find.text('Default microphone'));
+    expect(find.text('Device default'), findsOneWidget);
+    await tester.tap(find.text('Microphone'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Microphone'), findsOneWidget);
+    final inSheet = find.descendant(
+      of: find.byType(InputDevicePickerSheet),
+      matching: find.text('Microphone'),
+    );
+    expect(inSheet, findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(nested),
-        matching: find.text('Microphone'),
+        matching: find.byType(InputDevicePickerSheet),
       ),
       findsNothing,
     );

@@ -108,9 +108,6 @@ Path: @/lib/features/recording/presentation
   imports `drift`'s `Value`, `http`, `dart:io`, the heal companion, or
   `serverRecordingToLocal`.
 - The page ends with `RecordingFileDetails` (description, then file details).
-  The about, classification, storyteller, info grid and status sections are no
-  longer drawn (they leave in ENG-3167): notes here about their rows, labels,
-  retry or controls describe nothing on screen.
 - What stays in the widget: the dialogs / bottom sheets, the snackbar mapping,
   the `file_picker` invocation, the share/export UI (`AudioExporter`),
   `_probeDuration` (it spins up a real `AudioPlayer` to read the picked file's
@@ -145,9 +142,20 @@ Path: @/lib/features/recording/presentation
   `ref.watch`es `trimEditorProvider(recordingId)` for the editing state
   and delegates every mutation and the save to `TrimEditorNotifier`
   (see [./notifiers/docs.md](notifiers/docs.md)). The widget retains
-  only the device-bound pieces: it owns the `AudioPlayer` (built from
-  `audioPlayerFactoryProvider`), the transport playback/seek listeners,
-  and the playhead. The load is split deliberately —
+  only the device-bound pieces: it plays through `trimPlayerProvider`,
+  the cut's one `AudioPlayer` per recording, which every screen of the
+  cut shares and which is freed when the editor is left; the transport
+  playback/seek listeners; and the playhead. The wave's bars live in the
+  editor state. «Dividir em partes» pushes «Onde divide?»
+  (`divide_screen.dart`, `/recording/:id/trim/divide`), which shares the
+  editor state and the player; its close disc pops back and «Cortar» then
+  leaves as its own close does, keeping the history below. With a division
+  made, «Dividir em partes» stays on «Cortar» even while a stretch is out.
+  With a division that counts, «Continuar» pushes «As partes»
+  (`parts_screen.dart`, `/recording/:id/trim/divide/parts`): one row per
+  part with its times and its own classification or «Igual à gravação»,
+  a part taken out marked «Tirada».
+  The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the
   player, runs the `fileExistsProvider` availability check, loads the
@@ -220,10 +228,11 @@ Path: @/lib/features/recording/presentation
   write retry skips what already entered.
 - Import validation lives in the same kind of seam:
   [./file_import_validation.dart](file_import_validation.dart) holds
-  `isImportEntryValid` (genre, register, subcategory-when-the-genre-has-one,
-  and — since ENG-354 — a description that passes `isDescriptionSufficient`
+  `isImportEntryValid`: only a description that passes `isDescriptionSufficient`
   from
-  [../../../shared/utils/recording_description.dart](../../../shared/utils/recording_description.dart)).
+  [../../../shared/utils/recording_description.dart](../../../shared/utils/recording_description.dart)
+  (ENG-3199). A file sent without a genre goes up `unclassified` and waits in
+  «Falta algo».
   `_onSavePressed` is the only route into `_save`, and it is **all-or-nothing**:
   if any entry fails, every failing entry is flagged, the first is scrolled
   into view, a snackbar reports how many files are short, and nothing is
@@ -236,8 +245,7 @@ Path: @/lib/features/recording/presentation
   "⋮" popup menu (split/trim, export, replace, move, classify, cleaning
   flag, delete), switches off the two buttons under the player
   (`RecordingEditButtons`, shown to everyone) and is passed as `canEdit:`
-  into the section widgets (`RecordingAboutSection`,
-  `RecordingStorytellerSection`), which hide their own controls when it
+  to `RecordingNeedsBlock`, which switches off its editing buttons when it
   is false. The getter is now a thin delegate to the pure policy
   `canEditRecording` in
   [../domain/recording_edit_policy.dart](../domain/recording_edit_policy.dart);
@@ -251,7 +259,11 @@ Path: @/lib/features/recording/presentation
   title is already taken (`listRecordings(..., title:, limit: 1)` plus
   `isTitleTaken` from
   [../../../shared/utils/recording_title.dart](../../../shared/utils/recording_title.dart))
-  and stops with a snackbar so the user can rename. **That lookup is
+  and stops with a snackbar so the user can rename. **Only a typed name stops
+  the save (ENG-3290).** A taken automatic name gets seconds as in the send
+  queue (ENG-3289): two lookups, and on web three create calls. On web a
+  finished copy of this same recording is a save that worked, not a clash, and
+  the name the last press sent is looked up first. **That lookup is
   best-effort by contract**: offline, with no active project, or on any API
   failure it answers `false` and the save proceeds exactly as before — losing a
   recording to a flaky lookup would be far worse than a late 409. That includes
@@ -261,8 +273,8 @@ Path: @/lib/features/recording/presentation
   spinner up forever. The form keeps one recording instant across every
   press of the same recording (ENG-3288), so after a lost create answer the
   web uploader can recognise the server's copy as its own and continue in it. The web
-  direct-upload path additionally catches `ConflictException` from the create
-  call and shows the same message. On native the create happens later in the
+  direct-upload path additionally catches the create call's name clash and,
+  for a typed name, shows the same message. On native the create happens later in the
   sync engine, which parks the row in `uploadStatus='failed_conflict'`; the
   detail screen then renders a `RecordingActionBanner` whose action opens the
   edit-details sheet, and `RecordingDetailNotifier.saveDetails` requeues the
@@ -273,10 +285,7 @@ Path: @/lib/features/recording/presentation
   so the row stays `failed_conflict` and the banner keeps offering another
   rename. The inline "already used" warning compares
   `resolveRecordingTitle(text)` — the string the save actually persists — so a
-  trailing space cannot slip a duplicate past it. `RecordingStatusSection`
-  gives `failed_conflict` its own label (`recording_statusNameConflict`)
-  instead of the generic failure label, and
-  `RecordingsListState`'s *pending* filter includes it so a conflicted
+  trailing space cannot slip a duplicate past it. `RecordingsListState`'s *pending* filter includes it so a conflicted
   recording stays visible and actionable.
 - **A recording the create rule refuses for its description gets the same
   treatment (ENG-354).** The sync engine pre-flights `isDescriptionSufficient`
@@ -287,19 +296,14 @@ Path: @/lib/features/recording/presentation
   `RecordingActionBanner` with `recording_descriptionGapMessage` whose action
   opens the edit-details sheet — which validates with the same predicate — and
   `RecordingDetailNotifier.saveDetails` calls `resetAndRetry` after the
-  description write so the row rejoins the queue. `RecordingStatusSection`
-  gives it its own label (`recording_statusDescriptionTooShort`), and the
-  *pending* filter includes it. The status section's plain retry affordance
-  deliberately does **not**, since a bare retry would hit the same
-  pre-flight.
+  description write so the row rejoins the queue. The
+  *pending* filter includes it.
 - **The two terminal statuses from ENG-377 follow the same pattern, with
   different exits.** `failed_exhausted` (the upload spent its retry budget)
   and `failed_missing_file` (the audio is no longer on the device) leave
   `getPendingUploadsOf`, so the detail screen and the list are where the user
   meets them. The exhausted banner offers `detail_retry` wired to
-  `resetAndRetry` — and unlike the two statuses above, `failed_exhausted` *is*
-  included in the status section's plain retry affordance, because a retry is
-  exactly what it is waiting for. Under its sentence it says the
+  `resetAndRetry` — and a retry is exactly what it is waiting for. Under its sentence it says the
   stored `uploadStopCause` (ENG-3380): «Faltou internet.» for `noNetwork`,
   «O projeto não deixou enviar.» for `projectRefused`, nothing for `other` or
   a row from before the cause was kept. The missing-file banner deliberately does
@@ -310,8 +314,7 @@ Path: @/lib/features/recording/presentation
   so the screen answers "who may delete this" the same way in both places.
   Retry is gated nowhere, on the same screen, because requeueing an upload the
   device already owns is not an edit of the recording.
-  The missing-file status gets its own label on `RecordingStatusSection`
-  (`recording_statusFileMissing`), and both statuses are matched by the
+  Both statuses are matched by the
   *pending* filter. All five banners
   (title conflict, description gap, the two ENG-377 additions, and secondary
   collision) live in `RecordingUploadBanners`
@@ -351,10 +354,7 @@ Path: @/lib/features/recording/presentation
   ([./widgets/complete_ficha_sheet.dart](widgets/complete_ficha_sheet.dart)) in
   a modal bottom sheet; `_onFichaStep` routes each step to the existing editor
   (`_classifyRecording`, `_openEditDetails`, or the new `_pickStoryteller`,
-  which now owns opening `showStorytellerPickerSheet` directly — the section
-  widget takes an `onEditStoryteller` callback instead of building its own
-  picker call, so the sheet and the section's "assign"/"reassign" controls
-  share one entry point). The step list itself is frozen at open time so the
+  which now owns opening `showStorytellerPickerSheet`). The step list itself is frozen at open time so the
   sheet's ordering never reshuffles under the user's finger; only which steps
   count as *resolved* is recomputed, by a `Consumer` that re-reads
   `recordingDetailProvider` and diffs against the frozen list on every
@@ -391,8 +391,7 @@ Path: @/lib/features/recording/presentation
   `isUnclassified` / `hasSecondary` reads resolve through the entity's
   classification extension (see [../domain/docs.md](../domain/docs.md)) instead
   of the row's. As of ENG-199/ENG-200 the **detail tree is migrated too**: the
-  detail-screen section widgets (status / info-grid / player bar
-  / classification section) type their `recording` as `LocalRecordingEntity`, the
+  detail-screen section widgets (the player bar among them) type their `recording` as `LocalRecordingEntity`, the
   screen's own `_ensureLocalFile` / `_persistSecondary` / `_deleteRecording`
   paths deal in the entity (`_deleteRecording` no longer wraps with
   `localRecordingToEntity` — the state already holds the entity), and the screen
@@ -533,39 +532,16 @@ Path: @/lib/features/recording/presentation
   locales inlined the English source until ENG-410 gave the key a translation
   of its own in each of them; none is left holding the ENG-399 redo
   instruction.
-  **ENG-405 gives the pending state a mark, on the list card and on the detail
-  screen's status card.** `MetadataSyncStyle.forStatus`
-  (`widgets/metadata_sync_mark.dart`) is the single mapping from
-  `metadataSyncStatus` to a glyph, a colour token and a label, in the same
-  shape `CleaningStatusStyle` uses, so the two surfaces cannot describe one row
-  differently. It returns **null** for `synced` *and* for any token this build
-  does not recognise — a row written by a newer build draws nothing rather than
-  a guessed alarm the user could not act on. The card renders
-  `RecordingMetadataSyncMark` (public, so a test can assert absence by type) as
-  a row under the footer rather than a fourth chip inside it: the footer
-  already rations width between the classification, the pendency chip and the
-  duration. The detail screen renders a `StatusRow` directly under the upload
-  row.
-  Two states, deliberately not one: `pending` takes `colors.secondary` and a
-  clock, because reconnecting is all it needs and alarm buys nothing; the three
-  `failed_*` take `colors.error` and a glyph per cause (lock / copy /
-  alertOctagon), because they never clear themselves. All four labels name the
-  *edit*, never the upload — the two axes are independent and a `verified`
-  recording can still owe one, so a mark reading "not sent" without a subject
-  would be taken for the audio. The mark's text carries **no `maxLines`**,
-  unlike every other line on the card: the cause and the way out live at the
-  end of the sentence, and a two-line ceiling measurably truncated the
-  refusals at 1.0x on a 320dp phone.
-  **The mark is read off the database, not off what the list fetched.** The
+  **The edit state is read off the database, not off what the list fetched.** The
   list shows the server's projection for every recording the server knows
   about, and `serverRecordingToLocal` reports `synced` by construction — which
   is every recording that can owe an edit, since the outbox requires a
   `serverId`. So `RecordingsListNotifier` follows
   `metadataOutboxProvider` (see [../data/docs.md](../data/docs.md)) and applies
   it both at server-conversion time and on every stream tick; that is also what
-  makes the mark clear itself after a drain behind the Wi-Fi gate, where
+  makes it clear itself after a drain behind the Wi-Fi gate, where
   `lastSyncAt` — the list's usual refetch trigger — is deliberately not
-  written. A broken outbox stream leaves the screen unmarked but is reported
+  written. A broken outbox stream leaves the screen without it but is reported
   through `_reportUnexpected`, so the quiet is a decision and not a blind spot.
   One kind of edit still doesn't ride this queue: one made while the
   recording is still `local`/`failed`/`uploading` — that edit never needed a

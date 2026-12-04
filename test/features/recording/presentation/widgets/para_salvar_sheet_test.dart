@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
@@ -15,6 +17,7 @@ import 'package:oral_collector/features/recording/presentation/widgets/para_salv
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 
+import '../../../../support/reported_sessions.dart';
 import '../../../../support/text_scale.dart';
 
 class _Player extends Fake implements AudioPlayer {
@@ -46,8 +49,15 @@ class _Player extends Fake implements AudioPlayer {
 
 final _saving = Completer<void>();
 
+class _Listing extends Fake implements RecoveryCoordinator {
+  @override
+  Future<void> refresh() async {}
+}
+
 class _Phone extends InterruptedSessionsNotifier {
   final _trash = <InterruptedSession>[];
+  final _refusing = <String>{};
+  var _throwsOnceBack = false;
 
   @override
   Future<RecordingResult?> save(String sessionId) async {
@@ -70,7 +80,9 @@ class _Phone extends InterruptedSessionsNotifier {
 
   @override
   Future<bool> giveBack(String sessionId) async {
+    if (_refusing.remove(sessionId)) return false;
     _kept = [..._kept, ..._trash.where((s) => s.sessionId == sessionId)];
+    if (_throwsOnceBack) throw const FileSystemException('note stuck');
     return true;
   }
 
@@ -100,6 +112,7 @@ Future<_Player> _open(
   double scale = 1,
   bool onlyOne = false,
   Size? screen,
+  ErrorReporter reporter = const NoopErrorReporter(),
 }) async {
   final player = _Player();
   final now = DateTime.now();
@@ -113,6 +126,8 @@ Future<_Player> _open(
         audioPlayerFactoryProvider.overrideWithValue(() => player),
         interruptedSessionsNotifierProvider.overrideWith(_Phone.new),
         isWebPlatformProvider.overrideWithValue(web),
+        errorReporterProvider.overrideWithValue(reporter),
+        recoveryCoordinatorProvider.overrideWith((_) => _Listing()),
         interruptedSessionsProvider.overrideWith(
           (_) => [
             _kept('today', 192, DateTime(now.year, now.month, now.day, 14, 32)),
@@ -240,6 +255,56 @@ void main() {
       for (final s in _app(tester).read(interruptedSessionsProvider))
         s.sessionId,
     ], unorderedEquals(['today', 'yesterday']));
+  });
+
+  testWidgets('a «Desfazer» that gives one of two back nothing says so, and '
+      '«Tentar de novo» asks for it again', (tester) async {
+    final reported = ReportedSessions();
+    await _open(tester, reporter: reported);
+    final phone =
+        _app(tester).read(interruptedSessionsNotifierProvider.notifier)
+            as _Phone;
+    phone._refusing.add('yesterday');
+    List<String> kept() => [
+      for (final s in _app(tester).read(interruptedSessionsProvider))
+        s.sessionId,
+    ];
+    await _discard(tester, '0:45');
+    await _discard(tester, '3:12');
+
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Não deu para desfazer.'), findsOneWidget);
+    expect(kept(), ['today']);
+    expect(reported.ids, ['yesterday']);
+
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+
+    expect(kept(), ['today', 'yesterday']);
+    expect(reported.ids, ['yesterday']);
+  });
+
+  testWidgets('a «Desfazer» that throws after the recording is back says it '
+      'is in «para salvar», with no «Tentar de novo»', (tester) async {
+    final reported = ReportedSessions();
+    await _open(tester, reporter: reported);
+    (_app(tester).read(interruptedSessionsNotifierProvider.notifier) as _Phone)
+            ._throwsOnceBack =
+        true;
+    await _discard(tester, '0:45');
+
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('A gravação voltou. Está em «para salvar».'),
+      findsOneWidget,
+    );
+    expect(find.text('0:45').hitTestable(), findsOneWidget);
+    expect(find.text('Tentar de novo'), findsNothing);
+    expect(reported.errors, [isA<FileSystemException>()]);
   });
 
   testWidgets('a «Descartar» after closing and reopening the sheet within 6 s '

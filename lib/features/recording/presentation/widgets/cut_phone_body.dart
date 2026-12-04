@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -7,16 +6,14 @@ import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/brush_sign.dart';
-import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/screen_foot.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../exclude_range_draft.dart';
 import '../excluded_range.dart';
-import '../notifiers/recording_detail_notifier.dart';
-import '../notifiers/storyteller_names_provider.dart';
+import 'cut_header.dart';
 import 'cut_wave_card.dart';
 
-class CutPhoneBody extends ConsumerWidget {
+class CutPhoneBody extends StatelessWidget {
   const CutPhoneBody({
     super.key,
     required this.recording,
@@ -40,6 +37,8 @@ class CutPhoneBody extends ConsumerWidget {
     this.onMarkingChanged,
     this.takenOut = const [],
     this.onTakeOut,
+    this.onDivide,
+    this.divided = false,
     this.onCancelMarking,
     this.onConfirmMarking,
     this.onBringBack,
@@ -66,6 +65,8 @@ class CutPhoneBody extends ConsumerWidget {
   final ValueChanged<ExcludeRangeDraft>? onMarkingChanged;
   final List<ExcludedRange> takenOut;
   final VoidCallback? onTakeOut;
+  final VoidCallback? onDivide;
+  final bool divided;
   final VoidCallback? onCancelMarking;
   final VoidCallback? onConfirmMarking;
   final ValueChanged<ExcludedRange>? onBringBack;
@@ -74,30 +75,13 @@ class CutPhoneBody extends ConsumerWidget {
       Duration(milliseconds: (fraction * total.inMilliseconds).round());
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final colors = AppColors.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
-    final storyteller = storytellerNameOf(
-      recording,
-      resolved: ref.watch(
-        recordingDetailProvider(
-          recording.id,
-        ).select((s) => s.resolvedStoryteller),
-      ),
-      names: ref.watch(storytellerNamesProvider).valueOrNull,
-    );
-    final name = recording.title?.trim() ?? '';
-    final totalClock = formatClock(total);
     final muted = text.bodyMedium!.copyWith(
       fontSize: 13,
       color: colors.secondary,
-    );
-    final time = text.bodyLarge!.copyWith(
-      fontSize: 17,
-      fontWeight: FontWeight.w600,
-      color: colors.foreground,
     );
 
     return Column(
@@ -109,87 +93,14 @@ class CutPhoneBody extends ConsumerWidget {
               spacing: 18,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    spacing: 18,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Column(
-                        spacing: 14,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            child: RoundButton.sign(
-                              sign: Sign.plus,
-                              turns: 0.125,
-                              semanticLabel: l10n.common_close,
-                              onPressed: onLeave,
-                              size: RoundButtonSize.small,
-                              tone: RoundButtonTone.resting,
-                            ),
-                          ),
-                          Text(
-                            l10n.trim_cutTitle,
-                            style: text.displayMedium!.copyWith(
-                              color: colors.foreground,
-                            ),
-                          ),
-                          Column(
-                            spacing: 4,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                name.isEmpty
-                                    ? formatDayAndTime(
-                                        recording.recordedAt,
-                                        locale,
-                                      )
-                                    : name,
-                                style: time,
-                              ),
-                              Text(
-                                '${storyteller ?? l10n.recordings_noStoryteller}'
-                                ' · $totalClock · ${l10n.trim_recordedOn(formatDayAndMonth(recording.recordedAt, locale))}',
-                                style: muted,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Row(
-                        spacing: 14,
-                        children: [
-                          RoundButton.sign(
-                            sign: playing ? Sign.pause : Sign.play,
-                            semanticLabel: playing
-                                ? l10n.a11y_pauseAudio
-                                : l10n.trim_listen,
-                            onPressed: onToggle,
-                            size: RoundButtonSize.player,
-                          ),
-                          Flexible(
-                            child: Text.rich(
-                              TextSpan(
-                                text: formatClock(position),
-                                style: time,
-                                children: [
-                                  TextSpan(
-                                    text: ' / $totalClock',
-                                    style: time.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                      color: colors.secondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                CutHeader(
+                  title: l10n.trim_cutTitle,
+                  recording: recording,
+                  total: total,
+                  position: position,
+                  playing: playing,
+                  onLeave: onLeave,
+                  onToggle: onToggle,
                 ),
                 Column(
                   spacing: 12,
@@ -239,7 +150,7 @@ class CutPhoneBody extends ConsumerWidget {
                           label: l10n.trim_divideIntoParts,
                           tone: HandCutButtonTone.quiet,
                           size: HandCutButtonSize.band,
-                          onPressed: null,
+                          onPressed: onDivide,
                         ),
                       ),
                     ],
@@ -263,6 +174,12 @@ class CutPhoneBody extends ConsumerWidget {
                     tone: HandCutButtonTone.quiet,
                     onPressed: onTakeOut,
                   ),
+                  if (divided)
+                    AppButton(
+                      label: l10n.trim_divideIntoParts,
+                      tone: HandCutButtonTone.quiet,
+                      onPressed: onDivide,
+                    ),
                 ],
                 volume,
               ],

@@ -52,6 +52,8 @@ Path: @/lib/shared/widgets
   content is its own semantics container, so its route barrier does not hide
   the menu from a screen reader.
 - The kit catalogue ([/lib/features/kit_catalogue](/lib/features/kit_catalogue)) lays out every piece beside its kit board, light and dark, in development builds only. It opens only with a session: sign in first. On the web, type `/kit` in the address bar after signing in. On a phone, `flutter run --route=/kit` goes to login and then Home when logged out, so sign in and restart with the route, or navigate to `/kit` once signed in. A release build has no such route. A new piece adds its section there.
+- `ScreenHeader(onClose:)` is the top of a screen one closes: nothing at the
+  row's start, the close disc at its end, the title below.
 - `ScreenHeader` / `ScreenHeaderSliver` are the standard per-screen `AppBar`,
   used by the home, recordings, profile, and recording-flow screens.
 - `EmptyState` is the shared "no content yet" placeholder for the recordings
@@ -112,6 +114,8 @@ Path: @/lib/shared/widgets
   `RowGroup.padding` changes the card's inner padding (a list of choices uses
   18 by 2). `AppRowKind.choice` is a row to tap that leads somewhere: at least
   56 high, its detail 2 below the title and up to two lines long.
+  `AppRowKind.status` is a line that tells how something stands: at least 58
+  high, a title that wraps, the detail 2 below, and `below` 10 above the bottom.
 - [person_row.dart](person_row.dart) is a person to pick: initials (15, weight 600) in a hand-cut disc of
   44 (pale in a sheet or window, `card` elsewhere; never sand, no shadow), the name at 17 and, 1 below it, the place at 13 in the muted colour (no
   place, no second line); at least 62 high. The one `chosen` has its name at
@@ -308,7 +312,12 @@ Path: @/lib/shared/widgets
   printed shadow and puts a `PrintedShadowScope` around its content. The caller
   owns the selection and the gap between options; a screen reader hears each as
   one choice of a group, with title and explanation.
-- **`AppSelector`** ([app_selector.dart](app_selector.dart)) switches between up
+- **`AppLabelled`** ([app_labelled.dart](app_labelled.dart)) is a form group:
+  its label (13/500, `secondary`) 8px over its piece. A screen reader hears
+  the label with the piece, not as a text of its own.
+
+- **`AppSelector`** ([app_selector.dart](app_selector.dart)) takes a null
+  `selectedIndex` for a choice not made yet. It switches between up
   to three views of one list (asserted): a `tint` track, the chosen part
   hand-cut (`card`, `pale` in dark). Parts are equal while every label fits its
   share on one line; otherwise no part is narrower than its label at the chosen
@@ -332,12 +341,16 @@ Path: @/lib/shared/widgets
   one taps to pick: `AppField`'s look (`onCard` too), at least 48 high, the
   `value` at 17/500 or the `placeholder` in `secondary`, the `next` sign turned
   down at its end. A button in semantics read as what it shows; it takes the
-  press of `Pressable`. The caller opens the picker.
+  press of `Pressable`. The caller opens the picker. One line, cut with «…»;
+  `wraps: true` lets a narrow field wrap its text instead (web import list).
 
 - **`AppPasswordField`** ([app_password_field.dart](app_password_field.dart))
   is an `AppField` for a password: the lock (18) at the start, the text hidden,
   and an eye (18) plus the word Mostrar/Ocultar at the end that gives way to the
   typed text at large type. It takes `helper` as `AppField` does.
+
+- `AppTick(sentence: true)` is a consent: the tick at the top of a sentence at
+  15, line height 1.4.
 
 - **`AppTick` and `AppSwitch`** ([app_tick.dart](app_tick.dart),
   [app_switch.dart](app_switch.dart)) are the kit's hand-cut tick (26 square,
@@ -346,7 +359,8 @@ Path: @/lib/shared/widgets
   They paint the printed shadow unless switched off (`onChanged` null, then 40%)
   or inside a piece that paints one. The tick takes an optional `label` that is
   tappable and read once; the knob and the label follow the reading direction.
-  The state changes at once, with no slide. The filter sheet uses the switch; the
+  The state changes at once, with no slide; under the finger the switch shrinks
+  as the buttons do. The filter sheet uses the switch; the
   theme's Material switch and tick take the kit's colours until each screen
   moves.
 
@@ -367,14 +381,14 @@ Path: @/lib/shared/widgets
   chosen. The active filter sits in the list: 36 high in 44, `primary`, no
   shadow, the name then a «close» sign; one tap on it calls `onRemove`, and a
   screen reader hears «Tirar o filtro {name}». The genre's subcategories use the
-  choice. The
+  choice, and so do the storytellers of «Filtrar» in a window. The
   theme's Material chips (`card`, no line, corners 12) and tabs (`primary` line
   of 2 under the chosen tab, a `border` line under the row) wear the same look
   until each screen moves.
 
 - **`showAppQuestion`** ([app_question.dart](app_question.dart)) opens a question
-  on its own route: a title, one line, the caller's buttons (they pop the
-  answer). A ground tap pops null unless `isDismissible` is false. It enters in
+  on its own route: a title, one line (`message`) or a caller's `body` such
+  as a field, the caller's buttons (they pop the answer). A ground tap pops null unless `isDismissible` is false. It enters in
   `base` rising `rise`, leaves in `fast` in place, and scrolls if it overflows. **`showAppDialog`** gives the
   same ground and motion to a child the caller builds (an `AlertDialog`); every
   question opens through one of the two.
@@ -431,7 +445,7 @@ Path: @/lib/shared/widgets
   confirms and nowhere else.
 - **`AppWordButton`** ([app_word_button.dart](app_word_button.dart)) is a
   word in `error` («Descartar») with no fill and no printed shadow. An optional
-  `sign` sits before the word at 14; `small` draws it 15 in a target 44 high.
+  `sign` sits before the word at 14, or `signSize`; `small` draws it 15 in a target 44 high.
   `padding` and `semanticLabel` replace its padding and what is spoken.
 - **`AppLink`** ([app_link.dart](app_link.dart)) is an underlined word
   («Ver todas») with no fill. The underline sits flush with the word: Flutter

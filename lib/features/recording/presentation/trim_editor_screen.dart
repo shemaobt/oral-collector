@@ -28,10 +28,10 @@ import '../domain/entities/classification.dart';
 import '../domain/entities/register.dart';
 import '../domain/volume_step.dart';
 import 'exclude_range_draft.dart';
-import 'notifiers/recording_player_notifier.dart';
 import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
+import 'notifiers/trim_player_provider.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_phone_body.dart';
 import 'widgets/edit_transport_bar.dart';
@@ -59,7 +59,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   AudioPlayer? _player;
 
   int? _playingSegment;
-  List<double> _waveformBars = [];
 
   StreamSubscription<Duration>? _previewSub;
   StreamSubscription<Duration>? _transportPositionSub;
@@ -82,7 +81,9 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   @override
   void initState() {
     super.initState();
-    _player = ref.read(audioPlayerFactoryProvider)();
+    _player = ref
+        .listenManual(trimPlayerProvider(widget.recordingId), (_, _) {})
+        .read();
     Future.microtask(_load);
   }
 
@@ -91,7 +92,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _previewSub?.cancel();
     _transportPositionSub?.cancel();
     _transportStateSub?.cancel();
-    _player?.dispose();
     super.dispose();
   }
 
@@ -171,8 +171,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       }
       if (!mounted) return;
 
-      setState(() => _waveformBars = bars);
-      _notifier.completeLoad(totalDuration: duration);
+      _notifier.completeLoad(totalDuration: duration, bars: bars);
       _attachTransportListeners();
     } catch (_) {
       if (mounted) _notifier.loadFailed();
@@ -367,6 +366,13 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
 
   void _leave() => popOrGo(context, '/recording/${widget.recordingId}');
 
+  Future<void> _openDivide() async {
+    final left = await context.push<bool>(
+      '/recording/${widget.recordingId}/trim/divide',
+    );
+    if (left == true && mounted) _leave();
+  }
+
   void _confirmExcludeRange() {
     final draft = _excludeDraft;
     if (draft == null) return;
@@ -441,12 +447,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (_saving) return;
     final recording = _state.recording;
     if (recording == null) return;
-    if (!_state.decision.canSave) return;
+    final withDivisions = ref.read(isWebPlatformProvider);
+    final decision = withDivisions ? _state.decision : _state.cutDecision;
+    if (!decision.canSave) return;
 
     final l10n = AppLocalizations.of(context);
-    final chosenMode = await (_state.decision.offersJoinChoice(isWeb: kIsWeb)
+    final chosenMode = await (decision.offersJoinChoice(isWeb: kIsWeb)
         ? showTrimSaveChoiceDialog(context)
-        : _confirmSave(l10n));
+        : _confirmSave(l10n, decision));
     if (chosenMode == null || !mounted) return;
 
     // Block re-entry during the stop window before the notifier flips isSaving
@@ -461,6 +469,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       isWeb: kIsWeb,
       localeTag: localeTag,
       mode: chosenMode,
+      withDivisions: withDivisions,
     );
     if (!mounted) return;
 
@@ -501,12 +510,15 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _saving = false;
   }
 
-  Future<TrimSaveMode?> _confirmSave(AppLocalizations l10n) async {
+  Future<TrimSaveMode?> _confirmSave(
+    AppLocalizations l10n,
+    TrimEditDecision decision,
+  ) async {
     final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.trim_saveConfirmTitle),
-        content: Text(l10n.trim_saveConfirmBody(_state.keptCount)),
+        content: Text(l10n.trim_saveConfirmBody(decision.keptParts.length)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -519,7 +531,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         ],
       ),
     );
-    return confirmed == true ? _state.decision.mode : null;
+    return confirmed == true ? decision.mode : null;
   }
 
   String _fmtShort(Duration d) {
@@ -825,50 +837,53 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     );
   }
 
-  Widget _phoneScaffold(
-    TrimEditorState state,
-    double playheadFraction,
-  ) => Scaffold(
-    body: SafeArea(
-      bottom: false,
-      child: PlaybackKeyHandler(
-        onSpace: _toggleTransport,
-        child: CutPhoneBody(
-          recording: state.recording!,
-          total: state.totalDuration,
-          position: _transportPosition,
-          playing: _isTransportPlaying,
-          bars: _waveformBars,
-          playheadFraction: playheadFraction,
-          volume: _volumeSection(state),
-          onLeave: _leave,
-          onToggle: _toggleTransport,
-          onSeek: _seekPlayheadTo,
-          onSave: state.isSaving || !state.decision.canSave ? null : _saveSplit,
-          start: state.startFraction,
-          end: state.endFraction,
-          kept: state.keptShown,
-          onStartChanged: _notifier.setStart,
-          onEndChanged: _notifier.setEnd,
-          marking: _excludeDraft,
-          markedLength: _excludeDraft == null
-              ? Duration.zero
-              : state.shownLength(_excludeDraft!),
-          onMarkingChanged: (d) => setState(() => _excludeDraft = d),
-          takenOut: state.takenOut,
-          onTakeOut: state.isSaving
-              ? null
-              : () => setState(
-                  () =>
-                      _excludeDraft = state.offeredStretch(_transportPosition),
-                ),
-          onCancelMarking: () => setState(() => _excludeDraft = null),
-          onConfirmMarking: state.isSaving ? null : _confirmExcludeRange,
-          onBringBack: state.isSaving ? null : _notifier.bringBack,
+  Widget _phoneScaffold(TrimEditorState state, double playheadFraction) =>
+      Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: PlaybackKeyHandler(
+            onSpace: _toggleTransport,
+            child: CutPhoneBody(
+              recording: state.recording!,
+              total: state.totalDuration,
+              position: _transportPosition,
+              playing: _isTransportPlaying,
+              bars: state.bars,
+              playheadFraction: playheadFraction,
+              volume: _volumeSection(state),
+              onLeave: _leave,
+              onToggle: _toggleTransport,
+              onSeek: _seekPlayheadTo,
+              onSave: state.isSaving || !state.cutDecision.canSave
+                  ? null
+                  : _saveSplit,
+              start: state.startFraction,
+              end: state.endFraction,
+              kept: state.keptShown,
+              onStartChanged: _notifier.setStart,
+              onEndChanged: _notifier.setEnd,
+              marking: _excludeDraft,
+              markedLength: _excludeDraft == null
+                  ? Duration.zero
+                  : state.shownLength(_excludeDraft!),
+              onMarkingChanged: (d) => setState(() => _excludeDraft = d),
+              takenOut: state.takenOut,
+              onTakeOut: state.isSaving
+                  ? null
+                  : () => setState(
+                      () => _excludeDraft = state.offeredStretch(
+                        _transportPosition,
+                      ),
+                    ),
+              divided: state.countedSplits.isNotEmpty,
+              onDivide: state.isSaving ? null : _openDivide,
+              onCancelMarking: () => setState(() => _excludeDraft = null),
+              onConfirmMarking: state.isSaving ? null : _confirmExcludeRange,
+              onBringBack: state.isSaving ? null : _notifier.bringBack,
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   Widget _volumeSection(TrimEditorState state) => VolumeSection(
     step: VolumeStep.values.firstWhere((step) => step.gainDb == state.gainDb),
@@ -907,7 +922,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           ),
         ),
         TrimWaveformPanel(
-          waveformBars: _waveformBars,
+          waveformBars: state.bars,
           splitPoints: state.splitPoints,
           totalDuration: state.totalDuration,
           onSplitPointsChanged: _notifier.setSplitPoints,

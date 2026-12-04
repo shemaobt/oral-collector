@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
+import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/theme/tokens.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
@@ -21,7 +22,9 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_s
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/audio_probe.dart';
+import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -105,6 +108,21 @@ class _Repo extends LocalRecordingRepository {
   }
 }
 
+class _Uploader extends Fake implements DirectRecordingUploader {
+  final sent = <DirectUploadMetadata>[];
+
+  @override
+  Future<String> upload({
+    required FileSource source,
+    required DirectUploadMetadata meta,
+    void Function(int sent, int total)? onProgress,
+    void Function()? onDetailsNotSaved,
+  }) async {
+    sent.add(meta);
+    return 'server-${sent.length}';
+  }
+}
+
 void main() {
   final l10nEn = AppLocalizationsEn();
   final sources = Directory.systemTemp.createTempSync('eng3190_');
@@ -153,6 +171,7 @@ void main() {
     bool choose = true,
     String? playerOpens,
     Future<bool> Function(String input, String output)? compress,
+    _Uploader? uploader,
   }) async {
     FilePicker.platform = picker ?? _Picker(chosen);
     final router = GoRouter(
@@ -188,6 +207,10 @@ void main() {
                     : const AudioProbeResult(),
           ),
         ),
+        if (uploader != null) ...[
+          isWebPlatformProvider.overrideWithValue(true),
+          directRecordingUploaderProvider.overrideWithValue(uploader),
+        ],
         compressToM4aProvider.overrideWithValue(
           compress ??
               (input, output) =>
@@ -466,5 +489,72 @@ void main() {
     expect(await rows(tester), isEmpty);
     await tester.pump(MotionScale.noticeStay);
     await tester.pumpAndSettle();
+  });
+
+  group('on the web', () {
+    const told = 'Grandmother Ama retells the flood story at dusk.';
+
+    Future<_Uploader> dropOnWeb(WidgetTester tester, int count) async {
+      final uploader = _Uploader();
+      await openImport(
+        tester,
+        [],
+        choose: false,
+        playerOpens: 'm4a',
+        uploader: uploader,
+      );
+      final names = ['relato-aldeia', 'cantiga', 'conversa'];
+      final dropped = [
+        for (final name in names.take(count))
+          XFile(File(m4a).copySync('${sources.path}/$name.m4a').path),
+      ];
+      tester
+          .widget<ImportDropZone>(find.byType(ImportDropZone))
+          .onFilesDropped(dropped);
+      await waitFor(tester, l10nEn.import_importNFiles(count));
+      return uploader;
+    }
+
+    Future<void> describe(WidgetTester tester, int index) async {
+      final field = find
+          .byWidgetPredicate(
+            (w) =>
+                w is TextField &&
+                w.decoration?.hintText == l10nEn.recording_descriptionHint,
+          )
+          .at(index);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, told);
+      await tester.pump();
+    }
+
+    Future<void> send(WidgetTester tester, int count) async {
+      final button = find.text(l10nEn.import_importNFiles(count));
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+    }
+
+    testWidgets('files with only a description are all sent unclassified', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 2);
+      await describe(tester, 0);
+      await describe(tester, 1);
+
+      await send(tester, 2);
+      await waitFor(tester, 'list');
+
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
+      for (final meta in uploader.sent) {
+        expect(meta.projectId, _projectId);
+        expect(
+          [meta.genreId, meta.subcategoryId],
+          ['unclassified', 'unclassified'],
+        );
+        expect([meta.registerId, meta.storytellerId], [null, null]);
+        expect(meta.description, told);
+      }
+    });
   });
 }

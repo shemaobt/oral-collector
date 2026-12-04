@@ -36,6 +36,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_undo => 'Annuler';
 
   @override
+  String get common_undoFailed => 'Impossible d’annuler.';
+
+  @override
+  String get common_undoKept =>
+      'L’enregistrement est revenu. Il est dans « À enregistrer ».';
+
+  @override
   String get common_back => 'Retour';
 
   @override
@@ -483,36 +490,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String get project_selectLanguageTitle => 'Langue';
 
   @override
-  String get project_addLanguageTitle => 'Ajouter une Langue';
+  String get project_addLanguageTitle => 'Nouvelle langue';
 
   @override
   String get project_addLanguageSubtitle =>
-      'Vous ne trouvez pas votre langue ? Ajoutez-la ici.';
+      'Vous n\'avez pas trouvé la langue ? Saisissez le nom et le code.';
 
   @override
-  String get project_languageName => 'Nom de la Langue';
+  String get project_languageName => 'Nom';
 
   @override
   String get project_languageNameHint => 'ex. Kosraéen';
 
   @override
-  String get project_languageNameRequired => 'Le nom est requis';
+  String get project_languageNameRequired => 'Saisissez le nom de la langue.';
 
   @override
-  String get project_languageCode => 'Code de la Langue';
+  String get project_languageCode => 'Code';
 
   @override
-  String get project_languageCodeHint => 'ex. kos (ISO 639-3)';
+  String get project_languageCodeHint => 'Ex. : kos';
 
   @override
-  String get project_languageCodeRequired => 'Le code est requis';
+  String get project_languageCodeHelp => 'De 1 à 3 lettres.';
 
   @override
-  String get project_languageCodeTooLong =>
-      'Le code doit contenir 1 à 3 caractères';
+  String get project_languageCodeRequired => 'Saisissez le code.';
 
   @override
-  String get project_addLanguage => 'Ajouter la Langue';
+  String get project_languageCodeTooLong => 'Le code a de 1 à 3 lettres.';
+
+  @override
+  String get project_addLanguage => 'Ajouter';
 
   @override
   String get project_noLanguagesFound => 'Aucune langue portant ce nom.';
@@ -578,6 +587,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get projectSettings_teamEmpty =>
       'Il n’y a encore personne dans l’équipe.';
+
+  @override
+  String get projectSettings_teamOffline =>
+      'Pas d’internet. L’équipe apparaît dès que vous êtes connecté.';
+
+  @override
+  String get projectSettings_teamLoadFailed =>
+      'Impossible de charger l’équipe.';
 
   @override
   String projectSettings_memberYou(String name) {
@@ -753,6 +770,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return 'Quel type de $genre ?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => 'Comment était la parole ?';
 
   @override
   String get saveForm_saved => 'Enregistrée';
@@ -1293,6 +1313,131 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_stretchTakenHere => 'Ici un passage a été retiré';
 
   @override
+  String trim_divisionAt(String time) {
+    return 'Division à $time';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return 'Partie $n';
+  }
+
+  @override
+  String get trim_divideTitle => 'Où diviser ?';
+
+  @override
+  String trim_divideHere(String time) {
+    return 'Diviser ici · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '$divisions divisions',
+      one: '1 division',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts parties',
+      one: '1 partie',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => 'Aucune division';
+
+  @override
+  String get trim_undoLastDivision => 'Annuler la dernière';
+
+  @override
+  String get trim_partsTitle => 'Les parties';
+
+  @override
+  String get trim_partsBack => 'Retour aux divisions';
+
+  @override
+  String get trim_partsLead =>
+      'Chaque partie devient un enregistrement. Touchez-en une pour l\'écouter ou la modifier.';
+
+  @override
+  String get trim_partSameAsRecording => 'Comme l\'enregistrement';
+
+  @override
+  String get trim_partTakenOut => 'Retirée : ne devient pas un enregistrement';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enregistrer $count parties',
+      one: 'Enregistrer 1 partie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Diviser en $count enregistrements ?',
+      one: 'Diviser en 1 enregistrement ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'L\'enregistrement original disparaît et les $count parties restent, chacune comme un enregistrement. Cette action est irréversible.',
+      one:
+          'L\'enregistrement original disparaît et la partie reste, comme un enregistrement. Cette action est irréversible.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'L\'enregistrement original disparaît et les $count parties restent, chacune comme un enregistrement.',
+      one:
+          'L\'enregistrement original disparaît et la partie reste, comme un enregistrement.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Les parties retirées sont supprimées.',
+      one: 'La partie retirée est supprimée.',
+    );
+    return '$_temp0 $_temp1 Cette action est irréversible.';
+  }
+
+  @override
+  String get trim_divide => 'Diviser';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Divisé en $count enregistrements',
+      one: 'Divisé en 1 enregistrement',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Début du passage';
 
   @override
@@ -1517,6 +1662,89 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'Glissez les audios ici';
+
+  @override
+  String get import_needsDescription =>
+      'Chaque audio a besoin d\'une description avant l\'envoi.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios à envoyer',
+      one: '1 audio à envoyer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Retirer $name de la liste';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'De quoi parle cet audio, en au moins 20 lettres';
+
+  @override
+  String get import_genreField => 'Genre et sous-catégorie';
+
+  @override
+  String get import_speechField => 'Comment était la parole';
+
+  @override
+  String get import_toldByField => 'Qui l\'a raconté';
+
+  @override
+  String get import_chooseLater => 'Choisir plus tard';
+
+  @override
+  String get import_dropMore => 'Glissez d\'autres audios ici';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios',
+      one: '1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Chaque audio a besoin d\'une description. Sans genre, sous-catégorie, façon de parler ou conteur, l\'audio est envoyé et reste dans « À compléter » jusqu\'à ce qu\'il soit complet. Quand vous touchez « Envoyer », les audios partent tout de suite.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Envoyer $count audios',
+      one: 'Envoyer 1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Écrivez de quoi parle cet audio, en au moins 20 lettres.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios n\'ont pas de description.',
+      one: '1 audio n\'a pas de description.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'Déplacer la Catégorie';
 
   @override
@@ -1565,7 +1793,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_nameUpdated => 'Nom mis à jour';
 
   @override
-  String get profile_syncStorage => 'Synchronisation et Stockage';
+  String get profile_uploadingPhoto => 'Envoi de la photo';
+
+  @override
+  String get profile_photoFailed =>
+      'Impossible de changer la photo. Réessayez.';
 
   @override
   String get profile_about => 'À propos';
@@ -1575,6 +1807,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector par Shema';
+
+  @override
+  String profile_version(String version) {
+    return 'Version $version';
+  }
 
   @override
   String get profile_administration => 'Administration';
@@ -1593,28 +1830,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_logOut => 'Se Déconnecter';
 
   @override
-  String get profile_deleteAccount => 'Supprimer le Compte';
+  String get profile_deleteAccount => 'Supprimer le compte';
 
   @override
-  String get profile_deleteAccountConfirm => 'Confirmer la Suppression';
+  String get profile_deleteAccountTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'Impossible de supprimer le compte. Réessayez.';
 
   @override
   String get profile_deleteAccountWarning =>
       'Cette action est permanente et irréversible. Votre compte sera supprimé, mais vos enregistrements téléchargés seront conservés pour les projets linguistiques.';
 
   @override
-  String get profile_typeDelete =>
-      'Tapez DELETE pour confirmer la suppression du compte :';
+  String profile_typeDelete(String word) {
+    return 'Tapez $word pour confirmer';
+  }
 
   @override
-  String get profile_clearCacheTitle => 'Effacer le cache local ?';
+  String get profile_clearCacheTitle => 'Libérer de l\'espace ?';
 
   @override
   String get profile_clearCacheMessage =>
-      'Cela supprimera les enregistrements stockés localement que le serveur possède déjà. Les enregistrements qui n\'ont pas encore été téléversés sont conservés sur cet appareil.';
+      'Supprime de l\'appareil les enregistrements déjà envoyés. Ceux qui ne sont pas encore envoyés restent ici.';
 
   @override
-  String get profile_cacheCleared => 'Cache local effacé';
+  String get profile_cacheCleared => 'Espace libéré';
 
   @override
   String profile_cacheClearedKept(int count) {
@@ -1622,9 +1864,9 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Cache local effacé. $count enregistrements ont été conservés car ils n\'ont pas encore été téléversés.',
+          'Espace libéré. $count enregistrements sont restés, car ils n\'ont pas encore été envoyés.',
       one:
-          'Cache local effacé. 1 enregistrement a été conservé car il n\'a pas encore été téléversé.',
+          'Espace libéré. 1 enregistrement est resté, car il n\'a pas encore été envoyé.',
     );
     return '$_temp0';
   }
@@ -1635,9 +1877,8 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count enregistrements ont été conservés car ils n\'ont pas encore été téléversés.',
-      one:
-          '1 enregistrement a été conservé car il n\'a pas encore été téléversé.',
+          '$count enregistrements sont restés, car ils n\'ont pas encore été envoyés.',
+      one: '1 enregistrement est resté, car il n\'a pas encore été envoyé.',
     );
     return '$_temp0';
   }
@@ -1648,9 +1889,9 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count enregistrements n\'ont pas pu être supprimés, cet espace n\'a donc pas été libéré.',
+          '$count enregistrements n\'ont pas pu être supprimés. Cet espace n\'a pas été libéré.',
       one:
-          '1 enregistrement n\'a pas pu être supprimé, cet espace n\'a donc pas été libéré.',
+          '1 enregistrement n\'a pas pu être supprimé. Cet espace n\'a pas été libéré.',
     );
     return '$_temp0';
   }
@@ -1667,28 +1908,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_language => 'Langue';
 
   @override
-  String get profile_online => 'En ligne';
-
-  @override
-  String get profile_offline => 'Hors ligne';
-
-  @override
   String profile_lastSync(String time) {
     return 'Dernière synchronisation : $time';
   }
 
   @override
-  String get profile_neverSynced => 'Jamais synchronisé';
+  String get profile_send => 'Envoi';
 
   @override
-  String profile_pendingCount(int count) {
-    return '$count en attente';
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en attente d\'envoi',
+      one: '$count en attente d\'envoi',
+    );
+    return '$_temp0';
   }
 
   @override
-  String profile_syncingProgress(int percent) {
-    return 'Synchronisation... $percent%';
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Envoi de $count enregistrements',
+      one: 'Envoi de $count enregistrement',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get profile_allSent => 'Tout est envoyé';
 
   @override
   String get profile_syncNow => 'Synchroniser Maintenant';
@@ -1697,23 +1947,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_wifiOnly => 'Téléverser uniquement en Wi-Fi';
 
   @override
-  String get profile_wifiOnlySubtitle =>
-      'Empêcher les téléversements via les données mobiles';
-
-  @override
   String get profile_autoRemove =>
-      'Supprimer automatiquement après téléversement';
+      'Supprimer de l\'appareil ce qui a été envoyé';
 
   @override
-  String get profile_autoRemoveSubtitle =>
-      'Supprimer les fichiers locaux après un téléversement réussi';
+  String get profile_clearCache => 'Libérer de l\'espace maintenant';
 
   @override
-  String get profile_clearCache => 'Effacer le cache local';
+  String get profile_device => 'Appareil';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Supprimer les copies locales que le serveur possède déjà';
+  String get profile_deviceSpace => 'Espace sur l\'appareil';
+
+  @override
+  String profile_freeSpace(String size) {
+    return '$size libres';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return 'Les enregistrements occupent $size';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => 'Espace libre';
+
+  @override
+  String get profile_cannotMeasure => 'Impossible de le mesurer pour le moment';
+
+  @override
+  String get profile_freeUp => 'Libérer';
 
   @override
   String get profile_invitations => 'Invitations';
@@ -1735,15 +1998,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profile_accept => 'Accepter';
-
-  @override
-  String get profile_storage => 'Stockage';
-
-  @override
-  String get profile_status => 'Statut';
-
-  @override
-  String get profile_pendingLabel => 'En attente';
 
   @override
   String get admin_title => 'Tableau de Bord Admin';
@@ -1926,34 +2180,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return 'Nettoyage déclenché pour $success sur $total enregistrements';
-  }
-
-  @override
-  String get format_justNow => 'à l\'instant';
-
-  @override
-  String format_minutesAgo(int count) {
-    return 'il y a ${count}min';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return 'il y a ${count}h';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return 'il y a ${count}j';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return 'il y a ${count}sem';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return 'il y a ${count}m';
   }
 
   @override
@@ -2719,18 +2945,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sauvegarde de l\'enregistrement. Patientez un peu.';
 
   @override
-  String get profile_defaultMicrophone => 'Microphone par défaut';
+  String get profile_defaultMicrophone => 'Microphone';
 
   @override
-  String get profile_systemDefault => 'Par défaut du système';
-
-  @override
-  String get settings_deviceStorageTitle => 'Stockage de l\'appareil';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'Utilisé $used · Libre $free';
-  }
+  String get profile_systemDefault => 'Par défaut de l\'appareil';
 
   @override
   String get error_network =>
@@ -2811,7 +3029,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyteller_editTitle => 'Modifier le narrateur';
 
   @override
-  String get storyteller_speakerName => 'Nom du locuteur';
+  String get storyteller_speakerName => 'Nom';
 
   @override
   String get storyteller_sex => 'Sexe';
@@ -2823,13 +3041,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyteller_sexFemale => 'Féminin';
 
   @override
-  String get storyteller_age => 'Âge';
+  String get storyteller_age => 'Âge (facultatif)';
 
   @override
-  String get storyteller_location => 'Lieu';
+  String get storyteller_location => 'Lieu (facultatif)';
 
   @override
-  String get storyteller_dialect => 'Dialecte';
+  String get storyteller_dialect => 'Dialecte (facultatif)';
 
   @override
   String get storyteller_externalAcceptanceTitle =>
@@ -2837,11 +3055,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      'Je confirme que la validation d’acceptation externe a été effectuée pour ce locuteur.';
+      'Je confirme que la personne a accepté d’être enregistrée, par un formulaire signé ou un accord dit et enregistré.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      'Avant d’enregistrer un narrateur, le gestionnaire du projet doit obtenir le consentement du locuteur en dehors de l’application (par exemple, via un formulaire signé ou un accord verbal enregistré). Cette case indique que cette étape a été effectuée.';
+      'Avant d’enregistrer, demandez l’accord de la personne : un formulaire signé, ou un accord dit à voix haute et enregistré. Conservez cette preuve auprès de la personne qui s’occupe du projet.';
 
   @override
   String get storyteller_createRequiresConnection =>
@@ -2851,8 +3069,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyteller_deleteTitle => 'Supprimer le narrateur ?';
 
   @override
-  String get storyteller_deleteMessage =>
-      'Les enregistrements précédemment attribués à ce narrateur apparaîtront comme non attribués.';
+  String storyteller_deleteMessage(String name) {
+    return 'Les enregistrements de $name restent sans narrateur.';
+  }
+
+  @override
+  String get storyteller_delete => 'Supprimer le narrateur';
+
+  @override
+  String get storyteller_deleted => 'Narrateur supprimé';
+
+  @override
+  String get storyteller_deleteFailed => 'Suppression impossible. Réessayez.';
 
   @override
   String get storyteller_noneAssigned => 'Aucun narrateur attribué';
@@ -2899,7 +3127,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyteller_reassign => 'Réattribuer';
 
   @override
-  String get storyteller_ageValidator => 'Entrez un âge entre 1 et 120';
+  String get storyteller_ageValidator => 'Écrivez un âge entre 1 et 120.';
+
+  @override
+  String get storyteller_howToRecordConsent => 'Comment consigner l’accord';
+
+  @override
+  String get storyteller_gotIt => 'Compris';
+
+  @override
+  String get storyteller_dialectHint => 'Ex. : kaingang du Paraná';
 
   @override
   String storyteller_ageYearsShort(int age) {
@@ -2991,6 +3228,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => 'Autre';
+
+  @override
+  String get filters_anyStoryteller => 'N\'importe qui';
+
+  @override
+  String get filters_searchOtherStoryteller => 'Chercher un autre narrateur';
 
   @override
   String get filters_anyone => 'N\'importe qui';
@@ -3615,4 +3858,56 @@ class AppLocalizationsFr extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'Aussi classé comme $classification';
   }
+
+  @override
+  String get recording_needsTitle => 'Il manque';
+
+  @override
+  String get recording_needNameTaken => 'Un enregistrement porte déjà ce nom.';
+
+  @override
+  String get recording_needDescriptionShort =>
+      'Écrivez un peu plus dans la description pour l\'envoyer.';
+
+  @override
+  String get recording_needSendStopped =>
+      'L\'envoi s\'est arrêté après plusieurs essais.';
+
+  @override
+  String get recording_needAudioRefused =>
+      'Le projet n\'a pas accepté l\'audio.';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      'Le projet n\'a pas accepté l\'audio modifié. Le précédent reste dans le projet.';
+
+  @override
+  String get recording_needAudioGone =>
+      'L\'audio de cet enregistrement n\'est plus sur cet appareil.';
+
+  @override
+  String get recording_needSecondaryEqual =>
+      'L\'autre classement est identique au principal.';
+
+  @override
+  String get recording_needDetailsNotSent =>
+      'La modification des détails n\'a pas été envoyée.';
+
+  @override
+  String get recording_needRename => 'Changer le nom';
+
+  @override
+  String get recording_needWriteDescription => 'Écrire la description';
+
+  @override
+  String get recording_needRemoveSecondary => 'Retirer l\'autre';
+
+  @override
+  String get recording_needEditAgain => 'Modifier à nouveau';
+
+  @override
+  String get recording_fichaIncomplete => 'Fiche incomplète';
+
+  @override
+  String get recording_fichaSign => 'Fiche';
 }

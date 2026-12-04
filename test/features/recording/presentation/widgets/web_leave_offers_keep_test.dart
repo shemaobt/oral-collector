@@ -128,6 +128,7 @@ late Directory _docs;
 late AppDatabase _db;
 late _MockAudioRecorder _recorder;
 late StreamController<RecordState> _recorderState;
+late Completer<void> _leaveFinished;
 
 /// Nunca descartado, pelo motivo que a suíte do ENG-518 documenta:
 /// `ConfirmationStep.dispose` limpa o marcador de decisão pendente de um
@@ -208,8 +209,8 @@ Widget _confirmationApp(ProviderContainer container, RecordingResult result) =>
             genreName: 'Narrative',
             subcategoryName: 'Genealogy',
             onReRecord: () {},
-            onDiscard: () {},
-            onKeepForLater: () {},
+            onDiscard: _leaveFinished.complete,
+            onKeepForLater: _leaveFinished.complete,
             onSaved: () {},
           ),
         ),
@@ -234,7 +235,7 @@ Future<void> _pressBack(WidgetTester tester) async {
 Future<void> _tapDialogAction(WidgetTester tester, String label) async {
   await tester.runAsync(() async {
     await tester.tap(find.widgetWithText(TextButton, label).last);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await _leaveFinished.future.timeout(const Duration(seconds: 30));
   });
   await _settle(tester);
 }
@@ -272,6 +273,7 @@ void main() {
 
     _recorder = _MockAudioRecorder();
     _recorderState = StreamController<RecordState>.broadcast();
+    _leaveFinished = Completer<void>();
     when(() => _recorder.hasPermission()).thenAnswer((_) async => true);
     when(
       () => _recorder.start(any(), path: any(named: 'path')),

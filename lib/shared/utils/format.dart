@@ -125,37 +125,6 @@ String formatDateISO(DateTime? date) {
   return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 }
 
-String formatRecordingDate(
-  DateTime date,
-  String locale, {
-  AppLocalizations? l10n,
-}) {
-  final now = DateTime.now();
-  final isToday =
-      now.year == date.year && now.month == date.month && now.day == date.day;
-  if (isToday && l10n != null) {
-    final diff = now.difference(date);
-    if (diff.inSeconds < 60) return l10n.format_justNow;
-    if (diff.inMinutes < 60) return l10n.format_minutesAgo(diff.inMinutes);
-    return l10n.format_hoursAgo(diff.inHours);
-  }
-  if (isToday) return intl.DateFormat.Hm(locale).format(date);
-  if (now.year == date.year) return intl.DateFormat.MMMd(locale).format(date);
-  return intl.DateFormat.yMMMd(locale).format(date);
-}
-
-String formatTimeAgo(DateTime time, AppLocalizations l10n) {
-  final now = DateTime.now();
-  final diff = now.difference(time);
-
-  if (diff.inSeconds < 60) return l10n.format_justNow;
-  if (diff.inMinutes < 60) return l10n.format_minutesAgo(diff.inMinutes);
-  if (diff.inHours < 24) return l10n.format_hoursAgo(diff.inHours);
-  if (diff.inDays < 7) return l10n.format_daysAgo(diff.inDays);
-  if (diff.inDays < 30) return l10n.format_weeksAgo(diff.inDays ~/ 7);
-  return l10n.format_monthsAgo(diff.inDays ~/ 30);
-}
-
 String formatDurationMinSec(double totalSeconds) {
   final dur = Duration(milliseconds: (totalSeconds * 1000).round());
   final h = dur.inHours;
@@ -206,6 +175,15 @@ String formatLength(double totalSeconds) {
   return '${seconds ~/ 3600}:$mm:$ss';
 }
 
+String formatPercent(int percent, String locale) =>
+    intl.NumberFormat.percentPattern(
+      intl.Intl.verifiedLocale(
+        locale,
+        intl.NumberFormat.localeExists,
+        onFailure: (_) => 'en',
+      ),
+    ).format(percent / 100);
+
 String formatWhen(
   DateTime date, {
   required DateTime now,
@@ -223,7 +201,7 @@ String formatWhen(
   if (day == DateTime(now.year, now.month, now.day - 1)) {
     return l10n.when_yesterday;
   }
-  return intl.DateFormat.MMMd(locale).format(date);
+  return intl.DateFormat.MMMd(_knownDateLocale(locale)).format(date);
 }
 
 String formatDayMonthYear(DateTime date, String locale) {

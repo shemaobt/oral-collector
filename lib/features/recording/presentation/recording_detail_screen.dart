@@ -33,11 +33,11 @@ import '../domain/entities/local_recording_entity_classification.dart';
 import '../domain/entities/register.dart';
 import '../domain/entities/review_pendency.dart';
 import '../domain/recording_edit_policy.dart';
+import '../domain/recording_row_state.dart';
 import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recording_detail_state.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'widgets/classify_recording_dialog.dart';
-import 'widgets/complete_ficha_overlay.dart';
 import 'widgets/complete_ficha_sheet.dart';
 import 'widgets/edit_recording_details_sheet.dart';
 import 'widgets/finish_recording_first.dart';
@@ -45,9 +45,9 @@ import 'widgets/move_category_dialog.dart';
 import 'widgets/recording_action_menu.dart';
 import 'widgets/recording_edit_buttons.dart';
 import 'widgets/recording_file_details.dart';
+import 'widgets/recording_needs_block.dart';
 import 'widgets/recording_page_header.dart';
 import 'widgets/recording_player_bar.dart';
-import 'widgets/recording_upload_banners.dart';
 import 'widgets/replace_audio_dialog.dart';
 
 class RecordingDetailScreen extends ConsumerStatefulWidget {
@@ -698,12 +698,14 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     await _notifier.load();
   }
 
-  Widget _completeFichaOverlay(LocalRecordingEntity recording) {
-    return CompleteFichaOverlay(
-      pendencyCount: recordingPendencies(recording).length,
-      onTap: _openCompleteFichaSheet,
-    );
-  }
+  Future<void> _onNeed(RecordingNeedAction action) => switch (action) {
+    RecordingNeedAction.rename ||
+    RecordingNeedAction.writeDescription ||
+    RecordingNeedAction.editAgain => _openEditDetails(),
+    RecordingNeedAction.retry => _retryUpload(),
+    RecordingNeedAction.delete => _deleteRecording(),
+    RecordingNeedAction.removeSecondary => _clearSecondaryClassification(),
+  };
 
   Future<void> _openCompleteFichaSheet() async {
     final recording = _state.recording;
@@ -808,15 +810,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         localizedRegisterName(l10n, secondaryRegister),
     ].join(' · ');
 
-    final banners = RecordingUploadBanners(
-      recording: recording,
-      canEdit: _canEditRecording,
-      onEditDetails: _openEditDetails,
-      onRetryUpload: _retryUpload,
-      onDelete: _deleteRecording,
-      onClearSecondary: _clearSecondaryClassification,
-    );
-
     final menuButton = _canEditRecording
         ? RecordingActionMenu(
             colors: colors,
@@ -837,51 +830,44 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                6,
-                16,
-                // Clears the floating "complete details" pill: it lives
-                // outside this scrollable.
-                CompleteFichaOverlay.scrollReserve(context),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            6,
+            16,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 18,
+            children: [
+              RecordingPageHeader(
+                recording: recording,
+                resolvedStoryteller: state.resolvedStoryteller,
+                genreName: genreName,
+                subcategoryName: subcategoryName,
+                registerName: registerName,
+                secondaryLine: isUnclassified || secondaryLine.isEmpty
+                    ? null
+                    : secondaryLine,
+                onBack: () => popOrGo(context, '/recordings'),
+                menu: menuButton,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 18,
-                children: [
-                  RecordingPageHeader(
-                    recording: recording,
-                    resolvedStoryteller: state.resolvedStoryteller,
-                    genreName: genreName,
-                    subcategoryName: subcategoryName,
-                    registerName: registerName,
-                    secondaryLine: isUnclassified || secondaryLine.isEmpty
-                        ? null
-                        : secondaryLine,
-                    onBack: () => popOrGo(context, '/recordings'),
-                    menu: menuButton,
-                  ),
-                  RecordingPlayerBar(recording: recording),
-                  RecordingEditButtons(
-                    onEditAudio: _canEditRecording ? _handleTrim : null,
-                    onEditDetails: _canEditRecording ? _openEditDetails : null,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      banners,
-                      RecordingFileDetails(recording: recording),
-                    ],
-                  ),
-                ],
+              RecordingPlayerBar(recording: recording),
+              RecordingEditButtons(
+                onEditAudio: _canEditRecording ? _handleTrim : null,
+                onEditDetails: _canEditRecording ? _openEditDetails : null,
               ),
-            ),
-            if (_canEditRecording) _completeFichaOverlay(recording),
-          ],
+              if (RecordingNeedsBlock.showsFor(recording))
+                RecordingNeedsBlock(
+                  recording: recording,
+                  canEdit: _canEditRecording,
+                  onAction: _onNeed,
+                  onCompleteFicha: _openCompleteFichaSheet,
+                ),
+              RecordingFileDetails(recording: recording),
+            ],
+          ),
         ),
       ),
     );

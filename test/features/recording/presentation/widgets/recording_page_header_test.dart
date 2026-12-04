@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_page_header.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -20,6 +21,7 @@ LocalRecordingEntity _recording(
   String? title,
   String genreId = 'g',
   DateTime? uploadedAt,
+  String metadataSyncStatus = MetadataSyncStatus.synced,
 }) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
@@ -37,6 +39,7 @@ LocalRecordingEntity _recording(
   retryCount: 0,
   uploadedBytes: 0,
   uploadedAt: uploadedAt,
+  metadataSyncStatus: metadataSyncStatus,
 );
 
 Future<void> _pump(
@@ -116,6 +119,35 @@ void main() {
     expect(find.text(en.sendState_sent), findsNothing);
     expect(find.text(en.sendState_onDevice), findsNothing);
     expect(find.text(en.sendState_needsYou), findsNothing);
+  });
+
+  group('a sent recording whose details change', () {
+    for (final status in [
+      MetadataSyncStatus.failedExhausted,
+      MetadataSyncStatus.failedConflict,
+      MetadataSyncStatus.failedForbidden,
+    ]) {
+      testWidgets('stopped ($status) gives way to «Falta»', (tester) async {
+        await _pump(
+          tester,
+          _recording(DateTime(2026, 11, 23), metadataSyncStatus: status),
+        );
+
+        expect(find.text(en.sendState_sent), findsNothing);
+      });
+    }
+
+    testWidgets('is still on its way keeps the line', (tester) async {
+      await _pump(
+        tester,
+        _recording(
+          DateTime(2026, 11, 23),
+          metadataSyncStatus: MetadataSyncStatus.pending,
+        ),
+      );
+
+      expect(find.text(en.sendState_sent), findsOneWidget);
+    });
   });
 
   testWidgets('an untitled recording is named by its day and time', (

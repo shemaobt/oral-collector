@@ -36,6 +36,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_undo => '실행 취소';
 
   @override
+  String get common_undoFailed => '실행 취소하지 못했어요.';
+
+  @override
+  String get common_undoKept => '녹음이 돌아왔어요. «저장할 녹음»에 있어요.';
+
+  @override
   String get common_back => '뒤로';
 
   @override
@@ -453,34 +459,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_selectLanguageTitle => '언어';
 
   @override
-  String get project_addLanguageTitle => '언어 추가';
+  String get project_addLanguageTitle => '새 언어';
 
   @override
-  String get project_addLanguageSubtitle => '찾는 언어가 없나요? 여기에서 추가하세요.';
+  String get project_addLanguageSubtitle => '언어를 찾지 못했나요? 이름과 코드를 입력하세요.';
 
   @override
-  String get project_languageName => '언어 이름';
+  String get project_languageName => '이름';
 
   @override
   String get project_languageNameHint => '예: 코스라에어';
 
   @override
-  String get project_languageNameRequired => '이름은 필수입니다';
+  String get project_languageNameRequired => '언어 이름을 입력하세요.';
 
   @override
-  String get project_languageCode => '언어 코드';
+  String get project_languageCode => '코드';
 
   @override
-  String get project_languageCodeHint => '예: kos (ISO 639-3)';
+  String get project_languageCodeHint => '예: kos';
 
   @override
-  String get project_languageCodeRequired => '코드는 필수입니다';
+  String get project_languageCodeHelp => '1~3글자.';
 
   @override
-  String get project_languageCodeTooLong => '코드는 1~3자여야 합니다';
+  String get project_languageCodeRequired => '코드를 입력하세요.';
 
   @override
-  String get project_addLanguage => '언어 추가';
+  String get project_languageCodeTooLong => '코드는 1~3글자입니다.';
+
+  @override
+  String get project_addLanguage => '추가';
 
   @override
   String get project_noLanguagesFound => '해당 이름의 언어가 없습니다.';
@@ -544,6 +553,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get projectSettings_teamEmpty => '아직 팀에 아무도 없습니다.';
+
+  @override
+  String get projectSettings_teamOffline => '인터넷이 없습니다. 연결하면 팀이 나타납니다.';
+
+  @override
+  String get projectSettings_teamLoadFailed => '팀을 불러오지 못했습니다.';
 
   @override
   String projectSettings_memberYou(String name) {
@@ -716,6 +731,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String saveForm_whatKind(String genre) {
     return '어떤 종류의 $genre인가요?';
   }
+
+  @override
+  String get saveForm_howWasSpeech => '말투는 어땠나요?';
 
   @override
   String get saveForm_saved => '저장됨';
@@ -1217,6 +1235,126 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_stretchTakenHere => '여기서 구간을 잘라 냈습니다';
 
   @override
+  String trim_divisionAt(String time) {
+    return '$time에서 나눔';
+  }
+
+  @override
+  String trim_partNumber(int n) {
+    return '$n부분';
+  }
+
+  @override
+  String get trim_divideTitle => '어디서 나눌까요?';
+
+  @override
+  String trim_divideHere(String time) {
+    return '여기서 나누기 · $time';
+  }
+
+  @override
+  String trim_divisionCount(int divisions, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      divisions,
+      locale: localeName,
+      other: '나눔 $divisions개',
+      one: '나눔 1개',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      parts,
+      locale: localeName,
+      other: '$parts부분',
+      one: '1부분',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get trim_noDivision => '나눔 없음';
+
+  @override
+  String get trim_undoLastDivision => '마지막 나눔 취소';
+
+  @override
+  String get trim_partsTitle => '부분들';
+
+  @override
+  String get trim_partsBack => '나눔으로 돌아가기';
+
+  @override
+  String get trim_partsLead => '각 부분이 녹음 하나가 됩니다. 듣거나 바꾸려면 하나를 누르세요.';
+
+  @override
+  String get trim_partSameAsRecording => '녹음과 같음';
+
+  @override
+  String get trim_partTakenOut => '뺌: 녹음이 되지 않음';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count부분 저장',
+      one: '1부분 저장',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개로 나눌까요?',
+      one: '녹음 1개로 나눌까요?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '원래 녹음은 사라지고 $count부분이 각각 녹음으로 남습니다. 이 작업은 취소할 수 없습니다.',
+      one: '원래 녹음은 사라지고 이 부분이 녹음으로 남습니다. 이 작업은 취소할 수 없습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '원래 녹음은 사라지고 $count부분이 각각 녹음으로 남습니다.',
+      one: '원래 녹음은 사라지고 이 부분이 녹음으로 남습니다.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: '뺀 부분들은 버려집니다.',
+      one: '뺀 부분은 버려집니다.',
+    );
+    return '$_temp0 $_temp1 이 작업은 취소할 수 없습니다.';
+  }
+
+  @override
+  String get trim_divide => '나누기';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개로 나눴습니다',
+      one: '녹음 1개로 나눴습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => '구간 시작';
 
   @override
@@ -1433,6 +1571,86 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => '오디오를 여기로 끌어다 놓으세요';
+
+  @override
+  String get import_needsDescription => '보내기 전에 오디오마다 설명이 필요합니다.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '보낼 오디오 $count개',
+      one: '보낼 오디오 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return '목록에서 $name 빼기';
+  }
+
+  @override
+  String get import_descriptionHint => '이 오디오가 무엇에 관한 것인지 20자 이상으로';
+
+  @override
+  String get import_genreField => '장르와 하위 분류';
+
+  @override
+  String get import_speechField => '말하기 방식';
+
+  @override
+  String get import_toldByField => '이야기한 사람';
+
+  @override
+  String get import_chooseLater => '나중에 선택';
+
+  @override
+  String get import_dropMore => '오디오를 더 끌어다 놓으세요';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개',
+      one: '오디오 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      '오디오마다 설명이 필요합니다. 장르, 하위 분류, 말하기 방식, 이야기한 사람이 없으면 오디오는 올라가되 다 채울 때까지 «빠진 정보»에 남습니다. «보내기»를 누르면 오디오가 바로 올라갑니다.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개 보내기',
+      one: '오디오 1개 보내기',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt => '이 오디오가 무엇에 관한 것인지 20자 이상 적어 주세요.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개에 설명이 없습니다.',
+      one: '오디오 1개에 설명이 없습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => '분류 이동';
 
   @override
@@ -1481,7 +1699,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_nameUpdated => '이름이 업데이트되었습니다';
 
   @override
-  String get profile_syncStorage => '동기화 및 저장소';
+  String get profile_uploadingPhoto => '사진 보내는 중';
+
+  @override
+  String get profile_photoFailed => '사진을 바꾸지 못했어요. 다시 시도해 주세요.';
 
   @override
   String get profile_about => '정보';
@@ -1491,6 +1712,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_byShema => 'Oral Collector, Shema 제공';
+
+  @override
+  String profile_version(String version) {
+    return '버전 $version';
+  }
 
   @override
   String get profile_administration => '관리';
@@ -1511,32 +1737,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_deleteAccount => '계정 삭제';
 
   @override
-  String get profile_deleteAccountConfirm => '삭제 확인';
+  String get profile_deleteAccountTitle => '계정을 삭제할까요?';
+
+  @override
+  String get profile_deleteAccountFailed => '계정을 삭제하지 못했어요. 다시 시도하세요.';
 
   @override
   String get profile_deleteAccountWarning =>
       '이 작업은 영구적이며 취소할 수 없습니다. 계정은 삭제되지만 업로드된 녹음은 언어 프로젝트를 위해 보존됩니다.';
 
   @override
-  String get profile_typeDelete => '계정 삭제를 확인하려면 DELETE를 입력하세요:';
+  String profile_typeDelete(String word) {
+    return '확인하려면 $word를 입력하세요';
+  }
 
   @override
-  String get profile_clearCacheTitle => '로컬 캐시를 삭제하시겠습니까?';
+  String get profile_clearCacheTitle => '공간을 확보할까요?';
 
   @override
   String get profile_clearCacheMessage =>
-      '서버에 이미 있는 로컬 저장 녹음이 삭제됩니다. 아직 업로드되지 않은 녹음은 이 기기에 그대로 남습니다.';
+      '이미 보낸 녹음을 기기에서 삭제합니다. 아직 보내지 않은 녹음은 여기에 남습니다.';
 
   @override
-  String get profile_cacheCleared => '로컬 캐시가 삭제되었습니다';
+  String get profile_cacheCleared => '공간을 확보했습니다';
 
   @override
   String profile_cacheClearedKept(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '로컬 캐시가 삭제되었습니다. 아직 업로드되지 않아 녹음 $count개는 유지했습니다.',
-      one: '로컬 캐시가 삭제되었습니다. 아직 업로드되지 않아 녹음 1개는 유지했습니다.',
+      other: '공간을 확보했습니다. 아직 보내지 않아 녹음 $count개는 남았습니다.',
+      one: '공간을 확보했습니다. 아직 보내지 않아 녹음 1개는 남았습니다.',
     );
     return '$_temp0';
   }
@@ -1546,8 +1777,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '아직 업로드되지 않아 녹음 $count개는 유지했습니다.',
-      one: '아직 업로드되지 않아 녹음 1개는 유지했습니다.',
+      other: '아직 보내지 않아 녹음 $count개는 남았습니다.',
+      one: '아직 보내지 않아 녹음 1개는 남았습니다.',
     );
     return '$_temp0';
   }
@@ -1557,8 +1788,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '녹음 $count개를 삭제하지 못해 그만큼의 공간이 확보되지 않았습니다.',
-      one: '녹음 1개를 삭제하지 못해 그만큼의 공간이 확보되지 않았습니다.',
+      other: '녹음 $count개를 삭제하지 못했습니다. 그 공간은 확보되지 않았습니다.',
+      one: '녹음 1개를 삭제하지 못했습니다. 그 공간은 확보되지 않았습니다.',
     );
     return '$_temp0';
   }
@@ -1575,28 +1806,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_language => '언어';
 
   @override
-  String get profile_online => '온라인';
-
-  @override
-  String get profile_offline => '오프라인';
-
-  @override
   String profile_lastSync(String time) {
     return '마지막 동기화: $time';
   }
 
   @override
-  String get profile_neverSynced => '동기화한 적 없음';
+  String get profile_send => '보내기';
 
   @override
-  String profile_pendingCount(int count) {
-    return '$count개 대기 중';
+  String profile_waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 보내기 대기 중',
+    );
+    return '$_temp0';
   }
 
   @override
-  String profile_syncingProgress(int percent) {
-    return '동기화 중... $percent%';
+  String profile_sendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개 보내는 중',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get profile_allSent => '모두 보냄';
 
   @override
   String get profile_syncNow => '지금 동기화';
@@ -1605,19 +1843,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_wifiOnly => 'Wi-Fi에서만 업로드';
 
   @override
-  String get profile_wifiOnlySubtitle => '모바일 데이터를 통한 업로드 방지';
+  String get profile_autoRemove => '보낸 녹음은 기기에서 삭제';
 
   @override
-  String get profile_autoRemove => '업로드 후 자동 삭제';
+  String get profile_clearCache => '지금 공간 확보';
 
   @override
-  String get profile_autoRemoveSubtitle => '업로드 성공 후 로컬 파일 삭제';
+  String get profile_device => '기기';
 
   @override
-  String get profile_clearCache => '로컬 캐시 삭제';
+  String get profile_deviceSpace => '기기 저장 공간';
 
   @override
-  String get profile_clearCacheSubtitle => '서버에 이미 있는 로컬 사본 삭제';
+  String profile_freeSpace(String size) {
+    return '$size 남음';
+  }
+
+  @override
+  String profile_recordingsUse(String size) {
+    return '녹음이 $size를 사용 중';
+  }
+
+  @override
+  String get profile_freeSpaceUnknown => '남은 공간';
+
+  @override
+  String get profile_cannotMeasure => '지금은 측정할 수 없습니다';
+
+  @override
+  String get profile_freeUp => '확보';
 
   @override
   String get profile_invitations => '초대';
@@ -1639,15 +1893,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_accept => '수락';
-
-  @override
-  String get profile_storage => '저장소';
-
-  @override
-  String get profile_status => '상태';
-
-  @override
-  String get profile_pendingLabel => '대기 중';
 
   @override
   String get admin_title => '관리자 대시보드';
@@ -1829,34 +2074,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return '$total개 녹음 중 $success개 클리닝이 시작되었습니다';
-  }
-
-  @override
-  String get format_justNow => '방금 전';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '$count분 전';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '$count시간 전';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '$count일 전';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '$count주 전';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '$count개월 전';
   }
 
   @override
@@ -2568,18 +2785,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_savingPleaseWait => '녹음을 저장하는 중이에요. 잠시만 기다려 주세요.';
 
   @override
-  String get profile_defaultMicrophone => '기본 마이크';
+  String get profile_defaultMicrophone => '마이크';
 
   @override
-  String get profile_systemDefault => '시스템 기본값';
-
-  @override
-  String get settings_deviceStorageTitle => '기기 저장 공간';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return '사용 $used · 여유 $free';
-  }
+  String get profile_systemDefault => '기기 기본값';
 
   @override
   String get error_network => '서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
@@ -2648,7 +2857,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_editTitle => '화자 편집';
 
   @override
-  String get storyteller_speakerName => '화자 이름';
+  String get storyteller_speakerName => '이름';
 
   @override
   String get storyteller_sex => '성별';
@@ -2660,24 +2869,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_sexFemale => '여성';
 
   @override
-  String get storyteller_age => '나이';
+  String get storyteller_age => '나이 (선택)';
 
   @override
-  String get storyteller_location => '위치';
+  String get storyteller_location => '장소 (선택)';
 
   @override
-  String get storyteller_dialect => '방언';
+  String get storyteller_dialect => '방언 (선택)';
 
   @override
   String get storyteller_externalAcceptanceTitle => '외부 수락 확인';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
-      '이 화자에 대해 외부 수락 검증이 완료되었음을 확인합니다.';
+      '이 사람이 서명한 동의서 또는 말로 하고 녹음한 동의를 통해 녹음에 동의했음을 확인합니다.';
 
   @override
   String get storyteller_externalAcceptanceInfo =>
-      '화자를 등록하기 전에 프로젝트 관리자는 앱 외부에서 화자의 동의를 받아야 합니다(예: 서명된 동의서 또는 녹음된 구두 동의). 이 체크박스는 해당 단계가 완료되었음을 기록합니다.';
+      '녹음하기 전에 당사자의 동의를 구하세요. 서명한 동의서나, 소리 내어 말하고 녹음한 동의가 필요합니다. 그 기록은 프로젝트를 맡은 사람에게 보관하세요.';
 
   @override
   String get storyteller_createRequiresConnection => '화자를 생성하려면 인터넷 연결이 필요합니다.';
@@ -2686,7 +2895,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_deleteTitle => '화자를 삭제하시겠습니까?';
 
   @override
-  String get storyteller_deleteMessage => '이 화자에게 할당되었던 녹음은 할당되지 않음으로 표시됩니다.';
+  String storyteller_deleteMessage(String name) {
+    return '$name의 녹음은 화자 없이 남습니다.';
+  }
+
+  @override
+  String get storyteller_delete => '화자 삭제';
+
+  @override
+  String get storyteller_deleted => '화자를 삭제했습니다';
+
+  @override
+  String get storyteller_deleteFailed => '삭제하지 못했습니다. 다시 시도해 주세요.';
 
   @override
   String get storyteller_noneAssigned => '지정된 화자 없음';
@@ -2731,7 +2951,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_reassign => '재지정';
 
   @override
-  String get storyteller_ageValidator => '1에서 120 사이의 나이를 입력하세요';
+  String get storyteller_ageValidator => '1에서 120 사이의 나이를 입력하세요.';
+
+  @override
+  String get storyteller_howToRecordConsent => '동의를 기록하는 방법';
+
+  @override
+  String get storyteller_gotIt => '확인';
+
+  @override
+  String get storyteller_dialectHint => '예: 파라나의 카잉강어';
 
   @override
   String storyteller_ageYearsShort(int age) {
@@ -2822,6 +3051,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get filters_otherStoryteller => '다른 화자';
+
+  @override
+  String get filters_anyStoryteller => '누구나';
+
+  @override
+  String get filters_searchOtherStoryteller => '다른 화자 찾기';
 
   @override
   String get filters_anyone => '누구나';
@@ -3411,4 +3646,50 @@ class AppLocalizationsKo extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return '추가 분류: $classification';
   }
+
+  @override
+  String get recording_needsTitle => '남은 일';
+
+  @override
+  String get recording_needNameTaken => '이 이름의 녹음이 이미 있어요.';
+
+  @override
+  String get recording_needDescriptionShort => '보내려면 설명을 조금 더 써 주세요.';
+
+  @override
+  String get recording_needSendStopped => '여러 번 시도한 뒤 전송이 멈췄어요.';
+
+  @override
+  String get recording_needAudioRefused => '프로젝트가 오디오를 받지 않았어요.';
+
+  @override
+  String get recording_needEditedAudioRefused =>
+      '프로젝트가 편집한 오디오를 받지 않았어요. 이전 오디오는 프로젝트에 그대로 있어요.';
+
+  @override
+  String get recording_needAudioGone => '이 녹음의 오디오가 더 이상 이 기기에 없어요.';
+
+  @override
+  String get recording_needSecondaryEqual => '다른 분류가 기본 분류와 같아요.';
+
+  @override
+  String get recording_needDetailsNotSent => '세부 정보 변경이 전송되지 않았어요.';
+
+  @override
+  String get recording_needRename => '이름 바꾸기';
+
+  @override
+  String get recording_needWriteDescription => '설명 쓰기';
+
+  @override
+  String get recording_needRemoveSecondary => '다른 분류 빼기';
+
+  @override
+  String get recording_needEditAgain => '다시 편집';
+
+  @override
+  String get recording_fichaIncomplete => '정보가 덜 채워짐';
+
+  @override
+  String get recording_fichaSign => '정보';
 }

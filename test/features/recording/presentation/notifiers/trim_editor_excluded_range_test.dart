@@ -181,6 +181,26 @@ void main() {
     expect(parts, [(0.0, 18.0, 'g9'), (32.0, 40.0, 'g9'), (40.0, 60.0, 'g0')]);
   });
 
+  test('A division made on «Onde divide?» changes nothing «Cortar» saves: '
+      'keeping the parts separate still makes 0-18 s and 32-60 s', () async {
+    final n = await openEditor();
+    n.divideAt(const Duration(seconds: 40));
+    exclude(n, 18, 32);
+
+    final outcome = await n.saveSplit(
+      isWeb: false,
+      localeTag: 'pt',
+      mode: TrimSaveMode.split,
+      withDivisions: false,
+    );
+
+    expect((outcome as TrimSaveSucceeded).keptCount, 2);
+    expect(
+      [for (final s in exportRequest!.segments) (s.startSeconds, s.endSeconds)],
+      [(0.0, 18.0), (32.0, 60.0)],
+    );
+  });
+
   test('Two overlapping ranges count as one excluded stretch', () async {
     final n = await openEditor();
     exclude(n, 10, 30);
@@ -505,6 +525,14 @@ void main() {
         expect(keptAt(n), [(92.0, 192.0)]);
       },
     );
+
+    test('divided at 60 s, at 60 s the stretch offered is 55-65 s across '
+        'the division', () async {
+      final n = await openEditor(total: long);
+      n.setSplitPoints([at(60)]);
+
+      expect(offer(n, 60), [55.0, 65.0]);
+    });
 
     test('with 0-7 s out and the playhead at 2 s, 7-12 s is offered', () async {
       final n = await openEditor(total: long);

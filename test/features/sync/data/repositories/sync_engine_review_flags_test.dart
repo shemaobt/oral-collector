@@ -346,7 +346,7 @@ void main() {
         expect(patches.single, {
           'genre_id': 'unclassified',
           'description': 'A description with enough substance to be accepted',
-          'storyteller_id': '',
+          'storyteller_id': null,
         });
         expect(
           calls.indexOf('PATCH /api/oc/recordings/srv-1'),

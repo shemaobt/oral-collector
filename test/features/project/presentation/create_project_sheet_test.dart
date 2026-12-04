@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'dart:async' hide TimeoutException;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -192,6 +192,36 @@ void main() {
     );
   });
 
+  testWidgets('a create found after no answer closes, though another read '
+      'failed meanwhile', (tester) async {
+    final held = Completer<Project>();
+    when(
+      () => repo.createProject(
+        name: any(named: 'name'),
+        languageId: any(named: 'languageId'),
+        description: any(named: 'description'),
+      ),
+    ).thenAnswer((_) => held.future);
+    when(() => repo.listProjects()).thenAnswer((_) async => []);
+    when(() => repo.listLanguages()).thenAnswer((_) async => [_terena]);
+    await openSheet(tester);
+    final projects = container.read(projectNotifierProvider.notifier);
+    await projects.fetchProjects();
+    await fill(tester);
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pump();
+
+    when(() => repo.listLanguages()).thenThrow(const NetworkException());
+    await projects.fetchLanguages();
+    when(() => repo.listProjects()).thenAnswer((_) async => [_created]);
+    held.completeError(const TimeoutException());
+    await tester.pumpAndSettle();
+
+    expect(closed, [true]);
+    expect(container.read(projectNotifierProvider).activeProject, _created);
+    expect(noticeFill(tester, _l10n.project_created), AppColors.light.primary);
+  });
+
   testWidgets('while it creates the sheet cannot be left', (tester) async {
     final held = Completer<Project>();
     when(
@@ -283,36 +313,101 @@ void main() {
     expect(find.text('ter'), findsOneWidget);
   });
 
-  testWidgets('closing the sheet while a language is created still keeps it '
-      'in the languages held', (tester) async {
-    final held = Completer<Language>();
-    when(
-      () => repo.createLanguage(
-        name: any(named: 'name'),
-        code: any(named: 'code'),
-      ),
-    ).thenAnswer((_) => held.future);
+  Finder field(int fromEnd) {
+    final fields = find.byType(TextFormField);
+    return fields.at(fields.evaluate().length - fromEnd);
+  }
+
+  Future<void> add(WidgetTester tester, {String? name, String? code}) async {
+    if (name != null) await tester.enterText(field(2), name);
+    if (code != null) await tester.enterText(field(1), code);
+    await tester.tap(find.text(_l10n.project_addLanguage));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openNewLanguage(WidgetTester tester) async {
     await openSheet(tester);
     await openLanguages(tester);
     await tester.tap(find.text(_l10n.project_addNewLanguage));
     await tester.pumpAndSettle();
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(fields.evaluate().length - 2), 'Kosraean');
-    await tester.enterText(fields.last, 'kos');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Add Language'));
-    await tester.pump();
+  }
 
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
-    await tester.pumpAndSettle();
-    const kosraean = Language(id: 'kos', name: 'Kosraean', code: 'kos');
-    held.complete(kosraean);
-    await tester.pumpAndSettle();
+  Future<Language> createsLanguage() => repo.createLanguage(
+    name: any(named: 'name'),
+    code: any(named: 'code'),
+  );
 
-    expect(tester.takeException(), isNull);
+  testWidgets('«Add «Kosraeano»» opens the sheet with that name, and «Add» '
+      'returns to the new project with the language chosen', (tester) async {
+    const kosraean = Language(id: 'k1', name: 'Kosraeano', code: 'kos');
+    when(createsLanguage).thenAnswer((_) async => kosraean);
+    await openSheet(tester);
+    await openLanguages(tester);
+    await search(tester, 'Kosraeano');
+
+    await tester.tap(find.text(_l10n.project_addAsNewLanguage('Kosraeano')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextFormField>(field(2)).controller!.text,
+      'Kosraeano',
+    );
+    await add(tester, name: ' Kosraeano ', code: ' KOS ');
+
+    verify(() => repo.createLanguage(name: 'Kosraeano', code: 'kos')).called(1);
+    expect(find.text(_l10n.project_addLanguageTitle), findsNothing);
+    expect(find.text(_l10n.project_searchLanguages), findsNothing);
+    expect(find.text(_l10n.project_createProject), findsOneWidget);
+    expect(find.text('Kosraeano'), findsOneWidget);
     expect(container.read(projectNotifierProvider).languages, [
       _terena,
       kosraean,
     ]);
+  });
+
+  testWidgets('a code too long says so under the field and nothing is sent', (
+    tester,
+  ) async {
+    await openNewLanguage(tester);
+    expect(tester.widget<TextFormField>(field(2)).controller!.text, isEmpty);
+
+    await add(tester, name: 'Kosraeano', code: 'kaing');
+    await add(tester, code: 'kain');
+
+    expect(find.text(_l10n.project_languageCodeTooLong), findsOneWidget);
+    expect(find.text(_l10n.project_languageCodeHelp), findsNothing);
+    verifyNever(createsLanguage);
+  });
+
+  testWidgets('the server refuses a language: the sheet keeps what was typed', (
+    tester,
+  ) async {
+    const refusal = ServerException(statusCode: 500);
+    when(createsLanguage).thenThrow(refusal);
+    await openNewLanguage(tester);
+
+    await add(tester, name: 'Kosraeano', code: 'kos');
+
+    expect(find.text(_l10n.project_addLanguageTitle), findsOneWidget);
+    expect(find.text('Kosraeano'), findsOneWidget);
+    expect(find.text('kos'), findsOneWidget);
+    expect(
+      noticeFill(tester, friendlyErrorFor(refusal, _l10n)),
+      AppColors.light.error,
+    );
+    await add(tester);
+    verify(createsLanguage).called(2);
+  });
+
+  testWidgets('the close disc of a new language goes back to the list', (
+    tester,
+  ) async {
+    await openNewLanguage(tester);
+
+    await tester.tap(find.byType(RoundButton).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.project_addLanguageTitle), findsNothing);
+    expect(find.text(_l10n.project_searchLanguages), findsOneWidget);
   });
 
   testWidgets('the search sign is 18 across, not stretched by the field', (

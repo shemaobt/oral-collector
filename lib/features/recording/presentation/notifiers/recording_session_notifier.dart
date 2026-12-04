@@ -191,8 +191,11 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     if (state.isRecording) return false;
 
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
-    final session = await sessionRepo.getById(sessionId);
-    if (session == null) return false;
+    final stored = await sessionRepo.getById(sessionId);
+    if (stored == null) return false;
+    final session = await ref
+        .read(recoveryCoordinatorProvider)
+        .attachUnlistedSegments(stored);
 
     // Resolvidos, não conferidos literalmente: o contêiner muda de lugar numa
     // reinstalação ou num restore, e um caminho absoluto guardado numa execução
@@ -293,10 +296,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   /// **The criterion is the session's declared list, never the index in the
   /// file name** (ENG-531). The old rule — delete everything above
   /// `lastSegmentIndex` — assumed the recorded counter and the names move
-  /// together, and they do not: `_repairInFlightSegments` attaches the orphans
-  /// it finds by *incrementing* the counter rather than reading the name's
-  /// index, so a single unrepairable file in the middle leaves every later
-  /// name above the counter. The segment the repair had just accepted then
+  /// together, and they did not: before ENG-3382 `_repairInFlightSegments`
+  /// attached the orphans it found by *incrementing* the counter rather than
+  /// reading the name's index, so a single unrepairable file in the middle
+  /// left every later name above the counter. The segment the repair had just accepted then
   /// landed in the deletion range and was erased by the same flow that
   /// accepted it. The declared list is the truth about what belongs to the
   /// session; the index was a guess.

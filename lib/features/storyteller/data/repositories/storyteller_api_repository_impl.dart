@@ -90,6 +90,7 @@ class StorytellerApiRepositoryImpl implements StorytellerRepository {
     final response = await _client.delete(
       '/api/oc/storytellers/$storytellerId',
     );
+    if (response.statusCode == 404) return;
     guardResponse(response);
     if (response.statusCode != 204 && response.statusCode != 200) {
       throw Exception('Failed to delete storyteller: ${response.body}');

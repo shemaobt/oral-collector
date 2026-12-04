@@ -13,6 +13,7 @@ import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/profile/presentation/profile_screen.dart';
+import 'package:oral_collector/features/profile/presentation/widgets/send_group.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/sign_out_warning.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
@@ -20,12 +21,31 @@ import 'package:oral_collector/features/recording/data/repositories/recording_se
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_switch.dart';
 
 import '../../../support/router_app.dart';
 
 const _title = 'Ainda há gravações neste aparelho';
+
+class _KeepsSyncSettings extends OnlineSync {
+  @override
+  SyncState build() => const SyncState(
+    isOnline: true,
+    pendingCount: 3,
+    autoRemoveAfterUpload: false,
+  );
+
+  @override
+  Future<void> updateSettings(SyncSettings settings) async =>
+      state = state.copyWith(
+        autoUploadWifiOnly: settings.autoUploadWifiOnly,
+        autoRemoveAfterUpload: settings.autoRemoveAfterUpload,
+      );
+}
 
 class _SignedInAsA extends AuthNotifier {
   @override
@@ -197,6 +217,59 @@ void main() {
         unorderedEquals(['a1', 'a2', 'a3', 'a4', 'b1']),
       );
     });
+  });
+
+  testWidgets('«Envio» says what waits and its switch keeps the Wi-Fi choice', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('pt')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final app = await pumpApp(
+      tester,
+      at: '/profile',
+      auth: _SignedInAsA.new,
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        syncNotifierProvider.overrideWith(_KeepsSyncSettings.new),
+        localRecordingRepositoryProvider.overrideWithValue(
+          LocalRecordingRepository(db),
+        ),
+      ],
+      settled: false,
+    );
+    await _quiet(tester);
+
+    expect(find.text('3 esperando envio'), findsOneWidget);
+    expect(find.text('Enviar agora'), findsOneWidget);
+    final wifiOnly = find.descendant(
+      of: find.byType(SendGroup),
+      matching: find.byType(AppSwitch),
+    );
+    await tester.ensureVisible(wifiOnly);
+    await tester.tap(wifiOnly);
+    await _quiet(tester);
+
+    final sync = app.read(syncNotifierProvider);
+    expect(sync.autoUploadWifiOnly, isFalse);
+    expect(sync.autoRemoveAfterUpload, isFalse);
+    expect(tester.widget<AppSwitch>(wifiOnly).on, isFalse);
+  });
+
+  testWidgets('with no language chosen, «Idioma» names the one in use', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('pt')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await pumpApp(
+      tester,
+      at: '/profile',
+      auth: _SignedInAsA.new,
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      settled: false,
+    );
+    await _quiet(tester);
+
+    expect(find.text('Português'), findsOneWidget);
   });
 
   testWidgets('with nothing of the person kept, «Sair» leaves at once', (

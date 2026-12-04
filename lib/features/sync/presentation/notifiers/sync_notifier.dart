@@ -191,6 +191,7 @@ class SyncNotifier extends Notifier<SyncState> {
           clearUploadingId: true,
           clearCurrentFileName: true,
           lastSyncAt: DateTime.now(),
+          lastSentAt: _syncEngine.lastSentAt,
         );
       } on Exception {
         state = state.copyWith(
@@ -441,6 +442,7 @@ class SyncNotifier extends Notifier<SyncState> {
       clearCurrentFileName: true,
       syncProgress: 100,
       lastSyncAt: DateTime.now(),
+      lastSentAt: _syncEngine.lastSentAt,
       totalUploadedBytes: totalBytes,
       uploadSpeedBps: 0,
     );
