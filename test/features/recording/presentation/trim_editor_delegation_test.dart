@@ -32,6 +32,7 @@ import 'package:oral_collector/features/recording/presentation/trim_editor_scree
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -296,6 +297,16 @@ void main() {
       find.widgetWithText(FilledButton, l10n.trim_savingCut),
     );
     expect(button.onPressed, isNull);
+    expect(
+      tester
+          .widget<RoundButton>(
+            find.byWidgetPredicate(
+              (w) => w is RoundButton && w.semanticLabel == l10n.common_close,
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
     expect(fake._saveCalls, 0);
   });
 }
