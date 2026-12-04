@@ -211,6 +211,9 @@ Path: @/lib/features/recording/presentation/notifiers
     send too (ENG-3158), so the sheet only reports saved when it was. A new
     storyteller goes through `setStoryteller`, and a `failed_conflict` row is
     requeued only after every write, since the upload reads them off the row.
+    A name refused again by that requeued upload answers `titleConflict`, with
+    the typed name kept on the row. A recording with no row on this device
+    answers `failed` when the server is out of reach, and nothing is reloaded.
     `saveDetails` owns the symmetric exit for
     `failed_description` (ENG-354): after the description write it calls
     `resetAndRetry` when the row was parked there, so a lengthened description
