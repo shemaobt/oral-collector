@@ -875,7 +875,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
                         _transportPosition,
                       ),
                     ),
-              divided: state.splitPoints.isNotEmpty,
+              divided: state.countedSplits.isNotEmpty,
               onDivide: state.isSaving ? null : _openDivide,
               onCancelMarking: () => setState(() => _excludeDraft = null),
               onConfirmMarking: state.isSaving ? null : _confirmExcludeRange,

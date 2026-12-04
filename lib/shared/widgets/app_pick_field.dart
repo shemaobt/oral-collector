@@ -20,6 +20,7 @@ class AppPickField extends StatelessWidget {
     this.sign,
     this.semanticLabel,
     this.onCard = false,
+    this.wraps = false,
   });
 
   final String placeholder;
@@ -28,6 +29,7 @@ class AppPickField extends StatelessWidget {
   final Sign? sign;
   final String? semanticLabel;
   final bool onCard;
+  final bool wraps;
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +62,8 @@ class AppPickField extends StatelessWidget {
       ),
       child: Text(
         shown,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+        maxLines: wraps ? null : 1,
+        overflow: wraps ? null : TextOverflow.ellipsis,
         style: theme.textTheme.bodyLarge?.copyWith(
           fontSize: _textSize,
           fontWeight: FontWeight.w500,
