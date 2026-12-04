@@ -806,6 +806,74 @@ void main() {
       expect(find.text(l10nEn.saveForm_whoTold), findsOneWidget);
     });
 
+    testWidgets('one link gives every file the genre and the storyteller', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 3);
+      for (var i = 0; i < 3; i++) {
+        final field = find.byType(TextField).at(i);
+        await tester.ensureVisible(field);
+        await tester.enterText(field, '$told $i');
+        await tester.pump();
+      }
+      await open(tester, l10nEn.import_genreField, 1);
+      await press(tester, genreSquare(l10nEn.genre_poeticSong));
+      await press(tester, find.text(l10nEn.import_done));
+      await chooseCasual(tester, 2);
+      await open(tester, l10nEn.import_toldByField, 0);
+      await press(tester, find.text(l10nEn.storyteller_newOne));
+      await press(tester, find.text('save teller'));
+
+      await press(tester, find.text(l10nEn.import_sameForAll));
+      await chooseNarrative(tester);
+      await press(tester, find.text('Dona Iraci'));
+      await send(tester, 3);
+      await waitFor(tester, 'list');
+
+      expect(
+        uploader.sent.map((m) => [m.genreId, m.subcategoryId, m.storytellerId]),
+        everyElement(['narrative', 'personal', 'iraci']),
+      );
+      expect(uploader.sent.map((m) => m.registerId), [null, null, 'casual']);
+      expect(uploader.sent.map((m) => m.description), [
+        '$told 0',
+        '$told 1',
+        '$told 2',
+      ]);
+    });
+
+    for (final step in ['genre', 'storyteller']) {
+      testWidgets('the link left at the $step window changes no file', (
+        tester,
+      ) async {
+        await dropOnWeb(tester, 2);
+        await open(tester, l10nEn.import_genreField, 0);
+        await press(tester, genreSquare(l10nEn.genre_poeticSong));
+        await press(tester, find.text(l10nEn.import_done));
+        await open(tester, l10nEn.import_toldByField, 0);
+        await press(tester, find.text('Dona Iraci'));
+
+        await press(tester, find.text(l10nEn.import_sameForAll));
+        if (step == 'storyteller') await chooseNarrative(tester);
+        await press(tester, find.bySemanticsLabel(l10nEn.common_close));
+
+        expect(
+          [
+            for (var file = 0; file < 2; file++) ...[
+              fieldReads(tester, l10nEn.import_genreField, file),
+              fieldReads(tester, l10nEn.import_toldByField, file),
+            ],
+          ],
+          [
+            l10nEn.genre_poeticSong,
+            'Dona Iraci',
+            l10nEn.import_chooseLater,
+            l10nEn.import_chooseLater,
+          ],
+        );
+      });
+    }
+
     testWidgets('while sending, the list holds still and shows how far it is', (
       tester,
     ) async {
@@ -828,6 +896,7 @@ void main() {
       expect(find.text('cantiga'), findsOneWidget);
       expect(find.text(l10nEn.import_pickFailed), findsNothing);
       for (final control in [
+        find.text(l10nEn.import_sameForAll),
         for (var i = 0; i < 3; i++) find.text(l10nEn.import_chooseLater).at(i),
       ]) {
         await tester.ensureVisible(control);
