@@ -56,6 +56,19 @@ class FakeProjectCache implements ProjectCache {
   }
 }
 
+class _SlowFirstWrite extends FakeProjectCache {
+  _SlowFirstWrite({super.cached});
+
+  final firstWrite = Completer<void>();
+
+  @override
+  Future<void> write(List<Project> projects, List<Language> languages) async {
+    final first = written == null;
+    written = projects;
+    if (first) await firstWrite.future;
+  }
+}
+
 Project _project(String id) =>
     Project(id: id, name: 'name-$id', languageId: 'lang-$id');
 
@@ -566,4 +579,31 @@ void main() {
     expect(state.projects, isEmpty);
     expect(state.lastFetched, isNull);
   });
+
+  test(
+    "one project's answer landing mid-fetch keeps the fetched list on disk",
+    () async {
+      final cache = _SlowFirstWrite(
+        cached: ProjectCacheSnapshot(
+          projects: [_project('p1')],
+          languages: const [],
+        ),
+      );
+      when(
+        () => repo.listProjects(),
+      ).thenAnswer((_) async => [_project('p1'), _project('p2')]);
+      when(() => repo.listLanguages()).thenAnswer((_) async => []);
+      final container = makeContainer(cache);
+      final notifier = container.read(projectNotifierProvider.notifier);
+      await pumpEventQueue();
+
+      final fetch = notifier.fetchProjects();
+      await pumpEventQueue();
+      final held = notifier.holdFromServer(_project('p1'));
+      cache.firstWrite.complete();
+      await Future.wait([fetch, held]);
+
+      expect(cache.written!.map((p) => p.id), ['p1', 'p2']);
+    },
+  );
 }

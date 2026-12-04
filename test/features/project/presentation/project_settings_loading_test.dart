@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/project/data/project_cache.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
@@ -11,6 +12,7 @@ import 'package:oral_collector/features/project/domain/entities/language.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/domain/entities/project_member.dart';
 import 'package:oral_collector/features/project/domain/entities/project_stats.dart';
+import 'package:oral_collector/features/project/domain/entities/project_update.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
@@ -46,23 +48,31 @@ Project _fromServer(String name) => Project(
 );
 
 class _Repo implements ProjectRepository {
+  String name = 'Held Name';
   Completer<void>? projectGate;
   Completer<void>? membersGate;
 
   @override
   Future<Project> getProject(String id) async {
+    final answer = _fromServer(name);
     await projectGate?.future;
-    return _fromServer(_held.name);
+    return answer;
   }
 
   @override
   Future<ProjectStats> getProjectStats(String projectId) async =>
-      const ProjectStats();
+      throw const ServerException(statusCode: 500);
 
   @override
   Future<List<ProjectMember>> listMembers(String projectId) async {
     await membersGate?.future;
     return const [];
+  }
+
+  @override
+  Future<Project> updateProject(String id, ProjectUpdate update) async {
+    name = update.name ?? name;
+    return _fromServer(name);
   }
 
   @override
@@ -120,6 +130,7 @@ Future<ProviderContainer> _pump(
   WidgetTester tester, {
   bool online = true,
   bool held = true,
+  bool admin = false,
 }) async {
   _cache = _Cache(held ? [_held] : []);
   final container = ProviderContainer(
@@ -128,7 +139,7 @@ Future<ProviderContainer> _pump(
       projectCacheProvider.overrideWithValue(_cache),
       syncNotifierProvider.overrideWith(() => _Sync(online)),
       roleNotifierProvider.overrideWith(_Role.new),
-      isPlatformAdminProvider.overrideWithValue(false),
+      isPlatformAdminProvider.overrideWithValue(admin),
     ],
   );
   addTearDown(container.dispose);
@@ -213,5 +224,48 @@ void main() {
     await _settle(tester);
 
     expect(find.text(_l10n.projectSettings_edit), findsOneWidget);
+  });
+
+  testWidgets("the server's name wins on the page and on the phone", (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    _repo.name = 'Server Name';
+    final container = await _pump(tester);
+
+    expect(find.text('Server Name'), findsOneWidget);
+    expect(find.text('Held Name'), findsNothing);
+    expect(find.text('Kaingang'), findsOneWidget);
+    expect(find.bySemanticsLabel('7'), findsOneWidget);
+    expect(
+      container.read(projectNotifierProvider).projects.single.name,
+      'Server Name',
+    );
+    expect(_cache.projects.single.name, 'Server Name');
+    semantics.dispose();
+  });
+
+  testWidgets('a name saved while the server is asked is not undone', (
+    tester,
+  ) async {
+    final gate = _repo.projectGate = Completer();
+    final container = await _pump(tester, admin: true);
+    _repo.projectGate = null;
+
+    await tester.tap(find.text(_l10n.projectSettings_edit));
+    await _settle(tester);
+    await tester.enterText(find.byType(TextFormField).first, 'Saved Name');
+    await tester.tap(find.text(_l10n.common_save));
+    await _settle(tester);
+    gate.complete();
+    await _settle(tester);
+
+    expect(find.text('Saved Name'), findsOneWidget);
+    expect(
+      container.read(projectNotifierProvider).projects.single.name,
+      'Saved Name',
+    );
+    expect(_cache.projects.single.name, 'Saved Name');
+    await tester.pump(const Duration(seconds: 10));
   });
 }
