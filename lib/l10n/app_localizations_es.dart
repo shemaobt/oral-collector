@@ -2495,25 +2495,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get detail_size => 'Tamaño';
 
   @override
-  String get detail_format => 'Formato';
-
-  @override
-  String get detail_status => 'Estado';
-
-  @override
-  String get detail_upload => 'Subida';
-
-  @override
-  String get detail_uploaded => 'Subido';
-
-  @override
   String get detail_cleaning => 'Limpieza';
-
-  @override
-  String get detail_metadataSync => 'Ediciones';
-
-  @override
-  String get detail_recorded => 'Grabado';
 
   @override
   String get detail_retry => 'Reintentar';
@@ -2522,40 +2504,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get detail_notFlagged => 'No marcado';
 
   @override
-  String get detail_uploadStuck => 'Atascado — toca Reintentar';
-
-  @override
-  String get detail_uploading => 'Subiendo...';
-
-  @override
-  String get detail_maxRetries => 'Máx. de reintentos — toca Reintentar';
-
-  @override
-  String get detail_uploadFailed => 'Subida Fallida';
-
-  @override
-  String get detail_pendingRetried => 'Pendiente (reintentado)';
-
-  @override
-  String get detail_notSynced => 'No sincronizado';
-
-  @override
-  String get action_actions => 'Acciones';
-
-  @override
-  String get action_split => 'Editar';
-
-  @override
   String get action_flagClean => 'Marcar Limpieza';
 
   @override
   String get action_clearFlag => 'Quitar Marca';
-
-  @override
-  String get action_move => 'Mover';
-
-  @override
-  String get action_delete => 'Eliminar';
 
   @override
   String get projectPage_recordings => 'grabaciones';
@@ -3068,12 +3020,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo eliminar. Inténtelo de nuevo.';
 
   @override
-  String get storyteller_noneAssigned => 'Sin narrador asignado';
-
-  @override
-  String get storyteller_unknown => 'Narrador desconocido';
-
-  @override
   String get storyteller_selectHint => 'Elige un narrador';
 
   @override
@@ -3104,12 +3050,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'Nuevo narrador';
-
-  @override
-  String get storyteller_assign => 'Asignar';
-
-  @override
-  String get storyteller_reassign => 'Reasignar';
 
   @override
   String get storyteller_ageValidator => 'Escriba una edad entre 1 y 120.';

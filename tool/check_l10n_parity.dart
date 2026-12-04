@@ -41,7 +41,8 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
   ),
   'import_audioCount': (
     locales: ['es', 'fr'],
-    reason: '"audio(s)" é a palavra espanhola e francesa, e o plural é o mesmo.',
+    reason:
+        '"audio(s)" é a palavra espanhola e francesa, e o plural é o mesmo.',
   ),
   'recordings_missingGenre': (
     locales: ['fr'],
@@ -115,7 +116,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
   ),
 
   // Cognatos e empréstimos.
-  'action_actions': (locales: ['fr'], reason: '"Actions" é a grafia francesa.'),
   'admin_cleaningActions': (
     locales: ['fr'],
     reason: '"Actions" é a grafia francesa.',
@@ -131,10 +131,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     reason: '"Genre" é palavra francesa e empréstimo dicionarizado no KBBI.',
   ),
   'admin_cleaningFormat': (
-    locales: ['fr', 'id'],
-    reason: '"Format" é palavra francesa e empréstimo dicionarizado no KBBI.',
-  ),
-  'detail_format': (
     locales: ['fr', 'id'],
     reason: '"Format" é palavra francesa e empréstimo dicionarizado no KBBI.',
   ),
@@ -191,10 +187,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['es', 'fr', 'pt'],
     reason: '"Normal" é palavra destas três línguas.',
   ),
-  'detail_status': (
-    locales: ['id', 'pt'],
-    reason: '"Status" é dicionarizado em português e está no KBBI.',
-  ),
 
   // Ambíguas, declaradas como tal (ENG-524). Todas em indonésio: o empréstimo
   // já é ortograficamente indonésio, então adaptá-lo como sw e tpi fizeram
@@ -204,12 +196,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     reason:
         'Ambígua: o KBBI registra "register" como termo de linguística '
         '(ragam bahasa). Alternativa nativa: "Ragam".',
-  ),
-  'action_split': (
-    locales: ['id'],
-    reason:
-        'Ambígua: "edit" está no KBBI e é o rótulo padrão nas UIs '
-        'indonésias. Alternativa nativa: "Sunting".',
   ),
   'paraSalvar_when': (
     locales: ['es', 'fr', 'hi', 'id', 'pt', 'sw', 'tpi'],

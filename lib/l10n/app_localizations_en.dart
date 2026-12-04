@@ -2478,25 +2478,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detail_size => 'Size';
 
   @override
-  String get detail_format => 'Format';
-
-  @override
-  String get detail_status => 'Status';
-
-  @override
-  String get detail_upload => 'Upload';
-
-  @override
-  String get detail_uploaded => 'Uploaded';
-
-  @override
   String get detail_cleaning => 'Cleaning';
-
-  @override
-  String get detail_metadataSync => 'Edits';
-
-  @override
-  String get detail_recorded => 'Recorded';
 
   @override
   String get detail_retry => 'Retry';
@@ -2505,40 +2487,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detail_notFlagged => 'Not flagged';
 
   @override
-  String get detail_uploadStuck => 'Stuck — tap Retry';
-
-  @override
-  String get detail_uploading => 'Uploading...';
-
-  @override
-  String get detail_maxRetries => 'Max retries — tap Retry';
-
-  @override
-  String get detail_uploadFailed => 'Upload Failed';
-
-  @override
-  String get detail_pendingRetried => 'Pending (retried)';
-
-  @override
-  String get detail_notSynced => 'Not synced';
-
-  @override
-  String get action_actions => 'Actions';
-
-  @override
-  String get action_split => 'Edit';
-
-  @override
   String get action_flagClean => 'Flag Clean';
 
   @override
   String get action_clearFlag => 'Clear Flag';
-
-  @override
-  String get action_move => 'Move';
-
-  @override
-  String get action_delete => 'Delete';
 
   @override
   String get projectPage_recordings => 'recordings';
@@ -3045,12 +2997,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyteller_deleteFailed => 'Could not delete. Try again.';
 
   @override
-  String get storyteller_noneAssigned => 'No storyteller assigned';
-
-  @override
-  String get storyteller_unknown => 'Unknown storyteller';
-
-  @override
   String get storyteller_selectHint => 'Pick a storyteller';
 
   @override
@@ -3081,12 +3027,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'New storyteller';
-
-  @override
-  String get storyteller_assign => 'Assign';
-
-  @override
-  String get storyteller_reassign => 'Reassign';
 
   @override
   String get storyteller_ageValidator => 'Write an age between 1 and 120.';

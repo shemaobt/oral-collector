@@ -4070,47 +4070,11 @@ abstract class AppLocalizations {
   /// **'Size'**
   String get detail_size;
 
-  /// No description provided for @detail_format.
-  ///
-  /// In en, this message translates to:
-  /// **'Format'**
-  String get detail_format;
-
-  /// No description provided for @detail_status.
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get detail_status;
-
-  /// No description provided for @detail_upload.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload'**
-  String get detail_upload;
-
-  /// No description provided for @detail_uploaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploaded'**
-  String get detail_uploaded;
-
   /// No description provided for @detail_cleaning.
   ///
   /// In en, this message translates to:
   /// **'Cleaning'**
   String get detail_cleaning;
-
-  /// Label of the detail screen's status row for the metadata outbox (ENG-405). Names the axis, not the state — the state is the row's value. Kept distinct from detail_upload because a recording can be fully uploaded and still owe an edit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edits'**
-  String get detail_metadataSync;
-
-  /// No description provided for @detail_recorded.
-  ///
-  /// In en, this message translates to:
-  /// **'Recorded'**
-  String get detail_recorded;
 
   /// No description provided for @detail_retry.
   ///
@@ -4124,54 +4088,6 @@ abstract class AppLocalizations {
   /// **'Not flagged'**
   String get detail_notFlagged;
 
-  /// No description provided for @detail_uploadStuck.
-  ///
-  /// In en, this message translates to:
-  /// **'Stuck — tap Retry'**
-  String get detail_uploadStuck;
-
-  /// No description provided for @detail_uploading.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploading...'**
-  String get detail_uploading;
-
-  /// No description provided for @detail_maxRetries.
-  ///
-  /// In en, this message translates to:
-  /// **'Max retries — tap Retry'**
-  String get detail_maxRetries;
-
-  /// No description provided for @detail_uploadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload Failed'**
-  String get detail_uploadFailed;
-
-  /// No description provided for @detail_pendingRetried.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending (retried)'**
-  String get detail_pendingRetried;
-
-  /// No description provided for @detail_notSynced.
-  ///
-  /// In en, this message translates to:
-  /// **'Not synced'**
-  String get detail_notSynced;
-
-  /// No description provided for @action_actions.
-  ///
-  /// In en, this message translates to:
-  /// **'Actions'**
-  String get action_actions;
-
-  /// No description provided for @action_split.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get action_split;
-
   /// No description provided for @action_flagClean.
   ///
   /// In en, this message translates to:
@@ -4183,18 +4099,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear Flag'**
   String get action_clearFlag;
-
-  /// No description provided for @action_move.
-  ///
-  /// In en, this message translates to:
-  /// **'Move'**
-  String get action_move;
-
-  /// No description provided for @action_delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get action_delete;
 
   /// No description provided for @projectPage_recordings.
   ///
@@ -5072,18 +4976,6 @@ abstract class AppLocalizations {
   /// **'Could not delete. Try again.'**
   String get storyteller_deleteFailed;
 
-  /// No description provided for @storyteller_noneAssigned.
-  ///
-  /// In en, this message translates to:
-  /// **'No storyteller assigned'**
-  String get storyteller_noneAssigned;
-
-  /// No description provided for @storyteller_unknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown storyteller'**
-  String get storyteller_unknown;
-
   /// No description provided for @storyteller_selectHint.
   ///
   /// In en, this message translates to:
@@ -5143,18 +5035,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New storyteller'**
   String get storyteller_newOne;
-
-  /// No description provided for @storyteller_assign.
-  ///
-  /// In en, this message translates to:
-  /// **'Assign'**
-  String get storyteller_assign;
-
-  /// No description provided for @storyteller_reassign.
-  ///
-  /// In en, this message translates to:
-  /// **'Reassign'**
-  String get storyteller_reassign;
 
   /// No description provided for @storyteller_ageValidator.
   ///

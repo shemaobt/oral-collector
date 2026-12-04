@@ -2517,25 +2517,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detail_size => 'Taille';
 
   @override
-  String get detail_format => 'Format';
-
-  @override
-  String get detail_status => 'Statut';
-
-  @override
-  String get detail_upload => 'Téléversement';
-
-  @override
-  String get detail_uploaded => 'Téléversé';
-
-  @override
   String get detail_cleaning => 'Nettoyage';
-
-  @override
-  String get detail_metadataSync => 'Modifications';
-
-  @override
-  String get detail_recorded => 'Enregistré';
 
   @override
   String get detail_retry => 'Réessayer';
@@ -2544,40 +2526,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detail_notFlagged => 'Non signalé';
 
   @override
-  String get detail_uploadStuck => 'Bloqué — appuyez sur Réessayer';
-
-  @override
-  String get detail_uploading => 'Téléversement...';
-
-  @override
-  String get detail_maxRetries => 'Max. de tentatives — appuyez sur Réessayer';
-
-  @override
-  String get detail_uploadFailed => 'Échec du Téléversement';
-
-  @override
-  String get detail_pendingRetried => 'En attente (réessayé)';
-
-  @override
-  String get detail_notSynced => 'Non synchronisé';
-
-  @override
-  String get action_actions => 'Actions';
-
-  @override
-  String get action_split => 'Modifier';
-
-  @override
   String get action_flagClean => 'Signaler Nettoyage';
 
   @override
   String get action_clearFlag => 'Retirer le Signalement';
-
-  @override
-  String get action_move => 'Déplacer';
-
-  @override
-  String get action_delete => 'Supprimer';
 
   @override
   String get projectPage_recordings => 'enregistrements';
@@ -3093,12 +3045,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyteller_deleteFailed => 'Suppression impossible. Réessayez.';
 
   @override
-  String get storyteller_noneAssigned => 'Aucun narrateur attribué';
-
-  @override
-  String get storyteller_unknown => 'Narrateur inconnu';
-
-  @override
   String get storyteller_selectHint => 'Choisissez un narrateur';
 
   @override
@@ -3129,12 +3075,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'Nouveau narrateur';
-
-  @override
-  String get storyteller_assign => 'Attribuer';
-
-  @override
-  String get storyteller_reassign => 'Réattribuer';
 
   @override
   String get storyteller_ageValidator => 'Écrivez un âge entre 1 et 120.';

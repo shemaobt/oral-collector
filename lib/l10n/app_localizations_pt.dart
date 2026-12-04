@@ -2490,25 +2490,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get detail_size => 'Tamanho';
 
   @override
-  String get detail_format => 'Formato';
-
-  @override
-  String get detail_status => 'Status';
-
-  @override
-  String get detail_upload => 'Envio';
-
-  @override
-  String get detail_uploaded => 'Enviado';
-
-  @override
   String get detail_cleaning => 'Limpeza';
-
-  @override
-  String get detail_metadataSync => 'Edições';
-
-  @override
-  String get detail_recorded => 'Gravado';
 
   @override
   String get detail_retry => 'Tentar novamente';
@@ -2517,41 +2499,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get detail_notFlagged => 'Não marcado';
 
   @override
-  String get detail_uploadStuck => 'Travado — toque em Tentar novamente';
-
-  @override
-  String get detail_uploading => 'Enviando...';
-
-  @override
-  String get detail_maxRetries =>
-      'Máx. de tentativas — toque em Tentar novamente';
-
-  @override
-  String get detail_uploadFailed => 'Falha no Envio';
-
-  @override
-  String get detail_pendingRetried => 'Pendente (tentado novamente)';
-
-  @override
-  String get detail_notSynced => 'Não sincronizado';
-
-  @override
-  String get action_actions => 'Ações';
-
-  @override
-  String get action_split => 'Editar';
-
-  @override
   String get action_flagClean => 'Marcar para Limpeza';
 
   @override
   String get action_clearFlag => 'Remover Marcação';
-
-  @override
-  String get action_move => 'Mover';
-
-  @override
-  String get action_delete => 'Excluir';
 
   @override
   String get projectPage_recordings => 'gravações';
@@ -3059,12 +3010,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyteller_deleteFailed => 'Não deu para excluir. Tente de novo.';
 
   @override
-  String get storyteller_noneAssigned => 'Nenhum narrador atribuído';
-
-  @override
-  String get storyteller_unknown => 'Narrador desconhecido';
-
-  @override
   String get storyteller_selectHint => 'Escolha um narrador';
 
   @override
@@ -3095,12 +3040,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'Novo narrador';
-
-  @override
-  String get storyteller_assign => 'Atribuir';
-
-  @override
-  String get storyteller_reassign => 'Reatribuir';
 
   @override
   String get storyteller_ageValidator => 'Escreva uma idade entre 1 e 120.';

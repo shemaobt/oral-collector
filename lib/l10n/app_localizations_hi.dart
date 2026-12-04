@@ -2474,25 +2474,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get detail_size => 'आकार';
 
   @override
-  String get detail_format => 'प्रारूप';
-
-  @override
-  String get detail_status => 'स्थिति';
-
-  @override
-  String get detail_upload => 'अपलोड';
-
-  @override
-  String get detail_uploaded => 'अपलोड हो गया';
-
-  @override
   String get detail_cleaning => 'सफ़ाई';
-
-  @override
-  String get detail_metadataSync => 'संपादन';
-
-  @override
-  String get detail_recorded => 'रिकॉर्ड किया गया';
 
   @override
   String get detail_retry => 'पुनः प्रयास';
@@ -2501,40 +2483,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get detail_notFlagged => 'चिह्नित नहीं';
 
   @override
-  String get detail_uploadStuck => 'अटका हुआ — पुनः प्रयास टैप करें';
-
-  @override
-  String get detail_uploading => 'अपलोड हो रहा है...';
-
-  @override
-  String get detail_maxRetries => 'अधिकतम प्रयास — पुनः प्रयास टैप करें';
-
-  @override
-  String get detail_uploadFailed => 'अपलोड विफल';
-
-  @override
-  String get detail_pendingRetried => 'लंबित (पुनः प्रयास किया गया)';
-
-  @override
-  String get detail_notSynced => 'सिंक नहीं हुआ';
-
-  @override
-  String get action_actions => 'कार्रवाइयाँ';
-
-  @override
-  String get action_split => 'संपादित करें';
-
-  @override
   String get action_flagClean => 'सफ़ाई चिह्नित करें';
 
   @override
   String get action_clearFlag => 'चिह्न हटाएँ';
-
-  @override
-  String get action_move => 'स्थानांतरित करें';
-
-  @override
-  String get action_delete => 'हटाएँ';
 
   @override
   String get projectPage_recordings => 'रिकॉर्डिंग';
@@ -3043,12 +2995,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'हटाया नहीं जा सका। फिर से कोशिश करें।';
 
   @override
-  String get storyteller_noneAssigned => 'कोई कथाकार नहीं सौंपा गया';
-
-  @override
-  String get storyteller_unknown => 'अज्ञात कथाकार';
-
-  @override
   String get storyteller_selectHint => 'कथाकार चुनें';
 
   @override
@@ -3079,12 +3025,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'नया कथावाचक';
-
-  @override
-  String get storyteller_assign => 'असाइन करें';
-
-  @override
-  String get storyteller_reassign => 'पुनः असाइन करें';
 
   @override
   String get storyteller_ageValidator => '1 और 120 के बीच आयु लिखें।';

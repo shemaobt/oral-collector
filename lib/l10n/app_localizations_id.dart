@@ -2462,25 +2462,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get detail_size => 'Ukuran';
 
   @override
-  String get detail_format => 'Format';
-
-  @override
-  String get detail_status => 'Status';
-
-  @override
-  String get detail_upload => 'Unggah';
-
-  @override
-  String get detail_uploaded => 'Diunggah';
-
-  @override
   String get detail_cleaning => 'Pembersihan';
-
-  @override
-  String get detail_metadataSync => 'Suntingan';
-
-  @override
-  String get detail_recorded => 'Direkam';
 
   @override
   String get detail_retry => 'Coba lagi';
@@ -2489,40 +2471,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get detail_notFlagged => 'Tidak ditandai';
 
   @override
-  String get detail_uploadStuck => 'Macet — ketuk Coba lagi';
-
-  @override
-  String get detail_uploading => 'Mengunggah...';
-
-  @override
-  String get detail_maxRetries => 'Maks percobaan — ketuk Coba lagi';
-
-  @override
-  String get detail_uploadFailed => 'Unggahan Gagal';
-
-  @override
-  String get detail_pendingRetried => 'Tertunda (dicoba lagi)';
-
-  @override
-  String get detail_notSynced => 'Belum disinkronkan';
-
-  @override
-  String get action_actions => 'Tindakan';
-
-  @override
-  String get action_split => 'Edit';
-
-  @override
   String get action_flagClean => 'Tandai Bersihkan';
 
   @override
   String get action_clearFlag => 'Hapus Tanda';
-
-  @override
-  String get action_move => 'Pindahkan';
-
-  @override
-  String get action_delete => 'Hapus';
 
   @override
   String get projectPage_recordings => 'rekaman';
@@ -3030,12 +2982,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_deleteFailed => 'Tidak bisa menghapus. Coba lagi.';
 
   @override
-  String get storyteller_noneAssigned => 'Tidak ada pencerita yang ditetapkan';
-
-  @override
-  String get storyteller_unknown => 'Pencerita tidak diketahui';
-
-  @override
   String get storyteller_selectHint => 'Pilih pencerita';
 
   @override
@@ -3067,12 +3013,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'Narator baru';
-
-  @override
-  String get storyteller_assign => 'Tetapkan';
-
-  @override
-  String get storyteller_reassign => 'Tetapkan ulang';
 
   @override
   String get storyteller_ageValidator => 'Tulis usia antara 1 dan 120.';

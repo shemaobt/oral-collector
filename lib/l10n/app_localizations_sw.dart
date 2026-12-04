@@ -2476,25 +2476,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get detail_size => 'Ukubwa';
 
   @override
-  String get detail_format => 'Muundo';
-
-  @override
-  String get detail_status => 'Hali';
-
-  @override
-  String get detail_upload => 'Pakia';
-
-  @override
-  String get detail_uploaded => 'Imepakiwa';
-
-  @override
   String get detail_cleaning => 'Usafishaji';
-
-  @override
-  String get detail_metadataSync => 'Uhariri';
-
-  @override
-  String get detail_recorded => 'Imerekodwa';
 
   @override
   String get detail_retry => 'Jaribu tena';
@@ -2503,40 +2485,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get detail_notFlagged => 'Haijawekwa alama';
 
   @override
-  String get detail_uploadStuck => 'Imekwama — gusa Jaribu tena';
-
-  @override
-  String get detail_uploading => 'Inapakia...';
-
-  @override
-  String get detail_maxRetries => 'Majaribio yamekwisha — gusa Jaribu tena';
-
-  @override
-  String get detail_uploadFailed => 'Upakiaji Umeshindwa';
-
-  @override
-  String get detail_pendingRetried => 'Inasubiri (imejaribiwa tena)';
-
-  @override
-  String get detail_notSynced => 'Haijasawazishwa';
-
-  @override
-  String get action_actions => 'Vitendo';
-
-  @override
-  String get action_split => 'Hariri';
-
-  @override
   String get action_flagClean => 'Weka Alama Usafishaji';
 
   @override
   String get action_clearFlag => 'Ondoa Alama';
-
-  @override
-  String get action_move => 'Hamisha';
-
-  @override
-  String get action_delete => 'Futa';
 
   @override
   String get projectPage_recordings => 'rekodi';
@@ -3042,12 +2994,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_deleteFailed => 'Imeshindwa kufuta. Jaribu tena.';
 
   @override
-  String get storyteller_noneAssigned => 'Hakuna msimulizi aliyepangwa';
-
-  @override
-  String get storyteller_unknown => 'Msimulizi asiyejulikana';
-
-  @override
   String get storyteller_selectHint => 'Chagua msimulizi';
 
   @override
@@ -3078,12 +3024,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'Msimulizi mpya';
-
-  @override
-  String get storyteller_assign => 'Mpangie';
-
-  @override
-  String get storyteller_reassign => 'Mpangie upya';
 
   @override
   String get storyteller_ageValidator => 'Andika umri kati ya 1 na 120.';

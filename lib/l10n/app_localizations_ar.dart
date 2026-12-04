@@ -2524,25 +2524,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get detail_size => 'الحجم';
 
   @override
-  String get detail_format => 'الصيغة';
-
-  @override
-  String get detail_status => 'الحالة';
-
-  @override
-  String get detail_upload => 'الرفع';
-
-  @override
-  String get detail_uploaded => 'تم الرفع';
-
-  @override
   String get detail_cleaning => 'التنظيف';
-
-  @override
-  String get detail_metadataSync => 'التعديلات';
-
-  @override
-  String get detail_recorded => 'تاريخ التسجيل';
 
   @override
   String get detail_retry => 'إعادة المحاولة';
@@ -2551,40 +2533,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get detail_notFlagged => 'غير مُعلّم';
 
   @override
-  String get detail_uploadStuck => 'متوقف — انقر إعادة المحاولة';
-
-  @override
-  String get detail_uploading => 'جارٍ الرفع...';
-
-  @override
-  String get detail_maxRetries => 'أقصى محاولات — انقر إعادة المحاولة';
-
-  @override
-  String get detail_uploadFailed => 'فشل الرفع';
-
-  @override
-  String get detail_pendingRetried => 'قيد الانتظار (أُعيدت المحاولة)';
-
-  @override
-  String get detail_notSynced => 'غير مُزامن';
-
-  @override
-  String get action_actions => 'الإجراءات';
-
-  @override
-  String get action_split => 'تحرير';
-
-  @override
   String get action_flagClean => 'تعليم للتنظيف';
 
   @override
   String get action_clearFlag => 'إزالة التعليم';
-
-  @override
-  String get action_move => 'نقل';
-
-  @override
-  String get action_delete => 'حذف';
 
   @override
   String get projectPage_recordings => 'تسجيلات';
@@ -3087,12 +3039,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_deleteFailed => 'تعذّر الحذف. حاول مرة أخرى.';
 
   @override
-  String get storyteller_noneAssigned => 'لم يُعيَّن راوٍ';
-
-  @override
-  String get storyteller_unknown => 'راوٍ غير معروف';
-
-  @override
   String get storyteller_selectHint => 'اختر راويًا';
 
   @override
@@ -3123,12 +3069,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'راوٍ جديد';
-
-  @override
-  String get storyteller_assign => 'تعيين';
-
-  @override
-  String get storyteller_reassign => 'إعادة التعيين';
 
   @override
   String get storyteller_ageValidator => 'اكتب عمرًا بين 1 و120.';

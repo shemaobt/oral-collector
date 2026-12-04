@@ -2454,25 +2454,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get detail_size => 'Sais';
 
   @override
-  String get detail_format => 'Fomet';
-
-  @override
-  String get detail_status => 'Stetas';
-
-  @override
-  String get detail_upload => 'Salim i go antap';
-
-  @override
-  String get detail_uploaded => 'Go antap pinis';
-
-  @override
   String get detail_cleaning => 'Klining';
-
-  @override
-  String get detail_metadataSync => 'Ol senis';
-
-  @override
-  String get detail_recorded => 'Rekodim long';
 
   @override
   String get detail_retry => 'Traim gen';
@@ -2481,40 +2463,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get detail_notFlagged => 'I no makim';
 
   @override
-  String get detail_uploadStuck => 'I pas — presim Traim gen';
-
-  @override
-  String get detail_uploading => 'I go antap...';
-
-  @override
-  String get detail_maxRetries => 'Maks traim — presim Traim gen';
-
-  @override
-  String get detail_uploadFailed => 'Salim i go antap i pundaun';
-
-  @override
-  String get detail_pendingRetried => 'I wet (traim gen pinis)';
-
-  @override
-  String get detail_notSynced => 'I no singk yet';
-
-  @override
-  String get action_actions => 'Ol Aksen';
-
-  @override
-  String get action_split => 'Stretim';
-
-  @override
   String get action_flagClean => 'Makim Klinim';
 
   @override
   String get action_clearFlag => 'Rausim Makim';
-
-  @override
-  String get action_move => 'Muvim';
-
-  @override
-  String get action_delete => 'Rausim';
 
   @override
   String get projectPage_recordings => 'rekording';
@@ -3020,12 +2972,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_deleteFailed => 'I no inap rausim. Traim gen.';
 
   @override
-  String get storyteller_noneAssigned => 'I no gat stori man i stap';
-
-  @override
-  String get storyteller_unknown => 'Stori man yumi no save';
-
-  @override
   String get storyteller_selectHint => 'Makim wanpela stori man';
 
   @override
@@ -3056,12 +3002,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'Nupela man bilong stori';
-
-  @override
-  String get storyteller_assign => 'Makim';
-
-  @override
-  String get storyteller_reassign => 'Makim gen';
 
   @override
   String get storyteller_ageValidator => 'Raitim krismas namel long 1 na 120.';
