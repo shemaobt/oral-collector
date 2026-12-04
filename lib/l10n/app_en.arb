@@ -1732,6 +1732,8 @@
   "error_downloadFailed": "Download failed.",
   "projectSettings_offlineTitle": "You are offline",
   "projectSettings_offlineDescription": "Project details can't be loaded without an internet connection. They will load automatically when you reconnect.",
+  "projectSettings_noInternet": "No internet",
+  "projectSettings_noInternetDescription": "The project opens when the internet is back.",
   "recording_noAudioAvailable": "No audio available",
   "recording_noPendingUploads": "No pending uploads",
   "recording_uploadQueue": "Upload Queue",

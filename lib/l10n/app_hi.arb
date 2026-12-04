@@ -993,6 +993,8 @@
   "a11y_minimapScrubber": "ऑडियो का अवलोकन। किसी स्थान पर जाने के लिए टैप करें या खींचें।",
   "projectSettings_offlineTitle": "आप ऑफ़लाइन हैं",
   "projectSettings_offlineDescription": "इंटरनेट कनेक्शन के बिना प्रोजेक्ट विवरण लोड नहीं हो सकते। पुनः कनेक्ट होने पर वे स्वचालित रूप से लोड हो जाएंगे।",
+  "projectSettings_noInternet": "इंटरनेट नहीं है",
+  "projectSettings_noInternetDescription": "इंटरनेट वापस आने पर प्रोजेक्ट खुलेगा।",
   "recording_noAudioAvailable": "कोई ऑडियो उपलब्ध नहीं है",
   "recording_noPendingUploads": "कोई लंबित अपलोड नहीं",
   "recording_uploadQueue": "अपलोड कतार",

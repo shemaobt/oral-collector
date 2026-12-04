@@ -993,6 +993,8 @@
   "a11y_minimapScrubber": "نظرة عامة على الصوت. انقر أو اسحب للانتقال إلى موضع.",
   "projectSettings_offlineTitle": "أنت غير متصل",
   "projectSettings_offlineDescription": "لا يمكن تحميل تفاصيل المشروع بدون اتصال بالإنترنت. ستُحمَّل تلقائيًا عند إعادة الاتصال.",
+  "projectSettings_noInternet": "لا يوجد إنترنت",
+  "projectSettings_noInternetDescription": "يُفتح المشروع عندما يعود الإنترنت.",
   "recording_noAudioAvailable": "لا يوجد صوت متاح",
   "recording_noPendingUploads": "لا توجد عمليات رفع معلقة",
   "recording_uploadQueue": "قائمة انتظار الرفع",

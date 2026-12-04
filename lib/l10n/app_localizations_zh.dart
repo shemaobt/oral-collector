@@ -3136,6 +3136,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '没有互联网连接无法加载项目详情。重新连接后会自动加载。';
 
   @override
+  String get projectSettings_noInternet => '没有网络';
+
+  @override
+  String get projectSettings_noInternetDescription => '网络恢复后项目就会打开。';
+
+  @override
   String get recording_noAudioAvailable => '没有可用的音频';
 
   @override

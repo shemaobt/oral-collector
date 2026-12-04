@@ -3286,6 +3286,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'इंटरनेट कनेक्शन के बिना प्रोजेक्ट विवरण लोड नहीं हो सकते। पुनः कनेक्ट होने पर वे स्वचालित रूप से लोड हो जाएंगे।';
 
   @override
+  String get projectSettings_noInternet => 'इंटरनेट नहीं है';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      'इंटरनेट वापस आने पर प्रोजेक्ट खुलेगा।';
+
+  @override
   String get recording_noAudioAvailable => 'कोई ऑडियो उपलब्ध नहीं है';
 
   @override

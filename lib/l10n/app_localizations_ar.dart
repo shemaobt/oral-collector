@@ -3332,6 +3332,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن تحميل تفاصيل المشروع بدون اتصال بالإنترنت. ستُحمَّل تلقائيًا عند إعادة الاتصال.';
 
   @override
+  String get projectSettings_noInternet => 'لا يوجد إنترنت';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      'يُفتح المشروع عندما يعود الإنترنت.';
+
+  @override
   String get recording_noAudioAvailable => 'لا يوجد صوت متاح';
 
   @override

@@ -3274,6 +3274,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Detail proyek tidak dapat dimuat tanpa koneksi internet. Akan dimuat secara otomatis saat Anda terhubung kembali.';
 
   @override
+  String get projectSettings_noInternet => 'Tidak ada internet';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      'Proyek terbuka saat internet kembali.';
+
+  @override
   String get recording_noAudioAvailable => 'Tidak ada audio tersedia';
 
   @override
