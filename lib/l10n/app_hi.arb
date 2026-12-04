@@ -316,6 +316,7 @@
   "recordings_retryFailed": "अपलोड को फिर से कतार में नहीं डाला जा सका",
   "trim_title": "रिकॉर्डिंग संपादित करें",
   "trim_notFound": "रिकॉर्डिंग नहीं मिली",
+  "trim_opening": "ऑडियो खुल रहा है",
   "trim_audioUrlNotAvailable": "इस रिकॉर्डिंग के लिए ऑडियो URL उपलब्ध नहीं है।",
   "trim_localNotAvailable": "स्थानीय ऑडियो फ़ाइल उपलब्ध नहीं है। पहले रिकॉर्डिंग डाउनलोड करें।",
   "trim_atLeastOneSegment": "कम से कम एक खंड रखना आवश्यक है",

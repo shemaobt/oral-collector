@@ -1089,6 +1089,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_notFound => 'Enregistrement introuvable';
 
   @override
+  String get trim_opening => 'Ouverture de l\'audio';
+
+  @override
   String get trim_audioUrlNotAvailable =>
       'URL audio non disponible pour cet enregistrement.';
 

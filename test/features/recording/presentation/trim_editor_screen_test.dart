@@ -41,6 +41,7 @@ import 'package:oral_collector/features/recording/presentation/trim_editor_scree
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
+import 'package:oral_collector/shared/widgets/clay_bar.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -177,17 +178,21 @@ void main() {
     }
   }
 
-  testWidgets('shows a spinner while the load is in flight', (tester) async {
-    // Empty local repo -> the screen falls through to the server fetch, which
-    // we hold open to observe the loading state, then release so no future is
-    // left dangling at teardown.
+  testWidgets('while the audio opens, three short bars of 22, 28 and 18% '
+      'spread to the ends', (tester) async {
     final gate = Completer<ServerRecording>();
-    final api = _FakeApiRepo((_) => gate.future);
-    await pumpScreen(tester, api: api);
+    await pumpScreen(tester, api: _FakeApiRepo((_) => gate.future));
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text(l10n.trim_notFound), findsNothing);
+    expect(find.bySemanticsLabel(l10n.trim_opening), findsOneWidget);
+    final bars = find.byType(ClayBar);
+    final across = tester.getRect(bars.at(0));
+    final short = [for (var i = 1; i < 4; i++) tester.getRect(bars.at(i))];
+    for (final (i, share) in [0.22, 0.28, 0.18].indexed) {
+      expect(short[i].width, closeTo(across.width * share, 0.5));
+    }
+    expect(short.first.left, closeTo(across.left, 0.5));
+    expect(short.last.right, closeTo(across.right, 0.5));
 
     gate.completeError(const ValidationException(statusCode: 404));
     await settleLoad(tester);

@@ -337,6 +337,7 @@
   "recordings_retryFailed": "无法将上传重新加入队列",
   "trim_title": "编辑录音",
   "trim_notFound": "未找到录音",
+  "trim_opening": "正在打开音频",
   "trim_audioUrlNotAvailable": "此录音的音频 URL 不可用。",
   "trim_localNotAvailable": "本地音频文件不可用。请先下载录音。",
   "trim_atLeastOneSegment": "至少需要保留一个片段",
