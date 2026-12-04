@@ -2000,6 +2000,18 @@ abstract class AppLocalizations {
   /// **'Could not open this recording\'s audio.'**
   String get trim_openFailed;
 
+  /// No description provided for @trim_saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get trim_saving;
+
+  /// No description provided for @trim_savingCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving the cut'**
+  String get trim_savingCut;
+
   /// No description provided for @trim_audioUrlNotAvailable.
   ///
   /// In en, this message translates to:

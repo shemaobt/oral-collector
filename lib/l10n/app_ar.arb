@@ -328,6 +328,8 @@
   "trim_notFound": "التسجيل غير موجود",
   "trim_opening": "جارٍ فتح الصوت",
   "trim_openFailed": "تعذّر فتح صوت هذا التسجيل.",
+  "trim_saving": "جارٍ الحفظ",
+  "trim_savingCut": "جارٍ حفظ القص",
   "trim_audioUrlNotAvailable": "رابط الصوت غير متاح لهذا التسجيل.",
   "trim_localNotAvailable": "ملف الصوت المحلي غير متاح. قم بتحميل التسجيل أولاً.",
   "trim_atLeastOneSegment": "يجب الاحتفاظ بمقطع واحد على الأقل",

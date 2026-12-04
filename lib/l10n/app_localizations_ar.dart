@@ -1104,6 +1104,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_openFailed => 'تعذّر فتح صوت هذا التسجيل.';
 
   @override
+  String get trim_saving => 'جارٍ الحفظ';
+
+  @override
+  String get trim_savingCut => 'جارٍ حفظ القص';
+
+  @override
   String get trim_audioUrlNotAvailable => 'رابط الصوت غير متاح لهذا التسجيل.';
 
   @override

@@ -284,16 +284,17 @@ void main() {
   });
 
   testWidgets('while saving, the action button is disabled and shows the '
-      'splitting label', (tester) async {
+      'saving label', (tester) async {
     final fake = _FakeTrimEditorNotifier(
       recording: recording,
       outcome: const TrimSaveAborted(),
       isSaving: true,
     );
-    await pump(tester, fake);
+    await pump(tester, fake, isWeb: false);
 
-    expect(find.text(l10n.trim_splitting), findsOneWidget);
-    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, l10n.trim_savingCut),
+    );
     expect(button.onPressed, isNull);
     expect(fake._saveCalls, 0);
   });
