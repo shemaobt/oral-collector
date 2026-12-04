@@ -569,6 +569,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get projectSettings_teamEmpty => 'I no gat man yet long tim.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'Nogat intanet. Tim bai kamap taim yu konek.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'I no inap lodim tim.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (yu)';
   }
@@ -1332,6 +1339,89 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_undoLastDivision => 'Rausim las bruk';
 
   @override
+  String get trim_partsTitle => 'Ol hap';
+
+  @override
+  String get trim_partsBack => 'Go bek long ol bruk';
+
+  @override
+  String get trim_partsLead =>
+      'Olgeta hap i kamap wanpela rekoding. Presim wanpela long harim o senisim.';
+
+  @override
+  String get trim_partSameAsRecording => 'Wankain olsem rekoding';
+
+  @override
+  String get trim_partTakenOut => 'Rausim pinis: i no kamap rekoding';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sevim $count hap',
+      one: 'Sevim 1 hap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Brukim i go long $count rekoding?',
+      one: 'Brukim i go long 1 rekoding?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Orijinel rekoding i go na $count hap i stap, wanwan olsem rekoding. Yu no inap tanim bek.',
+      one:
+          'Orijinel rekoding i go na hap i stap olsem wanpela rekoding. Yu no inap tanim bek.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Orijinel rekoding i go na $count hap i stap, wanwan olsem rekoding.',
+      one: 'Orijinel rekoding i go na hap i stap olsem wanpela rekoding.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Ol hap yu rausim i lus olgeta.',
+      one: 'Hap yu rausim i lus olgeta.',
+    );
+    return '$_temp0 $_temp1 Yu no inap tanim bek.';
+  }
+
+  @override
+  String get trim_divide => 'Brukim';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Brukim i go long $count rekoding',
+      one: 'Brukim i go long 1 rekoding',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Stat bilong hap';
 
   @override
@@ -1551,6 +1641,89 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'Pulim ol audio i kam hia';
+
+  @override
+  String get import_needsDescription =>
+      'Olgeta audio i mas i gat stori bilong en pastaim long salim.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio long salim',
+      one: '1 audio long salim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Rausim $name long lis';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'Dispela audio i toktok long wanem, long 20 leta o moa';
+
+  @override
+  String get import_genreField => 'Kain na liklik kain';
+
+  @override
+  String get import_speechField => 'Tok i bin olsem wanem';
+
+  @override
+  String get import_toldByField => 'Husat i stori';
+
+  @override
+  String get import_chooseLater => 'Makim bihain';
+
+  @override
+  String get import_dropMore => 'Pulim moa audio i kam hia';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio',
+      one: '1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Olgeta audio i mas i gat stori bilong en. Sapos i no gat kain, liklik kain, tok i bin olsem wanem o husat i stori, audio i go antap na i stap long «I no pinis» inap yu pinisim. Taim yu presim «Salim», ol audio i go antap kwiktaim.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salim $count audio',
+      one: 'Salim 1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Raitim dispela audio i toktok long wanem, long 20 leta o moa.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio i no gat stori bilong en.',
+      one: '1 audio i no gat stori bilong en.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'Muvim Kategori';
 
   @override
@@ -1605,9 +1778,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_photoFailed => 'I no inap senisim piksa. Traim gen.';
 
   @override
-  String get profile_syncStorage => 'Singk na Storis';
-
-  @override
   String get profile_about => 'Tok piksa';
 
   @override
@@ -1641,15 +1811,20 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_deleteAccount => 'Rausim akaun';
 
   @override
-  String get profile_deleteAccountConfirm => 'Orait Long Rausim';
+  String get profile_deleteAccountTitle => 'Rausim akaun bilong yu?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'I no inap rausim akaun. Traim gen.';
 
   @override
   String get profile_deleteAccountWarning =>
       'Dispela samting i stap oltaim na yu no inap senisim bek. Akaun bilong yu bai lus, tasol ol rekoding yu bin salim bai stap yet long ol projek bilong tok ples.';
 
   @override
-  String get profile_typeDelete =>
-      'Taitim DELETE bilong orait long rausim akaun:';
+  String profile_typeDelete(String word) {
+    return 'Taitim $word bilong orait';
+  }
 
   @override
   String get profile_clearCacheTitle => 'Mekim spes?';
@@ -1707,27 +1882,8 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_language => 'Tokples';
 
   @override
-  String get profile_online => 'Onlain';
-
-  @override
-  String get profile_offline => 'Oflain';
-
-  @override
   String profile_lastSync(String time) {
     return 'Las singk: $time';
-  }
-
-  @override
-  String get profile_neverSynced => 'I no singk yet';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count i wet';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return 'Singkim... $percent%';
   }
 
   @override
@@ -1763,14 +1919,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_wifiOnly => 'Salim long Wi-Fi tasol';
 
   @override
-  String get profile_wifiOnlySubtitle => 'No ken salim long mobal data';
-
-  @override
   String get profile_autoRemove => 'Rausim long masin ol samting i go pinis';
-
-  @override
-  String get profile_autoRemoveSubtitle =>
-      'Rausim lokal fail bihain long i go antap pinis';
 
   @override
   String get profile_clearCache => 'Mekim spes nau';
@@ -1801,10 +1950,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_freeUp => 'Mekim spes';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Rausim ol lokal kopi we seva i gat pinis';
-
-  @override
   String get profile_invitations => 'Ol Invitesen';
 
   @override
@@ -1824,15 +1969,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_accept => 'Orait';
-
-  @override
-  String get profile_storage => 'Storis';
-
-  @override
-  String get profile_status => 'Stetas';
-
-  @override
-  String get profile_pendingLabel => 'I wet';
 
   @override
   String get admin_title => 'Admin Dasbot';
@@ -2015,34 +2151,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return 'Klining i stat long $success bilong $total rekoding';
-  }
-
-  @override
-  String get format_justNow => 'nau tasol';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '${count}m i go pinis';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '${count}h i go pinis';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '${count}d i go pinis';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '${count}w i go pinis';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '${count}m i go pinis';
   }
 
   @override
@@ -2804,14 +2912,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get profile_systemDefault => 'Defolt bilong masin';
-
-  @override
-  String get settings_deviceStorageTitle => 'Spes bilong divais';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'Yusim $used · Spes i stap $free';
-  }
 
   @override
   String get error_network =>

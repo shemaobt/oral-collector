@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/features/recording/data/services/joined_audio_exporter.dart';
 import 'package:oral_collector/features/recording/data/services/local_segment_exporter.dart';
 
 void main() {
@@ -129,6 +130,44 @@ void main() {
         commands.single,
         '-y -i "/a.m4a" -ss 1.0 -to 12.0 -c copy "/docs/split_${ts}_0.m4a"',
       );
+    });
+
+    test('a part with a stretch taken out is one file of what is left, '
+        'joined', () async {
+      final commands = <String>[];
+      final specs = await exportLocalSegments(
+        const ExportLocalSegmentsRequest(
+          sourceFilePath: '/a.m4a',
+          segments: [
+            SegmentExportSpec(
+              startSeconds: 0.0,
+              endSeconds: 90.0,
+              removed: [KeptRange(startSeconds: 30.0, endSeconds: 50.0)],
+            ),
+          ],
+          gainDb: 0.0,
+          boostOnly: false,
+          originalTitle: 'X',
+          parentGenreId: 'g',
+        ),
+        runner: (cmd) async {
+          commands.add(cmd);
+          return true;
+        },
+        fileLength: (_) async => 1,
+        clock: () => fixedNow,
+        documentsDirectoryPath: () async => '/docs',
+      );
+
+      expect(
+        commands.single,
+        '-y -i "/a.m4a" -filter_complex "'
+        '[0:a]atrim=start=0.0:end=30.0,asetpts=PTS-STARTPTS[k0];'
+        '[0:a]atrim=start=50.0:end=90.0,asetpts=PTS-STARTPTS[k1];'
+        '[k0][k1]concat=n=2:v=0:a=1[out]" -map "[out]" '
+        '-c:a aac -b:a 128k "/docs/split_${ts}_0.m4a"',
+      );
+      expect(specs.single.durationSeconds, 70.0);
     });
 
     test(

@@ -39,6 +39,10 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['id'],
     reason: '"Edit" e "audio" são palavras indonésias (KBBI).',
   ),
+  'import_audioCount': (
+    locales: ['es', 'fr'],
+    reason: '"audio(s)" é a palavra espanhola e francesa, e o plural é o mesmo.',
+  ),
   'recordings_missingGenre': (
     locales: ['fr'],
     reason: '"genre" é a palavra francesa para gênero.',
@@ -190,18 +194,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
   'detail_status': (
     locales: ['id', 'pt'],
     reason: '"Status" é dicionarizado em português e está no KBBI.',
-  ),
-  'profile_status': (
-    locales: ['id', 'pt'],
-    reason: '"Status" é dicionarizado em português e está no KBBI.',
-  ),
-  'profile_offline': (
-    locales: ['id', 'pt'],
-    reason: 'Empréstimo corrente em português e indonésio.',
-  ),
-  'profile_online': (
-    locales: ['id', 'pt'],
-    reason: 'Empréstimo corrente em português e indonésio.',
   ),
 
   // Ambíguas, declaradas como tal (ENG-524). Todas em indonésio: o empréstimo

@@ -1124,6 +1124,18 @@ abstract class AppLocalizations {
   /// **'There is no one in the team yet.'**
   String get projectSettings_teamEmpty;
 
+  /// No description provided for @projectSettings_teamOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. The team appears when you connect.'**
+  String get projectSettings_teamOffline;
+
+  /// No description provided for @projectSettings_teamLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the team.'**
+  String get projectSettings_teamLoadFailed;
+
   /// No description provided for @projectSettings_memberYou.
   ///
   /// In en, this message translates to:
@@ -2348,6 +2360,72 @@ abstract class AppLocalizations {
   /// **'Undo the last one'**
   String get trim_undoLastDivision;
 
+  /// No description provided for @trim_partsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The parts'**
+  String get trim_partsTitle;
+
+  /// No description provided for @trim_partsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the divisions'**
+  String get trim_partsBack;
+
+  /// No description provided for @trim_partsLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Each part becomes a recording. Tap one to listen or change it.'**
+  String get trim_partsLead;
+
+  /// No description provided for @trim_partSameAsRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the recording'**
+  String get trim_partSameAsRecording;
+
+  /// No description provided for @trim_partTakenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out: does not become a recording'**
+  String get trim_partTakenOut;
+
+  /// No description provided for @trim_saveParts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Save 1 part} other{Save {count} parts}}'**
+  String trim_saveParts(int count);
+
+  /// No description provided for @trim_divideQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Divide into 1 recording?} other{Divide into {count} recordings?}}'**
+  String trim_divideQuestion(int count);
+
+  /// No description provided for @trim_divideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The original recording goes, and the part stays as a recording. This cannot be undone.} other{The original recording goes, and the {count} parts stay, each as a recording. This cannot be undone.}}'**
+  String trim_divideBody(int count);
+
+  /// No description provided for @trim_divideBodyTakenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The original recording goes, and the part stays as a recording.} other{The original recording goes, and the {count} parts stay, each as a recording.}} {out, plural, =1{The part taken out is discarded.} other{The parts taken out are discarded.}} This cannot be undone.'**
+  String trim_divideBodyTakenOut(int count, int out);
+
+  /// No description provided for @trim_divide.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide'**
+  String get trim_divide;
+
+  /// No description provided for @trim_dividedInto.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Divided into 1 recording} other{Divided into {count} recordings}}'**
+  String trim_dividedInto(int count);
+
   /// No description provided for @trim_stretchStartDisc.
   ///
   /// In en, this message translates to:
@@ -2618,6 +2696,96 @@ abstract class AppLocalizations {
   /// **'Large file ({size}). Keep this tab open until the upload completes.'**
   String import_largeFileWarning(String size);
 
+  /// No description provided for @import_dropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the audios here'**
+  String get import_dropTitle;
+
+  /// No description provided for @import_needsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Each audio needs a description before sending.'**
+  String get import_needsDescription;
+
+  /// No description provided for @import_toSend.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 audio to send} other{{count} audios to send}}'**
+  String import_toSend(int count);
+
+  /// No description provided for @import_takeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {name} off the list'**
+  String import_takeOff(String name);
+
+  /// No description provided for @import_descriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What this audio is about, in at least 20 letters'**
+  String get import_descriptionHint;
+
+  /// No description provided for @import_genreField.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre and subcategory'**
+  String get import_genreField;
+
+  /// No description provided for @import_speechField.
+  ///
+  /// In en, this message translates to:
+  /// **'How the speech was'**
+  String get import_speechField;
+
+  /// No description provided for @import_toldByField.
+  ///
+  /// In en, this message translates to:
+  /// **'Who told it'**
+  String get import_toldByField;
+
+  /// No description provided for @import_chooseLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose later'**
+  String get import_chooseLater;
+
+  /// No description provided for @import_dropMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag more audios here'**
+  String get import_dropMore;
+
+  /// No description provided for @import_audioCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 audio} other{{count} audios}}'**
+  String import_audioCount(int count);
+
+  /// No description provided for @import_sendSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Each audio needs a description. Without a genre, subcategory, how the speech was or who told it, the audio goes up and stays in «Missing something» until it is complete. When you tap «Send», the audios go up right away.'**
+  String get import_sendSummary;
+
+  /// No description provided for @import_sendCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Send 1 audio} other{Send {count} audios}}'**
+  String import_sendCount(int count);
+
+  /// No description provided for @import_describeIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what this audio is about, in at least 20 letters.'**
+  String get import_describeIt;
+
+  /// No description provided for @import_undescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 audio has no description.} other{{count} audios have no description.}}'**
+  String import_undescribed(int count);
+
   /// No description provided for @moveCategory_title.
   ///
   /// In en, this message translates to:
@@ -2720,12 +2888,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t change the photo. Try again.'**
   String get profile_photoFailed;
 
-  /// No description provided for @profile_syncStorage.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync & Storage'**
-  String get profile_syncStorage;
-
   /// No description provided for @profile_about.
   ///
   /// In en, this message translates to:
@@ -2786,11 +2948,17 @@ abstract class AppLocalizations {
   /// **'Delete account'**
   String get profile_deleteAccount;
 
-  /// No description provided for @profile_deleteAccountConfirm.
+  /// No description provided for @profile_deleteAccountTitle.
   ///
   /// In en, this message translates to:
-  /// **'Confirm Deletion'**
-  String get profile_deleteAccountConfirm;
+  /// **'Delete your account?'**
+  String get profile_deleteAccountTitle;
+
+  /// No description provided for @profile_deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the account. Try again.'**
+  String get profile_deleteAccountFailed;
 
   /// No description provided for @profile_deleteAccountWarning.
   ///
@@ -2801,8 +2969,8 @@ abstract class AppLocalizations {
   /// No description provided for @profile_typeDelete.
   ///
   /// In en, this message translates to:
-  /// **'Type DELETE to confirm account deletion:'**
-  String get profile_typeDelete;
+  /// **'Type {word} to confirm'**
+  String profile_typeDelete(String word);
 
   /// No description provided for @profile_clearCacheTitle.
   ///
@@ -2858,41 +3026,11 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get profile_language;
 
-  /// No description provided for @profile_online.
-  ///
-  /// In en, this message translates to:
-  /// **'Online'**
-  String get profile_online;
-
-  /// No description provided for @profile_offline.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline'**
-  String get profile_offline;
-
   /// No description provided for @profile_lastSync.
   ///
   /// In en, this message translates to:
   /// **'Last sync: {time}'**
   String profile_lastSync(String time);
-
-  /// No description provided for @profile_neverSynced.
-  ///
-  /// In en, this message translates to:
-  /// **'Never synced'**
-  String get profile_neverSynced;
-
-  /// No description provided for @profile_pendingCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} pending'**
-  String profile_pendingCount(int count);
-
-  /// No description provided for @profile_syncingProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Syncing... {percent}%'**
-  String profile_syncingProgress(int percent);
 
   /// No description provided for @profile_send.
   ///
@@ -2930,23 +3068,11 @@ abstract class AppLocalizations {
   /// **'Upload on Wi-Fi only'**
   String get profile_wifiOnly;
 
-  /// No description provided for @profile_wifiOnlySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Prevent uploads over cellular data'**
-  String get profile_wifiOnlySubtitle;
-
   /// No description provided for @profile_autoRemove.
   ///
   /// In en, this message translates to:
   /// **'Delete from the device what has been sent'**
   String get profile_autoRemove;
-
-  /// No description provided for @profile_autoRemoveSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete local files after successful upload'**
-  String get profile_autoRemoveSubtitle;
 
   /// No description provided for @profile_clearCache.
   ///
@@ -2996,12 +3122,6 @@ abstract class AppLocalizations {
   /// **'Free up'**
   String get profile_freeUp;
 
-  /// No description provided for @profile_clearCacheSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete the local copies the server already has'**
-  String get profile_clearCacheSubtitle;
-
   /// No description provided for @profile_invitations.
   ///
   /// In en, this message translates to:
@@ -3043,24 +3163,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accept'**
   String get profile_accept;
-
-  /// No description provided for @profile_storage.
-  ///
-  /// In en, this message translates to:
-  /// **'Storage'**
-  String get profile_storage;
-
-  /// No description provided for @profile_status.
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get profile_status;
-
-  /// No description provided for @profile_pendingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending'**
-  String get profile_pendingLabel;
 
   /// No description provided for @admin_title.
   ///
@@ -3403,42 +3505,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cleaning triggered for {success} of {total} recordings'**
   String admin_cleaningPartial(int success, int total);
-
-  /// No description provided for @format_justNow.
-  ///
-  /// In en, this message translates to:
-  /// **'just now'**
-  String get format_justNow;
-
-  /// No description provided for @format_minutesAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}m ago'**
-  String format_minutesAgo(int count);
-
-  /// No description provided for @format_hoursAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}h ago'**
-  String format_hoursAgo(int count);
-
-  /// No description provided for @format_daysAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}d ago'**
-  String format_daysAgo(int count);
-
-  /// No description provided for @format_weeksAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}w ago'**
-  String format_weeksAgo(int count);
-
-  /// No description provided for @format_monthsAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}mo ago'**
-  String format_monthsAgo(int count);
 
   /// No description provided for @format_memberSince.
   ///
@@ -4813,18 +4879,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Device default'**
   String get profile_systemDefault;
-
-  /// No description provided for @settings_deviceStorageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Device storage'**
-  String get settings_deviceStorageTitle;
-
-  /// No description provided for @settings_deviceStorageSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Used {used} · Free {free}'**
-  String settings_deviceStorageSubtitle(String used, String free);
 
   /// No description provided for @error_network.
   ///

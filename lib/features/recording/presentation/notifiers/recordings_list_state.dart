@@ -39,6 +39,7 @@ class RecordingsListState {
   final int? missingOnServer;
   final int? allOnServer;
   final List<LocalRecordingEntity> device;
+  final List<LocalRecordingEntity>? unnarrowed;
   final int? previewCount;
   final bool searchPending;
 
@@ -61,6 +62,7 @@ class RecordingsListState {
     this.missingOnServer,
     this.allOnServer,
     this.device = const [],
+    this.unnarrowed,
     this.previewCount,
     this.searchPending = false,
   });
@@ -86,6 +88,8 @@ class RecordingsListState {
     int? allOnServer,
     bool clearAllOnServer = false,
     List<LocalRecordingEntity>? device,
+    List<LocalRecordingEntity>? unnarrowed,
+    bool clearUnnarrowed = false,
     int? previewCount,
     bool clearPreviewCount = false,
     bool clearGenreId = false,
@@ -123,6 +127,7 @@ class RecordingsListState {
           : (missingOnServer ?? this.missingOnServer),
       allOnServer: clearAllOnServer ? null : (allOnServer ?? this.allOnServer),
       device: device ?? this.device,
+      unnarrowed: clearUnnarrowed ? null : (unnarrowed ?? this.unnarrowed),
       previewCount: clearPreviewCount
           ? null
           : (previewCount ?? this.previewCount),
