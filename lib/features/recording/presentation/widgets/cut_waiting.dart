@@ -58,12 +58,12 @@ class CutOpeningCard extends StatelessWidget {
           children: [
             ClayBar(height: 56),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _ShortBar(22),
-                _ShortBar(28),
-                _ShortBar(18),
-                SizedBox.shrink(),
+                Expanded(flex: 22, child: ClayBar(height: 12)),
+                Spacer(flex: 16),
+                Expanded(flex: 28, child: ClayBar(height: 12)),
+                Spacer(flex: 16),
+                Expanded(flex: 18, child: ClayBar(height: 12)),
               ],
             ),
           ],
@@ -71,17 +71,4 @@ class CutOpeningCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ShortBar extends StatelessWidget {
-  const _ShortBar(this.percent);
-
-  final int percent;
-
-  @override
-  Widget build(BuildContext context) => Flexible(
-    flex: percent,
-    fit: FlexFit.tight,
-    child: const ClayBar(height: 12),
-  );
 }
