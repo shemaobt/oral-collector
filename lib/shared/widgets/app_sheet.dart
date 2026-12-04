@@ -31,22 +31,13 @@ Future<T?> showAppSheet<T>({
   bool useRootNavigator = false,
   BoxConstraints? constraints,
   bool scrollable = true,
-  double? windowWidth,
 }) {
   if (MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint) {
     return showAppDialog<T>(
       context: context,
       isDismissible: isDismissible,
-      builder: (context) {
-        final child = builder(context);
-        return windowWidth == null
-            ? AppWindow(scrollable: scrollable, child: child)
-            : AppWindow(
-                scrollable: scrollable,
-                width: windowWidth,
-                child: child,
-              );
-      },
+      builder: (context) =>
+          AppWindow(scrollable: scrollable, child: builder(context)),
     );
   }
   final NavigatorState navigator = Navigator.of(
@@ -64,6 +55,29 @@ Future<T?> showAppSheet<T>({
       useSafeArea: useSafeArea,
       constraints: constraints,
     ),
+  );
+}
+
+Future<T?> showAppChoiceSheet<T>({
+  required BuildContext context,
+  required double windowWidth,
+  required WidgetBuilder builder,
+}) {
+  if (MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint) {
+    return showAppDialog<T>(
+      context: context,
+      builder: (context) => AppWindow(
+        scrollable: false,
+        width: windowWidth,
+        child: builder(context),
+      ),
+    );
+  }
+  return showAppSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: builder,
   );
 }
 
