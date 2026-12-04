@@ -167,6 +167,10 @@ void main() {
     await tester.tap(find.byType(ElevatedButton));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Typed');
+    await tester.enterText(
+      find.byType(TextField).last,
+      '$_validDescription Typed too.',
+    );
     await tester.tap(find.text(l10nEn.recording_saveChanges));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -211,7 +215,9 @@ void main() {
       await saveAnswering(tester, outcome, onDone: () => done = true);
 
       expect(done, closes);
-      expect(find.text('Typed'), closes ? findsNothing : findsOneWidget);
+      for (final typed in ['Typed', '$_validDescription Typed too.']) {
+        expect(find.text(typed), closes ? findsNothing : findsOneWidget);
+      }
       expect(find.text(sentence), findsOneWidget);
       expect(
         find.byWidgetPredicate((w) => w is BrushSign && w.sign == sign),
