@@ -352,6 +352,9 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     });
   }
 
+  String get _projectId =>
+      ref.read(projectNotifierProvider).activeProject?.id ?? '';
+
   Future<void> _pickFor(FileImportEntry entry, ImportField field) async {
     switch (field) {
       case ImportField.genre:
@@ -370,6 +373,14 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         ));
         if (chosen == null || !mounted) return;
         setState(() => entry.registerId = chosen.registerId);
+      case ImportField.storyteller:
+        final chosen = await showImportStorytellerWindow(
+          context,
+          projectId: _projectId,
+          chosenId: entry.storytellerId,
+        );
+        if (chosen == null || !mounted) return;
+        setState(() => entry.storyteller = chosen);
     }
   }
 
@@ -435,7 +446,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   }
 
   Future<void> Function() _saveRun() {
-    final projectId = ref.read(projectNotifierProvider).activeProject?.id ?? '';
+    final projectId = _projectId;
     final currentUserId = ref.read(authNotifierProvider).currentUser?.id;
     final repo = ref.read(localRecordingRepositoryProvider);
     final uploader = ref.read(directRecordingUploaderProvider);

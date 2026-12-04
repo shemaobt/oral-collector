@@ -6,14 +6,23 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_filter_choice.dart';
 import '../../../../shared/widgets/app_labelled.dart';
+import '../../../../shared/widgets/app_row.dart';
+import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/round_button.dart';
+import '../../../../shared/widgets/still_rows.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../../genre/presentation/widgets/genre_choices.dart';
+import '../../../storyteller/domain/entities/storyteller.dart';
+import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import '../../../storyteller/presentation/widgets/storyteller_picker.dart';
+import '../../../storyteller/presentation/widgets/storyteller_picker_sheet.dart';
 import '../../domain/entities/register.dart';
 
 const double _windowWidth = 480;
@@ -31,6 +40,19 @@ Future<ImportSpeech?> showImportSpeechWindow(
   BuildContext context,
   ImportSpeech current,
 ) => _open(context, (_) => _SpeechWindow(current));
+
+Future<Storyteller?> showImportStorytellerWindow(
+  BuildContext context, {
+  required String projectId,
+  String? chosenId,
+}) => chooseStorytellerOrAdd(
+  context,
+  projectId: projectId,
+  choose: () => _open<Object>(
+    context,
+    (_) => _StorytellerWindow(projectId: projectId, chosenId: chosenId),
+  ),
+);
 
 Future<T?> _open<T>(BuildContext context, WidgetBuilder builder) =>
     showAppSheet<T>(
@@ -243,6 +265,105 @@ class _SpeechWindowState extends State<_SpeechWindow> {
         ),
         _Actions(later: const (registerId: null), done: _chosen),
       ],
+    );
+  }
+}
+
+class _StorytellerWindow extends ConsumerStatefulWidget {
+  const _StorytellerWindow({required this.projectId, required this.chosenId});
+
+  final String projectId;
+  final String? chosenId;
+
+  @override
+  ConsumerState<_StorytellerWindow> createState() => _StorytellerWindowState();
+}
+
+class _StorytellerWindowState extends ConsumerState<_StorytellerWindow> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (!mounted) return;
+      ref
+          .read(projectStorytellersNotifierProvider.notifier)
+          .fetch(widget.projectId);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(projectStorytellersNotifierProvider);
+    final tellers = [
+      for (final s in state.storytellers)
+        if (s.projectId == widget.projectId) s,
+    ];
+    return _Frame(
+      title: l10n.saveForm_whoTold,
+      children: [
+        if (state.isLoading && tellers.isEmpty)
+          const StillRows()
+        else
+          Column(
+            children: [
+              for (final s in tellers) ...[
+                _TellerRow(
+                  storyteller: s,
+                  chosen: s.id == widget.chosenId,
+                  onTap: () => Navigator.of(context).pop(s),
+                ),
+                const AppRule(),
+              ],
+            ],
+          ),
+        AppButton(
+          label: l10n.storyteller_newOne,
+          sign: Sign.plus,
+          tone: HandCutButtonTone.quietOnCard,
+          onPressed: () =>
+              Navigator.of(context).pop(const NewStorytellerRequest()),
+        ),
+      ],
+    );
+  }
+}
+
+class _TellerRow extends StatelessWidget {
+  const _TellerRow({
+    required this.storyteller,
+    required this.chosen,
+    required this.onTap,
+  });
+
+  final Storyteller storyteller;
+  final bool chosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final place = storyteller.location;
+    final age = storyteller.age;
+    final meta = [
+      if (place != null && place.isNotEmpty) place,
+      if (age != null) l10n.storyteller_ageYearsShort(age),
+    ].join(' · ');
+    return Semantics(
+      checked: chosen,
+      inMutuallyExclusiveGroup: true,
+      label: meta.isEmpty ? storyteller.name : '${storyteller.name}, $meta',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
+        child: AppRow(
+          kind: AppRowKind.choice,
+          lead: AppChoice(chosen: chosen, onChosen: onTap),
+          title: storyteller.name,
+          detail: meta.isEmpty ? null : meta,
+        ),
+      ),
     );
   }
 }
