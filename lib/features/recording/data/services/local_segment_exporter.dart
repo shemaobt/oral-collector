@@ -152,9 +152,7 @@ Future<List<SplitSegmentSpec>> exportLocalSegments(
     specs.add(
       SplitSegmentSpec(
         id: '${now.millisecondsSinceEpoch}_${k}_${parentGenreId.hashCode}',
-        title: keptTotal == 1
-            ? originalTitle
-            : '$originalTitle (${k + 1}/$keptTotal)',
+        title: originalTitle,
         localFilePath: outputPath,
         durationSeconds: segDuration,
         fileSizeBytes: fileSize,

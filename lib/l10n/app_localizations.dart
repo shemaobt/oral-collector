@@ -1262,18 +1262,6 @@ abstract class AppLocalizations {
   /// **'Please describe this recording in at least {count} characters'**
   String recording_descriptionTooShort(int count);
 
-  /// No description provided for @recording_descriptionEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Add description'**
-  String get recording_descriptionEmpty;
-
-  /// No description provided for @recording_titleEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Add title'**
-  String get recording_titleEmpty;
-
   /// No description provided for @recording_titleRequired.
   ///
   /// In en, this message translates to:
@@ -1778,12 +1766,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
   String recordings_count(int count);
 
-  /// No description provided for @recording_statusUploading.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploading'**
-  String get recording_statusUploading;
-
   /// No description provided for @sendState_onDevice.
   ///
   /// In en, this message translates to:
@@ -1874,53 +1856,11 @@ abstract class AppLocalizations {
   /// **'Sending {percent}%'**
   String sendState_sendingPercent(int percent);
 
-  /// No description provided for @recording_statusNameConflict.
-  ///
-  /// In en, this message translates to:
-  /// **'Name conflict'**
-  String get recording_statusNameConflict;
-
-  /// No description provided for @recording_statusDescriptionTooShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Description too short'**
-  String get recording_statusDescriptionTooShort;
-
   /// No description provided for @recording_descriptionGapMessage.
   ///
   /// In en, this message translates to:
   /// **'This recording can\'t be uploaded until you add a longer description.'**
   String get recording_descriptionGapMessage;
-
-  /// No description provided for @recording_statusFileMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio file missing'**
-  String get recording_statusFileMissing;
-
-  /// Mark on a recording whose metadata edit is still in the outbox (ENG-405). Transitory and blameless: the person has to do nothing but reconnect, so the wording must not read as a failure. Says 'change', never 'upload', because the audio may already be safely on the server.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit waiting to be sent'**
-  String get recording_metadataSyncPending;
-
-  /// Mark on a recording whose metadata edit the server refused with a 403 (ENG-405). Terminal and not retryable from the phone; kept apart from the other two refusals because no amount of insisting grants permission.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit refused: you cannot change this recording'**
-  String get recording_metadataSyncForbidden;
-
-  /// Mark on a recording whose metadata edit the server refused with a 409 title clash (ENG-405). Terminal until the user renames, which is the one exit — hence naming the title rather than saying 'refused'.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit refused: another recording has this title'**
-  String get recording_metadataSyncConflict;
-
-  /// Mark on a recording whose metadata edit spent its whole retry budget (ENG-405). Unlike the other two refusals this one is recoverable from the phone: a fresh edit revives the row with a new budget (markMetadataPending), so the label names that exit rather than only reporting the spent budget — the same reason recording_uploadExhaustedMessage says a retry is possible.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit not sent — edit again to retry'**
-  String get recording_metadataSyncExhausted;
 
   /// No description provided for @recording_uploadExhaustedMessage.
   ///
@@ -4334,18 +4274,6 @@ abstract class AppLocalizations {
   /// **'Clear alternative'**
   String get classify_clearAlternative;
 
-  /// No description provided for @recording_alsoClassifiedAs.
-  ///
-  /// In en, this message translates to:
-  /// **'Also classified as'**
-  String get recording_alsoClassifiedAs;
-
-  /// No description provided for @recording_addAlternative.
-  ///
-  /// In en, this message translates to:
-  /// **'Add alternative classification'**
-  String get recording_addAlternative;
-
   /// No description provided for @recording_removeSecondary.
   ///
   /// In en, this message translates to:
@@ -5558,18 +5486,6 @@ abstract class AppLocalizations {
   /// **'Upload Queue'**
   String get recording_uploadQueue;
 
-  /// No description provided for @recording_uploadSpeed.
-  ///
-  /// In en, this message translates to:
-  /// **'{speed}/s'**
-  String recording_uploadSpeed(String speed);
-
-  /// No description provided for @recording_uploadEtaRemaining.
-  ///
-  /// In en, this message translates to:
-  /// **'~{eta} remaining'**
-  String recording_uploadEtaRemaining(String eta);
-
   /// No description provided for @recording_previewSelection.
   ///
   /// In en, this message translates to:
@@ -5623,18 +5539,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audio file not found'**
   String get recording_audioFileNotFound;
-
-  /// No description provided for @recording_partOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Part {part} of {total}'**
-  String recording_partOf(int part, int total);
-
-  /// No description provided for @recording_splitFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'Split from {sourceId}'**
-  String recording_splitFrom(String sourceId);
 
   /// No description provided for @trim_segmentRemoved.
   ///

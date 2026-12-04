@@ -659,12 +659,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => 'Add description';
-
-  @override
-  String get recording_titleEmpty => 'Add title';
-
-  @override
   String get recording_titleRequired => 'Title cannot be empty';
 
   @override
@@ -975,9 +969,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => 'Uploading';
-
-  @override
   String get sendState_onDevice => 'On the device';
 
   @override
@@ -1029,32 +1020,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => 'Name conflict';
-
-  @override
-  String get recording_statusDescriptionTooShort => 'Description too short';
-
-  @override
   String get recording_descriptionGapMessage =>
       'This recording can\'t be uploaded until you add a longer description.';
-
-  @override
-  String get recording_statusFileMissing => 'Audio file missing';
-
-  @override
-  String get recording_metadataSyncPending => 'Edit waiting to be sent';
-
-  @override
-  String get recording_metadataSyncForbidden =>
-      'Edit refused: you cannot change this recording';
-
-  @override
-  String get recording_metadataSyncConflict =>
-      'Edit refused: another recording has this title';
-
-  @override
-  String get recording_metadataSyncExhausted =>
-      'Edit not sent — edit again to retry';
 
   @override
   String get recording_uploadExhaustedMessage =>
@@ -2623,12 +2590,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classify_clearAlternative => 'Clear alternative';
 
   @override
-  String get recording_alsoClassifiedAs => 'Also classified as';
-
-  @override
-  String get recording_addAlternative => 'Add alternative classification';
-
-  @override
   String get recording_removeSecondary => 'Remove alternative classification';
 
   @override
@@ -3334,16 +3295,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_uploadQueue => 'Upload Queue';
 
   @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/s';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return '~$eta remaining';
-  }
-
-  @override
   String get recording_previewSelection => 'Preview Selection';
 
   @override
@@ -3371,16 +3322,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => 'Audio file not found';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return 'Part $part of $total';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return 'Split from $sourceId';
-  }
 
   @override
   String trim_segmentRemoved(int index) {

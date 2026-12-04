@@ -651,12 +651,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => 'أضف وصفاً';
-
-  @override
-  String get recording_titleEmpty => 'أضف عنواناً';
-
-  @override
   String get recording_titleRequired => 'لا يمكن أن يكون العنوان فارغاً';
 
   @override
@@ -965,9 +959,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => 'جارٍ الرفع';
-
-  @override
   String get sendState_onDevice => 'على الجهاز';
 
   @override
@@ -1019,32 +1010,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => 'تعارض في الاسم';
-
-  @override
-  String get recording_statusDescriptionTooShort => 'الوصف قصير جدًا';
-
-  @override
   String get recording_descriptionGapMessage =>
       'لا يمكن رفع هذا التسجيل حتى تضيف وصفًا أطول.';
-
-  @override
-  String get recording_statusFileMissing => 'ملف الصوت مفقود';
-
-  @override
-  String get recording_metadataSyncPending => 'التعديل في انتظار الإرسال';
-
-  @override
-  String get recording_metadataSyncForbidden =>
-      'تم رفض التعديل: لا يمكنك تغيير هذا التسجيل';
-
-  @override
-  String get recording_metadataSyncConflict =>
-      'تم رفض التعديل: هناك تسجيل آخر بهذا العنوان';
-
-  @override
-  String get recording_metadataSyncExhausted =>
-      'لم يُرسل التعديل — عدّل مرة أخرى لإعادة المحاولة';
 
   @override
   String get recording_uploadExhaustedMessage =>
@@ -2672,12 +2639,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classify_clearAlternative => 'مسح البديل';
 
   @override
-  String get recording_alsoClassifiedAs => 'صُنّف أيضًا كـ';
-
-  @override
-  String get recording_addAlternative => 'إضافة تصنيف بديل';
-
-  @override
   String get recording_removeSecondary => 'إزالة التصنيف البديل';
 
   @override
@@ -3377,16 +3338,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_uploadQueue => 'قائمة انتظار الرفع';
 
   @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/ث';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return 'متبقي ~$eta';
-  }
-
-  @override
   String get recording_previewSelection => 'معاينة التحديد';
 
   @override
@@ -3415,16 +3366,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => 'لم يتم العثور على الملف الصوتي';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return 'الجزء $part من $total';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return 'مقسم من $sourceId';
-  }
 
   @override
   String trim_segmentRemoved(int index) {
