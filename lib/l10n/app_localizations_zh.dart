@@ -1051,6 +1051,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_notFound => '未找到录音';
 
   @override
+  String get trim_opening => '正在打开音频';
+
+  @override
   String get trim_audioUrlNotAvailable => '此录音的音频 URL 不可用。';
 
   @override

@@ -1098,6 +1098,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_notFound => 'التسجيل غير موجود';
 
   @override
+  String get trim_opening => 'جارٍ فتح الصوت';
+
+  @override
   String get trim_audioUrlNotAvailable => 'رابط الصوت غير متاح لهذا التسجيل.';
 
   @override

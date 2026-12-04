@@ -326,6 +326,7 @@
   "recordings_retryFailed": "I no inap putim ol samting bek long lain bilong salim",
   "trim_title": "Stretim Rekoding",
   "trim_notFound": "Rekoding i no stap",
+  "trim_opening": "Opim odio",
   "trim_audioUrlNotAvailable": "Audio URL i no stap bilong dispela rekoding.",
   "trim_localNotAvailable": "Lokal audio fail i no stap. Kisim rekoding i kam daun pastaim.",
   "trim_atLeastOneSegment": "Wanpela segment i mas stap",

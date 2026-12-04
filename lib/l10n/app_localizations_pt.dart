@@ -1111,6 +1111,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_notFound => 'Gravação não encontrada';
 
   @override
+  String get trim_opening => 'Abrindo o áudio';
+
+  @override
   String get trim_audioUrlNotAvailable =>
       'URL do áudio não disponível para esta gravação.';
 

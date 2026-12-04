@@ -539,6 +539,7 @@
   "recordings_retryFailed": "Could not queue the uploads again",
   "trim_title": "Edit Recording",
   "trim_notFound": "Recording not found",
+  "trim_opening": "Opening the audio",
   "trim_audioUrlNotAvailable": "Audio URL not available for this recording.",
   "trim_localNotAvailable": "Local audio file not available. Download the recording first.",
   "trim_atLeastOneSegment": "At least one segment must be kept",

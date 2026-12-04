@@ -326,6 +326,7 @@
   "recordings_retryFailed": "No se pudieron volver a poner las subidas en la cola",
   "trim_title": "Editar Grabación",
   "trim_notFound": "Grabación no encontrada",
+  "trim_opening": "Abriendo el audio",
   "trim_audioUrlNotAvailable": "URL de audio no disponible para esta grabación.",
   "trim_localNotAvailable": "Archivo de audio local no disponible. Descarga la grabación primero.",
   "trim_atLeastOneSegment": "Se debe conservar al menos un segmento",

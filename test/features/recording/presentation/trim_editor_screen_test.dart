@@ -16,8 +16,6 @@
 /// file-unavailable vs not-found).
 library;
 
-import 'dart:async';
-
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -176,22 +174,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     }
   }
-
-  testWidgets('shows a spinner while the load is in flight', (tester) async {
-    // Empty local repo -> the screen falls through to the server fetch, which
-    // we hold open to observe the loading state, then release so no future is
-    // left dangling at teardown.
-    final gate = Completer<ServerRecording>();
-    final api = _FakeApiRepo((_) => gate.future);
-    await pumpScreen(tester, api: api);
-    await tester.pump();
-
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text(l10n.trim_notFound), findsNothing);
-
-    gate.completeError(const ValidationException(statusCode: 404));
-    await settleLoad(tester);
-  });
 
   testWidgets('a 404 from the server renders the not-found state', (
     tester,

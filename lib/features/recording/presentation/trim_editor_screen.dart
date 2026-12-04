@@ -34,6 +34,7 @@ import 'notifiers/trim_editor_state.dart';
 import 'notifiers/trim_player_provider.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_phone_body.dart';
+import 'widgets/cut_waiting.dart';
 import 'widgets/edit_transport_bar.dart';
 import 'widgets/exclude_range_handles.dart';
 import 'widgets/playback_key_handler.dart';
@@ -547,6 +548,18 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final state = ref.watch(trimEditorProvider(widget.recordingId));
+
+    if (state.isLoading && !ref.watch(isWebPlatformProvider)) {
+      return Scaffold(
+        body: SafeArea(
+          child: CutWaitingBody(
+            recording: state.recording,
+            onLeave: _leave,
+            card: const CutOpeningCard(),
+          ),
+        ),
+      );
+    }
 
     if (state.isLoading) {
       return Scaffold(
