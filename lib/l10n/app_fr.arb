@@ -993,6 +993,8 @@
   "a11y_minimapScrubber": "Aperçu de l'audio. Appuyez ou faites glisser pour aller à une position.",
   "projectSettings_offlineTitle": "Vous êtes hors ligne",
   "projectSettings_offlineDescription": "Les détails du projet ne peuvent pas être chargés sans connexion Internet. Ils se chargeront automatiquement dès que vous serez reconnecté.",
+  "projectSettings_noInternet": "Pas d'internet",
+  "projectSettings_noInternetDescription": "Le projet s'ouvrira quand internet reviendra.",
   "recording_noAudioAvailable": "Aucun audio disponible",
   "recording_noPendingUploads": "Aucun envoi en attente",
   "recording_uploadQueue": "File d'attente d'envoi",

@@ -1121,6 +1121,8 @@
   "a11y_minimapScrubber": "音频概览。点击或拖动以跳转到某个位置。",
   "projectSettings_offlineTitle": "您处于离线状态",
   "projectSettings_offlineDescription": "没有互联网连接无法加载项目详情。重新连接后会自动加载。",
+  "projectSettings_noInternet": "没有网络",
+  "projectSettings_noInternetDescription": "网络恢复后项目就会打开。",
   "recording_noAudioAvailable": "没有可用的音频",
   "recording_noPendingUploads": "没有等待上传的文件",
   "recording_uploadQueue": "上传队列",
