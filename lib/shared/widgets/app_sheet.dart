@@ -31,13 +31,22 @@ Future<T?> showAppSheet<T>({
   bool useRootNavigator = false,
   BoxConstraints? constraints,
   bool scrollable = true,
+  double? windowWidth,
 }) {
   if (MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint) {
     return showAppDialog<T>(
       context: context,
       isDismissible: isDismissible,
-      builder: (context) =>
-          AppWindow(scrollable: scrollable, child: builder(context)),
+      builder: (context) {
+        final child = builder(context);
+        return windowWidth == null
+            ? AppWindow(scrollable: scrollable, child: child)
+            : AppWindow(
+                scrollable: scrollable,
+                width: windowWidth,
+                child: child,
+              );
+      },
     );
   }
   final NavigatorState navigator = Navigator.of(

@@ -280,7 +280,7 @@ Path: @/lib/shared/widgets
   Content asks `AppSheet.contains(context)` to know it sits on the phone sheet.
   From `AppShell.wideBreakpoint` the same call opens an **`AppWindow`**
   ([app_window.dart](app_window.dart)) in the middle through `showAppDialog`:
-  520 wide, `card`, corner 24, padded 24/22/18, the question's lifted shadow, no
+  520 wide unless `windowWidth` says otherwise, `card`, corner 24, padded 24/22/18, the question's lifted shadow, no
   grab; `constraints` is ignored. It keeps clear of the keyboard, takes the
   keyboard's insets from its content, and scrolls its content when taller than
   the room; content that scrolls by itself (a `DraggableScrollableSheet`) passes
@@ -377,8 +377,8 @@ Path: @/lib/shared/widgets
   ([app_filter_choice.dart](app_filter_choice.dart),
   [app_active_filter.dart](app_active_filter.dart)) are the two filter pieces.
   The choice sits in the filter sheet: hand-cut, 38 high in a touch area of 44,
-  `card` at rest with the paper shadow, `primary` with the ink shadow when
-  chosen. The active filter sits in the list: 36 high in 44, `primary`, no
+  `card` at rest (`pale` with `onCard`) with the paper shadow, `primary` with
+  the ink shadow when chosen. The active filter sits in the list: 36 high in 44, `primary`, no
   shadow, the name then a «close» sign; one tap on it calls `onRemove`, and a
   screen reader hears «Tirar o filtro {name}». The genre's subcategories use the
   choice, and so do the storytellers of «Filtrar» in a window. The

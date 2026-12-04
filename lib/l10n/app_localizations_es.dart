@@ -1728,6 +1728,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Listo';
+
+  @override
+  String get import_withoutGenre =>
+      'Sin género, el audio entra como «Sin clasificar».';
+
+  @override
+  String get import_sameForAll => 'Mismo género y narrador para todos';
+
+  @override
   String get moveCategory_title => 'Mover Categoría';
 
   @override

@@ -1716,6 +1716,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Done';
+
+  @override
+  String get import_withoutGenre =>
+      'Without a genre, the audio goes in as «Unclassified».';
+
+  @override
+  String get import_sameForAll => 'Same genre and storyteller for all';
+
+  @override
   String get moveCategory_title => 'Move Category';
 
   @override

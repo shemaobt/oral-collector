@@ -1641,6 +1641,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get import_done => '完成';
+
+  @override
+  String get import_withoutGenre => '没有类型时，音频以「未分类」录入。';
+
+  @override
+  String get import_sameForAll => '全部使用同一类型和讲述人';
+
+  @override
   String get moveCategory_title => '移动分类';
 
   @override
