@@ -842,10 +842,48 @@ void main() {
       ]);
     });
 
-    for (final step in ['genre', 'storyteller']) {
-      testWidgets('the link left at the $step window changes no file', (
-        tester,
-      ) async {
+    testWidgets(
+      'the link with the genre left for later unclassifies every file',
+      (tester) async {
+        final uploader = await dropOnWeb(tester, 2);
+        await describe(tester, 0);
+        await describe(tester, 1);
+        await open(tester, l10nEn.import_genreField, 0);
+        await chooseNarrative(tester);
+        await open(tester, l10nEn.import_genreField, 1);
+        await press(tester, genreSquare(l10nEn.genre_poeticSong));
+        await press(tester, find.text(l10nEn.import_done));
+
+        await press(tester, find.text(l10nEn.import_sameForAll));
+        await press(tester, find.text(l10nEn.import_chooseLater).last);
+        await press(tester, find.text('Dona Iraci'));
+        await send(tester, 2);
+        await waitFor(tester, 'list');
+
+        expect(
+          uploader.sent.map(
+            (m) => [m.genreId, m.subcategoryId, m.storytellerId],
+          ),
+          everyElement(['unclassified', 'unclassified', 'iraci']),
+        );
+      },
+    );
+
+    final ways = <String, Future<void> Function(WidgetTester)>{
+      'disc': (tester) =>
+          tester.tap(find.bySemanticsLabel(l10nEn.common_close)),
+      'ground': (tester) => tester.tapAt(const Offset(10, 10)),
+      'Escape key': (tester) => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+    };
+    for (final (step, way) in [
+      for (final step in ['genre', 'storyteller'])
+        for (final way in ways.keys) (step, way),
+    ]) {
+      testWidgets('the link closed by the $way at the $step window changes no '
+          'file', (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await dropOnWeb(tester, 2);
         await open(tester, l10nEn.import_genreField, 0);
         await press(tester, genreSquare(l10nEn.genre_poeticSong));
@@ -855,7 +893,9 @@ void main() {
 
         await press(tester, find.text(l10nEn.import_sameForAll));
         if (step == 'storyteller') await chooseNarrative(tester);
-        await press(tester, find.bySemanticsLabel(l10nEn.common_close));
+        await ways[way]!(tester);
+        await tester.pumpAndSettle();
+        expect(find.bySemanticsLabel(l10nEn.common_close), findsNothing);
 
         expect(
           [
