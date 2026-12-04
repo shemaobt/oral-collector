@@ -1,4 +1,3 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,7 +13,9 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/leaving_row.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/section_header.dart';
+import '../../../../shared/widgets/still_rows.dart';
 import '../../../auth/data/providers/role_provider.dart';
+import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../domain/entities/project_member.dart';
 import '../../presentation/notifiers/member_notifier.dart';
 import 'member_tile.dart';
@@ -87,6 +88,47 @@ class _MemberListState extends ConsumerState<MemberList> {
     return [...kept, ...members.where((m) => !keptIds.contains(m.userId))];
   }
 
+  Widget _line(String text) => Text(
+    text,
+    style: Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: AppColors.of(context).secondary),
+  );
+
+  Widget _notListed(bool failed) {
+    final l10n = AppLocalizations.of(context);
+    final offline = ref.watch(
+      syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
+    );
+    if (!offline && !failed) {
+      return const AppTile(padding: EdgeInsets.all(18), child: StillRows());
+    }
+    return AppTile(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: SpacingScale.s12,
+        children: [
+          _line(
+            offline
+                ? l10n.projectSettings_teamOffline
+                : l10n.projectSettings_teamLoadFailed,
+          ),
+          if (!offline)
+            AppButton(
+              label: l10n.common_retry,
+              sign: Sign.again,
+              tone: HandCutButtonTone.quietOnCard,
+              size: HandCutButtonSize.small,
+              onPressed: () => ref
+                  .read(memberNotifierProvider.notifier)
+                  .fetchMembers(widget.projectId),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -118,24 +160,14 @@ class _MemberListState extends ConsumerState<MemberList> {
     final platformAdmin = ref.watch(isPlatformAdminProvider);
     final members = _shown = _withLeaving(memberState.members);
 
-    if (memberState.isLoading && members.isEmpty) {
-      return const Card(
-        child: Padding(
-          padding: EdgeInsets.all(SpacingScale.s24),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      );
+    if (memberState.listedFor != widget.projectId) {
+      return _notListed(memberState.failedFor == widget.projectId);
     }
 
     if (members.every((m) => m.userId == me)) {
       return AppTile(
         padding: const EdgeInsets.all(18),
-        child: Text(
-          AppLocalizations.of(context).projectSettings_teamEmpty,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: AppColors.of(context).secondary,
-          ),
-        ),
+        child: _line(AppLocalizations.of(context).projectSettings_teamEmpty),
       );
     }
 

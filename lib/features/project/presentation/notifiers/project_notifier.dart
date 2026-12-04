@@ -72,8 +72,6 @@ class ProjectNotifier extends Notifier<ProjectState> {
       final enriched = _enrichWithLanguageNames(projects, languages);
       final active = await _restoreActiveProject(enriched);
 
-      await _cache.write(enriched, languages);
-
       state = state.copyWith(
         projects: enriched,
         languages: languages,
@@ -82,6 +80,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
         clearActiveProject: active == null,
         lastFetched: DateTime.now(),
       );
+      await _cache.write(enriched, languages);
     } on UnauthorizedException {
       state = state.copyWith(isLoading: false);
       // Fire-and-forget: handleUnauthorized pode propagar uma falha transitória
@@ -217,6 +216,18 @@ class ProjectNotifier extends Notifier<ProjectState> {
               p.languageId == languageId,
         )
         .firstOrNull;
+  }
+
+  Future<void> holdFromServer(Project project) async {
+    if (!state.projects.any((p) => p.id == project.id)) return;
+    Project latest(Project p) => p.id == project.id ? project : p;
+    final projects = state.projects.map(latest).toList();
+    final active = state.activeProject;
+    state = state.copyWith(
+      projects: projects,
+      activeProject: active == null ? null : latest(active),
+    );
+    await _cache.write(projects, state.languages);
   }
 
   Future<void> updateProject(String id, ProjectUpdate update) async {

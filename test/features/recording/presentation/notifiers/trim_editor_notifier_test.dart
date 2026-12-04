@@ -4,8 +4,11 @@
 /// paths (web + native) and load resolution are characterized without a device.
 library;
 
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
@@ -80,8 +83,9 @@ class _FakeApiRepo implements RecordingApiRepository {
 class _ExporterSpy {
   _ExporterSpy.throwing() : cannedSpecs = const [], throwOnCall = true;
   _ExporterSpy.returning(this.cannedSpecs) : throwOnCall = false;
+  _ExporterSpy.writing() : cannedSpecs = null, throwOnCall = false;
 
-  final List<SplitSegmentSpec> cannedSpecs;
+  final List<SplitSegmentSpec>? cannedSpecs;
   final bool throwOnCall;
 
   String? sourceFilePath;
@@ -101,7 +105,20 @@ class _ExporterSpy {
     originalTitle = request.originalTitle;
     parentGenreId = request.parentGenreId;
     if (throwOnCall) throw Exception('ffmpeg failed');
-    return cannedSpecs;
+    return cannedSpecs ??
+        [
+          for (final (k, s) in request.segments.indexed)
+            SplitSegmentSpec(
+              id: 'c$k',
+              title: request.originalTitle,
+              localFilePath: '/out/$k.m4a',
+              durationSeconds: s.endSeconds - s.startSeconds,
+              fileSizeBytes: 10,
+              genreOverride: s.genreOverride,
+              subcategoryOverride: s.subcategoryOverride,
+              registerOverride: s.registerOverride,
+            ),
+        ];
   }
 }
 
@@ -148,6 +165,7 @@ ServerRecording _serverRecording(String id) => ServerRecording(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late AppDatabase db;
   late LocalRecordingRepository repo;
 
@@ -157,7 +175,10 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<LocalRecording> seed({String? serverId}) async {
+  Future<LocalRecording> seed({
+    String? serverId,
+    String localFilePath = '/audio/in.m4a',
+  }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
         id: const Value(recordingId),
@@ -166,10 +187,12 @@ void main() {
         subcategoryId: const Value('sub0'),
         registerId: const Value('reg0'),
         title: const Value('Story'),
+        description: const Value('By the river'),
+        storytellerId: const Value('teller-1'),
         durationSeconds: const Value(30.0),
         fileSizeBytes: const Value(1000),
         format: const Value('m4a'),
-        localFilePath: const Value('/audio/in.m4a'),
+        localFilePath: Value(localFilePath),
         uploadStatus: const Value('local'),
         cleaningStatus: const Value('cleaned'),
         serverId: Value(serverId),
@@ -213,6 +236,7 @@ void main() {
               localRepo: localRepo,
               apiRepo: apiRepo,
               triggerUpload: triggerUpload,
+              trashParent: trashParent,
             ),
           ),
         if (capturePersister != null)
@@ -318,6 +342,7 @@ void main() {
       await seed();
       final c = makeContainer();
       await notifierOf(c).load(isWeb: false);
+      notifierOf(c).completeLoad(totalDuration: const Duration(seconds: 10));
       notifierOf(c).setSplitPoints([0.3, 0.6]); // 3 segments
       notifierOf(c).toggleExclude(2);
       expect(stateOf(c).excludedSegments, {2});
@@ -462,25 +487,56 @@ void main() {
       expect(stateOf(c).splitPoints, isEmpty);
     });
 
-    test('a start moved past a division takes the division away', () async {
+    List<(int, int)> partsOf(ProviderContainer c) => [
+      for (final part in stateOf(c).divisionParts)
+        ((part.start * 180).round(), (part.end * 180).round()),
+    ];
+
+    test('a start moved past a division and back keeps the division; past '
+        'it, the division does not count', () async {
       final c = await opened(const Duration(minutes: 3));
       notifierOf(c)
-        ..divideAt(const Duration(seconds: 30))
-        ..setStart(60 / 180);
+        ..divideAt(const Duration(minutes: 1))
+        ..setStart(80 / 180);
 
-      expect(stateOf(c).splitPoints, isEmpty);
-      expect(keptOf(c), [(60, 180)]);
+      expect(partsOf(c), [(80, 180)]);
+      expect(stateOf(c).countedSplits, isEmpty);
+
+      notifierOf(c).setStart(10 / 180);
+
+      expect(partsOf(c), [(10, 60), (60, 180)]);
+      expect(stateOf(c).countedSplits, [60 / 180]);
     });
 
-    test('an end moved within 250 ms of a division takes it away', () async {
+    test('an end moved within 250 ms of a division lands on it, and the '
+        'division counts again when the end comes back', () async {
       final c = await opened(const Duration(minutes: 3));
       notifierOf(c)
         ..divideAt(const Duration(minutes: 2))
         ..setEnd(120.1 / 180);
 
-      expect(stateOf(c).splitPoints, isEmpty);
-      expect(stateOf(c).keptParts, hasLength(1));
+      expect(stateOf(c).endFraction, 120 / 180);
+      expect(partsOf(c), [(0, 120)]);
+
+      notifierOf(c).setEnd(1);
+
+      expect(partsOf(c), [(0, 120), (120, 180)]);
     });
+
+    test(
+      '«Desfazer a última» takes back the last division that counts',
+      () async {
+        final c = await opened(const Duration(minutes: 3));
+        notifierOf(c)
+          ..divideAt(const Duration(minutes: 1))
+          ..divideAt(const Duration(seconds: 30))
+          ..setStart(40 / 180)
+          ..undoLastDivision()
+          ..setStart(0);
+
+        expect(partsOf(c), [(0, 30), (30, 180)]);
+      },
+    );
 
     test('a division leaves «Cortar» nothing to save, and with a stretch out '
         'it still removes the stretch', () async {
@@ -547,6 +603,7 @@ void main() {
       await seed();
       final c = makeContainer();
       await notifierOf(c).load(isWeb: false);
+      notifierOf(c).completeLoad(totalDuration: const Duration(seconds: 10));
       notifierOf(c).setSplitPoints([0.5]); // 2 segments
       expect(notifierOf(c).toggleExclude(0), isTrue);
       // Only segment 1 is kept; excluding it would leave none.
@@ -606,6 +663,7 @@ void main() {
       await seed();
       final c = makeContainer();
       await notifierOf(c).load(isWeb: false);
+      notifierOf(c).completeLoad(totalDuration: const Duration(seconds: 10));
       notifierOf(c).setSplitPoints([0.3, 0.6]);
       notifierOf(c).toggleExclude(0);
       expect(stateOf(c).excludedSegments, isNotEmpty);
@@ -812,37 +870,205 @@ void main() {
       });
     });
 
+    List<List<Object>> exported(_ExporterSpy e) => [
+      for (final s in e.segments!)
+        [
+          s.startSeconds.round(),
+          s.endSeconds.round(),
+          for (final r in s.removed)
+            [r.startSeconds.round(), r.endSeconds.round()],
+        ],
+    ];
+
     test('native with cut points is still a split: the original is replaced '
-        'by its segments', () async {
-      await seed(serverId: 'srv-1');
+        'by its parts kept, whatever «Cortar» took off, with its details '
+        'unless a part has its own, and its audio in the trash', () async {
+      final docs = Directory.systemTemp.createTempSync('parts_save_');
+      addTearDown(() => docs.deleteSync(recursive: true));
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final original = File('${docs.path}/in.m4a')..writeAsBytesSync([1, 2]);
+      final other = File('${docs.path}/other.m4a')..writeAsBytesSync([3]);
+      await seed(serverId: 'srv-1', localFilePath: original.path);
       final api = _FakeApiRepo(serverRecordings: {'srv-1'});
+      final exporter = _ExporterSpy.writing();
       final c = makeContainer(
         api: api,
         useRealSplitPersister: true,
-        exporter: _ExporterSpy.returning(const [
-          SplitSegmentSpec(
-            id: 'c0',
-            title: 'Story (1/2)',
-            localFilePath: '/out/0.m4a',
-            durationSeconds: 5,
-            fileSizeBytes: 10,
-          ),
-          SplitSegmentSpec(
-            id: 'c1',
-            title: 'Story (2/2)',
-            localFilePath: '/out/1.m4a',
-            durationSeconds: 5,
-            fileSizeBytes: 10,
-          ),
+        exporter: exporter,
+      );
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c)
+        ..completeLoad(totalDuration: const Duration(seconds: 192))
+        ..setStart(12 / 192)
+        ..divideAt(const Duration(seconds: 72))
+        ..divideAt(const Duration(seconds: 125))
+        ..toggleExclude(2)
+        ..setSegmentTaxonomy(
+          index: 1,
+          applyToAll: false,
+          genreId: 'g1',
+          subcategoryId: 'sub1',
+          registerId: 'reg1',
+        );
+
+      final outcome = await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect(exported(exporter), [
+        [12, 72],
+        [72, 125],
+      ]);
+      final all = await repo.getAllLocalRecordings();
+      expect(
+        [
+          for (final r in all)
+            (
+              r.id,
+              r.description,
+              r.storytellerId,
+              r.genreId,
+              r.subcategoryId,
+              r.registerId,
+            ),
+        ],
+        unorderedEquals([
+          ('c0', 'By the river', 'teller-1', 'g0', 'sub0', 'reg0'),
+          ('c1', 'By the river', 'teller-1', 'g1', 'sub1', 'reg1'),
         ]),
       );
-      await prepareEditableState(c);
-
-      await notifierOf(c).saveSplit(isWeb: false, localeTag: 'en');
-
-      final all = await repo.getAllLocalRecordings();
-      expect(all.map((r) => r.id), unorderedEquals(['c0', 'c1']));
       expect(api.serverRecordings, isEmpty);
+      expect((outcome as TrimSaveSucceeded).keptCount, 2);
+      expect(original.existsSync(), isFalse);
+      expect(other.existsSync(), isTrue);
+      expect([
+        for (final f in Directory('${docs.path}/.trash').listSync())
+          f.path.split('/').last.replaceFirst(RegExp(r'^\d+_'), ''),
+      ], unorderedEquals(['in.m4a', 'in.m4a.json']));
+    });
+
+    test('saved as parts, a stretch taken out stays inside its part', () async {
+      await seed();
+      final exporter = _ExporterSpy.writing();
+      final c = makeContainer(exporter: exporter, useRealSplitPersister: true);
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c)
+        ..completeLoad(totalDuration: const Duration(minutes: 3))
+        ..divideAt(const Duration(seconds: 90))
+        ..confirmExcludedRange(startFraction: 30 / 180, endFraction: 50 / 180);
+
+      await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect(exported(exporter), [
+        [
+          0,
+          90,
+          [30, 50],
+        ],
+        [90, 180],
+      ]);
+      expect(await repo.getAllLocalRecordings(), hasLength(2));
+    });
+
+    test('saved as parts, a stretch across a division leaves each part, and '
+        'a part left with no audio is not saved', () async {
+      await seed();
+      final exporter = _ExporterSpy.writing();
+      final c = makeContainer(exporter: exporter, useRealSplitPersister: true);
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c)
+        ..completeLoad(totalDuration: const Duration(minutes: 3))
+        ..divideAt(const Duration(seconds: 60))
+        ..divideAt(const Duration(seconds: 70))
+        ..confirmExcludedRange(startFraction: 55 / 180, endFraction: 75 / 180);
+
+      await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect(exported(exporter), [
+        [0, 55],
+        [75, 180],
+      ]);
+      expect(await repo.getAllLocalRecordings(), hasLength(2));
+    });
+
+    Future<(ProviderContainer, _ExporterSpy)> dividedAt60And(
+      double second,
+    ) async {
+      await seed();
+      final exporter = _ExporterSpy.writing();
+      final c = makeContainer(exporter: exporter, useRealSplitPersister: true);
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c)
+        ..completeLoad(totalDuration: const Duration(minutes: 3))
+        ..divideAt(const Duration(seconds: 60))
+        ..divideAt(const Duration(seconds: 120))
+        ..confirmExcludedRange(
+          startFraction: second / 180,
+          endFraction: 120 / 180,
+        );
+      return (c, exporter);
+    }
+
+    test('saved as parts, a part with under a second left is taken out and '
+        'becomes no recording', () async {
+      final (c, exporter) = await dividedAt60And(60.4);
+
+      expect(
+        [for (final p in stateOf(c).divisionParts) p.out],
+        [false, true, false],
+      );
+      await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect(exported(exporter), [
+        [0, 60],
+        [120, 180],
+      ]);
+      expect(await repo.getAllLocalRecordings(), hasLength(2));
+    });
+
+    test('saved as parts, a part of exactly one second is saved', () async {
+      final (c, exporter) = await dividedAt60And(61);
+
+      await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect(exported(exporter), [
+        [0, 60],
+        [60, 61],
+        [120, 180],
+      ]);
+    });
+
+    test('a stretch that would leave every part under a second is refused, '
+        'and a recording not divided keeps today\'s rule', () async {
+      await seed();
+      final c = makeContainer();
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c).completeLoad(totalDuration: const Duration(minutes: 3));
+      expect(
+        notifierOf(
+          c,
+        ).confirmExcludedRange(startFraction: 0.5 / 180, endFraction: 1),
+        isTrue,
+      );
+      notifierOf(c)
+        ..bringBack(stateOf(c).takenOut.single)
+        ..divideAt(const Duration(seconds: 60))
+        ..divideAt(const Duration(milliseconds: 60900))
+        ..confirmExcludedRange(startFraction: 0.5 / 180, endFraction: 60 / 180);
+
+      expect(
+        notifierOf(c).confirmExcludedRange(
+          startFraction: 60.9 / 180,
+          endFraction: 179.5 / 180,
+        ),
+        isFalse,
+      );
+      expect(
+        [for (final p in stateOf(c).divisionParts) p.out],
+        [true, true, false],
+      );
     });
 
     test('aborts when there is nothing to save', () async {
