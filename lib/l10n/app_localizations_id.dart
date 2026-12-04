@@ -648,12 +648,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => 'Tambah deskripsi';
-
-  @override
-  String get recording_titleEmpty => 'Tambah judul';
-
-  @override
   String get recording_titleRequired => 'Judul tidak boleh kosong';
 
   @override
@@ -962,9 +956,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => 'Mengunggah';
-
-  @override
   String get sendState_onDevice => 'Di perangkat';
 
   @override
@@ -1016,32 +1007,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => 'Konflik nama';
-
-  @override
-  String get recording_statusDescriptionTooShort => 'Deskripsi terlalu pendek';
-
-  @override
   String get recording_descriptionGapMessage =>
       'Rekaman ini tidak dapat diunggah sampai Anda menambahkan deskripsi yang lebih panjang.';
-
-  @override
-  String get recording_statusFileMissing => 'Berkas audio hilang';
-
-  @override
-  String get recording_metadataSyncPending => 'Suntingan menunggu dikirim';
-
-  @override
-  String get recording_metadataSyncForbidden =>
-      'Suntingan ditolak: Anda tidak dapat mengubah rekaman ini';
-
-  @override
-  String get recording_metadataSyncConflict =>
-      'Suntingan ditolak: rekaman lain sudah memakai judul ini';
-
-  @override
-  String get recording_metadataSyncExhausted =>
-      'Suntingan tidak terkirim — sunting lagi untuk mencoba kembali';
 
   @override
   String get recording_uploadExhaustedMessage =>
@@ -2607,12 +2574,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get classify_clearAlternative => 'Bersihkan alternatif';
 
   @override
-  String get recording_alsoClassifiedAs => 'Juga diklasifikasikan sebagai';
-
-  @override
-  String get recording_addAlternative => 'Tambah klasifikasi alternatif';
-
-  @override
   String get recording_removeSecondary => 'Hapus klasifikasi alternatif';
 
   @override
@@ -3283,16 +3244,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_uploadQueue => 'Antrean unggah';
 
   @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/s';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return '~$eta tersisa';
-  }
-
-  @override
   String get recording_previewSelection => 'Pratinjau pilihan';
 
   @override
@@ -3322,16 +3273,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => 'File audio tidak ditemukan';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return 'Bagian $part dari $total';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return 'Dipisahkan dari $sourceId';
-  }
 
   @override
   String trim_segmentRemoved(int index) {

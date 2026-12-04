@@ -633,12 +633,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => '설명 추가';
-
-  @override
-  String get recording_titleEmpty => '제목 추가';
-
-  @override
   String get recording_titleRequired => '제목은 비워둘 수 없습니다';
 
   @override
@@ -935,9 +929,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => '업로드 중';
-
-  @override
   String get sendState_onDevice => '기기에 있음';
 
   @override
@@ -989,29 +980,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => '이름 충돌';
-
-  @override
-  String get recording_statusDescriptionTooShort => '설명이 너무 짧습니다';
-
-  @override
   String get recording_descriptionGapMessage =>
       '설명을 더 길게 작성해야 이 녹음을 업로드할 수 있습니다.';
-
-  @override
-  String get recording_statusFileMissing => '오디오 파일 없음';
-
-  @override
-  String get recording_metadataSyncPending => '전송 대기 중인 수정';
-
-  @override
-  String get recording_metadataSyncForbidden => '수정 거부됨: 이 녹음은 변경할 수 없습니다';
-
-  @override
-  String get recording_metadataSyncConflict => '수정 거부됨: 다른 녹음이 이 제목을 사용 중입니다';
-
-  @override
-  String get recording_metadataSyncExhausted => '수정이 전송되지 않음 — 다시 수정하면 재시도합니다';
 
   @override
   String get recording_uploadExhaustedMessage =>
@@ -2523,12 +2493,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get classify_clearAlternative => '대체 지우기';
 
   @override
-  String get recording_alsoClassifiedAs => '다음으로도 분류됨';
-
-  @override
-  String get recording_addAlternative => '대체 분류 추가';
-
-  @override
   String get recording_removeSecondary => '대체 분류 제거';
 
   @override
@@ -3164,16 +3128,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_uploadQueue => '업로드 대기열';
 
   @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/s';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return '약 $eta 남음';
-  }
-
-  @override
   String get recording_previewSelection => '선택 미리 듣기';
 
   @override
@@ -3200,16 +3154,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => '오디오 파일을 찾을 수 없음';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return '$total개 중 $part번째';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return '$sourceId에서 분할됨';
-  }
 
   @override
   String trim_segmentRemoved(int index) {
