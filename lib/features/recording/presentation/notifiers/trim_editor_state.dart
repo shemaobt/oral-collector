@@ -19,6 +19,7 @@ import '../trim_edit_decision.dart';
 const Duration kShortestPart = Duration(seconds: 1);
 
 typedef DivisionPart = ({
+  int index,
   double start,
   double end,
   List<KeptPart> kept,
@@ -205,6 +206,13 @@ class TrimEditorState {
         : recording?.registerId;
   }
 
+  bool hasOwnClassification(int i) {
+    final sig = sigForSegment(i);
+    return segGenreBySig.containsKey(sig) ||
+        segSubcatBySig.containsKey(sig) ||
+        segRegisterBySig.containsKey(sig);
+  }
+
   List<DivisionPart> get divisionParts {
     final kept = keptPartsOf(
       splitPoints: splitPoints,
@@ -215,6 +223,7 @@ class TrimEditorState {
       for (var i = 0; i < segmentCount; i++)
         if (boundaries[i] < endFraction && boundaries[i + 1] > startFraction)
           (
+            index: i,
             start: math.max(boundaries[i], startFraction),
             end: math.min(boundaries[i + 1], endFraction),
             kept: [
