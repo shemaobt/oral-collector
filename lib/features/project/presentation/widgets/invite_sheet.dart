@@ -16,6 +16,7 @@ import '../../../../shared/widgets/app_selector.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_tile.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/quick_notice.dart';
@@ -73,14 +74,18 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
     final ask = ++_ask;
     if (query.length >= _letters) {
       _debounce = Timer(_wait, () => _search(query, ask));
-    } else {
-      _found = null;
     }
+    if (query.length < _letters || (_found?.isEmpty ?? false)) _found = null;
     setState(() {});
   }
 
   Future<void> _search(String query, int ask) async {
-    final found = await ref.read(userSearchRepositoryProvider).search(query);
+    List<UserLookup> found;
+    try {
+      found = await ref.read(userSearchRepositoryProvider).search(query);
+    } on Exception {
+      found = const [];
+    }
     if (!mounted || ask != _ask) return;
     setState(() => _found = found);
   }
@@ -116,23 +121,30 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final chosen = _chosen;
+    final window = AppWindow.contains(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return PopScope(
       canPop: !_sending,
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          SpacingScale.s20,
-          SpacingScale.s24,
-          SpacingScale.s20,
-          keyboard > 0
-              ? keyboard + SpacingScale.s16
-              : AppShell.scrollPaddingFor(context),
-        ),
+        padding: window
+            ? EdgeInsets.zero
+            : EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                SpacingScale.s24,
+                SpacingScale.s20,
+                keyboard > 0
+                    ? keyboard + SpacingScale.s16
+                    : AppShell.scrollPaddingFor(context),
+              ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: SpacingScale.s12,
           children: [
-            SheetTitle(l10n.invite_title, closing: _sending),
+            SheetTitle(
+              l10n.invite_title,
+              closing: _sending,
+              fontSize: window ? 30 : 32,
+            ),
             if (chosen == null)
               ..._finding(context, l10n)
             else
@@ -144,10 +156,12 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
   }
 
   List<Widget> _finding(BuildContext context, AppLocalizations l10n) {
-    final found = _found ?? const [];
+    final found = _found;
+    final window = AppWindow.contains(context);
     return [
       AppField(
         controller: _query,
+        autofocus: window,
         onCard: true,
         hint: l10n.invite_nameOrEmail,
         prefixIcon: Center(
@@ -160,7 +174,7 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
         ),
         onChanged: _onQuery,
       ),
-      if (found.isNotEmpty)
+      if (found != null && found.isNotEmpty)
         Column(
           children: [
             for (final user in found) ...[
@@ -175,8 +189,13 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
             ],
           ],
         ),
-      if (_query.text.trim().length < _letters) _Line(l10n.invite_atLeastTwo),
-      AppButton(label: l10n.invite_sendInvite, onPressed: null),
+      if (found != null && found.isEmpty) _Line(l10n.invite_nobodyFound),
+      if (window)
+        _Line(l10n.invite_onlyAccounts)
+      else ...[
+        if (_query.text.trim().length < _letters) _Line(l10n.invite_atLeastTwo),
+        AppButton(label: l10n.invite_sendInvite, onPressed: null),
+      ],
     ];
   }
 
@@ -225,13 +244,32 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: SpacingScale.s8),
-          child: AppButton(
-            label: l10n.invite_sendInvite,
-            onPressed: _sending ? null : () => _send(user),
+        if (AppWindow.contains(context))
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            spacing: 10,
+            children: [
+              AppButton(
+                label: l10n.common_cancel,
+                tone: HandCutButtonTone.quietOnCard,
+                size: HandCutButtonSize.small,
+                onPressed: _sending ? null : () => Navigator.of(context).pop(),
+              ),
+              AppButton(
+                label: l10n.invite_sendInvite,
+                size: HandCutButtonSize.small,
+                onPressed: _sending ? null : () => _send(user),
+              ),
+            ],
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.only(top: SpacingScale.s8),
+            child: AppButton(
+              label: l10n.invite_sendInvite,
+              onPressed: _sending ? null : () => _send(user),
+            ),
           ),
-        ),
       ],
     );
   }
