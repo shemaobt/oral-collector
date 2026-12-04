@@ -555,6 +555,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectSettings_teamEmpty => '아직 팀에 아무도 없습니다.';
 
   @override
+  String get projectSettings_teamOffline => '인터넷이 없습니다. 연결하면 팀이 나타납니다.';
+
+  @override
+  String get projectSettings_teamLoadFailed => '팀을 불러오지 못했습니다.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (나)';
   }
@@ -1270,6 +1276,85 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_undoLastDivision => '마지막 나눔 취소';
 
   @override
+  String get trim_partsTitle => '부분들';
+
+  @override
+  String get trim_partsBack => '나눔으로 돌아가기';
+
+  @override
+  String get trim_partsLead => '각 부분이 녹음 하나가 됩니다. 듣거나 바꾸려면 하나를 누르세요.';
+
+  @override
+  String get trim_partSameAsRecording => '녹음과 같음';
+
+  @override
+  String get trim_partTakenOut => '뺌: 녹음이 되지 않음';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count부분 저장',
+      one: '1부분 저장',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개로 나눌까요?',
+      one: '녹음 1개로 나눌까요?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '원래 녹음은 사라지고 $count부분이 각각 녹음으로 남습니다. 이 작업은 취소할 수 없습니다.',
+      one: '원래 녹음은 사라지고 이 부분이 녹음으로 남습니다. 이 작업은 취소할 수 없습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '원래 녹음은 사라지고 $count부분이 각각 녹음으로 남습니다.',
+      one: '원래 녹음은 사라지고 이 부분이 녹음으로 남습니다.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: '뺀 부분들은 버려집니다.',
+      one: '뺀 부분은 버려집니다.',
+    );
+    return '$_temp0 $_temp1 이 작업은 취소할 수 없습니다.';
+  }
+
+  @override
+  String get trim_divide => '나누기';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개로 나눴습니다',
+      one: '녹음 1개로 나눴습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => '구간 시작';
 
   @override
@@ -1486,6 +1571,86 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => '오디오를 여기로 끌어다 놓으세요';
+
+  @override
+  String get import_needsDescription => '보내기 전에 오디오마다 설명이 필요합니다.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '보낼 오디오 $count개',
+      one: '보낼 오디오 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return '목록에서 $name 빼기';
+  }
+
+  @override
+  String get import_descriptionHint => '이 오디오가 무엇에 관한 것인지 20자 이상으로';
+
+  @override
+  String get import_genreField => '장르와 하위 분류';
+
+  @override
+  String get import_speechField => '말하기 방식';
+
+  @override
+  String get import_toldByField => '이야기한 사람';
+
+  @override
+  String get import_chooseLater => '나중에 선택';
+
+  @override
+  String get import_dropMore => '오디오를 더 끌어다 놓으세요';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개',
+      one: '오디오 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      '오디오마다 설명이 필요합니다. 장르, 하위 분류, 말하기 방식, 이야기한 사람이 없으면 오디오는 올라가되 다 채울 때까지 «빠진 정보»에 남습니다. «보내기»를 누르면 오디오가 바로 올라갑니다.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개 보내기',
+      one: '오디오 1개 보내기',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt => '이 오디오가 무엇에 관한 것인지 20자 이상 적어 주세요.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개에 설명이 없습니다.',
+      one: '오디오 1개에 설명이 없습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => '분류 이동';
 
   @override
@@ -1540,9 +1705,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_photoFailed => '사진을 바꾸지 못했어요. 다시 시도해 주세요.';
 
   @override
-  String get profile_syncStorage => '동기화 및 저장소';
-
-  @override
   String get profile_about => '정보';
 
   @override
@@ -1575,14 +1737,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_deleteAccount => '계정 삭제';
 
   @override
-  String get profile_deleteAccountConfirm => '삭제 확인';
+  String get profile_deleteAccountTitle => '계정을 삭제할까요?';
+
+  @override
+  String get profile_deleteAccountFailed => '계정을 삭제하지 못했어요. 다시 시도하세요.';
 
   @override
   String get profile_deleteAccountWarning =>
       '이 작업은 영구적이며 취소할 수 없습니다. 계정은 삭제되지만 업로드된 녹음은 언어 프로젝트를 위해 보존됩니다.';
 
   @override
-  String get profile_typeDelete => '계정 삭제를 확인하려면 DELETE를 입력하세요:';
+  String profile_typeDelete(String word) {
+    return '확인하려면 $word를 입력하세요';
+  }
 
   @override
   String get profile_clearCacheTitle => '공간을 확보할까요?';
@@ -1639,27 +1806,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_language => '언어';
 
   @override
-  String get profile_online => '온라인';
-
-  @override
-  String get profile_offline => '오프라인';
-
-  @override
   String profile_lastSync(String time) {
     return '마지막 동기화: $time';
-  }
-
-  @override
-  String get profile_neverSynced => '동기화한 적 없음';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count개 대기 중';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return '동기화 중... $percent%';
   }
 
   @override
@@ -1695,13 +1843,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_wifiOnly => 'Wi-Fi에서만 업로드';
 
   @override
-  String get profile_wifiOnlySubtitle => '모바일 데이터를 통한 업로드 방지';
-
-  @override
   String get profile_autoRemove => '보낸 녹음은 기기에서 삭제';
-
-  @override
-  String get profile_autoRemoveSubtitle => '업로드 성공 후 로컬 파일 삭제';
 
   @override
   String get profile_clearCache => '지금 공간 확보';
@@ -1732,9 +1874,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_freeUp => '확보';
 
   @override
-  String get profile_clearCacheSubtitle => '서버에 이미 있는 로컬 사본 삭제';
-
-  @override
   String get profile_invitations => '초대';
 
   @override
@@ -1754,15 +1893,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_accept => '수락';
-
-  @override
-  String get profile_storage => '저장소';
-
-  @override
-  String get profile_status => '상태';
-
-  @override
-  String get profile_pendingLabel => '대기 중';
 
   @override
   String get admin_title => '관리자 대시보드';
@@ -1944,34 +2074,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return '$total개 녹음 중 $success개 클리닝이 시작되었습니다';
-  }
-
-  @override
-  String get format_justNow => '방금 전';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '$count분 전';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '$count시간 전';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '$count일 전';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '$count주 전';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '$count개월 전';
   }
 
   @override
@@ -2696,14 +2798,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profile_systemDefault => '기기 기본값';
-
-  @override
-  String get settings_deviceStorageTitle => '기기 저장 공간';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return '사용 $used · 여유 $free';
-  }
 
   @override
   String get error_network => '서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';

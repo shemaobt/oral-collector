@@ -21,6 +21,7 @@ import '../../features/recording/presentation/microphone_blocked_screen.dart';
 import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_state.dart';
+import '../../features/recording/presentation/parts_screen.dart';
 import '../../features/recording/presentation/quick_recording_screen.dart';
 import '../../features/recording/presentation/recording_detail_screen.dart';
 import '../../features/recording/presentation/recording_flow_screen.dart';
@@ -95,6 +96,7 @@ const _waitsForRecording = {
   '/import-file',
   '/recording/:id/trim',
   '/recording/:id/trim/divide',
+  '/recording/:id/trim/divide/parts',
 };
 
 String? _waitForRecording(Ref ref, GoRouter router, GoRouterState state) {
@@ -173,6 +175,13 @@ List<RouteBase> _routesFor(
           path: 'divide',
           builder: (context, state) =>
               DivideScreen(recordingId: state.pathParameters['id'] ?? ''),
+          routes: [
+            GoRoute(
+              path: 'parts',
+              builder: (context, state) =>
+                  PartsScreen(recordingId: state.pathParameters['id'] ?? ''),
+            ),
+          ],
         ),
       ],
     ),
