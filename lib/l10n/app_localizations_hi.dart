@@ -1103,6 +1103,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_opening => 'ऑडियो खुल रहा है';
 
   @override
+  String get trim_openFailed => 'इस रिकॉर्डिंग का ऑडियो नहीं खुल सका।';
+
+  @override
   String get trim_audioUrlNotAvailable =>
       'इस रिकॉर्डिंग के लिए ऑडियो URL उपलब्ध नहीं है।';
 

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_tile.dart';
+import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/clay_bar.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import 'cut_top.dart';
@@ -84,4 +88,45 @@ class _ShortBar extends StatelessWidget {
     fit: FlexFit.tight,
     child: const ClayBar(height: 12),
   );
+}
+
+class CutNotOpenedCard extends StatelessWidget {
+  const CutNotOpenedCard({super.key, required this.message, this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return AppTile(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+      child: Column(
+        spacing: 14,
+        children: [
+          const AppDisc(
+            size: DiscSize.sign,
+            tone: DiscTone.failed,
+            child: BrushSign(Sign.file, size: 30),
+          ),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+              fontSize: 17,
+              color: colors.foreground,
+            ),
+          ),
+          if (onRetry != null)
+            AppButton(
+              label: AppLocalizations.of(context).common_retry,
+              sign: Sign.again,
+              tone: HandCutButtonTone.quiet,
+              size: HandCutButtonSize.small,
+              onPressed: onRetry,
+            ),
+        ],
+      ),
+    );
+  }
 }

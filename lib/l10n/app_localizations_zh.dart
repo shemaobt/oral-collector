@@ -1054,6 +1054,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_opening => '正在打开音频';
 
   @override
+  String get trim_openFailed => '无法打开这条录音的音频。';
+
+  @override
   String get trim_audioUrlNotAvailable => '此录音的音频 URL 不可用。';
 
   @override

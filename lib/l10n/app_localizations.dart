@@ -1994,6 +1994,12 @@ abstract class AppLocalizations {
   /// **'Opening the audio'**
   String get trim_opening;
 
+  /// No description provided for @trim_openFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this recording\'s audio.'**
+  String get trim_openFailed;
+
   /// No description provided for @trim_audioUrlNotAvailable.
   ///
   /// In en, this message translates to:
