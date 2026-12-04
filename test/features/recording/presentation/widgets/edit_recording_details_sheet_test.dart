@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,7 @@ import 'package:oral_collector/features/recording/data/local_recording_entity_to
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
@@ -411,6 +413,7 @@ void main() {
     Future<void> openOverNotifier(
       WidgetTester tester, {
       String? storytellerId,
+      Set<PendingMetadataField> owed = const {},
     }) async {
       await repo.insertRecording(
         localRecordingEntityToCompanion(
@@ -434,6 +437,12 @@ void main() {
             retryCount: 0,
             uploadedBytes: 0,
           ),
+        ),
+      );
+      await repo.updateRecording(
+        _id,
+        LocalRecordingsCompanion(
+          pendingMetadataJson: Value(encodePendingMetadataFields(owed)),
         ),
       );
       await pumpAtTextScale(
@@ -536,6 +545,51 @@ void main() {
       await settle(tester);
 
       verifyNever(() => api.updateRecording(any(), any()));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('«Salvar» with nothing changed sends what the recording owes', (
+      tester,
+    ) async {
+      when(
+        () => api.updateRecording(any(), any()),
+      ).thenAnswer((_) async => (success: true, reviewFlags: null));
+      await openOverNotifier(tester, owed: {PendingMetadataField.genre});
+
+      await tester.tap(find.text(l10nEn.common_save));
+      await settle(tester);
+
+      final request =
+          verify(
+                () => api.updateRecording('srv-1', captureAny()),
+              ).captured.single
+              as UpdateRecordingRequest;
+      expect(request.genreId, 'g1');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('a refusal keeps the chosen storyteller, and the keyboard '
+        'does not come back after choosing', (tester) async {
+      when(
+        () => api.updateRecording(any(), any()),
+      ).thenThrow(const ForbiddenException());
+      await openOverNotifier(tester);
+      await tester.tap(find.byType(TextField).first);
+      await tester.pump();
+
+      await tester.tap(find.byType(AppPickField));
+      await settle(tester);
+      await tester.tap(find.text('Seu Antônio'));
+      await settle(tester);
+      expect(tester.testTextInput.isVisible, isFalse);
+
+      await tester.tap(find.text(l10nEn.common_save));
+      await settle(tester);
+
+      expect(find.text(l10nEn.recording_updateNoPermission), findsOneWidget);
+      expect(find.text('Seu Antônio'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 10));
     });

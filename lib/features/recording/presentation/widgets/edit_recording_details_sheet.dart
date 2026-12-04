@@ -104,6 +104,7 @@ class _EditRecordingDetailsSheetState
   Storyteller? _chosen;
 
   Future<void> _pickStoryteller() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showStorytellerPickerSheet(
       context,
       projectId: widget.projectId,
