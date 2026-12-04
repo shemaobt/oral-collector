@@ -165,7 +165,11 @@ Path: @/lib/features/recording/presentation
   player, runs the `fileExistsProvider` availability check, loads the
   waveform peaks (`waveformLoaderProvider`) or synthesizes bars, and
   finishes the load by calling the notifier's `completeLoad` /
-  `setUnavailable` / `loadFailed`. On save, the notifier exports the
+  `setUnavailable` / `loadFailed`. Until then
+  the phone shows one card instead of the editor: still shapes while it
+  opens, «Tentar de novo» when it does not open (a player or wave failure
+  included), and a sentence with no button for a recording that is gone or
+  cannot be split. On save, the notifier exports the
   segments (native) or calls the server (web), then branches on whether the
   edit made any cut points (ENG-402): a gain-only edit runs the
   [../data/services/recording_boost_persister.dart](../data/services/recording_boost_persister.dart)

@@ -16,6 +16,8 @@
 /// file-unavailable vs not-found).
 library;
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -37,6 +39,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/storyte
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/clay_bar.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -173,6 +176,26 @@ void main() {
     }
   }
 
+  testWidgets('while the audio opens, three short bars of 22, 28 and 18% '
+      'spread to the ends', (tester) async {
+    final gate = Completer<ServerRecording>();
+    await pumpScreen(tester, api: _FakeApiRepo((_) => gate.future));
+    await tester.pump();
+
+    expect(find.bySemanticsLabel(l10n.trim_opening), findsOneWidget);
+    final bars = find.byType(ClayBar);
+    final across = tester.getRect(bars.at(0));
+    final short = [for (var i = 1; i < 4; i++) tester.getRect(bars.at(i))];
+    for (final (i, share) in [0.22, 0.28, 0.18].indexed) {
+      expect(short[i].width, closeTo(across.width * share, 0.5));
+    }
+    expect(short.first.left, closeTo(across.left, 0.5));
+    expect(short.last.right, closeTo(across.right, 0.5));
+
+    gate.completeError(const ValidationException(statusCode: 404));
+    await settleLoad(tester);
+  });
+
   testWidgets('a 404 from the server renders the not-found state', (
     tester,
   ) async {
@@ -207,6 +230,26 @@ void main() {
     await settleLoad(tester);
 
     expect(find.text(l10n.trim_openFailed), findsOneWidget);
+  });
+
+  testWidgets('an audio whose wave fails offers to try again', (tester) async {
+    await seed(localFilePath: '/audio/present.m4a');
+    final api = _FakeApiRepo((_) async => throw StateError('not expected'));
+    await pumpAtTextScale(
+      tester,
+      overrides: [
+        ...overrides(api: api),
+        waveformLoaderProvider.overrideWithValue(
+          (path, {required int targetCount}) async =>
+              throw StateError('no wave'),
+        ),
+      ],
+      child: const TrimEditorScreen(recordingId: recordingId),
+    );
+    await settleLoad(tester);
+
+    expect(find.text(l10n.trim_openFailed), findsOneWidget);
+    expect(find.text(l10n.common_retry), findsOneWidget);
   });
 
   testWidgets('an audio the player cannot open offers to try again, and '
