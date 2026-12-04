@@ -354,8 +354,6 @@ class RecordingDetailNotifier
     return saved;
   }
 
-  /// Saves an edited title, storyteller and/or description. The title goes
-  /// first, so a refused name leaves the other two unwritten.
   Future<RecordingMutationResult> saveDetails(
     LocalRecordingEntity recording, {
     required String title,
@@ -369,15 +367,8 @@ class RecordingDetailNotifier
     final descriptionChanged =
         description != (recording.description ?? '').trim();
 
-    // The ENG-380 use-cases already tell a local-only save apart from one the
-    // server took; either half being local-only makes the whole edit pending.
-    var localOnly = false;
-    var rejected = false;
-    RecordingMutationResult saved() => rejected
-        ? RecordingMutationResult.failed
-        : localOnly
-        ? RecordingMutationResult.savedLocallyOnly
-        : RecordingMutationResult.success;
+    final outcomes = [RecordingMutationResult.success];
+    RecordingMutationResult saved() => outcomes.reduce(_worse);
 
     if (titleChanged) {
       try {
@@ -391,8 +382,12 @@ class RecordingDetailNotifier
           apiRepo: _apiRepo,
           localRepo: localRepo,
         );
-        localOnly = titleResult == SaveTitleResult.savedLocallyOnly;
-        rejected = titleResult == SaveTitleResult.rejected;
+        outcomes.add(switch (titleResult) {
+          SaveTitleResult.savedLocallyOnly =>
+            RecordingMutationResult.savedLocallyOnly,
+          SaveTitleResult.rejected => RecordingMutationResult.failed,
+          _ => RecordingMutationResult.success,
+        });
         if (_disposed) return saved();
         if (titleResult != SaveTitleResult.noChange &&
             titleResult != SaveTitleResult.emptyRejected) {
@@ -402,7 +397,7 @@ class RecordingDetailNotifier
           // is what clears a title owed from an earlier offline rename.
           await _settleOutbox(arg, const {
             PendingMetadataField.title,
-          }, owed: localOnly);
+          }, owed: titleResult == SaveTitleResult.savedLocallyOnly);
           if (_disposed) return saved();
           ref
               .read(recordingsListNotifierProvider.notifier)
@@ -420,22 +415,11 @@ class RecordingDetailNotifier
 
     if (storyteller != null) {
       final result = await setStoryteller(recording, storyteller);
-      if (result == RecordingMutationResult.savedLocallyOnly) {
-        localOnly = true;
-      } else if (result == RecordingMutationResult.failed) {
-        rejected = true;
-      } else if (result != RecordingMutationResult.success) {
-        return result;
+      outcomes.add(result);
+      if (_disposed ||
+          result.index >= RecordingMutationResult.forbidden.index) {
+        return saved();
       }
-      if (_disposed) return saved();
-    }
-
-    // A row parked in failed_conflict is terminal until the clashing title
-    // changes; the rename is what makes it uploadable again, so hand it back to
-    // the queue, after the storyteller is on the row the upload reads.
-    if (titleChanged && recording.uploadStatus == 'failed_conflict') {
-      await ref.read(syncNotifierProvider.notifier).resetAndRetry(recording.id);
-      if (_disposed) return saved();
     }
 
     if (descriptionChanged) {
@@ -451,9 +435,12 @@ class RecordingDetailNotifier
         );
         final descriptionLocalOnly =
             descriptionResult == SaveDescriptionResult.savedLocallyOnly;
-        localOnly = localOnly || descriptionLocalOnly;
-        rejected =
-            rejected || descriptionResult == SaveDescriptionResult.rejected;
+        outcomes.add(switch (descriptionResult) {
+          SaveDescriptionResult.savedLocallyOnly =>
+            RecordingMutationResult.savedLocallyOnly,
+          SaveDescriptionResult.rejected => RecordingMutationResult.failed,
+          SaveDescriptionResult.saved => RecordingMutationResult.success,
+        });
         if (_disposed) return saved();
         await _settleOutbox(arg, const {
           PendingMetadataField.description,
@@ -462,15 +449,16 @@ class RecordingDetailNotifier
       } on ForbiddenException {
         return RecordingMutationResult.forbidden;
       }
-      // A row parked in failed_description is terminal until the description
-      // grows; the edit is what makes it uploadable again, so hand it straight
-      // back to the queue instead of leaving it stuck.
-      if (recording.uploadStatus == 'failed_description') {
-        await ref
-            .read(syncNotifierProvider.notifier)
-            .resetAndRetry(recording.id);
-        if (_disposed) return saved();
-      }
+    }
+
+    final unparked = switch (recording.uploadStatus) {
+      'failed_conflict' => titleChanged,
+      'failed_description' => descriptionChanged,
+      _ => false,
+    };
+    if (unparked) {
+      await ref.read(syncNotifierProvider.notifier).resetAndRetry(recording.id);
+      if (_disposed) return saved();
     }
 
     final owed = await _sendOwedDetails();
@@ -478,13 +466,15 @@ class RecordingDetailNotifier
     if (titleChanged || descriptionChanged || owed != null) {
       await load();
     }
-    return switch (owed) {
-      null || RecordingMutationResult.success => saved(),
-      final unsent => unsent,
-    };
+    if (owed != null) outcomes.add(owed);
+    return saved();
   }
 
-  /// Null when the row owed the server nothing.
+  static RecordingMutationResult _worse(
+    RecordingMutationResult a,
+    RecordingMutationResult b,
+  ) => a.index >= b.index ? a : b;
+
   Future<RecordingMutationResult?> _sendOwedDetails() async {
     if (kIsWeb) return null;
     final before = await _localRepo.getRecordingById(arg);
