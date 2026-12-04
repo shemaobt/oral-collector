@@ -1084,6 +1084,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_opening => 'Inafungua sauti';
 
   @override
+  String get trim_openFailed => 'Imeshindwa kufungua sauti ya rekodi hii.';
+
+  @override
   String get trim_audioUrlNotAvailable =>
       'URL ya sauti haipatikani kwa rekodi hii.';
 

@@ -317,6 +317,7 @@
   "trim_title": "Modifier l'Enregistrement",
   "trim_notFound": "Enregistrement introuvable",
   "trim_opening": "Ouverture de l'audio",
+  "trim_openFailed": "Impossible d'ouvrir l'audio de cet enregistrement.",
   "trim_audioUrlNotAvailable": "URL audio non disponible pour cet enregistrement.",
   "trim_localNotAvailable": "Fichier audio local non disponible. Téléchargez l'enregistrement d'abord.",
   "trim_atLeastOneSegment": "Au moins un segment doit être conservé",

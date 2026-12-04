@@ -175,7 +175,12 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       _notifier.completeLoad(totalDuration: duration, bars: bars);
       _attachTransportListeners();
     } catch (_) {
-      if (mounted) _notifier.loadFailed();
+      if (!mounted) return;
+      if (kIsWeb) {
+        _notifier.loadFailed();
+      } else {
+        _notifier.setUnavailable(AppLocalizations.of(context).trim_openFailed);
+      }
     }
   }
 
@@ -548,17 +553,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final state = ref.watch(trimEditorProvider(widget.recordingId));
+    final isWeb = ref.watch(isWebPlatformProvider);
 
-    if (state.isLoading && !ref.watch(isWebPlatformProvider)) {
-      return Scaffold(
-        body: SafeArea(
-          child: CutWaitingBody(
-            recording: state.recording,
-            onLeave: _leave,
-            card: const CutOpeningCard(),
-          ),
-        ),
-      );
+    if (!isWeb &&
+        (state.isLoading ||
+            state.errorMessage != null ||
+            state.loadError != null ||
+            state.recording == null)) {
+      return _phoneWaitingScaffold(l10n, state);
     }
 
     if (state.isLoading) {
@@ -629,7 +631,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         ? (_transportPosition.inMilliseconds / totalMs).clamp(0.0, 1.0)
         : null;
 
-    if (!ref.watch(isWebPlatformProvider)) {
+    if (!isWeb) {
       return _phoneScaffold(state, playheadFraction ?? 0);
     }
 
@@ -849,6 +851,30 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     return ExcludeRangeEditing(
       draft: draft,
       onChanged: (d) => setState(() => _excludeDraft = d),
+    );
+  }
+
+  Widget _phoneWaitingScaffold(AppLocalizations l10n, TrimEditorState state) {
+    final cannotSplit =
+        state.errorMessage == l10n.recording_secondaryCollisionBanner;
+    final Widget card;
+    if (state.isLoading) {
+      card = const CutOpeningCard();
+    } else if (cannotSplit) {
+      card = CutNotOpenedCard(message: state.errorMessage!);
+    } else if (state.errorMessage != null || state.loadError != null) {
+      card = CutNotOpenedCard(message: l10n.trim_openFailed, onRetry: _load);
+    } else {
+      card = CutNotOpenedCard(message: l10n.trim_notFound);
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: CutWaitingBody(
+          recording: state.recording,
+          onLeave: _leave,
+          card: card,
+        ),
+      ),
     );
   }
 

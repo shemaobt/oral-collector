@@ -317,6 +317,7 @@
   "trim_title": "Hariri Rekodi",
   "trim_notFound": "Rekodi haikupatikana",
   "trim_opening": "Inafungua sauti",
+  "trim_openFailed": "Imeshindwa kufungua sauti ya rekodi hii.",
   "trim_audioUrlNotAvailable": "URL ya sauti haipatikani kwa rekodi hii.",
   "trim_localNotAvailable": "Faili ya sauti ya ndani haipatikani. Pakua rekodi kwanza.",
   "trim_atLeastOneSegment": "Angalau sehemu moja lazima ihifadhiwe",

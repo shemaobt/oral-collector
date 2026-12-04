@@ -328,6 +328,7 @@
   "trim_title": "Editar Gravação",
   "trim_notFound": "Gravação não encontrada",
   "trim_opening": "Abrindo o áudio",
+  "trim_openFailed": "Não deu para abrir o áudio desta gravação.",
   "trim_audioUrlNotAvailable": "URL do áudio não disponível para esta gravação.",
   "trim_localNotAvailable": "Arquivo de áudio local não disponível. Baixe a gravação primeiro.",
   "trim_atLeastOneSegment": "Pelo menos um segmento deve ser mantido",

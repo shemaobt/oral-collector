@@ -1074,6 +1074,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_opening => 'Opening the audio';
 
   @override
+  String get trim_openFailed => 'Could not open this recording\'s audio.';
+
+  @override
   String get trim_audioUrlNotAvailable =>
       'Audio URL not available for this recording.';
 

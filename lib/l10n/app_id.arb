@@ -317,6 +317,7 @@
   "trim_title": "Edit Rekaman",
   "trim_notFound": "Rekaman tidak ditemukan",
   "trim_opening": "Membuka audio",
+  "trim_openFailed": "Audio rekaman ini tidak bisa dibuka.",
   "trim_audioUrlNotAvailable": "URL audio tidak tersedia untuk rekaman ini.",
   "trim_localNotAvailable": "File audio lokal tidak tersedia. Unduh rekaman terlebih dahulu.",
   "trim_atLeastOneSegment": "Setidaknya satu segmen harus dipertahankan",

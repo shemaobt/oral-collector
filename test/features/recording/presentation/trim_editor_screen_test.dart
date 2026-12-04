@@ -24,7 +24,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
@@ -40,7 +39,6 @@ import 'package:oral_collector/features/recording/presentation/notifiers/storyte
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
-import 'package:oral_collector/shared/utils/error_helpers.dart';
 import 'package:oral_collector/shared/widgets/clay_bar.dart';
 
 import '../../../support/text_scale.dart';
@@ -208,8 +206,7 @@ void main() {
     await settleLoad(tester);
 
     expect(find.text(l10n.trim_notFound), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byIcon(LucideIcons.downloadCloud), findsNothing);
+    expect(find.text(l10n.common_retry), findsNothing);
   });
 
   testWidgets('a non-404 server error renders the error state, not not-found', (
@@ -220,24 +217,62 @@ void main() {
     await pumpScreen(tester, api: api);
     await settleLoad(tester);
 
-    expect(find.byIcon(LucideIcons.downloadCloud), findsOneWidget);
-    expect(find.text(friendlyErrorFor(error, l10n)), findsOneWidget);
+    expect(find.text(l10n.trim_openFailed), findsOneWidget);
+    expect(find.text(l10n.common_retry), findsOneWidget);
     expect(find.text(l10n.trim_notFound), findsNothing);
   });
 
   testWidgets('a recording whose local file is missing shows the '
-      'download-first message', (tester) async {
+      'could-not-open message', (tester) async {
     await seed(localFilePath: '/audio/gone.m4a');
     final api = _FakeApiRepo((_) async => throw StateError('not expected'));
     await pumpScreen(tester, api: api, fileExists: false);
     await settleLoad(tester);
 
-    expect(
-      find.text(
-        'Local audio file not available. Download the recording first.',
-      ),
-      findsOneWidget,
+    expect(find.text(l10n.trim_openFailed), findsOneWidget);
+  });
+
+  testWidgets('an audio whose wave fails offers to try again', (tester) async {
+    await seed(localFilePath: '/audio/present.m4a');
+    final api = _FakeApiRepo((_) async => throw StateError('not expected'));
+    await pumpAtTextScale(
+      tester,
+      overrides: [
+        ...overrides(api: api),
+        waveformLoaderProvider.overrideWithValue(
+          (path, {required int targetCount}) async =>
+              throw StateError('no wave'),
+        ),
+      ],
+      child: const TrimEditorScreen(recordingId: recordingId),
     );
+    await settleLoad(tester);
+
+    expect(find.text(l10n.trim_openFailed), findsOneWidget);
+    expect(find.text(l10n.common_retry), findsOneWidget);
+  });
+
+  testWidgets('an audio the player cannot open offers to try again, and '
+      'opens once it can', (tester) async {
+    await seed(localFilePath: '/audio/present.m4a');
+    var broken = true;
+    when(() => player.setFilePath(any())).thenAnswer((_) async {
+      if (broken) throw StateError('cannot open');
+      return const Duration(seconds: 30);
+    });
+    final api = _FakeApiRepo((_) async => throw StateError('not expected'));
+    await pumpScreen(tester, api: api);
+    await settleLoad(tester);
+
+    expect(find.text(l10n.trim_openFailed), findsOneWidget);
+    expect(find.text(l10n.trim_notFound), findsNothing);
+
+    broken = false;
+    await tester.tap(find.text(l10n.common_retry));
+    await settleLoad(tester);
+
+    expect(find.text(l10n.common_save), findsOneWidget);
+    expect(find.text(l10n.trim_openFailed), findsNothing);
   });
 
   testWidgets('a recording with a present local file loads into the editor', (
@@ -250,9 +285,8 @@ void main() {
 
     expect(find.text(l10n.trim_cutTitle), findsOneWidget);
     expect(find.text(l10n.common_save), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text(l10n.trim_openFailed), findsNothing);
     expect(find.text(l10n.trim_notFound), findsNothing);
-    expect(find.byIcon(LucideIcons.downloadCloud), findsNothing);
   });
 
   testWidgets('«Cortar» names the storyteller the recording page resolved', (
@@ -314,6 +348,6 @@ void main() {
     await settleLoad(tester);
 
     expect(find.text(l10n.recording_secondaryCollisionBanner), findsOneWidget);
-    expect(find.text(l10n.trim_instructions), findsNothing);
+    expect(find.text(l10n.common_retry), findsNothing);
   });
 }

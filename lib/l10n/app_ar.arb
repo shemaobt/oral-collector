@@ -317,6 +317,7 @@
   "trim_title": "تحرير التسجيل",
   "trim_notFound": "التسجيل غير موجود",
   "trim_opening": "جارٍ فتح الصوت",
+  "trim_openFailed": "تعذّر فتح صوت هذا التسجيل.",
   "trim_audioUrlNotAvailable": "رابط الصوت غير متاح لهذا التسجيل.",
   "trim_localNotAvailable": "ملف الصوت المحلي غير متاح. قم بتحميل التسجيل أولاً.",
   "trim_atLeastOneSegment": "يجب الاحتفاظ بمقطع واحد على الأقل",
