@@ -60,7 +60,7 @@ void main() {
     });
 
     test('split with gain emits trim + volume re-encode per kept segment with '
-        'its own overrides', () async {
+        'its own overrides and the original title', () async {
       final commands = <String>[];
       final specs = await exportLocalSegments(
         const ExportLocalSegmentsRequest(
@@ -97,6 +97,7 @@ void main() {
         '-y -i "/audio/in.m4a" -ss 5.5 -to 10.0 -af "volume=-2.00dB" '
             '-c:a aac -b:a 128k "/docs/split_${ts}_1.m4a"',
       ]);
+      expect(specs.map((s) => s.title), ['Tale', 'Tale']);
       expect(specs[0].subcategoryOverride, 'sub1');
       expect(specs[1].registerOverride, 'reg1');
       expect(specs[0].durationSeconds, 5.5);
