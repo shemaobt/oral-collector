@@ -41,7 +41,6 @@ class WebImportList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
     final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
@@ -75,25 +74,27 @@ class WebImportList extends StatelessWidget {
         _Summary(entries: entries, onSend: sending ? null : onSend),
       ],
     );
-    return SingleChildScrollView(
-      controller: scrollController,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-      child: wide
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 24,
-              children: [
-                Expanded(child: list),
-                SizedBox(
-                  width: 360,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 36),
-                    child: side,
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        controller: scrollController,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+        child: box.maxWidth >= AppShell.wideBreakpoint
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 24,
+                children: [
+                  Expanded(child: list),
+                  SizedBox(
+                    width: 360,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 36),
+                      child: side,
+                    ),
                   ),
-                ),
-              ],
-            )
-          : Column(spacing: 24, children: [list, side]),
+                ],
+              )
+            : Column(spacing: 24, children: [list, side]),
+      ),
     );
   }
 }

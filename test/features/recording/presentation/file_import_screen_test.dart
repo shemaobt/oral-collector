@@ -31,6 +31,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -511,29 +512,39 @@ void main() {
       tester
           .widget<ImportDropZone>(find.byType(ImportDropZone))
           .onFilesDropped(dropped);
-      await waitFor(tester, l10nEn.import_importNFiles(count));
+      await waitFor(tester, l10nEn.import_toSend(count));
       return uploader;
     }
 
     Future<void> describe(WidgetTester tester, int index) async {
-      final field = find
-          .byWidgetPredicate(
-            (w) =>
-                w is TextField &&
-                w.decoration?.hintText == l10nEn.recording_descriptionHint,
-          )
-          .at(index);
+      final field = find.byType(TextField).at(index);
       await tester.ensureVisible(field);
       await tester.enterText(field, told);
       await tester.pump();
     }
 
     Future<void> send(WidgetTester tester, int count) async {
-      final button = find.text(l10nEn.import_importNFiles(count));
+      final button = find.text(l10nEn.import_sendCount(count));
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);
     }
+
+    testWidgets('the empty card spans the page under the title', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openImport(tester, [], choose: false, uploader: _Uploader());
+      await waitFor(tester, l10nEn.import_dropTitle);
+
+      final card = find.ancestor(
+        of: find.text(l10nEn.import_dropTitle),
+        matching: find.byType(AppTile),
+      );
+      expect(tester.getSize(card).width, 1280 - 40);
+    });
 
     testWidgets('files with only a description are all sent unclassified', (
       tester,
@@ -555,6 +566,29 @@ void main() {
         expect([meta.registerId, meta.storytellerId], [null, null]);
         expect(meta.description, told);
       }
+    });
+
+    testWidgets('one undescribed file holds back the batch and is marked', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 3);
+      await describe(tester, 0);
+      await describe(tester, 1);
+
+      await send(tester, 3);
+      await tester.pumpAndSettle();
+
+      expect(uploader.sent, isEmpty);
+      expect(find.text(l10nEn.import_undescribed(1)), findsOneWidget);
+      final error = find.text(l10nEn.import_describeIt);
+      expect(error, findsOneWidget);
+      expect(
+        tester.getTopLeft(error).dy,
+        greaterThan(tester.getTopLeft(find.text('conversa')).dy),
+      );
+      expect(find.text('list'), findsNothing);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
     });
   });
 }

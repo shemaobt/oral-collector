@@ -196,8 +196,9 @@ Path: @/lib/features/recording/presentation
 - `file_import_screen.dart` is the multi-file import flow: it picks /
   drops candidates, probes each via
   [../data/services/audio_probe.dart](../data/services/audio_probe.dart),
-  and saves the batch. On the web it first collects each entry's ficha; on
-  the phone it saves at once with no ficha (genre and subcategory
+  and saves the batch. On the web (`isWebPlatformProvider`, so tests run it)
+  it lists each file in `WebImportList` and sends them all once each is
+  described; on the phone it saves at once with no ficha (genre and subcategory
   `unclassified`, no description), so the sync's `failed_description`
   pre-flight keeps the files on the device until their ficha is complete,
   then announces «N áudios importados» with «Completar ficha». The per-batch save
