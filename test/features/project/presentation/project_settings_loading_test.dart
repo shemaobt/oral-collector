@@ -226,6 +226,40 @@ void main() {
     expect(find.text(_l10n.projectSettings_edit), findsOneWidget);
   });
 
+  testWidgets('nothing held and the server silent: still shapes', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    _repo.projectGate = Completer();
+    _repo.membersGate = Completer();
+    await _pump(tester, held: false);
+
+    expect(find.byType(StillRows), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(_l10n.common_loading)),
+      findsNWidgets(3),
+    );
+    expect(find.text(_offlineTitle), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('numbers that never arrive show a dash, never a zero', (
+    tester,
+  ) async {
+    final container = await _pump(tester, held: false);
+    final sync = container.read(syncNotifierProvider.notifier) as _Sync;
+
+    for (var ask = 0; ask < 2; ask++) {
+      expect(find.text('—'), findsNWidgets(4));
+      expect(find.text('0'), findsNothing);
+      expect(find.text(_l10n.projectPage_incomplete), findsOneWidget);
+      sync.state = sync.state.copyWith(isOnline: false);
+      sync.comeBack();
+      await _settle(tester);
+    }
+  });
+
   testWidgets("the server's name wins on the page and on the phone", (
     tester,
   ) async {
