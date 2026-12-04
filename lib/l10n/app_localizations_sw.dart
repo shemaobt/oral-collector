@@ -656,12 +656,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => 'Ongeza maelezo';
-
-  @override
-  String get recording_titleEmpty => 'Ongeza kichwa';
-
-  @override
   String get recording_titleRequired => 'Kichwa hakiwezi kuwa tupu';
 
   @override
@@ -972,9 +966,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => 'Inapakia';
-
-  @override
   String get sendState_onDevice => 'Kwenye kifaa';
 
   @override
@@ -1038,32 +1029,8 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => 'Mgongano wa jina';
-
-  @override
-  String get recording_statusDescriptionTooShort => 'Maelezo ni mafupi sana';
-
-  @override
   String get recording_descriptionGapMessage =>
       'Rekodi hii haiwezi kupakiwa hadi uongeze maelezo marefu zaidi.';
-
-  @override
-  String get recording_statusFileMissing => 'Faili ya sauti haipatikani';
-
-  @override
-  String get recording_metadataSyncPending => 'Uhariri unasubiri kutumwa';
-
-  @override
-  String get recording_metadataSyncForbidden =>
-      'Uhariri umekataliwa: huwezi kubadilisha rekodi hii';
-
-  @override
-  String get recording_metadataSyncConflict =>
-      'Uhariri umekataliwa: rekodi nyingine ina kichwa hiki';
-
-  @override
-  String get recording_metadataSyncExhausted =>
-      'Uhariri haujatumwa — hariri tena ili kujaribu upya';
 
   @override
   String get recording_uploadExhaustedMessage =>
@@ -2620,12 +2587,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get classify_clearAlternative => 'Futa mbadala';
 
   @override
-  String get recording_alsoClassifiedAs => 'Pia imeainishwa kama';
-
-  @override
-  String get recording_addAlternative => 'Ongeza ainisho mbadala';
-
-  @override
   String get recording_removeSecondary => 'Ondoa ainisho mbadala';
 
   @override
@@ -3332,16 +3293,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_uploadQueue => 'Foleni ya kupakia';
 
   @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/s';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return '~$eta zimesalia';
-  }
-
-  @override
   String get recording_previewSelection => 'Hakiki uteuzi';
 
   @override
@@ -3369,16 +3320,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => 'Faili ya sauti haijapatikana';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return 'Sehemu $part kati ya $total';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return 'Imetenganishwa kutoka $sourceId';
-  }
 
   @override
   String trim_segmentRemoved(int index) {
