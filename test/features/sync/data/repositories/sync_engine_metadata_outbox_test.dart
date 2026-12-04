@@ -371,10 +371,18 @@ void main() {
       await seedVerified();
       await markPending('rec-1', {PendingMetadataField.storyteller});
 
-      final (client, log) = patchClient();
+      final bodies = <Map<String, dynamic>>[];
+      final client = MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        bodies.add(body);
+        return body['storyteller_id'] == null
+            ? http.Response('{}', 200)
+            : http.Response('{"detail": "Storyteller not found"}', 404);
+      });
       await buildEngine(client).processQueue();
 
-      expect(log.only, {'storyteller_id': ''});
+      expect(bodies.single, {'storyteller_id': null});
+      expect((await row()).metadataSyncStatus, MetadataSyncStatus.synced);
       client.close();
     });
 

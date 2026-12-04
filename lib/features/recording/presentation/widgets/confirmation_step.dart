@@ -35,6 +35,8 @@ import '../../data/services/confirmation_draft_store.dart';
 import '../../data/services/direct_recording_uploader.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../../domain/entities/server_recording.dart';
+import '../../domain/own_server_recording.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
@@ -42,6 +44,8 @@ import 'leave_recording_dialog.dart';
 
 /// Matches the 30 s `_apiTimeout` the upload paths use for their own API calls.
 const _titleLookupTimeout = Duration(seconds: 30);
+
+const _automaticTitleCreates = 3;
 
 class ConfirmationStep extends ConsumerStatefulWidget {
   const ConfirmationStep({
@@ -106,6 +110,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   bool _titleConflict = false;
   DateTime _startedAt = DateTime.now();
   DateTime? _recordedAt;
+  DirectUploadMetadata? _lastWebCreate;
   String? _generatedTitle;
   String? _descriptionError;
 
@@ -184,7 +189,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
 
   /// The local half of the duplicate-title guard: the titles already stored on
   /// this device answer while the user types, and keep working offline where
-  /// [_titleTakenOnServer] cannot. Skipped on web, where the local mirror is
+  /// [_holderOnServer] cannot. Skipped on web, where the local mirror is
   /// written best-effort and may not hold the project's recordings.
   Future<void> _loadExistingTitles() async {
     if (!mounted) return;
@@ -475,24 +480,75 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
 
   /// The backend deduplicates on (project_id, title), so a clash would silently
   /// overwrite the earlier recording. Best-effort by design: offline or on any
-  /// API failure this answers false and the save proceeds untouched — losing a
+  /// API failure this answers null and the save proceeds untouched — losing a
   /// recording to a flaky lookup would be far worse than a late 409. The
   /// timeout is part of that: the save blocks on this answer, and the HTTP
   /// client only bounds the connect phase, so a connected-but-silent server
   /// would otherwise hold the spinner up forever.
-  Future<bool> _titleTakenOnServer(String projectId, String title) async {
+  Future<ServerRecording?> _holderOnServer(
+    String projectId,
+    String title,
+  ) async {
     if (projectId.isEmpty || !ref.read(syncNotifierProvider).isOnline) {
-      return false;
+      return null;
     }
     try {
       final matches = await ref
           .read(recordingApiRepositoryProvider)
           .listRecordings(projectId, title: title, limit: 1)
           .timeout(_titleLookupTimeout);
-      return isTitleTaken(matches.map((r) => r.title), title);
+      return matches.where((r) => r.title == title).firstOrNull;
     } catch (_) {
-      return false;
+      return null;
     }
+  }
+
+  bool _isOwnFinished(ServerRecording holder) {
+    final sent = _lastWebCreate;
+    return sent != null &&
+        isOwnFinishedRecording(
+          holder,
+          OwnRecordingClaim(
+            projectId: sent.projectId,
+            title: holder.title,
+            userId: sent.userId,
+            recordedAt: sent.recordedAt,
+            fileSizeBytes: sent.fileSizeBytes,
+          ),
+        );
+  }
+
+  String _nextAutomaticTitle(String automatic, String refused) =>
+      recordingTitleWithSeconds(
+        automatic,
+        refused == automatic ? _startedAt : DateTime.now(),
+      );
+
+  Future<({String title, String? ownId})?> _titleToSaveOrWarn(
+    String projectId,
+    String title,
+    String? automatic,
+  ) async {
+    final sent = _lastWebCreate?.title;
+    if (sent != null) {
+      final copy = await _holderOnServer(projectId, sent);
+      if (!mounted) return null;
+      if (copy != null && _isOwnFinished(copy)) {
+        return (title: sent, ownId: copy.id);
+      }
+    }
+    var candidate = title;
+    for (var lookups = 0; lookups < 2; lookups++) {
+      final holder = await _holderOnServer(projectId, candidate);
+      if (holder == null || !mounted) break;
+      if (_isOwnFinished(holder)) return (title: candidate, ownId: holder.id);
+      if (automatic == null) {
+        _showDuplicateTitleMessage(candidate);
+        return null;
+      }
+      candidate = _nextAutomaticTitle(automatic, candidate);
+    }
+    return (title: candidate, ownId: null);
   }
 
   void _showDuplicateTitleMessage(String title) {
@@ -527,17 +583,27 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
       now: _startedAt,
       existing: _existingTitles,
     );
+    final automatic = _automaticTitle(localeTag);
 
-    if (await _titleTakenOnServer(projectId, resolvedTitle)) {
-      if (!mounted) return;
+    final checked = await _titleToSaveOrWarn(
+      projectId,
+      resolvedTitle,
+      automatic,
+    );
+    if (!mounted) return;
+    if (checked == null) {
       setState(() => _isSaving = false);
-      _showDuplicateTitleMessage(resolvedTitle);
       return;
     }
-    if (!mounted) return;
 
-    if (kIsWeb) {
-      await _saveWebDirect(projectId, currentUserId, localeTag);
+    if (ref.read(isWebPlatformProvider)) {
+      await _saveWebDirect(
+        projectId,
+        currentUserId,
+        checked,
+        shownTitle: resolvedTitle,
+        automatic: automatic,
+      );
       return;
     }
 
@@ -561,8 +627,8 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
           genreId: widget.genreId,
           storytellerId: _selectedStoryteller!.id,
           userId: currentUserId,
-          title: resolvedTitle,
-          automaticTitle: _automaticTitle(localeTag),
+          title: checked.title,
+          automaticTitle: automatic,
           description: _descriptionController.text.trim(),
           durationSeconds: widget.result.durationSeconds,
           fileSizeBytes: fileSize,
@@ -609,17 +675,14 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
   Future<void> _saveWebDirect(
     String projectId,
     String? currentUserId,
-    String localeTag,
-  ) async {
+    ({String title, String? ownId}) checked, {
+    required String shownTitle,
+    required String? automatic,
+  }) async {
     final l10n = AppLocalizations.of(context);
     final uploader = ref.read(directRecordingUploaderProvider);
     final localRepo = ref.read(localRecordingRepositoryProvider);
-    final resolvedTitle = resolveRecordingTitle(
-      _titleController.text,
-      locale: localeTag,
-      now: _startedAt,
-      existing: _existingTitles,
-    );
+    var sentTitle = checked.title;
     try {
       final bytes = await file_ops.readFileBytes(widget.result.filePath);
       if (bytes.isEmpty) {
@@ -643,28 +706,45 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
       );
 
       var detailsSaved = true;
-      final serverId = await uploader.upload(
-        source: source,
-        onDetailsNotSaved: () => detailsSaved = false,
-        meta: DirectUploadMetadata(
+      var serverId = checked.ownId;
+      for (var creates = 1; serverId == null; creates++) {
+        final meta = _lastWebCreate = DirectUploadMetadata(
           projectId: projectId,
           genreId: widget.genreId,
           subcategoryId: subcategoryId,
           registerId: widget.registerId,
           storytellerId: _selectedStoryteller!.id,
           userId: currentUserId,
-          title: resolvedTitle,
+          title: sentTitle,
           description: description,
           durationSeconds: widget.result.durationSeconds,
           fileSizeBytes: bytes.length,
           format: widget.result.format,
           recordedAt: recordedAt,
-        ),
-      );
+        );
+        try {
+          serverId = await uploader.upload(
+            source: source,
+            meta: meta,
+            onDetailsNotSaved: () => detailsSaved = false,
+          );
+        } catch (e) {
+          if (!isDuplicateRecordingTitle(e)) rethrow;
+          final holder = await _holderOnServer(projectId, sentTitle);
+          if (holder != null && _isOwnFinished(holder)) {
+            serverId = holder.id;
+          } else if (automatic == null || creates == _automaticTitleCreates) {
+            rethrow;
+          } else {
+            sentTitle = _nextAutomaticTitle(automatic, sentTitle);
+          }
+        }
+      }
 
       final localId =
           '${recordedAt.millisecondsSinceEpoch}_${widget.genreId.hashCode}';
       try {
+        await localRepo.deleteRecording(webShadowRecordingId(serverId));
         await localRepo.saveRecording(
           LocalRecordingEntity(
             id: localId,
@@ -672,7 +752,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
             genreId: widget.genreId,
             storytellerId: _selectedStoryteller!.id,
             userId: currentUserId,
-            title: resolvedTitle,
+            title: sentTitle,
             description: description,
             durationSeconds: widget.result.durationSeconds,
             fileSizeBytes: bytes.length,
@@ -720,7 +800,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     } catch (e) {
       if (mounted) {
         if (isDuplicateRecordingTitle(e)) {
-          _showDuplicateTitleMessage(resolvedTitle);
+          _showDuplicateTitleMessage(shownTitle);
         } else {
           showErrorNotice(context, e, template: l10n.recording_uploadFailed);
         }

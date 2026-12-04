@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart' show Theme;
@@ -5,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -23,6 +25,7 @@ import '../../data/services/recovery_coordinator.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import 'para_salvar_row.dart';
+import 'undo_discard.dart';
 
 final _discardedLately = StateProvider<List<String>>((_) => const []);
 const _discardedNotice = #paraSalvarDiscarded;
@@ -104,6 +107,8 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
       return;
     }
     final notice = quickNoticeOf(context);
+    final reporter = ref.read(errorReporterProvider);
+    final kept = keptForLater(ref);
     setState(() => _gone.add(id));
     try {
       await sessions.putInTrash(id);
@@ -122,13 +127,24 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
       onGone: () {
         if (identical(lately.state, discarded)) lately.state = const [];
       },
-      action: QuickNoticeAction.undo(() async {
+      action: QuickNoticeAction.undo(() {
         lately.state = const [];
-        for (final id in discarded) {
-          if (await sessions.giveBack(id) && mounted) {
-            setState(() => _gone.remove(id));
-          }
-        }
+        unawaited(
+          undoDiscard(
+            notice: notice,
+            l10n: l10n,
+            reporter: reporter,
+            sessionIds: discarded,
+            kept: kept,
+            giveBack: (id) async {
+              try {
+                return await sessions.giveBack(id);
+              } finally {
+                if (mounted) setState(() => _gone.remove(id));
+              }
+            },
+          ),
+        );
       }),
     );
     lately.state = discarded;

@@ -30,13 +30,26 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     reason: 'Nome do produto; não se traduz.',
   ),
 
+  'profile_defaultMicrophone': (
+    locales: ['fr'],
+    reason: '"Microphone" é a palavra francesa.',
+  ),
+
   'recording_editAudio': (
     locales: ['id'],
     reason: '"Edit" e "audio" são palavras indonésias (KBBI).',
   ),
+  'import_audioCount': (
+    locales: ['es', 'fr'],
+    reason: '"audio(s)" é a palavra espanhola e francesa, e o plural é o mesmo.',
+  ),
   'recordings_missingGenre': (
     locales: ['fr'],
     reason: '"genre" é a palavra francesa para gênero.',
+  ),
+  'project_languageCode': (
+    locales: ['fr'],
+    reason: '"Code" é a palavra francesa para código.',
   ),
   'recordings_missingDescription': (
     locales: ['fr'],
@@ -125,6 +138,10 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr', 'id'],
     reason: '"Format" é palavra francesa e empréstimo dicionarizado no KBBI.',
   ),
+  'profile_version': (
+    locales: ['fr'],
+    reason: '"Version" é a grafia francesa.',
+  ),
   'profile_administration': (
     locales: ['fr'],
     reason: '"Administration" é a grafia francesa.',
@@ -177,18 +194,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
   'detail_status': (
     locales: ['id', 'pt'],
     reason: '"Status" é dicionarizado em português e está no KBBI.',
-  ),
-  'profile_status': (
-    locales: ['id', 'pt'],
-    reason: '"Status" é dicionarizado em português e está no KBBI.',
-  ),
-  'profile_offline': (
-    locales: ['id', 'pt'],
-    reason: 'Empréstimo corrente em português e indonésio.',
-  ),
-  'profile_online': (
-    locales: ['id', 'pt'],
-    reason: 'Empréstimo corrente em português e indonésio.',
   ),
 
   // Ambíguas, declaradas como tal (ENG-524). Todas em indonésio: o empréstimo

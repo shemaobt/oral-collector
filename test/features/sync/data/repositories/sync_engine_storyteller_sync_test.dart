@@ -139,6 +139,27 @@ void main() {
       },
     );
 
+    test('a storyteller deleted before its turn is not sent', () async {
+      await storytellerRepo.insertLocal(
+        makeStoryteller(id: 'stl_a', name: 'A'),
+      );
+      await storytellerRepo.insertLocal(
+        makeStoryteller(id: 'stl_b', name: 'B'),
+      );
+      final sent = <String>[];
+      final httpClient = MockClient((request) async {
+        final name = (jsonDecode(request.body) as Map)['name'] as String;
+        sent.add(name);
+        await storytellerRepo.delete(name == 'A' ? 'stl_b' : 'stl_a');
+        return http.Response(jsonEncode({'id': 'srv-$name'}), 201);
+      });
+
+      await buildEngine(httpClient).processQueue();
+
+      expect(sent, hasLength(1));
+      httpClient.close();
+    });
+
     test('storyteller sync runs BEFORE recording uploads', () async {
       await storytellerRepo.insertLocal(
         makeStoryteller(id: 'stl_first', name: 'First'),

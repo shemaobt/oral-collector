@@ -9,11 +9,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
@@ -29,6 +29,7 @@ import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
@@ -40,6 +41,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -57,6 +59,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/notice_fill.dart';
 import '../../support/refused_microphone.dart';
+import '../../support/reported_sessions.dart';
 import '../../support/router_app.dart';
 
 class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
@@ -76,20 +79,26 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
 
   bool _newPart = false;
   final _newPartGivenBack = <String>[];
+  int _refusals = 0;
+  Exception? _throws;
+
+  bool _gives() => _refusals-- <= 0;
 
   @override
   Future<bool> giveBackNewPart(String sessionId) async {
     _newPartGivenBack.add(sessionId);
-    return true;
+    if (_throws case final error?) throw error;
+    return _gives();
   }
 
   @override
-  Future<RecordingResult?> giveBackDiscarded(String sessionId) async =>
-      RecordingResult(
-        filePath: '/docs/recording_$sessionId.m4a',
-        durationSeconds: 192,
-        sessionId: sessionId,
-      );
+  Future<RecordingResult?> giveBackDiscarded(String sessionId) async => _gives()
+      ? RecordingResult(
+          filePath: '/docs/recording_$sessionId.m4a',
+          durationSeconds: 192,
+          sessionId: sessionId,
+        )
+      : null;
 
   void stopFromOutside(RecordingResult result) =>
       state = RecordingState(autoStoppedResult: result);
@@ -152,6 +161,11 @@ class _Projects extends ProjectNotifier {
 
   @override
   Future<void> fetchProjects() async {}
+}
+
+class _Listing extends Fake implements RecoveryCoordinator {
+  @override
+  Future<void> refresh() async {}
 }
 
 class _Recorder extends Mock implements AudioRecorder {}
@@ -1485,6 +1499,146 @@ void main() {
       await settle(tester);
 
       expect(find.text('Who told it?'), findsOneWidget);
+      expect(find.text('Could not undo.'), findsNothing);
+    });
+
+    for (final newPart in [false, true]) {
+      testWidgets('an «Undo» that gives nothing back says so, reports the '
+          'session and «Retry» asks again (new part: $newPart)', (
+        tester,
+      ) async {
+        final reported = ReportedSessions();
+        rec
+          .._newPart = newPart
+          .._refusals = 1;
+        await minimisedAt(
+          tester,
+          '/home',
+          overrides: [errorReporterProvider.overrideWithValue(reported)],
+        );
+        await openRecordingScreen(tester);
+        await tester.tap(find.text('Discard'));
+        await settle(tester);
+
+        await tester.tap(find.text('Undo'));
+        await settle(tester);
+
+        expect(
+          noticeFill(tester, 'Could not undo.'),
+          AppColors.of(tester.element(find.byType(HomeScreen))).error,
+        );
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(reported.ids, ['sess-1']);
+
+        await tester.tap(find.text('Retry'));
+        await settle(tester);
+
+        expect(
+          find.text('Who told it?'),
+          newPart ? findsNothing : findsOneWidget,
+        );
+        expect(rec._newPartGivenBack, newPart ? ['sess-1', 'sess-1'] : isEmpty);
+        expect(find.text('Could not undo.'), findsNothing);
+      });
+    }
+
+    testWidgets('an «Undo» whose join fails says the recording is in «To '
+        'save», with no «Retry»', (tester) async {
+      rec._refusals = 1;
+      final app = await minimisedAt(
+        tester,
+        '/home',
+        overrides: [
+          recoveryCoordinatorProvider.overrideWith((_) => _Listing()),
+        ],
+      );
+      await openRecordingScreen(tester);
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+      app.read(interruptedSessionsProvider.notifier).state = [
+        InterruptedSession(
+          sessionId: 'sess-1',
+          genreId: 'g',
+          subcategoryId: null,
+          totalDuration: const Duration(seconds: 192),
+          startedAt: DateTime(2026),
+          segmentCount: 1,
+          finished: false,
+        ),
+      ];
+
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+
+      const back = 'The recording is back. It is in “To save”.';
+      expect(
+        noticeFill(tester, back),
+        AppColors.of(tester.element(find.byType(HomeScreen))).primary,
+      );
+      expect(find.text('Retry'), findsNothing);
+
+      await tester.tap(find.text('See To save'));
+      await settle(tester);
+
+      expect(find.byType(ParaSalvarSheet), findsOneWidget);
+    });
+
+    testWidgets('an «Undo» of a new part that cannot read its note says so '
+        'and reports it', (tester) async {
+      final reported = ReportedSessions();
+      rec
+        .._newPart = true
+        .._throws = const FormatException('corrupt trash note');
+      await minimisedAt(
+        tester,
+        '/home',
+        overrides: [errorReporterProvider.overrideWithValue(reported)],
+      );
+      await openRecordingScreen(tester);
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+
+      expect(find.text('Could not undo.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(reported.ids, ['sess-1']);
+    });
+
+    testWidgets('an «Undo» of a new part that fails while its recording is '
+        'listed in «To save» still offers «Retry»', (tester) async {
+      rec
+        .._newPart = true
+        .._refusals = 1;
+      final app = await minimisedAt(
+        tester,
+        '/home',
+        overrides: [
+          recoveryCoordinatorProvider.overrideWith((_) => _Listing()),
+        ],
+      );
+      await openRecordingScreen(tester);
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+      app.read(interruptedSessionsProvider.notifier).state = [
+        InterruptedSession(
+          sessionId: 'sess-1',
+          genreId: 'g',
+          subcategoryId: null,
+          totalDuration: const Duration(seconds: 192),
+          startedAt: DateTime(2026),
+          segmentCount: 1,
+          finished: false,
+        ),
+      ];
+
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+
+      expect(find.text('Could not undo.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.textContaining('The recording is back'), findsNothing);
     });
 
     testWidgets('«Discard» while going on from a finished recording says «New '
@@ -1643,13 +1797,13 @@ void main() {
       return app;
     }
 
-    for (final door in ['Log Out', 'Delete Account', 'Sync Now']) {
+    for (final door in ['Log Out', 'Delete account', 'Sync Now']) {
       testWidgets('«$door» in Profile says to finish first, asks nothing, and '
           'the person stays signed in', (tester) async {
         final app = await tapInProfile(tester, door);
 
         expect(find.text(_finishFirst), findsOneWidget);
-        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.text('Delete your account?'), findsNothing);
         expect(find.byType(ProfileScreen), findsOneWidget);
         expect(app.read(authNotifierProvider).isAuthenticated, isTrue);
         expect(sync._sent, 0);
@@ -1659,7 +1813,7 @@ void main() {
 
     for (final (door, today) in [
       ('Log Out', 'signs out'),
-      ('Delete Account', 'asks first'),
+      ('Delete account', 'asks first'),
       ('Sync Now', 'sends the uploads'),
     ]) {
       testWidgets('with no session «$door» in Profile $today', (tester) async {
@@ -1669,7 +1823,8 @@ void main() {
         expect(find.text(_finishFirst), findsNothing);
         expect(switch (door) {
           'Log Out' => !app.read(authNotifierProvider).isAuthenticated,
-          'Delete Account' => find.byType(AlertDialog).evaluate().length == 1,
+          'Delete account' =>
+            find.text('Delete your account?').evaluate().length == 1,
           _ => sync._sent == 1,
         }, isTrue);
       });

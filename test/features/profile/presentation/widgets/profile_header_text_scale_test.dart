@@ -29,7 +29,7 @@ Future<void> _pump(
     scale: scale,
     child: ProfileHeader(
       user: _user,
-      isUploadingAvatar: false,
+      uploadShare: null,
       colors: AppColors.light,
       theme: ThemeData.light(),
       onPickAvatar: onPickAvatar ?? () {},

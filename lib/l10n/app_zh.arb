@@ -139,16 +139,17 @@
   "project_languageRequired": "请选择项目语言。",
   "project_created": "项目已创建",
   "project_selectLanguageTitle": "语言",
-  "project_addLanguageTitle": "添加语言",
-  "project_addLanguageSubtitle": "找不到您的语言？在这里添加。",
-  "project_languageName": "语言名称",
+  "project_addLanguageTitle": "新语言",
+  "project_addLanguageSubtitle": "没有找到语言？请填写名称和代码。",
+  "project_languageName": "名称",
   "project_languageNameHint": "例如：科斯雷语",
-  "project_languageNameRequired": "名称为必填项",
-  "project_languageCode": "语言代码",
-  "project_languageCodeHint": "例如：kos (ISO 639-3)",
-  "project_languageCodeRequired": "代码为必填项",
-  "project_languageCodeTooLong": "代码必须为1-3个字符",
-  "project_addLanguage": "添加语言",
+  "project_languageNameRequired": "请填写语言名称。",
+  "project_languageCode": "代码",
+  "project_languageCodeHint": "例如：kos",
+  "project_languageCodeHelp": "1到3个字母。",
+  "project_languageCodeRequired": "请填写代码。",
+  "project_languageCodeTooLong": "代码为1到3个字母。",
+  "project_addLanguage": "添加",
   "project_noLanguagesFound": "没有该名称的语言。",
   "project_addNewLanguage": "添加其他语言",
   "project_addAsNewLanguage": "添加«{query}»",
@@ -175,6 +176,8 @@
   "projectSettings_memberLeft": "{name} 已离开团队",
   "projectSettings_takeOutFailed": "移出失败。请重试。",
   "projectSettings_teamEmpty": "团队里还没有人。",
+  "projectSettings_teamOffline": "没有网络。连接后会显示团队。",
+  "projectSettings_teamLoadFailed": "无法加载团队。",
   "projectSettings_memberYou": "{name}（你）",
   "projectSettings_takeOut": "移出",
   "projectSettings_takeOutLabel": "将 {name} 移出团队",
@@ -234,6 +237,7 @@
   "saveForm_whatAbout": "讲的是什么？",
   "saveForm_whatGenre": "是什么体裁？",
   "saveForm_whatKind": "是哪种{genre}？",
+  "saveForm_howWasSpeech": "说话方式是怎样的？",
   "saveForm_saved": "已保存",
   "saveForm_laterSavedSpoken": "稍后。录音已保存，在「缺少信息」中等待",
   "saveForm_atLeastLetters": "至少 {count} 个字。",
@@ -416,6 +420,24 @@
   "trim_takenOut": "已去掉 {start} 至 {end}",
   "trim_takeOutAnother": "再去掉一段",
   "trim_stretchTakenHere": "这里去掉了一段",
+  "trim_divisionAt": "在 {time} 分开",
+  "trim_partNumber": "第 {n} 段",
+  "trim_divideTitle": "在哪里分开？",
+  "trim_divideHere": "在这里分开 · {time}",
+  "trim_divisionCount": "{divisions, plural, =1{1 处分开} other{{divisions} 处分开}} · {parts, plural, =1{1 段} other{{parts} 段}}",
+  "trim_noDivision": "没有分开",
+  "trim_undoLastDivision": "撤销最后一处",
+  "trim_partsTitle": "各段",
+  "trim_partsBack": "返回分开处",
+  "trim_partsLead": "每一段都会成为一条录音。点一段来听或修改。",
+  "trim_partSameAsRecording": "与录音相同",
+  "trim_partTakenOut": "已去掉：不会成为录音",
+  "trim_saveParts": "{count, plural, =1{保存 1 段} other{保存 {count} 段}}",
+  "trim_divideQuestion": "{count, plural, =1{分成 1 条录音？} other{分成 {count} 条录音？}}",
+  "trim_divideBody": "{count, plural, =1{原录音会移除，这一段保留为一条录音。此操作无法撤消。} other{原录音会移除，{count} 段各自保留为一条录音。此操作无法撤消。}}",
+  "trim_divideBodyTakenOut": "{count, plural, =1{原录音会移除，这一段保留为一条录音。} other{原录音会移除，{count} 段各自保留为一条录音。}}{out, plural, =1{去掉的那段会被丢弃。} other{去掉的各段会被丢弃。}}此操作无法撤消。",
+  "trim_divide": "分开",
+  "trim_dividedInto": "{count, plural, =1{已分成 1 条录音} other{已分成 {count} 条录音}}",
   "trim_stretchStartDisc": "片段开头",
   "trim_stretchEndDisc": "片段结尾",
   "trim_somethingMustRemain": "录音必须留下一部分。",
@@ -520,25 +542,28 @@
   "profile_editName": "编辑显示名称",
   "profile_nameHint": "您的姓名",
   "profile_nameUpdated": "名称已更新",
-  "profile_syncStorage": "同步与存储",
+  "profile_uploadingPhoto": "正在上传照片",
+  "profile_photoFailed": "无法更换照片。请重试。",
   "profile_about": "关于",
   "profile_appVersion": "应用版本",
   "profile_byShema": "Oral Collector 由 Shema 提供",
+  "profile_version": "版本 {version}",
   "profile_administration": "管理",
   "profile_adminDashboard": "管理面板",
   "profile_adminSubtitle": "系统统计、项目和体裁管理",
   "profile_account": "账户",
   "profile_logOut": "退出登录",
   "profile_deleteAccount": "删除账户",
-  "profile_deleteAccountConfirm": "确认删除",
+  "profile_deleteAccountTitle": "删除您的账户？",
+  "profile_deleteAccountFailed": "无法删除账户。请重试。",
   "profile_deleteAccountWarning": "此操作是永久性的，无法撤消。您的账户将被删除，但已上传的录音将为语言项目保留。",
-  "profile_typeDelete": "输入 DELETE 以确认删除账户：",
-  "profile_clearCacheTitle": "清除本地缓存？",
-  "profile_clearCacheMessage": "此操作将删除服务器已有的本地存储录音。尚未上传的录音会保留在本设备上。",
-  "profile_cacheCleared": "本地缓存已清除",
-  "profile_cacheClearedKept": "{count, plural, =1{本地缓存已清除。有 1 条录音因尚未上传而被保留。} other{本地缓存已清除。有 {count} 条录音因尚未上传而被保留。}}",
-  "profile_cacheKeptUnsent": "{count, plural, =1{有 1 条录音因尚未上传而被保留。} other{有 {count} 条录音因尚未上传而被保留。}}",
-  "profile_cacheNotFreed": "{count, plural, =1{有 1 条录音无法删除，因此该空间未被释放。} other{有 {count} 条录音无法删除，因此该空间未被释放。}}",
+  "profile_typeDelete": "输入 {word} 以确认",
+  "profile_clearCacheTitle": "释放空间？",
+  "profile_clearCacheMessage": "从设备上删除已发送的录音。尚未发送的录音仍保留在这里。",
+  "profile_cacheCleared": "空间已释放",
+  "profile_cacheClearedKept": "{count, plural, =1{空间已释放。有 1 条录音尚未发送，因此保留。} other{空间已释放。有 {count} 条录音尚未发送，因此保留。}}",
+  "profile_cacheKeptUnsent": "{count, plural, =1{有 1 条录音尚未发送，因此保留。} other{有 {count} 条录音尚未发送，因此保留。}}",
+  "profile_cacheNotFreed": "{count, plural, =1{有 1 条录音无法删除。这部分空间未被释放。} other{有 {count} 条录音无法删除。这部分空间未被释放。}}",
   "profile_joinedSuccess": "已成功加入\"{name}\"",
   "@profile_joinedSuccess": {
     "placeholders": {
@@ -549,8 +574,6 @@
   },
   "profile_inviteDeclined": "邀请已拒绝",
   "profile_language": "语言",
-  "profile_online": "在线",
-  "profile_offline": "离线",
   "profile_lastSync": "上次同步：{time}",
   "@profile_lastSync": {
     "placeholders": {
@@ -559,30 +582,21 @@
       }
     }
   },
-  "profile_neverSynced": "从未同步",
-  "profile_pendingCount": "{count} 待处理",
-  "@profile_pendingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profile_syncingProgress": "同步中... {percent}%",
-  "@profile_syncingProgress": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
+  "profile_send": "发送",
+  "profile_waitingToSend": "{count, plural, other{{count} 个等待发送}}",
+  "profile_sendingCount": "{count, plural, other{正在发送 {count} 条录音}}",
+  "profile_allSent": "全部已发送",
   "profile_syncNow": "立即同步",
   "profile_wifiOnly": "仅在 Wi-Fi 下上传",
-  "profile_wifiOnlySubtitle": "防止通过移动数据上传",
-  "profile_autoRemove": "上传后自动删除",
-  "profile_autoRemoveSubtitle": "上传成功后删除本地文件",
-  "profile_clearCache": "清除本地缓存",
-  "profile_clearCacheSubtitle": "删除服务器已有的本地副本",
+  "profile_autoRemove": "从设备上删除已发送的录音",
+  "profile_clearCache": "立即释放空间",
+  "profile_device": "设备",
+  "profile_deviceSpace": "设备空间",
+  "profile_freeSpace": "可用 {size}",
+  "profile_recordingsUse": "录音占用 {size}",
+  "profile_freeSpaceUnknown": "可用空间",
+  "profile_cannotMeasure": "暂时无法测量",
+  "profile_freeUp": "释放",
   "profile_invitations": "邀请",
   "profile_refreshInvitations": "刷新邀请",
   "profile_noInvitations": "暂无待处理的邀请",
@@ -590,9 +604,6 @@
   "profile_roleMember": "角色：成员",
   "profile_decline": "拒绝",
   "profile_accept": "接受",
-  "profile_storage": "存储",
-  "profile_status": "状态",
-  "profile_pendingLabel": "待处理",
   "admin_title": "管理面板",
   "admin_overview": "概览",
   "admin_projects": "项目",
@@ -684,47 +695,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "format_justNow": "刚刚",
-  "format_minutesAgo": "{count}分钟前",
-  "@format_minutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_hoursAgo": "{count}小时前",
-  "@format_hoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_daysAgo": "{count}天前",
-  "@format_daysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_weeksAgo": "{count}周前",
-  "@format_weeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_monthsAgo": "{count}个月前",
-  "@format_monthsAgo": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -998,20 +968,8 @@
   "recording_stageShortCompressing": "压缩中",
   "recording_savedQualityReduced": "已保存。音质可能有所下降。",
   "recording_savingPleaseWait": "正在保存录音，请稍等。",
-  "profile_defaultMicrophone": "默认麦克风",
-  "profile_systemDefault": "系统默认",
-  "settings_deviceStorageTitle": "设备存储",
-  "settings_deviceStorageSubtitle": "已用 {used} · 可用 {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
+  "profile_defaultMicrophone": "麦克风",
+  "profile_systemDefault": "设备默认",
   "error_network": "无法连接到服务器。请检查您的网络连接并重试。",
   "error_secureConnection": "无法建立安全连接。请稍后重试。",
   "error_timeout": "请求超时。请检查您的网络连接并重试。",
@@ -1033,19 +991,22 @@
   "storyteller_addNew": "添加讲述者",
   "storyteller_createTitle": "新讲述者",
   "storyteller_editTitle": "编辑讲述者",
-  "storyteller_speakerName": "讲述者姓名",
+  "storyteller_speakerName": "姓名",
   "storyteller_sex": "性别",
   "storyteller_sexMale": "男",
   "storyteller_sexFemale": "女",
-  "storyteller_age": "年龄",
-  "storyteller_location": "位置",
-  "storyteller_dialect": "方言",
+  "storyteller_age": "年龄（选填）",
+  "storyteller_location": "地点（选填）",
+  "storyteller_dialect": "方言（选填）",
   "storyteller_externalAcceptanceTitle": "外部接受验证",
-  "storyteller_externalAcceptanceDescription": "我确认已对此讲述者进行了外部接受验证。",
-  "storyteller_externalAcceptanceInfo": "在注册讲述者之前，项目管理员必须在应用之外获得讲述者的同意（例如，通过签署的同意书或录音的口头协议）。此复选框记录该步骤已完成。",
+  "storyteller_externalAcceptanceDescription": "我确认此人已同意被录音，有签署的同意书或口头说出并录下的同意。",
+  "storyteller_externalAcceptanceInfo": "录音前，请征得本人同意：签署的同意书，或大声说出并录下的同意。请将该记录交给项目负责人保管。",
   "storyteller_createRequiresConnection": "创建讲述者需要联网。",
   "storyteller_deleteTitle": "删除讲述者？",
-  "storyteller_deleteMessage": "之前分配给此讲述者的录音将显示为未分配。",
+  "storyteller_deleteMessage": "{name} 的录音将没有讲述者。",
+  "storyteller_delete": "删除讲述者",
+  "storyteller_deleted": "讲述者已删除",
+  "storyteller_deleteFailed": "删除失败。请重试。",
   "storyteller_noneAssigned": "未分配讲述者",
   "storyteller_unknown": "未知讲述者",
   "storyteller_selectHint": "选择讲述者",
@@ -1060,7 +1021,10 @@
   "storyteller_newOne": "新讲述人",
   "storyteller_assign": "分配",
   "storyteller_reassign": "重新分配",
-  "storyteller_ageValidator": "请输入 1 至 120 之间的年龄",
+  "storyteller_ageValidator": "请填写 1 到 120 之间的年龄。",
+  "storyteller_howToRecordConsent": "如何记录同意",
+  "storyteller_gotIt": "知道了",
+  "storyteller_dialectHint": "例如：巴拉那州的 Kaingang 语",
   "storyteller_ageYearsShort": "{age}岁",
   "@storyteller_ageYearsShort": {
     "placeholders": {
@@ -1113,6 +1077,8 @@
   "filters_subcategoryOf": "{genre}子类别",
   "filters_anySubcategory": "任意",
   "filters_otherStoryteller": "其他",
+  "filters_anyStoryteller": "任何人",
+  "filters_searchOtherStoryteller": "查找其他讲述者",
   "filters_anyone": "任何人",
   "filters_onlyNeedsCleaning": "仅标记为待清理的",
   "filters_show": "{count, plural, =0{查看 {count} 条录音} =1{查看 1 条录音} other{查看 {count} 条录音}}",
@@ -1271,6 +1237,8 @@
   "common_discard": "丢弃",
   "common_resume": "继续",
   "common_undo": "撤销",
+  "common_undoFailed": "无法撤销。",
+  "common_undoKept": "录音回来了，在“待保存”里。",
   "common_back": "返回",
   "import_dropActive": "释放以导入",
   "import_pickFailed": "无法打开文件。",
@@ -1280,6 +1248,21 @@
   "import_tooLarge": "{count, plural, =1{1 个文件超过 2 GB：{names}。} other{{count} 个文件超过 2 GB：{names}。}}",
   "import_dropHint": "拖放音频文件以导入",
   "import_largeFileWarning": "大文件（{size}）。请保持此标签页打开,直至上传完成。",
+  "import_dropTitle": "把音频拖到这里",
+  "import_needsDescription": "每个音频发送前都需要描述。",
+  "import_toSend": "{count, plural, =1{1 个音频待发送} other{{count} 个音频待发送}}",
+  "import_takeOff": "将 {name} 移出列表",
+  "import_descriptionHint": "这个音频讲的是什么，至少 20 个字",
+  "import_genreField": "类型和子类别",
+  "import_speechField": "说话方式",
+  "import_toldByField": "讲述人",
+  "import_chooseLater": "稍后选择",
+  "import_dropMore": "把更多音频拖到这里",
+  "import_audioCount": "{count, plural, =1{1 个音频} other{{count} 个音频}}",
+  "import_sendSummary": "每个音频都需要描述。没有类型、子类别、说话方式或讲述人时，音频照样上传，并留在「缺少信息」中直到补全。点击「发送」后，音频立即上传。",
+  "import_sendCount": "{count, plural, =1{发送 1 个音频} other{发送 {count} 个音频}}",
+  "import_describeIt": "写下这个音频讲的是什么，至少 20 个字。",
+  "import_undescribed": "{count, plural, =1{1 个音频没有描述。} other{{count} 个音频没有描述。}}",
   "recording_resumePromptTitle": "继续中断的上传",
   "recording_resumePromptBodyStored": "“{name}”（{size}）尚未上传完成。将从中断处继续。",
   "recording_resumePromptBodyPickFile": "“{name}”（{size}）尚未上传完成。请重新选择同一个文件以继续。",
@@ -1353,5 +1336,20 @@
   "recording_part": "部分",
   "recording_partOfCount": "第 {index} 部分，共 {count} 部分",
   "recording_splitOrigin": "拆分自",
-  "recording_alsoClassifiedAsLine": "同时归类为{classification}"
+  "recording_alsoClassifiedAsLine": "同时归类为{classification}",
+  "recording_needsTitle": "还缺",
+  "recording_needNameTaken": "已有同名的录音。",
+  "recording_needDescriptionShort": "请在描述中再多写一些才能发送。",
+  "recording_needSendStopped": "多次尝试后发送已停止。",
+  "recording_needAudioRefused": "项目没有接受这段音频。",
+  "recording_needEditedAudioRefused": "项目没有接受编辑后的音频。之前的音频仍在项目中。",
+  "recording_needAudioGone": "这条录音的音频已不在这台设备上。",
+  "recording_needSecondaryEqual": "另一个分类与主分类相同。",
+  "recording_needDetailsNotSent": "详情的修改没有发送。",
+  "recording_needRename": "改名",
+  "recording_needWriteDescription": "写描述",
+  "recording_needRemoveSecondary": "去掉另一个",
+  "recording_needEditAgain": "再次编辑",
+  "recording_fichaIncomplete": "信息不完整",
+  "recording_fichaSign": "信息"
 }

@@ -25,10 +25,13 @@ class AppSelector extends StatelessWidget {
          labels.isNotEmpty && labels.length <= _maxParts,
          'The selector takes one to three parts.',
        ),
-       assert(selectedIndex >= 0 && selectedIndex < labels.length);
+       assert(
+         selectedIndex == null ||
+             (selectedIndex >= 0 && selectedIndex < labels.length),
+       );
 
   final List<String> labels;
-  final int selectedIndex;
+  final int? selectedIndex;
   final ValueChanged<int> onChanged;
   final bool compact;
 

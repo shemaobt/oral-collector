@@ -49,9 +49,11 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
   /// on a [Project] and stay null when the best-effort stats fetch fails.
   ProjectStats? _stats;
 
-  bool get _isManager => ref
-      .read(roleNotifierProvider.notifier)
-      .canManageProject(widget.projectId);
+  int _load = 0;
+  bool _asking = false;
+
+  Project? _heldIn(List<Project> projects) =>
+      projects.where((p) => p.id == widget.projectId).firstOrNull;
 
   @override
   void initState() {
@@ -74,10 +76,12 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
   }
 
   Future<void> _loadProject() async {
+    final load = ++_load;
+    setState(() => _asking = true);
     final repo = ref.read(projectRepositoryProvider);
     try {
       final project = await repo.getProject(widget.projectId);
-      if (!mounted) return;
+      if (!mounted || load != _load) return;
 
       // Stats are best-effort: a stats failure falls back to the project's own
       // counts instead of failing the whole screen load.
@@ -87,39 +91,26 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       } on Exception {
         stats = null;
       }
-      if (!mounted) return;
+      if (!mounted || load != _load) return;
 
-      final recordingCount = stats?.totalRecordings ?? project.recordingCount;
-      final totalDuration =
-          stats?.totalDurationSeconds ?? project.totalDurationSeconds;
-      final storytellerCount =
-          stats?.totalStorytellers ?? project.storytellerCount;
-
-      final languages = ref.read(projectNotifierProvider).languages;
-      final lang = languages
-          .where((l) => l.id == project.languageId)
-          .firstOrNull;
-
-      final enriched = Project(
-        id: project.id,
-        name: project.name,
-        languageId: project.languageId,
-        languageName: lang?.name ?? project.languageName,
-        languageCode: lang?.code ?? project.languageCode,
-        description: project.description,
-        memberCount: project.memberCount,
-        recordingCount: recordingCount,
-        totalDurationSeconds: totalDuration,
-        storytellerCount: storytellerCount,
-        createdAt: project.createdAt,
+      final projects = ref.read(projectNotifierProvider);
+      final enriched = project.filledFrom(
+        _project ?? _heldIn(projects.projects),
+        stats: stats,
+        language: projects.languages
+            .where((l) => l.id == project.languageId)
+            .firstOrNull,
       );
 
       setState(() {
         _project = enriched;
         _stats = stats;
+        _asking = false;
       });
+      await ref.read(projectNotifierProvider.notifier).holdFromServer(enriched);
     } on Exception catch (e) {
-      if (!mounted) return;
+      if (!mounted || load != _load) return;
+      setState(() => _asking = false);
       showErrorNotice(context, e);
     }
   }
@@ -149,19 +140,20 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     }
   }
 
-  void _edit() {
+  void _edit(Project shown) {
     unawaited(
       showEditProjectSheet(
         context,
-        project: _project!,
+        project: shown,
         onSaved: (name, description) {
           if (!mounted) return;
           setState(
-            () => _project = _project!.withDetails(
+            () => _project = (_project ?? shown).withDetails(
               name: name,
               description: description,
             ),
           );
+          if (_asking) unawaited(_loadProject());
         },
       ),
     );
@@ -171,12 +163,15 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
   Widget build(BuildContext context) {
     final syncState = ref.watch(syncNotifierProvider);
     final l10n = AppLocalizations.of(context);
+    final isManager = ref.watch(canManageProjectProvider(widget.projectId));
+    final project =
+        _project ?? _heldIn(ref.watch(projectNotifierProvider).projects);
 
     ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
       if (next && prev == false) _fetchAll();
     });
 
-    if (_project == null) {
+    if (project == null) {
       final isOffline = !syncState.isOnline;
       return Scaffold(
         appBar: AppBar(
@@ -196,7 +191,6 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       );
     }
 
-    final project = _project!;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -222,7 +216,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
             ),
             const SizedBox(height: 18),
             ProjectPageHead(project: project),
-            if (_isManager) ...[
+            if (isManager) ...[
               const SizedBox(height: SpacingScale.s4),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -233,7 +227,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
                     sign: Sign.pencil,
                     tone: HandCutButtonTone.quiet,
                     size: HandCutButtonSize.small,
-                    onPressed: _edit,
+                    onPressed: () => _edit(project),
                   ),
                 ),
               ),
@@ -265,7 +259,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
             const SizedBox(height: SpacingScale.s28),
             MemberList(
               projectId: widget.projectId,
-              canManage: _isManager,
+              canManage: isManager,
               onInvite: _showInviteDialog,
             ),
           ],

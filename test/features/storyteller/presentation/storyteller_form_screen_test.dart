@@ -1,0 +1,514 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/network/authenticated_client.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
+import 'package:oral_collector/features/storyteller/data/providers.dart';
+import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
+import 'package:oral_collector/features/storyteller/data/repositories/storyteller_api_repository_impl.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
+import 'package:oral_collector/features/storyteller/presentation/storytellers_list_screen.dart';
+import 'package:oral_collector/features/sync/data/pending_metadata_request.dart';
+import 'package:oral_collector/shared/widgets/app_field.dart';
+
+import '../../../support/notice_fill.dart';
+import '../../../support/router_app.dart';
+
+const _consent =
+    'I confirm that the person agreed to be recorded, with a signed form or '
+    'consent spoken and recorded.';
+
+class _EmptyServer implements StorytellerRepository {
+  @override
+  Future<List<Storyteller>> listByProject(String projectId) async => const [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected in test');
+}
+
+class _Server extends _EmptyServer {
+  _Server(this.held);
+
+  final List<Storyteller> held;
+  final asked = <String>[];
+  Completer<void>? answer;
+
+  @override
+  Future<List<Storyteller>> listByProject(String projectId) async => [...held];
+
+  @override
+  Future<void> delete(String storytellerId) async {
+    asked.add(storytellerId);
+    await answer?.future;
+    held.removeWhere((s) => s.id == storytellerId);
+  }
+}
+
+final _iraci = _iraciAs('s1');
+
+Storyteller _iraciAs(String id) => Storyteller(
+  id: id,
+  projectId: 'p1',
+  name: 'Dona Iraci',
+  sex: StorytellerSex.female,
+  externalAcceptanceConfirmed: true,
+  createdAt: DateTime(2026),
+  createdByUserId: 'u1',
+);
+
+late LocalRecordingRepository _recordings;
+
+Future<List<LocalRecording>> _seedRecordings(List<String> storytellers) async {
+  for (final (i, storyteller) in storytellers.indexed) {
+    for (final (id, status) in [('waiting', 'local'), ('sent', 'uploaded')]) {
+      await _recordings.insertRecording(
+        LocalRecordingsCompanion.insert(
+          id: '$id$i',
+          projectId: 'p1',
+          genreId: 'g1',
+          format: const Value('m4a'),
+          localFilePath: '/$id$i.m4a',
+          uploadStatus: Value(status),
+          storytellerId: Value(storyteller),
+          recordedAt: DateTime(2026),
+        ),
+      );
+    }
+  }
+  await _recordings.markMetadataPending('sent0', {
+    PendingMetadataField.storyteller,
+  }, editedBy: 'u1');
+  return _rows(storytellers.length);
+}
+
+Future<List<LocalRecording>> _rows(int pairs) async => [
+  for (var i = 0; i < pairs; i++)
+    for (final id in ['waiting$i', 'sent$i'])
+      (await _recordings.getRecordingById(id))!,
+];
+
+List<LocalRecording> _withNobody(List<LocalRecording> rows) => [
+  for (final row in rows) row.copyWith(storytellerId: const Value(null)),
+];
+
+Future<(LocalStorytellerRepository, ProviderContainer)> _openEdit(
+  WidgetTester tester,
+  StorytellerRepository server, {
+  String syncStatus = 'synced',
+  Storyteller? held,
+}) async {
+  final db = AppDatabase.forTesting(NativeDatabase.memory());
+  addTearDown(db.close);
+  final phone = LocalStorytellerRepository(db);
+  _recordings = LocalRecordingRepository(db);
+  await phone.insertLocal(held ?? _iraci, syncStatus: syncStatus);
+  final app = await pumpApp(
+    tester,
+    at: '/project/p1/storytellers',
+    overrides: [
+      localStorytellerRepositoryProvider.overrideWithValue(phone),
+      storytellerApiRepositoryProvider.overrideWithValue(server),
+      localRecordingRepositoryProvider.overrideWithValue(_recordings),
+    ],
+  );
+  await _tap(tester, 'Dona Iraci');
+  return (phone, app);
+}
+
+List<String> _listed(ProviderContainer app) => [
+  for (final s in app.read(projectStorytellersNotifierProvider).storytellers)
+    s.id,
+];
+
+class _Storage extends Mock implements FlutterSecureStorage {}
+
+const _listedIraci =
+    '{"id": "s1", "project_id": "p1", "name": "Dona Iraci", "sex": "female", '
+    '"created_by_user_id": "u1", "created_at": "2026-01-01T00:00:00Z"}';
+
+StorytellerRepository _serverThatNoLongerHolds({String listed = _listedIraci}) {
+  final storage = _Storage();
+  when(
+    () => storage.read(key: any(named: 'key')),
+  ).thenAnswer((_) async => 'token');
+  return StorytellerApiRepositoryImpl(
+    client: AuthenticatedClient(
+      client: MockClient(
+        (request) async => request.method == 'GET'
+            ? http.Response('[$listed]', 200)
+            : http.Response('{"detail": "Storyteller not found"}', 404),
+      ),
+      storage: storage,
+    ),
+    reporter: const NoopErrorReporter(),
+  );
+}
+
+class _FullPhone extends LocalStorytellerRepository {
+  _FullPhone(super.db);
+
+  @override
+  Future<void> insertLocal(
+    Storyteller storyteller, {
+    String syncStatus = 'local',
+  }) async => throw Exception('disk full');
+}
+
+class _Offline extends ProjectStorytellersNotifier {
+  _Offline(this._answer, this._updates);
+
+  final Completer<void> _answer;
+  final List<String> _updates;
+
+  @override
+  ProjectStorytellersState build() => ProjectStorytellersState(
+    projectId: 'p1',
+    storytellers: [
+      Storyteller(
+        id: 's1',
+        projectId: 'p1',
+        name: 'Ana Mbala',
+        sex: StorytellerSex.female,
+        externalAcceptanceConfirmed: true,
+        createdAt: DateTime(2026),
+      ),
+    ],
+  );
+
+  @override
+  Future<Storyteller?> update(
+    String id, {
+    String? name,
+    StorytellerSex? sex,
+    int? age,
+    String? location,
+    String? dialect,
+  }) async {
+    _updates.add(id);
+    await _answer.future;
+    state = state.copyWith(error: const NetworkException());
+    return null;
+  }
+}
+
+Future<LocalStorytellerRepository> _openForm(
+  WidgetTester tester, {
+  LocalStorytellerRepository Function(AppDatabase) store =
+      LocalStorytellerRepository.new,
+}) async {
+  final db = AppDatabase.forTesting(NativeDatabase.memory());
+  addTearDown(db.close);
+  final phone = store(db);
+  await pumpApp(
+    tester,
+    at: '/project/p1/storytellers/new',
+    overrides: [
+      localStorytellerRepositoryProvider.overrideWithValue(phone),
+      storytellerApiRepositoryProvider.overrideWithValue(_EmptyServer()),
+    ],
+  );
+  return phone;
+}
+
+Finder get _name => find.byType(AppField).at(0);
+Finder get _age => find.byType(AppField).at(1);
+
+Future<void> _tap(WidgetTester tester, String text) async {
+  await tester.tap(find.text(text));
+  await settle(tester);
+}
+
+void main() {
+  testWidgets('«Save» waits for the tick, then keeps the storyteller on the '
+      'phone once and returns to the list', (tester) async {
+    final phone = await _openForm(tester);
+
+    await tester.enterText(_name, 'Beto Nzinga');
+    await _tap(tester, 'Female');
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Save')),
+      isSemantics(isEnabled: false),
+    );
+    await _tap(tester, 'Save');
+    expect(await phone.getPendingSyncs(), isEmpty);
+
+    await _tap(tester, _consent);
+    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+
+    final [saved] = await phone.getPendingSyncs();
+    expect(saved.name, 'Beto Nzinga');
+    expect(saved.sex, 'female');
+    expect(saved.syncStatus, 'local');
+    expect(saved.externalAcceptanceConfirmed, isTrue);
+    expect(find.byType(StorytellerFormScreen), findsNothing);
+    expect(find.text('Beto Nzinga'), findsOneWidget);
+  });
+
+  testWidgets('a save that fails keeps what was typed and says so', (
+    tester,
+  ) async {
+    await _openForm(tester, store: _FullPhone.new);
+
+    await tester.enterText(_name, 'Beto Nzinga');
+    await _tap(tester, 'Female');
+    await _tap(tester, _consent);
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Could not save. Try again.'), findsOneWidget);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(find.text('Beto Nzinga'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Save')),
+      isSemantics(isEnabled: true),
+    );
+    await settle(tester);
+  });
+
+  testWidgets('an edit that fails offline keeps the screen and says it could '
+      'not save', (tester) async {
+    final answer = Completer<void>();
+    final updates = <String>[];
+    await pumpApp(
+      tester,
+      at: '/project/p1/storytellers/s1/edit',
+      overrides: [
+        projectStorytellersNotifierProvider.overrideWith(
+          () => _Offline(answer, updates),
+        ),
+      ],
+    );
+
+    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    expect(updates, ['s1']);
+    answer.complete();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    const failed = 'Could not save. Try again.';
+    expect(noticeFill(tester, failed), AppColors.light.error);
+    expect(find.textContaining('connection'), findsNothing);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(find.text('Ana Mbala'), findsOneWidget);
+    await settle(tester);
+  });
+
+  testWidgets('the close disc returns to the list and creates nothing', (
+    tester,
+  ) async {
+    final phone = await _openForm(tester);
+
+    await tester.enterText(_name, 'Beto Nzinga');
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await settle(tester);
+
+    expect(find.byType(StorytellerFormScreen), findsNothing);
+    expect(await phone.getPendingSyncs(), isEmpty);
+  });
+
+  testWidgets('an age of 150 is refused under its field and creates nothing', (
+    tester,
+  ) async {
+    final phone = await _openForm(tester);
+
+    await tester.enterText(_name, 'Beto Nzinga');
+    await _tap(tester, 'Female');
+    await tester.enterText(_age, '150');
+    await _tap(tester, _consent);
+    await _tap(tester, 'Save');
+
+    expect(find.text('Write an age between 1 and 120.'), findsOneWidget);
+    expect(await phone.getPendingSyncs(), isEmpty);
+
+    await tester.enterText(_age, '72');
+    await settle(tester);
+    expect(find.text('Write an age between 1 and 120.'), findsNothing);
+  });
+
+  testWidgets('the explanation of consent opens and «Got it» loses nothing', (
+    tester,
+  ) async {
+    await _openForm(tester);
+    const explanation =
+        "Before recording, ask for the person's consent: a signed form, or "
+        'consent spoken aloud and recorded. Keep that record with whoever '
+        'looks after the project.';
+
+    await tester.enterText(_name, 'Beto Nzinga');
+    await _tap(tester, 'How to record consent');
+    expect(find.text(explanation), findsOneWidget);
+
+    await _tap(tester, 'Got it');
+    expect(find.text(explanation), findsNothing);
+    expect(find.text('Beto Nzinga'), findsOneWidget);
+  });
+
+  for (final (status, asked) in [
+    ('synced', ['s1']),
+    ('local', <String>[]),
+  ]) {
+    testWidgets('deleting a $status storyteller asks first, removes them and '
+        'returns to the list', (tester) async {
+      final server = _Server([if (status == 'synced') _iraci]);
+      final (phone, app) = await _openEdit(tester, server, syncStatus: status);
+      final before = await _seedRecordings(['s1']);
+
+      await _tap(tester, 'Delete storyteller');
+      expect(find.text('Delete storyteller?'), findsOneWidget);
+      expect(
+        find.text("Dona Iraci's recordings will have no storyteller."),
+        findsOneWidget,
+      );
+      await _tap(tester, 'Delete');
+
+      expect(server.asked, asked);
+      expect(_listed(app), isEmpty);
+      expect(await phone.getById('s1'), isNull);
+      expect(find.byType(StorytellerFormScreen), findsNothing);
+      expect(find.byType(StorytellersListScreen), findsOneWidget);
+      expect(find.text('Dona Iraci'), findsNothing);
+      expect(find.text('Storyteller deleted'), findsOneWidget);
+      final after = await _rows(1);
+      expect(after, _withNobody(before));
+      expect(
+        buildPendingMetadataRequest(after.last, {
+          PendingMetadataField.storyteller,
+        }).storytellerId,
+        '',
+      );
+    });
+  }
+
+  testWidgets('a storyteller sent while the screen is open is deleted from the '
+      'server by the id it gave', (tester) async {
+    final server = _Server([]);
+    final (phone, _) = await _openEdit(tester, server, syncStatus: 'local');
+    await phone.markUploaded('s1', 'srv-1');
+    final before = await _seedRecordings(['s1', 'srv-1']);
+
+    await _tap(tester, 'Delete storyteller');
+    await _tap(tester, 'Delete');
+
+    expect(server.asked, ['srv-1']);
+    expect(await _rows(2), _withNobody(before));
+    expect(await phone.getById('s1'), isNull);
+    expect(find.text('Storyteller deleted'), findsOneWidget);
+  });
+
+  testWidgets('a storyteller being sent is not deleted yet and the screen says '
+      'so', (tester) async {
+    final server = _Server([]);
+    final (phone, app) = await _openEdit(tester, server, syncStatus: 'local');
+    await phone.markUploading('s1');
+
+    await _tap(tester, 'Delete storyteller');
+    await _tap(tester, 'Delete');
+
+    const refused = 'Could not delete. Try again.';
+    expect(noticeFill(tester, refused), AppColors.light.error);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(server.asked, isEmpty);
+    expect(_listed(app), ['s1']);
+    expect(await phone.getById('s1'), isNotNull);
+  });
+
+  testWidgets('a delete the server already did is done on the phone too', (
+    tester,
+  ) async {
+    final (phone, _) = await _openEdit(tester, _serverThatNoLongerHolds());
+    final before = await _seedRecordings(['s1']);
+
+    await _tap(tester, 'Delete storyteller');
+    await _tap(tester, 'Delete');
+
+    expect(find.text('Storyteller deleted'), findsOneWidget);
+    expect(await phone.getById('s1'), isNull);
+    expect(await _rows(1), _withNobody(before));
+  });
+
+  testWidgets(
+    'a storyteller the list renamed to the server\'s id while open is '
+    'not reported deleted',
+    (tester) async {
+      final local = _iraciAs('${localStorytellerIdPrefix}1');
+      final (phone, _) = await _openEdit(
+        tester,
+        _serverThatNoLongerHolds(listed: ''),
+        syncStatus: 'local',
+        held: local,
+      );
+      await phone.markUploaded(local.id, 'srv-1');
+      await phone.upsertAll([_iraciAs('srv-1')], 'p1');
+
+      await _tap(tester, 'Delete storyteller');
+      await _tap(tester, 'Delete');
+
+      expect(find.text('Could not delete. Try again.'), findsOneWidget);
+      expect(find.byType(StorytellerFormScreen), findsOneWidget);
+      expect(await phone.getById('srv-1'), isNotNull);
+    },
+  );
+
+  testWidgets('«Cancel» in the question deletes nothing', (tester) async {
+    final server = _Server([_iraci]);
+    final (phone, app) = await _openEdit(tester, server);
+
+    await _tap(tester, 'Delete storyteller');
+    await _tap(tester, 'Cancel');
+
+    expect(find.text('Delete storyteller?'), findsNothing);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(server.asked, isEmpty);
+    expect(_listed(app), ['s1']);
+    expect(await phone.getById('s1'), isNotNull);
+  });
+
+  testWidgets('a refused delete keeps the storyteller and the screen and says '
+      'so', (tester) async {
+    final server = _Server([_iraci])..answer = Completer<void>();
+    final (phone, app) = await _openEdit(tester, server);
+    final before = await _seedRecordings(['s1']);
+
+    await _tap(tester, 'Delete storyteller');
+    await _tap(tester, 'Delete');
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Save')),
+      isSemantics(isEnabled: false),
+    );
+    server.answer!.completeError(Exception('refused'));
+    await settle(tester);
+
+    const refused = 'Could not delete. Try again.';
+    expect(noticeFill(tester, refused), AppColors.light.error);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(_listed(app), ['s1']);
+    expect(await phone.getById('s1'), isNotNull);
+    expect(await _rows(1), before);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Save')),
+      isSemantics(isEnabled: true),
+    );
+  });
+}

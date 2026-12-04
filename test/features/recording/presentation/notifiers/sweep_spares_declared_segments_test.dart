@@ -3,10 +3,10 @@
 ///
 /// The sweep decided by the **index in the file name**: everything above the
 /// session's `lastSegmentIndex` was an orphan. That assumes the recorded index
-/// and the names move together, and they do not — `_repairInFlightSegments`
-/// attaches the orphans it finds by *incrementing* the counter instead of
-/// using the name's index, so one unrepairable orphan in the middle leaves
-/// every later name above the counter. The file the repair just accepted lands
+/// and the names move together, and they do not — before ENG-3382,
+/// `_repairInFlightSegments` attached the orphans it found by *incrementing*
+/// the counter instead of using the name's index, so one unrepairable orphan
+/// in the middle left every later name above the counter. The file the repair just accepted lands
 /// in the deletion range and is erased by the very flow that accepted it.
 ///
 /// Every case lays out real files in a temp directory, drives the production
@@ -111,6 +111,7 @@ void main() {
     required List<String> declared,
     required int lastSegmentIndex,
     String status = 'active',
+    String? finished,
   }) async {
     await sessions.insertSession(
       RecordingSessionsCompanion.insert(
@@ -123,6 +124,7 @@ void main() {
         segmentPathsJson: Value(jsonEncode(declared)),
         totalDurationSeconds: Value(declared.length.toDouble()),
         lastSegmentIndex: Value(lastSegmentIndex),
+        finalizedAudioPath: Value(finished),
       ),
     );
   }
@@ -178,6 +180,126 @@ void main() {
 
       expect(File(segment('sess-litter', 0)).existsSync(), isTrue);
       expect(File(segment('sess-litter', 5)).existsSync(), isFalse);
+    });
+
+    test('a segment file with no audio is removed by the recovery', () async {
+      await seedSession(
+        'sess-silent',
+        declared: [segment('sess-silent', 0)],
+        lastSegmentIndex: 0,
+      );
+      await writeRepairableWav(segment('sess-silent', 0));
+      await File(segment('sess-silent', 1)).writeAsBytes(Uint8List(44));
+
+      await container.read(recoveryCoordinatorProvider).scanOnStartup();
+
+      expect(
+        sessions.decodeSegmentPaths((await sessions.getById('sess-silent'))!),
+        [segment('sess-silent', 0)],
+      );
+      expect(File(segment('sess-silent', 1)).existsSync(), isFalse);
+    });
+
+    test('a piece the old build left unlisted is attached in its place at '
+        'load, and nothing is deleted', () async {
+      await seedSession(
+        'sess-old',
+        declared: [segment('sess-old', 0), segment('sess-old', 2)],
+        lastSegmentIndex: 1,
+        status: 'crashed',
+      );
+      for (var i = 0; i < 3; i++) {
+        await writeRepairableWav(segment('sess-old', i));
+      }
+
+      await load('sess-old');
+
+      final pieces = [for (var i = 0; i < 3; i++) segment('sess-old', i)];
+      expect(
+        sessions.decodeSegmentPaths((await sessions.getById('sess-old'))!),
+        pieces,
+      );
+      for (final piece in pieces) {
+        expect(File(piece).existsSync(), isTrue, reason: piece);
+      }
+    });
+
+    test('going on from a finished recording never attaches a piece the '
+        'finished file may already hold', () async {
+      final finished = '${docs.path}/recording_sess-went-on.m4a';
+      await File(finished).writeAsString('joined audio');
+      await seedSession(
+        'sess-went-on',
+        declared: [finished, segment('sess-went-on', 1)],
+        lastSegmentIndex: 1,
+        status: 'crashed',
+        finished: finished,
+      );
+      await writeRepairableWav(segment('sess-went-on', 0));
+      await writeRepairableWav(segment('sess-went-on', 1));
+
+      await load('sess-went-on');
+
+      expect(
+        sessions.decodeSegmentPaths((await sessions.getById('sess-went-on'))!),
+        [finished, segment('sess-went-on', 1)],
+      );
+    });
+
+    test(
+      'a recording killed while going on from a finished one gets its new '
+      'pieces back, never a leftover the finished file already holds',
+      () async {
+        final finished = '${docs.path}/recording_sess-killed-on.m4a';
+        await File(finished).writeAsString('joined audio');
+        await seedSession(
+          'sess-killed-on',
+          declared: [finished, segment('sess-killed-on', 1)],
+          lastSegmentIndex: 1,
+          finished: finished,
+        );
+        for (var i = 0; i < 3; i++) {
+          await writeRepairableWav(segment('sess-killed-on', i));
+        }
+
+        await container.read(recoveryCoordinatorProvider).scanOnStartup();
+
+        expect(
+          sessions.decodeSegmentPaths(
+            (await sessions.getById('sess-killed-on'))!,
+          ),
+          [
+            finished,
+            segment('sess-killed-on', 1),
+            segment('sess-killed-on', 2),
+          ],
+        );
+      },
+    );
+
+    test('a piece an older build listed twice is listed once at load, and '
+        'the time counts it once', () async {
+      await seedSession(
+        'sess-doubled',
+        declared: [
+          segment('sess-doubled', 0),
+          segment('sess-doubled', 2),
+          segment('sess-doubled', 2),
+        ],
+        lastSegmentIndex: 2,
+        status: 'crashed',
+      );
+      for (var i = 0; i < 3; i++) {
+        await writeRepairableWav(segment('sess-doubled', i));
+      }
+
+      await load('sess-doubled');
+
+      final session = (await sessions.getById('sess-doubled'))!;
+      expect(sessions.decodeSegmentPaths(session), [
+        for (var i = 0; i < 3; i++) segment('sess-doubled', i),
+      ]);
+      expect(session.totalDurationSeconds, 3);
     });
 
     test('a session whose numbering never diverged is untouched', () async {

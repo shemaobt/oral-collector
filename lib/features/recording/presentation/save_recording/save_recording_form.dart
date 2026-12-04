@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_l10n.dart';
+import '../../../../core/observability/error_reporter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -23,7 +24,10 @@ import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
+import '../widgets/para_salvar_sheet.dart';
+import '../widgets/undo_discard.dart';
 import 'genre_step.dart';
+import 'register_step.dart';
 import 'save_recording_notifier.dart';
 import 'save_step_frame.dart';
 import 'subcategory_step.dart';
@@ -188,16 +192,18 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _chooseGenre(BuildContext step, Genre genre) async {
-    if (genre.subcategories.isEmpty) {
-      await _classify(step, genreId: genre.id);
-      return;
-    }
-    ref.read(saveRecordingProvider(widget.target).notifier).pickGenre(genre.id);
     final name = localizedGenreName(
       AppLocalizations.of(step),
       genre.name,
       id: genre.id,
     );
+    if (genre.subcategories.isEmpty) {
+      if (await _classify(step, genreId: genre.id) && step.mounted) {
+        await _toRegister(step, said: name, genreId: genre.id);
+      }
+      return;
+    }
+    ref.read(saveRecordingProvider(widget.target).notifier).pickGenre(genre.id);
     await Navigator.of(step).push(
       MaterialPageRoute<void>(
         builder: (route) => Scaffold(
@@ -207,11 +213,26 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
             genreName: name,
             recording: _row('${_storytellerName()} · $name', saved: true),
             onBack: () => Navigator.of(route).pop(),
-            onChosen: (subcategory) => _classify(
-              route,
-              genreId: genre.id,
-              subcategoryId: subcategory.id,
-            ),
+            onChosen: (subcategory) async {
+              final said = localizedSubcategoryName(
+                AppLocalizations.of(route),
+                subcategory.name,
+                id: subcategory.id,
+              );
+              if (await _classify(
+                    route,
+                    genreId: genre.id,
+                    subcategoryId: subcategory.id,
+                  ) &&
+                  route.mounted) {
+                await _toRegister(
+                  route,
+                  said: said,
+                  genreId: genre.id,
+                  subcategoryId: subcategory.id,
+                );
+              }
+            },
             later: _laterSavedButton(route),
           ),
         ),
@@ -219,25 +240,59 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     );
   }
 
-  Future<void> _classify(
+  Future<void> _toRegister(
+    BuildContext step, {
+    required String said,
+    required String genreId,
+    String? subcategoryId,
+  }) => Navigator.of(step).push(
+    MaterialPageRoute<void>(
+      builder: (route) => Scaffold(
+        body: RegisterStep(
+          target: widget.target,
+          recording: _row('${_storytellerName()} · $said', saved: true),
+          onBack: () => Navigator.of(route).pop(),
+          onChosen: (register) async {
+            if (await _classify(
+              route,
+              genreId: genreId,
+              subcategoryId: subcategoryId,
+              registerId: register.id,
+            )) {
+              _leaveSaved();
+            }
+          },
+          later: _laterSavedButton(route),
+        ),
+      ),
+    ),
+  );
+
+  Future<bool> _classify(
     BuildContext step, {
     required String genreId,
     String? subcategoryId,
+    String? registerId,
   }) async {
     final failed = AppLocalizations.of(step).recording_updateFailed;
     final outcome = await ref
         .read(saveRecordingProvider(widget.target).notifier)
-        .classify(genreId: genreId, subcategoryId: subcategoryId);
+        .classify(
+          genreId: genreId,
+          subcategoryId: subcategoryId,
+          registerId: registerId,
+        );
     switch (outcome) {
       case RecordingMutationResult.success ||
           RecordingMutationResult.savedLocallyOnly:
-        _leaveSaved();
+        return true;
       case RecordingMutationResult.failed ||
           RecordingMutationResult.forbidden ||
           RecordingMutationResult.titleConflict:
         if (step.mounted) {
           showQuickNotice(step, failed, tone: QuickNoticeTone.failed);
         }
+        return false;
     }
   }
 
@@ -280,6 +335,13 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final notice = quickNoticeOf(context);
     final result = _result;
     final onGivenBack = widget.onGivenBack;
+    final reporter = ref.read(errorReporterProvider);
+    final web = ref.read(isWebPlatformProvider);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final kept = keptForLater(
+      ref,
+      show: () => unawaited(ParaSalvarSheet.show(navigator.context)),
+    );
     try {
       await RecordingTrash.putRecordingInTrash(sessions, sessionId);
     } on FileSystemException catch (e) {
@@ -289,8 +351,8 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     await coordinator.refresh();
     if (_decision.mounted) _decision.state = null;
 
-    Future<void> giveBack() async {
-      if (!await RecordingTrash.giveBackRecording(sessions, sessionId)) return;
+    Future<bool> giveBack(String id) async {
+      if (!await RecordingTrash.giveBackRecording(sessions, id)) return false;
       await coordinator.refresh();
       pending.state = PendingRecovery(
         result: RecordingResult(
@@ -304,11 +366,25 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
         subcategoryId: kUnclassifiedSubcategoryId,
       );
       onGivenBack();
+      return true;
     }
 
     notice.show(
       l10n.saveForm_discarded,
-      action: QuickNoticeAction.undo(() => unawaited(giveBack())),
+      action: web
+          ? null
+          : QuickNoticeAction.undo(
+              () => unawaited(
+                undoDiscard(
+                  notice: notice,
+                  l10n: l10n,
+                  reporter: reporter,
+                  sessionIds: [sessionId],
+                  giveBack: giveBack,
+                  kept: kept,
+                ),
+              ),
+            ),
     );
     if (mounted) widget.onDiscarded();
   }
