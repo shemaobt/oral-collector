@@ -36,7 +36,6 @@ import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/recording_description.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_pick_field.dart';
-import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
 import '../../../../support/signed_in.dart';
@@ -249,7 +248,7 @@ void main() {
     final save = tester.getRect(find.byType(AppButton));
     expect(save.top - box(1).bottom, 28);
     expect(save.width, kPhoneSize.width - 40);
-    expect(kPhoneSize.height - save.bottom, AppShell.scrollBottomPadding);
+    expect(kPhoneSize.height - save.bottom, 16);
 
     final resting = box(0).height;
     await tester.enterText(find.byType(TextField).last, _validDescription);

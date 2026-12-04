@@ -37,10 +37,12 @@ import 'package:oral_collector/features/recording/presentation/file_import_scree
 import 'package:oral_collector/features/recording/presentation/microphone_blocked_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/edit_recording_details_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -484,6 +486,39 @@ void main() {
   });
 
   group('under the shell, the end of a screen clears the pill (ENG-3036)', () {
+    testWidgets('«Salvar» of «Editar detalhes» ends above the pill', (
+      tester,
+    ) async {
+      Widget opener(BuildContext context) => Scaffold(
+        body: TextButton(
+          onPressed: () => showEditRecordingDetailsSheet(
+            context,
+            initialTitle: 'Name',
+            initialDescription: 'About',
+            projectId: 'p1',
+            onSave: (_) async => RecordingMutationResult.success,
+          ),
+          child: const Text('Open'),
+        ),
+      );
+      await _pumpAtTextScale(
+        tester,
+        size: const Size(400, 800),
+        scale: 1.0,
+        router: _buildRouter(screens: {'/home': opener}),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final pillTop =
+          tester.getTopLeft(find.byType(FloatingNavBar)).dy +
+          FloatingNavBar.discOverhang;
+      expect(
+        tester.getBottomLeft(find.byType(AppButton)).dy,
+        lessThanOrEqualTo(pillTop),
+      );
+    });
+
     Widget list(BuildContext context) => Scaffold(
       body: ListView(
         padding: EdgeInsets.only(bottom: AppShell.scrollPaddingFor(context)),
