@@ -330,6 +330,9 @@ class RecordingDetailNotifier
       if (_disposed) return RecordingMutationResult.success;
       serverFlags = write.reviewFlags;
       localOnly = write.status == _ServerWrite.unreachable;
+      if (localOnly && await _isServerOnly()) {
+        return RecordingMutationResult.failed;
+      }
     }
     final saved = localOnly
         ? RecordingMutationResult.savedLocallyOnly
@@ -362,6 +365,7 @@ class RecordingDetailNotifier
   }) async {
     final isOnline = ref.read(syncNotifierProvider).isOnline;
     final localRepo = kIsWeb ? null : _localRepo;
+    final serverOnly = await _isServerOnly();
 
     final titleChanged = title != (recording.title ?? '').trim();
     final descriptionChanged =
@@ -388,6 +392,9 @@ class RecordingDetailNotifier
           SaveTitleResult.rejected => RecordingMutationResult.failed,
           _ => RecordingMutationResult.success,
         });
+        if (serverOnly && titleResult == SaveTitleResult.savedLocallyOnly) {
+          return RecordingMutationResult.failed;
+        }
         if (_disposed) return saved();
         if (titleResult != SaveTitleResult.noChange &&
             titleResult != SaveTitleResult.emptyRejected) {
@@ -417,7 +424,8 @@ class RecordingDetailNotifier
       final result = await setStoryteller(recording, storyteller);
       outcomes.add(result);
       if (_disposed ||
-          result.index >= RecordingMutationResult.forbidden.index) {
+          result.index >= RecordingMutationResult.forbidden.index ||
+          serverOnly && result == RecordingMutationResult.failed) {
         return saved();
       }
     }
@@ -441,6 +449,9 @@ class RecordingDetailNotifier
           SaveDescriptionResult.rejected => RecordingMutationResult.failed,
           SaveDescriptionResult.saved => RecordingMutationResult.success,
         });
+        if (serverOnly && descriptionLocalOnly) {
+          return RecordingMutationResult.failed;
+        }
         if (_disposed) return saved();
         await _settleOutbox(arg, const {
           PendingMetadataField.description,
@@ -451,15 +462,10 @@ class RecordingDetailNotifier
       }
     }
 
-    final unparked = switch (recording.uploadStatus) {
-      'failed_conflict' => titleChanged,
-      'failed_description' => descriptionChanged,
-      _ => false,
-    };
-    if (unparked) {
-      await ref.read(syncNotifierProvider.notifier).resetAndRetry(recording.id);
-      if (_disposed) return saved();
-    }
+    outcomes.add(
+      await _requeueUnparked(recording, titleChanged, descriptionChanged),
+    );
+    if (_disposed) return saved();
 
     final owed = await _sendOwedDetails();
     if (_disposed) return saved();
@@ -468,6 +474,30 @@ class RecordingDetailNotifier
     }
     if (owed != null) outcomes.add(owed);
     return saved();
+  }
+
+  Future<bool> _isServerOnly() async =>
+      !kIsWeb && await _localRepo.getRecordingById(arg) == null;
+
+  /// The upload runs inside the requeue, so a name refused again shows on the
+  /// row as soon as it returns.
+  Future<RecordingMutationResult> _requeueUnparked(
+    LocalRecordingEntity recording,
+    bool titleChanged,
+    bool descriptionChanged,
+  ) async {
+    final unparked = switch (recording.uploadStatus) {
+      'failed_conflict' => titleChanged,
+      'failed_description' => descriptionChanged,
+      _ => false,
+    };
+    if (!unparked) return RecordingMutationResult.success;
+    await ref.read(syncNotifierProvider.notifier).resetAndRetry(recording.id);
+    if (_disposed || kIsWeb) return RecordingMutationResult.success;
+    final row = await _localRepo.getRecordingById(recording.id);
+    return row?.uploadStatus == 'failed_conflict'
+        ? RecordingMutationResult.titleConflict
+        : RecordingMutationResult.success;
   }
 
   static RecordingMutationResult _worse(
