@@ -55,11 +55,8 @@ Future<Storyteller?> showImportStorytellerWindow(
 );
 
 Future<T?> _open<T>(BuildContext context, WidgetBuilder builder) =>
-    showAppSheet<T>(
+    showAppChoiceSheet<T>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      scrollable: false,
       windowWidth: _windowWidth,
       builder: builder,
     );
