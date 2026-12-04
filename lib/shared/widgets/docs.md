@@ -343,7 +343,8 @@ Path: @/lib/shared/widgets
   `value` at 17/500 or the `placeholder` in `secondary`, the `next` sign turned
   down at its end, and `sign` before the value when given. A button in
   semantics read as what it shows, or as `semanticLabel`; it takes the
-  press of `Pressable`. The caller opens the picker.
+  press of `Pressable`. The caller opens the picker. One line, cut with «…»;
+  `wraps: true` lets a narrow field wrap its text instead (web import list).
 
 - **`AppPasswordField`** ([app_password_field.dart](app_password_field.dart))
   is an `AppField` for a password: the lock (18) at the start, the text hidden,

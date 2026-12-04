@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../core/router/navigation.dart';
@@ -80,11 +81,18 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
             for (final part in state.divisionParts)
               (start: part.start, end: part.end, out: part.out),
           ],
-          divisions: state.splitPoints.length,
+          divisions: state.countedSplits.length,
           onDivideHere: state.canDivideAt(_position)
               ? () => notifier.divideAt(_position)
               : null,
           onUndoLast: notifier.undoLastDivision,
+          onContinue: state.countedSplits.isEmpty
+              ? null
+              : () => unawaited(
+                  context.push(
+                    '/recording/${widget.recordingId}/trim/divide/parts',
+                  ),
+                ),
         ),
       ),
     );

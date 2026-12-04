@@ -242,6 +242,8 @@
   },
   "projectSettings_takeOutFailed": "Could not take them out. Try again.",
   "projectSettings_teamEmpty": "There is no one in the team yet.",
+  "projectSettings_teamOffline": "No internet. The team appears when you connect.",
+  "projectSettings_teamLoadFailed": "Could not load the team.",
   "projectSettings_memberYou": "{name} (you)",
   "@projectSettings_memberYou": {
     "placeholders": {
@@ -720,6 +722,55 @@
   },
   "trim_noDivision": "No division",
   "trim_undoLastDivision": "Undo the last one",
+  "trim_partsTitle": "The parts",
+  "trim_partsBack": "Back to the divisions",
+  "trim_partsLead": "Each part becomes a recording. Tap one to listen or change it.",
+  "trim_partSameAsRecording": "Same as the recording",
+  "trim_partTakenOut": "Taken out: does not become a recording",
+  "trim_saveParts": "{count, plural, =1{Save 1 part} other{Save {count} parts}}",
+  "@trim_saveParts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divideQuestion": "{count, plural, =1{Divide into 1 recording?} other{Divide into {count} recordings?}}",
+  "@trim_divideQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divideBody": "{count, plural, =1{The original recording goes, and the part stays as a recording. This cannot be undone.} other{The original recording goes, and the {count} parts stay, each as a recording. This cannot be undone.}}",
+  "@trim_divideBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divideBodyTakenOut": "{count, plural, =1{The original recording goes, and the part stays as a recording.} other{The original recording goes, and the {count} parts stay, each as a recording.}} {out, plural, =1{The part taken out is discarded.} other{The parts taken out are discarded.}} This cannot be undone.",
+  "@trim_divideBodyTakenOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "out": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divide": "Divide",
+  "trim_dividedInto": "{count, plural, =1{Divided into 1 recording} other{Divided into {count} recordings}}",
+  "@trim_dividedInto": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "trim_stretchStartDisc": "Start of the stretch",
   "trim_stretchEndDisc": "End of the stretch",
   "trim_somethingMustRemain": "A piece of the recording has to remain.",
@@ -892,6 +943,56 @@
       }
     }
   },
+  "import_dropTitle": "Drag the audios here",
+  "import_needsDescription": "Each audio needs a description before sending.",
+  "import_toSend": "{count, plural, =1{1 audio to send} other{{count} audios to send}}",
+  "@import_toSend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_takeOff": "Take {name} off the list",
+  "@import_takeOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "import_descriptionHint": "What this audio is about, in at least 20 letters",
+  "import_genreField": "Genre and subcategory",
+  "import_speechField": "How the speech was",
+  "import_toldByField": "Who told it",
+  "import_chooseLater": "Choose later",
+  "import_dropMore": "Drag more audios here",
+  "import_audioCount": "{count, plural, =1{1 audio} other{{count} audios}}",
+  "@import_audioCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_sendSummary": "Each audio needs a description. Without a genre, subcategory, how the speech was or who told it, the audio goes up and stays in «Missing something» until it is complete. When you tap «Send», the audios go up right away.",
+  "import_sendCount": "{count, plural, =1{Send 1 audio} other{Send {count} audios}}",
+  "@import_sendCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_describeIt": "Write what this audio is about, in at least 20 letters.",
+  "import_undescribed": "{count, plural, =1{1 audio has no description.} other{{count} audios have no description.}}",
+  "@import_undescribed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_title": "Move Category",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",
@@ -916,7 +1017,6 @@
   "profile_nameUpdated": "Name updated",
   "profile_uploadingPhoto": "Uploading photo",
   "profile_photoFailed": "Couldn't change the photo. Try again.",
-  "profile_syncStorage": "Sync & Storage",
   "profile_about": "About",
   "profile_appVersion": "App version",
   "profile_byShema": "Oral Collector by Shema",
@@ -934,9 +1034,17 @@
   "profile_account": "Account",
   "profile_logOut": "Log Out",
   "profile_deleteAccount": "Delete account",
-  "profile_deleteAccountConfirm": "Confirm Deletion",
+  "profile_deleteAccountTitle": "Delete your account?",
+  "profile_deleteAccountFailed": "Couldn't delete the account. Try again.",
   "profile_deleteAccountWarning": "This action is permanent and cannot be undone. Your account will be deleted, but your uploaded recordings will be preserved for the language projects.",
-  "profile_typeDelete": "Type DELETE to confirm account deletion:",
+  "profile_typeDelete": "Type {word} to confirm",
+  "@profile_typeDelete": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
   "profile_clearCacheTitle": "Free up space?",
   "profile_clearCacheMessage": "Deletes from the device the recordings that have already been sent. Those not sent yet stay here.",
   "profile_cacheCleared": "Space freed",
@@ -976,30 +1084,11 @@
   },
   "profile_inviteDeclined": "Invite declined",
   "profile_language": "Language",
-  "profile_online": "Online",
-  "profile_offline": "Offline",
   "profile_lastSync": "Last sync: {time}",
   "@profile_lastSync": {
     "placeholders": {
       "time": {
         "type": "String"
-      }
-    }
-  },
-  "profile_neverSynced": "Never synced",
-  "profile_pendingCount": "{count} pending",
-  "@profile_pendingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profile_syncingProgress": "Syncing... {percent}%",
-  "@profile_syncingProgress": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
       }
     }
   },
@@ -1023,9 +1112,7 @@
   "profile_allSent": "All sent",
   "profile_syncNow": "Sync Now",
   "profile_wifiOnly": "Upload on Wi-Fi only",
-  "profile_wifiOnlySubtitle": "Prevent uploads over cellular data",
   "profile_autoRemove": "Delete from the device what has been sent",
-  "profile_autoRemoveSubtitle": "Delete local files after successful upload",
   "profile_clearCache": "Free up space now",
   "profile_device": "Device",
   "profile_deviceSpace": "Space on the device",
@@ -1048,7 +1135,6 @@
   "profile_freeSpaceUnknown": "Free space",
   "profile_cannotMeasure": "Could not measure it now",
   "profile_freeUp": "Free up",
-  "profile_clearCacheSubtitle": "Delete the local copies the server already has",
   "profile_invitations": "Invitations",
   "profile_refreshInvitations": "Refresh invitations",
   "profile_noInvitations": "No pending invitations",
@@ -1056,9 +1142,6 @@
   "profile_roleMember": "Role: Member",
   "profile_decline": "Decline",
   "profile_accept": "Accept",
-  "profile_storage": "Storage",
-  "profile_status": "Status",
-  "profile_pendingLabel": "Pending",
   "admin_title": "Admin Dashboard",
   "admin_overview": "Overview",
   "admin_projects": "Projects",
@@ -1150,47 +1233,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "format_justNow": "just now",
-  "format_minutesAgo": "{count}m ago",
-  "@format_minutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_hoursAgo": "{count}h ago",
-  "@format_hoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_daysAgo": "{count}d ago",
-  "@format_daysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_weeksAgo": "{count}w ago",
-  "@format_weeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_monthsAgo": "{count}mo ago",
-  "@format_monthsAgo": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -1525,18 +1567,6 @@
   },
   "profile_defaultMicrophone": "Microphone",
   "profile_systemDefault": "Device default",
-  "settings_deviceStorageTitle": "Device storage",
-  "settings_deviceStorageSubtitle": "Used {used} · Free {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "Unable to reach the server. Please check your internet connection and try again.",
   "error_secureConnection": "A secure connection could not be established. Please try again later.",
   "error_timeout": "The request timed out. Please check your connection and try again.",

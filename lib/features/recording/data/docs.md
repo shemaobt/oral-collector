@@ -323,6 +323,9 @@ Path: @/lib/features/recording/data
     which sends the single resulting spec to `RecordingBoostPersister` for a
     gain-only save and the specs to `RecordingSplitPersister` for a split
     (ENG-402); the two joining saves of ENG-1187 do not use this exporter.
+    A spec with `removed` ranges (a part with a stretch taken out from
+    inside it) is one file of what is left, joined and re-encoded with the
+    joiner's `keptRangesFilter`; its duration is what is left.
     Its per-call data inputs (source path, the `SegmentExportSpec`s, gain,
     boost-only flag, original title, parent genre id) are grouped into a
     single `ExportLocalSegmentsRequest` value object passed as the lone

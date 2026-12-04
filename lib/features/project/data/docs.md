@@ -149,8 +149,9 @@ Path: @/lib/features/project/data
   the other reads. The settings screen
   ([../presentation/project_settings_screen.dart](../presentation/project_settings_screen.dart))
   is the only caller and wraps the stats fetch in its own `try`/`catch`,
-  falling back to the project's own counts so a stats failure no longer fails
-  the whole screen load. Note this stats endpoint lives on
+  falling back to the held project's counts (`GET /api/projects/{id}` carries
+  none, nor a language name) so a stats failure no longer fails the whole screen
+  load. The page writes the server's answer back into the held list and cache. Note this stats endpoint lives on
   `ProjectRepositoryImpl`, distinct from `StatsRepositoryImpl`.
 - **Provider override is the supported injection point.** Tests and any
   alternate backend swap the cache by overriding `projectCacheProvider`; nothing

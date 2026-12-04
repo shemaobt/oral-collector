@@ -1,21 +1,9 @@
 import '../../../../l10n/app_localizations.dart';
 import '../../../shared/utils/recording_description.dart';
-import '../../genre/domain/entities/genre.dart';
 import 'file_import_entry.dart';
 
-/// Whether [entry] carries everything an import needs before it can be written.
-bool isImportEntryValid(FileImportEntry entry, List<Genre> genres) {
-  if (entry.genreId == null || entry.genreId!.isEmpty) return false;
-  if (entry.registerId == null || entry.registerId!.isEmpty) return false;
-  if (!isDescriptionSufficient(entry.descriptionController.text)) return false;
-  final genre = genres.where((g) => g.id == entry.genreId).firstOrNull;
-  if (genre != null && genre.subcategories.isNotEmpty) {
-    if (entry.subcategoryId == null || entry.subcategoryId!.isEmpty) {
-      return false;
-    }
-  }
-  return true;
-}
+bool isImportEntryValid(FileImportEntry entry) =>
+    isDescriptionSufficient(entry.descriptionController.text);
 
 /// Inline message for [entry]'s description field, or null when it says enough.
 ///

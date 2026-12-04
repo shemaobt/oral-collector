@@ -6,9 +6,8 @@ Path: @/lib/features/recording/presentation/widgets
 
 - Shared widgets used by the recording feature screens: dialogs (move
   category, classify, replace audio, edit details, leave-without-saving),
-  sections of the
-  detail screen (status, info grid, storyteller,
-  about, upload progress), the guided ficha-completion overlay/pill/sheet
+  the detail screen's
+  header, needs block and file details, the guided ficha-completion overlay/pill/sheet
   (`CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`, ENG-374),
   recording flow widgets
   (segment cards, waveforms, finalizing overlays, recording step), the list
@@ -102,8 +101,8 @@ Path: @/lib/features/recording/presentation/widgets
   edit sheet fixes it (see [/lib/features/sync/docs.md](../../../sync/docs.md)).
 - The file-import surfaces gate on the same predicate through
   [../file_import_validation.dart](../file_import_validation.dart):
-  `isImportEntryValid` folds the description rule in beside genre / register /
-  subcategory, and `descriptionErrorText` renders the one message both layouts
+  `isImportEntryValid` is the description rule alone, and
+  `descriptionErrorText` renders the one message both layouts
   show. `FileMetadataCard` (narrow) and the `FileMetadataEditor` data table
   (wide) each hang it off the description field's `errorText`, gated on the
   same `hasError` flag the classification fields already use — so the message
@@ -134,6 +133,11 @@ Path: @/lib/features/recording/presentation/widgets
   are tighter, the two buttons are small at the end, and
   `RecentStorytellerChoices` draws chips («Qualquer um» first) with the link
   «Buscar outro narrador» instead of the phone's discs (ENG-3174).
+  The storytellers it offers come from `filterStorytellersProvider`: on the web,
+  the three latest of the list as last read with no filter, search or «Falta algo»
+  narrowing it (the narrowed rows if it was never read so), because a browser
+  keeps no recordings;
+  on a device, `recentStorytellersProvider`.
 - `CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`
   ([complete_ficha_overlay.dart](complete_ficha_overlay.dart) /
   [complete_ficha_pill.dart](complete_ficha_pill.dart) /
@@ -265,24 +269,10 @@ Path: @/lib/features/recording/presentation/widgets
   locally" invariant in one place — see
   [../docs.md](../docs.md) and
   [../../data/repositories/docs.md](../../data/repositories/docs.md).
-- **The detail-screen sections do not decide who may edit.** The
-  `canEdit` flag passed into `RecordingAboutSection`
-  and `RecordingStorytellerSection` only toggles
-  control visibility; the actual role/ownership decision is the screen's
-  `_canEditRecording` getter delegating to the policy in
-  [../../domain/docs.md](../../domain/docs.md). A section showing its
-  edit buttons therefore implies the screen already granted edit rights.
 - **Cleaning-status presentation has one source of truth.**
-  `RecordingStatusSection`'s cleaning row no longer maps the status String
-  (none / needs_cleaning / cleaning / cleaned / failed) to its icon / color /
-  label itself; it calls `CleaningStatusStyle.forStatus` from
-  [/lib/shared/utils/cleaning_status_style.dart](/lib/shared/utils/cleaning_status_style.dart).
-  The status section renders a neutral "not flagged" row for
-  non-flagged (none / unknown) statuses. Colors come from the resolved
-  `AppColorSet` (`needs_cleaning` → `accent`, `cleaning` → `info`,
-  `cleaned` → `info`, `failed` → `error`), so it is theme-aware in dark
-  mode. Three private cleaning-mapping helpers
-  on the status section were deleted in favor of `CleaningStatusStyle`.
+  `CleaningStatusStyle.forStatus`
+  ([/lib/shared/utils/cleaning_status_style.dart](/lib/shared/utils/cleaning_status_style.dart))
+  maps the status String to its icon, colour and label.
 - **Waveform widgets are isolated from the player.**
   `scrolling_waveform.dart` and `trim_waveform.dart` consume the
   `WaveformExtractor` service from

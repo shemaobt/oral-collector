@@ -29,6 +29,7 @@ class DividePhoneBody extends StatelessWidget {
     required this.divisions,
     required this.onDivideHere,
     required this.onUndoLast,
+    this.onContinue,
     this.takenOut = const [],
   });
 
@@ -46,6 +47,7 @@ class DividePhoneBody extends StatelessWidget {
   final int divisions;
   final VoidCallback? onDivideHere;
   final VoidCallback onUndoLast;
+  final VoidCallback? onContinue;
   final List<ExcludedRange> takenOut;
 
   @override
@@ -134,7 +136,9 @@ class DividePhoneBody extends StatelessWidget {
           ),
         ),
         ScreenFoot(
-          children: [AppButton(label: l10n.common_continue, onPressed: null)],
+          children: [
+            AppButton(label: l10n.common_continue, onPressed: onContinue),
+          ],
         ),
       ],
     );
