@@ -16,6 +16,7 @@ import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/invite_dialog.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
+import '../../../shared/widgets/updating_line.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
 import '../../recording/presentation/notifiers/recordings_list_state.dart';
@@ -31,6 +32,7 @@ import 'widgets/member_list.dart';
 import 'widgets/project_doors.dart';
 import 'widgets/project_numbers.dart';
 import 'widgets/project_page_head.dart';
+import 'widgets/project_still_shapes.dart';
 
 class ProjectSettingsScreen extends ConsumerStatefulWidget {
   const ProjectSettingsScreen({super.key, required this.projectId});
@@ -48,6 +50,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
   /// Kept apart from [_project] because the review-flag counters have no home
   /// on a [Project] and stay null when the best-effort stats fetch fails.
   ProjectStats? _stats;
+  bool _numbersUnknown = false;
 
   int _load = 0;
   bool _asking = false;
@@ -63,7 +66,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
 
   void _fetchAll() {
     if (!ref.read(syncNotifierProvider).isOnline) return;
-    _loadProject();
+    unawaited(_loadProject());
     ref
         .read(roleNotifierProvider.notifier)
         .fetchRoleForProject(widget.projectId)
@@ -94,8 +97,10 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       if (!mounted || load != _load) return;
 
       final projects = ref.read(projectNotifierProvider);
+      final held = _heldIn(projects.projects);
+      final before = _numbersUnknown ? held : _project ?? held;
       final enriched = project.filledFrom(
-        _project ?? _heldIn(projects.projects),
+        before,
         stats: stats,
         language: projects.languages
             .where((l) => l.id == project.languageId)
@@ -104,7 +109,8 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
 
       setState(() {
         _project = enriched;
-        _stats = stats;
+        _stats = stats ?? _stats;
+        _numbersUnknown = stats == null && before == null;
         _asking = false;
       });
       await ref.read(projectNotifierProvider.notifier).holdFromServer(enriched);
@@ -159,20 +165,38 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     );
   }
 
+  Widget _backRow(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(4),
+    child: SizedBox(
+      height: 48,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: RoundButton.sign(
+          sign: Sign.back,
+          semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => popOrGo(context, '/home'),
+          size: RoundButtonSize.small,
+          tone: RoundButtonTone.resting,
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final syncState = ref.watch(syncNotifierProvider);
     final l10n = AppLocalizations.of(context);
     final isManager = ref.watch(canManageProjectProvider(widget.projectId));
-    final project =
-        _project ?? _heldIn(ref.watch(projectNotifierProvider).projects);
+    final projects = ref.watch(projectNotifierProvider);
+    final shown = _project ?? _heldIn(projects.projects);
+    final loadingTeam = ref.watch(
+      memberNotifierProvider.select((s) => s.isLoading),
+    );
 
     ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
       if (next && prev == false) _fetchAll();
     });
 
-    if (project == null) {
-      final isOffline = !syncState.isOnline;
+    if (shown == null && !ref.watch(syncNotifierProvider).isOnline) {
       return Scaffold(
         appBar: AppBar(
           leading: IconButton(
@@ -181,90 +205,92 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
           ),
           title: Text(l10n.projectSettings_title),
         ),
-        body: isOffline
-            ? EmptyState(
-                icon: LucideIcons.wifiOff,
-                title: l10n.projectSettings_offlineTitle,
-                description: l10n.projectSettings_offlineDescription,
-              )
-            : const Center(child: CircularProgressIndicator()),
+        body: EmptyState(
+          icon: LucideIcons.wifiOff,
+          title: l10n.projectSettings_offlineTitle,
+          description: l10n.projectSettings_offlineDescription,
+        ),
       );
     }
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, SpacingScale.s48),
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(4),
-              child: SizedBox(
-                height: 48,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: RoundButton.sign(
-                    sign: Sign.back,
-                    semanticLabel: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    onPressed: () => popOrGo(context, '/home'),
-                    size: RoundButtonSize.small,
-                    tone: RoundButtonTone.resting,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            ProjectPageHead(project: project),
-            if (isManager) ...[
-              const SizedBox(height: SpacingScale.s4),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppButton(
-                    label: l10n.projectSettings_edit,
-                    sign: Sign.pencil,
-                    tone: HandCutButtonTone.quiet,
-                    size: HandCutButtonSize.small,
-                    onPressed: () => _edit(project),
-                  ),
-                ),
+    return UpdatingLine(
+      checking: _asking || loadingTeam,
+      child: Scaffold(
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, SpacingScale.s48),
+            children: [
+              _backRow(context),
+              const SizedBox(height: 18),
+              if (shown == null) ...const [
+                ProjectStillHead(),
+                SizedBox(height: 18),
+                ProjectStillNumbers(),
+              ] else
+                ..._held(context, l10n, shown, isManager),
+              const SizedBox(height: SpacingScale.s28),
+              MemberList(
+                projectId: widget.projectId,
+                canManage: isManager,
+                onInvite: _showInviteDialog,
               ),
             ],
-            const SizedBox(height: 18),
-            ProjectNumbers(
-              project: project,
-              withoutRecord: _stats?.recordingsWithReviewFlags,
-              onIncomplete: () => unawaited(
-                openWithProjectActive(
-                  context,
-                  ref,
-                  project,
-                  '/recordings?view=missing',
-                  backTo: '/project/${project.id}/settings',
-                  beforeOpen: _showEveryMissing,
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            ProjectDoors(
-              storytellerCount: project.storytellerCount,
-              onStorytellers: () => openScreen<void>(
-                context,
-                ref,
-                '/project/${widget.projectId}/storytellers',
-              ),
-            ),
-            const SizedBox(height: SpacingScale.s28),
-            MemberList(
-              projectId: widget.projectId,
-              canManage: isManager,
-              onInvite: _showInviteDialog,
-            ),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  List<Widget> _held(
+    BuildContext context,
+    AppLocalizations l10n,
+    Project project,
+    bool isManager,
+  ) {
+    return [
+      ProjectPageHead(project: project),
+      if (isManager) ...[
+        const SizedBox(height: SpacingScale.s4),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              label: l10n.projectSettings_edit,
+              sign: Sign.pencil,
+              tone: HandCutButtonTone.quiet,
+              size: HandCutButtonSize.small,
+              onPressed: () => _edit(project),
+            ),
+          ),
+        ),
+      ],
+      const SizedBox(height: 18),
+      ProjectNumbers(
+        project: project,
+        withoutRecord: _stats?.recordingsWithReviewFlags,
+        waiting: _asking,
+        unknown: _numbersUnknown,
+        onIncomplete: () => unawaited(
+          openWithProjectActive(
+            context,
+            ref,
+            project,
+            '/recordings?view=missing',
+            backTo: '/project/${project.id}/settings',
+            beforeOpen: _showEveryMissing,
+          ),
+        ),
+      ),
+      const SizedBox(height: 18),
+      ProjectDoors(
+        storytellerCount: _numbersUnknown ? null : project.storytellerCount,
+        onStorytellers: () => openScreen<void>(
+          context,
+          ref,
+          '/project/${widget.projectId}/storytellers',
+        ),
+      ),
+    ];
   }
 }
