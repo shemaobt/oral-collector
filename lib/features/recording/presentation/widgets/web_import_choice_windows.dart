@@ -1,20 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_filter_choice.dart';
+import '../../../../shared/widgets/app_labelled.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
+import '../../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../../genre/presentation/widgets/genre_choices.dart';
 import '../../domain/entities/register.dart';
 
 const double _windowWidth = 480;
 const double _gap = 10;
 
+typedef ImportGenre = ({String? genreId, String? subcategoryId});
 typedef ImportSpeech = ({String? registerId});
+
+Future<ImportGenre?> showImportGenreWindow(
+  BuildContext context,
+  ImportGenre current,
+) => _open(context, (_) => _GenreWindow(current));
 
 Future<ImportSpeech?> showImportSpeechWindow(
   BuildContext context,
@@ -141,6 +152,67 @@ class _Chips extends StatelessWidget {
         ),
     ],
   );
+}
+
+class _GenreWindow extends ConsumerStatefulWidget {
+  const _GenreWindow(this.current);
+
+  final ImportGenre current;
+
+  @override
+  ConsumerState<_GenreWindow> createState() => _GenreWindowState();
+}
+
+class _GenreWindowState extends ConsumerState<_GenreWindow> {
+  late ImportGenre _chosen = widget.current;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final genre = ref
+        .watch(genreNotifierProvider)
+        .genres
+        .where((g) => g.id == _chosen.genreId)
+        .firstOrNull;
+    return _Frame(
+      title: l10n.moveCategory_genre,
+      children: [
+        AppLabelled(
+          label: l10n.moveCategory_genre,
+          child: GenreChoices(
+            chosenId: _chosen.genreId,
+            onChanged: (id) =>
+                setState(() => _chosen = (genreId: id, subcategoryId: null)),
+          ),
+        ),
+        if (genre != null && genre.subcategories.isNotEmpty)
+          AppLabelled(
+            label: l10n.moveCategory_subcategory,
+            child: _Chips(
+              labels: {
+                for (final s in genre.subcategories)
+                  s.id: localizedSubcategoryName(l10n, s.name, id: s.id),
+              },
+              chosenId: _chosen.subcategoryId,
+              onChosen: (id) => setState(
+                () => _chosen = (genreId: genre.id, subcategoryId: id),
+              ),
+            ),
+          ),
+        Text(
+          l10n.import_withoutGenre,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            fontSize: 15,
+            color: AppColors.of(context).secondary,
+          ),
+        ),
+        _Actions(
+          later: const (genreId: null, subcategoryId: null),
+          done: _chosen,
+        ),
+      ],
+    );
+  }
 }
 
 class _SpeechWindow extends StatefulWidget {
