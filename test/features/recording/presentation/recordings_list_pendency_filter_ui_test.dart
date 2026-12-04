@@ -22,14 +22,18 @@ import 'package:oral_collector/features/recording/domain/entities/recording_filt
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/filter_storytellers.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/filter_sheet.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
 import 'package:oral_collector/shared/widgets/app_selector.dart';
 
 import '../../../support/text_scale.dart';
@@ -63,6 +67,15 @@ class _FakeLocal implements LocalRecordingRepository {
 
   @override
   Future<List<LocalRecording>> getPendingWebUploads() async => const [];
+
+  @override
+  Future<LocalRecording?> getRecordingById(String id) async => null;
+
+  @override
+  Future<LocalRecording?> getRecordingByServerId(String id) async => null;
+
+  @override
+  Future<bool> deleteRecording(String id) async => false;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -140,7 +153,7 @@ List<Override> _overrides({bool online = false}) => [
 /// Pumps the list screen already opened on a pendency filter, over [listState].
 Future<void> pumpList(
   WidgetTester tester, {
-  required RecordingsListState listState,
+  required RecordingsListState? listState,
   bool online = false,
   PendencyKind? flag = PendencyKind.classification,
   bool manager = false,
@@ -148,6 +161,7 @@ Future<void> pumpList(
   double scale = 1.0,
   bool web = false,
   Size size = kPhoneSize,
+  List<Override> extra = const [],
 }) async {
   await pumpAtTextScale(
     tester,
@@ -158,9 +172,11 @@ Future<void> pumpList(
       ..._overrides(online: online),
       roleNotifierProvider.overrideWith(() => _RoleAt(manager: manager)),
       isWebPlatformProvider.overrideWithValue(web),
-      recordingsListNotifierProvider.overrideWith(
-        () => _SettledListNotifier(listState),
-      ),
+      if (listState != null)
+        recordingsListNotifierProvider.overrideWith(
+          () => _SettledListNotifier(listState),
+        ),
+      ...extra,
     ],
     child: RecordingsListScreen(initialReviewFlag: flag),
   );
@@ -566,4 +582,186 @@ void main() {
       expect(find.text(_l10n.recordings_missingRest), findsNothing);
     });
   });
+
+  group('the storytellers «Filtrar» offers', () {
+    const three = ['Dona Iraci', 'Seu Antônio', 'Seu Joaquim'];
+
+    Future<(ProviderContainer, _SwitchingProject)> openList(
+      WidgetTester tester, {
+      bool web = true,
+      List<Override> extra = const [],
+    }) async {
+      final project = _SwitchingProject();
+      await pumpList(
+        tester,
+        flag: null,
+        online: true,
+        web: web,
+        size: const Size(1280, 900),
+        listState: null,
+        extra: [
+          recordingApiRepositoryProvider.overrideWithValue(_ToldApi()),
+          projectNotifierProvider.overrideWith(() => project),
+          metadataOutboxProvider.overrideWith((_) => const Stream.empty()),
+          unsettledUploadsProvider.overrideWith((_) => const Stream.empty()),
+          ...extra,
+        ],
+      );
+      await tester.pumpAndSettle();
+      final screen = tester.element(find.byType(RecordingsListScreen));
+      return (ProviderScope.containerOf(screen), project);
+    }
+
+    Future<List<AppFilterChoice>> chips(
+      WidgetTester tester, [
+      Finder? button,
+    ]) async {
+      await tester.tap(button ?? find.text(_l10n.filters_sheetTitle));
+      await tester.pumpAndSettle();
+      final all = find.descendant(
+        of: find.byType(RecordingsFilterSheet),
+        matching: find.byType(AppFilterChoice),
+      );
+      return [...tester.widgetList<AppFilterChoice>(all)];
+    }
+
+    RecordingsListNotifier list(ProviderContainer c) =>
+        c.read(recordingsListNotifierProvider.notifier);
+
+    List<String> names(ProviderContainer c) => [
+      for (final s in c.read(filterStorytellersProvider)) s.name,
+    ];
+
+    for (final (what, teller, genre) in [
+      ('nothing', null, null),
+      ('a storyteller', 'Dona Iraci', null),
+      ('a genre', null, 'g2'),
+    ]) {
+      testWidgets('in the browser, three, each once, with $what chosen', (
+        tester,
+      ) async {
+        final (container, _) = await openList(tester);
+        await list(container).applyFilter((
+          genreId: genre,
+          subcategoryId: null,
+          storytellerId: teller,
+          userId: null,
+          onlyNeedsCleaning: false,
+        ));
+        await tester.pumpAndSettle();
+        final offered = await chips(tester);
+
+        expect(offered.map((c) => c.label), [
+          _l10n.filters_anyStoryteller,
+          ...three,
+        ]);
+        expect(offered.where((c) => c.chosen).map((c) => c.label), [
+          teller ?? _l10n.filters_anyStoryteller,
+        ]);
+        expect(find.text(_l10n.filters_searchOtherStoryteller), findsOneWidget);
+      });
+    }
+
+    testWidgets('on the phone, those recorded on the device', (tester) async {
+      final natalina = Storyteller(
+        id: 's9',
+        projectId: 'p1',
+        name: 'Dona Natalina',
+        sex: StorytellerSex.unknown,
+        externalAcceptanceConfirmed: true,
+        createdAt: DateTime(2026),
+      );
+      await openList(
+        tester,
+        web: false,
+        extra: [
+          recentStorytellersProvider.overrideWith((_) async => [natalina]),
+        ],
+      );
+
+      final button = find.bySemanticsLabel(_l10n.recordings_filterIdle);
+      expect((await chips(tester, button)).map((c) => c.label), [
+        _l10n.filters_anyStoryteller,
+        'Dona Natalina',
+      ]);
+    });
+
+    testWidgets('stay the same under a search', (tester) async {
+      final (container, _) = await openList(tester);
+      list(container).setSearchQuery('natalina');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      expect(names(container), three);
+    });
+
+    testWidgets('leave out who told only a deleted recording', (tester) async {
+      final (container, _) = await openList(tester);
+      final rows = container.read(recordingsListNotifierProvider).recordings;
+      for (final r in rows.where((r) => r.storytellerId == 'Dona Iraci')) {
+        await list(container).deleteRecording(r);
+      }
+
+      expect(names(container), ['Seu Antônio', 'Seu Joaquim', 'Dona Teresa']);
+    });
+
+    testWidgets('are the narrowed list\'s in a project never read whole', (
+      tester,
+    ) async {
+      final (container, project) = await openList(tester);
+      await list(container).setGenreFilter('g2');
+      project.open('p2');
+      await tester.pumpAndSettle();
+
+      expect(names(container), ['Dona Teresa']);
+    });
+  });
+}
+
+class _SwitchingProject extends _FakeProjectNotifier {
+  void open(String id) => state = ProjectState(
+    activeProject: Project(id: id, name: id, languageId: 'l1'),
+  );
+}
+
+class _ToldApi extends _FakeApi {
+  @override
+  Future<void> deleteRecording(String serverId) async {}
+
+  @override
+  Future<List<ServerRecording>> listRecordings(
+    String projectId, {
+    int offset = 0,
+    int limit = 50,
+    String? title,
+    String? uploadStatus,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async => [
+    for (final (teller, genre, day) in [
+      ('Dona Iraci', 'g1', 9),
+      (null, 'g1', 8),
+      ('Seu Antônio', 'g1', 7),
+      ('Dona Iraci', 'g1', 6),
+      ('Seu Joaquim', 'g1', 5),
+      ('Dona Teresa', 'g2', 1),
+    ])
+      if ((filter.storytellerId ?? teller) == teller &&
+          (filter.genreId ?? genre) == genre &&
+          (teller ?? '').toLowerCase().contains(search))
+        ServerRecording(
+          id: '$projectId-$day',
+          projectId: projectId,
+          genreId: genre,
+          storytellerId: teller,
+          storytellerName: teller,
+          durationSeconds: 30,
+          fileSizeBytes: 1,
+          format: 'm4a',
+          uploadStatus: 'uploaded',
+          cleaningStatus: 'none',
+          recordedAt: DateTime(2026, 1, day),
+        ),
+  ];
 }

@@ -16,7 +16,10 @@ import '../trim_edit_decision.dart';
 /// No value `==`/`hashCode`: there is no `.distinct()` consumer, and identity
 /// equality reproduces the screen's original `setState` (which rebuilt on every
 /// mutation), so the rebuild cadence is unchanged.
+const Duration kShortestPart = Duration(seconds: 1);
+
 typedef DivisionPart = ({
+  int index,
   double start,
   double end,
   List<KeptPart> kept,
@@ -69,6 +72,11 @@ class TrimEditorState {
   List<double> get sortedSplits => [...splitPoints]..sort();
 
   List<double> get boundaries => [0.0, ...sortedSplits, 1.0];
+
+  List<double> get countedSplits => [
+    for (final p in sortedSplits)
+      if (p > startFraction && p < endFraction) p,
+  ];
 
   int get segmentCount => boundaries.length - 1;
 
@@ -198,6 +206,13 @@ class TrimEditorState {
         : recording?.registerId;
   }
 
+  bool hasOwnClassification(int i) {
+    final sig = sigForSegment(i);
+    return segGenreBySig.containsKey(sig) ||
+        segSubcatBySig.containsKey(sig) ||
+        segRegisterBySig.containsKey(sig);
+  }
+
   List<DivisionPart> get divisionParts {
     final kept = keptPartsOf(
       splitPoints: splitPoints,
@@ -206,18 +221,26 @@ class TrimEditorState {
     );
     return [
       for (var i = 0; i < segmentCount; i++)
-        (
-          start: math.max(boundaries[i], startFraction),
-          end: math.min(boundaries[i + 1], endFraction),
-          kept: [
-            for (final p in kept)
-              if (p.segmentIndex == i) p,
-          ],
-          out:
-              excludedSegments.contains(i) ||
-              kept.every((p) => p.segmentIndex != i),
-        ),
+        if (boundaries[i] < endFraction && boundaries[i + 1] > startFraction)
+          (
+            index: i,
+            start: math.max(boundaries[i], startFraction),
+            end: math.min(boundaries[i + 1], endFraction),
+            kept: [
+              for (final p in kept)
+                if (p.segmentIndex == i) p,
+            ],
+            out: excludedSegments.contains(i) || _becomesNoRecording(kept, i),
+          ),
     ];
+  }
+
+  bool _becomesNoRecording(List<KeptPart> kept, int i) {
+    final left = kept
+        .where((p) => p.segmentIndex == i)
+        .fold(Duration.zero, (sum, p) => sum + partEnd(p) - partStart(p));
+    return left == Duration.zero ||
+        (countedSplits.isNotEmpty && left < kShortestPart);
   }
 
   TrimEditDecision get cutDecision => TrimEditDecision(

@@ -5,7 +5,7 @@ import '../../../recording/data/providers.dart';
 import '../../domain/entities/storyteller.dart';
 import 'project_storytellers_notifier.dart';
 
-const _recentCount = 3;
+const recentStorytellerCount = 3;
 
 final recentStorytellersProvider =
     FutureProvider.autoDispose<List<Storyteller>>((ref) async {
@@ -22,5 +22,7 @@ final recentStorytellersProvider =
       final ids = await ref
           .watch(localRecordingRepositoryProvider)
           .latestStorytellerIds(projectId);
-      return [for (final id in ids) ?inProject[id]].take(_recentCount).toList();
+      return [
+        for (final id in ids) ?inProject[id],
+      ].take(recentStorytellerCount).toList();
     });

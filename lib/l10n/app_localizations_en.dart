@@ -580,6 +580,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectSettings_teamEmpty => 'There is no one in the team yet.';
 
   @override
+  String get projectSettings_teamOffline =>
+      'No internet. The team appears when you connect.';
+
+  @override
+  String get projectSettings_teamLoadFailed => 'Could not load the team.';
+
+  @override
   String projectSettings_memberYou(String name) {
     return '$name (you)';
   }
@@ -1325,6 +1332,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_undoLastDivision => 'Undo the last one';
 
   @override
+  String get trim_partsTitle => 'The parts';
+
+  @override
+  String get trim_partsBack => 'Back to the divisions';
+
+  @override
+  String get trim_partsLead =>
+      'Each part becomes a recording. Tap one to listen or change it.';
+
+  @override
+  String get trim_partSameAsRecording => 'Same as the recording';
+
+  @override
+  String get trim_partTakenOut => 'Taken out: does not become a recording';
+
+  @override
+  String trim_saveParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count parts',
+      one: 'Save 1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Divide into $count recordings?',
+      one: 'Divide into 1 recording?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The original recording goes, and the $count parts stay, each as a recording. This cannot be undone.',
+      one:
+          'The original recording goes, and the part stays as a recording. This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_divideBodyTakenOut(int count, int out) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The original recording goes, and the $count parts stay, each as a recording.',
+      one: 'The original recording goes, and the part stays as a recording.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'The parts taken out are discarded.',
+      one: 'The part taken out is discarded.',
+    );
+    return '$_temp0 $_temp1 This cannot be undone.';
+  }
+
+  @override
+  String get trim_divide => 'Divide';
+
+  @override
+  String trim_dividedInto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Divided into $count recordings',
+      one: 'Divided into 1 recording',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_stretchStartDisc => 'Start of the stretch';
 
   @override
@@ -1543,6 +1633,89 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get import_dropTitle => 'Drag the audios here';
+
+  @override
+  String get import_needsDescription =>
+      'Each audio needs a description before sending.';
+
+  @override
+  String import_toSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios to send',
+      one: '1 audio to send',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_takeOff(String name) {
+    return 'Take $name off the list';
+  }
+
+  @override
+  String get import_descriptionHint =>
+      'What this audio is about, in at least 20 letters';
+
+  @override
+  String get import_genreField => 'Genre and subcategory';
+
+  @override
+  String get import_speechField => 'How the speech was';
+
+  @override
+  String get import_toldByField => 'Who told it';
+
+  @override
+  String get import_chooseLater => 'Choose later';
+
+  @override
+  String get import_dropMore => 'Drag more audios here';
+
+  @override
+  String import_audioCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios',
+      one: '1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sendSummary =>
+      'Each audio needs a description. Without a genre, subcategory, how the speech was or who told it, the audio goes up and stays in «Missing something» until it is complete. When you tap «Send», the audios go up right away.';
+
+  @override
+  String import_sendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Send $count audios',
+      one: 'Send 1 audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_describeIt =>
+      'Write what this audio is about, in at least 20 letters.';
+
+  @override
+  String import_undescribed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios have no description.',
+      one: '1 audio has no description.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_title => 'Move Category';
 
   @override
@@ -1597,9 +1770,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_photoFailed => 'Couldn\'t change the photo. Try again.';
 
   @override
-  String get profile_syncStorage => 'Sync & Storage';
-
-  @override
   String get profile_about => 'About';
 
   @override
@@ -1633,14 +1803,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_deleteAccount => 'Delete account';
 
   @override
-  String get profile_deleteAccountConfirm => 'Confirm Deletion';
+  String get profile_deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get profile_deleteAccountFailed =>
+      'Couldn\'t delete the account. Try again.';
 
   @override
   String get profile_deleteAccountWarning =>
       'This action is permanent and cannot be undone. Your account will be deleted, but your uploaded recordings will be preserved for the language projects.';
 
   @override
-  String get profile_typeDelete => 'Type DELETE to confirm account deletion:';
+  String profile_typeDelete(String word) {
+    return 'Type $word to confirm';
+  }
 
   @override
   String get profile_clearCacheTitle => 'Free up space?';
@@ -1699,27 +1875,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_language => 'Language';
 
   @override
-  String get profile_online => 'Online';
-
-  @override
-  String get profile_offline => 'Offline';
-
-  @override
   String profile_lastSync(String time) {
     return 'Last sync: $time';
-  }
-
-  @override
-  String get profile_neverSynced => 'Never synced';
-
-  @override
-  String profile_pendingCount(int count) {
-    return '$count pending';
-  }
-
-  @override
-  String profile_syncingProgress(int percent) {
-    return 'Syncing... $percent%';
   }
 
   @override
@@ -1757,14 +1914,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_wifiOnly => 'Upload on Wi-Fi only';
 
   @override
-  String get profile_wifiOnlySubtitle => 'Prevent uploads over cellular data';
-
-  @override
   String get profile_autoRemove => 'Delete from the device what has been sent';
-
-  @override
-  String get profile_autoRemoveSubtitle =>
-      'Delete local files after successful upload';
 
   @override
   String get profile_clearCache => 'Free up space now';
@@ -1795,10 +1945,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_freeUp => 'Free up';
 
   @override
-  String get profile_clearCacheSubtitle =>
-      'Delete the local copies the server already has';
-
-  @override
   String get profile_invitations => 'Invitations';
 
   @override
@@ -1818,15 +1964,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_accept => 'Accept';
-
-  @override
-  String get profile_storage => 'Storage';
-
-  @override
-  String get profile_status => 'Status';
-
-  @override
-  String get profile_pendingLabel => 'Pending';
 
   @override
   String get admin_title => 'Admin Dashboard';
@@ -2008,34 +2145,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String admin_cleaningPartial(int success, int total) {
     return 'Cleaning triggered for $success of $total recordings';
-  }
-
-  @override
-  String get format_justNow => 'just now';
-
-  @override
-  String format_minutesAgo(int count) {
-    return '${count}m ago';
-  }
-
-  @override
-  String format_hoursAgo(int count) {
-    return '${count}h ago';
-  }
-
-  @override
-  String format_daysAgo(int count) {
-    return '${count}d ago';
-  }
-
-  @override
-  String format_weeksAgo(int count) {
-    return '${count}w ago';
-  }
-
-  @override
-  String format_monthsAgo(int count) {
-    return '${count}mo ago';
   }
 
   @override
@@ -2803,14 +2912,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_systemDefault => 'Device default';
-
-  @override
-  String get settings_deviceStorageTitle => 'Device storage';
-
-  @override
-  String settings_deviceStorageSubtitle(String used, String free) {
-    return 'Used $used · Free $free';
-  }
 
   @override
   String get error_network =>

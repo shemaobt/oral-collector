@@ -176,6 +176,8 @@
   "projectSettings_memberLeft": "{name} 已离开团队",
   "projectSettings_takeOutFailed": "移出失败。请重试。",
   "projectSettings_teamEmpty": "团队里还没有人。",
+  "projectSettings_teamOffline": "没有网络。连接后会显示团队。",
+  "projectSettings_teamLoadFailed": "无法加载团队。",
   "projectSettings_memberYou": "{name}（你）",
   "projectSettings_takeOut": "移出",
   "projectSettings_takeOutLabel": "将 {name} 移出团队",
@@ -425,6 +427,17 @@
   "trim_divisionCount": "{divisions, plural, =1{1 处分开} other{{divisions} 处分开}} · {parts, plural, =1{1 段} other{{parts} 段}}",
   "trim_noDivision": "没有分开",
   "trim_undoLastDivision": "撤销最后一处",
+  "trim_partsTitle": "各段",
+  "trim_partsBack": "返回分开处",
+  "trim_partsLead": "每一段都会成为一条录音。点一段来听或修改。",
+  "trim_partSameAsRecording": "与录音相同",
+  "trim_partTakenOut": "已去掉：不会成为录音",
+  "trim_saveParts": "{count, plural, =1{保存 1 段} other{保存 {count} 段}}",
+  "trim_divideQuestion": "{count, plural, =1{分成 1 条录音？} other{分成 {count} 条录音？}}",
+  "trim_divideBody": "{count, plural, =1{原录音会移除，这一段保留为一条录音。此操作无法撤消。} other{原录音会移除，{count} 段各自保留为一条录音。此操作无法撤消。}}",
+  "trim_divideBodyTakenOut": "{count, plural, =1{原录音会移除，这一段保留为一条录音。} other{原录音会移除，{count} 段各自保留为一条录音。}}{out, plural, =1{去掉的那段会被丢弃。} other{去掉的各段会被丢弃。}}此操作无法撤消。",
+  "trim_divide": "分开",
+  "trim_dividedInto": "{count, plural, =1{已分成 1 条录音} other{已分成 {count} 条录音}}",
   "trim_stretchStartDisc": "片段开头",
   "trim_stretchEndDisc": "片段结尾",
   "trim_somethingMustRemain": "录音必须留下一部分。",
@@ -531,7 +544,6 @@
   "profile_nameUpdated": "名称已更新",
   "profile_uploadingPhoto": "正在上传照片",
   "profile_photoFailed": "无法更换照片。请重试。",
-  "profile_syncStorage": "同步与存储",
   "profile_about": "关于",
   "profile_appVersion": "应用版本",
   "profile_byShema": "Oral Collector 由 Shema 提供",
@@ -542,9 +554,10 @@
   "profile_account": "账户",
   "profile_logOut": "退出登录",
   "profile_deleteAccount": "删除账户",
-  "profile_deleteAccountConfirm": "确认删除",
+  "profile_deleteAccountTitle": "删除您的账户？",
+  "profile_deleteAccountFailed": "无法删除账户。请重试。",
   "profile_deleteAccountWarning": "此操作是永久性的，无法撤消。您的账户将被删除，但已上传的录音将为语言项目保留。",
-  "profile_typeDelete": "输入 DELETE 以确认删除账户：",
+  "profile_typeDelete": "输入 {word} 以确认",
   "profile_clearCacheTitle": "释放空间？",
   "profile_clearCacheMessage": "从设备上删除已发送的录音。尚未发送的录音仍保留在这里。",
   "profile_cacheCleared": "空间已释放",
@@ -561,30 +574,11 @@
   },
   "profile_inviteDeclined": "邀请已拒绝",
   "profile_language": "语言",
-  "profile_online": "在线",
-  "profile_offline": "离线",
   "profile_lastSync": "上次同步：{time}",
   "@profile_lastSync": {
     "placeholders": {
       "time": {
         "type": "String"
-      }
-    }
-  },
-  "profile_neverSynced": "从未同步",
-  "profile_pendingCount": "{count} 待处理",
-  "@profile_pendingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profile_syncingProgress": "同步中... {percent}%",
-  "@profile_syncingProgress": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
       }
     }
   },
@@ -594,9 +588,7 @@
   "profile_allSent": "全部已发送",
   "profile_syncNow": "立即同步",
   "profile_wifiOnly": "仅在 Wi-Fi 下上传",
-  "profile_wifiOnlySubtitle": "防止通过移动数据上传",
   "profile_autoRemove": "从设备上删除已发送的录音",
-  "profile_autoRemoveSubtitle": "上传成功后删除本地文件",
   "profile_clearCache": "立即释放空间",
   "profile_device": "设备",
   "profile_deviceSpace": "设备空间",
@@ -605,7 +597,6 @@
   "profile_freeSpaceUnknown": "可用空间",
   "profile_cannotMeasure": "暂时无法测量",
   "profile_freeUp": "释放",
-  "profile_clearCacheSubtitle": "删除服务器已有的本地副本",
   "profile_invitations": "邀请",
   "profile_refreshInvitations": "刷新邀请",
   "profile_noInvitations": "暂无待处理的邀请",
@@ -613,9 +604,6 @@
   "profile_roleMember": "角色：成员",
   "profile_decline": "拒绝",
   "profile_accept": "接受",
-  "profile_storage": "存储",
-  "profile_status": "状态",
-  "profile_pendingLabel": "待处理",
   "admin_title": "管理面板",
   "admin_overview": "概览",
   "admin_projects": "项目",
@@ -707,47 +695,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "format_justNow": "刚刚",
-  "format_minutesAgo": "{count}分钟前",
-  "@format_minutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_hoursAgo": "{count}小时前",
-  "@format_hoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_daysAgo": "{count}天前",
-  "@format_daysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_weeksAgo": "{count}周前",
-  "@format_weeksAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "format_monthsAgo": "{count}个月前",
-  "@format_monthsAgo": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -1026,18 +973,6 @@
   "recording_savingPleaseWait": "正在保存录音，请稍等。",
   "profile_defaultMicrophone": "麦克风",
   "profile_systemDefault": "设备默认",
-  "settings_deviceStorageTitle": "设备存储",
-  "settings_deviceStorageSubtitle": "已用 {used} · 可用 {free}",
-  "@settings_deviceStorageSubtitle": {
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
   "error_network": "无法连接到服务器。请检查您的网络连接并重试。",
   "error_secureConnection": "无法建立安全连接。请稍后重试。",
   "error_timeout": "请求超时。请检查您的网络连接并重试。",
@@ -1316,6 +1251,21 @@
   "import_tooLarge": "{count, plural, =1{1 个文件超过 2 GB：{names}。} other{{count} 个文件超过 2 GB：{names}。}}",
   "import_dropHint": "拖放音频文件以导入",
   "import_largeFileWarning": "大文件（{size}）。请保持此标签页打开,直至上传完成。",
+  "import_dropTitle": "把音频拖到这里",
+  "import_needsDescription": "每个音频发送前都需要描述。",
+  "import_toSend": "{count, plural, =1{1 个音频待发送} other{{count} 个音频待发送}}",
+  "import_takeOff": "将 {name} 移出列表",
+  "import_descriptionHint": "这个音频讲的是什么，至少 20 个字",
+  "import_genreField": "类型和子类别",
+  "import_speechField": "说话方式",
+  "import_toldByField": "讲述人",
+  "import_chooseLater": "稍后选择",
+  "import_dropMore": "把更多音频拖到这里",
+  "import_audioCount": "{count, plural, =1{1 个音频} other{{count} 个音频}}",
+  "import_sendSummary": "每个音频都需要描述。没有类型、子类别、说话方式或讲述人时，音频照样上传，并留在「缺少信息」中直到补全。点击「发送」后，音频立即上传。",
+  "import_sendCount": "{count, plural, =1{发送 1 个音频} other{发送 {count} 个音频}}",
+  "import_describeIt": "写下这个音频讲的是什么，至少 20 个字。",
+  "import_undescribed": "{count, plural, =1{1 个音频没有描述。} other{{count} 个音频没有描述。}}",
   "recording_resumePromptTitle": "继续中断的上传",
   "recording_resumePromptBodyStored": "“{name}”（{size}）尚未上传完成。将从中断处继续。",
   "recording_resumePromptBodyPickFile": "“{name}”（{size}）尚未上传完成。请重新选择同一个文件以继续。",
