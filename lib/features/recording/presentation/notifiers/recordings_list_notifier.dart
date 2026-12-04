@@ -257,6 +257,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         device: sameProject ? null : const [],
         clearMissingOnServer: !sameProject || !online,
         clearAllOnServer: !sameProject || !online,
+        clearUnnarrowed: !sameProject,
       );
       _askNumbers(projectId, gen, online: online);
       return;
@@ -281,6 +282,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         device: sameProject ? null : const [],
         clearMissingOnServer: !sameProject,
         clearAllOnServer: !sameProject,
+        clearUnnarrowed: !sameProject,
       );
       final sameFilters =
           answered == null ||
@@ -328,6 +330,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         searchAnswered: question.search,
       );
       _keepUnsearched(question);
+      _keepUnnarrowed(question);
     } catch (e, st) {
       _reportUnexpected(e, st);
       final local = await _loadLocal(projectId);
@@ -466,7 +469,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         isLoadingMore: false,
         hasMore: hasMore,
       );
-      if (_answered case final question?) _keepUnsearched(question);
+      if (_answered case final question?) {
+        _keepUnsearched(question);
+        _keepUnnarrowed(question);
+      }
     } catch (e, st) {
       _reportUnexpected(e, st);
       if (gen != _fetchGeneration) return;
@@ -483,6 +489,15 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
           if (r.serverUploadStatus != null) r,
       ],
     );
+  }
+
+  void _keepUnnarrowed(_Question question) {
+    if (question.filter != noRecordingFilter ||
+        question.anyMissing ||
+        question.search.isNotEmpty) {
+      return;
+    }
+    state = state.copyWith(unnarrowed: state.recordings);
   }
 
   List<LocalRecordingEntity>? _withPagesHeld(
@@ -549,8 +564,12 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       }
       return DeleteRecordingResult.ok;
     } finally {
+      final held = state.unnarrowed;
       state = state.copyWith(
         recordings: _withoutDeleted(state.recordings, _fetchGeneration),
+        unnarrowed: held == null
+            ? null
+            : _withoutDeleted(held, _fetchGeneration),
         leaving: state.leaving.difference(keys),
       );
     }

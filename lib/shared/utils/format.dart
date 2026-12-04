@@ -125,25 +125,6 @@ String formatDateISO(DateTime? date) {
   return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 }
 
-String formatRecordingDate(
-  DateTime date,
-  String locale, {
-  AppLocalizations? l10n,
-}) {
-  final now = DateTime.now();
-  final isToday =
-      now.year == date.year && now.month == date.month && now.day == date.day;
-  if (isToday && l10n != null) {
-    final diff = now.difference(date);
-    if (diff.inSeconds < 60) return l10n.format_justNow;
-    if (diff.inMinutes < 60) return l10n.format_minutesAgo(diff.inMinutes);
-    return l10n.format_hoursAgo(diff.inHours);
-  }
-  if (isToday) return intl.DateFormat.Hm(locale).format(date);
-  if (now.year == date.year) return intl.DateFormat.MMMd(locale).format(date);
-  return intl.DateFormat.yMMMd(locale).format(date);
-}
-
 String formatDurationMinSec(double totalSeconds) {
   final dur = Duration(milliseconds: (totalSeconds * 1000).round());
   final h = dur.inHours;

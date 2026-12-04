@@ -1,9 +1,6 @@
 // ignore_for_file: only_kit_pieces
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -24,8 +21,6 @@ import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../auth/data/providers/role_provider.dart';
-import '../../invite/presentation/answer_invite.dart';
-import '../../invite/presentation/notifiers/invite_notifier.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../recording/presentation/widgets/finish_recording_first.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -33,10 +28,10 @@ import '../../sync/presentation/notifiers/sync_state.dart';
 import 'notifiers/profile_notifier.dart';
 import 'widgets/account_group.dart';
 import 'widgets/clear_cache_notice.dart';
+import 'widgets/delete_account_question.dart';
 import 'widgets/device_group.dart';
 import 'widgets/device_space_group.dart';
 import 'widgets/edit_name_question.dart';
-import 'widgets/invitations_section.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/send_group.dart';
 import 'widgets/sign_out_warning.dart';
@@ -59,22 +54,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   ShellTab get tab => ShellTab.profile;
 
   @override
-  void refreshOnReturn() {
-    ref.invalidate(deviceSpaceProvider);
-    _refresh();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_refresh);
-  }
-
-  void _refresh() {
-    if (ref.read(syncNotifierProvider).isOnline) {
-      ref.read(inviteNotifierProvider.notifier).fetchInvites();
-    }
-  }
+  void refreshOnReturn() => ref.invalidate(deviceSpaceProvider);
 
   Future<void> _pickAndUploadAvatar() async {
     try {
@@ -119,28 +99,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
     final syncState = ref.watch(syncNotifierProvider);
-    final inviteState = ref.watch(inviteNotifierProvider);
     final profileState = ref.watch(profileNotifierProvider);
-
-    ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
-      if (next && prev == false) {
-        ref.read(inviteNotifierProvider.notifier).fetchInvites();
-      }
-    });
 
     final theme = Theme.of(context);
     final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
     final user = authState.currentUser;
-
-    final invitationsWidget = InvitationsSection(
-      inviteState: inviteState,
-      onAccept: (invite) => acceptInvite(context, ref, invite),
-      onDecline: (invite) => declineInvite(context, ref, invite),
-      onRefresh: () {
-        ref.read(inviteNotifierProvider.notifier).fetchInvites();
-      },
-    );
 
     final syncSection = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +149,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
     final accountSection = AccountGroup(
       onSignOut: () => signOut(context, ref),
-      onDeleteAccount: () => _showDeleteAccountDialog(context),
+      onDeleteAccount: () => deleteAccount(context, ref),
     );
 
     final onPhone = !ref.watch(isWebPlatformProvider);
@@ -226,8 +190,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       onEditName: _showEditNameDialog,
                     ),
                     SizedBox(height: onPhone ? _pageGap : SpacingScale.s24),
-                    invitationsWidget,
-                    const SizedBox(height: SpacingScale.s24),
                     if (isWide) ...[
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,80 +246,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         },
       ),
     );
-  }
-
-  Future<void> _showDeleteAccountDialog(BuildContext context) async {
-    if (refusedWhileRecording(context, ref)) return;
-    final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.profile_deleteAccount),
-        content: Text(l10n.profile_deleteAccountWarning),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: colors.error),
-            child: Text(l10n.profile_deleteAccountConfirm),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !context.mounted) return;
-
-    final router = GoRouter.of(context);
-    final controller = TextEditingController();
-    final finalConfirm = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          title: Text(l10n.profile_deleteAccountConfirm),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.profile_typeDelete),
-              const SizedBox(height: SpacingScale.s12),
-              TextField(
-                controller: controller,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: l10n.profile_typeDeleteWord,
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l10n.common_cancel),
-            ),
-            FilledButton(
-              onPressed: () {
-                final expected = l10n.profile_typeDeleteWord.toUpperCase();
-                if (controller.text.trim().toUpperCase() == expected) {
-                  Navigator.of(ctx).pop(true);
-                }
-              },
-              style: FilledButton.styleFrom(backgroundColor: colors.error),
-              child: Text(l10n.common_delete),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (finalConfirm == true && context.mounted) {
-      await ref.read(authNotifierProvider.notifier).deleteAccount();
-      if (context.mounted) router.go('/login');
-    }
   }
 
   Future<void> _showClearCacheConfirmation(BuildContext context) async {
