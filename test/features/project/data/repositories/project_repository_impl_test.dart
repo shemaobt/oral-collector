@@ -28,7 +28,7 @@ void main() {
     );
   });
 
-  testWidgets('the three writes fail when no answer comes in 30 s', (
+  testWidgets('the four writes fail when no answer comes in 30 s', (
     tester,
   ) async {
     final silence = Completer<http.Response>().future;
@@ -39,7 +39,7 @@ void main() {
       () => client.patch(any(), body: any(named: 'body')),
     ).thenAnswer((_) => silence);
     final failed = <String>[];
-    void watch(String write, Future<Object> call) => unawaited(
+    void watch(String write, Future<Object?> call) => unawaited(
       call.then<void>(
         (_) {},
         onError: (Object error) {
@@ -54,12 +54,16 @@ void main() {
       'update',
       repo.updateProject('p-1', const ProjectUpdate(name: 'Acts')),
     );
+    watch(
+      'invite',
+      repo.inviteMember(projectId: 'p-1', email: 'a@b.org', role: 'member'),
+    );
     await tester.pump(const Duration(seconds: 29));
     expect(failed, isEmpty);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
 
-    expect(failed, ['language', 'create', 'update']);
+    expect(failed, ['language', 'create', 'update', 'invite']);
   });
 
   group('getProject', () {
