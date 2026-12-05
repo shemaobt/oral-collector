@@ -293,8 +293,6 @@
       }
     }
   },
-  "recording_descriptionEmpty": "Add description",
-  "recording_titleEmpty": "Add title",
   "recording_titleRequired": "Title cannot be empty",
   "recording_title": "Title",
   "recording_description": "Description",
@@ -469,7 +467,6 @@
       }
     }
   },
-  "recording_statusUploading": "Uploading",
   "sendState_onDevice": "On the device",
   "sendState_sending": "Sending",
   "sendState_sent": "Sent",
@@ -506,26 +503,7 @@
       }
     }
   },
-  "recording_statusNameConflict": "Name conflict",
-  "recording_statusDescriptionTooShort": "Description too short",
   "recording_descriptionGapMessage": "This recording can't be uploaded until you add a longer description.",
-  "recording_statusFileMissing": "Audio file missing",
-  "recording_metadataSyncPending": "Edit waiting to be sent",
-  "@recording_metadataSyncPending": {
-    "description": "Mark on a recording whose metadata edit is still in the outbox (ENG-405). Transitory and blameless: the person has to do nothing but reconnect, so the wording must not read as a failure. Says 'change', never 'upload', because the audio may already be safely on the server."
-  },
-  "recording_metadataSyncForbidden": "Edit refused: you cannot change this recording",
-  "@recording_metadataSyncForbidden": {
-    "description": "Mark on a recording whose metadata edit the server refused with a 403 (ENG-405). Terminal and not retryable from the phone; kept apart from the other two refusals because no amount of insisting grants permission."
-  },
-  "recording_metadataSyncConflict": "Edit refused: another recording has this title",
-  "@recording_metadataSyncConflict": {
-    "description": "Mark on a recording whose metadata edit the server refused with a 409 title clash (ENG-405). Terminal until the user renames, which is the one exit — hence naming the title rather than saying 'refused'."
-  },
-  "recording_metadataSyncExhausted": "Edit not sent — edit again to retry",
-  "@recording_metadataSyncExhausted": {
-    "description": "Mark on a recording whose metadata edit spent its whole retry budget (ENG-405). Unlike the other two refusals this one is recoverable from the phone: a fresh edit revives the row with a new budget (markMetadataPending), so the label names that exit rather than only reporting the spent budget — the same reason recording_uploadExhaustedMessage says a retry is possible."
-  },
   "recording_uploadExhaustedMessage": "The upload stopped after several attempts. You can try again.",
   "recording_uploadStoppedNoNetwork": "There was no internet.",
   "recording_uploadStoppedProjectRefused": "The project did not let it be sent.",
@@ -551,6 +529,10 @@
   "recordings_retryFailed": "Could not queue the uploads again",
   "trim_title": "Edit Recording",
   "trim_notFound": "Recording not found",
+  "trim_opening": "Opening the audio",
+  "trim_openFailed": "Could not open this recording's audio.",
+  "trim_saving": "Saving",
+  "trim_savingCut": "Saving the cut",
   "trim_audioUrlNotAvailable": "Audio URL not available for this recording.",
   "trim_localNotAvailable": "Local audio file not available. Download the recording first.",
   "trim_atLeastOneSegment": "At least one segment must be kept",
@@ -1353,30 +1335,11 @@
   "filter_missingDescription": "Missing description",
   "detail_duration": "Duration",
   "detail_size": "Size",
-  "detail_format": "Format",
-  "detail_status": "Status",
-  "detail_upload": "Upload",
-  "detail_uploaded": "Uploaded",
   "detail_cleaning": "Cleaning",
-  "detail_metadataSync": "Edits",
-  "@detail_metadataSync": {
-    "description": "Label of the detail screen's status row for the metadata outbox (ENG-405). Names the axis, not the state — the state is the row's value. Kept distinct from detail_upload because a recording can be fully uploaded and still owe an edit."
-  },
-  "detail_recorded": "Recorded",
   "detail_retry": "Retry",
   "detail_notFlagged": "Not flagged",
-  "detail_uploadStuck": "Stuck — tap Retry",
-  "detail_uploading": "Uploading...",
-  "detail_maxRetries": "Max retries — tap Retry",
-  "detail_uploadFailed": "Upload Failed",
-  "detail_pendingRetried": "Pending (retried)",
-  "detail_notSynced": "Not synced",
-  "action_actions": "Actions",
-  "action_split": "Edit",
   "action_flagClean": "Flag Clean",
   "action_clearFlag": "Clear Flag",
-  "action_move": "Move",
-  "action_delete": "Delete",
   "projectPage_recordings": "recordings",
   "projectPage_hoursRecorded": "hours recorded",
   "projectPage_incomplete": "no record",
@@ -1405,6 +1368,10 @@
   },
   "project_active": "Active",
   "recording_paused": "Paused",
+  "recording_menuKeepsRecording": "You can use the menu while you record. The recording goes on.",
+  "@recording_menuKeepsRecording": {
+    "description": "Under the controls of the recording screen on a wide window, beside the menu"
+  },
   "recording_recording": "Recording",
   "recording_tapToRecord": "Tap to Record",
   "recording_sensitivity": "Sensitivity",
@@ -1433,8 +1400,6 @@
   "classify_secondarySubcategory": "Secondary subcategory",
   "classify_secondaryRegister": "Secondary register",
   "classify_clearAlternative": "Clear alternative",
-  "recording_alsoClassifiedAs": "Also classified as",
-  "recording_addAlternative": "Add alternative classification",
   "recording_removeSecondary": "Remove alternative classification",
   "recording_secondaryRemoved": "Alternative classification removed",
   "recording_secondaryCollisionBanner": "This recording's primary and secondary classifications are the same. Clear the secondary or change the primary to sync.",
@@ -1497,18 +1462,6 @@
   "recording_recoverButton": "Recover",
   "recording_recoverDiscard": "Discard",
   "recording_recoverFailedLastSegment": "Some audio near the end could not be read and was skipped.",
-  "recording_blockNavTitle": "Recording in progress",
-  "@recording_blockNavTitle": {
-    "description": "Title shown when user tries to navigate away during an active recording"
-  },
-  "recording_blockNavMessage": "You have a recording in progress. Discarding will permanently delete it.",
-  "@recording_blockNavMessage": {
-    "description": "Body of the block-nav confirmation dialog"
-  },
-  "recording_blockNavDiscardAndLeave": "Discard and leave",
-  "@recording_blockNavDiscardAndLeave": {
-    "description": "Destructive action label that discards the recording and navigates away"
-  },
   "recording_finishFirst": "You're recording. Finish first.",
   "@recording_finishFirst": {
     "description": "Quick notice when a door is refused because a recording is in course or paused"
@@ -1611,8 +1564,6 @@
   "storyteller_delete": "Delete storyteller",
   "storyteller_deleted": "Storyteller deleted",
   "storyteller_deleteFailed": "Could not delete. Try again.",
-  "storyteller_noneAssigned": "No storyteller assigned",
-  "storyteller_unknown": "Unknown storyteller",
   "storyteller_selectHint": "Pick a storyteller",
   "storyteller_required": "A storyteller is required",
   "storyteller_searchPlaceholder": "Search storytellers",
@@ -1623,8 +1574,6 @@
   "storyteller_recent": "Recent",
   "storyteller_all": "Everyone",
   "storyteller_newOne": "New storyteller",
-  "storyteller_assign": "Assign",
-  "storyteller_reassign": "Reassign",
   "storyteller_ageValidator": "Write an age between 1 and 120.",
   "storyteller_howToRecordConsent": "How to record consent",
   "storyteller_gotIt": "Got it",
@@ -1767,25 +1716,11 @@
   "error_downloadFailed": "Download failed.",
   "projectSettings_offlineTitle": "You are offline",
   "projectSettings_offlineDescription": "Project details can't be loaded without an internet connection. They will load automatically when you reconnect.",
+  "projectSettings_noInternet": "No internet",
+  "projectSettings_noInternetDescription": "The project opens when the internet is back.",
   "recording_noAudioAvailable": "No audio available",
   "recording_noPendingUploads": "No pending uploads",
   "recording_uploadQueue": "Upload Queue",
-  "recording_uploadSpeed": "{speed}/s",
-  "@recording_uploadSpeed": {
-    "placeholders": {
-      "speed": {
-        "type": "String"
-      }
-    }
-  },
-  "recording_uploadEtaRemaining": "~{eta} remaining",
-  "@recording_uploadEtaRemaining": {
-    "placeholders": {
-      "eta": {
-        "type": "String"
-      }
-    }
-  },
   "recording_previewSelection": "Preview Selection",
   "recording_stopPreview": "Stop Preview",
   "recording_audioLoadFailed": "Failed to load audio",
@@ -1795,25 +1730,6 @@
   "a11y_recordingInProgress": "Recording in progress, tap to pause",
   "a11y_recordingPaused": "Recording paused, tap to resume",
   "recording_audioFileNotFound": "Audio file not found",
-  "recording_partOf": "Part {part} of {total}",
-  "@recording_partOf": {
-    "placeholders": {
-      "part": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_splitFrom": "Split from {sourceId}",
-  "@recording_splitFrom": {
-    "placeholders": {
-      "sourceId": {
-        "type": "String"
-      }
-    }
-  },
   "trim_segmentRemoved": "Segment {index} — removed",
   "@trim_segmentRemoved": {
     "placeholders": {

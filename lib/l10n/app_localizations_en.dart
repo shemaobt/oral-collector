@@ -659,12 +659,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => 'Add description';
-
-  @override
-  String get recording_titleEmpty => 'Add title';
-
-  @override
   String get recording_titleRequired => 'Title cannot be empty';
 
   @override
@@ -994,9 +988,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => 'Uploading';
-
-  @override
   String get sendState_onDevice => 'On the device';
 
   @override
@@ -1048,32 +1039,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => 'Name conflict';
-
-  @override
-  String get recording_statusDescriptionTooShort => 'Description too short';
-
-  @override
   String get recording_descriptionGapMessage =>
       'This recording can\'t be uploaded until you add a longer description.';
-
-  @override
-  String get recording_statusFileMissing => 'Audio file missing';
-
-  @override
-  String get recording_metadataSyncPending => 'Edit waiting to be sent';
-
-  @override
-  String get recording_metadataSyncForbidden =>
-      'Edit refused: you cannot change this recording';
-
-  @override
-  String get recording_metadataSyncConflict =>
-      'Edit refused: another recording has this title';
-
-  @override
-  String get recording_metadataSyncExhausted =>
-      'Edit not sent — edit again to retry';
 
   @override
   String get recording_uploadExhaustedMessage =>
@@ -1121,6 +1088,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_notFound => 'Recording not found';
+
+  @override
+  String get trim_opening => 'Opening the audio';
+
+  @override
+  String get trim_openFailed => 'Could not open this recording\'s audio.';
+
+  @override
+  String get trim_saving => 'Saving';
+
+  @override
+  String get trim_savingCut => 'Saving the cut';
 
   @override
   String get trim_audioUrlNotAvailable =>
@@ -2497,25 +2476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detail_size => 'Size';
 
   @override
-  String get detail_format => 'Format';
-
-  @override
-  String get detail_status => 'Status';
-
-  @override
-  String get detail_upload => 'Upload';
-
-  @override
-  String get detail_uploaded => 'Uploaded';
-
-  @override
   String get detail_cleaning => 'Cleaning';
-
-  @override
-  String get detail_metadataSync => 'Edits';
-
-  @override
-  String get detail_recorded => 'Recorded';
 
   @override
   String get detail_retry => 'Retry';
@@ -2524,40 +2485,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detail_notFlagged => 'Not flagged';
 
   @override
-  String get detail_uploadStuck => 'Stuck — tap Retry';
-
-  @override
-  String get detail_uploading => 'Uploading...';
-
-  @override
-  String get detail_maxRetries => 'Max retries — tap Retry';
-
-  @override
-  String get detail_uploadFailed => 'Upload Failed';
-
-  @override
-  String get detail_pendingRetried => 'Pending (retried)';
-
-  @override
-  String get detail_notSynced => 'Not synced';
-
-  @override
-  String get action_actions => 'Actions';
-
-  @override
-  String get action_split => 'Edit';
-
-  @override
   String get action_flagClean => 'Flag Clean';
 
   @override
   String get action_clearFlag => 'Clear Flag';
-
-  @override
-  String get action_move => 'Move';
-
-  @override
-  String get action_delete => 'Delete';
 
   @override
   String get projectPage_recordings => 'recordings';
@@ -2601,6 +2532,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_paused => 'Paused';
+
+  @override
+  String get recording_menuKeepsRecording =>
+      'You can use the menu while you record. The recording goes on.';
 
   @override
   String get recording_recording => 'Recording';
@@ -2688,12 +2623,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classify_clearAlternative => 'Clear alternative';
-
-  @override
-  String get recording_alsoClassifiedAs => 'Also classified as';
-
-  @override
-  String get recording_addAlternative => 'Add alternative classification';
 
   @override
   String get recording_removeSecondary => 'Remove alternative classification';
@@ -2821,16 +2750,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       'Some audio near the end could not be read and was skipped.';
-
-  @override
-  String get recording_blockNavTitle => 'Recording in progress';
-
-  @override
-  String get recording_blockNavMessage =>
-      'You have a recording in progress. Discarding will permanently delete it.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'Discard and leave';
 
   @override
   String get recording_finishFirst => 'You\'re recording. Finish first.';
@@ -3064,12 +2983,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyteller_deleteFailed => 'Could not delete. Try again.';
 
   @override
-  String get storyteller_noneAssigned => 'No storyteller assigned';
-
-  @override
-  String get storyteller_unknown => 'Unknown storyteller';
-
-  @override
   String get storyteller_selectHint => 'Pick a storyteller';
 
   @override
@@ -3100,12 +3013,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'New storyteller';
-
-  @override
-  String get storyteller_assign => 'Assign';
-
-  @override
-  String get storyteller_reassign => 'Reassign';
 
   @override
   String get storyteller_ageValidator => 'Write an age between 1 and 120.';
@@ -3367,6 +3274,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Project details can\'t be loaded without an internet connection. They will load automatically when you reconnect.';
 
   @override
+  String get projectSettings_noInternet => 'No internet';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      'The project opens when the internet is back.';
+
+  @override
   String get recording_noAudioAvailable => 'No audio available';
 
   @override
@@ -3374,16 +3288,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_uploadQueue => 'Upload Queue';
-
-  @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/s';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return '~$eta remaining';
-  }
 
   @override
   String get recording_previewSelection => 'Preview Selection';
@@ -3413,16 +3317,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => 'Audio file not found';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return 'Part $part of $total';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return 'Split from $sourceId';
-  }
 
   @override
   String trim_segmentRemoved(int index) {
