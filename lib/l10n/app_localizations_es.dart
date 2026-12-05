@@ -904,6 +904,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_replaceAudio => 'Reemplazar audio';
 
   @override
+  String get recording_menuDownloadAudio => 'Descargar el audio';
+
+  @override
+  String get recording_menuReplaceAudio => 'Cambiar el audio';
+
+  @override
+  String get recording_menuMarkCleaning => 'Marcar para limpieza';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'Desmarcar limpieza';
+
+  @override
+  String get recording_downloadingAudio => 'Descargando el audio';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'Necesitas internet para descargar el audio.';
+
+  @override
+  String get recording_markedForCleaning => 'Marcada para limpieza';
+
+  @override
   String get recording_replaceTitle => '¿Reemplazar audio?';
 
   @override
