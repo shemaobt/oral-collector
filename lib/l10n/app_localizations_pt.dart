@@ -728,6 +728,37 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saveForm_laterSpoken => 'Depois. A gravação fica em «para salvar»';
 
   @override
+  String saveForm_descriptionHint(int count) {
+    return 'pelo menos $count letras';
+  }
+
+  @override
+  String get saveForm_theRecording => 'A gravação';
+
+  @override
+  String saveForm_recordedWhen(String when) {
+    return 'Gravada $when';
+  }
+
+  @override
+  String get saveForm_saveAndSend => 'Salvar e enviar';
+
+  @override
+  String get saveForm_sendsToProject =>
+      'Ao salvar, ela vai direto para o projeto.';
+
+  @override
+  String get saveForm_savedAndSent => 'Gravação salva e enviada';
+
+  @override
+  String get saveForm_titleTaken =>
+      'Já existe uma gravação com esse nome. Escolha outro.';
+
+  @override
+  String get saveForm_laterWebSpoken =>
+      'Depois. A gravação fica em «para salvar», neste navegador';
+
+  @override
   String get saveForm_other => 'Outro';
 
   @override

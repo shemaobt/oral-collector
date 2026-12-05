@@ -717,6 +717,37 @@ class AppLocalizationsHi extends AppLocalizations {
       'बाद में। रिकॉर्डिंग «सहेजने के लिए» में रहेगी';
 
   @override
+  String saveForm_descriptionHint(int count) {
+    return 'कम से कम $count अक्षर';
+  }
+
+  @override
+  String get saveForm_theRecording => 'रिकॉर्डिंग';
+
+  @override
+  String saveForm_recordedWhen(String when) {
+    return 'रिकॉर्ड की गई $when';
+  }
+
+  @override
+  String get saveForm_saveAndSend => 'सहेजें और भेजें';
+
+  @override
+  String get saveForm_sendsToProject =>
+      'सहेजते ही यह सीधे प्रोजेक्ट में जाएगी।';
+
+  @override
+  String get saveForm_savedAndSent => 'रिकॉर्डिंग सहेजी और भेजी गई';
+
+  @override
+  String get saveForm_titleTaken =>
+      'इस नाम की रिकॉर्डिंग पहले से है। कोई दूसरा नाम चुनें।';
+
+  @override
+  String get saveForm_laterWebSpoken =>
+      'बाद में। रिकॉर्डिंग इस ब्राउज़र में «सहेजने के लिए» में रहेगी';
+
+  @override
   String get saveForm_other => 'अन्य';
 
   @override

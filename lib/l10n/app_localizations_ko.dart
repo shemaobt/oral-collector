@@ -697,6 +697,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_laterSpoken => '나중에. 녹음은 «저장 대기»에 남아요';
 
   @override
+  String saveForm_descriptionHint(int count) {
+    return '최소 $count자';
+  }
+
+  @override
+  String get saveForm_theRecording => '녹음';
+
+  @override
+  String saveForm_recordedWhen(String when) {
+    return '녹음됨 $when';
+  }
+
+  @override
+  String get saveForm_saveAndSend => '저장하고 보내기';
+
+  @override
+  String get saveForm_sendsToProject => '저장하면 바로 프로젝트로 갑니다.';
+
+  @override
+  String get saveForm_savedAndSent => '녹음을 저장하고 보냈어요';
+
+  @override
+  String get saveForm_titleTaken => '같은 이름의 녹음이 이미 있어요. 다른 이름을 고르세요.';
+
+  @override
+  String get saveForm_laterWebSpoken => '나중에. 녹음은 이 브라우저의 «저장 대기»에 남아요';
+
+  @override
   String get saveForm_other => '기타';
 
   @override
