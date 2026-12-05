@@ -113,7 +113,9 @@ Path: @/lib/features/recording/presentation
 - What stays in the widget: the dialogs / bottom sheets, the snackbar mapping,
   the `file_picker` invocation, the share/export UI (`AudioExporter`),
   `_probeDuration` (it spins up a real `AudioPlayer` to read the picked file's
-  duration), and `_ensureLocalFile`. `_ensureLocalFile` is now only the
+  duration), and `_ensureLocalFile`. «Baixar o áudio» asks nothing: it says
+  «Baixando o áudio», or, offline with no audio on the phone, that it needs
+  internet. `_ensureLocalFile`, used by cutting only, is the
   **confirmation-dialog + progress-spinner shell**: it asks the user
   (`recording_downloadAudio`), shows a blocking spinner, and delegates the
   actual GCS download + cache write to `_notifier.downloadAndCache` — the
@@ -633,7 +635,7 @@ Path: @/lib/features/recording/presentation
   it used to return `SaveTitleResult.saved` when offline with a `serverId`,
   where `saveRecordingDescription` already returned `savedLocallyOnly` in the
   identical situation.
-- **The "download for edit" UX dialog gating.** `_ensureLocalFile` first
+- **The "download for edit" UX dialog gating.** Before cutting, `_ensureLocalFile` first
   asks the user for confirmation (`recording_downloadAudio`) before
   pulling the bytes. If the user cancels, no write happens; if the
   download fails, the dialog dismisses and a localized error snackbar is
