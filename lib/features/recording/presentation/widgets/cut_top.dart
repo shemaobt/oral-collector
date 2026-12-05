@@ -14,12 +14,14 @@ class CutTop extends StatelessWidget {
     required this.recording,
     required this.onLeave,
     this.details,
+    this.back = false,
   });
 
   final String title;
   final LocalRecordingEntity? recording;
   final VoidCallback? onLeave;
   final String? details;
+  final bool back;
 
   @override
   Widget build(BuildContext context) {
@@ -31,23 +33,26 @@ class CutTop extends StatelessWidget {
     final name = recording?.title?.trim() ?? '';
 
     return Column(
-      spacing: 14,
+      spacing: back ? 22 : 14,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: RoundButton.sign(
-            sign: Sign.plus,
-            turns: 0.125,
-            semanticLabel: l10n.common_close,
+            sign: back ? Sign.back : Sign.plus,
+            turns: back ? 0 : 0.125,
+            semanticLabel: back ? l10n.common_back : l10n.common_close,
             onPressed: onLeave,
             size: RoundButtonSize.small,
             tone: RoundButtonTone.resting,
           ),
         ),
-        Text(
-          title,
-          style: text.displayMedium!.copyWith(color: colors.foreground),
+        Padding(
+          padding: EdgeInsets.only(top: back ? 10 : 0),
+          child: Text(
+            title,
+            style: text.displayMedium!.copyWith(color: colors.foreground),
+          ),
         ),
         if (recording != null)
           Column(

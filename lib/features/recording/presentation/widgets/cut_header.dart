@@ -21,6 +21,7 @@ class CutHeader extends ConsumerWidget {
     required this.playing,
     required this.onLeave,
     required this.onToggle,
+    this.back = false,
   });
 
   final String title;
@@ -30,6 +31,7 @@ class CutHeader extends ConsumerWidget {
   final bool playing;
   final VoidCallback? onLeave;
   final VoidCallback onToggle;
+  final bool back;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,13 +58,14 @@ class CutHeader extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Column(
-        spacing: 18,
+        spacing: back ? 22 : 18,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CutTop(
             title: title,
             recording: recording,
             onLeave: onLeave,
+            back: back,
             details:
                 '${storyteller ?? l10n.recordings_noStoryteller}'
                 ' · $totalClock · ${l10n.trim_recordedOn(formatDayAndMonth(recording.recordedAt, locale))}',

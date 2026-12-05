@@ -81,8 +81,9 @@ Path: @/lib/features/recording/presentation
   `LocalRecordingRepository.splitRecordingReplacingParent`, following the
   propagation contract documented in
   [/docs/recording-split-semantics.md](../../../../docs/recording-split-semantics.md).
-  The screen keeps only the audio player, transport playback, and the
-  waveform viewport.
+  The screen keeps only the audio player and transport playback. On the web,
+  from `AppShell.wideBreakpoint`, the wave's column stands beside the part
+  cards and the save bar; below it they stack.
 - Cross-feature dependencies: storyteller resolution
   ([/lib/features/storyteller/](../../storyteller/)), member loading and
   roles
@@ -671,7 +672,7 @@ Path: @/lib/features/recording/presentation
   segments createable, which is also why the native export path
   ([../data/docs.md](../data/docs.md)) had to stop assuming every save
   without a gain change can stream-copy — see that doc's exporter bullet.
-- **A long-press within a division's 22 wide area removes it** instead of
+- **A long-press within a division's drag area removes it** instead of
   adding another; «Ver de perto» spreads close divisions apart.
 - **The trim loader distinguishes a failed load from a missing recording
   (ENG-140 F21).** Resolving a server-only recording (now in
