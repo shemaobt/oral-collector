@@ -190,15 +190,17 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
 
   void _offerUndoOfMark(AppLocalizations l10n, String before) {
     final notice = quickNoticeOf(context);
-    final hold = ProviderScope.containerOf(
-      context,
-      listen: false,
-    ).listen(recordingDetailProvider(widget.recordingId).notifier, (_, _) {});
-    var undone = false;
+    final container = ProviderScope.containerOf(context, listen: false);
+    ProviderSubscription<RecordingDetailNotifier> keepAlive() =>
+        container.listen(
+          recordingDetailProvider(widget.recordingId).notifier,
+          (_, _) {},
+        );
+    final shown = keepAlive();
     Future<void> undo() async {
-      undone = true;
+      final undoing = keepAlive();
       try {
-        final result = await hold.read().restoreCleaningStatus(before);
+        final result = await undoing.read().restoreCleaningStatus(before);
         if (result != RecordingMutationResult.success &&
             result != RecordingMutationResult.savedLocallyOnly) {
           notice.show(
@@ -207,16 +209,14 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           );
         }
       } finally {
-        hold.close();
+        undoing.close();
       }
     }
 
     notice.show(
       l10n.recording_markedForCleaning,
       action: QuickNoticeAction.undo(() => unawaited(undo())),
-      onGone: () {
-        if (!undone) hold.close();
-      },
+      onGone: shown.close,
     );
   }
 
