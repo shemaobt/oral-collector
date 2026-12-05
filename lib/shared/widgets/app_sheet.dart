@@ -58,6 +58,29 @@ Future<T?> showAppSheet<T>({
   );
 }
 
+Future<T?> showAppChoiceSheet<T>({
+  required BuildContext context,
+  required double windowWidth,
+  required WidgetBuilder builder,
+}) {
+  if (MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint) {
+    return showAppDialog<T>(
+      context: context,
+      builder: (context) => AppWindow(
+        scrollable: false,
+        width: windowWidth,
+        child: builder(context),
+      ),
+    );
+  }
+  return showAppSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: builder,
+  );
+}
+
 class _AppSheetRoute<T> extends PopupRoute<T> {
   _AppSheetRoute({
     required this.builder,

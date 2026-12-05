@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/app_exception.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/utils/error_helpers.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_labelled.dart';
@@ -18,6 +20,8 @@ import '../../../shared/widgets/pinned_foot.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/screen_foot.dart';
 import '../../../shared/widgets/screen_header.dart';
+import '../../recording/presentation/notifiers/recording_session_notifier.dart'
+    show isWebPlatformProvider;
 import '../domain/entities/storyteller.dart';
 import 'notifiers/project_storytellers_notifier.dart';
 
@@ -158,7 +162,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
       if (error != null) {
         showQuickNotice(
           context,
-          AppLocalizations.of(context).projectSettings_saveFailed,
+          _saveFailure(error),
           tone: QuickNoticeTone.failed,
         );
       } else {
@@ -168,6 +172,16 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
     } finally {
       if (mounted && !leaving) setState(() => _isBusy = false);
     }
+  }
+
+  String _saveFailure(Object error) {
+    final l10n = AppLocalizations.of(context);
+    if (widget.isEdit || !ref.read(isWebPlatformProvider)) {
+      return l10n.projectSettings_saveFailed;
+    }
+    return error is NetworkException
+        ? l10n.storyteller_createRequiresConnection
+        : friendlyErrorFor(error, l10n);
   }
 
   Future<void> _delete(Storyteller storyteller) async {

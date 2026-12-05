@@ -1726,6 +1726,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'हो गया';
+
+  @override
+  String get import_withoutGenre =>
+      'शैली के बिना ऑडियो «अवर्गीकृत» के रूप में जाता है।';
+
+  @override
+  String get import_sameForAll => 'सभी के लिए वही शैली और कथावाचक';
+
+  @override
   String get moveCategory_title => 'श्रेणी बदलें';
 
   @override
@@ -1801,8 +1811,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_adminDashboard => 'एडमिन डैशबोर्ड';
 
   @override
-  String get profile_adminSubtitle =>
-      'सिस्टम आँकड़े, प्रोजेक्ट और विधा प्रबंधन';
+  String get profile_adminSubtitle => 'प्रोजेक्ट और सफ़ाई';
 
   @override
   String get profile_account => 'खाता';
@@ -1977,7 +1986,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_accept => 'स्वीकार';
 
   @override
-  String get admin_title => 'एडमिन डैशबोर्ड';
+  String get admin_title => 'प्रशासन';
 
   @override
   String get admin_overview => 'अवलोकन';
@@ -1992,7 +2001,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_cleaning => 'सफ़ाई';
 
   @override
-  String get admin_accessRequired => 'एडमिन पहुँच आवश्यक है';
+  String get admin_accessRequired => 'केवल प्लेटफ़ॉर्म एडमिन के लिए।';
 
   @override
   String get admin_totalProjects => 'कुल प्रोजेक्ट्स';

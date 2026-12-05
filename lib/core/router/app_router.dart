@@ -221,7 +221,6 @@ List<RouteBase> _routesFor(
     ),
     GoRoute(
       path: '/admin',
-      redirect: (context, state) => '/profile',
       builder: (context, state) => const AdminDashboardScreen(),
     ),
     ..._profileRoutes(),
