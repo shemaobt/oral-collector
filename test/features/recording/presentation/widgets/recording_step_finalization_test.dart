@@ -400,6 +400,17 @@ void main() {
     );
     expect(find.text('Tap to Record'), findsNothing);
     expect(find.text('Minimize'), findsOne);
+    expect(
+      tester.getSemantics(
+        find.text("The browser didn't let us use the microphone."),
+      ),
+      isSemantics(
+        isLiveRegion: true,
+        label:
+            "The browser didn't let us use the microphone.\n"
+            'Allow the microphone in the padlock next to the address.',
+      ),
+    );
 
     allowed = true;
     await tester.tap(find.text('Retry'));

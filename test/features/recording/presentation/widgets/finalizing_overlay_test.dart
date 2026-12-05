@@ -50,6 +50,10 @@ void main() {
       await _pump(tester, kind, onDiscard: () => tapped++);
 
       expect(find.text('No audio was kept.'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('No audio was kept.')),
+        isSemantics(isLiveRegion: true, label: 'No audio was kept.'),
+      );
       expect(find.text('Back'), findsNothing);
       await tester.tap(find.text('Record again'));
 

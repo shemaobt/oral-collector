@@ -45,15 +45,12 @@ class FinalizingOverlay extends StatelessWidget {
       FinalizationErrorKind.noAudio ||
       FinalizationErrorKind.downloadFailed ||
       FinalizationErrorKind.storageUnavailable ||
-      FinalizationErrorKind.captureInterrupted => Semantics(
-        liveRegion: true,
-        child: RecordingNotice(
-          sign: Sign.info,
-          text: l10n.recording_nothingKept,
-          actionLabel: l10n.recording_recordAnew,
-          actionSign: Sign.mic,
-          onAction: onDiscard,
-        ),
+      FinalizationErrorKind.captureInterrupted => RecordingNotice(
+        sign: Sign.info,
+        text: l10n.recording_nothingKept,
+        actionLabel: l10n.recording_recordAnew,
+        actionSign: Sign.mic,
+        onAction: onDiscard,
       ),
     };
   }
@@ -95,19 +92,28 @@ class RecordingNotice extends StatelessWidget {
                   tone: DiscTone.failed,
                   child: BrushSign(sign),
                 ),
-                Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyLarge?.copyWith(fontSize: 17),
-                ),
-                if (hint case final hint?)
-                  Text(
-                    hint,
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.of(context).secondary,
-                    ),
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: Column(
+                    spacing: 14,
+                    children: [
+                      Text(
+                        text,
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyLarge?.copyWith(fontSize: 17),
+                      ),
+                      if (hint case final hint?)
+                        Text(
+                          hint,
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: AppColors.of(context).secondary,
+                          ),
+                        ),
+                    ],
                   ),
+                ),
                 AppButton(
                   label: actionLabel,
                   sign: actionSign,
