@@ -9,7 +9,10 @@ class AppLabelled extends StatelessWidget {
     required this.label,
     required this.child,
     this.gap = SpacingScale.s8,
+    this.spoken = true,
   });
+
+  final bool spoken;
 
   final double gap;
   final String label;
@@ -30,7 +33,7 @@ class AppLabelled extends StatelessWidget {
             ),
           ),
         ),
-        Semantics(label: label, child: child),
+        spoken ? Semantics(label: label, child: child) : child,
       ],
     );
   }

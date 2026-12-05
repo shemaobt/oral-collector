@@ -503,6 +503,7 @@ void main() {
             context,
             initialTitle: 'Name',
             initialDescription: 'About',
+            projectId: 'p1',
             onSave: (_) async => RecordingMutationResult.success,
           ),
           child: const Text('Open'),
