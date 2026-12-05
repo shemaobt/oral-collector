@@ -1322,6 +1322,7 @@
   "paraSalvar_when": "{day} {time}",
   "paraSalvar_title": "待保存",
   "paraSalvar_sentence": "在你说明是谁讲述之前，它们会留在这台设备上。",
+  "paraSalvar_sentenceWeb": "在你说明是谁讲述之前，它们会留在这个浏览器里。",
   "paraSalvar_discardAllTitle": "{count, plural, =1{丢弃这条录音？} other{丢弃这 {count} 条录音？}}",
   "paraSalvar_cannotUndo": "此操作无法撤销。",
   "paraSalvar_discarded": "{count, plural, =1{录音已丢弃} other{已丢弃 {count} 条录音}}",

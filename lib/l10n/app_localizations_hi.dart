@@ -3763,6 +3763,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'ये इस डिवाइस पर तब तक रहेंगी जब तक आप नहीं बताते कि इन्हें किसने सुनाया।';
 
   @override
+  String get paraSalvar_sentenceWeb =>
+      'ये इस ब्राउज़र में तब तक रहेंगी जब तक आप नहीं बताते कि इन्हें किसने सुनाया।';
+
+  @override
   String paraSalvar_discardAllTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

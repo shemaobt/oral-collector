@@ -2064,6 +2064,7 @@
   },
   "paraSalvar_title": "To save",
   "paraSalvar_sentence": "They stay on this device until you say who told them.",
+  "paraSalvar_sentenceWeb": "They stay in this browser until you say who told them.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Discard the recording?} other{Discard the {count} recordings?}}",
   "@paraSalvar_discardAllTitle": {
     "placeholders": {

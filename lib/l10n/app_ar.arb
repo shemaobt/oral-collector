@@ -1194,6 +1194,7 @@
   "paraSalvar_when": "{day}، {time}",
   "paraSalvar_title": "للحفظ",
   "paraSalvar_sentence": "تبقى على هذا الجهاز حتى تقول من رواها.",
+  "paraSalvar_sentenceWeb": "تبقى في هذا المتصفح حتى تقول من رواها.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{تجاهل التسجيل؟} other{تجاهل التسجيلات الـ {count}؟}}",
   "paraSalvar_cannotUndo": "لا يمكن التراجع عن ذلك.",
   "paraSalvar_discarded": "{count, plural, =1{تم تجاهل التسجيل} other{تم تجاهل {count} تسجيلات}}",

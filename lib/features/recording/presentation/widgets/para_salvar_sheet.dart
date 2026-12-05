@@ -10,7 +10,6 @@ import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_question.dart';
 import '../../../../shared/widgets/app_sheet.dart';
@@ -95,17 +94,6 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
     final id = session.sessionId;
     final l10n = AppLocalizations.of(context);
     final sessions = _sessions;
-    if (ref.read(isWebPlatformProvider)) {
-      final yes = await _ask(
-        l10n.recovery_confirmDiscardTitle,
-        l10n.recovery_confirmDiscardBody(
-          formatDurationCompactWithSeconds(session.totalDuration),
-        ),
-        l10n.recovery_discard,
-      );
-      if (yes) await sessions.discard(id);
-      return;
-    }
     final notice = quickNoticeOf(context);
     final reporter = ref.read(errorReporterProvider);
     final kept = keptForLater(ref);
@@ -120,12 +108,15 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
     }
     final lately = ref.read(_discardedLately.notifier);
     final discarded = [...lately.state, id];
+    lately.state = discarded;
     notice.show(
       l10n.paraSalvar_discarded(discarded.length),
       sign: Sign.trash,
       key: _discardedNotice,
       onGone: () {
-        if (identical(lately.state, discarded)) lately.state = const [];
+        if (!identical(lately.state, discarded)) return;
+        lately.state = const [];
+        unawaited(sessions.letGo(discarded));
       },
       action: QuickNoticeAction.undo(() {
         lately.state = const [];
@@ -147,7 +138,6 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
         );
       }),
     );
-    lately.state = discarded;
   }
 
   Future<void> _discardAll(List<String> ids) async {
@@ -225,7 +215,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
                     child: Text(
                       l10n.paraSalvar_title,
                       style: Theme.of(context).textTheme.displayMedium
-                          ?.copyWith(fontSize: 32, height: 1.1),
+                          ?.copyWith(fontSize: window ? 30 : 32, height: 1.1),
                     ),
                   ),
                   RoundButton.sign(
@@ -240,7 +230,9 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
               ),
             ),
             Text(
-              l10n.paraSalvar_sentence,
+              ref.watch(isWebPlatformProvider)
+                  ? l10n.paraSalvar_sentenceWeb
+                  : l10n.paraSalvar_sentence,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontSize: 15,
                 color: AppColors.of(context).secondary,

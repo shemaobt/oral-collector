@@ -289,4 +289,90 @@ void main() {
       );
     },
   );
+
+  group('ENG-3142: descartar no navegador, com «Desfazer»', () {
+    late ProviderContainer container;
+    late InterruptedSessionsNotifier unsaved;
+    late Map<String, String> keyOf;
+
+    setUp(() async {
+      container = makeContainer(isWeb: true);
+      unsaved = container.read(interruptedSessionsNotifierProvider.notifier);
+      final keys = [await captureAndAbandon(container)];
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      keys.add(await captureAndAbandon(container));
+      final offered = await nextLaunch(container);
+      expect(offered, hasLength(2));
+      keyOf = {
+        for (final s in offered)
+          s.sessionId: (await sessions.getById(
+            s.sessionId,
+          ))!.finalizedAudioPath!,
+      };
+      expect(keyOf.values, unorderedEquals(keys));
+    });
+
+    List<String> listed() => [
+      for (final s in container.read(interruptedSessionsProvider)) s.sessionId,
+    ];
+
+    test('«Desfazer» traz a gravação de volta, com o áudio', () async {
+      final [one, _] = keyOf.keys.toList();
+
+      await unsaved.putInTrash(one);
+      expect(listed(), isNot(contains(one)));
+      expect(await unsaved.giveBack(one), isTrue);
+
+      expect(listed(), unorderedEquals(keyOf.keys));
+      expect(await file_ops.readFileBytes(keyOf[one]!), audioBytes());
+    });
+
+    test('sem «Desfazer», o áudio sai do navegador quando o aviso fecha, e a '
+        'outra fica', () async {
+      final [one, other] = keyOf.keys.toList();
+
+      await unsaved.putInTrash(one);
+      expect(
+        await file_ops.fileExists(keyOf[one]!),
+        isTrue,
+        reason: 'enquanto o aviso está aberto, «Desfazer» ainda pode trazê-la',
+      );
+      await unsaved.letGo([one]);
+
+      expect(await file_ops.fileExists(keyOf[one]!), isFalse);
+      expect(await unsaved.giveBack(one), isFalse);
+      expect(listed(), [other]);
+      expect(await file_ops.readFileBytes(keyOf[other]!), audioBytes());
+    });
+
+    test('soltar uma que voltou com «Desfazer» não apaga nada', () async {
+      final [one, _] = keyOf.keys.toList();
+
+      await unsaved.putInTrash(one);
+      await unsaved.giveBack(one);
+      await unsaved.letGo([one]);
+
+      expect(await file_ops.readFileBytes(keyOf[one]!), audioBytes());
+      expect(listed(), unorderedEquals(keyOf.keys));
+    });
+
+    test('«Salvar» numa abre o formulário com o áudio dela', () async {
+      final [_, other] = keyOf.keys.toList();
+
+      final result = await unsaved.save(other);
+
+      expect(result!.sessionId, other);
+      expect(result.filePath, keyOf[other]);
+      expect(result.format, 'webm');
+    });
+
+    test('«Descartar todas» confirmado leva as duas do navegador', () async {
+      await unsaved.discardAll(keyOf.keys.toList());
+
+      for (final key in keyOf.values) {
+        expect(await file_ops.fileExists(key), isFalse);
+      }
+      expect(listed(), isEmpty);
+    });
+  });
 }

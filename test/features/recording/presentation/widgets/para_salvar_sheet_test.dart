@@ -57,6 +57,7 @@ class _Listing extends Fake implements RecoveryCoordinator {
 class _Phone extends InterruptedSessionsNotifier {
   final _trash = <InterruptedSession>[];
   final _refusing = <String>{};
+  final _letGo = <String>[];
   var _throwsOnceBack = false;
 
   @override
@@ -85,6 +86,10 @@ class _Phone extends InterruptedSessionsNotifier {
     if (_throwsOnceBack) throw const FileSystemException('note stuck');
     return true;
   }
+
+  @override
+  Future<void> letGo(List<String> sessionIds) async =>
+      _letGo.addAll(sessionIds);
 
   @override
   Future<void> discard(String sessionId) async =>
@@ -170,6 +175,9 @@ Future<_Player> _open(
 ProviderContainer _app(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.text('abrir')));
 
+_Phone _phone(WidgetTester tester) =>
+    _app(tester).read(interruptedSessionsNotifierProvider.notifier) as _Phone;
+
 Future<void> _discard(WidgetTester tester, String length) async {
   final row = find.ancestor(
     of: find.text(length),
@@ -228,17 +236,44 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('on the web a row\'s «Descartar» asks first', (tester) async {
+  testWidgets('on the web «Descartar» asks nothing, and «Desfazer» brings the '
+      'row back without letting it go', (tester) async {
     await _open(tester, web: true);
 
-    await tester.tap(find.text('Descartar').last);
+    await _discard(tester, '0:45');
+    expect(find.text('Cancelar'), findsNothing);
+    expect(find.text('0:45').hitTestable(), findsNothing);
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 10));
+
+    expect(find.text('0:45').hitTestable(), findsOneWidget);
+    expect(_phone(tester)._letGo, isEmpty);
+  });
+
+  testWidgets('on the web two discards within 6 s are let go together, once '
+      'the notice leaves', (tester) async {
+    await _open(tester, web: true);
+
+    await _discard(tester, '0:45');
+    await _discard(tester, '3:12');
+    expect(_phone(tester)._letGo, isEmpty);
+    await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
 
-    expect(find.text('0:45'), findsOneWidget);
-    expect(find.text('Cancelar'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Descartar').last);
-    await tester.pumpAndSettle();
-    expect(find.text('0:45'), findsNothing);
+    expect(_phone(tester)._letGo, unorderedEquals(['today', 'yesterday']));
+  });
+
+  testWidgets('in the wide window the sentence names this browser', (
+    tester,
+  ) async {
+    await _open(tester, web: true, screen: const Size(1280, 800));
+
+    expect(
+      find.text('Ficam guardadas neste navegador até você dizer quem contou.'),
+      findsOneWidget,
+    );
+    expect(find.text('Continuar gravando'), findsNothing);
   });
 
   testWidgets('a second «Descartar» within 6 s joins the notice, and '

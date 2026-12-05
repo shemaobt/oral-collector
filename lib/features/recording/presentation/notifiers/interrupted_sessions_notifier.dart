@@ -51,6 +51,8 @@ final pendingRecoveryProvider = StateProvider<PendingRecovery?>((_) => null);
 class InterruptedSessionsNotifier extends Notifier<void> {
   static final _log = Logger('InterruptedSessionsNotifier');
 
+  final _webTrash = <String, String>{};
+
   @override
   void build() {}
 
@@ -95,20 +97,37 @@ class InterruptedSessionsNotifier extends Notifier<void> {
   }
 
   Future<void> putInTrash(String sessionId) async {
-    await RecordingTrash.putRecordingInTrash(
-      ref.read(recordingSessionRepositoryProvider),
-      sessionId,
-    );
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    if (ref.read(isWebPlatformProvider)) {
+      final session = await sessions.getById(sessionId);
+      if (session != null && session.status != 'discarded') {
+        _webTrash[sessionId] = session.status;
+        await sessions.markDiscarded(sessionId);
+      }
+    } else {
+      await RecordingTrash.putRecordingInTrash(sessions, sessionId);
+    }
     await ref.read(recoveryCoordinatorProvider).refresh();
   }
 
   Future<bool> giveBack(String sessionId) async {
-    final given = await RecordingTrash.giveBackRecording(
-      ref.read(recordingSessionRepositoryProvider),
-      sessionId,
-    );
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    final bool given;
+    if (ref.read(isWebPlatformProvider)) {
+      final status = _webTrash.remove(sessionId);
+      if (status != null) await sessions.restoreStatus(sessionId, status);
+      given = status != null;
+    } else {
+      given = await RecordingTrash.giveBackRecording(sessions, sessionId);
+    }
     await ref.read(recoveryCoordinatorProvider).refresh();
     return given;
+  }
+
+  Future<void> letGo(List<String> sessionIds) async {
+    for (final id in sessionIds) {
+      if (_webTrash.remove(id) != null) await discard(id);
+    }
   }
 
   Future<List<String>> audioOf(String sessionId) async {

@@ -3789,6 +3789,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se quedan en este dispositivo hasta que digas quién las contó.';
 
   @override
+  String get paraSalvar_sentenceWeb =>
+      'Se quedan en este navegador hasta que digas quién las contó.';
+
+  @override
   String paraSalvar_discardAllTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

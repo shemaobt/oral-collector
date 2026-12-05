@@ -3813,6 +3813,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paraSalvar_sentence => 'تبقى على هذا الجهاز حتى تقول من رواها.';
 
   @override
+  String get paraSalvar_sentenceWeb => 'تبقى في هذا المتصفح حتى تقول من رواها.';
+
+  @override
   String paraSalvar_discardAllTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_link.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
@@ -73,12 +74,59 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
     final player = ref.watch(recordingPlayerProvider(_playerKey).notifier);
     final seconds = widget.session.totalDuration.inMilliseconds / 1000;
     final canContinue = !ref.watch(isWebPlatformProvider);
-    return Container(
-      decoration: BoxDecoration(
-        border: widget.divided
-            ? Border(top: BorderSide(color: AppColors.of(context).border))
-            : null,
+    final window = AppWindow.contains(context);
+    final disc = PlayPauseDisc(
+      player: player.audioPlayer(),
+      onTap: player.togglePlay,
+    );
+    final told = Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 1,
+        children: [
+          Text(
+            formatLength(seconds),
+            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          Text(
+            _when(l10n, locale),
+            style: text.bodySmall?.copyWith(
+              color: AppColors.of(context).secondary,
+            ),
+          ),
+        ],
       ),
+    );
+    final discard = AppWordButton(
+      label: l10n.recovery_discard,
+      sign: window ? null : Sign.trash,
+      small: true,
+      padding: window ? const EdgeInsets.symmetric(horizontal: 6) : null,
+      onPressed: () {
+        unawaited(player.audioPlayer().pause());
+        widget.onDiscard();
+      },
+    );
+    final save = AppButton(
+      label: l10n.recovery_save,
+      tone: HandCutButtonTone.quietOnCard,
+      size: HandCutButtonSize.small,
+      onPressed: widget.onSave,
+    );
+    final border = BoxDecoration(
+      border: widget.divided
+          ? Border(top: BorderSide(color: AppColors.of(context).border))
+          : null,
+    );
+    if (window) {
+      return Container(
+        decoration: border,
+        constraints: const BoxConstraints(minHeight: 68),
+        child: Row(spacing: 14, children: [disc, told, discard, save]),
+      );
+    }
+    return Container(
+      decoration: border,
       padding: const EdgeInsets.only(top: 14, bottom: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,38 +136,11 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
             builder: (context, box) => Row(
               spacing: _discGap,
               children: [
-                PlayPauseDisc(
-                  player: player.audioPlayer(),
-                  onTap: player.togglePlay,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 1,
-                    children: [
-                      Text(
-                        formatLength(seconds),
-                        style: text.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        _when(l10n, locale),
-                        style: text.bodySmall?.copyWith(
-                          color: AppColors.of(context).secondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                disc,
+                told,
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
-                  child: AppButton(
-                    label: l10n.recovery_save,
-                    tone: HandCutButtonTone.quietOnCard,
-                    size: HandCutButtonSize.small,
-                    onPressed: widget.onSave,
-                  ),
+                  child: save,
                 ),
               ],
             ),
@@ -141,15 +162,7 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
                     flush: true,
                     onPressed: widget.onContinue,
                   ),
-                AppWordButton(
-                  label: l10n.recovery_discard,
-                  sign: Sign.trash,
-                  small: true,
-                  onPressed: () {
-                    unawaited(player.audioPlayer().pause());
-                    widget.onDiscard();
-                  },
-                ),
+                discard,
               ],
             ),
           ),

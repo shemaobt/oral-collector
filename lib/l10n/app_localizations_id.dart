@@ -3741,6 +3741,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Rekaman tetap di perangkat ini sampai Anda menyebutkan siapa yang menceritakannya.';
 
   @override
+  String get paraSalvar_sentenceWeb =>
+      'Rekaman tetap di peramban ini sampai Anda menyebutkan siapa yang menceritakannya.';
+
+  @override
   String paraSalvar_discardAllTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

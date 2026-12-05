@@ -3822,6 +3822,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Elles restent sur cet appareil jusqu\'à ce que vous disiez qui les a racontées.';
 
   @override
+  String get paraSalvar_sentenceWeb =>
+      'Elles restent dans ce navigateur jusqu\'à ce que vous disiez qui les a racontées.';
+
+  @override
   String paraSalvar_discardAllTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -3598,6 +3598,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get paraSalvar_sentence => '누가 이야기했는지 알려 줄 때까지 이 기기에 남아 있어요.';
 
   @override
+  String get paraSalvar_sentenceWeb => '누가 이야기했는지 알려 줄 때까지 이 브라우저에 남아 있어요.';
+
+  @override
   String paraSalvar_discardAllTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
