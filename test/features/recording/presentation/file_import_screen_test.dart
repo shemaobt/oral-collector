@@ -193,11 +193,13 @@ class _Repo extends LocalRecordingRepository {
 }
 
 class _Uploader extends Fake implements DirectRecordingUploader {
-  _Uploader({this.hold, this.failsOnce});
+  _Uploader({this.hold, this.failsOnce, this.detailsFail});
 
-  final Future<void>? hold;
+  final Map<String, Future<void>>? hold;
   String? failsOnce;
+  final String? detailsFail;
   final sent = <DirectUploadMetadata>[];
+  final created = <String?, DateTime>{};
 
   @override
   Future<String> upload({
@@ -207,11 +209,17 @@ class _Uploader extends Fake implements DirectRecordingUploader {
     void Function()? onDetailsNotSaved,
   }) async {
     onProgress?.call(0, source.length);
-    await hold;
+    await hold?[meta.title];
+    final held = created[meta.title];
+    if (held != null && held != meta.recordedAt) {
+      throw const ConflictException(code: kDuplicateRecordingTitleCode);
+    }
+    created[meta.title] = meta.recordedAt;
     if (meta.title == failsOnce) {
       failsOnce = null;
       throw Exception('refused');
     }
+    if (meta.title == detailsFail) onDetailsNotSaved?.call();
     sent.add(meta);
     return 'server-${sent.length}';
   }
@@ -604,12 +612,17 @@ void main() {
     Future<_Uploader> dropOnWeb(
       WidgetTester tester,
       int count, {
-      Future<void>? hold,
+      Map<String, Future<void>>? hold,
       String? failsOnce,
+      String? detailsFail,
       ProjectStorytellersNotifier Function()? tellers,
       bool online = false,
     }) async {
-      final uploader = _Uploader(hold: hold, failsOnce: failsOnce);
+      final uploader = _Uploader(
+        hold: hold,
+        failsOnce: failsOnce,
+        detailsFail: detailsFail,
+      );
       await openImport(
         tester,
         [],
@@ -643,6 +656,11 @@ void main() {
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);
+    }
+
+    Future<void> sendAll(WidgetTester tester, int count) async {
+      await send(tester, count);
+      await waitFor(tester, l10nEn.import_sentCount(count));
     }
 
     Future<void> press(WidgetTester tester, Finder target) async {
@@ -718,8 +736,7 @@ void main() {
       await open(tester, l10nEn.import_genreField, 0);
       await chooseNarrative(tester);
 
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
 
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
       expect(uploader.sent.map((m) => [m.genreId, m.subcategoryId]), [
@@ -771,8 +788,7 @@ void main() {
         fieldReads(tester, l10nEn.import_genreField, 0),
         l10nEn.import_chooseLater,
       );
-      await send(tester, 1);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 1);
       expect(
         [uploader.sent.single.genreId, uploader.sent.single.subcategoryId],
         ['unclassified', 'unclassified'],
@@ -826,8 +842,7 @@ void main() {
         fieldReads(tester, l10nEn.import_speechField, 0),
         l10nEn.register_casual,
       );
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
       expect(uploader.sent.map((m) => m.registerId), ['casual', null]);
     });
 
@@ -849,8 +864,7 @@ void main() {
 
       expect(fieldReads(tester, l10nEn.import_toldByField, 0), 'Dona Iraci');
       expect(fieldReads(tester, l10nEn.import_toldByField, 1), 'Dona Teresa');
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
       expect(uploader.sent.map((m) => m.storytellerId), ['iraci', 'teresa']);
     });
 
@@ -887,8 +901,7 @@ void main() {
       await press(tester, find.text(l10nEn.import_sameForAll));
       await chooseNarrative(tester);
       await press(tester, find.text('Dona Iraci'));
-      await send(tester, 3);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 3);
 
       expect(
         uploader.sent.map((m) => [m.genreId, m.subcategoryId, m.storytellerId]),
@@ -917,8 +930,7 @@ void main() {
         await press(tester, find.text(l10nEn.import_sameForAll));
         await press(tester, find.text(l10nEn.import_chooseLater).last);
         await press(tester, find.text('Dona Iraci'));
-        await send(tester, 2);
-        await waitFor(tester, 'list');
+        await sendAll(tester, 2);
 
         expect(
           uploader.sent.map(
@@ -985,6 +997,15 @@ void main() {
       await tester.pump(MotionScale.noticeStayMax);
       await tester.pumpAndSettle();
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
+      expect(find.bySemanticsLabel(l10nEn.sendState_sent), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(l10nEn.import_takeOff('relato-aldeia')),
+        findsNothing,
+      );
+      expect(
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+        findsOneWidget,
+      );
 
       for (final field in [
         l10nEn.import_genreField,
@@ -1015,12 +1036,166 @@ void main() {
         fieldReads(tester, l10nEn.import_genreField, 0),
         l10nEn.import_chooseLater,
       );
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await send(tester, 1);
+      await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => [m.title, m.storytellerId]), [
         ['relato-aldeia', null],
         ['cantiga', 'iraci'],
       ]);
+    });
+
+    testWidgets('a file not sent is named, and trying again sends only the '
+        'files that did not go up', (tester) async {
+      final uploader = await dropOnWeb(tester, 3, failsOnce: 'cantiga');
+      for (var i = 0; i < 3; i++) {
+        await describe(tester, i);
+      }
+      await send(tester, 3);
+      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
+      final rows = [
+        find.bySemanticsLabel(l10nEn.sendState_sent),
+        find.text(l10nEn.sendState_notSent),
+        find.text(l10nEn.sendState_queued),
+      ];
+      expect(rows, everyElement(findsOneWidget));
+      final heights = [for (final row in rows) tester.getTopLeft(row).dy];
+      expect(heights, orderedEquals([...heights]..sort()));
+      for (final said in [
+        l10nEn.import_toSend(2),
+        l10nEn.import_audioCount(2),
+        l10nEn.import_sendCount(2),
+      ]) {
+        expect(find.text(said), findsOneWidget);
+      }
+
+      await tester.tap(find.text(l10nEn.common_retry));
+      await waitFor(tester, l10nEn.import_sentCount(2));
+      expect(uploader.sent.map((m) => m.title), [
+        'relato-aldeia',
+        'cantiga',
+        'conversa',
+      ]);
+    });
+
+    testWidgets('a file added after a send is counted alone when it goes up', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 2);
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await sendAll(tester, 2);
+      await tester.pump(MotionScale.noticeStayMax);
+      await tester.pumpAndSettle();
+
+      final third = File(m4a).copySync('${sources.path}/conversa.m4a').path;
+      tester.widget<ImportDropZone>(find.byType(ImportDropZone)).onFilesDropped(
+        [XFile(third)],
+      );
+      await waitFor(tester, 'conversa');
+      await describe(tester, 2);
+      expect(find.text(l10nEn.import_toSend(1)), findsOneWidget);
+      expect(find.text(l10nEn.import_audioCount(1)), findsOneWidget);
+      await send(tester, 1);
+      await waitFor(tester, l10nEn.import_sentCount(1));
+      expect(uploader.sent.map((m) => m.title), [
+        'relato-aldeia',
+        'cantiga',
+        'conversa',
+      ]);
+    });
+
+    testWidgets('a file taken out after a failure is not sent by trying '
+        'again', (tester) async {
+      final uploader = await dropOnWeb(tester, 3, failsOnce: 'cantiga');
+      for (var i = 0; i < 3; i++) {
+        await describe(tester, i);
+      }
+      await send(tester, 3);
+      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+      await press(
+        tester,
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+      );
+
+      await tester.tap(find.text(l10nEn.common_retry));
+      await waitFor(tester, l10nEn.import_sentCount(1));
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'conversa']);
+    });
+
+    testWidgets('the failure notice gives way once the files go up', (
+      tester,
+    ) async {
+      await dropOnWeb(tester, 2, failsOnce: 'cantiga');
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await send(tester, 2);
+      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+
+      await send(tester, 1);
+      await tester.pumpAndSettle();
+      expect(find.text(l10nEn.import_sentCount(1)), findsOneWidget);
+      expect(find.text(l10nEn.import_notSentName('cantiga')), findsNothing);
+    });
+
+    for (final noticeFirst in [false, true]) {
+      testWidgets('a file not sent after leaving the screen '
+          '${noticeFirst ? 'once told' : 'mid-send'} offers no dead retry', (
+        tester,
+      ) async {
+        final release = Completer<void>();
+        final uploader = await dropOnWeb(
+          tester,
+          1,
+          failsOnce: 'relato-aldeia',
+          hold: {'relato-aldeia': release.future},
+        );
+        await describe(tester, 0);
+        await send(tester, 1);
+        await tester.pump();
+        if (noticeFirst) {
+          release.complete();
+          await waitFor(tester, l10nEn.common_retry);
+        }
+        await tester.tap(find.bySemanticsLabel('Back'));
+        await tester.pumpAndSettle();
+        if (!noticeFirst) release.complete();
+
+        await waitFor(tester, l10nEn.import_notSentName('relato-aldeia'));
+        expect(find.text('list'), findsOneWidget);
+        expect(find.text(l10nEn.common_retry), findsNothing);
+        expect(uploader.sent, isEmpty);
+      });
+    }
+
+    testWidgets('taking out the file that failed, with nothing left to send, '
+        'leaves no retry', (tester) async {
+      final uploader = await dropOnWeb(tester, 2, failsOnce: 'cantiga');
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await send(tester, 2);
+      await waitFor(tester, l10nEn.common_retry);
+      await press(
+        tester,
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+      );
+      expect(find.text(l10nEn.common_retry), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('list'), findsOneWidget);
+      expect(find.text(l10nEn.common_retry), findsNothing);
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
+    });
+
+    testWidgets('details the server did not take are still told after all '
+        'is sent', (tester) async {
+      await dropOnWeb(tester, 1, detailsFail: 'relato-aldeia');
+      await describe(tester, 0);
+      await send(tester, 1);
+      await waitFor(tester, l10nEn.recording_updateFailed);
+      await tester.pump(MotionScale.noticeStayMax);
+      await waitFor(tester, l10nEn.import_sentCount(1));
     });
 
     testWidgets('storytellers that did not load can be asked for again', (
@@ -1074,8 +1249,7 @@ void main() {
         fieldReads(tester, l10nEn.import_toldByField, 0),
         l10nEn.import_chooseLater,
       );
-      await send(tester, 1);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 1);
       expect(uploader.sent.single.storytellerId, null);
     });
 
@@ -1091,8 +1265,7 @@ void main() {
       await chooseNarrative(tester);
       await press(tester, later());
 
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
       expect(uploader.sent.map((m) => [m.genreId, m.storytellerId]), [
         ['narrative', null],
         ['narrative', null],
@@ -1155,46 +1328,62 @@ void main() {
       }, hasLength(1));
     });
 
-    testWidgets('while sending, the list holds still and shows how far it is', (
+    testWidgets('while sending, each file says how it stands, one at a time', (
       tester,
     ) async {
-      final hold = Completer<void>();
-      final uploader = await dropOnWeb(tester, 2, hold: hold.future);
+      final first = Completer<void>();
+      final second = Completer<void>();
+      final uploader = await dropOnWeb(
+        tester,
+        2,
+        hold: {'relato-aldeia': first.future, 'cantiga': second.future},
+      );
       await describe(tester, 0);
       await describe(tester, 1);
       await send(tester, 2);
       await tester.pump();
 
-      expect(find.textContaining('0 / 2'), findsOneWidget);
-      for (final control in [
-        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
-        find.text(l10nEn.import_chooseFiles),
-      ]) {
-        await tester.ensureVisible(control);
-        await tester.tap(control, warnIfMissed: false);
-        await tester.pump();
-      }
-      expect(find.text('cantiga'), findsOneWidget);
-      expect(find.text(l10nEn.import_pickFailed), findsNothing);
-      for (final control in [
-        find.text(l10nEn.import_sameForAll),
-        for (var i = 0; i < 3; i++) find.text(l10nEn.import_chooseLater).at(i),
-      ]) {
-        await tester.ensureVisible(control);
-        await tester.tap(control, warnIfMissed: false);
-        await tester.pumpAndSettle(Durations.short1);
-        expect(find.bySemanticsLabel(l10nEn.common_close), findsNothing);
-      }
+      final sending = find.text(l10nEn.sendState_sendingPercent(0));
+      final queued = find.text(l10nEn.sendState_queued);
+      expect([sending, queued], everyElement(findsOneWidget));
       expect(
-        tester
-            .widgetList<TextField>(find.byType(TextField))
-            .map((f) => f.enabled),
-        everyElement(isFalse),
+        tester.getTopLeft(queued).dy,
+        greaterThan(tester.getTopLeft(sending).dy),
       );
+      expect(find.text(l10nEn.import_keepTabOpen), findsOneWidget);
+      expect(find.textContaining(' / '), findsNothing);
+      for (final control in [
+        find.byType(TextField),
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+        find.text(l10nEn.import_sameForAll),
+      ]) {
+        expect(control, findsNothing);
+      }
+      final choose = find.text(l10nEn.import_chooseFiles);
+      await tester.ensureVisible(choose);
+      await tester.tap(choose, warnIfMissed: false);
+      await tester.pump();
+      expect(find.text(l10nEn.import_pickFailed), findsNothing);
+      expect(find.text('cantiga'), findsOneWidget);
 
-      hold.complete();
-      await waitFor(tester, 'list');
+      first.complete();
+      await pumpUntil(tester, () => uploader.sent.length == 1);
+      await tester.pump();
+      expect(find.bySemanticsLabel(l10nEn.sendState_sent), findsOneWidget);
+      expect(sending, findsOneWidget);
+      expect(queued, findsNothing);
+
+      second.complete();
+      await waitFor(tester, l10nEn.import_sentCount(2));
+      expect(find.bySemanticsLabel(l10nEn.sendState_sent), findsNWidgets(2));
+      expect(find.text(l10nEn.import_keepTabOpen), findsNothing);
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
+      expect(find.text(l10nEn.import_audioCount(2)), findsNothing);
+      expect(find.textContaining(RegExp('^Send .*audio')), findsNothing);
+
+      await tester.tap(find.text(l10nEn.import_view));
+      await tester.pumpAndSettle();
+      expect(find.text('list'), findsOneWidget);
     });
   });
 }

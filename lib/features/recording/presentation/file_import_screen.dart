@@ -19,7 +19,6 @@ import '../../../core/platform/web_file_picker.dart' as web_picker;
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../shared/utils/error_helpers.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
 import '../../../shared/widgets/app_tile.dart';
@@ -70,12 +69,15 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   final List<FileImportEntry> _entries = [];
   bool _isAnalyzing = false;
   bool _isSaving = false;
-  SendProgress? _progress;
+  int _percent = 0;
   int _readingCount = 0;
   bool _picking = false;
 
   final Set<String> _errorEntryIds = {};
   final Set<String> _completedEntryIds = {};
+  String? _failedEntryId;
+  ({QuickNotice notice, String sentence})? _notSent;
+  static const _sendNoticeKey = 'webImportSend';
   final Map<String, String> _recordingIds = {};
   final Map<String, GlobalKey> _errorKeys = {};
   final ScrollController _scrollController = ScrollController();
@@ -102,6 +104,9 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   @override
   void dispose() {
+    if (_notSent != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _dropRetry());
+    }
     for (final e in _entries) {
       e.dispose();
     }
@@ -350,6 +355,16 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _completedEntryIds.remove(id);
       _errorKeys.remove(id);
     });
+    if (_entries.every((e) => _completedEntryIds.contains(e.id))) {
+      _dropRetry();
+    }
+  }
+
+  void _dropRetry() {
+    if (_notSent case (:final notice, :final sentence)) {
+      notice.show(sentence, tone: QuickNoticeTone.failed, key: _sendNoticeKey);
+    }
+    _notSent = null;
   }
 
   String get _projectId =>
@@ -447,6 +462,24 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     await _save();
   }
 
+  void _tellNotSent(QuickNotice notice, AppLocalizations l10n, String name) {
+    final sentence = l10n.import_notSentName(name);
+    final here = mounted;
+    _notSent = here ? (notice: notice, sentence: sentence) : null;
+    notice.show(
+      sentence,
+      tone: QuickNoticeTone.failed,
+      key: _sendNoticeKey,
+      action: here
+          ? QuickNoticeAction(l10n.common_retry, () => unawaited(_retrySend()))
+          : null,
+    );
+  }
+
+  Future<void> _retrySend() async {
+    if (mounted) await _onSavePressed();
+  }
+
   Future<void> _save() async {
     if (_entries.isEmpty) return;
     await _saveRun()();
@@ -454,16 +487,12 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   void _setSaving(bool saving) {
     _isSaving = saving;
-    _showProgress(saving ? 0 : null);
+    _showProgress(0);
   }
 
-  void _showProgress(int? sent, [int total = 0]) {
+  void _showProgress(int sent, [int total = 0]) {
     if (!mounted) return;
-    setState(() {
-      _progress = sent == null
-          ? null
-          : (done: _completedEntryIds.length, sent: sent, total: total);
-    });
+    setState(() => _percent = total > 0 ? sent * 100 ~/ total : 0);
   }
 
   Future<void> Function() _saveRun() {
@@ -483,6 +512,9 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     late final Future<void> Function() run;
     run = () async {
       if (_isSaving) return;
+      _failedEntryId = null;
+      _notSent = null;
+      final sentBefore = _completedEntryIds.length;
       _setSaving(true);
       try {
         await runImportSave(
@@ -499,40 +531,56 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             onDetailsNotSaved: () => notice.show(
               l10n.recording_updateFailed,
               tone: QuickNoticeTone.failed,
+              uncut: true,
             ),
           ),
           onProgress: (_) => _showProgress(0),
         );
       } catch (e, st) {
         _log.severe('import save failed', e, st);
-        _setSaving(false);
         final failed = entries.firstWhere(
           (entry) => !_completedEntryIds.contains(entry.id),
         );
+        _failedEntryId = failed.id;
+        _setSaving(false);
+        if (onWeb) {
+          _tellNotSent(
+            notice,
+            l10n,
+            failed.fileName.replaceAll(RegExp(r'\.[^.]+$'), ''),
+          );
+          return;
+        }
         notice.show(
-          onWeb
-              ? l10n.import_saveError(friendlyErrorFor(e, l10n))
-              : l10n.import_writeFailed(failed.fileName),
+          l10n.import_writeFailed(failed.fileName),
           tone: QuickNoticeTone.failed,
-          action: onWeb
-              ? null
-              : QuickNoticeAction(l10n.common_retry, () => unawaited(run())),
+          action: QuickNoticeAction(l10n.common_retry, () => unawaited(run())),
         );
         return;
       }
 
-      if (!onWeb) {
-        unawaited(sync.processQueue());
-        final firstId = _recordingIds[entries.first.id];
+      unawaited(recordings.fetchRecordings());
+      if (onWeb) {
+        _setSaving(false);
         notice.show(
-          l10n.import_importedCount(entries.length),
+          l10n.import_sentCount(_completedEntryIds.length - sentBefore),
+          key: _sendNoticeKey,
           action: QuickNoticeAction(
-            l10n.recording_completeFicha,
-            () => router.push('/recording/$firstId'),
+            l10n.import_view,
+            () => router.go('/recordings'),
           ),
         );
+        return;
       }
-      unawaited(recordings.fetchRecordings());
+      unawaited(sync.processQueue());
+      final firstId = _recordingIds[entries.first.id];
+      notice.show(
+        l10n.import_importedCount(entries.length),
+        action: QuickNoticeAction(
+          l10n.recording_completeFicha,
+          () => router.push('/recording/$firstId'),
+        ),
+      );
       if (mounted) popOrGo(context, '/recordings');
     };
     return run;
@@ -579,7 +627,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           durationSeconds: entry.durationSeconds,
           fileSizeBytes: source.length,
           format: format,
-          recordedAt: DateTime.now(),
+          recordedAt: entry.recordedAt,
         ),
         onProgress: _showProgress,
       );
@@ -669,6 +717,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       genres: ref.watch(genreNotifierProvider).genres,
       errorEntryIds: _errorEntryIds,
       sentEntryIds: _completedEntryIds,
+      failedEntryId: _failedEntryId,
       errorKeys: _errorKeys,
       scrollController: _scrollController,
       onRemove: _removeEntry,
@@ -677,7 +726,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       onChoose: _pickFile,
       onSend: _onSavePressed,
       sending: _isSaving,
-      progress: _progress,
+      percent: _percent,
     );
   }
 

@@ -212,8 +212,19 @@ Path: @/lib/features/recording/presentation
   windows of `web_import_choice_windows.dart`, each optional: «Escolher
   depois» clears the choice, closing keeps it. «Mesmo gênero e narrador para
   todos» sets genre, subcategory and storyteller on every file not yet sent,
-  and only once both windows are answered. After a failed send, the fields of a
-  file already sent stay off. With no storyteller to list, «Quem
+  and only once both windows are answered. While sending, and once every file
+  is sent, `web_import_sending.dart` takes the list's place: one row per file
+  reading sent, sending with the current file's percent, or queued. The
+  screen stays after sending, with «N áudios enviados» and «Ver». A failed
+  send names the file («… não foi enviado.») with «Tentar de novo», which
+  checks the list again and sends only the files not yet up. A file keeps
+  one recording instant from the moment it enters the list, so a retry after
+  the server made its recording takes that recording back instead of a 409; the list comes
+  back with each file's state, and a file already sent can be neither changed
+  nor taken out. The list title, the summary and the send button count only
+  the files not yet up, and the summary is gone once none is left. The failure and sent notices share a key, so a later
+  success replaces the failure. A screen left with a file not sent says so
+  again, with no «Tentar de novo», since the files went with the screen. With no storyteller to list, «Quem
   contou?» says that it is offline, or that the load failed and offers a retry.
   On the phone it saves at once with no ficha (genre and subcategory
   `unclassified`, no description), so the sync's `failed_description`

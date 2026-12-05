@@ -1490,11 +1490,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_accessFailed => '선택한 파일에 접근할 수 없습니다';
 
   @override
-  String import_saveError(String error) {
-    return '파일 저장 오류: $error';
-  }
-
-  @override
   String get import_unknownFile => '알 수 없는 파일';
 
   @override
@@ -1721,6 +1716,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get import_sameForAll => '모두 같은 장르와 이야기한 사람';
+
+  @override
+  String get sendState_queued => '대기 중';
+
+  @override
+  String get import_keepTabOpen => '보내는 동안 탭을 닫지 마세요.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개 보냄',
+      one: '오디오 1개 보냄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => '보기';
+
+  @override
+  String get sendState_notSent => '보내지 못함';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name 파일을 보내지 못했습니다.';
+  }
 
   @override
   String get moveCategory_title => '분류 이동';
