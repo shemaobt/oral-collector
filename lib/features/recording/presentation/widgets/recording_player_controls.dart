@@ -19,9 +19,14 @@ final _discSlack =
     (RoundButton.minTouchTarget - RoundButtonSize.small.diameter) / 2;
 
 class RecordingPlayerControls extends ConsumerWidget {
-  const RecordingPlayerControls({super.key, required this.recordingId});
+  const RecordingPlayerControls({
+    super.key,
+    required this.recordingId,
+    this.length,
+  });
 
   final String recordingId;
+  final Duration? length;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,6 +47,7 @@ class RecordingPlayerControls extends ConsumerWidget {
               Expanded(
                 child: _WaveAndTime(
                   player: player,
+                  length: length,
                   onSeek: (position) {
                     player.pause();
                     notifier.seek(position);
@@ -91,9 +97,14 @@ class PlayPauseDisc extends StatelessWidget {
 }
 
 class _WaveAndTime extends StatelessWidget {
-  const _WaveAndTime({required this.player, required this.onSeek});
+  const _WaveAndTime({
+    required this.player,
+    required this.length,
+    required this.onSeek,
+  });
 
   final AudioPlayer player;
+  final Duration? length;
   final ValueChanged<Duration> onSeek;
 
   @override
@@ -111,15 +122,19 @@ class _WaveAndTime extends StatelessWidget {
           stream: player.positionStream,
           builder: (context, positionSnapshot) {
             final position = positionSnapshot.data ?? Duration.zero;
-            final widest =
-                '${formatClock(duration)} / ${formatClock(duration)}';
-            final current =
-                '${formatClock(position)} / ${formatClock(duration)}';
+            final length = this.length;
+            final widest = length != null
+                ? formatClock(length)
+                : '${formatClock(duration)} / ${formatClock(duration)}';
+            final current = length != null
+                ? widest
+                : '${formatClock(position)} / ${formatClock(duration)}';
             return LayoutBuilder(
               builder: (context, constraints) => Row(
                 children: [
                   Expanded(
                     child: SeekWave(
+                      flat: length != null,
                       position: position,
                       duration: duration,
                       onSeek: onSeek,

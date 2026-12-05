@@ -6,11 +6,14 @@
 /// nowhere, so it needs no router.
 library;
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
@@ -29,6 +32,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/parts_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/segment_card.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/trim_waveform.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
@@ -115,6 +120,7 @@ void main() {
   late LocalRecordingEntity recording;
 
   setUpAll(() async {
+    registerFallbackValue(Duration.zero);
     l10n = await AppLocalizations.delegate.load(const Locale('en'));
   });
 
@@ -185,6 +191,85 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     }
   }
+
+  testWidgets('a click on the wave plays from there, and «Divide at» divides '
+      'there', (tester) async {
+    final handle = tester.ensureSemantics();
+    when(() => player.playing).thenReturn(false);
+    when(() => player.seek(any())).thenAnswer((_) async {});
+    when(() => player.setVolume(any())).thenAnswer((_) async {});
+    when(() => player.play()).thenAnswer((_) async {});
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+      ),
+    );
+    final wave = tester.getRect(find.byType(TrimWaveform));
+
+    await tester.tapAt(wave.centerLeft + Offset(wave.width * 0.8, 0));
+    await tester.pump();
+    verify(() => player.seek(const Duration(seconds: 8))).called(1);
+    verify(() => player.play()).called(1);
+
+    await tester.tap(find.text(l10n.trim_divideAtTime('0:08')));
+    await tester.pump();
+
+    expect(
+      find.bySemanticsLabel(l10n.trim_divisionDrag('0:08')),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('while a part plays from its card, «Divide at» follows it and '
+      'dividing stops it', (tester) async {
+    final positions = StreamController<Duration>.broadcast();
+    addTearDown(positions.close);
+    when(() => player.positionStream).thenAnswer((_) => positions.stream);
+    when(() => player.playing).thenReturn(false);
+    when(() => player.seek(any())).thenAnswer((_) async {});
+    when(() => player.setVolume(any())).thenAnswer((_) async {});
+    when(() => player.play()).thenAnswer((_) async {});
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SegmentCard).first,
+        matching: find.byIcon(LucideIcons.play),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    positions.add(const Duration(seconds: 2));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text(l10n.trim_divideAtTime('0:02')), findsOneWidget);
+    clearInteractions(player);
+
+    await tester.tap(find.text(l10n.trim_divideAtTime('0:02')));
+    await tester.pump();
+    await tester.pump();
+
+    verify(() => player.pause()).called(1);
+    expect(
+      find.descendant(
+        of: find.byType(SegmentCard),
+        matching: find.byIcon(LucideIcons.pause),
+      ),
+      findsNothing,
+    );
+  });
 
   testWidgets('tapping save confirms then delegates to the notifier; a failed '
       'outcome shows the split-error snackbar', (tester) async {

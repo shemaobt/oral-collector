@@ -11,6 +11,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
@@ -31,6 +32,7 @@ import 'package:oral_collector/features/recording/presentation/widgets/scrolling
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/brush_number.dart';
+import 'package:oral_collector/shared/widgets/recording_clock.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -45,6 +47,51 @@ class _MutableRecordingSessionNotifier extends RecordingSessionNotifier {
 
   void setStateForTest(RecordingState newState) {
     state = newState;
+  }
+}
+
+class _RestartableNotifier extends _MutableRecordingSessionNotifier {
+  _RestartableNotifier(super.initial);
+
+  @override
+  Future<StorageCheck<PreStartSeverity>> checkStorageBeforeStart() async =>
+      const StorageCheck(
+        severity: PreStartSeverity.ok,
+        freeBytes: 1 << 40,
+        estimatedSeconds: 1 << 20,
+      );
+
+  @override
+  Future<bool> startRecording(
+    String genreId,
+    String subcategoryId, {
+    String? projectId,
+    String? genreName,
+    String? subcategoryName,
+    bool Function()? stillWanted,
+  }) async {
+    state = const RecordingState(isRecording: true);
+    return true;
+  }
+}
+
+class _RefusingNotifier extends _RestartableNotifier {
+  _RefusingNotifier(this._allowed) : super(const RecordingState());
+
+  final bool Function() _allowed;
+
+  @override
+  Future<bool> startRecording(
+    String genreId,
+    String subcategoryId, {
+    String? projectId,
+    String? genreName,
+    String? subcategoryName,
+    bool Function()? stillWanted,
+  }) async {
+    if (_allowed()) return super.startRecording(genreId, subcategoryId);
+    state = const RecordingState(microphoneRefused: true);
+    return false;
   }
 }
 
@@ -283,11 +330,14 @@ Widget _wrap({
   required RecordingState state,
   _MutableRecordingSessionNotifier? notifier,
   ValueChanged<RecordingResult>? onComplete,
+  bool onWeb = false,
+  bool startsAtOnce = false,
 }) {
   final notif = notifier ?? _MutableRecordingSessionNotifier(state);
   return ProviderScope(
     overrides: [
       recordingSessionNotifierProvider.overrideWith(() => notif),
+      isWebPlatformProvider.overrideWithValue(onWeb),
       inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
     ],
     child: MaterialApp(
@@ -304,6 +354,7 @@ Widget _wrap({
           genreId: 'g1',
           subcategoryId: 's1',
           onRecordingComplete: onComplete ?? (_) {},
+          startsAtOnce: startsAtOnce,
         ),
       ),
     ),
@@ -316,6 +367,173 @@ void main() {
   });
 
   group('a save that fails', _failedSaves);
+
+  testWidgets('in the browser «Record again» starts recording', (tester) async {
+    const failed = RecordingState(
+      finalizationErrorKind: FinalizationErrorKind.captureInterrupted,
+    );
+    await tester.pumpWidget(
+      _wrap(state: failed, notifier: _RestartableNotifier(failed), onWeb: true),
+    );
+
+    await tester.tap(find.text('Record again'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Pause'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a refused microphone says where to allow it, and «Retry» '
+      'records once allowed', (tester) async {
+    var allowed = false;
+    final notifier = _RefusingNotifier(() => allowed);
+    await tester.pumpWidget(
+      _wrap(state: const RecordingState(), notifier: notifier, onWeb: true),
+    );
+    notifier.setStateForTest(const RecordingState(microphoneRefused: true));
+    await tester.pump();
+
+    expect(
+      find.text("The browser didn't let us use the microphone."),
+      findsOne,
+    );
+    expect(
+      find.text('Allow the microphone in the padlock next to the address.'),
+      findsOne,
+    );
+    expect(find.text('Tap to Record'), findsNothing);
+    expect(find.text('Minimize'), findsNothing);
+    expect(find.byType(RecordingClock), findsNothing);
+    expect(find.bySemanticsLabel('Close'), findsOneWidget);
+    expect(
+      tester.getSemantics(
+        find.text("The browser didn't let us use the microphone."),
+      ),
+      isSemantics(
+        isLiveRegion: true,
+        label:
+            "The browser didn't let us use the microphone.\n"
+            'Allow the microphone in the padlock next to the address.',
+      ),
+    );
+
+    allowed = true;
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Pause'), findsOne);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final (name, shown) in const [
+    ('refused', RecordingState(microphoneRefused: true)),
+    (
+      'nothing kept',
+      RecordingState(
+        finalizationErrorKind: FinalizationErrorKind.captureInterrupted,
+      ),
+    ),
+  ]) {
+    testWidgets('on a narrow web window «Close» leaves the $name card', (
+      tester,
+    ) async {
+      final notifier = _MutableRecordingSessionNotifier(const RecordingState());
+      final router = GoRouter(
+        initialLocation: '/record',
+        routes: [
+          GoRoute(
+            path: '/record',
+            builder: (_, _) => Scaffold(
+              body: RecordingStep(
+                genreId: 'g1',
+                subcategoryId: 's1',
+                onRecordingComplete: (_) {},
+              ),
+            ),
+          ),
+          GoRoute(path: '/home', builder: (_, _) => const Text('home page')),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            recordingSessionNotifierProvider.overrideWith(() => notifier),
+            isWebPlatformProvider.overrideWithValue(true),
+            inputDeviceNotifierProvider.overrideWith(
+              _FakeInputDeviceNotifier.new,
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+          ),
+        ),
+      );
+      await tester.pump();
+      notifier.setStateForTest(shown);
+      await tester.pump();
+
+      await tester.tap(find.bySemanticsLabel('Close'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('home page'), findsOneWidget);
+      expect(notifier.state.microphoneRefused, isFalse);
+      expect(notifier.state.hasFinalizationError, isFalse);
+    });
+
+    testWidgets('on a wide web window the $name card has only the menu as its '
+        'way out', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final notifier = _MutableRecordingSessionNotifier(const RecordingState());
+      await tester.pumpWidget(
+        _wrap(state: const RecordingState(), notifier: notifier, onWeb: true),
+      );
+      await tester.pump();
+      notifier.setStateForTest(shown);
+      await tester.pump();
+
+      expect(find.bySemanticsLabel('Close'), findsNothing);
+      expect(find.byType(RecordingClock), findsNothing);
+    });
+  }
+
+  testWidgets('arriving to record shows a capture lost elsewhere before '
+      'starting another', (tester) async {
+    const lost = RecordingState(
+      finalizationErrorKind: FinalizationErrorKind.captureInterrupted,
+    );
+    await tester.pumpWidget(
+      _wrap(
+        state: lost,
+        notifier: _RestartableNotifier(lost),
+        onWeb: true,
+        startsAtOnce: true,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('No audio was kept.'), findsOneWidget);
+    expect(find.text('Pause'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a new visit to the screen does not show an old refusal', (
+    tester,
+  ) async {
+    const refused = RecordingState(microphoneRefused: true);
+    await tester.pumpWidget(_wrap(state: refused, onWeb: true));
+    await tester.pump();
+
+    expect(find.text('Retry'), findsNothing);
+    expect(find.text('Tap to Record'), findsOne);
+  });
 
   testWidgets('a tablet 1280 wide keeps the phone recording screen with '
       '«Minimize»', (tester) async {

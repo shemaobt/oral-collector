@@ -633,6 +633,17 @@
       }
     }
   },
+  "trim_keptOfTotal": "Keeps {kept} of {total}",
+  "@trim_keptOfTotal": {
+    "placeholders": {
+      "kept": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "trim_cutEnd": "End {time}",
   "@trim_cutEnd": {
     "placeholders": {
@@ -701,9 +712,34 @@
       }
     }
   },
+  "trim_partNumberOut": "Part {n} · taken out",
+  "@trim_partNumberOut": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divisionDrag": "Division at {time}. Drag to move it",
+  "@trim_divisionDrag": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "trim_divideTitle": "Where to divide?",
   "trim_divideHere": "Divide here · {time}",
   "@trim_divideHere": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trim_webWaveHint": "Click the wave to listen from there. Drag a division to change where it falls.",
+  "trim_divideAtTime": "Divide at {time}",
+  "@trim_divideAtTime": {
     "placeholders": {
       "time": {
         "type": "String"
@@ -1512,11 +1548,9 @@
   "recording_seeKept": "See To save",
   "recording_nothingKept": "No audio was kept.",
   "recording_recordAnew": "Record again",
-  "recording_finalizationFailed": "Couldn't save this recording",
+  "recording_micRefusedWeb": "The browser didn't let us use the microphone.",
+  "recording_micRefusedWebHint": "Allow the microphone in the padlock next to the address.",
   "recording_finalizationFailedBody": "We tried to recover the audio but no segments were available.",
-  "recording_finalizationFailedBodyNoAudio": "No audio came back from the recorder.",
-  "recording_finalizationFailedBodyDownload": "The audio was recorded but could not be read back.",
-  "recording_finalizationFailedBodyCaptureInterrupted": "Recording stopped before you pressed stop, so no audio was kept.",
   "recording_finalizationFailedBodyPipeline": "We couldn't finish processing this recording. It is kept in your unsaved recordings.",
   "recording_finalizationErrorBack": "Back",
   "recording_discardAndReturn": "Discard and return",
@@ -1727,7 +1761,6 @@
   "a11y_createProject": "Create project",
   "a11y_playAudio": "Play audio",
   "a11y_pauseAudio": "Pause audio",
-  "a11y_splitWaveform": "Split waveform. Tap to add split markers. Drag to reposition. Pinch to zoom. Long-press to remove.",
   "a11y_minimapScrubber": "Audio overview. Tap or drag to navigate to a position.",
   "a11y_tabLabel": "{label} tab",
   "@a11y_tabLabel": {

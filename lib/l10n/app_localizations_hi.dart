@@ -1256,6 +1256,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return '$total में से $kept बचा';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'अंत $time';
   }
@@ -1319,11 +1324,30 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'भाग $n · निकाला गया';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return '$time पर विभाजन। बदलने के लिए खींचें';
+  }
+
+  @override
   String get trim_divideTitle => 'कहाँ बाँटें?';
 
   @override
   String trim_divideHere(String time) {
     return 'यहाँ बाँटें · $time';
+  }
+
+  @override
+  String get trim_webWaveHint =>
+      'वहाँ से सुनने के लिए तरंग पर क्लिक करें। विभाजन की जगह बदलने के लिए उसे खींचें।';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return '$time पर बाँटें';
   }
 
   @override
@@ -2871,24 +2895,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_recordAnew => 'फिर से रिकॉर्ड करें';
 
   @override
-  String get recording_finalizationFailed =>
-      'इस रिकॉर्डिंग को सहेजा नहीं जा सका';
+  String get recording_micRefusedWeb =>
+      'ब्राउज़र ने माइक्रोफ़ोन इस्तेमाल नहीं करने दिया।';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'पते के पास बने ताले में माइक्रोफ़ोन की अनुमति दें।';
 
   @override
   String get recording_finalizationFailedBody =>
       'हमने ऑडियो पुनर्प्राप्त करने का प्रयास किया लेकिन कोई खंड उपलब्ध नहीं था।';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'रिकॉर्डर से कोई ऑडियो नहीं आया।';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'ऑडियो रिकॉर्ड हुआ, लेकिन उसे दोबारा पढ़ा नहीं जा सका।';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'आपके रोकने से पहले ही रिकॉर्डिंग रुक गई, इसलिए कोई ऑडियो सहेजा नहीं गया।';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
@@ -3323,10 +3339,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'ऑडियो रोकें';
-
-  @override
-  String get a11y_splitWaveform =>
-      'स्प्लिट वेवफ़ॉर्म। स्प्लिट मार्कर जोड़ने के लिए टैप करें। पुनः स्थान बदलने के लिए खींचें। ज़ूम के लिए पिंच करें। हटाने के लिए देर तक दबाएँ।';
 
   @override
   String get a11y_minimapScrubber =>

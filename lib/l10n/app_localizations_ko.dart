@@ -1198,6 +1198,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return '$total 중 $kept 남음';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return '끝 $time';
   }
@@ -1260,11 +1265,29 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return '$n부분 · 뺌';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return '$time에서 나눔. 끌어서 옮기세요';
+  }
+
+  @override
   String get trim_divideTitle => '어디서 나눌까요?';
 
   @override
   String trim_divideHere(String time) {
     return '여기서 나누기 · $time';
+  }
+
+  @override
+  String get trim_webWaveHint => '파형을 클릭하면 거기서부터 들립니다. 나눔선을 끌어 위치를 바꾸세요.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return '$time에서 나누기';
   }
 
   @override
@@ -2754,23 +2777,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_recordAnew => '다시 녹음';
 
   @override
-  String get recording_finalizationFailed => '이 녹음을 저장할 수 없습니다';
+  String get recording_micRefusedWeb => '브라우저에서 마이크 사용을 허용하지 않았습니다.';
+
+  @override
+  String get recording_micRefusedWebHint => '주소 옆의 자물쇠에서 마이크를 허용하세요.';
 
   @override
   String get recording_finalizationFailedBody =>
       '오디오 복구를 시도했지만 사용 가능한 구간이 없었습니다.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      '녹음기에서 오디오가 돌아오지 않았습니다.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      '오디오는 녹음되었지만 다시 읽을 수 없었습니다.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      '정지를 누르기 전에 녹음이 멈춰서 오디오가 저장되지 않았습니다.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
@@ -3183,10 +3197,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => '오디오 일시정지';
-
-  @override
-  String get a11y_splitWaveform =>
-      '분할 파형. 탭하여 분할 마커를 추가하세요. 드래그하여 위치를 바꾸고, 핀치하여 확대하며, 길게 눌러 제거합니다.';
 
   @override
   String get a11y_minimapScrubber => '오디오 개요. 탭하거나 드래그하여 원하는 위치로 이동합니다.';

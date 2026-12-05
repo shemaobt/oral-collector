@@ -11,9 +11,12 @@ import 'package:oral_collector/features/admin/presentation/admin_dashboard_scree
 import 'package:oral_collector/features/admin/presentation/widgets/cleaning_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/overview_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/projects_section.dart';
+import 'package:oral_collector/features/sync/data/providers.dart';
+import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_tile.dart';
 import 'package:oral_collector/shared/widgets/clay_bar.dart';
 import 'package:oral_collector/shared/widgets/updating_line.dart';
 
@@ -31,10 +34,22 @@ class _OfflineSync extends OnlineSync {
   void disconnect() => state = state.copyWith(isOnline: false);
 }
 
+class _Network implements ConnectivityService {
+  bool online = true;
+
+  @override
+  Future<bool> get isOnline async => online;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected in test');
+}
+
 Future<void> _open(
   WidgetTester tester,
   FakeAdminData data, {
   SyncNotifier Function() sync = OnlineSync.new,
+  _Network? network,
 }) async {
   tester.view.physicalSize = kPhoneSize;
   tester.view.devicePixelRatio = 1;
@@ -45,6 +60,7 @@ Future<void> _open(
         authNotifierProvider.overrideWith(PlatformAdmin.new),
         syncNotifierProvider.overrideWith(sync),
         adminRepositoryProvider.overrideWithValue(data),
+        connectivityServiceProvider.overrideWithValue(network ?? _Network()),
       ],
       child: MaterialApp(
         theme: AppTheme.lightTheme,
@@ -108,6 +124,11 @@ void main() {
     expect(find.bySemanticsLabel('Loading'), findsOneWidget);
     expect(find.byType(ClayBar), findsNWidgets(8));
     expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(
+      tester.getTopLeft(find.byType(ClayBar).first).dx -
+          tester.getTopLeft(find.byType(AppTile).first).dx,
+      14,
+    );
 
     data.hold!.complete();
     await tester.pumpAndSettle();
@@ -119,6 +140,7 @@ void main() {
     final recordings = block('226 recordings');
     final users = block('18 active people');
     final hours = block('17 hours and 45 minutes recorded in total');
+    expect(tester.getTopLeft(find.text('projects')).dx - projects.left, 14);
     expect(languages.top, projects.top);
     expect(languages.left, projects.right + 12);
     expect(recordings.top, projects.bottom + 12);
@@ -126,6 +148,56 @@ void main() {
     expect(hours.top, recordings.bottom + 12);
     expect(hours.left, projects.left);
     expect(hours.right, languages.right);
+  });
+
+  testWidgets('numbers that failed on the first load read a dash, never a '
+      'zero, until they are asked again', (tester) async {
+    final data = FakeAdminData(failing: {#stats});
+    await _open(tester, data);
+
+    expect(find.text('—'), findsNWidgets(5));
+    expect(find.text('projects'), findsOneWidget);
+    expect(find.bySemanticsLabel('Loading'), findsNothing);
+    expect(find.bySemanticsLabel('0 projects'), findsNothing);
+
+    data.hold = Completer<void>();
+    await tester.fling(
+      find.byType(OverviewSection),
+      const Offset(0, 400),
+      1000,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('requests that fail because the internet just dropped say '
+      'nothing, even before the app has heard of it', (tester) async {
+    final failing = <Symbol>{};
+    final data = FakeAdminData(failing: failing);
+    final network = _Network();
+    await _open(tester, data, network: network);
+
+    data.hold = Completer<void>();
+    await tester.fling(
+      find.byType(OverviewSection),
+      const Offset(0, 400),
+      1000,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    network.online = false;
+    failing.addAll({#stats, #projects, #cleaning});
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Pull to try again'), findsNothing);
   });
 
   testWidgets('totals the server does not send read zero', (tester) async {
@@ -174,6 +246,8 @@ void main() {
 
     expect(find.text(_offline), findsOneWidget);
     expect(find.bySemanticsLabel('0 projects'), findsNothing);
+    expect(find.text('—'), findsNWidgets(5));
+    expect(find.bySemanticsLabel('Loading'), findsNothing);
     await _pull(tester);
     expect(data.asked, isEmpty);
 

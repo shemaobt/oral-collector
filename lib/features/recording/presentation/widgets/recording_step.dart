@@ -20,6 +20,7 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/recording_clock.dart';
+import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/status_banner.dart';
 import '../../data/services/storage_guard.dart';
 import '../notifiers/input_device_notifier.dart';
@@ -63,8 +64,13 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     WidgetsBinding.instance.addObserver(this);
     Future.microtask(() {
       if (!mounted) return;
+      ref
+          .read(recordingSessionNotifierProvider.notifier)
+          .forgetMicrophoneRefusal();
       ref.read(inputDeviceNotifierProvider.notifier).refresh();
-      if (widget.startsAtOnce && ModalRoute.isCurrentOf(context) != false) {
+      if (widget.startsAtOnce &&
+          !ref.read(recordingSessionNotifierProvider).hasFinalizationError &&
+          ModalRoute.isCurrentOf(context) != false) {
         _startOnce();
       }
     });
@@ -297,6 +303,12 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     await notifier.cancelPendingResume();
   }
 
+  void _recordAgain(RecordingSessionNotifier notifier) {
+    notifier.dismissFinalizationError();
+    if (!ref.read(isWebPlatformProvider)) return;
+    _startOnce();
+  }
+
   void _onAutoStopped(RecordingState? prev, RecordingState next) {
     final result = next.autoStoppedResult;
     if (result == null) return;
@@ -343,15 +355,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         child: ColoredBox(
           color: colors.background,
           child: SafeArea(
-            child: hasError
-                ? FinalizingOverlay(
-                    errorKind: recState.finalizationErrorKind!,
-                    onDiscard: notifier.dismissFinalizationError,
-                    onSeeKept: () {
-                      notifier.dismissFinalizationError();
-                      unawaited(ParaSalvarSheet.show(context));
-                    },
-                  )
+            child: hasError || recState.microphoneRefused
+                ? _buildNotice(notifier, recState)
                 : showsLive && wide
                 ? _buildWideLive(colors, notifier, recState, l10n)
                 : showsLive
@@ -400,6 +405,59 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildNotice(
+    RecordingSessionNotifier notifier,
+    RecordingState recState,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final kind = recState.finalizationErrorKind;
+    final card = kind == null
+        ? RecordingNotice(
+            sign: Sign.micOff,
+            text: l10n.recording_micRefusedWeb,
+            hint: l10n.recording_micRefusedWebHint,
+            actionLabel: l10n.common_retry,
+            actionSign: Sign.again,
+            onAction: () => _handleRecordTap(notifier, recState),
+          )
+        : FinalizingOverlay(
+            errorKind: kind,
+            onDiscard: () => _recordAgain(notifier),
+            onSeeKept: () {
+              notifier.dismissFinalizationError();
+              unawaited(ParaSalvarSheet.show(context));
+            },
+          );
+    final narrowWeb =
+        ref.watch(isWebPlatformProvider) &&
+        MediaQuery.sizeOf(context).width < AppShell.wideBreakpoint;
+    if (!narrowWeb) return card;
+    return Column(
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(SpacingScale.s16, 6, 0, 0),
+            child: RoundButton.sign(
+              sign: Sign.plus,
+              size: RoundButtonSize.small,
+              turns: 0.125,
+              tone: RoundButtonTone.resting,
+              semanticLabel: l10n.common_close,
+              onPressed: () {
+                notifier
+                  ..dismissFinalizationError()
+                  ..forgetMicrophoneRefusal();
+                context.go('/home');
+              },
+            ),
+          ),
+        ),
+        Expanded(child: card),
+      ],
     );
   }
 

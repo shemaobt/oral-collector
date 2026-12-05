@@ -1254,6 +1254,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'Keeps $kept of $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'End $time';
   }
@@ -1318,11 +1323,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'Part $n · taken out';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'Division at $time. Drag to move it';
+  }
+
+  @override
   String get trim_divideTitle => 'Where to divide?';
 
   @override
   String trim_divideHere(String time) {
     return 'Divide here · $time';
+  }
+
+  @override
+  String get trim_webWaveHint =>
+      'Click the wave to listen from there. Drag a division to change where it falls.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return 'Divide at $time';
   }
 
   @override
@@ -2873,23 +2897,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_recordAnew => 'Record again';
 
   @override
-  String get recording_finalizationFailed => 'Couldn\'t save this recording';
+  String get recording_micRefusedWeb =>
+      'The browser didn\'t let us use the microphone.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Allow the microphone in the padlock next to the address.';
 
   @override
   String get recording_finalizationFailedBody =>
       'We tried to recover the audio but no segments were available.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'No audio came back from the recorder.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'The audio was recorded but could not be read back.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'Recording stopped before you pressed stop, so no audio was kept.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
@@ -3324,10 +3341,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'Pause audio';
-
-  @override
-  String get a11y_splitWaveform =>
-      'Split waveform. Tap to add split markers. Drag to reposition. Pinch to zoom. Long-press to remove.';
 
   @override
   String get a11y_minimapScrubber =>

@@ -2216,6 +2216,12 @@ abstract class AppLocalizations {
   /// **'Keeps {time}'**
   String trim_cutKeeps(String time);
 
+  /// No description provided for @trim_keptOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps {kept} of {total}'**
+  String trim_keptOfTotal(String kept, String total);
+
   /// No description provided for @trim_cutEnd.
   ///
   /// In en, this message translates to:
@@ -2312,6 +2318,18 @@ abstract class AppLocalizations {
   /// **'Part {n}'**
   String trim_partNumber(int n);
 
+  /// No description provided for @trim_partNumberOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {n} · taken out'**
+  String trim_partNumberOut(int n);
+
+  /// No description provided for @trim_divisionDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Division at {time}. Drag to move it'**
+  String trim_divisionDrag(String time);
+
   /// No description provided for @trim_divideTitle.
   ///
   /// In en, this message translates to:
@@ -2323,6 +2341,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Divide here · {time}'**
   String trim_divideHere(String time);
+
+  /// No description provided for @trim_webWaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the wave to listen from there. Drag a division to change where it falls.'**
+  String get trim_webWaveHint;
+
+  /// No description provided for @trim_divideAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide at {time}'**
+  String trim_divideAtTime(String time);
 
   /// No description provided for @trim_divisionCount.
   ///
@@ -4706,35 +4736,23 @@ abstract class AppLocalizations {
   /// **'Record again'**
   String get recording_recordAnew;
 
-  /// No description provided for @recording_finalizationFailed.
+  /// No description provided for @recording_micRefusedWeb.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t save this recording'**
-  String get recording_finalizationFailed;
+  /// **'The browser didn\'t let us use the microphone.'**
+  String get recording_micRefusedWeb;
+
+  /// No description provided for @recording_micRefusedWebHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone in the padlock next to the address.'**
+  String get recording_micRefusedWebHint;
 
   /// No description provided for @recording_finalizationFailedBody.
   ///
   /// In en, this message translates to:
   /// **'We tried to recover the audio but no segments were available.'**
   String get recording_finalizationFailedBody;
-
-  /// No description provided for @recording_finalizationFailedBodyNoAudio.
-  ///
-  /// In en, this message translates to:
-  /// **'No audio came back from the recorder.'**
-  String get recording_finalizationFailedBodyNoAudio;
-
-  /// No description provided for @recording_finalizationFailedBodyDownload.
-  ///
-  /// In en, this message translates to:
-  /// **'The audio was recorded but could not be read back.'**
-  String get recording_finalizationFailedBodyDownload;
-
-  /// No description provided for @recording_finalizationFailedBodyCaptureInterrupted.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording stopped before you pressed stop, so no audio was kept.'**
-  String get recording_finalizationFailedBodyCaptureInterrupted;
 
   /// No description provided for @recording_finalizationFailedBodyPipeline.
   ///
@@ -5467,12 +5485,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause audio'**
   String get a11y_pauseAudio;
-
-  /// No description provided for @a11y_splitWaveform.
-  ///
-  /// In en, this message translates to:
-  /// **'Split waveform. Tap to add split markers. Drag to reposition. Pinch to zoom. Long-press to remove.'**
-  String get a11y_splitWaveform;
 
   /// No description provided for @a11y_minimapScrubber.
   ///

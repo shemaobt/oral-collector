@@ -15,6 +15,7 @@ import '../../../shared/widgets/status_banner.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
+import '../../sync/data/providers.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/admin_notifier.dart';
 import 'notifiers/admin_state.dart';
@@ -70,8 +71,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     await ref.read(adminNotifierProvider.notifier).fetchAll();
   }
 
-  void _sayFailed(Set<AdminPart> parts) {
-    if (!ref.read(syncNotifierProvider).isOnline) return;
+  Future<void> _sayFailed(Set<AdminPart> parts) async {
+    if (parts.isEmpty) return;
+    final reachable = await ref.read(connectivityServiceProvider).isOnline;
+    if (!mounted || !reachable || !ref.read(syncNotifierProvider).isOnline) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     for (final part in parts) {
       showQuickNotice(
@@ -150,7 +155,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     text: l10n.admin_offline,
                     margin: const EdgeInsets.only(bottom: SpacingScale.s12),
                   ),
-                OverviewSection(stats: adminState.stats),
+                OverviewSection(
+                  stats: adminState.stats,
+                  unknown:
+                      !adminState.isLoading &&
+                      (isOffline ||
+                          adminState.failedParts.contains(AdminPart.stats)),
+                ),
               ],
             ),
             _Section.projects => ProjectsSection(
