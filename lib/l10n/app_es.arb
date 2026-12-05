@@ -1123,7 +1123,7 @@
   "import_keepTabOpen": "No cierres la pestaña mientras se envía.",
   "import_sentCount": "{count, plural, =1{1 audio enviado} other{{count} audios enviados}}",
   "import_view": "Ver",
-  "import_notSent": "No enviado",
+  "import_notSent": "No enviada",
   "import_notSentName": "{name} no se envió.",
   "recording_resumePromptTitle": "Reanudar subida interrumpida",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) no terminó de subirse. Continúa desde donde se detuvo.",
