@@ -885,6 +885,28 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_replaceAudio => 'Ganti audio';
 
   @override
+  String get recording_menuDownloadAudio => 'Unduh audio';
+
+  @override
+  String get recording_menuReplaceAudio => 'Ganti audio';
+
+  @override
+  String get recording_menuMarkCleaning => 'Tandai untuk dibersihkan';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'Hapus tanda pembersihan';
+
+  @override
+  String get recording_downloadingAudio => 'Mengunduh audio';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'Perlu internet untuk mengunduh audio.';
+
+  @override
+  String get recording_markedForCleaning => 'Ditandai untuk dibersihkan';
+
+  @override
   String get recording_replaceTitle => 'Ganti audio?';
 
   @override

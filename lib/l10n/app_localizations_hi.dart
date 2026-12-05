@@ -892,6 +892,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_replaceAudio => 'ऑडियो बदलें';
 
   @override
+  String get recording_menuDownloadAudio => 'ऑडियो डाउनलोड करें';
+
+  @override
+  String get recording_menuReplaceAudio => 'ऑडियो बदलें';
+
+  @override
+  String get recording_menuMarkCleaning => 'सफ़ाई के लिए चिह्नित करें';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'सफ़ाई का चिह्न हटाएँ';
+
+  @override
+  String get recording_downloadingAudio => 'ऑडियो डाउनलोड हो रहा है';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'ऑडियो डाउनलोड करने के लिए इंटरनेट चाहिए।';
+
+  @override
+  String get recording_markedForCleaning => 'सफ़ाई के लिए चिह्नित';
+
+  @override
   String get recording_replaceTitle => 'ऑडियो बदलें?';
 
   @override
