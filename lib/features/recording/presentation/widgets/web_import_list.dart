@@ -48,6 +48,8 @@ class WebImportList extends StatelessWidget {
   final bool sending;
   final int percent;
 
+  bool get _allSent => entries.every((e) => sentEntryIds.contains(e.id));
+
   ImportSendState _stateOf(FileImportEntry entry) {
     if (sentEntryIds.contains(entry.id)) return ImportSendState.sent;
     final current = entries.firstWhere((e) => !sentEntryIds.contains(e.id));
@@ -59,7 +61,7 @@ class WebImportList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final Widget list = sending
+    final Widget list = sending || _allSent
         ? WebImportSending(
             entries: entries,
             stateOf: _stateOf,

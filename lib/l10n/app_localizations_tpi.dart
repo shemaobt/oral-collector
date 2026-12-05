@@ -1697,6 +1697,20 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_keepTabOpen => 'No ken pasim tab taim em i salim.';
 
   @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count odio i go pinis',
+      one: '1 odio i go pinis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Lukim';
+
+  @override
   String get moveCategory_title => 'Muvim Kategori';
 
   @override

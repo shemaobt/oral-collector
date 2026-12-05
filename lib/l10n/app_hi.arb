@@ -1122,6 +1122,8 @@
   "import_sameForAll": "सभी के लिए वही शैली और कथावाचक",
   "import_queued": "कतार में",
   "import_keepTabOpen": "भेजते समय टैब बंद न करें।",
+  "import_sentCount": "{count, plural, =1{1 ऑडियो भेजा गया} other{{count} ऑडियो भेजे गए}}",
+  "import_view": "देखें",
   "recording_resumePromptTitle": "रुका हुआ अपलोड फिर से शुरू करें",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) का अपलोड पूरा नहीं हुआ। जहाँ रुका था वहीं से जारी रखें।",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) का अपलोड पूरा नहीं हुआ। जारी रखने के लिए वही फ़ाइल फिर से चुनें।",

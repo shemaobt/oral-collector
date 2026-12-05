@@ -1713,6 +1713,20 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_keepTabOpen => 'Usifunge kichupo wakati wa kutuma.';
 
   @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauti $count zimetumwa',
+      one: 'Sauti 1 imetumwa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Ona';
+
+  @override
   String get moveCategory_title => 'Hamisha Kategoria';
 
   @override

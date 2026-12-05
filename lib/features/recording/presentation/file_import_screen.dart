@@ -517,18 +517,27 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         return;
       }
 
-      if (!onWeb) {
-        unawaited(sync.processQueue());
-        final firstId = _recordingIds[entries.first.id];
+      unawaited(recordings.fetchRecordings());
+      if (onWeb) {
+        _setSaving(false);
         notice.show(
-          l10n.import_importedCount(entries.length),
+          l10n.import_sentCount(entries.length),
           action: QuickNoticeAction(
-            l10n.recording_completeFicha,
-            () => router.push('/recording/$firstId'),
+            l10n.import_view,
+            () => router.go('/recordings'),
           ),
         );
+        return;
       }
-      unawaited(recordings.fetchRecordings());
+      unawaited(sync.processQueue());
+      final firstId = _recordingIds[entries.first.id];
+      notice.show(
+        l10n.import_importedCount(entries.length),
+        action: QuickNoticeAction(
+          l10n.recording_completeFicha,
+          () => router.push('/recording/$firstId'),
+        ),
+      );
       if (mounted) popOrGo(context, '/recordings');
     };
     return run;

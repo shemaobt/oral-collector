@@ -1648,6 +1648,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_keepTabOpen => '보내는 동안 탭을 닫지 마세요.';
 
   @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개 보냄',
+      one: '오디오 1개 보냄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => '보기';
+
+  @override
   String get moveCategory_title => '분류 이동';
 
   @override

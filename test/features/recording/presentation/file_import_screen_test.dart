@@ -645,6 +645,11 @@ void main() {
       await tester.tap(button);
     }
 
+    Future<void> sendAll(WidgetTester tester, int count) async {
+      await send(tester, count);
+      await waitFor(tester, l10nEn.import_sentCount(count));
+    }
+
     Future<void> press(WidgetTester tester, Finder target) async {
       await tester.ensureVisible(target);
       await tester.pumpAndSettle();
@@ -718,8 +723,7 @@ void main() {
       await open(tester, l10nEn.import_genreField, 0);
       await chooseNarrative(tester);
 
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
 
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
       expect(uploader.sent.map((m) => [m.genreId, m.subcategoryId]), [
@@ -771,8 +775,7 @@ void main() {
         fieldReads(tester, l10nEn.import_genreField, 0),
         l10nEn.import_chooseLater,
       );
-      await send(tester, 1);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 1);
       expect(
         [uploader.sent.single.genreId, uploader.sent.single.subcategoryId],
         ['unclassified', 'unclassified'],
@@ -826,8 +829,7 @@ void main() {
         fieldReads(tester, l10nEn.import_speechField, 0),
         l10nEn.register_casual,
       );
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
       expect(uploader.sent.map((m) => m.registerId), ['casual', null]);
     });
 
@@ -849,8 +851,7 @@ void main() {
 
       expect(fieldReads(tester, l10nEn.import_toldByField, 0), 'Dona Iraci');
       expect(fieldReads(tester, l10nEn.import_toldByField, 1), 'Dona Teresa');
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
       expect(uploader.sent.map((m) => m.storytellerId), ['iraci', 'teresa']);
     });
 
@@ -887,8 +888,7 @@ void main() {
       await press(tester, find.text(l10nEn.import_sameForAll));
       await chooseNarrative(tester);
       await press(tester, find.text('Dona Iraci'));
-      await send(tester, 3);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 3);
 
       expect(
         uploader.sent.map((m) => [m.genreId, m.subcategoryId, m.storytellerId]),
@@ -917,8 +917,7 @@ void main() {
         await press(tester, find.text(l10nEn.import_sameForAll));
         await press(tester, find.text(l10nEn.import_chooseLater).last);
         await press(tester, find.text('Dona Iraci'));
-        await send(tester, 2);
-        await waitFor(tester, 'list');
+        await sendAll(tester, 2);
 
         expect(
           uploader.sent.map(
@@ -1015,8 +1014,7 @@ void main() {
         fieldReads(tester, l10nEn.import_genreField, 0),
         l10nEn.import_chooseLater,
       );
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
       expect(uploader.sent.map((m) => [m.title, m.storytellerId]), [
         ['relato-aldeia', null],
         ['cantiga', 'iraci'],
@@ -1074,8 +1072,7 @@ void main() {
         fieldReads(tester, l10nEn.import_toldByField, 0),
         l10nEn.import_chooseLater,
       );
-      await send(tester, 1);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 1);
       expect(uploader.sent.single.storytellerId, null);
     });
 
@@ -1091,8 +1088,7 @@ void main() {
       await chooseNarrative(tester);
       await press(tester, later());
 
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
       expect(uploader.sent.map((m) => [m.genreId, m.storytellerId]), [
         ['narrative', null],
         ['narrative', null],
@@ -1201,8 +1197,14 @@ void main() {
       expect(queued, findsNothing);
 
       second.complete();
-      await waitFor(tester, 'list');
+      await waitFor(tester, l10nEn.import_sentCount(2));
+      expect(find.bySemanticsLabel(l10nEn.sendState_sent), findsNWidgets(2));
+      expect(find.text(l10nEn.import_keepTabOpen), findsNothing);
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
+
+      await tester.tap(find.text(l10nEn.import_view));
+      await tester.pumpAndSettle();
+      expect(find.text('list'), findsOneWidget);
     });
   });
 }

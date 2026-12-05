@@ -1711,6 +1711,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_keepTabOpen => 'भेजते समय टैब बंद न करें।';
 
   @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो भेजे गए',
+      one: '1 ऑडियो भेजा गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'देखें';
+
+  @override
   String get moveCategory_title => 'श्रेणी बदलें';
 
   @override

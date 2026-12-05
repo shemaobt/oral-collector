@@ -2744,6 +2744,18 @@ abstract class AppLocalizations {
   /// **'Don\'t close the tab while sending.'**
   String get import_keepTabOpen;
 
+  /// No description provided for @import_sentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 audio sent} other{{count} audios sent}}'**
+  String import_sentCount(int count);
+
+  /// No description provided for @import_view.
+  ///
+  /// In en, this message translates to:
+  /// **'See'**
+  String get import_view;
+
   /// No description provided for @moveCategory_title.
   ///
   /// In en, this message translates to:

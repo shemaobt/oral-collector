@@ -1711,6 +1711,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_keepTabOpen => 'Don\'t close the tab while sending.';
 
   @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios sent',
+      one: '1 audio sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'See';
+
+  @override
   String get moveCategory_title => 'Move Category';
 
   @override
