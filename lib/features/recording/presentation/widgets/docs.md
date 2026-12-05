@@ -255,7 +255,8 @@ Path: @/lib/features/recording/presentation/widgets
   the kind by what «Para salvar» lists.** `finalizationFailed` means listed;
   the screen leads there. `dismissFinalizationError` deletes no audio. Every
   other kind kept no audio and offers to record again; in the browser that
-  starts the next recording at once.
+  starts the next recording at once. In the
+  browser the menu leaves that card, and a narrow window adds «Close».
 - **The player bar is not the owner of playback state.** The
   `AudioPlayer` lives in `RecordingPlayerNotifier` (an
   `AutoDisposeFamilyNotifier` keyed by recording id). ENG-69 was the

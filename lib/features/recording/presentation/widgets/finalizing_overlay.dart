@@ -81,7 +81,7 @@ class RecordingNotice extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(SpacingScale.s16),
         child: SizedBox(
-          width: double.infinity,
+          width: 334,
           child: AppTile(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
             child: Column(

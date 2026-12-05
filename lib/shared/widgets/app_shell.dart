@@ -141,13 +141,19 @@ class _AppShellState extends ConsumerState<AppShell> {
   Future<void> _navigateToTab(TabItem tab) async {
     final state = ref.read(recordingSessionNotifierProvider);
     final l10n = AppLocalizations.of(context);
-    if (state.isFinalizing || state.hasFinalizationError) {
+    final web = ref.read(isWebPlatformProvider);
+    if (state.isFinalizing || (state.hasFinalizationError && !web)) {
       showQuickNotice(
         context,
         l10n.recording_savingPleaseWait,
         sign: Sign.info,
       );
       return;
+    }
+    if (state.hasFinalizationError && _onRecordingScreen(context)) {
+      ref
+          .read(recordingSessionNotifierProvider.notifier)
+          .dismissFinalizationError();
     }
 
     final pendingResult = ref.read(pendingRecordingDecisionProvider);
