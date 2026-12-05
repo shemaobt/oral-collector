@@ -3012,6 +3012,23 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String storyteller_recordingsDoor(String name) {
+    return 'Enregistrements de $name';
+  }
+
+  @override
+  String storyteller_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements',
+      one: '1 enregistrement',
+      zero: 'Aucun enregistrement pour l\'instant',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get storyteller_delete => 'Supprimer le narrateur';
 
   @override

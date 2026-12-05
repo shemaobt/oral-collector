@@ -853,6 +853,8 @@
   "storyteller_createRequiresConnection": "Kuunda msimulizi kunahitaji muunganisho wa intaneti.",
   "storyteller_deleteTitle": "Futa msimulizi?",
   "storyteller_deleteMessage": "Rekodi za {name} zitabaki bila msimulizi.",
+  "storyteller_recordingsDoor": "Rekodi za {name}",
+  "storyteller_recordingCount": "{count, plural, =0{Bado hakuna rekodi} =1{rekodi 1} other{rekodi {count}}}",
   "storyteller_delete": "Futa msimulizi",
   "storyteller_deleted": "Msimulizi amefutwa",
   "storyteller_deleteFailed": "Imeshindwa kufuta. Jaribu tena.",

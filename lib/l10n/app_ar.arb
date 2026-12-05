@@ -853,6 +853,8 @@
   "storyteller_createRequiresConnection": "يتطلب إنشاء راوٍ اتصالًا بالإنترنت.",
   "storyteller_deleteTitle": "حذف الراوي؟",
   "storyteller_deleteMessage": "ستبقى تسجيلات {name} بلا راوٍ.",
+  "storyteller_recordingsDoor": "تسجيلات {name}",
+  "storyteller_recordingCount": "{count, plural, =0{لا توجد تسجيلات بعد} =1{تسجيل واحد} =2{تسجيلان} few{{count} تسجيلات} many{{count} تسجيلًا} other{{count} تسجيل}}",
   "storyteller_delete": "حذف الراوي",
   "storyteller_deleted": "تم حذف الراوي",
   "storyteller_deleteFailed": "تعذّر الحذف. حاول مرة أخرى.",

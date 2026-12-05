@@ -900,6 +900,8 @@
   "storyteller_createRequiresConnection": "Criar um narrador requer conexão com a internet.",
   "storyteller_deleteTitle": "Excluir narrador?",
   "storyteller_deleteMessage": "As gravações de {name} ficam sem narrador.",
+  "storyteller_recordingsDoor": "Gravações de {name}",
+  "storyteller_recordingCount": "{count, plural, =0{Nenhuma gravação ainda} =1{1 gravação} other{{count} gravações}}",
   "storyteller_delete": "Excluir narrador",
   "storyteller_deleted": "Narrador excluído",
   "storyteller_deleteFailed": "Não deu para excluir. Tente de novo.",

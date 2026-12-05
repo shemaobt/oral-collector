@@ -853,6 +853,8 @@
   "storyteller_createRequiresConnection": "화자를 생성하려면 인터넷 연결이 필요합니다.",
   "storyteller_deleteTitle": "화자를 삭제하시겠습니까?",
   "storyteller_deleteMessage": "{name}의 녹음은 화자 없이 남습니다.",
+  "storyteller_recordingsDoor": "{name}의 녹음",
+  "storyteller_recordingCount": "{count, plural, =0{아직 녹음이 없습니다} =1{녹음 1개} other{녹음 {count}개}}",
   "storyteller_delete": "화자 삭제",
   "storyteller_deleted": "화자를 삭제했습니다",
   "storyteller_deleteFailed": "삭제하지 못했습니다. 다시 시도해 주세요.",

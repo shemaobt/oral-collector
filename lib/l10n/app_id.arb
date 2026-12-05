@@ -853,6 +853,8 @@
   "storyteller_createRequiresConnection": "Membuat pencerita memerlukan koneksi internet.",
   "storyteller_deleteTitle": "Hapus pencerita?",
   "storyteller_deleteMessage": "Rekaman {name} menjadi tanpa pencerita.",
+  "storyteller_recordingsDoor": "Rekaman {name}",
+  "storyteller_recordingCount": "{count, plural, =0{Belum ada rekaman} =1{1 rekaman} other{{count} rekaman}}",
   "storyteller_delete": "Hapus pencerita",
   "storyteller_deleted": "Pencerita dihapus",
   "storyteller_deleteFailed": "Tidak bisa menghapus. Coba lagi.",

@@ -3006,6 +3006,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String storyteller_recordingsDoor(String name) {
+    return 'تسجيلات $name';
+  }
+
+  @override
+  String storyteller_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تسجيل',
+      many: '$count تسجيلًا',
+      few: '$count تسجيلات',
+      two: 'تسجيلان',
+      one: 'تسجيل واحد',
+      zero: 'لا توجد تسجيلات بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get storyteller_delete => 'حذف الراوي';
 
   @override
