@@ -6,6 +6,8 @@ import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../recording/data/providers.dart';
+import '../../../recording/presentation/notifiers/recording_session_notifier.dart'
+    show isWebPlatformProvider;
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/local_storyteller_repository.dart';
@@ -29,6 +31,8 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   // a reconnect listener and both fire on the same connectivity flip.
   // We don't want two API hits for that. Project switches bypass.
   String? _inflightProjectId;
+
+  final _savedOnWeb = <Storyteller>[];
 
   @override
   ProjectStorytellersState build() {
@@ -56,8 +60,10 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       }
 
       try {
+        final savedBefore = _savedOnWeb.length;
         final items = await _api.listByProject(projectId);
         await _local.upsertAll(items, projectId);
+        await _keepSavedSince(savedBefore, projectId);
         final merged = await _local.getByProject(projectId, _userId);
         if (state.projectId != projectId) return;
         state = state.copyWith(storytellers: merged, isLoading: false);
@@ -68,6 +74,13 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       }
     } finally {
       _inflightProjectId = null;
+    }
+  }
+
+  Future<void> _keepSavedSince(int count, String projectId) async {
+    for (final saved in _savedOnWeb.skip(count).toList()) {
+      if (saved.projectId != projectId) continue;
+      await _local.insertLocal(saved, syncStatus: 'synced');
     }
   }
 
@@ -82,24 +95,42 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   }) async {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
-      final localId = _newLocalStorytellerId();
-      final local = Storyteller(
-        id: localId,
-        projectId: projectId,
-        name: name,
-        sex: sex,
-        age: age,
-        location: location,
-        dialect: dialect,
-        externalAcceptanceConfirmed: externalAcceptanceConfirmed,
-        createdAt: DateTime.now(),
-        createdByUserId: _userId,
+      final onWeb = ref.read(isWebPlatformProvider);
+      final created = onWeb
+          ? await _api.create(
+              projectId: projectId,
+              name: name,
+              sex: sex,
+              age: age,
+              location: location,
+              dialect: dialect,
+              externalAcceptanceConfirmed: externalAcceptanceConfirmed,
+            )
+          : Storyteller(
+              id: _newLocalStorytellerId(),
+              projectId: projectId,
+              name: name,
+              sex: sex,
+              age: age,
+              location: location,
+              dialect: dialect,
+              externalAcceptanceConfirmed: externalAcceptanceConfirmed,
+              createdAt: DateTime.now(),
+              createdByUserId: _userId,
+            );
+      if (onWeb) _savedOnWeb.add(created);
+      await _local.insertLocal(created, syncStatus: onWeb ? 'synced' : 'local');
+      final next = [
+        ...state.storytellers.where((s) => s.id != created.id),
+        created,
+      ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      final shown = state.projectId == null || state.projectId == projectId;
+      state = state.copyWith(
+        storytellers: shown ? next : null,
+        isMutating: false,
+        clearError: true,
       );
-      await _local.insertLocal(local, syncStatus: 'local');
-      final next = [...state.storytellers, local]
-        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-      state = state.copyWith(storytellers: next, isMutating: false);
-      return local;
+      return created;
     } on Exception catch (e, st) {
       _reportUnexpected(e, st);
       state = state.copyWith(isMutating: false, error: e);

@@ -1728,6 +1728,16 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Imekamilika';
+
+  @override
+  String get import_withoutGenre =>
+      'Bila aina, sauti inaingia kama «Haijainishwa».';
+
+  @override
+  String get import_sameForAll => 'Aina na msimulizi sawa kwa zote';
+
+  @override
   String get moveCategory_title => 'Hamisha Kategoria';
 
   @override
@@ -1803,8 +1813,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_adminDashboard => 'Dashibodi ya Msimamizi';
 
   @override
-  String get profile_adminSubtitle =>
-      'Takwimu za mfumo, miradi na usimamizi wa aina';
+  String get profile_adminSubtitle => 'Miradi na usafishaji';
 
   @override
   String get profile_account => 'Akaunti';
@@ -1978,7 +1987,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_accept => 'Kubali';
 
   @override
-  String get admin_title => 'Dashibodi ya Msimamizi';
+  String get admin_title => 'Utawala';
 
   @override
   String get admin_overview => 'Muhtasari';
@@ -1993,7 +2002,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_cleaning => 'Usafishaji';
 
   @override
-  String get admin_accessRequired => 'Ufikiaji wa msimamizi unahitajika';
+  String get admin_accessRequired => 'Kwa wasimamizi wa jukwaa pekee.';
 
   @override
   String get admin_totalProjects => 'Jumla ya Miradi';

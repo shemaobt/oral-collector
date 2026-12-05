@@ -22,15 +22,80 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/router/app_router.dart';
+import 'package:oral_collector/features/admin/data/providers.dart';
+import 'package:oral_collector/features/admin/presentation/admin_dashboard_screen.dart';
+import 'package:oral_collector/features/profile/presentation/profile_screen.dart';
+import 'package:oral_collector/features/profile/presentation/widgets/send_group.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_row.dart';
 
+import '../../support/admin_data.dart';
 import '../../support/router_app.dart';
 import '../../support/system_back.dart';
 
 void main() {
+  testWidgets('a platform admin opens Administration from Profile, '
+      'and the system back returns there', (tester) async {
+    final platformCalls = recordPlatformCalls(tester);
+    final data = FakeAdminData();
+    final app = await pumpApp(
+      tester,
+      at: '/profile',
+      auth: PlatformAdmin.new,
+      overrides: [adminRepositoryProvider.overrideWithValue(data)],
+    );
+    expect(
+      tester.getTopLeft(find.text('Administration')).dy,
+      lessThan(tester.getTopLeft(find.byType(SendGroup)).dy),
+    );
+    expect(find.text('Projects & cleaning'), findsOneWidget);
+
+    await tester.tap(find.text('Admin Dashboard'));
+    await settle(tester);
+
+    expect(
+      app
+          .read(routerProvider)
+          .routerDelegate
+          .currentConfiguration
+          .last
+          .matchedLocation,
+      '/admin',
+    );
+    expect(find.byType(AdminDashboardScreen), findsOneWidget);
+    expect(data.asked, contains(#stats));
+
+    await simulateSystemBack();
+    await settle(tester);
+
+    expect(platformCalls, isNot(contains('SystemNavigator.pop')));
+    expect(find.byType(AdminDashboardScreen), findsNothing);
+    expect(find.byType(ProfileScreen), findsOneWidget);
+  });
+
+  testWidgets('anyone else reaching /admin lands on Profile, with no door '
+      'there and no admin data asked for', (tester) async {
+    final data = FakeAdminData();
+    final app = await pumpApp(
+      tester,
+      at: '/admin',
+      overrides: [adminRepositoryProvider.overrideWithValue(data)],
+    );
+
+    expect(
+      app.read(routerProvider).routerDelegate.currentConfiguration.uri.path,
+      '/profile',
+    );
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.byType(AdminDashboardScreen), findsNothing);
+    expect(find.text('Only for platform administrators.'), findsOneWidget);
+    expect(find.text('Administration'), findsNothing);
+    expect(find.text('Admin Dashboard'), findsNothing);
+    expect(data.asked, isEmpty);
+  });
+
   testWidgets('the system back on a pushed screen goes back, '
       'instead of out of the app', (tester) async {
     final platformCalls = recordPlatformCalls(tester);
