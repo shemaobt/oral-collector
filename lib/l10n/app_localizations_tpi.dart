@@ -1265,6 +1265,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'Hap $n · rausim pinis';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'Brukim long $time. Pulim bai yu senisim ples';
+  }
+
+  @override
   String get trim_divideTitle => 'Bai yu brukim we?';
 
   @override
@@ -3176,10 +3186,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'Holim sat';
-
-  @override
-  String get a11y_splitWaveform =>
-      'Wevfom bilong brukim. Klikim bai yu putim mak. Pulim bai yu senisim ples. Rausim pinga bai yu zoom. Holim longpela bai yu rausim.';
 
   @override
   String get a11y_minimapScrubber =>

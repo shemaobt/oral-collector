@@ -371,6 +371,8 @@
   "trim_stretchTakenHere": "यहाँ एक अंश हटाया गया",
   "trim_divisionAt": "{time} पर विभाजन",
   "trim_partNumber": "भाग {n}",
+  "trim_partNumberOut": "भाग {n} · निकाला गया",
+  "trim_divisionDrag": "{time} पर विभाजन। बदलने के लिए खींचें",
   "trim_divideTitle": "कहाँ बाँटें?",
   "trim_divideHere": "यहाँ बाँटें · {time}",
   "trim_divisionCount": "{divisions, plural, =1{1 विभाजन} other{{divisions} विभाजन}} · {parts, plural, =1{1 भाग} other{{parts} भाग}}",
@@ -981,7 +983,6 @@
       }
     }
   },
-  "a11y_splitWaveform": "स्प्लिट वेवफ़ॉर्म। स्प्लिट मार्कर जोड़ने के लिए टैप करें। पुनः स्थान बदलने के लिए खींचें। ज़ूम के लिए पिंच करें। हटाने के लिए देर तक दबाएँ।",
   "a11y_minimapScrubber": "ऑडियो का अवलोकन। किसी स्थान पर जाने के लिए टैप करें या खींचें।",
   "projectSettings_offlineTitle": "आप ऑफ़लाइन हैं",
   "projectSettings_offlineDescription": "इंटरनेट कनेक्शन के बिना प्रोजेक्ट विवरण लोड नहीं हो सकते। पुनः कनेक्ट होने पर वे स्वचालित रूप से लोड हो जाएंगे।",

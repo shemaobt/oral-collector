@@ -1280,6 +1280,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'भाग $n · निकाला गया';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return '$time पर विभाजन। बदलने के लिए खींचें';
+  }
+
+  @override
   String get trim_divideTitle => 'कहाँ बाँटें?';
 
   @override
@@ -3197,10 +3207,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'ऑडियो रोकें';
-
-  @override
-  String get a11y_splitWaveform =>
-      'स्प्लिट वेवफ़ॉर्म। स्प्लिट मार्कर जोड़ने के लिए टैप करें। पुनः स्थान बदलने के लिए खींचें। ज़ूम के लिए पिंच करें। हटाने के लिए देर तक दबाएँ।';
 
   @override
   String get a11y_minimapScrubber =>

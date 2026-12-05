@@ -416,6 +416,8 @@
   "trim_stretchTakenHere": "这里去掉了一段",
   "trim_divisionAt": "在 {time} 分开",
   "trim_partNumber": "第 {n} 段",
+  "trim_partNumberOut": "第 {n} 段 · 已去掉",
+  "trim_divisionDrag": "在 {time} 分开。拖动以移动",
   "trim_divideTitle": "在哪里分开？",
   "trim_divideHere": "在这里分开 · {time}",
   "trim_divisionCount": "{divisions, plural, =1{1 处分开} other{{divisions} 处分开}} · {parts, plural, =1{1 段} other{{parts} 段}}",
@@ -1109,7 +1111,6 @@
       }
     }
   },
-  "a11y_splitWaveform": "分割波形。点击添加分割标记。拖动重新定位。捏合缩放。长按移除。",
   "a11y_minimapScrubber": "音频概览。点击或拖动以跳转到某个位置。",
   "projectSettings_offlineTitle": "您处于离线状态",
   "projectSettings_offlineDescription": "没有互联网连接无法加载项目详情。重新连接后会自动加载。",

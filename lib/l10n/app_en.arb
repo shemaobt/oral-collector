@@ -669,6 +669,22 @@
       }
     }
   },
+  "trim_partNumberOut": "Part {n} · taken out",
+  "@trim_partNumberOut": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_divisionDrag": "Division at {time}. Drag to move it",
+  "@trim_divisionDrag": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "trim_divideTitle": "Where to divide?",
   "trim_divideHere": "Divide here · {time}",
   "@trim_divideHere": {
@@ -1681,7 +1697,6 @@
   "a11y_createProject": "Create project",
   "a11y_playAudio": "Play audio",
   "a11y_pauseAudio": "Pause audio",
-  "a11y_splitWaveform": "Split waveform. Tap to add split markers. Drag to reposition. Pinch to zoom. Long-press to remove.",
   "a11y_minimapScrubber": "Audio overview. Tap or drag to navigate to a position.",
   "a11y_tabLabel": "{label} tab",
   "@a11y_tabLabel": {

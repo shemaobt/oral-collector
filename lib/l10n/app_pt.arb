@@ -382,6 +382,8 @@
   "trim_stretchTakenHere": "Aqui um trecho foi tirado",
   "trim_divisionAt": "Divisão em {time}",
   "trim_partNumber": "Parte {n}",
+  "trim_partNumberOut": "Parte {n} · tirada",
+  "trim_divisionDrag": "Divisão em {time}. Arraste para mudar",
   "trim_divideTitle": "Onde divide?",
   "trim_divideHere": "Dividir aqui · {time}",
   "trim_divisionCount": "{divisions, plural, =1{1 divisão} other{{divisions} divisões}} · {parts, plural, =1{1 parte} other{{parts} partes}}",
@@ -1025,7 +1027,6 @@
       }
     }
   },
-  "a11y_splitWaveform": "Forma de onda de divisão. Toque para adicionar marcadores. Arraste para reposicionar. Aperte para ampliar. Mantenha pressionado para remover.",
   "a11y_minimapScrubber": "Visão geral do áudio. Toque ou arraste para navegar até uma posição.",
   "projectSettings_offlineTitle": "Você está offline",
   "projectSettings_offlineDescription": "Os detalhes do projeto não podem ser carregados sem uma conexão com a internet. Serão carregados automaticamente quando você se reconectar.",

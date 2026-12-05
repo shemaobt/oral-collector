@@ -371,6 +371,8 @@
   "trim_stretchTakenHere": "هنا حُذف مقطع",
   "trim_divisionAt": "تقسيم عند {time}",
   "trim_partNumber": "الجزء {n}",
+  "trim_partNumberOut": "الجزء {n} · مُزال",
+  "trim_divisionDrag": "تقسيم عند {time}. اسحب لتغيير موضعه",
   "trim_divideTitle": "أين تقسم؟",
   "trim_divideHere": "قسّم هنا · {time}",
   "trim_divisionCount": "{divisions, plural, zero{لا تقسيم} one{تقسيم واحد} two{تقسيمان} few{{divisions} تقسيمات} many{{divisions} تقسيمًا} other{{divisions} تقسيم}} · {parts, plural, zero{لا أجزاء} one{جزء واحد} two{جزءان} few{{parts} أجزاء} many{{parts} جزءًا} other{{parts} جزء}}",
@@ -981,7 +983,6 @@
       }
     }
   },
-  "a11y_splitWaveform": "مخطط الموجة للتقسيم. انقر لإضافة علامات التقسيم. اسحب لإعادة الترتيب. استخدم أصابعك للتكبير. اضغط مطولاً للإزالة.",
   "a11y_minimapScrubber": "نظرة عامة على الصوت. انقر أو اسحب للانتقال إلى موضع.",
   "projectSettings_offlineTitle": "أنت غير متصل",
   "projectSettings_offlineDescription": "لا يمكن تحميل تفاصيل المشروع بدون اتصال بالإنترنت. ستُحمَّل تلقائيًا عند إعادة الاتصال.",

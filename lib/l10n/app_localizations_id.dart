@@ -1261,6 +1261,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'Bagian $n · dikeluarkan';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'Pembagian di $time. Seret untuk memindahkan';
+  }
+
+  @override
   String get trim_divideTitle => 'Dibagi di mana?';
 
   @override
@@ -3186,10 +3196,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'Jeda audio';
-
-  @override
-  String get a11y_splitWaveform =>
-      'Bentuk gelombang pembagi. Ketuk untuk menambahkan penanda. Seret untuk memindahkan. Cubit untuk memperbesar. Tekan lama untuk menghapus.';
 
   @override
   String get a11y_minimapScrubber =>
