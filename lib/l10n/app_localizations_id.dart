@@ -3302,7 +3302,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'Admin';
+  String get profile_adminBadge => 'Mengelola platform';
 
   @override
   String get profile_setYourName => 'Tetapkan nama Anda';

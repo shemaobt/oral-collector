@@ -3360,7 +3360,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'مشرف';
+  String get profile_adminBadge => 'يدير المنصة';
 
   @override
   String get profile_setYourName => 'اكتب اسمك';

@@ -3294,7 +3294,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'Admin';
+  String get profile_adminBadge => 'Bosim platfom';
 
   @override
   String get profile_setYourName => 'Raitim nem bilong yu';
