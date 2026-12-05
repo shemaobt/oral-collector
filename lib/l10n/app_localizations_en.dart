@@ -2771,23 +2771,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_recordAnew => 'Record again';
 
   @override
-  String get recording_finalizationFailed => 'Couldn\'t save this recording';
-
-  @override
   String get recording_finalizationFailedBody =>
       'We tried to recover the audio but no segments were available.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'No audio came back from the recorder.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'The audio was recorded but could not be read back.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'Recording stopped before you pressed stop, so no audio was kept.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
