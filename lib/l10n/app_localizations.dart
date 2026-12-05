@@ -1298,6 +1298,42 @@ abstract class AppLocalizations {
   /// **'Save changes'**
   String get recording_saveChanges;
 
+  /// No description provided for @recording_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get recording_name;
+
+  /// No description provided for @recording_narratorChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Storyteller: {name}. Change'**
+  String recording_narratorChange(String name);
+
+  /// No description provided for @recording_descriptionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'What this recording is about'**
+  String get recording_descriptionPlaceholder;
+
+  /// No description provided for @recording_nameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a recording with this name. Choose another.'**
+  String get recording_nameTaken;
+
+  /// No description provided for @recording_descriptionTooShortToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a little more to send it.'**
+  String get recording_descriptionTooShortToSend;
+
+  /// No description provided for @recording_detailsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Details saved'**
+  String get recording_detailsSaved;
+
   /// No description provided for @recording_saveRecording.
   ///
   /// In en, this message translates to:

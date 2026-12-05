@@ -650,6 +650,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_saveChanges => '保存更改';
 
   @override
+  String get recording_name => '名称';
+
+  @override
+  String recording_narratorChange(String name) {
+    return '讲述者：$name。更换';
+  }
+
+  @override
+  String get recording_descriptionPlaceholder => '这段录音讲的是什么';
+
+  @override
+  String get recording_nameTaken => '已有同名录音。请换一个名称。';
+
+  @override
+  String get recording_descriptionTooShortToSend => '再多写一点才能发送。';
+
+  @override
+  String get recording_detailsSaved => '详细信息已保存';
+
+  @override
   String get recording_saveRecording => '保存录音';
 
   @override

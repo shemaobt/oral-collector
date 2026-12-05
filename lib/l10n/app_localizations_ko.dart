@@ -651,6 +651,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_saveChanges => '변경사항 저장';
 
   @override
+  String get recording_name => '이름';
+
+  @override
+  String recording_narratorChange(String name) {
+    return '화자: $name. 바꾸기';
+  }
+
+  @override
+  String get recording_descriptionPlaceholder => '이 녹음이 무엇에 관한 것인지';
+
+  @override
+  String get recording_nameTaken => '같은 이름의 녹음이 이미 있습니다. 다른 이름을 선택하세요.';
+
+  @override
+  String get recording_descriptionTooShortToSend => '보내려면 조금 더 적어 주세요.';
+
+  @override
+  String get recording_detailsSaved => '세부 정보가 저장되었습니다';
+
+  @override
   String get recording_saveRecording => '녹음 저장';
 
   @override

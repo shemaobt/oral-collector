@@ -666,6 +666,29 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_saveChanges => 'Sevim ol senis';
 
   @override
+  String get recording_name => 'Nem';
+
+  @override
+  String recording_narratorChange(String name) {
+    return 'Stori man: $name. Senisim';
+  }
+
+  @override
+  String get recording_descriptionPlaceholder =>
+      'Dispela rekod i toktok long wanem';
+
+  @override
+  String get recording_nameTaken =>
+      'Wanpela rekod i gat dispela nem pinis. Makim narapela nem.';
+
+  @override
+  String get recording_descriptionTooShortToSend =>
+      'Raitim liklik moa bilong salim.';
+
+  @override
+  String get recording_detailsSaved => 'Ol toksave i stap seif pinis';
+
+  @override
   String get recording_saveRecording => 'Sevim Rekoding';
 
   @override
