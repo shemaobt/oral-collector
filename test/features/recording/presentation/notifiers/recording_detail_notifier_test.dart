@@ -453,6 +453,25 @@ void main() {
     return container;
   }
 
+  SyncEngineImpl drainTo(_FakeApiRepo api) => SyncEngineImpl(
+    recordingRepo: repo,
+    storytellerRepo: LocalStorytellerRepository(db),
+    connectivity: _Wifi(),
+    client: AuthenticatedClient(
+      client: MockClient((_) async => http.Response('', 404)),
+      storage: const FlutterSecureStorage(),
+    ),
+    recordingApi: api,
+    signedInUserId: () => 'u1',
+  );
+
+  Future<void> drain(ProviderContainer c) async {
+    final sync = c.read(syncNotifierProvider.notifier);
+    await pumpEventQueue();
+    unawaited(sync.processQueue());
+    await pumpEventQueue();
+  }
+
   RecordingDetailNotifier notifierOf(ProviderContainer c) =>
       c.read(recordingDetailProvider(recordingId).notifier);
   RecordingDetailState stateOf(ProviderContainer c) =>
@@ -1240,7 +1259,7 @@ void main() {
       final c = makeContainer(isOnline: true, api: api);
 
       await notifierOf(c).toggleCleaningStatus(recording);
-      final result = await notifierOf(c).restoreCleaningStatus('none');
+      final result = await notifierOf(c).undoCleaningMark();
 
       expect(result, RecordingMutationResult.success);
       expect(api.cleaningSent, ['needs_cleaning', 'none']);
@@ -1250,8 +1269,10 @@ void main() {
       );
     });
 
-    test('a mark undone offline leaves the recording unmarked and owes the '
-        'server only the unmarked state', () async {
+    test('a mark undone offline cancels it in the queue: the server never '
+        'sees the mark', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
       final recording = await seed(
         uploadStatus: 'verified',
         cleaningStatus: 'none',
@@ -1261,15 +1282,36 @@ void main() {
       final c = makeContainer(api: api);
 
       await notifierOf(c).toggleCleaningStatus(recording);
-      final result = await notifierOf(c).restoreCleaningStatus('none');
+      final result = await notifierOf(c).undoCleaningMark();
 
       expect(result, RecordingMutationResult.savedLocallyOnly);
       expect(api.updateCalls, 0);
+      await drain(makeContainer(api: api, engine: drainTo(api)));
+
+      expect(api.cleaningSent, ['none']);
       final row = (await repo.getRecordingById(recordingId))!;
       expect(row.cleaningStatus, 'none');
-      expect(decodePendingMetadataFields(row.pendingMetadataJson), {
-        PendingMetadataField.cleaningStatus,
-      });
+      expect(decodePendingMetadataFields(row.pendingMetadataJson), isEmpty);
+    });
+
+    test('undoing a mark on a cleaned recording leaves it unmarked, not '
+        'cleaned', () async {
+      final recording = await seed(
+        uploadStatus: 'verified',
+        cleaningStatus: 'cleaned',
+        serverId: 'srv-1',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(c).toggleCleaningStatus(recording);
+      await notifierOf(c).undoCleaningMark();
+
+      expect(api.cleaningSent, ['needs_cleaning', 'none']);
+      expect(
+        (await repo.getRecordingById(recordingId))!.cleaningStatus,
+        'none',
+      );
     });
 
     test('an undo while the drain is still sending the mark lands after it, '
@@ -1286,28 +1328,12 @@ void main() {
       }, editedBy: 'u1');
       final markArrives = Completer<void>();
       final api = _FakeApiRepo()..holdNext = markArrives;
-      final c = makeContainer(
-        api: api,
-        engine: SyncEngineImpl(
-          recordingRepo: repo,
-          storytellerRepo: LocalStorytellerRepository(db),
-          connectivity: _Wifi(),
-          client: AuthenticatedClient(
-            client: MockClient((_) async => http.Response('', 404)),
-            storage: const FlutterSecureStorage(),
-          ),
-          recordingApi: api,
-          signedInUserId: () => 'u1',
-        ),
-      );
-      final sync = c.read(syncNotifierProvider.notifier);
-      await pumpEventQueue();
-      unawaited(sync.processQueue());
-      await pumpEventQueue();
+      final c = makeContainer(api: api, engine: drainTo(api));
+      await drain(c);
       expect(api.cleaningSent, ['needs_cleaning']);
       await notifierOf(c).load();
 
-      await notifierOf(c).restoreCleaningStatus('none');
+      await notifierOf(c).undoCleaningMark();
       markArrives.complete();
       await pumpEventQueue(times: 200);
 
