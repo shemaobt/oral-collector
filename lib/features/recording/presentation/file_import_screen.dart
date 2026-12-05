@@ -384,6 +384,26 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     }
   }
 
+  Future<void> _pickForAll() async {
+    final genre = await showImportGenreWindow(context, (
+      genreId: null,
+      subcategoryId: null,
+    ));
+    if (genre == null || !mounted) return;
+    final storyteller = await showImportStorytellerWindow(
+      context,
+      projectId: _projectId,
+    );
+    if (storyteller == null || !mounted) return;
+    setState(() {
+      for (final entry in _entries) {
+        entry.genreId = genre.genreId;
+        entry.subcategoryId = genre.subcategoryId;
+        entry.storyteller = storyteller;
+      }
+    });
+  }
+
   Future<void> _onSavePressed() async {
     final invalid = _entries.where((e) => !_isEntryValid(e)).toList();
     if (invalid.isNotEmpty) {
@@ -651,6 +671,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       scrollController: _scrollController,
       onRemove: _removeEntry,
       onPick: _pickFor,
+      onPickForAll: _pickForAll,
       onChoose: _pickFile,
       onSend: _onSavePressed,
       sending: _isSaving,

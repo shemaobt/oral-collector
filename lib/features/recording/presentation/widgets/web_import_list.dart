@@ -3,6 +3,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_tile.dart';
@@ -27,6 +28,7 @@ class WebImportList extends StatelessWidget {
     required this.scrollController,
     required this.onRemove,
     required this.onPick,
+    required this.onPickForAll,
     required this.onChoose,
     required this.onSend,
     required this.sending,
@@ -40,6 +42,7 @@ class WebImportList extends StatelessWidget {
   final ScrollController scrollController;
   final ValueChanged<String> onRemove;
   final void Function(FileImportEntry, ImportField) onPick;
+  final VoidCallback onPickForAll;
   final VoidCallback onChoose;
   final VoidCallback onSend;
   final bool sending;
@@ -52,7 +55,19 @@ class WebImportList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        SectionHeader(title: l10n.import_toSend(entries.length)),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            IntrinsicWidth(
+              child: SectionHeader(title: l10n.import_toSend(entries.length)),
+            ),
+            AppLink(
+              label: l10n.import_sameForAll,
+              onPressed: sending ? null : onPickForAll,
+            ),
+          ],
+        ),
         AppTile(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Column(
