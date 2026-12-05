@@ -2892,6 +2892,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_systemDefault => 'Defolt bilong masin';
 
   @override
+  String get profile_browserDefault => 'Difolt bilong brausa';
+
+  @override
   String get error_network =>
       'No inap painim seva. Plis sekim intanet koneksen bilong yu na traim gen.';
 

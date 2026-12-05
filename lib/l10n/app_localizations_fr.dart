@@ -2960,6 +2960,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_systemDefault => 'Par défaut de l\'appareil';
 
   @override
+  String get profile_browserDefault => 'Par défaut du navigateur';
+
+  @override
   String get error_network =>
       'Impossible de joindre le serveur. Vérifiez votre connexion internet et réessayez.';
 

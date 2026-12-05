@@ -2913,6 +2913,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_systemDefault => 'Device default';
 
   @override
+  String get profile_browserDefault => 'Browser default';
+
+  @override
   String get error_network =>
       'Unable to reach the server. Please check your internet connection and try again.';
 

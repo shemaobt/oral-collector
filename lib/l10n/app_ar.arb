@@ -835,6 +835,7 @@
   "recording_savingPleaseWait": "جارٍ حفظ التسجيل. انتظر قليلاً.",
   "profile_defaultMicrophone": "الميكروفون",
   "profile_systemDefault": "الافتراضي للجهاز",
+  "profile_browserDefault": "الافتراضي للمتصفح",
   "error_network": "تعذر الوصول إلى الخادم. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.",
   "error_secureConnection": "تعذر إنشاء اتصال آمن. يرجى المحاولة مرة أخرى لاحقاً.",
   "error_timeout": "انتهت مهلة الطلب. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",

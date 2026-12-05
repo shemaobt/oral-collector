@@ -62,12 +62,13 @@ Future<T?> showAppChoiceSheet<T>({
   required BuildContext context,
   required double windowWidth,
   required WidgetBuilder builder,
+  bool scrollable = false,
 }) {
   if (MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint) {
     return showAppDialog<T>(
       context: context,
       builder: (context) => AppWindow(
-        scrollable: false,
+        scrollable: scrollable,
         width: windowWidth,
         child: builder(context),
       ),

@@ -835,6 +835,7 @@
   "recording_savingPleaseWait": "녹음을 저장하는 중이에요. 잠시만 기다려 주세요.",
   "profile_defaultMicrophone": "마이크",
   "profile_systemDefault": "기기 기본값",
+  "profile_browserDefault": "브라우저 기본값",
   "error_network": "서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.",
   "error_secureConnection": "보안 연결을 설정할 수 없습니다. 나중에 다시 시도해 주세요.",
   "error_timeout": "요청 시간이 초과되었습니다. 연결을 확인하고 다시 시도해 주세요.",

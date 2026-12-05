@@ -2909,6 +2909,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_systemDefault => 'Chaguomsingi cha kifaa';
 
   @override
+  String get profile_browserDefault => 'Chaguo-msingi la kivinjari';
+
+  @override
   String get error_network =>
       'Haiwezi kufikia seva. Tafadhali angalia muunganisho wako wa intaneti na ujaribu tena.';
 

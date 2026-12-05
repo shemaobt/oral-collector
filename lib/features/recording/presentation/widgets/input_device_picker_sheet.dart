@@ -82,7 +82,9 @@ class _InputDevicePickerSheetState
                   padding: EdgeInsets.zero,
                   children: [
                     _DeviceRow(
-                      label: l10n.recording_builtInMicrophone,
+                      label: ref.watch(isWebPlatformProvider)
+                          ? l10n.profile_browserDefault
+                          : l10n.recording_builtInMicrophone,
                       chosen: state.selectedDeviceId == null,
                       last: devices.isEmpty,
                       onTap: () => _choose(null),
@@ -161,9 +163,10 @@ class _Title extends StatelessWidget {
           Expanded(
             child: Text(
               l10n.recording_selectMicrophone,
-              style: Theme.of(
-                context,
-              ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
+              style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                fontSize: AppWindow.contains(context) ? 30 : 32,
+                height: 1.1,
+              ),
             ),
           ),
           RoundButton.sign(

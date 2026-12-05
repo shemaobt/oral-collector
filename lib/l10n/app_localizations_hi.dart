@@ -2911,6 +2911,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_systemDefault => 'डिवाइस डिफ़ॉल्ट';
 
   @override
+  String get profile_browserDefault => 'ब्राउज़र डिफ़ॉल्ट';
+
+  @override
   String get error_network =>
       'सर्वर तक नहीं पहुँचा जा सका। कृपया अपना इंटरनेट कनेक्शन जाँचें और पुनः प्रयास करें।';
 

@@ -835,6 +835,7 @@
   "recording_savingPleaseWait": "Mipela i sevim rekoding. Wet liklik.",
   "profile_defaultMicrophone": "Maikrofon",
   "profile_systemDefault": "Defolt bilong masin",
+  "profile_browserDefault": "Difolt bilong brausa",
   "error_network": "No inap painim seva. Plis sekim intanet koneksen bilong yu na traim gen.",
   "error_secureConnection": "No inap wokim sekyua koneksen. Plis traim gen bihain.",
   "error_timeout": "Rikwes i bin taim aut. Plis sekim koneksen bilong yu na traim gen.",

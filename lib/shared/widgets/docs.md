@@ -292,7 +292,7 @@ Path: @/lib/shared/widgets
   own padding there; inside it a `quietOnCard` button draws as `quiet` and an
   `onCard` disc as `resting` (card with the printed paper shadow).
   `showAppChoiceSheet` is the same pair for content that scrolls by itself and
-  asks its own window width.
+  asks its own window width; `scrollable: true` makes that window scroll.
 - **`showQuickNotice`** ([quick_notice.dart](quick_notice.dart)) says a short
   message on a hand-cut bar on the root `Overlay`, margin to margin. A new
   notice replaces a plain one on screen at once; one with an `action`, or asked

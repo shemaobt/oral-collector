@@ -2954,6 +2954,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_systemDefault => 'الافتراضي للجهاز';
 
   @override
+  String get profile_browserDefault => 'الافتراضي للمتصفح';
+
+  @override
   String get error_network =>
       'تعذر الوصول إلى الخادم. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.';
 

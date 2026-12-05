@@ -80,9 +80,10 @@ class _Title extends StatelessWidget {
           Expanded(
             child: Text(
               l10n.locale_selectLanguage,
-              style: Theme.of(
-                context,
-              ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
+              style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                fontSize: AppWindow.contains(context) ? 30 : 32,
+                height: 1.1,
+              ),
             ),
           ),
           if (closable)

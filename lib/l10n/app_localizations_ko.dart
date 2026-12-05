@@ -2791,6 +2791,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_systemDefault => '기기 기본값';
 
   @override
+  String get profile_browserDefault => '브라우저 기본값';
+
+  @override
   String get error_network => '서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
 
   @override
