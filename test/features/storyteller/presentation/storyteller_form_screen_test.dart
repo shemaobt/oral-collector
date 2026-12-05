@@ -13,10 +13,19 @@ import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
+import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
+import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/storyteller_api_repository_impl.dart';
@@ -27,6 +36,8 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/proje
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 import 'package:oral_collector/features/storyteller/presentation/storytellers_list_screen.dart';
 import 'package:oral_collector/features/sync/data/pending_metadata_request.dart';
+import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/utils/error_helpers.dart';
 import 'package:oral_collector/shared/widgets/app_field.dart';
 
 import '../../../support/notice_fill.dart';
@@ -139,6 +150,83 @@ List<String> _listed(ProviderContainer app) => [
     s.id,
 ];
 
+const _other = Project(id: 'p2', name: 'Elsewhere', languageId: 'l1');
+const _door = 'Recordings of Dona Iraci';
+
+final _asked = <(String, RecordingFilter, String)>[];
+
+class _AskedApi extends FakeApi {
+  @override
+  Future<List<ServerRecording>> listRecordings(
+    String projectId, {
+    int offset = 0,
+    int limit = 50,
+    String? title,
+    String? uploadStatus,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async {
+    _asked.add((projectId, filter, search));
+    return [serverRecording];
+  }
+}
+
+class _Projects extends FakeProjectNotifier {
+  _Projects(this._active, this._failure);
+
+  final Project _active;
+  final Exception? _failure;
+
+  @override
+  ProjectState build() =>
+      ProjectState(projects: const [project, _other], activeProject: _active);
+
+  @override
+  Future<void> setActiveProject(Project next) async {
+    if (_failure case final failure?) throw failure;
+    state = state.copyWith(activeProject: next);
+  }
+}
+
+Future<ProviderContainer> _openDoorPage(
+  WidgetTester tester, {
+  String id = 's1',
+  int? count = 14,
+  Project active = project,
+  Exception? failure,
+}) async {
+  _asked.clear();
+  final db = AppDatabase.forTesting(NativeDatabase.memory());
+  addTearDown(db.close);
+  final phone = LocalStorytellerRepository(db);
+  final unsent = id.startsWith(localStorytellerIdPrefix);
+  if (unsent) await phone.insertLocal(_iraciAs(id));
+  final app = await pumpApp(
+    tester,
+    at: '/project/p1/storytellers',
+    overrides: [
+      localStorytellerRepositoryProvider.overrideWithValue(phone),
+      storytellerApiRepositoryProvider.overrideWithValue(
+        _Server([if (!unsent) _iraciAs(id).copyWith(recordingCount: count)]),
+      ),
+      recordingApiRepositoryProvider.overrideWithValue(_AskedApi()),
+      projectNotifierProvider.overrideWith(() => _Projects(active, failure)),
+      homeNotifierProvider.overrideWith(_QuietHome.new),
+    ],
+  );
+  await _tap(tester, 'Dona Iraci');
+  return app;
+}
+
+class _QuietHome extends HomeNotifier {
+  @override
+  HomeState build() => const HomeState();
+
+  @override
+  Future<void> refreshAll() async {}
+}
+
 class _Storage extends Mock implements FlutterSecureStorage {}
 
 const _listedIraci =
@@ -244,6 +332,88 @@ Future<void> _tap(WidgetTester tester, String text) async {
 }
 
 void main() {
+  for (final active in [project, _other]) {
+    testWidgets('the door, with ${active.id} active, opens the list of the '
+        'storyteller\'s project narrowed to them alone', (tester) async {
+      final app = await _openDoorPage(tester, active: active);
+      final list = app.read(recordingsListNotifierProvider.notifier);
+      await list.setUserFilter('u9');
+      list.setSearchQuery('river');
+      await settle(tester);
+      _asked.clear();
+
+      await _tap(tester, _door);
+
+      const onlyIraci = (
+        genreId: null,
+        subcategoryId: null,
+        storytellerId: 's1',
+        userId: null,
+        onlyNeedsCleaning: false,
+      );
+      expect(app.read(projectNotifierProvider).activeProject?.id, 'p1');
+      expect(find.byType(RecordingsListScreen), findsOneWidget);
+      expect(app.read(recordingsListNotifierProvider).filter, onlyIraci);
+      expect(_asked.last, ('p1', onlyIraci, ''));
+      expect(_asked.every((a) => a.$1 == 'p1'), isTrue);
+    });
+  }
+
+  testWidgets('a switch that fails opens no list and says so', (tester) async {
+    final failure = Exception('prefs unavailable');
+    final app = await _openDoorPage(tester, active: _other, failure: failure);
+
+    await tester.tap(find.text(_door));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(
+      noticeFill(tester, friendlyErrorFor(failure, AppLocalizationsEn())),
+      AppColors.light.error,
+    );
+    expect(find.byType(RecordingsListScreen), findsNothing);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(app.read(projectNotifierProvider).activeProject?.id, 'p2');
+    expect(app.read(recordingsListNotifierProvider).filter, noRecordingFilter);
+    await settle(tester);
+  });
+
+  testWidgets('back from the list shows her page', (tester) async {
+    await _openDoorPage(tester);
+    await _tap(tester, _door);
+
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(find.text(_door), findsOneWidget);
+    expect(find.byType(RecordingsListScreen), findsNothing);
+  });
+
+  for (final (count, said) in [
+    (14, '14 recordings'),
+    (1, '1 recording'),
+    (0, 'No recordings yet'),
+    (null, null),
+  ]) {
+    testWidgets('the door of a storyteller counted $count', (tester) async {
+      await _openDoorPage(tester, count: count);
+
+      expect(find.text(_door), findsOneWidget);
+      expect(
+        find.textContaining(RegExp(r'recordings?( yet)?$')),
+        said == null ? findsNothing : findsOneWidget,
+      );
+      if (said != null) expect(find.text(said), findsOneWidget);
+    });
+  }
+
+  testWidgets('a storyteller not sent yet has no door', (tester) async {
+    await _openDoorPage(tester, id: '${localStorytellerIdPrefix}1');
+
+    expect(find.text('Delete storyteller'), findsOneWidget);
+    expect(find.text(_door), findsNothing);
+  });
+
   testWidgets('«Save» waits for the tick, then keeps the storyteller on the '
       'phone once and returns to the list', (tester) async {
     final phone = await _openForm(tester);
@@ -269,6 +439,14 @@ void main() {
     expect(saved.externalAcceptanceConfirmed, isTrue);
     expect(find.byType(StorytellerFormScreen), findsNothing);
     expect(find.text('Beto Nzinga'), findsOneWidget);
+  });
+
+  testWidgets('«New storyteller» has no door', (tester) async {
+    await _openForm(tester);
+    await tester.enterText(_name, 'Dona Iraci');
+    await settle(tester);
+
+    expect(find.textContaining('Recordings of'), findsNothing);
   });
 
   testWidgets('a save that fails keeps what was typed and says so', (
