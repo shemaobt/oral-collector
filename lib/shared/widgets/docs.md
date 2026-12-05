@@ -224,7 +224,8 @@ Path: @/lib/shared/widgets
   title and `SlabRow`s (an `int` count in brush in one column, 32 at text scale 1 or as wide as the widest count, so the words line up
   across rows; words, action word and chevron). The
   line between rows is the ink at 16% (22% in dark), none after the last.
-  **`StatTile`** ([stat_tile.dart](stat_tile.dart)) is a project number: runs of
+  **`StatTile`** ([stat_tile.dart](stat_tile.dart)) is a project or platform
+  number: runs of
   digits in brush, the rest as small text, and one semantic label (the value and
   the word, or the screen's own `semanticLabel`). It can end in the `next` sign
   (`opens`) and take an `onTap`: the whole tile is then one button with the
