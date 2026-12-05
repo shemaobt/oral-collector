@@ -70,6 +70,7 @@ void main() {
         for (final p in projects)
           (
             p.id,
+            p.name,
             p.languageName,
             p.memberCount,
             p.recordingCount,
@@ -77,9 +78,9 @@ void main() {
           ),
       ],
       [
-        ('mine', 'Kosraean', 8, 124, 40200.0),
-        ('theirs', 'Tok Pisin', 2, 3, 95.5),
-        ('empty', 'Hiri Motu', 0, 0, 0.0),
+        ('mine', 'Acts', 'Kosraean', 8, 124, 40200.0),
+        ('theirs', 'Genesis', 'Tok Pisin', 2, 3, 95.5),
+        ('empty', 'Ruth', 'Hiri Motu', 0, 0, 0.0),
       ],
     );
   });
