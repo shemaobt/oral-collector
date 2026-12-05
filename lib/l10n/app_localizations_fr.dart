@@ -2007,6 +2007,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Réservé aux personnes qui administrent la plateforme.';
 
   @override
+  String get admin_offline =>
+      'Pas d’internet. Les chiffres reviendront avec la connexion.';
+
+  @override
+  String get admin_statsNotLoaded =>
+      'Impossible de charger les chiffres. Tirez vers le bas pour réessayer.';
+
+  @override
+  String get admin_projectsNotLoaded =>
+      'Impossible de charger les projets. Tirez vers le bas pour réessayer.';
+
+  @override
+  String get admin_cleaningNotLoaded =>
+      'Impossible de charger la file de nettoyage. Tirez vers le bas pour réessayer.';
+
+  @override
   String get admin_totalProjects => 'Total des Projets';
 
   @override

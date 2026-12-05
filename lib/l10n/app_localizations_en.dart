@@ -1972,6 +1972,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_accessRequired => 'Only for platform administrators.';
 
   @override
+  String get admin_offline =>
+      'No internet. The numbers return when it is back.';
+
+  @override
+  String get admin_statsNotLoaded =>
+      'Couldn\'t load the numbers. Pull to try again.';
+
+  @override
+  String get admin_projectsNotLoaded =>
+      'Couldn\'t load the projects. Pull to try again.';
+
+  @override
+  String get admin_cleaningNotLoaded =>
+      'Couldn\'t load the cleaning queue. Pull to try again.';
+
+  @override
   String get admin_totalProjects => 'Total Projects';
 
   @override
