@@ -1928,6 +1928,30 @@ abstract class AppLocalizations {
   /// **'Recording not found'**
   String get trim_notFound;
 
+  /// No description provided for @trim_opening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the audio'**
+  String get trim_opening;
+
+  /// No description provided for @trim_openFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this recording\'s audio.'**
+  String get trim_openFailed;
+
+  /// No description provided for @trim_saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get trim_saving;
+
+  /// No description provided for @trim_savingCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving the cut'**
+  String get trim_savingCut;
+
   /// No description provided for @trim_audioUrlNotAvailable.
   ///
   /// In en, this message translates to:
