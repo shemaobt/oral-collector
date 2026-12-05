@@ -9,44 +9,45 @@ import '../../../../shared/widgets/stat_tile.dart';
 import '../../domain/entities/admin_stats.dart';
 
 const double _gap = SpacingScale.s12;
-const double _side = SpacingScale.s16;
+const _dash = '—';
 
 class OverviewSection extends StatelessWidget {
-  const OverviewSection({super.key, this.stats});
+  const OverviewSection({super.key, this.stats, this.unknown = false});
 
   final AdminStats? stats;
+  final bool unknown;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final held = stats;
-    if (held == null) return const _StillNumbers();
-    final seconds = held.totalDurationSeconds;
+    if (held == null && !unknown) return const _StillNumbers();
+    final seconds = held?.totalDurationSeconds;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: _gap,
       children: [
         _Pair(
-          _count(held.totalProjects, l10n.admin_totalProjects),
-          _count(held.totalLanguages, l10n.admin_languages),
+          _count(held?.totalProjects, l10n.admin_totalProjects),
+          _count(held?.totalLanguages, l10n.admin_languages),
         ),
         _Pair(
-          _count(held.totalRecordings, l10n.admin_recordings),
-          _count(held.activeUsers, l10n.admin_activeUsers),
+          _count(held?.totalRecordings, l10n.admin_recordings),
+          _count(held?.activeUsers, l10n.admin_activeUsers),
         ),
         StatTile(
-          value: formatHoursMinutes(seconds),
+          value: seconds == null ? _dash : formatHoursMinutes(seconds),
           label: l10n.admin_totalHours,
-          semanticLabel:
-              '${spokenHoursMinutes(l10n, seconds)} ${l10n.admin_totalHours}',
-          side: _side,
+          semanticLabel: seconds == null
+              ? null
+              : '${spokenHoursMinutes(l10n, seconds)} ${l10n.admin_totalHours}',
         ),
       ],
     );
   }
 
-  Widget _count(int count, String label) =>
-      StatTile(value: '$count', label: label, side: _side);
+  Widget _count(int? count, String label) =>
+      StatTile(value: '${count ?? _dash}', label: label);
 }
 
 class _Pair extends StatelessWidget {
@@ -97,7 +98,7 @@ class _StillNumber extends StatelessWidget {
   Widget build(BuildContext context) {
     return const AppTile(
       radius: 18,
-      padding: EdgeInsets.symmetric(vertical: 14, horizontal: _side),
+      padding: EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: SpacingScale.s8,
