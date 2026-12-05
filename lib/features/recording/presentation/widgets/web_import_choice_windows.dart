@@ -33,6 +33,11 @@ const double _gap = 10;
 
 typedef ImportGenre = ({String? genreId, String? subcategoryId});
 typedef ImportSpeech = ({String? registerId});
+typedef ImportTeller = ({Storyteller? storyteller});
+
+class _TellerLater {
+  const _TellerLater();
+}
 
 Future<ImportGenre?> showImportGenreWindow(
   BuildContext context,
@@ -44,18 +49,26 @@ Future<ImportSpeech?> showImportSpeechWindow(
   ImportSpeech current,
 ) => _open(context, (_) => _SpeechWindow(current));
 
-Future<Storyteller?> showImportStorytellerWindow(
+Future<ImportTeller?> showImportStorytellerWindow(
   BuildContext context, {
   required String projectId,
   String? chosenId,
-}) => chooseStorytellerOrAdd(
-  context,
-  projectId: projectId,
-  choose: () => _open<Object>(
+}) async {
+  var later = false;
+  final storyteller = await chooseStorytellerOrAdd(
     context,
-    (_) => _StorytellerWindow(projectId: projectId, chosenId: chosenId),
-  ),
-);
+    projectId: projectId,
+    choose: () async {
+      final result = await _open<Object>(
+        context,
+        (_) => _StorytellerWindow(projectId: projectId, chosenId: chosenId),
+      );
+      later = result is _TellerLater;
+      return later ? null : result;
+    },
+  );
+  return later || storyteller != null ? (storyteller: storyteller) : null;
+}
 
 Future<T?> _open<T>(BuildContext context, WidgetBuilder builder) =>
     showAppChoiceSheet<T>(
@@ -117,10 +130,10 @@ class _Frame extends StatelessWidget {
 }
 
 class _Actions extends StatelessWidget {
-  const _Actions({required this.later, required this.done});
+  const _Actions({required this.later, this.done});
 
   final Object later;
-  final Object done;
+  final Object? done;
 
   @override
   Widget build(BuildContext context) {
@@ -138,11 +151,12 @@ class _Actions extends StatelessWidget {
             tone: HandCutButtonTone.quietOnCard,
             onPressed: () => Navigator.of(context).pop(later),
           ),
-          AppButton(
-            label: l10n.import_done,
-            size: HandCutButtonSize.small,
-            onPressed: () => Navigator.of(context).pop(done),
-          ),
+          if (done != null)
+            AppButton(
+              label: l10n.import_done,
+              size: HandCutButtonSize.small,
+              onPressed: () => Navigator.of(context).pop(done),
+            ),
         ],
       ),
     );
@@ -202,6 +216,7 @@ class _GenreWindowState extends ConsumerState<_GenreWindow> {
         AppLabelled(
           label: l10n.moveCategory_genre,
           child: GenreChoices(
+            classifiedOnly: true,
             chosenId: _chosen.genreId,
             onChanged: (id) =>
                 setState(() => _chosen = (genreId: id, subcategoryId: null)),
@@ -346,6 +361,7 @@ class _StorytellerWindowState extends ConsumerState<_StorytellerWindow> {
           onPressed: () =>
               Navigator.of(context).pop(const NewStorytellerRequest()),
         ),
+        const _Actions(later: _TellerLater()),
       ],
     );
   }

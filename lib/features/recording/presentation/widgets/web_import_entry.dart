@@ -118,6 +118,7 @@ class WebImportEntry extends StatelessWidget {
             ),
           ),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
               _Pick(

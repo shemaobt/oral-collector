@@ -380,7 +380,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           chosenId: entry.storytellerId,
         );
         if (chosen == null || !mounted) return;
-        setState(() => entry.storyteller = chosen);
+        setState(() => entry.storyteller = chosen.storyteller);
     }
   }
 
@@ -390,17 +390,17 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       subcategoryId: null,
     ));
     if (genre == null || !mounted) return;
-    final storyteller = await showImportStorytellerWindow(
+    final teller = await showImportStorytellerWindow(
       context,
       projectId: _projectId,
     );
-    if (storyteller == null || !mounted) return;
+    if (teller == null || !mounted) return;
     setState(() {
       for (final entry in _entries) {
         if (_completedEntryIds.contains(entry.id)) continue;
         entry.genreId = genre.genreId;
         entry.subcategoryId = genre.subcategoryId;
-        entry.storyteller = storyteller;
+        entry.storyteller = teller.storyteller;
       }
     });
   }

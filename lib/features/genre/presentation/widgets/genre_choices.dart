@@ -6,6 +6,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/genre_helpers.dart';
 import '../../../../shared/widgets/app_filter_choice.dart';
 import '../../../../shared/widgets/big_choice.dart';
+import '../../../recording/domain/entities/classification.dart';
 import '../../domain/entities/genre.dart';
 import '../notifiers/genre_notifier.dart';
 
@@ -16,15 +17,20 @@ class GenreChoices extends ConsumerWidget {
     super.key,
     required this.chosenId,
     required this.onChanged,
+    this.classifiedOnly = false,
   });
 
   final String? chosenId;
   final ValueChanged<String?> onChanged;
+  final bool classifiedOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final genres = ref.watch(genreNotifierProvider).genres;
+    final genres = [
+      for (final g in ref.watch(genreNotifierProvider).genres)
+        if (!classifiedOnly || g.id != kUnclassifiedGenreId) g,
+    ];
     return Column(
       spacing: _gap,
       children: [
