@@ -1198,6 +1198,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return '$total 중 $kept 남음';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return '끝 $time';
   }

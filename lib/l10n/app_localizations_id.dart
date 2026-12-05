@@ -1236,6 +1236,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'Tersisa $kept dari $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'Akhir $time';
   }

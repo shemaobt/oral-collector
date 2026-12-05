@@ -364,6 +364,7 @@
   "trim_lookCloserGroup": "Ver la onda de cerca",
   "trim_cutStart": "Inicio {time}",
   "trim_cutKeeps": "Queda {time}",
+  "trim_keptOfTotal": "Queda {kept} de {total}",
   "trim_cutEnd": "Fin {time}",
   "trim_cutEndsHint": "Arrastra los discos para quitar el inicio o el final.",
   "trim_cutStartDisc": "Inicio: arrastra para quitar el inicio",

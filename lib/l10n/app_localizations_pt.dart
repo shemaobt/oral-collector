@@ -1262,6 +1262,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'Fica com $kept de $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'Fim $time';
   }

@@ -1239,6 +1239,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'يبقى $kept من $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'النهاية $time';
   }

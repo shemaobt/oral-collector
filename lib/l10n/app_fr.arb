@@ -364,6 +364,7 @@
   "trim_lookCloserGroup": "Voir l'onde de près",
   "trim_cutStart": "Début {time}",
   "trim_cutKeeps": "Reste {time}",
+  "trim_keptOfTotal": "Reste {kept} sur {total}",
   "trim_cutEnd": "Fin {time}",
   "trim_cutEndsHint": "Faites glisser les disques pour retirer le début ou la fin.",
   "trim_cutStartDisc": "Début : faites glisser pour retirer le début",

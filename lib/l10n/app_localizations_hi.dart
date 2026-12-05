@@ -1256,6 +1256,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return '$total में से $kept बचा';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'अंत $time';
   }

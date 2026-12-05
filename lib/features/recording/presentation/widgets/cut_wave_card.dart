@@ -527,7 +527,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
             ),
           ),
           if (!dividing)
-            _Times(
+            WaveTimes(
               start: marking == null
                   ? l10n.trim_cutStart(formatClock(at(widget.start)))
                   : l10n.trim_stretchStarts(formatClock(at(marking.start))),
@@ -564,12 +564,19 @@ class _CutWaveCardState extends State<CutWaveCard> {
   }
 }
 
-class _Times extends StatelessWidget {
-  const _Times({required this.start, required this.middle, required this.end});
+class WaveTimes extends StatelessWidget {
+  const WaveTimes({
+    super.key,
+    required this.start,
+    required this.middle,
+    required this.end,
+    this.inset = _inset,
+  });
 
   final String start;
   final String middle;
   final String end;
+  final double inset;
 
   @override
   Widget build(BuildContext context) {
@@ -579,7 +586,7 @@ class _Times extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _inset),
+      padding: EdgeInsets.symmetric(horizontal: inset),
       child: Row(
         spacing: 8,
         children: [

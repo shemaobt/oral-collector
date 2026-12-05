@@ -1240,6 +1240,11 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'I stap $kept long $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'Pinis $time';
   }

@@ -364,6 +364,7 @@
   "trim_lookCloserGroup": "Lihat gelombang dari dekat",
   "trim_cutStart": "Awal {time}",
   "trim_cutKeeps": "Tersisa {time}",
+  "trim_keptOfTotal": "Tersisa {kept} dari {total}",
   "trim_cutEnd": "Akhir {time}",
   "trim_cutEndsHint": "Seret cakram untuk membuang awal atau akhir.",
   "trim_cutStartDisc": "Awal: seret untuk membuang awal",
