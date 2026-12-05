@@ -2072,7 +2072,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admin_projectCreated => 'Creado';
 
   @override
-  String get admin_noProjects => 'No se encontraron proyectos';
+  String get admin_noProjects => 'Aún no hay proyectos.';
 
   @override
   String get admin_unknownLanguage => 'Idioma desconocido';

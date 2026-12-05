@@ -29,6 +29,7 @@ import '../widgets/undo_discard.dart';
 import 'genre_step.dart';
 import 'register_step.dart';
 import 'save_recording_notifier.dart';
+import 'save_recording_web_page.dart';
 import 'save_step_frame.dart';
 import 'subcategory_step.dart';
 import 'what_about_step.dart';
@@ -189,6 +190,23 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
         ),
       ),
     );
+  }
+
+  Future<void> _send() async {
+    final l10n = AppLocalizations.of(context);
+    final notifier = ref.read(saveRecordingProvider(widget.target).notifier);
+    try {
+      await notifier.save(locale: Localizations.localeOf(context).toString());
+    } on Exception catch (e) {
+      if (mounted) {
+        showErrorNotice(context, e, template: l10n.recording_uploadFailed);
+      }
+      return;
+    }
+    _decision.state = null;
+    if (!mounted) return;
+    showQuickNotice(context, l10n.saveForm_savedAndSent);
+    widget.onSaved();
   }
 
   Future<void> _chooseGenre(BuildContext step, Genre genre) async {
@@ -432,9 +450,29 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     );
   }
 
+  String _recordedWhen() {
+    final startedAt = _recording?.startedAt;
+    if (startedAt == null) return '';
+    return formatDayWordAndClock(
+      startedAt,
+      now: DateTime.now(),
+      locale: Localizations.localeOf(context).toString(),
+      l10n: AppLocalizations.of(context),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (ref.watch(isWebPlatformProvider)) {
+      return SaveRecordingWebPage(
+        target: widget.target,
+        recordedWhen: _recordedWhen(),
+        later: _laterButton(context),
+        onSend: _send,
+        onDiscard: _discard,
+      );
+    }
     return PopScope(
       canPop: false,
       child: BackButtonListener(

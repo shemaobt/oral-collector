@@ -2120,7 +2120,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_projectCreated => 'تاريخ الإنشاء';
 
   @override
-  String get admin_noProjects => 'لم يتم العثور على مشاريع';
+  String get admin_noProjects => 'لا توجد مشاريع بعد.';
 
   @override
   String get admin_unknownLanguage => 'لغة غير معروفة';

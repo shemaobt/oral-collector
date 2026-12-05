@@ -628,7 +628,7 @@
   "admin_projectRecordings": "录音",
   "admin_projectDuration": "时长",
   "admin_projectCreated": "创建时间",
-  "admin_noProjects": "未找到项目",
+  "admin_noProjects": "暂无项目。",
   "admin_unknownLanguage": "未知语言",
   "admin_allProjects": "所有项目",
   "admin_projectCount": "{count, plural, other{{count} 个项目}}",

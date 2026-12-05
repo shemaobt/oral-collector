@@ -555,7 +555,7 @@
   "admin_projectRecordings": "रिकॉर्डिंग्स",
   "admin_projectDuration": "अवधि",
   "admin_projectCreated": "बनाया गया",
-  "admin_noProjects": "कोई प्रोजेक्ट नहीं मिला",
+  "admin_noProjects": "अभी कोई प्रोजेक्ट नहीं है।",
   "admin_unknownLanguage": "अज्ञात भाषा",
   "admin_allProjects": "सभी प्रोजेक्ट",
   "admin_projectCount": "{count, plural, =1{1 प्रोजेक्ट} other{{count} प्रोजेक्ट}}",

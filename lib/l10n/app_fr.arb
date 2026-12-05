@@ -555,7 +555,7 @@
   "admin_projectRecordings": "Enregistrements",
   "admin_projectDuration": "Durée",
   "admin_projectCreated": "Créé",
-  "admin_noProjects": "Aucun projet trouvé",
+  "admin_noProjects": "Aucun projet pour le moment.",
   "admin_unknownLanguage": "Langue inconnue",
   "admin_allProjects": "Tous les projets",
   "admin_projectCount": "{count, plural, =1{1 projet} other{{count} projets}}",

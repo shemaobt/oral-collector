@@ -2061,7 +2061,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_projectCreated => 'Iliundwa';
 
   @override
-  String get admin_noProjects => 'Hakuna miradi iliyopatikana';
+  String get admin_noProjects => 'Bado hakuna miradi.';
 
   @override
   String get admin_unknownLanguage => 'Lugha isiyojulikana';

@@ -2061,7 +2061,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_projectCreated => 'बनाया गया';
 
   @override
-  String get admin_noProjects => 'कोई प्रोजेक्ट नहीं मिला';
+  String get admin_noProjects => 'अभी कोई प्रोजेक्ट नहीं है।';
 
   @override
   String get admin_unknownLanguage => 'अज्ञात भाषा';

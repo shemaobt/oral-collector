@@ -555,7 +555,7 @@
   "admin_projectRecordings": "Rekaman",
   "admin_projectDuration": "Durasi",
   "admin_projectCreated": "Dibuat",
-  "admin_noProjects": "Tidak ada proyek ditemukan",
+  "admin_noProjects": "Belum ada proyek.",
   "admin_unknownLanguage": "Bahasa tidak dikenal",
   "admin_allProjects": "Semua proyek",
   "admin_projectCount": "{count, plural, other{{count} proyek}}",

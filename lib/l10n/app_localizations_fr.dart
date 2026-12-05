@@ -2095,7 +2095,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get admin_projectCreated => 'Créé';
 
   @override
-  String get admin_noProjects => 'Aucun projet trouvé';
+  String get admin_noProjects => 'Aucun projet pour le moment.';
 
   @override
   String get admin_unknownLanguage => 'Langue inconnue';
