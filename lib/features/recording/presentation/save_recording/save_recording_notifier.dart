@@ -88,7 +88,7 @@ class SaveRecordingNotifier
   static const _drafts = ConfirmationDraftStore();
 
   bool _busy = false;
-  DirectUploadMetadata? _lastCreate;
+  String? _sentTitle;
   bool _touched = false;
   String? _owner;
   String? _savedId;
@@ -104,6 +104,7 @@ class SaveRecordingNotifier
     final owner = _owner;
     if (owner == null) return;
     final draft = await _drafts.read(owner, arg.filePath);
+    _sentTitle ??= draft?.sentTitle;
     if (draft == null || _touched) return;
     state = SaveRecordingState(
       storytellerId: draft.storytellerId,
@@ -139,20 +140,23 @@ class SaveRecordingNotifier
   void _change(SaveRecordingState next) {
     _touched = true;
     state = next;
+    unawaited(_keepDraft());
+  }
+
+  Future<void> _keepDraft() async {
     final owner = _owner;
     if (owner == null) return;
-    unawaited(
-      _drafts.write(
-        owner,
-        arg.filePath,
-        ConfirmationDraft(
-          title: next.title,
-          description: next.description,
-          storytellerId: next.storytellerId,
-          genreId: next.genreId,
-          subcategoryId: next.subcategoryId,
-          registerId: next.registerId,
-        ),
+    await _drafts.write(
+      owner,
+      arg.filePath,
+      ConfirmationDraft(
+        title: state.title,
+        description: state.description,
+        storytellerId: state.storytellerId,
+        genreId: state.genreId,
+        subcategoryId: state.subcategoryId,
+        registerId: state.registerId,
+        sentTitle: _sentTitle,
       ),
     );
   }
@@ -253,11 +257,12 @@ class SaveRecordingNotifier
       format: recording.format,
       recordedAt: recording.recordedAt,
     );
-    final last = _lastCreate;
-    var serverId = last == null ? null : await _ownFinished(last);
+    final earlier = _sentTitle;
+    var serverId = earlier == null ? null : await _ownFinished(create(earlier));
     final refused = <String>{};
     for (var creates = 1; serverId == null; creates++) {
-      final meta = _lastCreate = create(title);
+      final meta = create(_sentTitle = title);
+      await _keepDraft();
       try {
         serverId = await ref
             .read(directRecordingUploaderProvider)
@@ -292,7 +297,7 @@ class SaveRecordingNotifier
         .deleteRecording(webShadowRecordingId(serverId));
     return recording.copyWith(
       serverId: serverId,
-      title: _lastCreate!.title,
+      title: _sentTitle,
       uploadStatus: 'uploaded',
       localFilePath: '',
       fileSizeBytes: bytes.length,
