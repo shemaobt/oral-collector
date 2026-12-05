@@ -1021,10 +1021,36 @@ void main() {
         fieldReads(tester, l10nEn.import_genreField, 0),
         l10nEn.import_chooseLater,
       );
-      await sendAll(tester, 2);
+      await send(tester, 2);
+      await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => [m.title, m.storytellerId]), [
         ['relato-aldeia', null],
         ['cantiga', 'iraci'],
+      ]);
+    });
+
+    testWidgets('a file added after a send is counted alone when it goes up', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 2);
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await sendAll(tester, 2);
+      await tester.pump(MotionScale.noticeStayMax);
+      await tester.pumpAndSettle();
+
+      final third = File(m4a).copySync('${sources.path}/conversa.m4a').path;
+      tester.widget<ImportDropZone>(find.byType(ImportDropZone)).onFilesDropped(
+        [XFile(third)],
+      );
+      await waitFor(tester, 'conversa');
+      await describe(tester, 2);
+      await send(tester, 3);
+      await waitFor(tester, l10nEn.import_sentCount(1));
+      expect(uploader.sent.map((m) => m.title), [
+        'relato-aldeia',
+        'cantiga',
+        'conversa',
       ]);
     });
 

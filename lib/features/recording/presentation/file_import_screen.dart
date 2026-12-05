@@ -479,6 +479,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     late final Future<void> Function() run;
     run = () async {
       if (_isSaving) return;
+      final sentBefore = _completedEntryIds.length;
       _setSaving(true);
       try {
         await runImportSave(
@@ -522,7 +523,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       if (onWeb) {
         _setSaving(false);
         notice.show(
-          l10n.import_sentCount(entries.length),
+          l10n.import_sentCount(_completedEntryIds.length - sentBefore),
           action: QuickNoticeAction(
             l10n.import_view,
             () => router.go('/recordings'),
