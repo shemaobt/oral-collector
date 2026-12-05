@@ -9,6 +9,8 @@ const _division = 'Divisão em 1:12. Arraste para mudar';
 Future<List<List<double>>> _pump(
   WidgetTester tester, {
   Set<int> excludedSegments = const {},
+  List<double> splitPoints = const [0.4],
+  TextDirection direction = TextDirection.ltr,
 }) async {
   final emissions = <List<double>>[];
   await tester.pumpWidget(
@@ -20,12 +22,15 @@ Future<List<List<double>>> _pump(
         body: Center(
           child: SizedBox(
             width: 400,
-            child: TrimWaveform(
-              bars: List<double>.filled(64, 0.5),
-              splitPoints: const [0.4],
-              excludedSegments: excludedSegments,
-              totalDuration: const Duration(minutes: 3),
-              onSplitPointsChanged: emissions.add,
+            child: Directionality(
+              textDirection: direction,
+              child: TrimWaveform(
+                bars: List<double>.filled(64, 0.5),
+                splitPoints: splitPoints,
+                excludedSegments: excludedSegments,
+                totalDuration: const Duration(minutes: 3),
+                onSplitPointsChanged: emissions.add,
+              ),
             ),
           ),
         ),
@@ -97,6 +102,27 @@ void main() {
     expect(card.contains(tester.getCenter(find.text('1:12'))), isTrue);
   });
 
+  testWidgets('seen closer, the wave stays put while it is held', (
+    tester,
+  ) async {
+    await _pumpCard(tester, playhead: 0.1);
+    await tester.tap(find.text('4×'));
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.byType(TrimWaveformPanel));
+    final held = await tester.startGesture(
+      tester.getCenter(find.byType(SingleChildScrollView)),
+    );
+
+    await _pumpCard(tester, playhead: 0.4);
+    await tester.pumpAndSettle();
+    expect(card.contains(tester.getCenter(find.text('1:12'))), isFalse);
+
+    await held.up();
+    await _pumpCard(tester, playhead: 0.41);
+    await tester.pumpAndSettle();
+    expect(card.contains(tester.getCenter(find.text('1:12'))), isTrue);
+  });
+
   testWidgets('a division shows its time and is heard with it, and each part '
       'is named, the one taken out as such', (tester) async {
     final handle = tester.ensureSemantics();
@@ -125,5 +151,31 @@ void main() {
     await tester.dragFrom(area.center, const Offset(40, 0));
     expect(emissions.last.single, closeTo(0.5, 0.005));
     handle.dispose();
+  });
+
+  testWidgets('of two divisions closer than the drag area, the one under the '
+      'pointer moves', (tester) async {
+    final emissions = await _pump(tester, splitPoints: const [0.25, 0.26]);
+    final wave = tester.getRect(find.byType(TrimWaveform));
+
+    await tester.dragFrom(
+      wave.centerLeft + const Offset(104, 0),
+      const Offset(100, 0),
+    );
+
+    expect(emissions.last, [0.25, closeTo(0.51, 0.005)]);
+  });
+
+  testWidgets('read from right to left, a division drags from its mirrored '
+      'place', (tester) async {
+    final emissions = await _pump(tester, direction: TextDirection.rtl);
+    final wave = tester.getRect(find.byType(TrimWaveform));
+
+    await tester.dragFrom(
+      wave.centerRight - const Offset(160, 0),
+      const Offset(-40, 0),
+    );
+
+    expect(emissions.last.single, closeTo(0.5, 0.005));
   });
 }
