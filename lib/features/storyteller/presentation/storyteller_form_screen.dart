@@ -24,6 +24,7 @@ import '../../recording/presentation/notifiers/recording_session_notifier.dart'
     show isWebPlatformProvider;
 import '../domain/entities/storyteller.dart';
 import 'notifiers/project_storytellers_notifier.dart';
+import 'widgets/storyteller_recordings_door.dart';
 
 const double _partGap = 18;
 const double _linkGap = 6;
@@ -324,6 +325,11 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
                               setState(() => _acceptanceChecked = v),
                         ),
                       ],
+                      if (widget.storytellerId case final id?)
+                        StorytellerRecordingsDoor(
+                          projectId: widget.projectId,
+                          storytellerId: id,
+                        ),
                       if (_existing case final existing?) ...[
                         const SizedBox(height: _partGap),
                         Align(

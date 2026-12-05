@@ -117,6 +117,8 @@ Path: @/lib/shared/widgets
   56 high, its detail 2 below the title and up to two lines long.
   `AppRowKind.status` is a line that tells how something stands: at least 58
   high, a title that wraps, the detail 2 below, and `below` 10 above the bottom.
+  `AppRowKind.door` is a card's only row that opens a list: at least 58 high, a
+  title up to two lines, the detail 1 below.
 - [person_row.dart](person_row.dart) is a person to pick: initials (15, weight 600) in a hand-cut disc of
   44 (pale in a sheet or window, `card` elsewhere; never sand, no shadow), the name at 17 and, 1 below it, the place at 13 in the muted colour (no
   place, no second line); at least 62 high. The one `chosen` has its name at
