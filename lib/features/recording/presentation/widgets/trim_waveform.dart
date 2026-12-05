@@ -1,8 +1,10 @@
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/waveform_visualizer.dart';
 import '../excluded_range.dart';
 import '../trim_edit_decision.dart';
@@ -14,6 +16,11 @@ const _waveOpacity = 0.75;
 const _dimOpacity = 0.72;
 const _lineReach = 6.0;
 const _lineWidth = 2.0;
+const _areaWidth = 22.0;
+const _labelHeight = 18.0;
+const _timeWidth = 60.0;
+const _bandTop = _labelHeight + 10;
+const _height = _bandTop + _bandHeight + 10 + _labelHeight;
 
 class TrimWaveform extends StatefulWidget {
   const TrimWaveform({
@@ -49,15 +56,16 @@ class TrimWaveform extends StatefulWidget {
 }
 
 class _TrimWaveformState extends State<TrimWaveform> {
-  static const double _handleRadius = 12.0;
-  static const double _handleHitSlop = 24.0;
-
   double get _minSplitGap => minSplitGapFraction(widget.totalDuration);
 
   int? _draggingIndex;
   bool _draggingPlayhead = false;
 
   List<double> get _sorted => [...widget.splitPoints]..sort();
+
+  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
+
+  double _along(double x, double width) => _rtl ? width - x : x;
 
   double _localToFull(double localX, double width) {
     return localX / width;
@@ -71,10 +79,7 @@ class _TrimWaveformState extends State<TrimWaveform> {
     final sorted = _sorted;
     for (var i = 0; i < sorted.length; i++) {
       final markerX = _fullToLocal(sorted[i], width);
-      if (markerX < -_handleHitSlop || markerX > width + _handleHitSlop) {
-        continue;
-      }
-      if ((localX - markerX).abs() <= _handleRadius + _handleHitSlop) return i;
+      if ((localX - markerX).abs() <= _areaWidth / 2) return i;
     }
     return null;
   }
@@ -138,107 +143,98 @@ class _TrimWaveformState extends State<TrimWaveform> {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
 
-    return Semantics(
-      label: AppLocalizations.of(context).a11y_splitWaveform,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final totalWidth = constraints.maxWidth;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final totalWidth = constraints.maxWidth;
+        double at(Offset local) => _along(local.dx, totalWidth);
 
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: (details) {
-              final x = details.localPosition.dx;
-              if (_hitTestMarker(x, totalWidth) != null) return;
-              final fraction = _localToFull(x, totalWidth).clamp(0.0, 1.0);
-              if (widget.onSeekAndPlay != null) {
-                widget.onSeekAndPlay!(fraction);
-              } else if (widget.onPlayheadSeek != null) {
-                widget.onPlayheadSeek!(fraction);
-              }
-            },
-            onLongPressStart: (details) {
-              if (!widget.allowSplit) return;
-              final x = details.localPosition.dx;
-              final hit = _hitTestMarker(x, totalWidth);
-              if (hit != null) {
-                _removeSplit(hit);
-              } else {
-                _addSplitAt(_localToFull(x, totalWidth));
-              }
-            },
-            onScaleStart: (details) {
-              if (details.pointerCount == 1) {
-                _draggingIndex = _hitTestMarker(
-                  details.localFocalPoint.dx,
-                  totalWidth,
-                );
-                if (_draggingIndex != null) {
-                  HapticFeedback.selectionClick();
-                } else if (widget.onPlayheadSeek != null &&
-                    _hitTestPlayhead(details.localFocalPoint.dx, totalWidth)) {
-                  _draggingPlayhead = true;
-                  HapticFeedback.selectionClick();
-                }
-              } else {
-                _draggingIndex = null;
-                _draggingPlayhead = false;
-              }
-            },
-            onScaleUpdate: (details) {
-              if (_draggingIndex != null) {
-                final fullFraction = _localToFull(
-                  details.localFocalPoint.dx.clamp(0.0, totalWidth),
-                  totalWidth,
-                );
-                _moveSplit(_draggingIndex!, fullFraction.clamp(0.0, 1.0));
-                return;
-              }
-
-              if (_draggingPlayhead && widget.onPlayheadSeek != null) {
-                final fullFraction = _localToFull(
-                  details.localFocalPoint.dx.clamp(0.0, totalWidth),
-                  totalWidth,
-                );
-                widget.onPlayheadSeek!(fullFraction.clamp(0.0, 1.0));
-                return;
-              }
-            },
-            onScaleEnd: (_) {
-              _draggingIndex = null;
-              _draggingPlayhead = false;
-            },
-            child: _wave(colors, totalWidth),
-          );
-        },
-      ),
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          dragStartBehavior: DragStartBehavior.down,
+          onTapUp: (details) {
+            final x = at(details.localPosition);
+            if (_hitTestMarker(x, totalWidth) != null) return;
+            final fraction = _localToFull(x, totalWidth).clamp(0.0, 1.0);
+            if (widget.onSeekAndPlay != null) {
+              widget.onSeekAndPlay!(fraction);
+            } else if (widget.onPlayheadSeek != null) {
+              widget.onPlayheadSeek!(fraction);
+            }
+          },
+          onLongPressStart: (details) {
+            if (!widget.allowSplit) return;
+            final x = at(details.localPosition);
+            final hit = _hitTestMarker(x, totalWidth);
+            if (hit != null) {
+              _removeSplit(hit);
+            } else {
+              _addSplitAt(_localToFull(x, totalWidth));
+            }
+          },
+          onHorizontalDragStart: (details) {
+            final x = at(details.localPosition);
+            _draggingIndex = _hitTestMarker(x, totalWidth);
+            _draggingPlayhead =
+                _draggingIndex == null &&
+                widget.onPlayheadSeek != null &&
+                _hitTestPlayhead(x, totalWidth);
+            if (_draggingIndex != null || _draggingPlayhead) {
+              HapticFeedback.selectionClick();
+            }
+          },
+          onHorizontalDragUpdate: (details) {
+            final fraction = _localToFull(
+              at(details.localPosition).clamp(0.0, totalWidth),
+              totalWidth,
+            );
+            if (_draggingIndex != null) {
+              _moveSplit(_draggingIndex!, fraction);
+            } else if (_draggingPlayhead) {
+              widget.onPlayheadSeek!(fraction);
+            }
+          },
+          onHorizontalDragEnd: (_) {
+            _draggingIndex = null;
+            _draggingPlayhead = false;
+          },
+          child: _wave(colors, totalWidth),
+        );
+      },
     );
   }
 
   Widget _wave(AppColorSet colors, double width) {
-    final boundaries = [0.0, ..._sorted, 1.0];
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final sorted = _sorted;
+    final boundaries = [0.0, ...sorted, 1.0];
     final playhead = widget.playheadFraction;
-    Widget line(double fraction, Widget child) => Positioned(
-      left: _fullToLocal(fraction, width) - _lineWidth / 2,
-      width: _lineWidth,
-      top: 0,
-      bottom: 0,
-      child: child,
-    );
+    final peaks = peaksForWidth(widget.bars, width);
+    String clock(double fraction) =>
+        formatClock(widget.totalDuration * fraction);
+    Widget over(double fraction, double itemWidth, Widget child) =>
+        PositionedDirectional(
+          start: _fullToLocal(fraction, width) - itemWidth / 2,
+          width: itemWidth,
+          top: _bandTop - _lineReach,
+          height: _bandHeight + 2 * _lineReach,
+          child: child,
+        );
 
     return SizedBox(
       width: width,
-      height: _bandHeight + 2 * _lineReach,
+      height: _height,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Positioned(
             left: 0,
             right: 0,
-            top: _lineReach + (_bandHeight - _waveHeight) / 2,
+            top: _bandTop + (_bandHeight - _waveHeight) / 2,
             child: Opacity(
               opacity: _waveOpacity,
               child: WaveformVisualizer(
-                amplitudes: peaksForWidth(widget.bars, width),
+                amplitudes: _rtl ? peaks.reversed.toList() : peaks,
                 fillWidth: true,
                 height: _waveHeight,
                 barColor: colors.foreground,
@@ -247,19 +243,74 @@ class _TrimWaveformState extends State<TrimWaveform> {
           ),
           for (final i in widget.excludedSegments)
             if (i < boundaries.length - 1)
-              Positioned(
-                left: _fullToLocal(boundaries[i], width),
+              PositionedDirectional(
+                start: _fullToLocal(boundaries[i], width),
                 width: _fullToLocal(boundaries[i + 1] - boundaries[i], width),
-                top: _lineReach,
+                top: _bandTop,
                 height: _bandHeight,
                 child: ColoredBox(
                   color: colors.card.withValues(alpha: _dimOpacity),
                 ),
               ),
-          for (final point in _sorted)
-            line(point, CustomPaint(painter: DashPainter(colors.foreground))),
+          for (final point in sorted) ...[
+            PositionedDirectional(
+              start: (_fullToLocal(point, width) - _timeWidth / 2).clamp(
+                0.0,
+                width - _timeWidth,
+              ),
+              width: _timeWidth,
+              top: 0,
+              height: _labelHeight,
+              child: ExcludeSemantics(
+                child: Text(
+                  clock(point),
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall!.copyWith(
+                    color: colors.foreground,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+            over(
+              point,
+              _areaWidth,
+              Semantics(
+                container: true,
+                label: l10n.trim_divisionDrag(clock(point)),
+                child: Center(
+                  child: SizedBox(
+                    width: _lineWidth,
+                    height: double.infinity,
+                    child: CustomPaint(painter: DashPainter(colors.foreground)),
+                  ),
+                ),
+              ),
+            ),
+          ],
+          if (sorted.isNotEmpty)
+            for (var i = 0; i < boundaries.length - 1; i++)
+              PositionedDirectional(
+                start: _fullToLocal(boundaries[i], width),
+                width: _fullToLocal(boundaries[i + 1] - boundaries[i], width),
+                bottom: 0,
+                height: _labelHeight,
+                child: Text(
+                  widget.excludedSegments.contains(i)
+                      ? l10n.trim_partNumberOut(i + 1)
+                      : l10n.trim_partNumber(i + 1),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: text.bodyMedium!.copyWith(
+                    color: colors.secondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
           if (playhead != null)
-            line(playhead, ColoredBox(color: colors.foreground)),
+            over(playhead, _lineWidth, ColoredBox(color: colors.foreground)),
         ],
       ),
     );

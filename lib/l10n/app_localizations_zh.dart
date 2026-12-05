@@ -1218,6 +1218,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return '第 $n 段 · 已去掉';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return '在 $time 分开。拖动以移动';
+  }
+
+  @override
   String get trim_divideTitle => '在哪里分开？';
 
   @override
@@ -3054,9 +3064,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => '暂停音频';
-
-  @override
-  String get a11y_splitWaveform => '分割波形。点击添加分割标记。拖动重新定位。捏合缩放。长按移除。';
 
   @override
   String get a11y_minimapScrubber => '音频概览。点击或拖动以跳转到某个位置。';

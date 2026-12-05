@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/trim_waveform.dart';
+import 'package:oral_collector/l10n/app_localizations.dart';
+
+const _division = 'Divisão em 1:12. Arraste para mudar';
+
+Future<List<List<double>>> _pump(
+  WidgetTester tester, {
+  Set<int> excludedSegments = const {},
+}) async {
+  final emissions = <List<double>>[];
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('pt'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 400,
+            child: TrimWaveform(
+              bars: List<double>.filled(64, 0.5),
+              splitPoints: const [0.4],
+              excludedSegments: excludedSegments,
+              totalDuration: const Duration(minutes: 3),
+              onSplitPointsChanged: emissions.add,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  return emissions;
+}
+
+void main() {
+  testWidgets('a division shows its time and is heard with it, and each part '
+      'is named, the one taken out as such', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, excludedSegments: {1});
+
+    expect(find.bySemanticsLabel(_division), findsOneWidget);
+    expect(find.text('1:12'), findsOneWidget);
+    expect(find.text('Parte 1'), findsOneWidget);
+    expect(find.text('Parte 2 · tirada'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('a division drags by its own 22 wide area and by nothing '
+      'beside it', (tester) async {
+    final handle = tester.ensureSemantics();
+    final emissions = await _pump(tester);
+    final area = tester.getRect(find.bySemanticsLabel(_division));
+    expect(area.width, 22);
+
+    await tester.dragFrom(
+      area.center + const Offset(20, 0),
+      const Offset(40, 0),
+    );
+    expect(emissions, isEmpty);
+
+    await tester.dragFrom(area.center, const Offset(40, 0));
+    expect(emissions.last.single, closeTo(0.5, 0.005));
+    handle.dispose();
+  });
+}

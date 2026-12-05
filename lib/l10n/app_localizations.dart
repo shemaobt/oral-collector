@@ -2258,6 +2258,18 @@ abstract class AppLocalizations {
   /// **'Part {n}'**
   String trim_partNumber(int n);
 
+  /// No description provided for @trim_partNumberOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {n} · taken out'**
+  String trim_partNumberOut(int n);
+
+  /// No description provided for @trim_divisionDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Division at {time}. Drag to move it'**
+  String trim_divisionDrag(String time);
+
   /// No description provided for @trim_divideTitle.
   ///
   /// In en, this message translates to:
@@ -5323,12 +5335,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause audio'**
   String get a11y_pauseAudio;
-
-  /// No description provided for @a11y_splitWaveform.
-  ///
-  /// In en, this message translates to:
-  /// **'Split waveform. Tap to add split markers. Drag to reposition. Pinch to zoom. Long-press to remove.'**
-  String get a11y_splitWaveform;
 
   /// No description provided for @a11y_minimapScrubber.
   ///
