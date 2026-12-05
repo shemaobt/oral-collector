@@ -1030,7 +1030,8 @@ void main() {
         fieldReads(tester, l10nEn.import_genreField, 0),
         l10nEn.import_chooseLater,
       );
-      await sendAll(tester, 2);
+      await send(tester, 2);
+      await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => [m.title, m.storytellerId]), [
         ['relato-aldeia', null],
         ['cantiga', 'iraci'],
@@ -1049,14 +1050,39 @@ void main() {
       final rows = [
         find.bySemanticsLabel(l10nEn.sendState_sent),
         find.text(l10nEn.import_notSent),
-        find.text(l10nEn.import_queued),
+        find.text(l10nEn.sendState_queued),
       ];
       expect(rows, everyElement(findsOneWidget));
       final heights = [for (final row in rows) tester.getTopLeft(row).dy];
       expect(heights, orderedEquals([...heights]..sort()));
 
       await tester.tap(find.text(l10nEn.common_retry));
-      await waitFor(tester, l10nEn.import_sentCount(3));
+      await waitFor(tester, l10nEn.import_sentCount(2));
+      expect(uploader.sent.map((m) => m.title), [
+        'relato-aldeia',
+        'cantiga',
+        'conversa',
+      ]);
+    });
+
+    testWidgets('a file added after a send is counted alone when it goes up', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 2);
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await sendAll(tester, 2);
+      await tester.pump(MotionScale.noticeStayMax);
+      await tester.pumpAndSettle();
+
+      final third = File(m4a).copySync('${sources.path}/conversa.m4a').path;
+      tester.widget<ImportDropZone>(find.byType(ImportDropZone)).onFilesDropped(
+        [XFile(third)],
+      );
+      await waitFor(tester, 'conversa');
+      await describe(tester, 2);
+      await send(tester, 3);
+      await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => m.title), [
         'relato-aldeia',
         'cantiga',
@@ -1078,7 +1104,7 @@ void main() {
       );
 
       await tester.tap(find.text(l10nEn.common_retry));
-      await waitFor(tester, l10nEn.import_sentCount(2));
+      await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'conversa']);
     });
 
@@ -1238,7 +1264,7 @@ void main() {
       await tester.pump();
 
       final sending = find.text(l10nEn.sendState_sendingPercent(0));
-      final queued = find.text(l10nEn.import_queued);
+      final queued = find.text(l10nEn.sendState_queued);
       expect([sending, queued], everyElement(findsOneWidget));
       expect(
         tester.getTopLeft(queued).dy,

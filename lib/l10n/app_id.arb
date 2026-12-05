@@ -1119,7 +1119,7 @@
   "import_done": "Selesai",
   "import_withoutGenre": "Tanpa genre, audio masuk sebagai «Belum diklasifikasi».",
   "import_sameForAll": "Genre dan pencerita yang sama untuk semua",
-  "import_queued": "Dalam antrean",
+  "sendState_queued": "Dalam antrean",
   "import_keepTabOpen": "Jangan tutup tab selama mengirim.",
   "import_sentCount": "{count, plural, =1{1 audio terkirim} other{{count} audio terkirim}}",
   "import_view": "Lihat",

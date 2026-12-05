@@ -1119,7 +1119,7 @@
   "import_done": "Listo",
   "import_withoutGenre": "Sin género, el audio entra como «Sin clasificar».",
   "import_sameForAll": "Mismo género y narrador para todos",
-  "import_queued": "En cola",
+  "sendState_queued": "En cola",
   "import_keepTabOpen": "No cierres la pestaña mientras se envía.",
   "import_sentCount": "{count, plural, =1{1 audio enviado} other{{count} audios enviados}}",
   "import_view": "Ver",

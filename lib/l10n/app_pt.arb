@@ -502,7 +502,7 @@
   "import_done": "Pronto",
   "import_withoutGenre": "Sem gênero, o áudio entra como «Não classificado».",
   "import_sameForAll": "Mesmo gênero e narrador para todos",
-  "import_queued": "Na fila",
+  "sendState_queued": "Na fila",
   "import_keepTabOpen": "Não feche a aba enquanto envia.",
   "import_sentCount": "{count, plural, =1{1 áudio enviado} other{{count} áudios enviados}}",
   "import_view": "Ver",

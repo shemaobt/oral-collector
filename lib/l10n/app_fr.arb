@@ -1119,7 +1119,7 @@
   "import_done": "Terminé",
   "import_withoutGenre": "Sans genre, l'audio entre comme « Non classifié ».",
   "import_sameForAll": "Même genre et même conteur pour tous",
-  "import_queued": "En attente",
+  "sendState_queued": "En attente",
   "import_keepTabOpen": "Ne fermez pas l'onglet pendant l'envoi.",
   "import_sentCount": "{count, plural, =1{1 audio envoyé} other{{count} audios envoyés}}",
   "import_view": "Voir",

@@ -1119,7 +1119,7 @@
   "import_done": "हो गया",
   "import_withoutGenre": "शैली के बिना ऑडियो «अवर्गीकृत» के रूप में जाता है।",
   "import_sameForAll": "सभी के लिए वही शैली और कथावाचक",
-  "import_queued": "कतार में",
+  "sendState_queued": "कतार में",
   "import_keepTabOpen": "भेजते समय टैब बंद न करें।",
   "import_sentCount": "{count, plural, =1{1 ऑडियो भेजा गया} other{{count} ऑडियो भेजे गए}}",
   "import_view": "देखें",

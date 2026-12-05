@@ -1683,7 +1683,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_sameForAll => 'Genre dan pencerita yang sama untuk semua';
 
   @override
-  String get import_queued => 'Dalam antrean';
+  String get sendState_queued => 'Dalam antrean';
 
   @override
   String get import_keepTabOpen => 'Jangan tutup tab selama mengirim.';

@@ -29,10 +29,9 @@ class ImportSendMark extends StatelessWidget {
       percent: percent,
       compact: true,
     ),
-    ImportSendState.queued => _word(
-      context,
-      AppLocalizations.of(context).import_queued,
-      AppColors.of(context).secondary,
+    ImportSendState.queued => const UploadStatusBadge(
+      status: 'queued',
+      compact: true,
     ),
     ImportSendState.notSent => _word(
       context,

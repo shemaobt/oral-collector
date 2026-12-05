@@ -10,11 +10,12 @@ const double _signSize = 18;
 const double _rowWord = 13;
 const double _pageWord = 15;
 
-enum _SendState { sent, sending, onDevice, needsYou }
+enum _SendState { sent, sending, queued, onDevice, needsYou }
 
 _SendState _stateOf(String status) => switch (status) {
   'uploaded' || 'verified' => _SendState.sent,
   'uploading' || 'web_uploading' => _SendState.sending,
+  'queued' => _SendState.queued,
   _ when status.startsWith('failed') => _SendState.needsYou,
   _ => _SendState.onDevice,
 };
@@ -45,6 +46,7 @@ class UploadStatusBadge extends StatelessWidget {
             ? l10n.sendState_sending
             : l10n.sendState_sendingPercent(percent!),
       ),
+      _SendState.queued => (Sign.up, colors.secondary, l10n.sendState_queued),
       _SendState.onDevice => (
         Sign.device,
         colors.secondary,

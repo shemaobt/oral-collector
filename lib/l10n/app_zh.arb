@@ -1240,7 +1240,7 @@
   "import_done": "完成",
   "import_withoutGenre": "没有类型时，音频以「未分类」录入。",
   "import_sameForAll": "全部使用同一类型和讲述人",
-  "import_queued": "排队中",
+  "sendState_queued": "排队中",
   "import_keepTabOpen": "发送时请勿关闭标签页。",
   "import_sentCount": "{count, plural, =1{已发送 1 个音频} other{已发送 {count} 个音频}}",
   "import_view": "查看",

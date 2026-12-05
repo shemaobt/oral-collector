@@ -1729,7 +1729,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get import_sameForAll => 'Même genre et même conteur pour tous';
 
   @override
-  String get import_queued => 'En attente';
+  String get sendState_queued => 'En attente';
 
   @override
   String get import_keepTabOpen => 'Ne fermez pas l\'onglet pendant l\'envoi.';

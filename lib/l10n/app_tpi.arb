@@ -1119,7 +1119,7 @@
   "import_done": "Pinis",
   "import_withoutGenre": "Sapos i no gat kain, audio i go insait olsem «I no makim kain yet».",
   "import_sameForAll": "Wankain kain na man i stori long olgeta",
-  "import_queued": "I wet long lain",
+  "sendState_queued": "I wet long lain",
   "import_keepTabOpen": "No ken pasim tab taim em i salim.",
   "import_sentCount": "{count, plural, =1{1 odio i go pinis} other{{count} odio i go pinis}}",
   "import_view": "Lukim",

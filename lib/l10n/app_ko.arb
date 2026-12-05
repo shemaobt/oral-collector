@@ -1119,7 +1119,7 @@
   "import_done": "완료",
   "import_withoutGenre": "장르가 없으면 오디오는 «미분류»로 들어갑니다.",
   "import_sameForAll": "모두 같은 장르와 이야기한 사람",
-  "import_queued": "대기 중",
+  "sendState_queued": "대기 중",
   "import_keepTabOpen": "보내는 동안 탭을 닫지 마세요.",
   "import_sentCount": "{count, plural, =1{오디오 1개 보냄} other{오디오 {count}개 보냄}}",
   "import_view": "보기",
