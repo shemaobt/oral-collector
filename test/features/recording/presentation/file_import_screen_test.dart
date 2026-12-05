@@ -38,10 +38,12 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
 import 'package:oral_collector/shared/widgets/app_labelled.dart';
 import 'package:oral_collector/shared/widgets/app_pick_field.dart';
 import 'package:oral_collector/shared/widgets/app_tile.dart';
+import 'package:oral_collector/shared/widgets/app_window.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -104,6 +106,7 @@ class _Genres extends GenreNotifier {
         ],
       ),
       Genre(id: 'poetic', name: 'Poetic / Song'),
+      Genre(id: 'unclassified', name: 'Unclassified'),
     ],
   );
 }
@@ -792,6 +795,10 @@ void main() {
         find.widgetWithText(AppFilterChoice, l10nEn.register_formal),
       );
       await press(tester, find.bySemanticsLabel(l10nEn.common_close));
+      await open(tester, l10nEn.import_toldByField, 0);
+      await press(tester, find.text('Dona Iraci'));
+      await open(tester, l10nEn.import_toldByField, 0);
+      await press(tester, find.bySemanticsLabel(l10nEn.common_close));
 
       expect(
         fieldReads(tester, l10nEn.import_genreField, 0),
@@ -801,6 +808,7 @@ void main() {
         fieldReads(tester, l10nEn.import_speechField, 0),
         l10nEn.register_casual,
       );
+      expect(fieldReads(tester, l10nEn.import_toldByField, 0), 'Dona Iraci');
     });
 
     testWidgets('how the speech was is chosen, sent, and may be taken back', (
@@ -1047,6 +1055,104 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Dona Iraci'), findsOneWidget);
+    });
+
+    Finder later() => find.widgetWithText(AppButton, l10nEn.import_chooseLater);
+
+    testWidgets('«Escolher depois» leaves a file with no storyteller', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 1);
+      await describe(tester, 0);
+      await open(tester, l10nEn.import_toldByField, 0);
+      await press(tester, find.text('Dona Iraci'));
+      await open(tester, l10nEn.import_toldByField, 0);
+      await press(tester, later());
+
+      expect(find.bySemanticsLabel(l10nEn.common_close), findsNothing);
+      expect(
+        fieldReads(tester, l10nEn.import_toldByField, 0),
+        l10nEn.import_chooseLater,
+      );
+      await send(tester, 1);
+      await waitFor(tester, 'list');
+      expect(uploader.sent.single.storytellerId, null);
+    });
+
+    testWidgets('«Escolher depois» in the link leaves every file untold', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 2);
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await open(tester, l10nEn.import_toldByField, 0);
+      await press(tester, find.text('Dona Iraci'));
+      await press(tester, find.text(l10nEn.import_sameForAll));
+      await chooseNarrative(tester);
+      await press(tester, later());
+
+      await send(tester, 2);
+      await waitFor(tester, 'list');
+      expect(uploader.sent.map((m) => [m.genreId, m.storytellerId]), [
+        ['narrative', null],
+        ['narrative', null],
+      ]);
+    });
+
+    testWidgets('each window is 480 wide on a wide screen', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await dropOnWeb(tester, 1);
+
+      for (final field in [
+        l10nEn.import_genreField,
+        l10nEn.import_speechField,
+        l10nEn.import_toldByField,
+      ]) {
+        await open(tester, field, 0);
+        final card = find.descendant(
+          of: find.byType(AppWindow),
+          matching: find.byType(DecoratedBox),
+        );
+        expect(tester.getSize(card.first).width, 480);
+        await press(tester, find.bySemanticsLabel(l10nEn.common_close));
+      }
+    });
+
+    testWidgets('«Gênero» offers no square for «Não classificado»', (
+      tester,
+    ) async {
+      await dropOnWeb(tester, 1);
+      await open(tester, l10nEn.import_genreField, 0);
+
+      expect(genreSquare(l10nEn.genre_narrative), findsOneWidget);
+      expect(genreSquare(l10nEn.recording_unclassified), findsNothing);
+    });
+
+    testWidgets('a value that wraps leaves the field names level', (
+      tester,
+    ) async {
+      await dropOnWeb(tester, 1);
+      await open(tester, l10nEn.import_genreField, 0);
+      await chooseNarrative(tester);
+
+      final fields = [
+        l10nEn.import_genreField,
+        l10nEn.import_speechField,
+        l10nEn.import_toldByField,
+      ].map((label) => fieldOf(label, 0)).toList();
+      expect(
+        tester.getSize(fields.first).height,
+        greaterThan(tester.getSize(fields.last).height),
+      );
+      final names = find.byWidgetPredicate(
+        (w) => w is AppLabelled && w.label != l10nEn.recording_description,
+      );
+      expect(names, findsNWidgets(3));
+      expect({
+        for (var i = 0; i < 3; i++) tester.getTopLeft(names.at(i)).dy,
+      }, hasLength(1));
     });
 
     testWidgets('while sending, the list holds still and shows how far it is', (
