@@ -170,6 +170,7 @@ void main() {
   void expectSentWithNoStoryteller(LocalRecording sent) {
     expect(sent.uploadStatus, 'uploaded');
     expect(sent.storytellerId, isNull);
+    expect(creates.first['storyteller_id'], 'srv-teller');
     expect(creates.last, {...creates.first}..remove('storyteller_id'));
     expect(recordingPendencies(localRecordingToEntity(sent)), [
       PendencyKind.storyteller,
@@ -200,7 +201,10 @@ void main() {
 
   test('a recording already stopped is sent with no storyteller after '
       '«Tentar de novo»', () async {
-    await seedRecording(uploadStatus: 'failed_exhausted', retryCount: 5);
+    await seedRecording(
+      uploadStatus: 'failed_exhausted',
+      retryCount: kMaxUploadRetries,
+    );
     await recordingRepo.resetRetryCount('rec');
     await engine().uploadSingle('rec');
 
