@@ -366,10 +366,10 @@ class RecordingDetailNotifier
     final isOnline = ref.read(syncNotifierProvider).isOnline;
     final localRepo = kIsWeb ? null : _localRepo;
     final serverOnly = await _isServerOnly();
+    final known = await _comparedWith(recording, title, description);
 
-    final titleChanged = title != (recording.title ?? '').trim();
-    final descriptionChanged =
-        description != (recording.description ?? '').trim();
+    final titleChanged = title != known.title;
+    final descriptionChanged = description != known.description;
 
     final outcomes = [RecordingMutationResult.success];
     RecordingMutationResult saved() => outcomes.reduce(_worse);
@@ -378,7 +378,7 @@ class RecordingDetailNotifier
       try {
         final titleResult = await saveRecordingTitle(
           recordingId: arg,
-          currentTitle: recording.title,
+          currentTitle: known.title,
           serverId: recording.serverId,
           newTitle: title,
           isWeb: kIsWeb,
@@ -474,6 +474,23 @@ class RecordingDetailNotifier
     }
     if (owed != null) outcomes.add(owed);
     return saved();
+  }
+
+  Future<({String title, String description})> _comparedWith(
+    LocalRecordingEntity opened,
+    String title,
+    String description,
+  ) async {
+    final held = kIsWeb ? null : await _localRepo.getRecordingById(arg);
+    String against(String typed, String? first, String? now) {
+      final atOpening = (first ?? '').trim();
+      return typed != atOpening ? atOpening : (now ?? atOpening).trim();
+    }
+
+    return (
+      title: against(title, opened.title, held?.title),
+      description: against(description, opened.description, held?.description),
+    );
   }
 
   Future<bool> _isServerOnly() async =>
