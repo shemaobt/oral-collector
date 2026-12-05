@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/features/admin/domain/entities/admin_stats.dart';
 import 'package:oral_collector/features/admin/domain/repositories/admin_repository.dart';
@@ -16,31 +18,30 @@ class PlatformAdmin extends FakeAuthNotifier {
 }
 
 class FakeAdminData implements AdminRepository {
+  FakeAdminData({this.failing = const {}});
+
+  final Set<Symbol> failing;
+  Completer<void>? hold;
   final asked = <Symbol>[];
 
-  @override
-  Future<AdminStats> fetchStats() async {
-    asked.add(#stats);
-    return const AdminStats();
+  Future<T> _answer<T>(Symbol part, T value) async {
+    asked.add(part);
+    await hold?.future;
+    if (failing.contains(part)) throw Exception('down');
+    return value;
   }
 
   @override
-  Future<List<Project>> fetchAllProjects() async {
-    asked.add(#projects);
-    return const [];
-  }
+  Future<AdminStats> fetchStats() => _answer(#stats, const AdminStats());
 
   @override
-  Future<List<Genre>> fetchAllGenres() async {
-    asked.add(#genres);
-    return const [];
-  }
+  Future<List<Project>> fetchAllProjects() => _answer(#projects, const []);
 
   @override
-  Future<List<Recording>> fetchCleaningQueue() async {
-    asked.add(#cleaning);
-    return const [];
-  }
+  Future<List<Genre>> fetchAllGenres() => _answer(#genres, const []);
+
+  @override
+  Future<List<Recording>> fetchCleaningQueue() => _answer(#cleaning, const []);
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

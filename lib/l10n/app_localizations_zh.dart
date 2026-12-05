@@ -1936,6 +1936,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_accessRequired => '仅限平台管理员。';
 
   @override
+  String get admin_offline => '没有网络。网络恢复后数字会重新显示。';
+
+  @override
+  String get admin_statsNotLoaded => '无法加载数字。下拉重试。';
+
+  @override
+  String get admin_projectsNotLoaded => '无法加载项目。下拉重试。';
+
+  @override
+  String get admin_cleaningNotLoaded => '无法加载清理队列。下拉重试。';
+
+  @override
   String get admin_totalProjects => '项目总数';
 
   @override

@@ -2022,6 +2022,22 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_accessRequired => 'Kwa wasimamizi wa jukwaa pekee.';
 
   @override
+  String get admin_offline =>
+      'Hakuna intaneti. Nambari zitarudi intaneti ikirudi.';
+
+  @override
+  String get admin_statsNotLoaded =>
+      'Imeshindwa kupakia nambari. Vuta chini ujaribu tena.';
+
+  @override
+  String get admin_projectsNotLoaded =>
+      'Imeshindwa kupakia miradi. Vuta chini ujaribu tena.';
+
+  @override
+  String get admin_cleaningNotLoaded =>
+      'Imeshindwa kupakia foleni ya usafishaji. Vuta chini ujaribu tena.';
+
+  @override
   String get admin_totalProjects => 'Jumla ya Miradi';
 
   @override

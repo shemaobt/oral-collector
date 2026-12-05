@@ -34,6 +34,11 @@ class AdminNotifier extends Notifier<AdminState> {
       genres: genres ?? state.genres,
       cleaningQueue: cleaningQueue ?? state.cleaningQueue,
       isLoading: false,
+      failedParts: {
+        if (stats == null) AdminPart.stats,
+        if (projects == null) AdminPart.projects,
+        if (cleaningQueue == null) AdminPart.cleaningQueue,
+      },
     );
   }
 

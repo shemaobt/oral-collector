@@ -1947,6 +1947,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_accessRequired => '플랫폼 관리자만 이용할 수 있습니다.';
 
   @override
+  String get admin_offline => '인터넷이 없습니다. 연결되면 숫자가 다시 나타납니다.';
+
+  @override
+  String get admin_statsNotLoaded => '숫자를 불러오지 못했습니다. 아래로 당겨 다시 시도하세요.';
+
+  @override
+  String get admin_projectsNotLoaded => '프로젝트를 불러오지 못했습니다. 아래로 당겨 다시 시도하세요.';
+
+  @override
+  String get admin_cleaningNotLoaded => '클리닝 대기열을 불러오지 못했습니다. 아래로 당겨 다시 시도하세요.';
+
+  @override
   String get admin_totalProjects => '총 프로젝트';
 
   @override
