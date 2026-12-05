@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_tile.dart';
@@ -40,6 +41,7 @@ class TrimWaveformPanel extends StatefulWidget {
 class _TrimWaveformPanelState extends State<TrimWaveformPanel> {
   final _scroll = ScrollController();
   int _zoomIndex = 0;
+  bool _held = false;
 
   @override
   void didUpdateWidget(TrimWaveformPanel old) {
@@ -55,7 +57,7 @@ class _TrimWaveformPanelState extends State<TrimWaveformPanel> {
 
   void _followPlayhead() => WidgetsBinding.instance.addPostFrameCallback((_) {
     final playhead = widget.playheadFraction;
-    if (playhead == null || !_scroll.hasClients) return;
+    if (_held || playhead == null || !_scroll.hasClients) return;
     final position = _scroll.position;
     final viewport = position.viewportDimension;
     final x = playhead * (position.maxScrollExtent + viewport);
@@ -67,7 +69,7 @@ class _TrimWaveformPanelState extends State<TrimWaveformPanel> {
   Widget build(BuildContext context) {
     final total = formatClock(widget.totalDuration);
     return AppTile(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+      padding: const EdgeInsets.fromLTRB(18, SpacingScale.s16, 18, 14),
       child: Column(
         spacing: 10,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,18 +79,23 @@ class _TrimWaveformPanelState extends State<TrimWaveformPanel> {
               controller: _scroll,
               scrollDirection: Axis.horizontal,
               physics: const NeverScrollableScrollPhysics(),
-              child: SizedBox(
-                width: constraints.maxWidth * waveZooms[_zoomIndex],
-                child: TrimWaveform(
-                  bars: widget.waveformBars,
-                  splitPoints: widget.splitPoints,
-                  totalDuration: widget.totalDuration,
-                  onSplitPointsChanged: widget.onSplitPointsChanged,
-                  excludedSegments: widget.excludedSegments,
-                  excludedRanges: widget.excludedRanges,
-                  playheadFraction: widget.playheadFraction,
-                  onPlayheadSeek: widget.onPlayheadSeek,
-                  onSeekAndPlay: widget.onSeekAndPlay,
+              child: Listener(
+                onPointerDown: (_) => _held = true,
+                onPointerUp: (_) => _held = false,
+                onPointerCancel: (_) => _held = false,
+                child: SizedBox(
+                  width: constraints.maxWidth * waveZooms[_zoomIndex],
+                  child: TrimWaveform(
+                    bars: widget.waveformBars,
+                    splitPoints: widget.splitPoints,
+                    totalDuration: widget.totalDuration,
+                    onSplitPointsChanged: widget.onSplitPointsChanged,
+                    excludedSegments: widget.excludedSegments,
+                    excludedRanges: widget.excludedRanges,
+                    playheadFraction: widget.playheadFraction,
+                    onPlayheadSeek: widget.onPlayheadSeek,
+                    onSeekAndPlay: widget.onSeekAndPlay,
+                  ),
                 ),
               ),
             ),
