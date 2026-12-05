@@ -204,7 +204,7 @@ Path: @/lib/features/recording/presentation
   todos» sets genre, subcategory and storyteller on every file not yet sent,
   and only once both windows are answered. After a failed send, the fields of a
   file already sent stay off. With no storyteller to list, «Quem
-  contou?» says that it is offline or that the load failed, and offers a retry.
+  contou?» says that it is offline, or that the load failed and offers a retry.
   On the phone it saves at once with no ficha (genre and subcategory
   `unclassified`, no description), so the sync's `failed_description`
   pre-flight keeps the files on the device until their ficha is complete,

@@ -1038,10 +1038,10 @@ void main() {
       await open(tester, l10nEn.import_toldByField, 0);
 
       expect(find.text(l10nEn.storyteller_offlineNoCache), findsOneWidget);
-      expect(find.text(l10nEn.common_retry), findsOneWidget);
+      expect(find.text(l10nEn.common_retry), findsNothing);
 
       final sync = ProviderScope.containerOf(
-        tester.element(find.text(l10nEn.common_retry)),
+        tester.element(find.text(l10nEn.storyteller_offlineNoCache)),
       ).read(syncNotifierProvider.notifier);
       (sync as _FakeSyncNotifier).connect();
       await tester.pumpAndSettle();

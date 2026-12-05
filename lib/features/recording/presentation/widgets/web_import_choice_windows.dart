@@ -318,13 +318,14 @@ class _StorytellerWindowState extends ConsumerState<_StorytellerWindow> {
                 : l10n.storyteller_offlineNoCache,
             margin: EdgeInsets.zero,
           ),
-          AppButton(
-            label: l10n.common_retry,
-            sign: Sign.again,
-            size: HandCutButtonSize.small,
-            tone: HandCutButtonTone.quietOnCard,
-            onPressed: _fetch,
-          ),
+          if (online)
+            AppButton(
+              label: l10n.common_retry,
+              sign: Sign.again,
+              size: HandCutButtonSize.small,
+              tone: HandCutButtonTone.quietOnCard,
+              onPressed: _fetch,
+            ),
         ] else
           Column(
             children: [
