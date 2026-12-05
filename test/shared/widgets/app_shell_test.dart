@@ -1075,7 +1075,7 @@ void main() {
         final key = await discardOnTheScreen(tester);
 
         await tester.tap(find.text('Undo'));
-        await pumpUntil(tester, () => shows(find.byType(ConfirmationStep)));
+        await pumpUntil(tester, () => shows(find.byType(SaveRecordingForm)));
         await pumpUntil(tester, () => !shows(find.text('Undo')));
         await tester.pump(const Duration(seconds: 1));
 

@@ -17,6 +17,7 @@ import '../../../genre/domain/entities/genre.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../data/providers.dart';
+import '../../data/services/direct_recording_uploader.dart';
 import '../../data/services/recording_trash.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../../domain/entities/classification.dart';
@@ -198,7 +199,14 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     try {
       await notifier.save(locale: Localizations.localeOf(context).toString());
     } on Exception catch (e) {
-      if (mounted) {
+      if (!mounted) return;
+      if (isDuplicateRecordingTitle(e)) {
+        showQuickNotice(
+          context,
+          l10n.saveForm_titleTaken,
+          tone: QuickNoticeTone.failed,
+        );
+      } else {
         showErrorNotice(context, e, template: l10n.recording_uploadFailed);
       }
       return;
@@ -407,11 +415,11 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     if (mounted) widget.onDiscarded();
   }
 
-  Widget _laterButton(BuildContext context) {
+  Widget _laterButton(BuildContext context, {bool web = false}) {
     final l10n = AppLocalizations.of(context);
     return Semantics(
       button: true,
-      label: l10n.saveForm_laterSpoken,
+      label: web ? l10n.saveForm_laterWebSpoken : l10n.saveForm_laterSpoken,
       excludeSemantics: true,
       onTap: _later,
       child: AppButton(
@@ -468,7 +476,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
       return SaveRecordingWebPage(
         target: widget.target,
         recordedWhen: _recordedWhen(),
-        later: _laterButton(context),
+        later: _laterButton(context, web: true),
         onSend: _send,
         onDiscard: _discard,
       );

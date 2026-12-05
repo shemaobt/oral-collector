@@ -21,6 +21,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_s
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
+import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
@@ -317,14 +318,20 @@ void main() {
   });
 
   group('the page', () {
+    var left = 0;
+
     Future<void> settle(WidgetTester tester) async {
       await tester.pump();
       await tester.runAsync(() => Future<void>.delayed(Durations.short4));
       await tester.pump(Durations.long2);
     }
 
-    Future<RecordingResult> openPage(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1280, 900);
+    Future<RecordingResult> openPage(
+      WidgetTester tester, {
+      double width = 1280,
+    }) async {
+      left = 0;
+      tester.view.physicalSize = Size(width, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final result = (await tester.runAsync(stopped))!;
@@ -337,7 +344,10 @@ void main() {
               body: SaveRecordingForm(
                 target: result,
                 onSaved: () => router.go('/recordings'),
-                onLater: () => router.go('/home'),
+                onLater: () {
+                  left++;
+                  router.go('/home');
+                },
                 onDiscarded: () => router.go('/home'),
                 onGivenBack: () {},
               ),
@@ -412,6 +422,66 @@ void main() {
             )
             .onPressed,
         isNull,
+      );
+    });
+
+    testWidgets('a window too narrow for two columns puts the recording '
+        'under the description', (tester) async {
+      await openPage(tester, width: 640);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getTopLeft(find.text('A gravação')).dy,
+        greaterThan(tester.getBottomLeft(find.byType(TextField)).dy),
+      );
+    });
+
+    testWidgets('3 — a title taken on the server keeps the page filled and '
+        'says so', (tester) async {
+      final result = await openPage(tester);
+      server.titleTaken = true;
+      await tap(tester, 'Dona Iraci');
+      await fill(tester, _thirtyTwoLetters);
+
+      await tap(tester, 'Salvar e enviar');
+
+      expect(
+        find.text('Já existe uma gravação com esse nome. Escolha outro.'),
+        findsOneWidget,
+      );
+      expect(find.text(_thirtyTwoLetters), findsOneWidget);
+      expect(
+        container.read(saveRecordingProvider(result)).storytellerId,
+        'st-iraci',
+      );
+      expect(File(result.filePath).existsSync(), isTrue);
+    });
+
+    testWidgets('4 — Depois sends nothing and keeps the audio and what was '
+        'typed in para salvar', (tester) async {
+      final result = await openPage(tester);
+      await tap(tester, 'Dona Iraci');
+      await fill(tester, _thirtyTwoLetters);
+
+      await tester.runAsync(() async {
+        await tester.tap(
+          find.bySemanticsLabel(
+            'Depois. A gravação fica em «para salvar», neste navegador',
+          ),
+        );
+        await Future<void>.delayed(Durations.short4);
+      });
+      await pumpUntil(tester, () => left == 1);
+
+      expect(server.sent, isEmpty);
+      expect(unsaved(), contains('sess-1'));
+      expect(File(result.filePath).existsSync(), isTrue);
+      final draft = await tester.runAsync(
+        () => const ConfirmationDraftStore().read('u1', result.filePath),
+      );
+      expect(
+        [draft?.storytellerId, draft?.description],
+        ['st-iraci', _thirtyTwoLetters],
       );
     });
   });
