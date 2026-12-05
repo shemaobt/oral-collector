@@ -1156,6 +1156,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return '保留 $total 中的 $kept';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return '结尾 $time';
   }

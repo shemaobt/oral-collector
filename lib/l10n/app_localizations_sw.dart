@@ -1220,6 +1220,11 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'Inabaki $kept kati ya $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'Mwisho $time';
   }

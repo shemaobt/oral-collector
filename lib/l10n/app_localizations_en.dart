@@ -1216,6 +1216,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'Keeps $kept of $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'End $time';
   }

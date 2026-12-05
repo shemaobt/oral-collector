@@ -355,6 +355,7 @@
   "trim_lookCloserGroup": "Tazama wimbi kwa karibu",
   "trim_cutStart": "Mwanzo {time}",
   "trim_cutKeeps": "Inabaki {time}",
+  "trim_keptOfTotal": "Inabaki {kept} kati ya {total}",
   "trim_cutEnd": "Mwisho {time}",
   "trim_cutEndsHint": "Buruta diski ili kuondoa mwanzo au mwisho.",
   "trim_cutStartDisc": "Mwanzo: buruta ili kuondoa mwanzo",

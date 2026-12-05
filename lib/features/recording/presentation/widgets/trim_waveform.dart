@@ -31,7 +31,6 @@ class TrimWaveform extends StatefulWidget {
     required this.onSplitPointsChanged,
     this.excludedSegments = const {},
     this.excludedRanges = const [],
-    this.allowSplit = true,
     this.playheadFraction,
     this.onPlayheadSeek,
     this.onSeekAndPlay,
@@ -46,7 +45,6 @@ class TrimWaveform extends StatefulWidget {
   final ValueChanged<List<double>> onSplitPointsChanged;
   final Set<int> excludedSegments;
   final List<ExcludedRange> excludedRanges;
-  final bool allowSplit;
   final double? playheadFraction;
   final ValueChanged<double>? onPlayheadSeek;
   final ValueChanged<double>? onSeekAndPlay;
@@ -77,11 +75,15 @@ class _TrimWaveformState extends State<TrimWaveform> {
 
   int? _hitTestMarker(double localX, double width) {
     final sorted = _sorted;
+    double distance(int i) => (localX - _fullToLocal(sorted[i], width)).abs();
+    int? nearest;
     for (var i = 0; i < sorted.length; i++) {
-      final markerX = _fullToLocal(sorted[i], width);
-      if ((localX - markerX).abs() <= _areaWidth / 2) return i;
+      if (distance(i) <= _areaWidth / 2 &&
+          (nearest == null || distance(i) < distance(nearest))) {
+        nearest = i;
+      }
     }
-    return null;
+    return nearest;
   }
 
   bool _hitTestPlayhead(double localX, double width) {
@@ -162,7 +164,6 @@ class _TrimWaveformState extends State<TrimWaveform> {
             }
           },
           onLongPressStart: (details) {
-            if (!widget.allowSplit) return;
             final x = at(details.localPosition);
             final hit = _hitTestMarker(x, totalWidth);
             if (hit != null) {
