@@ -2030,6 +2030,42 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_unknownLanguage => 'Bahasa tidak dikenal';
 
   @override
+  String get admin_allProjects => 'Semua proyek';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count proyek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anggota',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'tidak ada rekaman';
+
+  @override
   String get admin_genresAndSubcategories => 'Genre & Subkategori';
 
   @override

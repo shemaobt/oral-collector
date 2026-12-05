@@ -2033,6 +2033,42 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_unknownLanguage => 'Tokples i no save';
 
   @override
+  String get admin_allProjects => 'Olgeta projek';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memba',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekoding',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'i no gat rekoding';
+
+  @override
   String get admin_genresAndSubcategories => 'Ol Kain na Sabkategori';
 
   @override
