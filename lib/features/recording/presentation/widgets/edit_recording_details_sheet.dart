@@ -30,8 +30,6 @@ class EditRecordingDetailsResult {
 
   final String title;
   final String description;
-
-  /// Null while the recording's storyteller was not changed.
   final Storyteller? storyteller;
 }
 

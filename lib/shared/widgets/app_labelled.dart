@@ -12,7 +12,6 @@ class AppLabelled extends StatelessWidget {
     this.spoken = true,
   });
 
-  /// False for a piece whose own spoken words already carry the label.
   final bool spoken;
 
   final double gap;
