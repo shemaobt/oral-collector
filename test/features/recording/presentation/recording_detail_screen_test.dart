@@ -27,6 +27,7 @@ import 'package:oral_collector/features/recording/presentation/widgets/recording
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/signed_in.dart';
 import '../../../support/text_scale.dart';
@@ -477,48 +478,63 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a download goes on after the page is left: the recording keeps '
-      'the audio and nothing is shared', (tester) async {
-    final arrives = Completer<String>();
-    final shown = ValueNotifier(true);
-    final audio = File('${Directory.systemTemp.createTempSync().path}/rec.m4a')
-      ..writeAsBytesSync([0]);
-    var shares = 0;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('dev.fluttercommunity.plus/share'),
-      (_) async => shares++,
-    );
-    await seedRecording();
-    await pumpScreen(
-      tester,
-      sync: _ReconnectingSyncNotifier.new,
-      shown: shown,
-      downloader: ({required url, required format}) => arrives.future,
-    );
-    for (var i = 0; i < 12; i++) {
-      await tester.pump(const Duration(milliseconds: 20));
-    }
-    (ProviderScope.containerOf(
-              tester.element(find.byType(RecordingDetailScreen)),
-            ).read(syncNotifierProvider.notifier)
-            as _ReconnectingSyncNotifier)
-        .reconnect();
+  for (final leave in [false, true]) {
+    testWidgets(
+      leave
+          ? 'a download goes on after the page is left: the recording keeps '
+                'the audio and nothing is shared'
+          : 'a download with the page open keeps the audio and shares it once',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final arrives = Completer<String>();
+        final shown = ValueNotifier(true);
+        final folder = Directory.systemTemp.createTempSync();
+        addTearDown(() => folder.deleteSync(recursive: true));
+        final audio = File('${folder.path}/rec.m4a')..writeAsBytesSync([0]);
+        const share = MethodChannel('dev.fluttercommunity.plus/share');
+        var shares = 0;
+        final messenger = tester.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(share, (_) async => shares++);
+        addTearDown(() => messenger.setMockMethodCallHandler(share, null));
+        await seedRecording();
+        await pumpScreen(
+          tester,
+          sync: _ReconnectingSyncNotifier.new,
+          shown: shown,
+          downloader: ({required url, required format}) => arrives.future,
+        );
+        for (var i = 0; i < 12; i++) {
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        (ProviderScope.containerOf(
+                  tester.element(find.byType(RecordingDetailScreen)),
+                ).read(syncNotifierProvider.notifier)
+                as _ReconnectingSyncNotifier)
+            .reconnect();
 
-    await openMenu(tester);
-    await tapAndSettle(tester, l10n.recording_menuDownloadAudio);
-    expect(find.text(l10n.recording_downloadingAudio), findsOneWidget);
-    shown.value = false;
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    arrives.complete(audio.path);
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
+        await openMenu(tester);
+        await tapAndSettle(tester, l10n.recording_menuDownloadAudio);
+        expect(find.text(l10n.recording_downloadingAudio), findsOneWidget);
+        if (leave) {
+          shown.value = false;
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+        }
+        arrives.complete(audio.path);
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+        }
 
-    expect(
-      (await repo.getRecordingById(recordingId))!.localFilePath,
-      audio.path,
+        expect(
+          (await repo.getRecordingById(recordingId))!.localFilePath,
+          audio.path,
+        );
+        expect(shares, leave ? 0 : 1);
+        await unmount(tester);
+      },
     );
-    expect(shares, 0);
-    await unmount(tester);
-  });
+  }
 }
