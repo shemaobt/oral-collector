@@ -135,6 +135,20 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('of two divisions whose times would overlap, only the first '
+      'shows its time', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, splitPoints: const [134 / 180, 137 / 180]);
+
+    expect(find.text('2:14'), findsOneWidget);
+    expect(find.text('2:17'), findsNothing);
+    expect(
+      find.bySemanticsLabel('Divisão em 2:17. Arraste para mudar'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
   testWidgets('a division drags by its own 22 wide area and by nothing '
       'beside it', (tester) async {
     final handle = tester.ensureSemantics();
