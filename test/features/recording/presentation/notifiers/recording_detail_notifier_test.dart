@@ -29,6 +29,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/stats_sta
 import 'package:oral_collector/features/recording/data/local_recording_to_entity.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/data/server_to_recording_entity.dart';
 import 'package:oral_collector/features/recording/data/services/audio_downloader.dart';
 import 'package:oral_collector/features/recording/data/services/recording_file_importer.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
@@ -2034,6 +2035,46 @@ void main() {
     },
   );
 
+  for (final (name, title, description, storytellerId) in [
+    ('name', 'A New Title', 'initial', null),
+    ('description', 'Story', 'a new note', null),
+    ('storyteller', 'Story', 'initial', 'st-9'),
+  ]) {
+    test('offline, a new $name on a recording opened by its server id is kept '
+        'on the device', () async {
+      await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+      final c = makeContainer(isOnline: false);
+      final opened = recordingDetailProvider('srv-1');
+      addTearDown(c.listen(opened, (_, _) {}).close);
+      await c.read(opened.notifier).load();
+
+      final result = await c
+          .read(opened.notifier)
+          .saveDetails(
+            c.read(opened).recording!,
+            title: title,
+            description: description,
+            storyteller: storytellerId == null
+                ? null
+                : Storyteller(
+                    id: storytellerId,
+                    projectId: 'proj',
+                    name: 'Ana',
+                    sex: StorytellerSex.female,
+                    externalAcceptanceConfirmed: false,
+                    createdAt: DateTime.utc(2026, 1, 1),
+                  ),
+          );
+
+      expect(result, RecordingMutationResult.savedLocallyOnly);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(
+        (row.title, row.description, row.storytellerId),
+        (title, description, storytellerId),
+      );
+    });
+  }
+
   test(
     'a name the queue changed under the sheet is not written back',
     () async {
@@ -2110,6 +2151,44 @@ void main() {
         expect(stateOf(c).recording?.title, 'Story');
         expect(list.patchedTitle, isNull);
       });
+
+      test('offline, a new $name fails and writes nothing', () async {
+        final api = _FakeApiRepo();
+        final c = makeContainer(api: api);
+
+        final result = await notifierOf(c).saveDetails(
+          serverRecordingToEntity(server),
+          title: title,
+          description: description,
+          storyteller: storyteller,
+        );
+
+        expect(result, RecordingMutationResult.failed);
+        expect(api.updateCalls, 0);
+        expect(await repo.getRecordingById(recordingId), isNull);
+      });
     }
+
+    test('a name the server took stays on the page when the description does '
+        'not get there', () async {
+      final api = _FakeApiRepo(
+        getRecordingResult: server,
+        laterError: const NetworkException(),
+      );
+      final c = makeContainer(isOnline: true, api: api);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+      await notifierOf(c).load();
+
+      final result = await notifierOf(c).saveDetails(
+        stateOf(c).recording!,
+        title: 'A New Title',
+        description: 'a new note',
+      );
+
+      expect(result, RecordingMutationResult.failed);
+      expect(stateOf(c).recording?.title, 'A New Title');
+    });
   });
 }
