@@ -204,6 +204,22 @@ String formatWhen(
   return intl.DateFormat.MMMd(_knownDateLocale(locale)).format(date);
 }
 
+String formatDayWordAndClock(
+  DateTime date, {
+  required DateTime now,
+  required String locale,
+  required AppLocalizations l10n,
+}) {
+  final known = _knownDateLocale(locale);
+  final day = DateTime(date.year, date.month, date.day);
+  final dayWord = day == DateTime(now.year, now.month, now.day)
+      ? l10n.when_today
+      : day == DateTime(now.year, now.month, now.day - 1)
+      ? l10n.when_yesterday
+      : intl.DateFormat.MMMd(known).format(date);
+  return l10n.paraSalvar_when(dayWord, intl.DateFormat.Hm(known).format(date));
+}
+
 String formatDayMonthYear(DateTime date, String locale) {
   if (const {'zh', 'ko'}.contains(intl.Intl.shortLocale(locale))) {
     return intl.DateFormat.yMMMd(locale).format(date);
