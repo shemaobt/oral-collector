@@ -744,6 +744,37 @@ class AppLocalizationsFr extends AppLocalizations {
       'Plus tard. L\'enregistrement reste dans «à enregistrer»';
 
   @override
+  String saveForm_descriptionHint(int count) {
+    return 'au moins $count lettres';
+  }
+
+  @override
+  String get saveForm_theRecording => 'L\'enregistrement';
+
+  @override
+  String saveForm_recordedWhen(String when) {
+    return 'Enregistré $when';
+  }
+
+  @override
+  String get saveForm_saveAndSend => 'Enregistrer et envoyer';
+
+  @override
+  String get saveForm_sendsToProject =>
+      'Une fois enregistré, il part directement au projet.';
+
+  @override
+  String get saveForm_savedAndSent => 'Enregistrement sauvegardé et envoyé';
+
+  @override
+  String get saveForm_titleTaken =>
+      'Un enregistrement porte déjà ce nom. Choisissez-en un autre.';
+
+  @override
+  String get saveForm_laterWebSpoken =>
+      'Plus tard. L\'enregistrement reste dans «à enregistrer», dans ce navigateur';
+
+  @override
   String get saveForm_other => 'Autre';
 
   @override

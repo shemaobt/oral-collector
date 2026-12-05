@@ -721,6 +721,37 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Bihain. Rekoding i stap long «long sevim»';
 
   @override
+  String saveForm_descriptionHint(int count) {
+    return 'liklik $count leta';
+  }
+
+  @override
+  String get saveForm_theRecording => 'Rekoding';
+
+  @override
+  String saveForm_recordedWhen(String when) {
+    return 'Rekodim $when';
+  }
+
+  @override
+  String get saveForm_saveAndSend => 'Sevim na salim';
+
+  @override
+  String get saveForm_sendsToProject =>
+      'Taim yu sevim, em i go stret long projek.';
+
+  @override
+  String get saveForm_savedAndSent => 'Rekoding i sev na i go pinis';
+
+  @override
+  String get saveForm_titleTaken =>
+      'I gat rekoding wantaim dispela nem pinis. Makim narapela.';
+
+  @override
+  String get saveForm_laterWebSpoken =>
+      'Bihain. Rekoding i stap long «long sevim», long dispela brausa';
+
+  @override
   String get saveForm_other => 'Narapela';
 
   @override

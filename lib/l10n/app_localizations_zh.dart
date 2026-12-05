@@ -700,6 +700,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_laterSpoken => '稍后。录音会留在「待保存」中';
 
   @override
+  String saveForm_descriptionHint(int count) {
+    return '至少 $count 个字';
+  }
+
+  @override
+  String get saveForm_theRecording => '录音';
+
+  @override
+  String saveForm_recordedWhen(String when) {
+    return '录制于$when';
+  }
+
+  @override
+  String get saveForm_saveAndSend => '保存并发送';
+
+  @override
+  String get saveForm_sendsToProject => '保存后会直接进入项目。';
+
+  @override
+  String get saveForm_savedAndSent => '录音已保存并发送';
+
+  @override
+  String get saveForm_titleTaken => '已有同名录音。请换一个名称。';
+
+  @override
+  String get saveForm_laterWebSpoken => '稍后。录音会留在此浏览器的「待保存」中';
+
+  @override
   String get saveForm_other => '其他';
 
   @override

@@ -721,6 +721,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveForm_laterSpoken => 'لاحقًا. يبقى التسجيل في «للحفظ»';
 
   @override
+  String saveForm_descriptionHint(int count) {
+    return '$count حرفًا على الأقل';
+  }
+
+  @override
+  String get saveForm_theRecording => 'التسجيل';
+
+  @override
+  String saveForm_recordedWhen(String when) {
+    return 'سُجّل $when';
+  }
+
+  @override
+  String get saveForm_saveAndSend => 'حفظ وإرسال';
+
+  @override
+  String get saveForm_sendsToProject => 'بعد الحفظ، يذهب مباشرة إلى المشروع.';
+
+  @override
+  String get saveForm_savedAndSent => 'تم حفظ التسجيل وإرساله';
+
+  @override
+  String get saveForm_titleTaken =>
+      'يوجد تسجيل بهذا الاسم بالفعل. اختر اسمًا آخر.';
+
+  @override
+  String get saveForm_laterWebSpoken =>
+      'لاحقًا. يبقى التسجيل في «للحفظ»، في هذا المتصفح';
+
+  @override
   String get saveForm_other => 'آخر';
 
   @override

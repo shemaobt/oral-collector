@@ -720,6 +720,37 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveForm_laterSpoken => 'Nanti. Rekaman tetap di «untuk disimpan»';
 
   @override
+  String saveForm_descriptionHint(int count) {
+    return 'minimal $count huruf';
+  }
+
+  @override
+  String get saveForm_theRecording => 'Rekaman';
+
+  @override
+  String saveForm_recordedWhen(String when) {
+    return 'Direkam $when';
+  }
+
+  @override
+  String get saveForm_saveAndSend => 'Simpan dan kirim';
+
+  @override
+  String get saveForm_sendsToProject =>
+      'Setelah disimpan, rekaman langsung masuk ke proyek.';
+
+  @override
+  String get saveForm_savedAndSent => 'Rekaman disimpan dan dikirim';
+
+  @override
+  String get saveForm_titleTaken =>
+      'Sudah ada rekaman dengan nama itu. Pilih nama lain.';
+
+  @override
+  String get saveForm_laterWebSpoken =>
+      'Nanti. Rekaman tetap di «untuk disimpan», di browser ini';
+
+  @override
   String get saveForm_other => 'Lainnya';
 
   @override
