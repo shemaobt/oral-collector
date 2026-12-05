@@ -117,7 +117,7 @@ void main() {
     expect(area.width, 22);
 
     await tester.dragFrom(
-      area.center + const Offset(20, 0),
+      area.center + const Offset(13, 0),
       const Offset(40, 0),
     );
     expect(emissions, isEmpty);
