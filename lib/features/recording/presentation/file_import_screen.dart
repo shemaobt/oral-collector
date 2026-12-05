@@ -354,6 +354,16 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   Future<void> _pickFor(FileImportEntry entry, ImportField field) async {
     switch (field) {
+      case ImportField.genre:
+        final chosen = await showImportGenreWindow(context, (
+          genreId: entry.genreId,
+          subcategoryId: entry.subcategoryId,
+        ));
+        if (chosen == null || !mounted) return;
+        setState(() {
+          entry.genreId = chosen.genreId;
+          entry.subcategoryId = chosen.subcategoryId;
+        });
       case ImportField.speech:
         final chosen = await showImportSpeechWindow(context, (
           registerId: entry.registerId,

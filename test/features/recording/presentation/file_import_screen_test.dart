@@ -16,6 +16,9 @@ import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/theme/tokens.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
@@ -35,6 +38,7 @@ import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
 import 'package:oral_collector/shared/widgets/app_labelled.dart';
 import 'package:oral_collector/shared/widgets/app_pick_field.dart';
 import 'package:oral_collector/shared/widgets/app_tile.dart';
+import 'package:oral_collector/shared/widgets/big_choice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -60,6 +64,27 @@ class _FakeSyncNotifier extends SyncNotifier {
 class _FakeRecordingsList extends RecordingsListNotifier {
   @override
   Future<void> fetchRecordings() async {}
+}
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => GenreState(
+    lastFetched: DateTime(2026),
+    genres: const [
+      Genre(
+        id: 'narrative',
+        name: 'Narrative',
+        subcategories: [
+          Subcategory(
+            id: 'personal',
+            genreId: 'narrative',
+            name: 'Personal Account / Testimony',
+          ),
+        ],
+      ),
+      Genre(id: 'poetic', name: 'Poetic / Song'),
+    ],
+  );
 }
 
 class _Picker extends FilePicker {
@@ -219,6 +244,7 @@ void main() {
         if (uploader != null) ...[
           isWebPlatformProvider.overrideWithValue(true),
           directRecordingUploaderProvider.overrideWithValue(uploader),
+          genreNotifierProvider.overrideWith(_Genres.new),
         ],
         compressToM4aProvider.overrideWithValue(
           compress ??
@@ -570,6 +596,17 @@ void main() {
         )
         .data;
 
+    Finder genreSquare(String label) => find.widgetWithText(BigChoice, label);
+
+    Future<void> chooseNarrative(WidgetTester tester) async {
+      await press(tester, genreSquare(l10nEn.genre_narrative));
+      await press(
+        tester,
+        find.widgetWithText(AppFilterChoice, l10nEn.sub_personalAccount),
+      );
+      await press(tester, find.text(l10nEn.import_done));
+    }
+
     Future<void> chooseCasual(WidgetTester tester, int file) async {
       await open(tester, l10nEn.import_speechField, file);
       await press(
@@ -595,23 +632,25 @@ void main() {
       expect(tester.getSize(card).width, 1280 - 40);
     });
 
-    testWidgets('files with only a description are all sent unclassified', (
+    testWidgets('each described file is sent with what was chosen for it', (
       tester,
     ) async {
       final uploader = await dropOnWeb(tester, 2);
       await describe(tester, 0);
       await describe(tester, 1);
+      await open(tester, l10nEn.import_genreField, 0);
+      await chooseNarrative(tester);
 
       await send(tester, 2);
       await waitFor(tester, 'list');
 
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
+      expect(uploader.sent.map((m) => [m.genreId, m.subcategoryId]), [
+        ['narrative', 'personal'],
+        ['unclassified', 'unclassified'],
+      ]);
       for (final meta in uploader.sent) {
         expect(meta.projectId, _projectId);
-        expect(
-          [meta.genreId, meta.subcategoryId],
-          ['unclassified', 'unclassified'],
-        );
         expect([meta.registerId, meta.storytellerId], [null, null]);
         expect(meta.description, told);
       }
@@ -638,6 +677,45 @@ void main() {
       expect(find.text('list'), findsNothing);
       await tester.pump(MotionScale.noticeStay);
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('a genre window left for later sends the file unclassified', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 1);
+      await describe(tester, 0);
+      await open(tester, l10nEn.import_genreField, 0);
+      await chooseNarrative(tester);
+      await open(tester, l10nEn.import_genreField, 0);
+      await press(tester, genreSquare(l10nEn.genre_poeticSong));
+      await press(tester, find.text(l10nEn.import_chooseLater).last);
+
+      expect(
+        fieldReads(tester, l10nEn.import_genreField, 0),
+        l10nEn.import_chooseLater,
+      );
+      await send(tester, 1);
+      await waitFor(tester, 'list');
+      expect(
+        [uploader.sent.single.genreId, uploader.sent.single.subcategoryId],
+        ['unclassified', 'unclassified'],
+      );
+    });
+
+    testWidgets('a window closed by its disc keeps what the file had', (
+      tester,
+    ) async {
+      await dropOnWeb(tester, 1);
+      await open(tester, l10nEn.import_genreField, 0);
+      await chooseNarrative(tester);
+      await open(tester, l10nEn.import_genreField, 0);
+      await press(tester, genreSquare(l10nEn.genre_poeticSong));
+      await press(tester, find.bySemanticsLabel(l10nEn.common_close));
+
+      expect(
+        fieldReads(tester, l10nEn.import_genreField, 0),
+        '${l10nEn.genre_narrative} · ${l10nEn.sub_personalAccount}',
+      );
     });
 
     testWidgets('how the speech was is chosen, sent, and may be taken back', (

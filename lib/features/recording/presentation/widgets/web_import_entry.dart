@@ -14,7 +14,7 @@ import '../../domain/entities/register.dart';
 import '../file_import_entry.dart';
 import '../file_import_validation.dart';
 
-enum ImportField { speech }
+enum ImportField { genre, speech }
 
 class WebImportEntry extends StatelessWidget {
   const WebImportEntry({
@@ -34,13 +34,16 @@ class WebImportEntry extends StatelessWidget {
   final ValueChanged<ImportField> onPick;
   final bool sending;
 
-  String? _genreLabel() {
+  String? _genreLabel(AppLocalizations l10n) {
     final genre = genres.where((g) => g.id == entry.genreId).firstOrNull;
     if (genre == null) return null;
     final sub = genre.subcategories
         .where((s) => s.id == entry.subcategoryId)
         .firstOrNull;
-    return sub == null ? genre.name : '${genre.name} · ${sub.name}';
+    final name = localizedGenreName(l10n, genre.name, id: genre.id);
+    return sub == null
+        ? name
+        : '$name · ${localizedSubcategoryName(l10n, sub.name, id: sub.id)}';
   }
 
   @override
@@ -115,7 +118,11 @@ class WebImportEntry extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              _Pick(l10n.import_genreField, _genreLabel(), null),
+              _Pick(
+                l10n.import_genreField,
+                _genreLabel(l10n),
+                pick(ImportField.genre),
+              ),
               _Pick(
                 l10n.import_speechField,
                 register == null ? null : localizedRegisterName(l10n, register),
