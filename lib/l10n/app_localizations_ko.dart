@@ -3183,7 +3183,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => '관리자';
+  String get profile_adminBadge => '플랫폼 관리자';
 
   @override
   String get profile_setYourName => '이름 설정';

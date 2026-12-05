@@ -3166,7 +3166,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => '管理员';
+  String get profile_adminBadge => '管理平台';
 
   @override
   String get profile_setYourName => '设置您的姓名';

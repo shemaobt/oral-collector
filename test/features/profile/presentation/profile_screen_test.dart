@@ -12,7 +12,10 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
+import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
+import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
 import 'package:oral_collector/features/profile/presentation/profile_screen.dart';
+import 'package:oral_collector/features/profile/presentation/widgets/account_group.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/send_group.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/sign_out_warning.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
@@ -55,6 +58,21 @@ class _SignedInAsA extends AuthNotifier {
 
   @override
   Future<void> logout() async => state = const AuthState();
+}
+
+class _SignedInAsAdmin extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(id: 'A', email: 'a@x.org', isPlatformAdmin: true),
+  );
+}
+
+class _NoInvites extends InviteNotifier {
+  @override
+  InviteState build() => const InviteState();
+
+  @override
+  Future<void> fetchInvites() async {}
 }
 
 class _CountOnCue extends LocalRecordingRepository {
@@ -146,6 +164,94 @@ void main() {
   Future<List<String>> idsKept() async => [
     for (final r in await db.select(db.localRecordings).get()) r.id,
   ];
+
+  Future<void> adminProfile(
+    WidgetTester tester, {
+    required double width,
+    bool admin = true,
+    bool web = true,
+  }) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('pt')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await pumpApp(
+      tester,
+      at: '/profile',
+      auth: admin ? _SignedInAsAdmin.new : _SignedInAsA.new,
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        isWebPlatformProvider.overrideWithValue(web),
+        inviteNotifierProvider.overrideWith(_NoInvites.new),
+      ],
+      settled: false,
+    );
+    tester.view.physicalSize = Size(width, 900) * 3.0;
+    await _quiet(tester);
+  }
+
+  double top(WidgetTester tester, String text) => tester
+      .getTopLeft(
+        find.descendant(
+          of: find.byType(ProfileScreen),
+          matching: find.text(text),
+        ),
+      )
+      .dy;
+
+  group('the admin\'s door by platform and width', () {
+    const adminLine = 'Administra a plataforma';
+    const adminRow = 'Painel de administração';
+
+    testWidgets('from 1024 px the admin has no row, and nothing waits to be '
+        'sent', (tester) async {
+      await adminProfile(tester, width: 1024);
+
+      expect(top(tester, 'Perfil'), lessThan(top(tester, 'a@x.org')));
+      expect(top(tester, 'a@x.org'), lessThan(top(tester, adminLine)));
+      expect(top(tester, adminLine), lessThan(top(tester, 'Aparelho')));
+      expect(top(tester, 'Aparelho'), lessThan(top(tester, 'Conta')));
+      expect(find.text(adminRow), findsNothing);
+      expect(find.text('Envio'), findsNothing);
+      expect(find.text('Espaço no aparelho'), findsNothing);
+    });
+
+    testWidgets('under 1024 px the admin row comes first after the person', (
+      tester,
+    ) async {
+      await adminProfile(tester, width: 1023);
+
+      expect(top(tester, adminLine), lessThan(top(tester, adminRow)));
+      expect(top(tester, adminRow), lessThan(top(tester, 'Aparelho')));
+    });
+
+    testWidgets('on the phone the admin has the row and no line', (
+      tester,
+    ) async {
+      await adminProfile(tester, width: 390, web: false);
+
+      expect(find.text(adminRow), findsOneWidget);
+      expect(find.text(adminLine), findsNothing);
+    });
+
+    testWidgets('a member has neither the line nor the row', (tester) async {
+      await adminProfile(tester, width: 1023, admin: false);
+
+      expect(find.text('Aparelho'), findsOneWidget);
+      expect(find.text(adminLine), findsNothing);
+      expect(find.text(adminRow), findsNothing);
+      expect(find.text('Envio'), findsNothing);
+    });
+
+    testWidgets('on a wide window the column is 720 px in the middle', (
+      tester,
+    ) async {
+      await adminProfile(tester, width: 1280);
+
+      final column = tester.getRect(find.byType(AccountGroup));
+      final page = tester.getRect(find.byType(ProfileScreen));
+      expect(column.width, 720);
+      expect(column.left - page.left - 28, page.right - 12 - column.right);
+    });
+  });
 
   group('«Sair» with recordings of the person left on the device', () {
     setUp(() async {

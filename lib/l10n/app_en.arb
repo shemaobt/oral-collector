@@ -1769,7 +1769,7 @@
       }
     }
   },
-  "profile_adminBadge": "Admin",
+  "profile_adminBadge": "Manages the platform",
   "profile_setYourName": "Set your name",
   "profile_changePhoto": "Change photo",
   "profile_edit": "Edit",

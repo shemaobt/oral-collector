@@ -3323,7 +3323,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'Msimamizi';
+  String get profile_adminBadge => 'Msimamizi wa jukwaa';
 
   @override
   String get profile_setYourName => 'Weka jina lako';

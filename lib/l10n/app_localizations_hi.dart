@@ -3324,7 +3324,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'व्यवस्थापक';
+  String get profile_adminBadge => 'प्लेटफ़ॉर्म प्रबंधक';
 
   @override
   String get profile_setYourName => 'अपना नाम दर्ज करें';
