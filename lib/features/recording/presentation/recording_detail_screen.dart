@@ -63,6 +63,8 @@ class RecordingDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
+  bool _exporting = false;
+
   RecordingDetailNotifier get _notifier =>
       ref.read(recordingDetailProvider(widget.recordingId).notifier);
   RecordingDetailState get _state =>
@@ -193,26 +195,25 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       listen: false,
     ).listen(recordingDetailProvider(widget.recordingId).notifier, (_, _) {});
     var undone = false;
+    Future<void> undo() async {
+      undone = true;
+      try {
+        final result = await hold.read().restoreCleaningStatus(before);
+        if (result != RecordingMutationResult.success &&
+            result != RecordingMutationResult.savedLocallyOnly) {
+          notice.show(
+            l10n.recording_cleaningStatusFailed,
+            tone: QuickNoticeTone.failed,
+          );
+        }
+      } finally {
+        hold.close();
+      }
+    }
+
     notice.show(
       l10n.recording_markedForCleaning,
-      action: QuickNoticeAction.undo(() {
-        undone = true;
-        unawaited(
-          hold
-              .read()
-              .restoreCleaningStatus(before)
-              .then((result) {
-                if (result != RecordingMutationResult.success &&
-                    result != RecordingMutationResult.savedLocallyOnly) {
-                  notice.show(
-                    l10n.recording_cleaningStatusFailed,
-                    tone: QuickNoticeTone.failed,
-                  );
-                }
-              })
-              .whenComplete(hold.close),
-        );
-      }),
+      action: QuickNoticeAction.undo(() => unawaited(undo())),
       onGone: () {
         if (!undone) hold.close();
       },
@@ -375,7 +376,8 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       );
       return false;
     }
-    if (!kIsWeb && !ref.read(syncNotifierProvider).isOnline) {
+    if (!ref.read(isWebPlatformProvider) &&
+        !ref.read(syncNotifierProvider).isOnline) {
       showQuickNotice(
         context,
         l10n.recording_downloadNeedsInternet,
@@ -473,6 +475,16 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   }
 
   Future<void> _handleExportAudio() async {
+    if (_exporting) return;
+    _exporting = true;
+    try {
+      await _exportAudio();
+    } finally {
+      _exporting = false;
+    }
+  }
+
+  Future<void> _exportAudio() async {
     final recording = _state.recording;
     if (recording == null) return;
 
@@ -514,6 +526,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         !await _downloadToDevice(recording)) {
       return;
     }
+    if (!mounted) return;
 
     final fresh = _state.recording;
     if (fresh == null) return;
