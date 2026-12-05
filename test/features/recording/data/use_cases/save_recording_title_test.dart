@@ -77,6 +77,17 @@ void main() {
       );
     }
 
+    test('on the web, a refusal is not swallowed', () async {
+      when(
+        () => apiRepo.updateRecording(any(), any()),
+      ).thenThrow(const ForbiddenException());
+
+      await expectLater(
+        rename(isWeb: true),
+        throwsA(isA<ForbiddenException>()),
+      );
+    });
+
     test(
       'on the web, a rename that does not get through is rejected',
       () async {
