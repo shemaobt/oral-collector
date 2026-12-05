@@ -62,7 +62,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   );
   ({String title, DateTime? startedAt, bool kept})? _recording;
   bool _discarding = false;
-  bool _sending = false;
+  bool get _sending => ref.read(saveRecordingProvider(widget.target)).sending;
 
   RecordingResult get _result => widget.target;
 
@@ -195,14 +195,12 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _send() async {
-    if (_sending) return;
-    _sending = true;
+    if (_sending || _discarding) return;
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(saveRecordingProvider(widget.target).notifier);
     try {
       await notifier.save(locale: Localizations.localeOf(context).toString());
     } on Exception catch (e) {
-      _sending = false;
       if (!mounted) return;
       if (isDuplicateRecordingTitle(e)) {
         showQuickNotice(
@@ -435,17 +433,28 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
 
   Widget _laterButton(BuildContext context, {bool web = false}) {
     final l10n = AppLocalizations.of(context);
-    return Semantics(
-      button: true,
-      label: web ? l10n.saveForm_laterWebSpoken : l10n.saveForm_laterSpoken,
-      excludeSemantics: true,
-      onTap: _later,
-      child: AppButton(
-        label: l10n.saveForm_later,
-        tone: HandCutButtonTone.quiet,
-        size: HandCutButtonSize.small,
-        onPressed: _later,
-      ),
+    return Consumer(
+      builder: (context, ref, _) {
+        final later =
+            ref.watch(
+              saveRecordingProvider(widget.target).select((s) => s.sending),
+            )
+            ? null
+            : _later;
+        return Semantics(
+          button: true,
+          enabled: later != null,
+          label: web ? l10n.saveForm_laterWebSpoken : l10n.saveForm_laterSpoken,
+          excludeSemantics: true,
+          onTap: later,
+          child: AppButton(
+            label: l10n.saveForm_later,
+            tone: HandCutButtonTone.quiet,
+            size: HandCutButtonSize.small,
+            onPressed: later,
+          ),
+        );
+      },
     );
   }
 

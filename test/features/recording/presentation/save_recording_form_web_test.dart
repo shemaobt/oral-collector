@@ -41,6 +41,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -595,17 +596,31 @@ void main() {
       expect(File(result.filePath).existsSync(), isTrue);
     });
 
-    testWidgets('while sending, a second Salvar e enviar, Depois and '
-        'Descartar wait, and «enviada» is said once it is sent', (
-      tester,
-    ) async {
+    testWidgets('while sending, the page says so, and Salvar e enviar, '
+        'Depois and Descartar are off until it is sent', (tester) async {
       final result = await openPage(tester);
       await tap(tester, 'Dona Iraci');
       await fill(tester, _thirtyTwoLetters);
       server.answer = Completer<void>();
 
       await tap(tester, 'Salvar e enviar');
-      await tap(tester, 'Salvar e enviar');
+
+      VoidCallback? pressOf<T extends Widget>(String label) {
+        final widget = tester.widget(find.widgetWithText(T, label));
+        return widget is AppButton
+            ? widget.onPressed
+            : (widget as AppWordButton).onPressed;
+      }
+
+      expect(
+        [
+          pressOf<AppButton>('Enviando gravação…'),
+          pressOf<AppButton>('Depois'),
+          pressOf<AppWordButton>('Descartar'),
+        ],
+        [null, null, null],
+      );
+      await tap(tester, 'Enviando gravação…');
       await tap(tester, 'Descartar');
       await tester.runAsync(() async {
         await tester.tap(
@@ -627,6 +642,24 @@ void main() {
         () => find.text('Gravações').evaluate().isNotEmpty,
       );
       expect(find.text('Gravação salva e enviada'), findsOneWidget);
+    });
+
+    testWidgets('Salvar e enviar right after Descartar sends nothing', (
+      tester,
+    ) async {
+      await openPage(tester);
+      await tap(tester, 'Dona Iraci');
+      await fill(tester, _thirtyTwoLetters);
+
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Descartar'));
+        await tester.tap(find.text('Salvar e enviar'));
+        await Future<void>.delayed(Durations.short4);
+      });
+      await settle(tester);
+
+      expect(server.sent, isEmpty);
+      expect(find.text('Gravação descartada'), findsOneWidget);
     });
   });
 }

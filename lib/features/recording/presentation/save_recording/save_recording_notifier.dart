@@ -33,23 +33,27 @@ class SaveRecordingState {
     this.description = '',
     this.genreId,
     this.classifying = false,
+    this.sending = false,
   });
 
   final String? storytellerId;
   final String description;
   final String? genreId;
   final bool classifying;
+  final bool sending;
 
   SaveRecordingState copyWith({
     String? storytellerId,
     String? description,
     String? genreId,
     bool? classifying,
+    bool? sending,
   }) => SaveRecordingState(
     storytellerId: storytellerId ?? this.storytellerId,
     description: description ?? this.description,
     genreId: genreId ?? this.genreId,
     classifying: classifying ?? this.classifying,
+    sending: sending ?? this.sending,
   );
 
   bool get canSave =>
@@ -116,10 +120,12 @@ class SaveRecordingNotifier
   Future<void> save({required String locale}) async {
     if (_busy || !state.canSave) return;
     _busy = true;
+    state = state.copyWith(sending: true);
     try {
       await _write(locale);
     } catch (_) {
       _busy = false;
+      state = state.copyWith(sending: false);
       rethrow;
     }
   }
