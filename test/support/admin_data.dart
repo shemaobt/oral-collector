@@ -18,9 +18,10 @@ class PlatformAdmin extends FakeAuthNotifier {
 }
 
 class FakeAdminData implements AdminRepository {
-  FakeAdminData({this.failing = const {}});
+  FakeAdminData({this.failing = const {}, this.stats = const AdminStats()});
 
   final Set<Symbol> failing;
+  final AdminStats stats;
   Completer<void>? hold;
   final asked = <Symbol>[];
 
@@ -32,7 +33,7 @@ class FakeAdminData implements AdminRepository {
   }
 
   @override
-  Future<AdminStats> fetchStats() => _answer(#stats, const AdminStats());
+  Future<AdminStats> fetchStats() => _answer(#stats, stats);
 
   @override
   Future<List<Project>> fetchAllProjects() => _answer(#projects, const []);

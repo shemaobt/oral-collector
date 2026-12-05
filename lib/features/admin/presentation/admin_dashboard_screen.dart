@@ -134,7 +134,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       ),
     };
 
-    final body = adminState.isLoading && adminState.stats == null
+    final body =
+        _selected != _Section.overview &&
+            adminState.isLoading &&
+            adminState.stats == null
         ? const Center(child: CircularProgressIndicator())
         : switch (_selected) {
             _Section.overview => Column(
