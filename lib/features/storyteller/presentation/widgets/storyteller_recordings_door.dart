@@ -44,6 +44,7 @@ class StorytellerRecordingsDoor extends ConsumerWidget {
     }
     final l10n = AppLocalizations.of(context);
     final count = storyteller.recordingCount;
+    final storytellers = '/project/$projectId/storytellers';
     return Padding(
       padding: const EdgeInsets.only(top: 18),
       child: Pressable(
@@ -56,7 +57,11 @@ class StorytellerRecordingsDoor extends ConsumerWidget {
               path: '/recordings',
               queryParameters: {'storytellerId': storytellerId},
             ).toString(),
-            backTo: '/project/$projectId/storytellers/$storytellerId/edit',
+            backTo: [
+              '/project/$projectId/settings',
+              storytellers,
+              '$storytellers/$storytellerId/edit',
+            ],
             beforeOpen: () => unawaited(
               ref
                   .read(recordingsListNotifierProvider.notifier)
