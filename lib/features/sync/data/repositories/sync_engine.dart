@@ -67,6 +67,15 @@ Duration backoffWithJitter(int attempt, Random random) {
 /// decide whether to re-probe connectivity (only on [failed]).
 enum _UploadOutcome { uploaded, skipped, failed }
 
+class _StorytellerListUnread implements Exception {
+  const _StorytellerListUnread(this.cause);
+
+  final Exception cause;
+
+  @override
+  String toString() => '_StorytellerListUnread(${cause.runtimeType})';
+}
+
 class SyncEngineImpl implements SyncEngine {
   static final _log = Logger('SyncEngine');
 
@@ -653,17 +662,24 @@ class SyncEngineImpl implements SyncEngine {
   }
 
   Future<bool> _projectHasStoryteller(String projectId, String id) async {
-    final response = await _client
-        .get('/api/oc/projects/$projectId/storytellers')
-        .timeout(_apiTimeout);
-    final ids = [
-      for (final item in decodeList(response))
-        switch (item) {
-          {'id': final String id} => id,
-          _ => throw const ParseException(field: 'id', expected: 'String'),
-        },
-    ];
-    return ids.contains(id);
+    try {
+      final response = await _client
+          .get('/api/oc/projects/$projectId/storytellers')
+          .timeout(_apiTimeout);
+      final ids = [
+        for (final item in decodeList(response))
+          switch (item) {
+            {'id': final String id} => id,
+            _ => throw const ParseException(field: 'id', expected: 'String'),
+          },
+      ];
+      return ids.contains(id);
+    } on AppException catch (e) {
+      if (e is UnauthorizedException || e.retryable) rethrow;
+      throw _StorytellerListUnread(e);
+    } on FormatException catch (e) {
+      throw _StorytellerListUnread(e);
+    }
   }
 
   Value<String> _storedFlags(List<ReviewFlag>? flags) =>

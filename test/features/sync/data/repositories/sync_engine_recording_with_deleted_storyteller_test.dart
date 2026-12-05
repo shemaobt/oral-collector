@@ -39,6 +39,7 @@ void main() {
   late List<String> storytellersOnServer;
   late List<Map<String, dynamic>> changes;
   late Future<void> Function() beforeListAnswers;
+  http.Response? listAnswer;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -51,6 +52,7 @@ void main() {
     changes = [];
     storytellersOnServer = ['srv-other'];
     beforeListAnswers = () async {};
+    listAnswer = null;
 
     when(() => connectivity.isOnline).thenAnswer((_) async => true);
     when(() => connectivity.isOnWifi).thenAnswer((_) async => true);
@@ -96,12 +98,13 @@ void main() {
     if (request.method == 'GET' &&
         path == '/api/oc/projects/proj-1/storytellers') {
       await beforeListAnswers();
-      return http.Response(
-        jsonEncode([
-          for (final id in storytellersOnServer) {'id': id},
-        ]),
-        200,
-      );
+      return listAnswer ??
+          http.Response(
+            jsonEncode([
+              for (final id in storytellersOnServer) {'id': id},
+            ]),
+            200,
+          );
     }
     if (request.method == 'POST' && path == '/api/oc/recordings') {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -253,4 +256,75 @@ void main() {
       },
     );
   }
+
+  group('a list that cannot be read', () {
+    void expectWaitingWithStoryteller(LocalRecording waiting) {
+      expect(waiting.uploadStatus, 'failed');
+      expect(waiting.retryCount, 1);
+      expect(waiting.storytellerId, 'srv-teller');
+      expect(creates, hasLength(1));
+    }
+
+    final unreadable = {
+      'an error from the server': http.Response('boom', 500),
+      'a project the server refuses': http.Response(
+        '{"code":"NOT_FOUND"}',
+        404,
+      ),
+      'an answer that is not JSON': http.Response('<html>', 200),
+      'an answer without ids': http.Response('[{"name":"Ana"}]', 200),
+    };
+    for (final MapEntry(key: name, value: answer) in unreadable.entries) {
+      test('$name keeps the storyteller and spends one try', () async {
+        listAnswer = answer;
+        await seedRecording();
+
+        expectWaitingWithStoryteller(await send());
+      });
+    }
+
+    test('no connection keeps the storyteller and spends one try', () async {
+      beforeListAnswers = () async => throw http.ClientException('offline');
+      await seedRecording();
+
+      expectWaitingWithStoryteller(await send());
+    });
+
+    test('the next pass sends the recording with no storyteller', () async {
+      listAnswer = http.Response('boom', 500);
+      await seedRecording();
+      await send();
+      listAnswer = null;
+      await recordingRepo.updateRecording(
+        'rec',
+        LocalRecordingsCompanion(lastRetryAt: Value(DateTime(2000))),
+      );
+
+      expectSentWithNoStoryteller(await send());
+    });
+
+    test('the last try stops the send for good with its storyteller', () async {
+      listAnswer = http.Response('<html>', 200);
+      await seedRecording(
+        uploadStatus: 'failed',
+        retryCount: kMaxUploadRetries - 1,
+      );
+
+      final stopped = await send();
+
+      expect(stopped.uploadStatus, 'failed_exhausted');
+      expect(stopped.storytellerId, 'srv-teller');
+    });
+
+    test('a session that ended waits for a session', () async {
+      listAnswer = http.Response('', 401);
+      await seedRecording();
+
+      final waiting = await send();
+
+      expect(waiting.uploadStatus, 'local');
+      expect(waiting.retryCount, 0);
+      expect(waiting.storytellerId, 'srv-teller');
+    });
+  });
 }
