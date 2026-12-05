@@ -37,13 +37,14 @@ class _DeviceGroupState extends ConsumerState<DeviceGroup> {
     });
   }
 
-  void _open(VoidCallback sheet, Widget content) {
+  void _open(VoidCallback sheet, Widget content, {bool scrollable = false}) {
     if (MediaQuery.sizeOf(context).width < AppShell.wideBreakpoint) {
       return sheet();
     }
     showAppChoiceSheet<void>(
       context: context,
       windowWidth: _windowWidth,
+      scrollable: scrollable,
       builder: (_) => content,
     );
   }
@@ -92,6 +93,7 @@ class _DeviceGroupState extends ConsumerState<DeviceGroup> {
                   builder: (_) => const InputDevicePickerSheet(),
                 ),
                 const InputDevicePickerSheet(),
+                scrollable: true,
               ),
               child: AppRow(
                 kind: AppRowKind.status,
