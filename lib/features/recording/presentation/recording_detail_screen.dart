@@ -30,6 +30,7 @@ import '../data/services/audio_exporter.dart';
 import '../data/supported_audio_formats.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/local_recording_entity_classification.dart';
+import '../domain/entities/pending_metadata_field.dart';
 import '../domain/entities/register.dart';
 import '../domain/entities/review_pendency.dart';
 import '../domain/recording_edit_policy.dart';
@@ -128,35 +129,18 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<void> _openEditDetails() async {
     final recording = _state.recording;
     if (recording == null) return;
-    final result = await showEditRecordingDetailsSheet(
+    final tried = <PendingMetadataField>{};
+    await showEditRecordingDetailsSheet(
       context,
       initialTitle: recording.title ?? '',
       initialDescription: recording.description ?? '',
+      onSave: (details) => _notifier.saveDetails(
+        recording,
+        title: details.title,
+        description: details.description,
+        tried: tried,
+      ),
     );
-    if (result == null || !mounted) return;
-
-    final outcome = await _notifier.saveDetails(
-      recording,
-      title: result.title,
-      description: result.description,
-    );
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    if (outcome == RecordingMutationResult.forbidden) {
-      showQuickNotice(
-        context,
-        l10n.recording_updateNoPermission,
-        tone: QuickNoticeTone.failed,
-      );
-    } else if (outcome == RecordingMutationResult.titleConflict) {
-      // The new name is taken too; the recording stays conflicted so the banner
-      // keeps offering another rename.
-      showErrorNotice(
-        context,
-        '',
-        template: (_) => l10n.recording_duplicateTitleMessage(result.title),
-      );
-    }
   }
 
   Future<void> _toggleCleaningStatus() async {
@@ -203,7 +187,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     showQuickNotice(
       context,
       AppLocalizations.of(context).recording_savedOnDeviceOnly,
-      sign: Sign.info,
+      sign: Sign.device,
     );
   }
 

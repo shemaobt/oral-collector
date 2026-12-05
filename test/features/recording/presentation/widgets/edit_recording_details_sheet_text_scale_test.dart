@@ -3,6 +3,7 @@
 // MaterialApp.builder level (above the Navigator) instead of via the home body.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/edit_recording_details_sheet.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 
@@ -35,6 +36,7 @@ Future<void> _openSheetAtScale(WidgetTester tester, double scale) async {
                 context,
                 initialTitle: 'A recording title that is reasonably long',
                 initialDescription: 'A description spanning a few words here',
+                onSave: (_) async => RecordingMutationResult.success,
               ),
               child: const Text('Go'),
             ),
