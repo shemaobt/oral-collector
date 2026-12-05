@@ -363,13 +363,18 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final onGivenBack = widget.onGivenBack;
     final reporter = ref.read(errorReporterProvider);
     final web = ref.read(isWebPlatformProvider);
+    final recorder = ref.read(recordingSessionNotifierProvider.notifier);
     final navigator = Navigator.of(context, rootNavigator: true);
     final kept = keptForLater(
       ref,
       show: () => unawaited(ParaSalvarSheet.show(navigator.context)),
     );
     try {
-      await RecordingTrash.putRecordingInTrash(sessions, sessionId);
+      if (web) {
+        await sessions.markDiscarded(sessionId);
+      } else {
+        await RecordingTrash.putRecordingInTrash(sessions, sessionId);
+      }
     } on FileSystemException catch (e) {
       if (mounted) showErrorNotice(context, e);
       return;
@@ -377,8 +382,12 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     await coordinator.refresh();
     if (_decision.mounted) _decision.state = null;
 
+    var givenBack = false;
     Future<bool> giveBack(String id) async {
-      if (!await RecordingTrash.giveBackRecording(sessions, id)) return false;
+      givenBack = web
+          ? (await recorder.giveBackDiscarded(id)).form != null
+          : await RecordingTrash.giveBackRecording(sessions, id);
+      if (!givenBack) return false;
       await coordinator.refresh();
       pending.state = PendingRecovery(
         result: RecordingResult(
@@ -397,20 +406,23 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
 
     notice.show(
       l10n.saveForm_discarded,
-      action: web
-          ? null
-          : QuickNoticeAction.undo(
-              () => unawaited(
-                undoDiscard(
-                  notice: notice,
-                  l10n: l10n,
-                  reporter: reporter,
-                  sessionIds: [sessionId],
-                  giveBack: giveBack,
-                  kept: kept,
-                ),
-              ),
-            ),
+      action: QuickNoticeAction.undo(
+        () => unawaited(
+          undoDiscard(
+            notice: notice,
+            l10n: l10n,
+            reporter: reporter,
+            sessionIds: [sessionId],
+            giveBack: giveBack,
+            kept: kept,
+          ),
+        ),
+      ),
+      onGone: web
+          ? () {
+              if (!givenBack) unawaited(recorder.forgetDiscarded(sessionId));
+            }
+          : null,
     );
     if (mounted) widget.onDiscarded();
   }
