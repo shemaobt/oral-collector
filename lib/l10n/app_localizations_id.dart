@@ -1058,6 +1058,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_notFound => 'Rekaman tidak ditemukan';
 
   @override
+  String get trim_opening => 'Membuka audio';
+
+  @override
+  String get trim_openFailed => 'Audio rekaman ini tidak bisa dibuka.';
+
+  @override
+  String get trim_saving => 'Menyimpan';
+
+  @override
+  String get trim_savingCut => 'Menyimpan potongan';
+
+  @override
   String get trim_audioUrlNotAvailable =>
       'URL audio tidak tersedia untuk rekaman ini.';
 
