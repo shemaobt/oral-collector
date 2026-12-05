@@ -6,6 +6,7 @@
 /// writes must preserve.
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -42,6 +43,8 @@ import 'package:oral_collector/features/recording/domain/recording_row_state.dar
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_state.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
@@ -51,8 +54,13 @@ import 'package:oral_collector/features/storyteller/data/providers.dart'
     as storyteller_providers;
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
+import 'package:oral_collector/features/sync/data/providers.dart';
+import 'package:oral_collector/features/sync/data/services/upload_foreground_service.dart';
+import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
+import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../support/signed_in.dart';
 
@@ -256,6 +264,68 @@ class _ImporterSpy {
   }
 }
 
+class _Wifi implements ConnectivityService {
+  @override
+  Future<bool> get isOnline async => true;
+  @override
+  Future<bool> get isOnWifi async => true;
+  @override
+  Stream<bool> get onConnectivityChanged => const Stream.empty();
+}
+
+class _NoForegroundService implements UploadForegroundService {
+  @override
+  Future<void> start({
+    required Future<String> Function() titleResolver,
+    required String body,
+  }) async {}
+  @override
+  Future<void> stop() async {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected');
+}
+
+class _IdleSession extends RecordingSessionNotifier {
+  @override
+  RecordingState build() => const RecordingState();
+}
+
+class _BusyEngine implements SyncEngine {
+  _BusyEngine(this.repo, this.answer);
+  final LocalRecordingRepository repo;
+  final String answer;
+  final firstPass = Completer<void>();
+  final passes = <List<String>>[];
+
+  @override
+  Future<void> processQueue({
+    bool deleteAfterUpload = false,
+    bool wifiOnly = false,
+    int maxConcurrency = 1,
+    void Function(String recordingId, int bytesSent, int totalBytes)?
+    onProgress,
+  }) async {
+    final taken = [
+      for (final row in await repo.getPendingUploadsOf('u1')) row.id,
+    ];
+    passes.add(taken);
+    if (passes.length == 1) return firstPass.future;
+    for (final id in taken) {
+      await repo.updateRecording(
+        id,
+        LocalRecordingsCompanion(uploadStatus: Value(answer)),
+      );
+    }
+  }
+
+  @override
+  DateTime? get lastSentAt => null;
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected');
+}
+
 void main() {
   late AppDatabase db;
   late LocalRecordingRepository repo;
@@ -322,6 +392,7 @@ void main() {
     _ImporterSpy? importer,
     String signedIn = 'u1',
     bool liveRow = false,
+    SyncEngine? engine,
   }) {
     final container = ProviderContainer(
       overrides: [
@@ -334,9 +405,18 @@ void main() {
             recordingId,
           ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
-        syncNotifierProvider.overrideWith(
-          () => _SyncNotifier(isOnline, syncSpy ?? _SyncSpy()),
-        ),
+        if (engine == null)
+          syncNotifierProvider.overrideWith(
+            () => _SyncNotifier(isOnline, syncSpy ?? _SyncSpy()),
+          )
+        else ...[
+          syncEngineProvider.overrideWithValue(engine),
+          connectivityServiceProvider.overrideWithValue(_Wifi()),
+          uploadForegroundServiceProvider.overrideWithValue(
+            _NoForegroundService(),
+          ),
+          recordingSessionNotifierProvider.overrideWith(_IdleSession.new),
+        ],
         memberNotifierProvider.overrideWith(_FakeMemberNotifier.new),
         roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
         statsNotifierProvider.overrideWith(_FakeStatsNotifier.new),
@@ -1970,6 +2050,35 @@ void main() {
 
       expect(result, answer);
       expect((await repo.getRecordingById(recordingId))!.title, 'Also Taken');
+    });
+  }
+
+  for (final answer in ['uploaded', 'failed_conflict']) {
+    test('a stopped recording renamed while the queue is busy waits, goes in '
+        'the next pass and ends $answer', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      final recording = await seed(uploadStatus: 'failed_conflict');
+      final engine = _BusyEngine(repo, answer);
+      final c = makeContainer(engine: engine);
+      final sync = c.read(syncNotifierProvider.notifier);
+      await pumpEventQueue();
+      final busy = sync.processQueue();
+      await pumpEventQueue();
+
+      final result = await notifierOf(
+        c,
+      ).saveDetails(recording, title: 'A Free Name', description: 'initial');
+
+      expect(result, RecordingMutationResult.success);
+      expect((await repo.getRecordingById(recordingId))!.uploadStatus, 'local');
+      engine.firstPass.complete();
+      await busy;
+      expect(engine.passes, [
+        <String>[],
+        [recordingId],
+      ]);
+      expect((await repo.getRecordingById(recordingId))!.uploadStatus, answer);
     });
   }
 
