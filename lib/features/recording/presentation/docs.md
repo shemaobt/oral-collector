@@ -81,8 +81,9 @@ Path: @/lib/features/recording/presentation
   `LocalRecordingRepository.splitRecordingReplacingParent`, following the
   propagation contract documented in
   [/docs/recording-split-semantics.md](../../../../docs/recording-split-semantics.md).
-  The screen keeps only the audio player, transport playback, and the
-  waveform viewport.
+  The screen keeps only the audio player and transport playback. On the web,
+  from `AppShell.wideBreakpoint`, the wave's column stands beside the part
+  cards and the save bar; below it they stack.
 - Cross-feature dependencies: storyteller resolution
   ([/lib/features/storyteller/](../../storyteller/)), member loading and
   roles
