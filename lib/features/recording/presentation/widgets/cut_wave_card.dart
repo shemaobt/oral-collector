@@ -40,7 +40,7 @@ const _dash = 4.0;
 
 typedef WavePart = ({double start, double end, bool out});
 
-List<double> _peaksForWidth(List<double> bars, double width) {
+List<double> peaksForWidth(List<double> bars, double width) {
   final count = math.min(bars.length, (width / _barPitch).floor());
   if (count <= 0) return const [];
   return [
@@ -195,9 +195,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
         child: Semantics(
           image: true,
           label: label,
-          child: IgnorePointer(
-            child: CustomPaint(painter: _DashPainter(color)),
-          ),
+          child: IgnorePointer(child: CustomPaint(painter: DashPainter(color))),
         ),
       ),
     );
@@ -303,7 +301,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
               builder: (context, constraints) {
                 final viewport = constraints.maxWidth - 2 * _inset;
                 final content = viewport * _zooms[_zoomIndex];
-                final peaks = _peaksForWidth(widget.bars, content);
+                final peaks = peaksForWidth(widget.bars, content);
                 final shown = rtl ? peaks.reversed.toList() : peaks;
                 WidgetsBinding.instance.addPostFrameCallback(
                   (_) => _keepPlayheadInView(viewport),
@@ -605,8 +603,8 @@ class _Times extends StatelessWidget {
   }
 }
 
-class _DashPainter extends CustomPainter {
-  const _DashPainter(this.color);
+class DashPainter extends CustomPainter {
+  const DashPainter(this.color);
 
   final Color color;
 
@@ -622,5 +620,5 @@ class _DashPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashPainter old) => old.color != color;
+  bool shouldRepaint(DashPainter old) => old.color != color;
 }
