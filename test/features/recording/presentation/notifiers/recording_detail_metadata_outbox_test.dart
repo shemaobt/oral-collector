@@ -378,14 +378,20 @@ void main() {
       // has, and the drain re-sends a value nobody changed.
       final offline = await seed();
       final c = makeContainer();
-      await notifierOf(c).toggleCleaningStatus(offline);
+      await notifierOf(c).moveCategory(
+        offline,
+        const MoveCategoryResult(genreId: 'genre-2', subcategoryId: 'sub-2'),
+      );
       expect(await owed(), isNotEmpty);
 
       final online = makeContainer(isOnline: true, api: _FakeApiRepo());
       final current = localRecordingToEntity(
         (await repo.getRecordingById(recordingId))!,
       );
-      await notifierOf(online).toggleCleaningStatus(current);
+      await notifierOf(online).moveCategory(
+        current,
+        const MoveCategoryResult(genreId: 'genre-3', subcategoryId: 'sub-3'),
+      );
 
       expect(await owed(), isEmpty);
     });

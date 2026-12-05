@@ -1676,6 +1676,48 @@ abstract class AppLocalizations {
   /// **'Replace audio'**
   String get recording_replaceAudio;
 
+  /// No description provided for @recording_menuDownloadAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Download audio'**
+  String get recording_menuDownloadAudio;
+
+  /// No description provided for @recording_menuReplaceAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace audio'**
+  String get recording_menuReplaceAudio;
+
+  /// No description provided for @recording_menuMarkCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark for cleaning'**
+  String get recording_menuMarkCleaning;
+
+  /// No description provided for @recording_menuUnmarkCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmark cleaning'**
+  String get recording_menuUnmarkCleaning;
+
+  /// No description provided for @recording_downloadingAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading audio'**
+  String get recording_downloadingAudio;
+
+  /// No description provided for @recording_downloadNeedsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'You need internet to download the audio.'**
+  String get recording_downloadNeedsInternet;
+
+  /// No description provided for @recording_markedForCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked for cleaning'**
+  String get recording_markedForCleaning;
+
   /// No description provided for @recording_replaceTitle.
   ///
   /// In en, this message translates to:

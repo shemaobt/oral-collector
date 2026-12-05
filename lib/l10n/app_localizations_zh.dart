@@ -865,6 +865,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_replaceAudio => '替换音频';
 
   @override
+  String get recording_menuDownloadAudio => '下载音频';
+
+  @override
+  String get recording_menuReplaceAudio => '替换音频';
+
+  @override
+  String get recording_menuMarkCleaning => '标记为待清理';
+
+  @override
+  String get recording_menuUnmarkCleaning => '取消清理标记';
+
+  @override
+  String get recording_downloadingAudio => '正在下载音频';
+
+  @override
+  String get recording_downloadNeedsInternet => '下载音频需要联网。';
+
+  @override
+  String get recording_markedForCleaning => '已标记为待清理';
+
+  @override
   String get recording_replaceTitle => '替换音频?';
 
   @override

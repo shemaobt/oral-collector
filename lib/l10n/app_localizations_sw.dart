@@ -906,6 +906,28 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_replaceAudio => 'Badilisha sauti';
 
   @override
+  String get recording_menuDownloadAudio => 'Pakua sauti';
+
+  @override
+  String get recording_menuReplaceAudio => 'Badilisha sauti';
+
+  @override
+  String get recording_menuMarkCleaning => 'Weka alama ya kusafisha';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'Ondoa alama ya kusafisha';
+
+  @override
+  String get recording_downloadingAudio => 'Inapakua sauti';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'Unahitaji intaneti kupakua sauti.';
+
+  @override
+  String get recording_markedForCleaning => 'Imewekwa alama ya kusafisha';
+
+  @override
   String get recording_replaceTitle => 'Badilisha sauti?';
 
   @override

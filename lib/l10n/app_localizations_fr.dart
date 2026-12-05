@@ -923,6 +923,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_replaceAudio => 'Remplacer l\'audio';
 
   @override
+  String get recording_menuDownloadAudio => 'Télécharger l\'audio';
+
+  @override
+  String get recording_menuReplaceAudio => 'Changer l\'audio';
+
+  @override
+  String get recording_menuMarkCleaning => 'Marquer pour nettoyage';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'Retirer la marque de nettoyage';
+
+  @override
+  String get recording_downloadingAudio => 'Téléchargement de l\'audio';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'Il faut internet pour télécharger l\'audio.';
+
+  @override
+  String get recording_markedForCleaning => 'Marquée pour nettoyage';
+
+  @override
   String get recording_replaceTitle => 'Remplacer l\'audio ?';
 
   @override
