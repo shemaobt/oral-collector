@@ -747,6 +747,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'يوجد تسجيل بهذا الاسم بالفعل. اختر اسمًا آخر.';
 
   @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'الفئة الفرعية لـ $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'بدون التصنيف الكامل يبقى التسجيل في «ينقصه شيء» حتى تكمله.';
+
+  @override
+  String get saveForm_titleOptional => 'العنوان (اختياري)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'لاحقًا. يبقى التسجيل في «للحفظ»، في هذا المتصفح';
 

@@ -747,6 +747,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Sudah ada rekaman dengan nama itu. Pilih nama lain.';
 
   @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Subkategori $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Tanpa klasifikasi lengkap, rekaman tetap di «Belum lengkap» sampai Anda melengkapinya.';
+
+  @override
+  String get saveForm_titleOptional => 'Judul (opsional)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Nanti. Rekaman tetap di «untuk disimpan», di browser ini';
 

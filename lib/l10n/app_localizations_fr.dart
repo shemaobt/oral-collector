@@ -771,6 +771,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un enregistrement porte déjà ce nom. Choisissez-en un autre.';
 
   @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Sous-catégorie de $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Sans le classement complet, l’enregistrement reste dans « À compléter » jusqu’à ce que vous le complétiez.';
+
+  @override
+  String get saveForm_titleOptional => 'Titre (facultatif)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Plus tard. L\'enregistrement reste dans «à enregistrer», dans ce navigateur';
 

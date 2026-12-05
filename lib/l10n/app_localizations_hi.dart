@@ -752,6 +752,18 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस नाम की रिकॉर्डिंग पहले से है। कोई दूसरा नाम चुनें।';
 
   @override
+  String saveForm_subcategoryOf(String genre) {
+    return '$genre की उपश्रेणी';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'पूरे वर्गीकरण के बिना, रिकॉर्डिंग आपके पूरा करने तक «कुछ बाकी» में रहती है।';
+
+  @override
+  String get saveForm_titleOptional => 'शीर्षक (वैकल्पिक)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'बाद में। रिकॉर्डिंग इस ब्राउज़र में «सहेजने के लिए» में रहेगी';
 

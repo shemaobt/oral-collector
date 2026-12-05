@@ -345,6 +345,16 @@
   "saveForm_sendsToProject": "Once saved, it goes straight to the project.",
   "saveForm_savedAndSent": "Recording saved and sent",
   "saveForm_titleTaken": "A recording with that name already exists. Choose another.",
+  "saveForm_subcategoryOf": "Subcategory of {genre}",
+  "@saveForm_subcategoryOf": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "saveForm_incompleteNote": "Without the full classification, the recording stays in «Missing something» until you complete it.",
+  "saveForm_titleOptional": "Title (optional)",
   "saveForm_laterWebSpoken": "Later. The recording waits in «to save», in this browser",
   "saveForm_other": "Other",
   "saveForm_otherPerson": "Choose another person",

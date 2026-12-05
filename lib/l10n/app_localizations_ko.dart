@@ -727,6 +727,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_titleTaken => '같은 이름의 녹음이 이미 있어요. 다른 이름을 고르세요.';
 
   @override
+  String saveForm_subcategoryOf(String genre) {
+    return '$genre의 하위 분류';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      '분류를 모두 마치지 않으면 완료할 때까지 녹음이 «빠진 정보»에 남습니다.';
+
+  @override
+  String get saveForm_titleOptional => '제목 (선택 사항)';
+
+  @override
   String get saveForm_laterWebSpoken => '나중에. 녹음은 이 브라우저의 «저장 대기»에 남아요';
 
   @override

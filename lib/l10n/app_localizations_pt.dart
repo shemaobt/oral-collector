@@ -762,6 +762,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Já existe uma gravação com esse nome. Escolha outro.';
 
   @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Subcategoria de $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Sem a classificação completa, a gravação fica em «Falta algo» até você completar.';
+
+  @override
+  String get saveForm_titleOptional => 'Título (opcional)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Depois. A gravação fica em «para salvar», neste navegador';
 

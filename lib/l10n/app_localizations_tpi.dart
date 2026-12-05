@@ -748,6 +748,18 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I gat rekoding wantaim dispela nem pinis. Makim narapela.';
 
   @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Sabkategori bilong $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Sapos klasifikesen i no pinis, rekoding bai stap long «I no pinis» inap yu pinisim.';
+
+  @override
+  String get saveForm_titleOptional => 'Nem (sapos yu laik)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Bihain. Rekoding i stap long «long sevim», long dispela brausa';
 

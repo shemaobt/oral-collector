@@ -758,6 +758,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'A recording with that name already exists. Choose another.';
 
   @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Subcategory of $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Without the full classification, the recording stays in «Missing something» until you complete it.';
+
+  @override
+  String get saveForm_titleOptional => 'Title (optional)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Later. The recording waits in «to save», in this browser';
 
