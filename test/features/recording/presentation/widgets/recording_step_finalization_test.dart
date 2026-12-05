@@ -74,9 +74,9 @@ class _RestartableNotifier extends _MutableRecordingSessionNotifier {
 }
 
 class _RefusingNotifier extends _RestartableNotifier {
-  _RefusingNotifier() : super(const RecordingState());
+  _RefusingNotifier(this._allowed) : super(const RecordingState());
 
-  bool allowed = false;
+  final bool Function() _allowed;
 
   @override
   Future<bool> startRecording(
@@ -87,7 +87,7 @@ class _RefusingNotifier extends _RestartableNotifier {
     String? subcategoryName,
     bool Function()? stillWanted,
   }) async {
-    if (allowed) return super.startRecording(genreId, subcategoryId);
+    if (_allowed()) return super.startRecording(genreId, subcategoryId);
     state = const RecordingState(microphoneRefused: true);
     return false;
   }
@@ -382,7 +382,8 @@ void main() {
 
   testWidgets('a refused microphone says where to allow it, and «Retry» '
       'records once allowed', (tester) async {
-    final notifier = _RefusingNotifier();
+    var allowed = false;
+    final notifier = _RefusingNotifier(() => allowed);
     await tester.pumpWidget(
       _wrap(state: const RecordingState(), notifier: notifier, onWeb: true),
     );
@@ -400,7 +401,7 @@ void main() {
     expect(find.text('Tap to Record'), findsNothing);
     expect(find.text('Minimize'), findsOne);
 
-    notifier.allowed = true;
+    allowed = true;
     await tester.tap(find.text('Retry'));
     await tester.pump();
     await tester.pump();

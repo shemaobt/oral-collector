@@ -335,9 +335,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   }
 
   void forgetMicrophoneRefusal() {
-    if (state.microphoneRefused) {
-      state = state.copyWith(microphoneRefused: false);
-    }
+    if (state.microphoneRefused) state = const RecordingState();
   }
 
   bool _microphoneBlocked = false;
@@ -487,7 +485,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final hasPermission = await recorder.hasPermission();
     if (!hasPermission) {
       await recorder.dispose();
-      state = state.copyWith(microphoneRefused: true);
+      state = const RecordingState(microphoneRefused: true);
       return false;
     }
 
