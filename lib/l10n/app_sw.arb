@@ -1120,7 +1120,7 @@
   "import_done": "Imekamilika",
   "import_withoutGenre": "Bila aina, sauti inaingia kama «Haijainishwa».",
   "import_sameForAll": "Aina na msimulizi sawa kwa zote",
-  "import_queued": "Kwenye foleni",
+  "sendState_queued": "Kwenye foleni",
   "import_keepTabOpen": "Usifunge kichupo wakati wa kutuma.",
   "import_sentCount": "{count, plural, =1{Sauti 1 imetumwa} other{Sauti {count} zimetumwa}}",
   "import_view": "Ona",

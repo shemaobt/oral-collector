@@ -29,13 +29,9 @@ class ImportSendMark extends StatelessWidget {
       percent: percent,
       compact: true,
     ),
-    ImportSendState.queued => Text(
-      AppLocalizations.of(context).import_queued,
-      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color: AppColors.of(context).secondary,
-      ),
+    ImportSendState.queued => const UploadStatusBadge(
+      status: 'queued',
+      compact: true,
     ),
   };
 }

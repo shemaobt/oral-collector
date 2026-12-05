@@ -2732,11 +2732,11 @@ abstract class AppLocalizations {
   /// **'Same genre and storyteller for all'**
   String get import_sameForAll;
 
-  /// No description provided for @import_queued.
+  /// No description provided for @sendState_queued.
   ///
   /// In en, this message translates to:
   /// **'Queued'**
-  String get import_queued;
+  String get sendState_queued;
 
   /// No description provided for @import_keepTabOpen.
   ///
