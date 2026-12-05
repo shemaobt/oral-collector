@@ -20,7 +20,9 @@ class BackToOrigin extends ConsumerWidget {
         if (didPop || origin == null) return;
         ref.read(recordingsBackToProvider.notifier).state = null;
         context.go('/home');
-        unawaited(context.push<void>(origin));
+        for (final page in origin) {
+          unawaited(context.push<void>(page));
+        }
       },
       child: child,
     );

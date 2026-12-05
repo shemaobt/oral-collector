@@ -15,7 +15,7 @@ Future<void> openWithProjectActive(
   WidgetRef ref,
   Project project,
   String location, {
-  required String backTo,
+  required List<String> backTo,
   VoidCallback? beforeOpen,
 }) async {
   final active = ref.read(projectNotifierProvider).activeProject;

@@ -378,7 +378,8 @@ void main() {
     await settle(tester);
   });
 
-  testWidgets('back from the list shows her page', (tester) async {
+  testWidgets('back from the list shows her page, and her close still reaches '
+      'the storytellers', (tester) async {
     await _openDoorPage(tester);
     await _tap(tester, _door);
 
@@ -386,7 +387,11 @@ void main() {
     await settle(tester);
     expect(find.byType(StorytellerFormScreen), findsOneWidget);
     expect(find.text(_door), findsOneWidget);
-    expect(find.byType(RecordingsListScreen), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await settle(tester);
+    expect(find.byType(StorytellersListScreen), findsOneWidget);
+    expect(find.byType(StorytellerFormScreen), findsNothing);
   });
 
   for (final (count, said) in [

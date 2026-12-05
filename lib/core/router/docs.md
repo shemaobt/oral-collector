@@ -70,6 +70,9 @@ Path: @/lib/core/router
   Home, with a back disc and no bar; its doors open it with `openScreen`, never
   `context.go`, or it would have nothing to go back to. On the web it stays in
   its tab's branch, beside the menu.
+- A page's door to Recordings goes to the tab and remembers the pages to go
+  back through (`recordingsBackToProvider`, outermost first). The system back
+  rebuilds them over Home, so a storyteller's page still closes to the list.
 - On the phone `/admin` is an inner screen too, opened from Profile's row.
   The route has no redirect: `AdminDashboardScreen` itself sends anyone who is
   not a platform admin to `/profile`.
