@@ -75,8 +75,9 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
     if (query.length >= _letters) {
       _debounce = Timer(_wait, () => _search(query, ask));
     }
-    if (query.length < _letters || (_found?.isEmpty ?? false)) _found = null;
-    setState(() {});
+    setState(() {
+      if (query.length < _letters || (_found?.isEmpty ?? false)) _found = null;
+    });
   }
 
   Future<void> _search(String query, int ask) async {
