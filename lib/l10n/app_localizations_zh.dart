@@ -1866,7 +1866,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_accept => '接受';
 
   @override
-  String get admin_title => '管理面板';
+  String get admin_title => '管理';
 
   @override
   String get admin_overview => '概览';

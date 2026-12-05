@@ -1955,10 +1955,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_accept => 'Aceitar';
 
   @override
-  String get admin_title => 'Painel do Admin';
+  String get admin_title => 'Administração';
 
   @override
-  String get admin_overview => 'Visão Geral';
+  String get admin_overview => 'Visão geral';
 
   @override
   String get admin_projects => 'Projetos';

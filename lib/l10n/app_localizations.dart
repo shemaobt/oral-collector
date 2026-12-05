@@ -3095,7 +3095,7 @@ abstract class AppLocalizations {
   /// No description provided for @admin_title.
   ///
   /// In en, this message translates to:
-  /// **'Admin Dashboard'**
+  /// **'Administration'**
   String get admin_title;
 
   /// No description provided for @admin_overview.

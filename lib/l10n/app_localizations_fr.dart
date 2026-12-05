@@ -1979,7 +1979,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_accept => 'Accepter';
 
   @override
-  String get admin_title => 'Tableau de Bord Admin';
+  String get admin_title => 'Administration';
 
   @override
   String get admin_overview => 'Aperçu';

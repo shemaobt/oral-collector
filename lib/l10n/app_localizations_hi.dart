@@ -1946,7 +1946,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_accept => 'स्वीकार';
 
   @override
-  String get admin_title => 'एडमिन डैशबोर्ड';
+  String get admin_title => 'प्रशासन';
 
   @override
   String get admin_overview => 'अवलोकन';
