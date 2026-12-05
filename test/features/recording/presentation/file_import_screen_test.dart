@@ -199,6 +199,7 @@ class _Uploader extends Fake implements DirectRecordingUploader {
   String? failsOnce;
   final String? detailsFail;
   final sent = <DirectUploadMetadata>[];
+  final created = <String?, DateTime>{};
 
   @override
   Future<String> upload({
@@ -209,6 +210,11 @@ class _Uploader extends Fake implements DirectRecordingUploader {
   }) async {
     onProgress?.call(0, source.length);
     await hold?[meta.title];
+    final held = created[meta.title];
+    if (held != null && held != meta.recordedAt) {
+      throw const ConflictException(code: kDuplicateRecordingTitleCode);
+    }
+    created[meta.title] = meta.recordedAt;
     if (meta.title == failsOnce) {
       failsOnce = null;
       throw Exception('refused');
@@ -1030,7 +1036,7 @@ void main() {
         fieldReads(tester, l10nEn.import_genreField, 0),
         l10nEn.import_chooseLater,
       );
-      await send(tester, 2);
+      await send(tester, 1);
       await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => [m.title, m.storytellerId]), [
         ['relato-aldeia', null],
@@ -1055,6 +1061,13 @@ void main() {
       expect(rows, everyElement(findsOneWidget));
       final heights = [for (final row in rows) tester.getTopLeft(row).dy];
       expect(heights, orderedEquals([...heights]..sort()));
+      for (final said in [
+        l10nEn.import_toSend(2),
+        l10nEn.import_audioCount(2),
+        l10nEn.import_sendCount(2),
+      ]) {
+        expect(find.text(said), findsOneWidget);
+      }
 
       await tester.tap(find.text(l10nEn.common_retry));
       await waitFor(tester, l10nEn.import_sentCount(2));
@@ -1081,7 +1094,9 @@ void main() {
       );
       await waitFor(tester, 'conversa');
       await describe(tester, 2);
-      await send(tester, 3);
+      expect(find.text(l10nEn.import_toSend(1)), findsOneWidget);
+      expect(find.text(l10nEn.import_audioCount(1)), findsOneWidget);
+      await send(tester, 1);
       await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => m.title), [
         'relato-aldeia',
@@ -1117,7 +1132,7 @@ void main() {
       await send(tester, 2);
       await waitFor(tester, l10nEn.import_notSentName('cantiga'));
 
-      await send(tester, 2);
+      await send(tester, 1);
       await tester.pumpAndSettle();
       expect(find.text(l10nEn.import_sentCount(1)), findsOneWidget);
       expect(find.text(l10nEn.import_notSentName('cantiga')), findsNothing);
@@ -1363,14 +1378,8 @@ void main() {
       expect(find.bySemanticsLabel(l10nEn.sendState_sent), findsNWidgets(2));
       expect(find.text(l10nEn.import_keepTabOpen), findsNothing);
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
-      expect(
-        tester
-            .widget<AppButton>(
-              find.widgetWithText(AppButton, l10nEn.import_sendCount(2)),
-            )
-            .onPressed,
-        isNull,
-      );
+      expect(find.text(l10nEn.import_audioCount(2)), findsNothing);
+      expect(find.textContaining(RegExp('^Send .*audio')), findsNothing);
 
       await tester.tap(find.text(l10nEn.import_view));
       await tester.pumpAndSettle();
