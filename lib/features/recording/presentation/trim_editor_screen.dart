@@ -966,7 +966,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           splitPoints: state.splitPoints,
           totalDuration: state.totalDuration,
           onSplitPointsChanged: _notifier.setSplitPoints,
-          playingSegment: _playingSegment,
           excludedSegments: state.excludedSegments,
           excludedRanges: state.excludedRanges,
           excludeEditing: _excludeEditing,

@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/hand_cut_rect.dart';
 import '../excluded_range.dart';
 import '../trim_edit_decision.dart';
 
@@ -18,14 +17,12 @@ class TrimWaveform extends StatefulWidget {
     required this.splitPoints,
     required this.totalDuration,
     required this.onSplitPointsChanged,
-    this.playingSegment,
     this.excludedSegments = const {},
     this.excludedRanges = const [],
     this.allowSplit = true,
     this.playheadFraction,
     this.onPlayheadSeek,
     this.onSeekAndPlay,
-    this.stretch,
   });
 
   final List<double> bars;
@@ -35,14 +32,12 @@ class TrimWaveform extends StatefulWidget {
   /// time instead of as a fraction of the file (ENG-66).
   final Duration totalDuration;
   final ValueChanged<List<double>> onSplitPointsChanged;
-  final int? playingSegment;
   final Set<int> excludedSegments;
   final List<ExcludedRange> excludedRanges;
   final bool allowSplit;
   final double? playheadFraction;
   final ValueChanged<double>? onPlayheadSeek;
   final ValueChanged<double>? onSeekAndPlay;
-  final ({double start, double end})? stretch;
 
   @override
   State<TrimWaveform> createState() => _TrimWaveformState();
@@ -218,18 +213,13 @@ class _TrimWaveformState extends State<TrimWaveform> {
                 painter: _SplitWaveformPainter(
                   bars: widget.bars,
                   splitPoints: _sorted,
-                  playingSegment: widget.playingSegment,
                   excludedSegments: widget.excludedSegments,
-                  excludedRanges: widget.excludedRanges,
                   playheadFraction: widget.playheadFraction,
-                  stretch: widget.stretch,
-                  stretchColor: colors.stretch,
+                  dimColor: colors.card.withValues(alpha: 0.72),
                   accentColor: colors.accent,
                   barColor: isDark
                       ? colors.foreground.withValues(alpha: 0.18)
                       : colors.foreground.withValues(alpha: 0.12),
-                  selectedBarColor: colors.accent,
-                  errorColor: colors.error,
                   handleRadius: _handleRadius,
                   waveformHeight: _waveformHeight,
                   isDark: isDark,
@@ -248,16 +238,11 @@ class _SplitWaveformPainter extends CustomPainter {
   _SplitWaveformPainter({
     required this.bars,
     required this.splitPoints,
-    required this.playingSegment,
     required this.excludedSegments,
-    required this.excludedRanges,
     required this.playheadFraction,
-    required this.stretch,
-    required this.stretchColor,
+    required this.dimColor,
     required this.accentColor,
     required this.barColor,
-    required this.selectedBarColor,
-    required this.errorColor,
     required this.handleRadius,
     required this.waveformHeight,
     required this.isDark,
@@ -266,16 +251,11 @@ class _SplitWaveformPainter extends CustomPainter {
 
   final List<double> bars;
   final List<double> splitPoints;
-  final int? playingSegment;
   final Set<int> excludedSegments;
-  final List<ExcludedRange> excludedRanges;
   final double? playheadFraction;
-  final ({double start, double end})? stretch;
-  final Color stretchColor;
+  final Color dimColor;
   final Color accentColor;
   final Color barColor;
-  final Color selectedBarColor;
-  final Color errorColor;
   final double handleRadius;
   final double waveformHeight;
   final bool isDark;
@@ -292,7 +272,6 @@ class _SplitWaveformPainter extends CustomPainter {
     const waveTop = kTrimWaveformTop;
     final waveBottom = waveTop + waveformHeight;
     final boundaries = [0.0, ...splitPoints, 1.0];
-    final segmentCount = boundaries.length - 1;
 
     final waveRect = RRect.fromRectAndRadius(
       Rect.fromLTRB(0, waveTop, size.width, waveBottom),
@@ -308,41 +287,20 @@ class _SplitWaveformPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     canvas.drawRect(Rect.fromLTRB(0, waveTop, size.width, waveBottom), bgPaint);
 
-    _drawSegmentTints(
-      canvas,
-      size,
-      waveTop,
-      waveBottom,
-      boundaries,
-      segmentCount,
-    );
-
-    _drawStretch(canvas, size, waveTop);
-
-    _drawBars(canvas, size, waveTop, waveBottom, boundaries, segmentCount);
+    _drawBars(canvas, size, waveTop);
 
     canvas.restore();
 
-    for (var i = 0; i < segmentCount; i++) {
+    for (var i = 0; i < boundaries.length - 1; i++) {
       if (!excludedSegments.contains(i)) continue;
-      _drawExcludedHatch(
-        canvas,
-        size,
-        waveTop,
-        waveBottom,
-        boundaries[i],
-        boundaries[i + 1],
-      );
-    }
-    for (final r in excludedRanges) {
-      _drawExcludedHatch(
-        canvas,
-        size,
-        waveTop,
-        waveBottom,
-        r.startFraction,
-        r.endFraction,
-        fill: true,
+      canvas.drawRect(
+        Rect.fromLTRB(
+          _fullToLocal(boundaries[i], size.width),
+          waveTop,
+          _fullToLocal(boundaries[i + 1], size.width),
+          waveBottom,
+        ),
+        Paint()..color = dimColor,
       );
     }
 
@@ -359,141 +317,9 @@ class _SplitWaveformPainter extends CustomPainter {
         _drawPlayhead(canvas, x, waveTop, waveBottom);
       }
     }
-
-    if (splitPoints.isNotEmpty) {
-      for (var i = 0; i < segmentCount; i++) {
-        final left = _fullToLocal(boundaries[i], size.width);
-        final right = _fullToLocal(boundaries[i + 1], size.width);
-        final segWidth = right - left;
-        if (segWidth < 28) continue;
-        if (right < 0 || left > size.width) continue;
-
-        final isExcluded = excludedSegments.contains(i);
-
-        final label = '${i + 1}';
-        final tp = TextPainter(
-          text: TextSpan(
-            text: label,
-            style: TextStyle(
-              color: isExcluded
-                  ? errorColor.withValues(alpha: 0.5)
-                  : accentColor.withValues(alpha: 0.6),
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              decoration: isExcluded
-                  ? TextDecoration.lineThrough
-                  : TextDecoration.none,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-
-        final centerX = left + (segWidth - tp.width) / 2;
-        tp.paint(
-          canvas,
-          Offset(
-            centerX.clamp(4.0, size.width - tp.width - 4),
-            waveBottom - tp.height - 6,
-          ),
-        );
-      }
-    }
   }
 
-  void _drawExcludedHatch(
-    Canvas canvas,
-    Size size,
-    double waveTop,
-    double waveBottom,
-    double startFraction,
-    double endFraction, {
-    bool fill = false,
-  }) {
-    final left = _fullToLocal(startFraction, size.width);
-    final right = _fullToLocal(endFraction, size.width);
-    if (right < 0 || left > size.width) return;
-
-    final tint = Paint()
-      ..color = errorColor.withValues(alpha: isDark ? 0.15 : 0.08);
-    final crossPaint = Paint()
-      ..color = errorColor.withValues(alpha: isDark ? 0.2 : 0.12)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-
-    canvas.save();
-    canvas.clipRect(Rect.fromLTRB(left, waveTop, right, waveBottom));
-    if (fill) {
-      canvas.drawRect(Rect.fromLTRB(left, waveTop, right, waveBottom), tint);
-    }
-    const spacing = 10.0;
-    final totalSpan = (right - left) + (waveBottom - waveTop);
-    for (var d = 0.0; d < totalSpan; d += spacing) {
-      canvas.drawLine(
-        Offset(left + d, waveTop),
-        Offset(left + d - (waveBottom - waveTop), waveBottom),
-        crossPaint,
-      );
-    }
-    canvas.restore();
-  }
-
-  void _drawSegmentTints(
-    Canvas canvas,
-    Size size,
-    double waveTop,
-    double waveBottom,
-    List<double> boundaries,
-    int segmentCount,
-  ) {
-    for (var i = 0; i < segmentCount; i++) {
-      final left = _fullToLocal(boundaries[i], size.width);
-      final right = _fullToLocal(boundaries[i + 1], size.width);
-      if (right < 0 || left > size.width) continue;
-
-      final isExcluded = excludedSegments.contains(i);
-      final isPlaying = playingSegment == i;
-      final isEven = i.isEven;
-
-      Color tint;
-      if (isExcluded) {
-        tint = errorColor.withValues(alpha: isDark ? 0.15 : 0.08);
-      } else if (isPlaying) {
-        tint = accentColor.withValues(alpha: isDark ? 0.22 : 0.14);
-      } else if (isEven) {
-        tint = accentColor.withValues(alpha: isDark ? 0.08 : 0.05);
-      } else {
-        tint = accentColor.withValues(alpha: isDark ? 0.14 : 0.09);
-      }
-
-      canvas.drawRect(
-        Rect.fromLTRB(left, waveTop, right, waveBottom),
-        Paint()..color = tint,
-      );
-    }
-  }
-
-  void _drawStretch(Canvas canvas, Size size, double waveTop) {
-    final range = stretch;
-    if (range == null) return;
-    final left = _fullToLocal(range.start, size.width);
-    final right = _fullToLocal(range.end, size.width);
-    canvas.save();
-    canvas.translate(left, waveTop);
-    HandCutRectPainter(fill: stretchColor, radius: RadiusScale.r8).paint(
-      canvas,
-      Size((right - left).clamp(0.0, double.infinity), waveformHeight),
-    );
-    canvas.restore();
-  }
-
-  void _drawBars(
-    Canvas canvas,
-    Size size,
-    double waveTop,
-    double waveBottom,
-    List<double> boundaries,
-    int segmentCount,
-  ) {
+  void _drawBars(Canvas canvas, Size size, double waveTop) {
     final barCount = bars.length;
     if (barCount == 0) return;
 
@@ -515,34 +341,13 @@ class _SplitWaveformPainter extends CustomPainter {
       final x = cx - barWidth / 2;
       final top = centerY - barHeight / 2;
 
-      int? segIndex;
-      for (var s = 0; s < segmentCount; s++) {
-        if (fractional >= boundaries[s] && fractional <= boundaries[s + 1]) {
-          segIndex = s;
-          break;
-        }
-      }
-
-      final isExcluded =
-          segIndex != null && excludedSegments.contains(segIndex);
-      final isPlaying = segIndex != null && playingSegment == segIndex;
-
-      Color barClr;
-      if (isExcluded) {
-        barClr = errorColor.withValues(alpha: isDark ? 0.25 : 0.2);
-      } else if (isPlaying) {
-        barClr = selectedBarColor;
-      } else {
-        barClr = barColor;
-      }
-
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(x, top, barWidth, barHeight),
           Radius.circular(barWidth / 2),
         ),
         Paint()
-          ..color = barClr
+          ..color = barColor
           ..style = PaintingStyle.fill,
       );
     }
@@ -621,12 +426,9 @@ class _SplitWaveformPainter extends CustomPainter {
   bool shouldRepaint(covariant _SplitWaveformPainter oldDelegate) {
     return oldDelegate.bars != bars ||
         oldDelegate.splitPoints != splitPoints ||
-        oldDelegate.playingSegment != playingSegment ||
         oldDelegate.excludedSegments != excludedSegments ||
-        oldDelegate.excludedRanges != excludedRanges ||
         oldDelegate.playheadFraction != playheadFraction ||
-        oldDelegate.stretch != stretch ||
-        oldDelegate.stretchColor != stretchColor ||
+        oldDelegate.dimColor != dimColor ||
         oldDelegate.accentColor != accentColor ||
         oldDelegate.isDark != isDark;
   }
