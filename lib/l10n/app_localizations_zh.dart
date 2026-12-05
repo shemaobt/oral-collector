@@ -2691,6 +2691,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_recordAnew => '重新录音';
 
   @override
+  String get recording_micRefusedWeb => '浏览器不允许使用麦克风。';
+
+  @override
+  String get recording_micRefusedWebHint => '请在地址旁的锁形图标中允许使用麦克风。';
+
+  @override
   String get recording_finalizationFailedBody => '我们尝试恢复音频，但没有可用的片段。';
 
   @override

@@ -63,6 +63,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     WidgetsBinding.instance.addObserver(this);
     Future.microtask(() {
       if (!mounted) return;
+      ref
+          .read(recordingSessionNotifierProvider.notifier)
+          .forgetMicrophoneRefusal();
       ref.read(inputDeviceNotifierProvider.notifier).refresh();
       if (widget.startsAtOnce && ModalRoute.isCurrentOf(context) != false) {
         _startOnce();
@@ -399,7 +402,17 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
                         ),
                       ),
                       Expanded(
-                        child: _buildReadyContent(colors, notifier, recState),
+                        child: recState.microphoneRefused
+                            ? RecordingNotice(
+                                sign: Sign.micOff,
+                                text: l10n.recording_micRefusedWeb,
+                                hint: l10n.recording_micRefusedWebHint,
+                                actionLabel: l10n.common_retry,
+                                actionSign: Sign.again,
+                                onAction: () =>
+                                    _handleRecordTap(notifier, recState),
+                              )
+                            : _buildReadyContent(colors, notifier, recState),
                       ),
                     ],
                   ),

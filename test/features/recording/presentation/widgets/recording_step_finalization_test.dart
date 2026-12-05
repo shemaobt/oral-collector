@@ -73,6 +73,26 @@ class _RestartableNotifier extends _MutableRecordingSessionNotifier {
   }
 }
 
+class _RefusingNotifier extends _RestartableNotifier {
+  _RefusingNotifier(this._allowed) : super(const RecordingState());
+
+  final bool Function() _allowed;
+
+  @override
+  Future<bool> startRecording(
+    String genreId,
+    String subcategoryId, {
+    String? projectId,
+    String? genreName,
+    String? subcategoryName,
+    bool Function()? stillWanted,
+  }) async {
+    if (_allowed()) return super.startRecording(genreId, subcategoryId);
+    state = const RecordingState(microphoneRefused: true);
+    return false;
+  }
+}
+
 class _DegradedStopNotifier extends _MutableRecordingSessionNotifier {
   _DegradedStopNotifier(super.initial);
 
@@ -358,6 +378,58 @@ void main() {
 
     expect(find.text('Pause'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a refused microphone says where to allow it, and «Retry» '
+      'records once allowed', (tester) async {
+    var allowed = false;
+    final notifier = _RefusingNotifier(() => allowed);
+    await tester.pumpWidget(
+      _wrap(state: const RecordingState(), notifier: notifier, onWeb: true),
+    );
+    notifier.setStateForTest(const RecordingState(microphoneRefused: true));
+    await tester.pump();
+
+    expect(
+      find.text("The browser didn't let us use the microphone."),
+      findsOne,
+    );
+    expect(
+      find.text('Allow the microphone in the padlock next to the address.'),
+      findsOne,
+    );
+    expect(find.text('Tap to Record'), findsNothing);
+    expect(find.text('Minimize'), findsOne);
+    expect(
+      tester.getSemantics(
+        find.text("The browser didn't let us use the microphone."),
+      ),
+      isSemantics(
+        isLiveRegion: true,
+        label:
+            "The browser didn't let us use the microphone.\n"
+            'Allow the microphone in the padlock next to the address.',
+      ),
+    );
+
+    allowed = true;
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Pause'), findsOne);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a new visit to the screen does not show an old refusal', (
+    tester,
+  ) async {
+    const refused = RecordingState(microphoneRefused: true);
+    await tester.pumpWidget(_wrap(state: refused, onWeb: true));
+    await tester.pump();
+
+    expect(find.text('Retry'), findsNothing);
+    expect(find.text('Tap to Record'), findsOne);
   });
 
   testWidgets('a tablet 1280 wide keeps the phone recording screen with '

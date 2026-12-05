@@ -2861,6 +2861,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_recordAnew => 'سجّل من جديد';
 
   @override
+  String get recording_micRefusedWeb => 'لم يسمح المتصفح باستخدام الميكروفون.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'اسمح بالميكروفون من القفل بجانب العنوان.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'حاولنا استرداد الصوت لكن لم تكن هناك أجزاء متاحة.';
 

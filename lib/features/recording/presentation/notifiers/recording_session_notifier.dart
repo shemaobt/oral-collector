@@ -334,6 +334,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     } catch (_) {}
   }
 
+  void forgetMicrophoneRefusal() {
+    if (state.microphoneRefused) state = const RecordingState();
+  }
+
   bool _microphoneBlocked = false;
 
   bool isMicrophoneBlocked() => _microphoneBlocked;
@@ -481,6 +485,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final hasPermission = await recorder.hasPermission();
     if (!hasPermission) {
       await recorder.dispose();
+      state = const RecordingState(microphoneRefused: true);
       return false;
     }
 

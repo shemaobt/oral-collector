@@ -176,6 +176,29 @@ void main() {
     },
   );
 
+  test('a refused microphone starts no session and reads refused, and trying '
+      'again asks the browser again', () async {
+    var allowed = false;
+    var asked = 0;
+    when(() => recorder.hasPermission()).thenAnswer((_) async {
+      asked++;
+      return allowed;
+    });
+    final notifier = container.read(recordingSessionNotifierProvider.notifier);
+
+    expect(await notifier.startRecording('genre-1', 'sub-1'), isFalse);
+
+    expect(state().microphoneRefused, isTrue);
+    expect(state().isRecording, isFalse);
+    expect(await db.select(db.recordingSessions).get(), isEmpty);
+
+    allowed = true;
+    await startRecording();
+
+    expect(asked, 2);
+    expect(state().microphoneRefused, isFalse);
+  });
+
   group('«Descartar» keeps the audio in the browser until its notice '
       'closes', () {
     final audio = Uint8List.fromList([0x1a, 0x45, 0xdf, 0xa3, 0x01]);

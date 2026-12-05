@@ -2815,6 +2815,14 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_recordAnew => 'Rekodi tena';
 
   @override
+  String get recording_micRefusedWeb =>
+      'Kivinjari hakikuruhusu kutumia maikrofoni.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Ruhusu maikrofoni kwenye kufuli kando ya anwani.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Tulijaribu kurejesha sauti lakini hakuna sehemu zilizopatikana.';
 

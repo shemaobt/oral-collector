@@ -2837,6 +2837,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_recordAnew => 'Grabar de nuevo';
 
   @override
+  String get recording_micRefusedWeb =>
+      'El navegador no dejó usar el micrófono.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Permite el micrófono en el candado junto a la dirección.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Intentamos recuperar el audio pero no había segmentos disponibles.';
 
