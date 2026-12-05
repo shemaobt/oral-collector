@@ -265,6 +265,12 @@ class _AppShellState extends ConsumerState<AppShell> {
       fallback: isWide ? -1 : 0,
     );
 
+    final elapsed = ref.watch(
+      recordingSessionNotifierProvider.select(
+        (s) => s.isInProgress ? s.elapsed : null,
+      ),
+    );
+
     if (isWide) {
       return _hosted(
         Scaffold(
@@ -276,6 +282,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 onTabTapped: (index) => _navigateToTab(tabs[index]),
                 onRecord: () => _navigateToTab(AppShell._recordTab(l10n)),
                 recordOff: recordOff,
+                recording: elapsed,
                 onOpenProfile: () => _navigateToTab(AppShell._profileTab(l10n)),
               ),
               Expanded(
@@ -288,11 +295,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
 
     final barShown = !formUp && !_onRecordingScreen(context) && !_pinned.any;
-    final elapsed = ref.watch(
-      recordingSessionNotifierProvider.select(
-        (s) => s.isInProgress ? s.elapsed : null,
-      ),
-    );
 
     return _hosted(
       Scaffold(

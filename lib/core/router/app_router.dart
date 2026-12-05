@@ -287,7 +287,10 @@ List<RouteBase> _homeRoutes({required bool isWeb}) => [
 List<RouteBase> _recordRoutes(Ref ref, {required bool isWeb}) => [
   GoRoute(
     path: '/record',
-    redirect: _requireActiveProject(ref),
+    redirect: (context, state) =>
+        ref.read(recordingSessionNotifierProvider).isInProgress
+        ? null
+        : _requireActiveProject(ref)(context, state),
     builder: (context, state) {
       final extra = state.extra;
       return _freshOnEveryEntry(

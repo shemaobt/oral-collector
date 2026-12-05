@@ -46,6 +46,8 @@ Path: @/lib/shared/widgets
   Gravações and, for a platform admin, «Administração», each a 46 px
   `Pressable` row; the one in use is filled in ink in the kit's cut shape (none
   elsewhere). No row for Record, Projects or Profile.
+  While a recording goes on, the button reads and says what the band does, is
+  never off, and leads back to the same session (ENG-3108).
 - The web menu's foot is one 46 px row: the person (initials, name in the muted
   colour; opens Profile through the same recording checks as a tab, whether or
   not the menu lists Profile) and the `logout` sign named «Sair». The shell's
