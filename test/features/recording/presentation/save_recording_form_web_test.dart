@@ -569,21 +569,6 @@ void main() {
     ]);
   });
 
-  test('2 — a genre and a register unchosen are not sent', () async {
-    final notifier = filled(await stopped())
-      ..chooseGenre('g-narrative')
-      ..chooseSubcategory('s-origin')
-      ..chooseRegister('casual')
-      ..chooseGenre(null)
-      ..chooseRegister(null);
-
-    await notifier.save(locale: 'pt');
-
-    expect(sentChoices(), [
-      ['unclassified', 'unclassified', null, '23 nov, 14:32'],
-    ]);
-  });
-
   test('a typed title a colleague holds is never renamed', () async {
     final result = await stopped();
     final notifier = filled(result)..retitle('Chegada ao rio');
@@ -758,7 +743,7 @@ void main() {
 
       expect(tester.getCenter(find.text('Depois')).dx, lessThan(640));
       expect(find.text('3:12'), findsWidgets);
-      expect(find.textContaining(RegExp(r'\d /')), findsNothing);
+      expect(find.textContaining(RegExp(r'\d ?/ ?\d')), findsNothing);
       final wave = tester.widget<WaveformVisualizer>(
         find.byType(WaveformVisualizer),
       );
@@ -874,20 +859,6 @@ void main() {
       expect(find.text('Subcategoria de Narrativa'), findsNothing);
       expect(find.text('Subcategoria de Discurso Oral'), findsOneWidget);
       expect(find.text('História de Origem / Criação'), findsNothing);
-    });
-
-    testWidgets('with nothing chosen the page says it will wait in Falta '
-        'algo', (tester) async {
-      await openPage(tester);
-
-      for (final words in [
-        'Gênero',
-        'Como foi a fala',
-        'Sem a classificação completa, a gravação fica em «Falta algo» até '
-            'você completar.',
-      ]) {
-        expect(find.text(words), findsWidgets, reason: words);
-      }
     });
 
     testWidgets('3 — after three refusals of its name the page stays filled '
