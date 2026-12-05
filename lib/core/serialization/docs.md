@@ -82,8 +82,8 @@ Path: @/lib/core/serialization
   ([admin_repository.dart](../../features/admin/data/repositories/admin_repository.dart)) —
   plus the user search
   ([user_search_repository.dart](../../features/user/data/user_search_repository.dart)),
-  whose parsing was lifted out of the `InviteDialog` widget into a repository so
-  the widget no longer decodes JSON. Single-object reads (`getProject`, login,
+  whose parsing lives in a repository so the invitation sheet no longer decodes
+  JSON. Single-object reads (`getProject`, login,
   create/update) deliberately stay fail-fast and do not use it.
 - The readers operate strictly **after** JSON decoding: they take a decoded
   `Map`, not bytes. They contain **no** `dart:convert`, no logging, and no l10n —
