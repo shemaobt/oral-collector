@@ -1543,11 +1543,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_accessFailed => 'تعذر الوصول إلى الملف المحدد';
 
   @override
-  String import_saveError(String error) {
-    return 'خطأ في حفظ الملف: $error';
-  }
-
-  @override
   String get import_unknownFile => 'ملف غير معروف';
 
   @override
@@ -1802,6 +1797,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'نفس النوع والراوي للجميع';
+
+  @override
+  String get sendState_queued => 'في الانتظار';
+
+  @override
+  String get import_keepTabOpen => 'لا تغلق علامة التبويب أثناء الإرسال.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم إرسال $count مقطع صوتي',
+      many: 'تم إرسال $count مقطعًا صوتيًا',
+      few: 'تم إرسال $count مقاطع صوتية',
+      two: 'تم إرسال مقطعين صوتيين',
+      one: 'تم إرسال مقطع صوتي واحد',
+      zero: 'لم يُرسل أي مقطع صوتي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'عرض';
+
+  @override
+  String get sendState_notSent => 'لم يُرسل';
+
+  @override
+  String import_notSentName(String name) {
+    return 'لم يُرسل $name.';
+  }
 
   @override
   String get moveCategory_title => 'نقل الفئة';
@@ -3350,7 +3377,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'مشرف';
+  String get profile_adminBadge => 'يدير المنصة';
 
   @override
   String get profile_setYourName => 'اكتب اسمك';

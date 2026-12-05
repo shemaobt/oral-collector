@@ -1,4 +1,3 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,6 +37,8 @@ import 'widgets/send_group.dart';
 import 'widgets/sign_out_warning.dart';
 
 const double _pageGap = 18;
+const double _webGap = 22;
+const double _webColumn = 720;
 
 @Preview(name: 'Profile Screen', wrapper: previewWrapper)
 Widget profileScreenPreview() => const ProfileScreen();
@@ -146,52 +147,62 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     );
 
     final isAdmin = ref.watch(isPlatformAdminProvider);
+    final onWeb = ref.watch(isWebPlatformProvider);
+
+    final header = ProfileHeader(
+      user: user,
+      uploadShare: profileState.uploadShare,
+      colors: colors,
+      theme: theme,
+      onPickAvatar: _pickAndUploadAvatar,
+      onEditName: _showEditNameDialog,
+      administers: onWeb && isAdmin,
+    );
+
+    final version = Env.appVersion.isEmpty
+        ? null
+        : Text(
+            l10n.profile_version(Env.appVersion),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: colors.secondary),
+          );
 
     final accountSection = AccountGroup(
       onSignOut: () => signOut(context, ref),
       onDeleteAccount: () => deleteAccount(context, ref),
     );
 
-    final onPhone = !ref.watch(isWebPlatformProvider);
-    final adminAmongSettings = isAdmin && !onPhone;
+    if (onWeb) {
+      return _WebPage(
+        header: header,
+        administers: isAdmin,
+        account: accountSection,
+        version: version,
+      );
+    }
+
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 700;
 
           return SingleChildScrollView(
-            padding: onPhone
-                ? EdgeInsets.fromLTRB(
-                    SpacingScale.s16,
-                    MediaQuery.of(context).padding.top + 6,
-                    SpacingScale.s16,
-                    SpacingScale.s40,
-                  )
-                : EdgeInsets.fromLTRB(
-                    SpacingScale.s20,
-                    MediaQuery.of(context).padding.top + 8,
-                    SpacingScale.s20,
-                    AppShell.scrollPaddingFor(context),
-                  ),
+            padding: EdgeInsets.fromLTRB(
+              SpacingScale.s16,
+              MediaQuery.of(context).padding.top + 6,
+              SpacingScale.s16,
+              SpacingScale.s40,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: isWide ? 1000 : 800),
                 child: Column(
                   children: [
-                    if (onPhone) ...[
-                      const _BackRow(),
-                      const SizedBox(height: _pageGap),
-                    ],
-                    ProfileHeader(
-                      user: user,
-                      uploadShare: profileState.uploadShare,
-                      colors: colors,
-                      theme: theme,
-                      onPickAvatar: _pickAndUploadAvatar,
-                      onEditName: _showEditNameDialog,
-                    ),
-                    SizedBox(height: onPhone ? _pageGap : SpacingScale.s24),
-                    if (isAdmin && onPhone) ...[
+                    const _BackRow(),
+                    const SizedBox(height: _pageGap),
+                    header,
+                    const SizedBox(height: _pageGap),
+                    if (isAdmin) ...[
                       const _AdminSection(),
                       const SizedBox(height: SpacingScale.s24),
                     ],
@@ -206,10 +217,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                                 const SizedBox(height: SpacingScale.s24),
                                 const DeviceGroup(),
                                 const SizedBox(height: SpacingScale.s24),
-                                if (adminAmongSettings) ...[
-                                  const _AdminSection(),
-                                  const SizedBox(height: SpacingScale.s24),
-                                ],
                               ],
                             ),
                           ),
@@ -222,26 +229,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       const SizedBox(height: SpacingScale.s24),
                       const DeviceGroup(),
                       const SizedBox(height: SpacingScale.s24),
-                      if (adminAmongSettings) ...[
-                        const _AdminSection(),
-                        const SizedBox(height: SpacingScale.s24),
-                      ],
                       accountSection,
                     ],
-                    if (Env.appVersion.isNotEmpty)
+                    if (version != null)
                       Padding(
-                        padding: EdgeInsets.only(
-                          top:
-                              (onPhone ? _pageGap : SpacingScale.s24) +
-                              SpacingScale.s4,
+                        padding: const EdgeInsets.only(
+                          top: _pageGap + SpacingScale.s4,
                         ),
-                        child: Text(
-                          l10n.profile_version(Env.appVersion),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.secondary,
-                          ),
-                        ),
+                        child: version,
                       ),
                   ],
                 ),
@@ -283,6 +278,61 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           .clearCacheAndRefresh();
       if (mounted) showClearCacheResultNotice(notice, l10n, kept);
     }
+  }
+}
+
+class _WebPage extends StatelessWidget {
+  const _WebPage({
+    required this.header,
+    required this.administers,
+    required this.account,
+    required this.version,
+  });
+
+  final Widget header;
+  final bool administers;
+  final Widget account;
+  final Widget? version;
+
+  @override
+  Widget build(BuildContext context) {
+    final besideMenu =
+        MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    return Scaffold(
+      body: SingleChildScrollView(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          besideMenu ? 28 : SpacingScale.s20,
+          MediaQuery.paddingOf(context).top + 20,
+          besideMenu ? 12 : SpacingScale.s20,
+          AppShell.scrollPaddingFor(context),
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _webColumn),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: _webGap,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SpacingScale.s4,
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context).nav_profile,
+                    style: Theme.of(context).textTheme.displayMedium,
+                  ),
+                ),
+                header,
+                if (administers && !besideMenu) const _AdminSection(),
+                const DeviceGroup(),
+                account,
+                ?version,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

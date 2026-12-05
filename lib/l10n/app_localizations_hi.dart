@@ -1522,11 +1522,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_accessFailed => 'चयनित फ़ाइल तक पहुँच नहीं हो सकी';
 
   @override
-  String import_saveError(String error) {
-    return 'फ़ाइल सहेजने में त्रुटि: $error';
-  }
-
-  @override
   String get import_unknownFile => 'अज्ञात फ़ाइल';
 
   @override
@@ -1759,6 +1754,34 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'सभी के लिए वही शैली और कथावाचक';
+
+  @override
+  String get sendState_queued => 'कतार में';
+
+  @override
+  String get import_keepTabOpen => 'भेजते समय टैब बंद न करें।';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो भेजे गए',
+      one: '1 ऑडियो भेजा गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'देखें';
+
+  @override
+  String get sendState_notSent => 'नहीं भेजा गया';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name नहीं भेजा गया।';
+  }
 
   @override
   String get moveCategory_title => 'श्रेणी बदलें';
@@ -3304,7 +3327,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'व्यवस्थापक';
+  String get profile_adminBadge => 'प्लेटफ़ॉर्म प्रबंधक';
 
   @override
   String get profile_setYourName => 'अपना नाम दर्ज करें';
