@@ -428,7 +428,13 @@ class RecordingDetailNotifier
       }
     }
 
-    if (storyteller != null) {
+    if (storyteller != null &&
+        _changed(
+          PendingMetadataField.storyteller,
+          storyteller.id,
+          recording.storytellerId,
+          tried,
+        )) {
       final result = await setStoryteller(recording, storyteller);
       outcomes.add(result);
       if (_disposed ||

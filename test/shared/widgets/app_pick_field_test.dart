@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/shared/widgets/app_pick_field.dart';
@@ -28,6 +29,12 @@ void main() {
     expect(
       person.right,
       lessThan(tester.getRect(find.text('Seu Antônio')).left),
+    );
+    expect(
+      tester.getSize(
+        find.byWidgetPredicate((w) => w is BrushSign && w.sign == Sign.next),
+      ),
+      const Size(18, 18),
     );
     expect(
       tester.getSemantics(

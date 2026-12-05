@@ -50,11 +50,14 @@ class AppPickField extends StatelessWidget {
                   color: colors.secondary,
                 ),
               ),
-        suffixIcon: BrushSign(
-          Sign.next,
-          size: _signSize,
-          turns: 0.25,
-          color: colors.secondary,
+        suffixIcon: Center(
+          widthFactor: 1,
+          child: BrushSign(
+            Sign.next,
+            size: _signSize,
+            turns: 0.25,
+            color: colors.secondary,
+          ),
         ),
       ),
       child: Text(
