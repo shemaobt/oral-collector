@@ -443,9 +443,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_projectName => 'اسم المشروع';
 
   @override
-  String get project_projectNameHint => 'مثال: ترجمة الكتاب المقدس كوسراي';
-
-  @override
   String get project_projectNameRequired => 'اكتب اسم المشروع.';
 
   @override
@@ -459,9 +456,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get project_selectLanguage => 'اختر اللغة';
-
-  @override
-  String get project_pleaseSelectLanguage => 'يرجى اختيار لغة';
 
   @override
   String get project_createProject => 'إنشاء المشروع';
@@ -483,9 +477,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get project_languageName => 'الاسم';
-
-  @override
-  String get project_languageNameHint => 'مثال: كوسراي';
 
   @override
   String get project_languageNameRequired => 'اكتب اسم اللغة.';
@@ -521,9 +512,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get project_searchLanguages => 'البحث عن لغة';
-
-  @override
-  String get project_backToList => 'العودة إلى القائمة';
 
   @override
   String get projectSettings_title => 'إعدادات المشروع';
@@ -3195,21 +3183,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invite_title => 'دعوة عضو';
 
   @override
-  String get invite_searchLabel => 'ابحث بالاسم أو البريد الإلكتروني';
-
-  @override
-  String get invite_searchHint => 'اكتب حرفين على الأقل';
-
-  @override
-  String get invite_noUsersFound => 'لم يتم العثور على مستخدمين';
-
-  @override
-  String get invite_changeUser => 'تغيير المستخدم';
-
-  @override
-  String get invite_roleLabel => 'الدور *';
-
-  @override
   String get invite_roleMember => 'عضو';
 
   @override
@@ -3217,9 +3190,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invite_sendInvite => 'إرسال الدعوة';
-
-  @override
-  String get invite_sendFailed => 'فشل إرسال الدعوة';
 
   @override
   String get invite_nameOrEmail => 'الاسم أو البريد الإلكتروني';

@@ -426,9 +426,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_projectName => '프로젝트 이름';
 
   @override
-  String get project_projectNameHint => '예: 코스라에 성경 번역';
-
-  @override
   String get project_projectNameRequired => '프로젝트 이름을 입력하세요.';
 
   @override
@@ -442,9 +439,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get project_selectLanguage => '언어 선택';
-
-  @override
-  String get project_pleaseSelectLanguage => '언어를 선택해 주세요';
 
   @override
   String get project_createProject => '프로젝트 만들기';
@@ -466,9 +460,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get project_languageName => '이름';
-
-  @override
-  String get project_languageNameHint => '예: 코스라에어';
 
   @override
   String get project_languageNameRequired => '언어 이름을 입력하세요.';
@@ -504,9 +495,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get project_searchLanguages => '언어 검색';
-
-  @override
-  String get project_backToList => '목록으로 돌아가기';
 
   @override
   String get projectSettings_title => '프로젝트 설정';
@@ -3024,21 +3012,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get invite_title => '멤버 초대';
 
   @override
-  String get invite_searchLabel => '이름 또는 이메일로 검색';
-
-  @override
-  String get invite_searchHint => '2자 이상 입력하세요';
-
-  @override
-  String get invite_noUsersFound => '사용자를 찾을 수 없음';
-
-  @override
-  String get invite_changeUser => '사용자 변경';
-
-  @override
-  String get invite_roleLabel => '역할 *';
-
-  @override
   String get invite_roleMember => '멤버';
 
   @override
@@ -3046,9 +3019,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get invite_sendInvite => '초대 보내기';
-
-  @override
-  String get invite_sendFailed => '초대 전송 실패';
 
   @override
   String get invite_nameOrEmail => '이름 또는 이메일';
