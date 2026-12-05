@@ -223,9 +223,8 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('while a part plays from its card, «Divide at» follows it', (
-    tester,
-  ) async {
+  testWidgets('while a part plays from its card, «Divide at» follows it and '
+      'dividing stops it', (tester) async {
     final positions = StreamController<Duration>.broadcast();
     addTearDown(positions.close);
     when(() => player.positionStream).thenAnswer((_) => positions.stream);
@@ -256,6 +255,20 @@ void main() {
     await tester.pump();
 
     expect(find.text(l10n.trim_divideAtTime('0:02')), findsOneWidget);
+    clearInteractions(player);
+
+    await tester.tap(find.text(l10n.trim_divideAtTime('0:02')));
+    await tester.pump();
+    await tester.pump();
+
+    verify(() => player.pause()).called(1);
+    expect(
+      find.descendant(
+        of: find.byType(SegmentCard),
+        matching: find.byIcon(LucideIcons.pause),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('tapping save confirms then delegates to the notifier; a failed '

@@ -441,6 +441,12 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     await _player!.play();
   }
 
+  void _divideWhereListening() {
+    final position = _transportPosition;
+    if (_playingSegment != null) unawaited(_stopPreview());
+    _notifier.divideAt(position);
+  }
+
   Future<void> _stopPreview() async {
     unawaited(_previewSub?.cancel());
     _previewSub = null;
@@ -940,7 +946,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         DivideWhereListening(
           position: _transportPosition,
           onDivide: !state.isSaving && state.canDivideAt(_transportPosition)
-              ? () => _notifier.divideAt(_transportPosition)
+              ? _divideWhereListening
               : null,
         ),
         const SizedBox(height: SpacingScale.s16),
