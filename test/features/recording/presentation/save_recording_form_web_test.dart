@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
@@ -35,13 +37,17 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_player_controls.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
+import 'package:oral_collector/shared/widgets/big_choice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -169,6 +175,40 @@ final _iraci = Storyteller(
   createdAt: DateTime(2026),
 );
 
+final _benedito = Storyteller(
+  id: 'st-benedito',
+  projectId: _projectId,
+  name: 'Seu Benedito',
+  sex: StorytellerSex.male,
+  externalAcceptanceConfirmed: true,
+  createdAt: DateTime(2026),
+);
+
+class _Storytellers extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() => ProjectStorytellersState(
+    projectId: _projectId,
+    storytellers: [_iraci, _benedito],
+  );
+
+  @override
+  Future<void> fetch(String projectId) async {}
+}
+
+class _Player extends Mock implements AudioPlayer {
+  _Player() {
+    when(dispose).thenAnswer((_) async {});
+    when(() => durationStream).thenAnswer((_) => const Stream.empty());
+    when(() => positionStream).thenAnswer((_) => const Stream.empty());
+    when(() => playerStateStream).thenAnswer((_) => const Stream.empty());
+    when(
+      () => playerState,
+    ).thenReturn(PlayerState(false, ProcessingState.ready));
+    when(() => setFilePath(any())).thenAnswer((_) async => null);
+    when(play).thenAnswer((_) async {});
+  }
+}
+
 final _like = DirectUploadMetadata(
   projectId: _projectId,
   genreId: 'g',
@@ -192,6 +232,7 @@ void main() {
   setUpAll(initializeDateFormatting);
 
   late DateTime clockNow;
+  late List<_Player> players;
 
   ProviderContainer reopened() {
     final opened = ProviderContainer(
@@ -204,8 +245,14 @@ void main() {
         directRecordingUploaderProvider.overrideWithValue(server),
         recordingApiRepositoryProvider.overrideWithValue(server),
         recordingClockProvider.overrideWithValue(() => clockNow),
+        projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
+        audioPlayerFactoryProvider.overrideWithValue(() {
+          final player = _Player();
+          players.add(player);
+          return player;
+        }),
         recentStorytellersProvider.overrideWith((_) async => [_iraci]),
-        audioPathResolverProvider.overrideWithValue((_) async => null),
+        audioPathResolverProvider.overrideWithValue((path) async => path),
       ],
     );
     server.local = opened.read(localRecordingRepositoryProvider);
@@ -223,6 +270,7 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = RecordingSessionRepository(db);
     server = _Server();
+    players = [];
     clockNow = DateTime(2026, 12, 5, 11, 0, 7);
     container = reopened();
   });
@@ -531,6 +579,38 @@ void main() {
 
       expectSentOnce();
       expect(find.text('Gravação salva e enviada'), findsOneWidget);
+    });
+
+    testWidgets('1 — a storyteller chosen through Outro, not among the '
+        'recent ones, shows on the page as chosen', (tester) async {
+      await openPage(tester);
+
+      await tap(tester, 'Outro');
+      await tap(tester, 'Seu Benedito');
+
+      expect(
+        tester
+            .widget<BigChoice>(find.widgetWithText(BigChoice, 'Seu Benedito'))
+            .chosen,
+        isTrue,
+      );
+    });
+
+    testWidgets('the recording plays from the page', (tester) async {
+      final result = await openPage(tester);
+
+      await tester.runAsync(() async {
+        await tester.tap(find.byType(PlayPauseDisc));
+        await Future<void>.delayed(Durations.short4);
+      });
+      await settle(tester);
+
+      final loaded = [
+        for (final p in players)
+          if (verify(() => p.setFilePath(result.filePath)).callCount > 0) p,
+      ];
+      expect(loaded, hasLength(1));
+      verify(loaded.single.play).called(1);
     });
 
     testWidgets('2 — with no storyteller, or 19 letters, Salvar e enviar '

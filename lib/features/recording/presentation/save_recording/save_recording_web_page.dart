@@ -162,11 +162,12 @@ class _WebPlayerState extends ConsumerState<_WebPlayer> {
   @override
   void initState() {
     super.initState();
-    if (kIsWeb) unawaited(_load());
+    unawaited(Future.microtask(_load));
   }
 
   Future<void> _load() async {
     final player = ref.read(recordingPlayerProvider(_key).notifier);
+    if (!kIsWeb) return player.load(filePath: _key);
     final bytes = await file_ops.readFileBytes(_key);
     if (!mounted || bytes.isEmpty) return;
     final url = _url = createPlayableBlobUrl(
@@ -184,6 +185,8 @@ class _WebPlayerState extends ConsumerState<_WebPlayer> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      RecordingPlayerControls(recordingId: _key);
+  Widget build(BuildContext context) {
+    ref.watch(recordingPlayerProvider(_key).notifier);
+    return RecordingPlayerControls(recordingId: _key);
+  }
 }
