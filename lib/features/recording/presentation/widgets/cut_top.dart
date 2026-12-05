@@ -33,7 +33,7 @@ class CutTop extends StatelessWidget {
     final name = recording?.title?.trim() ?? '';
 
     return Column(
-      spacing: back ? 22 : 14,
+      spacing: back ? 10 : 14,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ConstrainedBox(
@@ -47,40 +47,40 @@ class CutTop extends StatelessWidget {
             tone: RoundButtonTone.resting,
           ),
         ),
-        Padding(
-          padding: EdgeInsets.only(top: back ? 10 : 0),
-          child: Text(
-            title,
-            style: text.displayMedium!.copyWith(color: colors.foreground),
-          ),
+        Text(
+          title,
+          style: text.displayMedium!.copyWith(color: colors.foreground),
         ),
         if (recording != null)
-          Column(
-            spacing: 4,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name.isEmpty
-                    ? formatDayAndTime(
-                        recording.recordedAt,
-                        Localizations.localeOf(context).languageCode,
-                      )
-                    : name,
-                style: text.bodyLarge!.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: colors.foreground,
-                ),
-              ),
-              if (details != null)
+          Padding(
+            padding: EdgeInsets.only(top: back ? 12 : 0),
+            child: Column(
+              spacing: 4,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  details,
-                  style: text.bodyMedium!.copyWith(
-                    fontSize: 13,
-                    color: colors.secondary,
+                  name.isEmpty
+                      ? formatDayAndTime(
+                          recording.recordedAt,
+                          Localizations.localeOf(context).languageCode,
+                        )
+                      : name,
+                  style: text.bodyLarge!.copyWith(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: colors.foreground,
                   ),
                 ),
-            ],
+                if (details != null)
+                  Text(
+                    details,
+                    style: text.bodyMedium!.copyWith(
+                      fontSize: 13,
+                      color: colors.secondary,
+                    ),
+                  ),
+              ],
+            ),
           ),
       ],
     );

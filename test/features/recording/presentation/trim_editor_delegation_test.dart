@@ -302,7 +302,9 @@ void main() {
       expect(part.left > wave.right, beside);
       expect(part.top > wave.bottom, !beside);
       expect(find.byType(AppBar), findsNothing);
-      expect(find.text(l10n.recording_editAudio), findsOneWidget);
+      final title = tester.getRect(find.text(l10n.recording_editAudio));
+      final back = tester.getRect(find.byType(RoundButton).first);
+      expect(title.top - back.bottom, 10);
       expect(find.bySemanticsLabel(l10n.common_back), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

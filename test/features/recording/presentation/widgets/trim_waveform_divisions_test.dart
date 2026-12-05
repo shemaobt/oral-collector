@@ -43,6 +43,7 @@ Future<List<List<double>>> _pump(
 Future<List<List<double>>> _pumpCard(
   WidgetTester tester, {
   double? playhead,
+  double width = 436,
 }) async {
   final emissions = <List<double>>[];
   await tester.pumpWidget(
@@ -53,7 +54,7 @@ Future<List<List<double>>> _pumpCard(
       home: Scaffold(
         body: Center(
           child: SizedBox(
-            width: 436,
+            width: width,
             child: TrimWaveformPanel(
               waveformBars: List<double>.filled(64, 0.5),
               splitPoints: const [0.4],
@@ -87,6 +88,20 @@ void main() {
     );
     expect(emissions.last.single, closeTo(0.45, 0.005));
     handle.dispose();
+  });
+
+  testWidgets('what stays is centred under the wave, and the length ends '
+      'where the wave does', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _pumpCard(tester, width: 1000);
+    final wave = tester.getRect(find.byType(TrimWaveform));
+
+    expect(tester.getRect(find.text('3:00')).right, wave.right);
+    expect(
+      tester.getCenter(find.text('Fica com 3:00 de 3:00')).dx,
+      closeTo(wave.center.dx, 0.5),
+    );
   });
 
   testWidgets('seen closer, the wave follows the playhead', (tester) async {
