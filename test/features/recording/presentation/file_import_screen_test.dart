@@ -991,6 +991,15 @@ void main() {
       await tester.pump(MotionScale.noticeStayMax);
       await tester.pumpAndSettle();
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
+      expect(find.bySemanticsLabel(l10nEn.sendState_sent), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(l10nEn.import_takeOff('relato-aldeia')),
+        findsNothing,
+      );
+      expect(
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+        findsOneWidget,
+      );
 
       for (final field in [
         l10nEn.import_genreField,
@@ -1029,6 +1038,33 @@ void main() {
       ]);
     });
 
+    testWidgets('a file not sent is named, and trying again sends only the '
+        'files that did not go up', (tester) async {
+      final uploader = await dropOnWeb(tester, 3, failsOnce: 'cantiga');
+      for (var i = 0; i < 3; i++) {
+        await describe(tester, i);
+      }
+      await send(tester, 3);
+      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
+      final rows = [
+        find.bySemanticsLabel(l10nEn.sendState_sent),
+        find.text(l10nEn.sendState_notSent),
+        find.text(l10nEn.sendState_queued),
+      ];
+      expect(rows, everyElement(findsOneWidget));
+      final heights = [for (final row in rows) tester.getTopLeft(row).dy];
+      expect(heights, orderedEquals([...heights]..sort()));
+
+      await tester.tap(find.text(l10nEn.common_retry));
+      await waitFor(tester, l10nEn.import_sentCount(2));
+      expect(uploader.sent.map((m) => m.title), [
+        'relato-aldeia',
+        'cantiga',
+        'conversa',
+      ]);
+    });
+
     testWidgets('a file added after a send is counted alone when it goes up', (
       tester,
     ) async {
@@ -1052,6 +1088,89 @@ void main() {
         'cantiga',
         'conversa',
       ]);
+    });
+
+    testWidgets('a file taken out after a failure is not sent by trying '
+        'again', (tester) async {
+      final uploader = await dropOnWeb(tester, 3, failsOnce: 'cantiga');
+      for (var i = 0; i < 3; i++) {
+        await describe(tester, i);
+      }
+      await send(tester, 3);
+      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+      await press(
+        tester,
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+      );
+
+      await tester.tap(find.text(l10nEn.common_retry));
+      await waitFor(tester, l10nEn.import_sentCount(1));
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'conversa']);
+    });
+
+    testWidgets('the failure notice gives way once the files go up', (
+      tester,
+    ) async {
+      await dropOnWeb(tester, 2, failsOnce: 'cantiga');
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await send(tester, 2);
+      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+
+      await send(tester, 2);
+      await tester.pumpAndSettle();
+      expect(find.text(l10nEn.import_sentCount(1)), findsOneWidget);
+      expect(find.text(l10nEn.import_notSentName('cantiga')), findsNothing);
+    });
+
+    for (final noticeFirst in [false, true]) {
+      testWidgets('a file not sent after leaving the screen '
+          '${noticeFirst ? 'once told' : 'mid-send'} offers no dead retry', (
+        tester,
+      ) async {
+        final release = Completer<void>();
+        final uploader = await dropOnWeb(
+          tester,
+          1,
+          failsOnce: 'relato-aldeia',
+          hold: {'relato-aldeia': release.future},
+        );
+        await describe(tester, 0);
+        await send(tester, 1);
+        await tester.pump();
+        if (noticeFirst) {
+          release.complete();
+          await waitFor(tester, l10nEn.common_retry);
+        }
+        await tester.tap(find.bySemanticsLabel('Back'));
+        await tester.pumpAndSettle();
+        if (!noticeFirst) release.complete();
+
+        await waitFor(tester, l10nEn.import_notSentName('relato-aldeia'));
+        expect(find.text('list'), findsOneWidget);
+        expect(find.text(l10nEn.common_retry), findsNothing);
+        expect(uploader.sent, isEmpty);
+      });
+    }
+
+    testWidgets('taking out the file that failed, with nothing left to send, '
+        'leaves no retry', (tester) async {
+      final uploader = await dropOnWeb(tester, 2, failsOnce: 'cantiga');
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await send(tester, 2);
+      await waitFor(tester, l10nEn.common_retry);
+      await press(
+        tester,
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+      );
+      expect(find.text(l10nEn.common_retry), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('list'), findsOneWidget);
+      expect(find.text(l10nEn.common_retry), findsNothing);
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
     });
 
     testWidgets('details the server did not take are still told after all '

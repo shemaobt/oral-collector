@@ -1511,11 +1511,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_accessFailed => 'Tidak dapat mengakses file yang dipilih';
 
   @override
-  String import_saveError(String error) {
-    return 'Kesalahan menyimpan file: $error';
-  }
-
-  @override
   String get import_unknownFile => 'File tidak dikenal';
 
   @override
@@ -1768,6 +1763,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get import_view => 'Lihat';
+
+  @override
+  String get sendState_notSent => 'Tidak terkirim';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name tidak terkirim.';
+  }
 
   @override
   String get moveCategory_title => 'Pindah Kategori';

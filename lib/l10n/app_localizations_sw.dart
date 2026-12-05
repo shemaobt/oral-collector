@@ -1531,11 +1531,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_accessFailed => 'Haiwezi kufikia faili iliyochaguliwa';
 
   @override
-  String import_saveError(String error) {
-    return 'Hitilafu ya kuhifadhi faili: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Faili isiyojulikana';
 
   @override
@@ -1787,6 +1782,14 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get import_view => 'Ona';
+
+  @override
+  String get sendState_notSent => 'Haijatumwa';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name haikutumwa.';
+  }
 
   @override
   String get moveCategory_title => 'Hamisha Kategoria';

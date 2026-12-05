@@ -1550,11 +1550,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_accessFailed => 'تعذر الوصول إلى الملف المحدد';
 
   @override
-  String import_saveError(String error) {
-    return 'خطأ في حفظ الملف: $error';
-  }
-
-  @override
   String get import_unknownFile => 'ملف غير معروف';
 
   @override
@@ -1833,6 +1828,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_view => 'عرض';
+
+  @override
+  String get sendState_notSent => 'لم يُرسل';
+
+  @override
+  String import_notSentName(String name) {
+    return 'لم يُرسل $name.';
+  }
 
   @override
   String get moveCategory_title => 'نقل الفئة';

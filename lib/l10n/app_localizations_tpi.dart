@@ -1516,11 +1516,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_accessFailed => 'No inap opim fail yu makim';
 
   @override
-  String import_saveError(String error) {
-    return 'Hevi long sevim fail: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Fail i no save';
 
   @override
@@ -1772,6 +1767,14 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get import_view => 'Lukim';
+
+  @override
+  String get sendState_notSent => 'I no go';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name i no go.';
+  }
 
   @override
   String get moveCategory_title => 'Muvim Kategori';

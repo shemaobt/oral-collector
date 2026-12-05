@@ -13,6 +13,7 @@ import '../../../genre/domain/entities/genre.dart';
 import '../../domain/entities/register.dart';
 import '../file_import_entry.dart';
 import '../file_import_validation.dart';
+import 'web_import_sending.dart';
 
 enum ImportField { genre, speech, storyteller }
 
@@ -24,7 +25,7 @@ class WebImportEntry extends StatelessWidget {
     required this.flagged,
     required this.onRemove,
     required this.onPick,
-    required this.sent,
+    required this.state,
   });
 
   final FileImportEntry entry;
@@ -32,7 +33,7 @@ class WebImportEntry extends StatelessWidget {
   final bool flagged;
   final VoidCallback onRemove;
   final ValueChanged<ImportField> onPick;
-  final bool sent;
+  final ImportSendState? state;
 
   String? _genreLabel(AppLocalizations l10n) {
     final genre = genres.where((g) => g.id == entry.genreId).firstOrNull;
@@ -59,6 +60,7 @@ class WebImportEntry extends StatelessWidget {
     ].join(' · ');
     final missing = flagged && !isImportEntryValid(entry);
     final register = getRegisterName(entry.registerId);
+    final sent = state == ImportSendState.sent;
     VoidCallback? pick(ImportField field) => sent ? null : () => onPick(field);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 18),
@@ -91,13 +93,15 @@ class WebImportEntry extends StatelessWidget {
                   ],
                 ),
               ),
-              RoundButton.sign(
-                sign: Sign.plus,
-                turns: 0.125,
-                size: RoundButtonSize.small,
-                semanticLabel: l10n.import_takeOff(name),
-                onPressed: onRemove,
-              ),
+              if (state case final state?) ImportSendMark(state),
+              if (!sent)
+                RoundButton.sign(
+                  sign: Sign.plus,
+                  turns: 0.125,
+                  size: RoundButtonSize.small,
+                  semanticLabel: l10n.import_takeOff(name),
+                  onPressed: onRemove,
+                ),
             ],
           ),
           AppLabelled(

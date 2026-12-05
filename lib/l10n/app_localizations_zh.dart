@@ -1456,11 +1456,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_accessFailed => '无法访问所选文件';
 
   @override
-  String import_saveError(String error) {
-    return '保存文件出错：$error';
-  }
-
-  @override
   String get import_unknownFile => '未知文件';
 
   @override
@@ -1706,6 +1701,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_view => '查看';
+
+  @override
+  String get sendState_notSent => '未发送';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name 未发送。';
+  }
 
   @override
   String get moveCategory_title => '移动分类';

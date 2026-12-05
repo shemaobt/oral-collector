@@ -10,7 +10,7 @@ import '../../../../shared/widgets/row_group.dart';
 import '../../../../shared/widgets/upload_status_badge.dart';
 import '../file_import_entry.dart';
 
-enum ImportSendState { queued, sending, sent }
+enum ImportSendState { queued, sending, sent, notSent }
 
 class ImportSendMark extends StatelessWidget {
   const ImportSendMark(this.state, {super.key, this.percent = 0});
@@ -31,6 +31,10 @@ class ImportSendMark extends StatelessWidget {
     ),
     ImportSendState.queued => const UploadStatusBadge(
       status: 'queued',
+      compact: true,
+    ),
+    ImportSendState.notSent => const UploadStatusBadge(
+      status: 'not_sent',
       compact: true,
     ),
   };
