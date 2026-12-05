@@ -1,7 +1,6 @@
 // ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/auth_notifier.dart';
@@ -14,11 +13,13 @@ import '../../../shared/preview_helpers.dart';
 import '../../../shared/utils/sync_now.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/app_row.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/brush_sign.dart';
-import '../../../shared/widgets/icon_box.dart';
+import '../../../shared/widgets/pressable.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
+import '../../../shared/widgets/row_group.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
@@ -144,8 +145,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       ],
     );
 
-    final showAdmin =
-        ref.read(isWebPlatformProvider) && ref.read(isPlatformAdminProvider);
+    final isAdmin = ref.watch(isPlatformAdminProvider);
 
     final accountSection = AccountGroup(
       onSignOut: () => signOut(context, ref),
@@ -153,6 +153,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     );
 
     final onPhone = !ref.watch(isWebPlatformProvider);
+    final adminAmongSettings = isAdmin && !onPhone;
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -190,6 +191,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       onEditName: _showEditNameDialog,
                     ),
                     SizedBox(height: onPhone ? _pageGap : SpacingScale.s24),
+                    if (isAdmin && onPhone) ...[
+                      const _AdminSection(),
+                      const SizedBox(height: SpacingScale.s24),
+                    ],
                     if (isWide) ...[
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,7 +206,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                                 const SizedBox(height: SpacingScale.s24),
                                 const DeviceGroup(),
                                 const SizedBox(height: SpacingScale.s24),
-                                if (showAdmin) ...[
+                                if (adminAmongSettings) ...[
                                   const _AdminSection(),
                                   const SizedBox(height: SpacingScale.s24),
                                 ],
@@ -217,7 +222,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       const SizedBox(height: SpacingScale.s24),
                       const DeviceGroup(),
                       const SizedBox(height: SpacingScale.s24),
-                      if (showAdmin) ...[
+                      if (adminAmongSettings) ...[
                         const _AdminSection(),
                         const SizedBox(height: SpacingScale.s24),
                       ],
@@ -287,27 +292,28 @@ class _AdminSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(title: l10n.profile_administration),
-        const SizedBox(height: SpacingScale.s8),
-        Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RadiusScale.r16),
-          ),
-          child: ListTile(
-            leading: const IconBox(icon: LucideIcons.layoutDashboard),
-            title: Text(l10n.profile_adminDashboard),
-            subtitle: Text(l10n.profile_adminSubtitle),
-            trailing: Icon(
-              LucideIcons.chevronRight,
-              size: 18,
-              color: colors.secondary,
+        const SizedBox(height: 6),
+        RowGroup(
+          children: [
+            Pressable(
+              onTap: () => openScreen<void>(context, ref, '/admin'),
+              child: AppRow(
+                kind: AppRowKind.status,
+                lead: const BrushSign(Sign.shield),
+                title: l10n.profile_adminDashboard,
+                detail: l10n.profile_adminSubtitle,
+                state: BrushSign(
+                  Sign.next,
+                  size: 14,
+                  color: AppColors.of(context).secondary,
+                ),
+              ),
             ),
-            onTap: () => openScreen<void>(context, ref, '/admin'),
-          ),
+          ],
         ),
       ],
     );
