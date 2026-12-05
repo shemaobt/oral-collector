@@ -644,18 +644,6 @@ void main() {
       expect(reported.errors, [isA<FileSystemException>()]);
     });
 
-    testWidgets('on the web the discarded notice offers no Desfazer', (
-      tester,
-    ) async {
-      web = true;
-      await openForm(tester);
-
-      await tap(tester, 'Descartar', until: () => discarded == 1);
-
-      expect(find.text('Gravação descartada'), findsOneWidget);
-      expect(find.text('Desfazer'), findsNothing);
-    });
-
     testWidgets('4a — a notice from elsewhere after Descartar gravação '
         'waits, and Desfazer still gives the recording back', (tester) async {
       final result = await openForm(tester);

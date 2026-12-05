@@ -14,6 +14,7 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
+import 'package:oral_collector/core/theme/app_motion.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
@@ -329,6 +330,7 @@ void main() {
     Future<RecordingResult> openPage(
       WidgetTester tester, {
       double width = 1280,
+      bool still = false,
     }) async {
       left = 0;
       tester.view.physicalSize = Size(width, 900);
@@ -336,22 +338,25 @@ void main() {
       addTearDown(tester.view.reset);
       final result = (await tester.runAsync(stopped))!;
       late final GoRouter router;
+      Widget form(RecordingResult target) => Scaffold(
+        body: SaveRecordingForm(
+          target: target,
+          onSaved: () => router.go('/recordings'),
+          onLater: () {
+            left++;
+            router.go('/home');
+          },
+          onDiscarded: () => router.go('/home'),
+          onGivenBack: () => router.go('/recovery-confirm'),
+        ),
+      );
       router = GoRouter(
         routes: [
+          GoRoute(path: '/', builder: (_, _) => form(result)),
           GoRoute(
-            path: '/',
-            builder: (_, _) => Scaffold(
-              body: SaveRecordingForm(
-                target: result,
-                onSaved: () => router.go('/recordings'),
-                onLater: () {
-                  left++;
-                  router.go('/home');
-                },
-                onDiscarded: () => router.go('/home'),
-                onGivenBack: () {},
-              ),
-            ),
+            path: '/recovery-confirm',
+            builder: (_, _) =>
+                form(container.read(pendingRecoveryProvider)!.result),
           ),
           GoRoute(path: '/home', builder: (_, _) => const Text('Início')),
           GoRoute(
@@ -368,6 +373,10 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             routerConfig: router,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: still),
+              child: child!,
+            ),
           ),
         ),
       );
@@ -483,6 +492,61 @@ void main() {
         [draft?.storytellerId, draft?.description],
         ['st-iraci', _thirtyTwoLetters],
       );
+    });
+
+    testWidgets('5 — Descartar, then Desfazer within 6 s: the page is back '
+        'with its audio', (tester) async {
+      final result = await openPage(tester);
+      await tap(tester, 'Descartar');
+      expect(find.text('Início'), findsOneWidget);
+      expect(unsaved(), isNot(contains('sess-1')));
+
+      await tap(tester, 'Desfazer');
+      await pumpUntil(
+        tester,
+        () => find.text('Salvar e enviar').evaluate().isNotEmpty,
+      );
+      await tester.pump(MotionScale.noticeStayAction);
+      await settle(tester);
+
+      expect(
+        container.read(pendingRecoveryProvider)?.result.filePath,
+        result.filePath,
+      );
+      expect(File(result.filePath).existsSync(), isTrue);
+    });
+
+    testWidgets('5 — Descartar with no Desfazer: the audio leaves this browser '
+        'once the notice closes', (tester) async {
+      final result = await openPage(tester);
+      await tap(tester, 'Descartar');
+      await tester.pump(MotionScale.noticeStayAction - Durations.long2 * 2);
+      await settle(tester);
+      expect(find.text('Desfazer'), findsOneWidget);
+      expect(File(result.filePath).existsSync(), isTrue);
+
+      await tester.pump(MotionScale.noticeStayAction);
+      await settle(tester);
+      await pumpUntil(tester, () => !File(result.filePath).existsSync());
+
+      expect(find.text('Desfazer'), findsNothing);
+    });
+
+    testWidgets('Desfazer with motion off still gives the audio back', (
+      tester,
+    ) async {
+      final result = await openPage(tester, still: true);
+      await tap(tester, 'Descartar');
+
+      await tap(tester, 'Desfazer');
+      await pumpUntil(
+        tester,
+        () => find.text('Salvar e enviar').evaluate().isNotEmpty,
+      );
+      await tester.pump(MotionScale.noticeStayAction);
+      await settle(tester);
+
+      expect(File(result.filePath).existsSync(), isTrue);
     });
   });
 }
