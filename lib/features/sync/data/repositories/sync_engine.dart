@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:http/http.dart' as http show ClientException;
+import 'package:http/http.dart' as http show ClientException, Response;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -17,6 +17,7 @@ import '../../../../core/errors/app_exception.dart'
         ConflictException,
         ForbiddenException,
         NetworkException,
+        ParseException,
         TimeoutException,
         UnauthorizedException;
 import '../../../../core/network/authenticated_client.dart';
@@ -448,7 +449,7 @@ class SyncEngineImpl implements SyncEngine {
           ),
         );
         _createLeftEditsOwed |= await _recordingRepo.oweEditsSince(
-          recording.copyWith(title: Value(created.title)),
+          created.sent,
           editedBy: sender,
         );
       }
@@ -563,24 +564,29 @@ class SyncEngineImpl implements SyncEngine {
 
   /// Each new automatic name is stored before it is sent, so a lost answer is
   /// still found as this device's own recording.
-  Future<({String id, List<ReviewFlag>? flags, String? title})?>
+  Future<({String id, List<ReviewFlag>? flags, LocalRecording sent})?>
   _createOnServer(
     LocalRecording recording,
     Map<String, dynamic> body,
     String sender,
   ) async {
+    final namedStoryteller = body.containsKey('storyteller_id');
+    LocalRecording sentAs(String? title) => recording.copyWith(
+      title: Value(title),
+      storytellerId: namedStoryteller && !body.containsKey('storyteller_id')
+          ? const Value(null)
+          : const Value.absent(),
+    );
     var title = recording.title;
     for (var refusals = 1; ; refusals++) {
       body['title'] = title;
-      final response = await _client
-          .post('/api/oc/recordings', body: body)
-          .timeout(_apiTimeout);
+      final response = await _postCreate(recording, body);
       if (response.statusCode != 409) {
         final data = decodeObject(response);
         return (
           id: readString(data, 'id'),
           flags: readReviewFlagsOrNull(data),
-          title: title,
+          sent: sentAs(title),
         );
       }
       final own = await findOwnServerRecording(
@@ -602,7 +608,7 @@ class SyncEngineImpl implements SyncEngine {
           editedBy: sender,
         );
         _createLeftEditsOwed |= owed.isNotEmpty;
-        return (id: own.id, flags: own.reviewFlags, title: title);
+        return (id: own.id, flags: own.reviewFlags, sent: sentAs(title));
       }
       final automatic = recording.automaticTitle;
       if (automatic == null) {
@@ -622,6 +628,41 @@ class SyncEngineImpl implements SyncEngine {
       }
       title = renamed;
     }
+  }
+
+  Future<http.Response> _postCreate(
+    LocalRecording recording,
+    Map<String, dynamic> body,
+  ) async {
+    Future<http.Response> post() =>
+        _client.post('/api/oc/recordings', body: body).timeout(_apiTimeout);
+
+    final response = await post();
+    final storytellerId = body['storyteller_id'];
+    if (response.statusCode != 404 ||
+        storytellerId is! String ||
+        await _projectHasStoryteller(recording.projectId, storytellerId)) {
+      return response;
+    }
+    if (recording.storytellerId case final named?) {
+      await _recordingRepo.dropStoryteller(recording.id, named);
+    }
+    body.remove('storyteller_id');
+    return post();
+  }
+
+  Future<bool> _projectHasStoryteller(String projectId, String id) async {
+    final response = await _client
+        .get('/api/oc/projects/$projectId/storytellers')
+        .timeout(_apiTimeout);
+    final ids = [
+      for (final item in decodeList(response))
+        switch (item) {
+          {'id': final String id} => id,
+          _ => throw const ParseException(field: 'id', expected: 'String'),
+        },
+    ];
+    return ids.contains(id);
   }
 
   Value<String> _storedFlags(List<ReviewFlag>? flags) =>
