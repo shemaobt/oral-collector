@@ -724,6 +724,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveForm_laterSpoken => 'Later. The recording waits in «to save»';
 
   @override
+  String saveForm_descriptionHint(int count) {
+    return 'at least $count letters';
+  }
+
+  @override
+  String get saveForm_theRecording => 'The recording';
+
+  @override
+  String saveForm_recordedWhen(String when) {
+    return 'Recorded $when';
+  }
+
+  @override
+  String get saveForm_saveAndSend => 'Save and send';
+
+  @override
+  String get saveForm_sendsToProject =>
+      'Once saved, it goes straight to the project.';
+
+  @override
+  String get saveForm_savedAndSent => 'Recording saved and sent';
+
+  @override
+  String get saveForm_titleTaken =>
+      'A recording with that name already exists. Choose another.';
+
+  @override
+  String get saveForm_laterWebSpoken =>
+      'Later. The recording waits in «to save», in this browser';
+
+  @override
   String get saveForm_other => 'Other';
 
   @override

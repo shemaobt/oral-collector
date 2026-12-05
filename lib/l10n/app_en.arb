@@ -314,6 +314,30 @@
   "recording_newPartDiscarded": "New part discarded",
   "saveForm_later": "Later",
   "saveForm_laterSpoken": "Later. The recording waits in «to save»",
+  "saveForm_descriptionHint": "at least {count} letters",
+  "@saveForm_descriptionHint": {
+    "description": "Shown at the end of the description label on the web save page.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveForm_theRecording": "The recording",
+  "saveForm_recordedWhen": "Recorded {when}",
+  "@saveForm_recordedWhen": {
+    "description": "Under the player on the web save page, e.g. «Gravada hoje, 14:32».",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "saveForm_saveAndSend": "Save and send",
+  "saveForm_sendsToProject": "Once saved, it goes straight to the project.",
+  "saveForm_savedAndSent": "Recording saved and sent",
+  "saveForm_titleTaken": "A recording with that name already exists. Choose another.",
+  "saveForm_laterWebSpoken": "Later. The recording waits in «to save», in this browser",
   "saveForm_other": "Other",
   "saveForm_otherPerson": "Choose another person",
   "saveForm_stepOf": "Step {step} of {total}",

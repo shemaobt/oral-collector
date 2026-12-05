@@ -721,6 +721,37 @@ class AppLocalizationsSw extends AppLocalizations {
       'Baadaye. Rekodi itabaki kwenye «za kuhifadhi»';
 
   @override
+  String saveForm_descriptionHint(int count) {
+    return 'angalau herufi $count';
+  }
+
+  @override
+  String get saveForm_theRecording => 'Rekodi';
+
+  @override
+  String saveForm_recordedWhen(String when) {
+    return 'Imerekodiwa $when';
+  }
+
+  @override
+  String get saveForm_saveAndSend => 'Hifadhi na tuma';
+
+  @override
+  String get saveForm_sendsToProject =>
+      'Ikihifadhiwa, inaenda moja kwa moja kwenye mradi.';
+
+  @override
+  String get saveForm_savedAndSent => 'Rekodi imehifadhiwa na kutumwa';
+
+  @override
+  String get saveForm_titleTaken =>
+      'Tayari kuna rekodi yenye jina hilo. Chagua jingine.';
+
+  @override
+  String get saveForm_laterWebSpoken =>
+      'Baadaye. Rekodi itabaki kwenye «za kuhifadhi», katika kivinjari hiki';
+
+  @override
   String get saveForm_other => 'Mwingine';
 
   @override

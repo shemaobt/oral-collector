@@ -1388,6 +1388,54 @@ abstract class AppLocalizations {
   /// **'Later. The recording waits in «to save»'**
   String get saveForm_laterSpoken;
 
+  /// Shown at the end of the description label on the web save page.
+  ///
+  /// In en, this message translates to:
+  /// **'at least {count} letters'**
+  String saveForm_descriptionHint(int count);
+
+  /// No description provided for @saveForm_theRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording'**
+  String get saveForm_theRecording;
+
+  /// Under the player on the web save page, e.g. «Gravada hoje, 14:32».
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded {when}'**
+  String saveForm_recordedWhen(String when);
+
+  /// No description provided for @saveForm_saveAndSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and send'**
+  String get saveForm_saveAndSend;
+
+  /// No description provided for @saveForm_sendsToProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Once saved, it goes straight to the project.'**
+  String get saveForm_sendsToProject;
+
+  /// No description provided for @saveForm_savedAndSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording saved and sent'**
+  String get saveForm_savedAndSent;
+
+  /// No description provided for @saveForm_titleTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'A recording with that name already exists. Choose another.'**
+  String get saveForm_titleTaken;
+
+  /// No description provided for @saveForm_laterWebSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Later. The recording waits in «to save», in this browser'**
+  String get saveForm_laterWebSpoken;
+
   /// No description provided for @saveForm_other.
   ///
   /// In en, this message translates to:
