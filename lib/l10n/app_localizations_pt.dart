@@ -1998,19 +1998,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não deu para carregar a fila de limpeza. Puxe para tentar de novo.';
 
   @override
-  String get admin_totalProjects => 'Total de Projetos';
+  String get admin_totalProjects => 'projetos';
 
   @override
-  String get admin_languages => 'Idiomas';
+  String get admin_languages => 'idiomas';
 
   @override
-  String get admin_recordings => 'Gravações';
+  String get admin_recordings => 'gravações';
 
   @override
-  String get admin_totalHours => 'Total de Horas';
+  String get admin_totalHours => 'gravados ao todo';
 
   @override
-  String get admin_activeUsers => 'Usuários Ativos';
+  String get admin_activeUsers => 'pessoas ativas';
 
   @override
   String get admin_projectName => 'Nome';

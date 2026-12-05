@@ -1989,19 +1989,19 @@ class AppLocalizationsHi extends AppLocalizations {
       'सफ़ाई की कतार लोड नहीं हो सकी। दोबारा कोशिश करने के लिए नीचे खींचें।';
 
   @override
-  String get admin_totalProjects => 'कुल प्रोजेक्ट्स';
+  String get admin_totalProjects => 'प्रोजेक्ट';
 
   @override
   String get admin_languages => 'भाषाएँ';
 
   @override
-  String get admin_recordings => 'रिकॉर्डिंग्स';
+  String get admin_recordings => 'रिकॉर्डिंग';
 
   @override
-  String get admin_totalHours => 'कुल घंटे';
+  String get admin_totalHours => 'कुल रिकॉर्ड किया गया';
 
   @override
-  String get admin_activeUsers => 'सक्रिय उपयोगकर्ता';
+  String get admin_activeUsers => 'सक्रिय लोग';
 
   @override
   String get admin_projectName => 'नाम';

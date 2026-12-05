@@ -1988,19 +1988,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t load the cleaning queue. Pull to try again.';
 
   @override
-  String get admin_totalProjects => 'Total Projects';
+  String get admin_totalProjects => 'projects';
 
   @override
-  String get admin_languages => 'Languages';
+  String get admin_languages => 'languages';
 
   @override
-  String get admin_recordings => 'Recordings';
+  String get admin_recordings => 'recordings';
 
   @override
-  String get admin_totalHours => 'Total Hours';
+  String get admin_totalHours => 'recorded in total';
 
   @override
-  String get admin_activeUsers => 'Active Users';
+  String get admin_activeUsers => 'active people';
 
   @override
   String get admin_projectName => 'Name';

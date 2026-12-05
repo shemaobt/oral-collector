@@ -3173,31 +3173,31 @@ abstract class AppLocalizations {
   /// No description provided for @admin_totalProjects.
   ///
   /// In en, this message translates to:
-  /// **'Total Projects'**
+  /// **'projects'**
   String get admin_totalProjects;
 
   /// No description provided for @admin_languages.
   ///
   /// In en, this message translates to:
-  /// **'Languages'**
+  /// **'languages'**
   String get admin_languages;
 
   /// No description provided for @admin_recordings.
   ///
   /// In en, this message translates to:
-  /// **'Recordings'**
+  /// **'recordings'**
   String get admin_recordings;
 
   /// No description provided for @admin_totalHours.
   ///
   /// In en, this message translates to:
-  /// **'Total Hours'**
+  /// **'recorded in total'**
   String get admin_totalHours;
 
   /// No description provided for @admin_activeUsers.
   ///
   /// In en, this message translates to:
-  /// **'Active Users'**
+  /// **'active people'**
   String get admin_activeUsers;
 
   /// No description provided for @admin_projectName.

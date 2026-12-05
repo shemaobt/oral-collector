@@ -2002,19 +2002,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo cargar la cola de limpieza. Desliza hacia abajo para reintentar.';
 
   @override
-  String get admin_totalProjects => 'Total de Proyectos';
+  String get admin_totalProjects => 'proyectos';
 
   @override
-  String get admin_languages => 'Idiomas';
+  String get admin_languages => 'idiomas';
 
   @override
-  String get admin_recordings => 'Grabaciones';
+  String get admin_recordings => 'grabaciones';
 
   @override
-  String get admin_totalHours => 'Total de Horas';
+  String get admin_totalHours => 'grabadas en total';
 
   @override
-  String get admin_activeUsers => 'Usuarios Activos';
+  String get admin_activeUsers => 'personas activas';
 
   @override
   String get admin_projectName => 'Nombre';

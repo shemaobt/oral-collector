@@ -2051,19 +2051,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل قائمة انتظار التنظيف. اسحب للأسفل للمحاولة مرة أخرى.';
 
   @override
-  String get admin_totalProjects => 'إجمالي المشاريع';
+  String get admin_totalProjects => 'مشاريع';
 
   @override
-  String get admin_languages => 'اللغات';
+  String get admin_languages => 'لغات';
 
   @override
-  String get admin_recordings => 'التسجيلات';
+  String get admin_recordings => 'تسجيلات';
 
   @override
-  String get admin_totalHours => 'إجمالي الساعات';
+  String get admin_totalHours => 'مسجّلة في المجموع';
 
   @override
-  String get admin_activeUsers => 'المستخدمون النشطون';
+  String get admin_activeUsers => 'أشخاص نشطون';
 
   @override
   String get admin_projectName => 'الاسم';
