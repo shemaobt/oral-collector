@@ -1751,6 +1751,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_sameForAll => 'نفس النوع والراوي للجميع';
 
   @override
+  String get import_queued => 'في الانتظار';
+
+  @override
+  String get import_keepTabOpen => 'لا تغلق علامة التبويب أثناء الإرسال.';
+
+  @override
   String get moveCategory_title => 'نقل الفئة';
 
   @override

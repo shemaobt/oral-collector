@@ -1632,6 +1632,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_sameForAll => '全部使用同一类型和讲述人';
 
   @override
+  String get import_queued => '排队中';
+
+  @override
+  String get import_keepTabOpen => '发送时请勿关闭标签页。';
+
+  @override
   String get moveCategory_title => '移动分类';
 
   @override

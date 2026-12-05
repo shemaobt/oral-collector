@@ -1716,6 +1716,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import_sameForAll => 'Mismo género y narrador para todos';
 
   @override
+  String get import_queued => 'En cola';
+
+  @override
+  String get import_keepTabOpen => 'No cierres la pestaña mientras se envía.';
+
+  @override
   String get moveCategory_title => 'Mover Categoría';
 
   @override

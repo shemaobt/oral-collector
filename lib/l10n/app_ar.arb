@@ -1120,6 +1120,8 @@
   "import_done": "تم",
   "import_withoutGenre": "من دون نوع، يدخل الملف الصوتي على أنه «غير مصنف».",
   "import_sameForAll": "نفس النوع والراوي للجميع",
+  "import_queued": "في الانتظار",
+  "import_keepTabOpen": "لا تغلق علامة التبويب أثناء الإرسال.",
   "recording_resumePromptTitle": "استئناف الرفع المتوقف",
   "recording_resumePromptBodyStored": "لم يكتمل رفع \"{name}\" ({size}). تابع من حيث توقف.",
   "recording_resumePromptBodyPickFile": "لم يكتمل رفع \"{name}\" ({size}). اختر الملف نفسه مرة أخرى للمتابعة.",

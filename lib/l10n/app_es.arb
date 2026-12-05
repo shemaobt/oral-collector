@@ -1120,6 +1120,8 @@
   "import_done": "Listo",
   "import_withoutGenre": "Sin género, el audio entra como «Sin clasificar».",
   "import_sameForAll": "Mismo género y narrador para todos",
+  "import_queued": "En cola",
+  "import_keepTabOpen": "No cierres la pestaña mientras se envía.",
   "recording_resumePromptTitle": "Reanudar subida interrumpida",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) no terminó de subirse. Continúa desde donde se detuvo.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) no terminó de subirse. Vuelve a elegir el mismo archivo para continuar.",

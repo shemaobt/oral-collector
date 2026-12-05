@@ -503,6 +503,8 @@
   "import_done": "Pronto",
   "import_withoutGenre": "Sem gênero, o áudio entra como «Não classificado».",
   "import_sameForAll": "Mesmo gênero e narrador para todos",
+  "import_queued": "Na fila",
+  "import_keepTabOpen": "Não feche a aba enquanto envia.",
   "common_resume": "Retomar",
   "common_undo": "Desfazer",
   "common_undoFailed": "Não deu para desfazer.",

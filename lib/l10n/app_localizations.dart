@@ -2732,6 +2732,18 @@ abstract class AppLocalizations {
   /// **'Same genre and storyteller for all'**
   String get import_sameForAll;
 
+  /// No description provided for @import_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get import_queued;
+
+  /// No description provided for @import_keepTabOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t close the tab while sending.'**
+  String get import_keepTabOpen;
+
   /// No description provided for @moveCategory_title.
   ///
   /// In en, this message translates to:

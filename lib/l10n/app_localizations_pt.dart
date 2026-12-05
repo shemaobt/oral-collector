@@ -1714,6 +1714,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_sameForAll => 'Mesmo gênero e narrador para todos';
 
   @override
+  String get import_queued => 'Na fila';
+
+  @override
+  String get import_keepTabOpen => 'Não feche a aba enquanto envia.';
+
+  @override
   String get moveCategory_title => 'Mover Categoria';
 
   @override

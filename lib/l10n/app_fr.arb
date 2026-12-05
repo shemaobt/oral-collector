@@ -1120,6 +1120,8 @@
   "import_done": "Terminé",
   "import_withoutGenre": "Sans genre, l'audio entre comme « Non classifié ».",
   "import_sameForAll": "Même genre et même conteur pour tous",
+  "import_queued": "En attente",
+  "import_keepTabOpen": "Ne fermez pas l'onglet pendant l'envoi.",
   "recording_resumePromptTitle": "Reprendre le téléversement interrompu",
   "recording_resumePromptBodyStored": "« {name} » ({size}) n'a pas fini d'être téléversé. Reprenez là où ça s'est arrêté.",
   "recording_resumePromptBodyPickFile": "« {name} » ({size}) n'a pas fini d'être téléversé. Sélectionnez à nouveau le même fichier pour continuer.",

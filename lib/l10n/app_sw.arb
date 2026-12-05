@@ -1120,6 +1120,8 @@
   "import_done": "Imekamilika",
   "import_withoutGenre": "Bila aina, sauti inaingia kama «Haijainishwa».",
   "import_sameForAll": "Aina na msimulizi sawa kwa zote",
+  "import_queued": "Kwenye foleni",
+  "import_keepTabOpen": "Usifunge kichupo wakati wa kutuma.",
   "recording_resumePromptTitle": "Endelea upakiaji uliokatizwa",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) haikumaliza kupakiwa. Endelea kutoka mahali ilipoishia.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) haikumaliza kupakiwa. Chagua tena faili ileile ili kuendelea.",

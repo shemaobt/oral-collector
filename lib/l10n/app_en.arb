@@ -965,6 +965,8 @@
   "import_done": "Done",
   "import_withoutGenre": "Without a genre, the audio goes in as «Unclassified».",
   "import_sameForAll": "Same genre and storyteller for all",
+  "import_queued": "Queued",
+  "import_keepTabOpen": "Don't close the tab while sending.",
   "moveCategory_title": "Move Category",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",
