@@ -26,6 +26,7 @@ import 'package:oral_collector/features/recording/domain/entities/server_recordi
 import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
@@ -66,6 +67,25 @@ class _WebLocal extends FakeLocal {
     String _,
     String _,
   ) async => (count: 0, durationSeconds: 0.0);
+}
+
+class _AskedApi extends FakeApi {
+  final asked = <RecordingFilter>[];
+
+  @override
+  Future<List<ServerRecording>> listRecordings(
+    String projectId, {
+    int offset = 0,
+    int limit = 50,
+    String? title,
+    String? uploadStatus,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async {
+    asked.add(filter);
+    return [serverRecording];
+  }
 }
 
 class _LoadedProject implements ProjectRepository {
@@ -207,6 +227,27 @@ void main() {
     expect(find.byType(RecordingDetailScreen), findsOneWidget);
     expect(find.byType(RecordingsListScreen), findsNothing);
   });
+
+  for (final from in ['/recordings?storytellerId=s1', '/recordings']) {
+    testWidgets('/recordings?storytellerId=s1, starting at $from, narrows the '
+        'list and the question to that storyteller', (tester) async {
+      final api = _AskedApi();
+      final app = await _pumpWeb(
+        tester,
+        at: from,
+        overrides: [recordingApiRepositoryProvider.overrideWithValue(api)],
+      );
+
+      app.read(routerProvider).go('/recordings?storytellerId=s1');
+      await settle(tester);
+
+      expect(
+        app.read(recordingsListNotifierProvider).filter.storytellerId,
+        's1',
+      );
+      expect(api.asked.last.storytellerId, 's1');
+    });
+  }
 
   testWidgets('back from a recording shows the list without what was deleted', (
     tester,
