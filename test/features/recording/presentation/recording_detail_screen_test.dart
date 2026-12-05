@@ -385,4 +385,34 @@ void main() {
     }
     await unmount(tester);
   });
+
+  testWidgets('a mark for cleaning is undone from its notice', (tester) async {
+    await pumpLoaded(tester);
+    Future<String> cleaning() async =>
+        (await repo.getRecordingById(recordingId))!.cleaningStatus;
+
+    await openMenu(tester);
+    await tapAndSettle(tester, l10n.recording_menuMarkCleaning);
+    expect(find.text(l10n.recording_markedForCleaning), findsOneWidget);
+    expect(await cleaning(), 'needs_cleaning');
+    await tapAndSettle(tester, l10n.common_undo);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(await cleaning(), 'none');
+    await openMenu(tester);
+    expect(find.text(l10n.recording_menuMarkCleaning), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('«Baixar o áudio» offline, with no audio on the device, says it '
+      'needs internet and asks nothing', (tester) async {
+    await pumpLoaded(tester);
+
+    await openMenu(tester);
+    await tapAndSettle(tester, l10n.recording_menuDownloadAudio);
+
+    expect(find.text(l10n.recording_downloadNeedsInternet), findsOneWidget);
+    expect(find.text(l10n.recording_downloadAudioMessage), findsNothing);
+    await unmount(tester);
+  });
 }

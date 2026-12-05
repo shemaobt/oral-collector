@@ -151,9 +151,18 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<void> _toggleCleaningStatus() async {
     final recording = _state.recording;
     if (recording == null) return;
+    final marking = const {
+      'none',
+      'cleaned',
+    }.contains(recording.cleaningStatus);
     final result = await _notifier.toggleCleaningStatus(recording);
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
+    if (marking &&
+        (result == RecordingMutationResult.success ||
+            result == RecordingMutationResult.savedLocallyOnly)) {
+      return _offerUndoOfMark(l10n, recording.cleaningStatus);
+    }
     switch (result) {
       case RecordingMutationResult.forbidden:
         showQuickNotice(
@@ -174,6 +183,39 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       case RecordingMutationResult.success:
         break;
     }
+  }
+
+  void _offerUndoOfMark(AppLocalizations l10n, String before) {
+    final notice = quickNoticeOf(context);
+    final hold = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).listen(recordingDetailProvider(widget.recordingId).notifier, (_, _) {});
+    var undone = false;
+    notice.show(
+      l10n.recording_markedForCleaning,
+      action: QuickNoticeAction.undo(() {
+        undone = true;
+        unawaited(
+          hold
+              .read()
+              .restoreCleaningStatus(before)
+              .then((result) {
+                if (result != RecordingMutationResult.success &&
+                    result != RecordingMutationResult.savedLocallyOnly) {
+                  notice.show(
+                    l10n.recording_cleaningStatusFailed,
+                    tone: QuickNoticeTone.failed,
+                  );
+                }
+              })
+              .whenComplete(hold.close),
+        );
+      }),
+      onGone: () {
+        if (!undone) hold.close();
+      },
+    );
   }
 
   /// The edit is on this device and the metadata outbox will resend it on
@@ -264,10 +306,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<bool> _ensureLocalFile(LocalRecordingEntity recording) async {
     if (kIsWeb) return false;
 
-    final hasLocal =
-        recording.localFilePath.isNotEmpty &&
-        await file_ops.fileExists(recording.localFilePath);
-    if (hasLocal) return true;
+    if (await _hasLocalFile(recording)) return true;
 
     if (recording.gcsUrl == null || recording.gcsUrl!.isEmpty) return false;
     if (!mounted) return false;
@@ -317,6 +356,49 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
 
     if (mounted) Navigator.of(context).pop();
+    return true;
+  }
+
+  Future<bool> _hasLocalFile(LocalRecordingEntity recording) async =>
+      recording.localFilePath.isNotEmpty &&
+      await file_ops.fileExists(recording.localFilePath);
+
+  bool _announceDownload(LocalRecordingEntity recording) {
+    final l10n = AppLocalizations.of(context);
+    final url = recording.gcsUrl;
+    if (url == null || url.isEmpty) {
+      showQuickNotice(
+        context,
+        l10n.recording_audioNotAvailable,
+        tone: QuickNoticeTone.failed,
+      );
+      return false;
+    }
+    if (!kIsWeb && !ref.read(syncNotifierProvider).isOnline) {
+      showQuickNotice(
+        context,
+        l10n.recording_downloadNeedsInternet,
+        tone: QuickNoticeTone.failed,
+        sign: Sign.offline,
+      );
+      return false;
+    }
+    showQuickNotice(
+      context,
+      l10n.recording_downloadingAudio,
+      sign: Sign.import,
+    );
+    return true;
+  }
+
+  Future<bool> _downloadToDevice(LocalRecordingEntity recording) async {
+    if (!mounted || !_announceDownload(recording)) return false;
+    try {
+      await _notifier.downloadAndCache(recording);
+    } catch (e) {
+      if (mounted) showErrorNotice(context, e);
+      return false;
+    }
     return true;
   }
 
@@ -399,25 +481,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         '.${recording.format}';
 
     if (kIsWeb) {
-      final gcsUrl = recording.gcsUrl;
-      if (gcsUrl == null || gcsUrl.isEmpty) {
-        showQuickNotice(
-          context,
-          l10n.recording_audioNotAvailable,
-          tone: QuickNoticeTone.failed,
-        );
-        return;
-      }
-      unawaited(
-        showAppDialog(
-          context: context,
-          isDismissible: false,
-          builder: (_) => const PopScope(
-            canPop: false,
-            child: Center(child: CircularProgressIndicator()),
-          ),
-        ),
-      );
+      if (!_announceDownload(recording)) return;
       try {
         final tempPath = await _notifier.downloadForExport(recording);
         final result = await AudioExporter.shareAudio(
@@ -429,7 +493,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         // leave a whole extra copy behind. That died with the tab before the
         // bytes became durable (ENG-421); now it would never be collected.
         await file_ops.deleteFile(tempPath);
-        if (mounted) Navigator.of(context).pop();
         if (!result.success && mounted) {
           // O motivo de AudioExporter é técnico/inglês (já registrado em log);
           // mapeá-lo dispararia ramos de import (ex.: "file not found"), então
@@ -441,23 +504,13 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           );
         }
       } catch (e) {
-        if (mounted) {
-          Navigator.of(context).pop();
-          showErrorNotice(context, e);
-        }
+        if (mounted) showErrorNotice(context, e);
       }
       return;
     }
 
-    final hasLocalFile = await _ensureLocalFile(recording);
-    if (!hasLocalFile) {
-      if (mounted) {
-        showQuickNotice(
-          context,
-          l10n.recording_audioNotAvailable,
-          tone: QuickNoticeTone.failed,
-        );
-      }
+    if (!await _hasLocalFile(recording) &&
+        !await _downloadToDevice(recording)) {
       return;
     }
 
