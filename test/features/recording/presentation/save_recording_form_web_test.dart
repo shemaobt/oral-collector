@@ -692,7 +692,7 @@ void main() {
     }
 
     Future<void> fill(WidgetTester tester, String text) async {
-      await tester.enterText(find.byType(TextField), text);
+      await tester.enterText(find.byType(TextField).first, text);
       await settle(tester);
     }
 
@@ -755,7 +755,7 @@ void main() {
       );
       expect(wave.amplitudes!.toSet(), {0.0});
       expect(
-        tester.getSemantics(find.byType(EditableText)),
+        tester.getSemantics(find.byType(EditableText).first),
         isSemantics(label: 'Descrição', isTextField: true),
       );
       semantics.dispose();
@@ -789,7 +789,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         tester.getTopLeft(find.text('A gravação')).dy,
-        greaterThan(tester.getBottomLeft(find.byType(TextField)).dy),
+        greaterThan(tester.getBottomLeft(find.byType(TextField).last).dy),
       );
     });
 
@@ -809,17 +809,19 @@ void main() {
       );
     }
 
-    testWidgets('1 — Narrativa, História de origem and Informal are '
+    testWidgets('1 — Narrativa, História de origem, Informal and a title are '
         'what the uploader is asked with', (tester) async {
       await openPage(tester);
       await scrollAndTap(tester, 'Narrativa');
       await scrollAndTap(tester, 'História de Origem / Criação');
       await scrollAndTap(tester, 'Informal');
+      await tester.enterText(find.byType(TextField).last, 'Chegada ao rio');
+      await settle(tester);
 
       await sendFilled(tester);
 
       expect(sentChoices(), [
-        ['g-narrative', 's-origin', 'casual', '23 nov, 14:32'],
+        ['g-narrative', 's-origin', 'casual', 'Chegada ao rio'],
       ]);
     });
 
@@ -868,7 +870,7 @@ void main() {
     });
 
     testWidgets('with nothing chosen the page says it will wait in Falta '
-        'algo', (tester) async {
+        'algo, and offers the date as the title', (tester) async {
       await openPage(tester);
 
       for (final words in [
@@ -876,9 +878,28 @@ void main() {
         'Como foi a fala',
         'Sem a classificação completa, a gravação fica em «Falta algo» até '
             'você completar.',
+        'Título (opcional)',
+        '23 nov, 14:32',
       ]) {
         expect(find.text(words), findsWidgets, reason: words);
       }
+    });
+
+    testWidgets('a title kept for later is in the field when the page opens '
+        'again', (tester) async {
+      await const ConfirmationDraftStore().write(
+        'u1',
+        '${docs.path}/recording_sess-1.webm',
+        const ConfirmationDraft(
+          title: 'Chegada ao rio',
+          description: '',
+          storytellerId: null,
+        ),
+      );
+
+      await openPage(tester);
+
+      expect(find.text('Chegada ao rio'), findsOneWidget);
     });
 
     testWidgets('3 — after three refusals of its name the page stays filled '
