@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_tile.dart';
@@ -37,7 +38,7 @@ class TrimWaveformPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = formatClock(totalDuration);
     return AppTile(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+      padding: const EdgeInsets.fromLTRB(18, SpacingScale.s16, 18, 14),
       child: Column(
         spacing: 10,
         crossAxisAlignment: CrossAxisAlignment.stretch,

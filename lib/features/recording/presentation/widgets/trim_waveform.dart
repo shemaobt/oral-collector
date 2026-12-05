@@ -75,11 +75,15 @@ class _TrimWaveformState extends State<TrimWaveform> {
 
   int? _hitTestMarker(double localX, double width) {
     final sorted = _sorted;
+    double distance(int i) => (localX - _fullToLocal(sorted[i], width)).abs();
+    int? nearest;
     for (var i = 0; i < sorted.length; i++) {
-      final markerX = _fullToLocal(sorted[i], width);
-      if ((localX - markerX).abs() <= _areaWidth / 2) return i;
+      if (distance(i) <= _areaWidth / 2 &&
+          (nearest == null || distance(i) < distance(nearest))) {
+        nearest = i;
+      }
     }
-    return null;
+    return nearest;
   }
 
   bool _hitTestPlayhead(double localX, double width) {
