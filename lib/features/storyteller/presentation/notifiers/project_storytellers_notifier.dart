@@ -6,6 +6,8 @@ import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../recording/data/providers.dart';
+import '../../../recording/presentation/notifiers/recording_session_notifier.dart'
+    show isWebPlatformProvider;
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/local_storyteller_repository.dart';
@@ -82,24 +84,38 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   }) async {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
-      final localId = _newLocalStorytellerId();
-      final local = Storyteller(
-        id: localId,
-        projectId: projectId,
-        name: name,
-        sex: sex,
-        age: age,
-        location: location,
-        dialect: dialect,
-        externalAcceptanceConfirmed: externalAcceptanceConfirmed,
-        createdAt: DateTime.now(),
-        createdByUserId: _userId,
-      );
-      await _local.insertLocal(local, syncStatus: 'local');
-      final next = [...state.storytellers, local]
+      final onWeb = ref.read(isWebPlatformProvider);
+      final created = onWeb
+          ? await _api.create(
+              projectId: projectId,
+              name: name,
+              sex: sex,
+              age: age,
+              location: location,
+              dialect: dialect,
+              externalAcceptanceConfirmed: externalAcceptanceConfirmed,
+            )
+          : Storyteller(
+              id: _newLocalStorytellerId(),
+              projectId: projectId,
+              name: name,
+              sex: sex,
+              age: age,
+              location: location,
+              dialect: dialect,
+              externalAcceptanceConfirmed: externalAcceptanceConfirmed,
+              createdAt: DateTime.now(),
+              createdByUserId: _userId,
+            );
+      await _local.insertLocal(created, syncStatus: onWeb ? 'synced' : 'local');
+      final next = [...state.storytellers, created]
         ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-      state = state.copyWith(storytellers: next, isMutating: false);
-      return local;
+      state = state.copyWith(
+        storytellers: next,
+        isMutating: false,
+        clearError: true,
+      );
+      return created;
     } on Exception catch (e, st) {
       _reportUnexpected(e, st);
       state = state.copyWith(isMutating: false, error: e);
