@@ -7,10 +7,16 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 
 class SheetTitle extends StatelessWidget {
-  const SheetTitle(this.text, {super.key, required this.closing});
+  const SheetTitle(
+    this.text, {
+    super.key,
+    required this.closing,
+    this.fontSize = 32,
+  });
 
   final String text;
   final bool closing;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -21,9 +27,10 @@ class SheetTitle extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: Theme.of(
-                context,
-              ).textTheme.displayMedium?.copyWith(fontSize: 32, height: 1.1),
+              style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                fontSize: fontSize,
+                height: 1.1,
+              ),
             ),
           ),
           RoundButton.sign(
