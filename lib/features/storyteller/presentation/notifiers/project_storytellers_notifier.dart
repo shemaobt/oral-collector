@@ -32,6 +32,8 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   // We don't want two API hits for that. Project switches bypass.
   String? _inflightProjectId;
 
+  final _savedOnWeb = <Storyteller>[];
+
   @override
   ProjectStorytellersState build() {
     ref.watch(authNotifierProvider.select((s) => s.currentUser?.id));
@@ -58,8 +60,10 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       }
 
       try {
+        final savedBefore = _savedOnWeb.length;
         final items = await _api.listByProject(projectId);
         await _local.upsertAll(items, projectId);
+        await _keepSavedSince(savedBefore, projectId);
         final merged = await _local.getByProject(projectId, _userId);
         if (state.projectId != projectId) return;
         state = state.copyWith(storytellers: merged, isLoading: false);
@@ -70,6 +74,13 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       }
     } finally {
       _inflightProjectId = null;
+    }
+  }
+
+  Future<void> _keepSavedSince(int count, String projectId) async {
+    for (final saved in _savedOnWeb.skip(count).toList()) {
+      if (saved.projectId != projectId) continue;
+      await _local.insertLocal(saved, syncStatus: 'synced');
     }
   }
 
@@ -107,11 +118,15 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
               createdAt: DateTime.now(),
               createdByUserId: _userId,
             );
+      if (onWeb) _savedOnWeb.add(created);
       await _local.insertLocal(created, syncStatus: onWeb ? 'synced' : 'local');
-      final next = [...state.storytellers, created]
-        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      final next = [
+        ...state.storytellers.where((s) => s.id != created.id),
+        created,
+      ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      final shown = state.projectId == null || state.projectId == projectId;
       state = state.copyWith(
-        storytellers: next,
+        storytellers: shown ? next : null,
         isMutating: false,
         clearError: true,
       );

@@ -149,6 +149,69 @@ void main() {
       expect((await creating)?.id, 'srv-1');
       expect(container.read(projectStorytellersNotifierProvider).error, isNull);
     });
+
+    Future<List<String>> listedAndKept() async => [
+      for (final s
+          in container.read(projectStorytellersNotifierProvider).storytellers)
+        s.id,
+      for (final s in await store.getByProject('proj-1', null)) s.id,
+    ];
+
+    test(
+      'a refresh asked before the save does not wipe the new storyteller',
+      () async {
+        whenSent().thenAnswer((_) async => _makeStoryteller('srv-1', 'Maria'));
+        final asked = Completer<void>();
+        final stale = Completer<List<Storyteller>>();
+        when(() => api.listByProject('proj-1')).thenAnswer((_) {
+          asked.complete();
+          return stale.future;
+        });
+
+        final refresh = notifier.fetch('proj-1');
+        await asked.future;
+        await create();
+        stale.complete([]);
+        await refresh;
+
+        expect(await listedAndKept(), ['srv-1', 'srv-1']);
+      },
+    );
+
+    test('a refresh that already holds the new storyteller does not list them '
+        'twice', () async {
+      final answer = Completer<Storyteller>();
+      whenSent().thenAnswer((_) => answer.future);
+      when(
+        () => api.listByProject('proj-1'),
+      ).thenAnswer((_) async => [_makeStoryteller('srv-1', 'Maria')]);
+
+      final creating = create();
+      await notifier.fetch('proj-1');
+      answer.complete(_makeStoryteller('srv-1', 'Maria'));
+      await creating;
+
+      expect(await listedAndKept(), ['srv-1', 'srv-1']);
+    });
+
+    test('a project switched to during the save does not list the new '
+        'storyteller', () async {
+      final answer = Completer<Storyteller>();
+      whenSent().thenAnswer((_) => answer.future);
+      when(() => api.listByProject(any())).thenAnswer((_) async => []);
+      await notifier.fetch('proj-1');
+
+      final creating = create();
+      await notifier.fetch('proj-2');
+      answer.complete(_makeStoryteller('srv-1', 'Maria'));
+
+      expect((await creating)?.id, 'srv-1');
+      final state = container.read(projectStorytellersNotifierProvider);
+      expect(state.projectId, 'proj-2');
+      expect(state.storytellers, isEmpty);
+      final held = await store.getByProject('proj-1', null);
+      expect(held.map((s) => s.id), ['srv-1']);
+    });
   });
 
   group('ProjectStorytellersNotifier.fetch — offline behavior', () {
