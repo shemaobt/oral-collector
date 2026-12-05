@@ -1709,6 +1709,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Selesai';
+
+  @override
+  String get import_withoutGenre =>
+      'Tanpa genre, audio masuk sebagai «Belum diklasifikasi».';
+
+  @override
+  String get import_sameForAll => 'Genre dan pencerita yang sama untuk semua';
+
+  @override
   String get moveCategory_title => 'Pindah Kategori';
 
   @override
@@ -1783,8 +1793,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_adminDashboard => 'Dasbor Admin';
 
   @override
-  String get profile_adminSubtitle =>
-      'Statistik sistem, proyek & manajemen genre';
+  String get profile_adminSubtitle => 'Proyek & pembersihan';
 
   @override
   String get profile_account => 'Akun';
@@ -1957,7 +1966,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_accept => 'Terima';
 
   @override
-  String get admin_title => 'Dasbor Admin';
+  String get admin_title => 'Administrasi';
 
   @override
   String get admin_overview => 'Ringkasan';
@@ -1972,7 +1981,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_cleaning => 'Pembersihan';
 
   @override
-  String get admin_accessRequired => 'Diperlukan akses admin';
+  String get admin_accessRequired => 'Hanya untuk administrator platform.';
 
   @override
   String get admin_totalProjects => 'Total Proyek';
