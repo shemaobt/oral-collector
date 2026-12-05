@@ -25,6 +25,7 @@ import 'package:oral_collector/features/recording/domain/entities/recording_filt
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
@@ -338,6 +339,7 @@ void main() {
       final app = await _openDoorPage(tester, active: active);
       final list = app.read(recordingsListNotifierProvider.notifier);
       await list.setUserFilter('u9');
+      await list.setView(RecordingsView.missing);
       list.setSearchQuery('river');
       await settle(tester);
       _asked.clear();
@@ -355,6 +357,7 @@ void main() {
       expect(find.byType(RecordingsListScreen), findsOneWidget);
       expect(app.read(recordingsListNotifierProvider).filter, onlyIraci);
       expect(_asked.last, ('p1', onlyIraci, ''));
+      expect(app.read(recordingsListNotifierProvider).view, RecordingsView.all);
       expect(_asked.every((a) => a.$1 == 'p1'), isTrue);
     });
   }
