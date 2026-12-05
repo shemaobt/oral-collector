@@ -35,6 +35,7 @@ import 'notifiers/trim_player_provider.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_phone_body.dart';
 import 'widgets/cut_waiting.dart';
+import 'widgets/divide_where_listening.dart';
 import 'widgets/edit_transport_bar.dart';
 import 'widgets/playback_key_handler.dart';
 import 'widgets/segment_card.dart';
@@ -190,7 +191,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _transportPositionSub?.cancel();
     _transportPositionSub = player.positionStream.listen((pos) {
       if (!mounted) return;
-      if (_playingSegment != null) return;
       if (_sinceLocalSeek.isRunning &&
           _sinceLocalSeek.elapsedMilliseconds < 250) {
         return;
@@ -439,6 +439,12 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     });
 
     await _player!.play();
+  }
+
+  void _divideWhereListening() {
+    final position = _transportPosition;
+    if (_playingSegment != null) unawaited(_stopPreview());
+    _notifier.divideAt(position);
   }
 
   Future<void> _stopPreview() async {
@@ -924,18 +930,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           onPlayPause: _toggleTransport,
         ),
         const SizedBox(height: SpacingScale.s8),
-        Padding(
-          padding: const EdgeInsets.only(bottom: SpacingScale.s8),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: kIsWeb ? 440 : double.infinity,
-              ),
-              child: _volumeSection(state),
-            ),
-          ),
-        ),
         TrimWaveformPanel(
           waveformBars: state.bars,
           splitPoints: state.splitPoints,
@@ -947,6 +941,23 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           playheadFraction: playheadFraction,
           onPlayheadSeek: _seekPlayheadTo,
           onSeekAndPlay: _seekAndPlay,
+        ),
+        const SizedBox(height: SpacingScale.s16),
+        DivideWhereListening(
+          position: _transportPosition,
+          onDivide: !state.isSaving && state.canDivideAt(_transportPosition)
+              ? _divideWhereListening
+              : null,
+        ),
+        const SizedBox(height: SpacingScale.s16),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: kIsWeb ? 440 : double.infinity,
+            ),
+            child: _volumeSection(state),
+          ),
         ),
       ],
     );

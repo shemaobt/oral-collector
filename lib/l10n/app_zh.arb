@@ -430,6 +430,8 @@
   "trim_divisionDrag": "在 {time} 分开。拖动以移动",
   "trim_divideTitle": "在哪里分开？",
   "trim_divideHere": "在这里分开 · {time}",
+  "trim_webWaveHint": "点击波形从该处收听。拖动分割线可改变位置。",
+  "trim_divideAtTime": "在 {time} 分开",
   "trim_divisionCount": "{divisions, plural, =1{1 处分开} other{{divisions} 处分开}} · {parts, plural, =1{1 段} other{{parts} 段}}",
   "trim_noDivision": "没有分开",
   "trim_undoLastDivision": "撤销最后一处",

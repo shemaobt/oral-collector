@@ -385,6 +385,8 @@
   "trim_divisionDrag": "Pembagian di {time}. Seret untuk memindahkan",
   "trim_divideTitle": "Dibagi di mana?",
   "trim_divideHere": "Bagi di sini · {time}",
+  "trim_webWaveHint": "Klik gelombang untuk mendengar dari situ. Seret pembagian untuk mengubah letaknya.",
+  "trim_divideAtTime": "Bagi di {time}",
   "trim_divisionCount": "{divisions, plural, =1{1 pembagian} other{{divisions} pembagian}} · {parts, plural, =1{1 bagian} other{{parts} bagian}}",
   "trim_noDivision": "Belum ada pembagian",
   "trim_undoLastDivision": "Batalkan yang terakhir",

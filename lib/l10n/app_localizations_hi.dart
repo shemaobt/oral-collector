@@ -1342,6 +1342,15 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get trim_webWaveHint =>
+      'वहाँ से सुनने के लिए तरंग पर क्लिक करें। विभाजन की जगह बदलने के लिए उसे खींचें।';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return '$time पर बाँटें';
+  }
+
+  @override
   String trim_divisionCount(int divisions, int parts) {
     String _temp0 = intl.Intl.pluralLogic(
       divisions,

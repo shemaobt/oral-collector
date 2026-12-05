@@ -2342,6 +2342,18 @@ abstract class AppLocalizations {
   /// **'Divide here · {time}'**
   String trim_divideHere(String time);
 
+  /// No description provided for @trim_webWaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the wave to listen from there. Drag a division to change where it falls.'**
+  String get trim_webWaveHint;
+
+  /// No description provided for @trim_divideAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide at {time}'**
+  String trim_divideAtTime(String time);
+
   /// No description provided for @trim_divisionCount.
   ///
   /// In en, this message translates to:

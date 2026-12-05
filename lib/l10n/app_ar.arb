@@ -385,6 +385,8 @@
   "trim_divisionDrag": "تقسيم عند {time}. اسحب لتغيير موضعه",
   "trim_divideTitle": "أين تقسم؟",
   "trim_divideHere": "قسّم هنا · {time}",
+  "trim_webWaveHint": "انقر على الموجة للاستماع من هناك. اسحب علامة التقسيم لتغيير موضعها.",
+  "trim_divideAtTime": "قسّم عند {time}",
   "trim_divisionCount": "{divisions, plural, zero{لا تقسيم} one{تقسيم واحد} two{تقسيمان} few{{divisions} تقسيمات} many{{divisions} تقسيمًا} other{{divisions} تقسيم}} · {parts, plural, zero{لا أجزاء} one{جزء واحد} two{جزءان} few{{parts} أجزاء} many{{parts} جزءًا} other{{parts} جزء}}",
   "trim_noDivision": "لا يوجد تقسيم",
   "trim_undoLastDivision": "تراجع عن الأخير",

@@ -1327,6 +1327,15 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get trim_webWaveHint =>
+      'Klikim wev bilong harim stat long dispela hap. Pulim wanpela mak bai yu senisim ples.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return 'Brukim long $time';
+  }
+
+  @override
   String trim_divisionCount(int divisions, int parts) {
     String _temp0 = intl.Intl.pluralLogic(
       divisions,

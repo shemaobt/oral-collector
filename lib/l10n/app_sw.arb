@@ -385,6 +385,8 @@
   "trim_divisionDrag": "Mgawanyo kwenye {time}. Buruta kuhamisha",
   "trim_divideTitle": "Ugawanye wapi?",
   "trim_divideHere": "Gawanya hapa · {time}",
+  "trim_webWaveHint": "Bofya wimbi kusikiliza kutoka hapo. Buruta mgawanyo kubadilisha mahali pake.",
+  "trim_divideAtTime": "Gawanya kwenye {time}",
   "trim_divisionCount": "{divisions, plural, =1{mgawanyo 1} other{migawanyo {divisions}}} · {parts, plural, =1{sehemu 1} other{sehemu {parts}}}",
   "trim_noDivision": "Hakuna mgawanyo",
   "trim_undoLastDivision": "Tendua wa mwisho",

@@ -1341,6 +1341,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get trim_webWaveHint =>
+      'Click the wave to listen from there. Drag a division to change where it falls.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return 'Divide at $time';
+  }
+
+  @override
   String trim_divisionCount(int divisions, int parts) {
     String _temp0 = intl.Intl.pluralLogic(
       divisions,

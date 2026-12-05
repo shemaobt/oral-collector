@@ -1324,6 +1324,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get trim_webWaveHint =>
+      'انقر على الموجة للاستماع من هناك. اسحب علامة التقسيم لتغيير موضعها.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return 'قسّم عند $time';
+  }
+
+  @override
   String trim_divisionCount(int divisions, int parts) {
     String _temp0 = intl.Intl.pluralLogic(
       divisions,

@@ -385,6 +385,8 @@
   "trim_divisionDrag": "Division à {time}. Faites glisser pour la déplacer",
   "trim_divideTitle": "Où diviser ?",
   "trim_divideHere": "Diviser ici · {time}",
+  "trim_webWaveHint": "Cliquez sur l'onde pour écouter à partir de là. Faites glisser une division pour la déplacer.",
+  "trim_divideAtTime": "Diviser à {time}",
   "trim_divisionCount": "{divisions, plural, =1{1 division} other{{divisions} divisions}} · {parts, plural, =1{1 partie} other{{parts} parties}}",
   "trim_noDivision": "Aucune division",
   "trim_undoLastDivision": "Annuler la dernière",

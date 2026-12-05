@@ -19,6 +19,7 @@ const _lineWidth = 2.0;
 const _areaWidth = 22.0;
 const _labelHeight = 18.0;
 const _timeWidth = 60.0;
+const _timeGap = 4.0;
 const _bandTop = _labelHeight + 10;
 const _height = _bandTop + _bandHeight + 10 + _labelHeight;
 
@@ -174,7 +175,7 @@ class _TrimWaveformState extends State<TrimWaveform> {
           },
           onHorizontalDragStart: (details) {
             final x = at(details.localPosition);
-            _draggingIndex = _hitTestMarker(x, totalWidth);
+            setState(() => _draggingIndex = _hitTestMarker(x, totalWidth));
             _draggingPlayhead =
                 _draggingIndex == null &&
                 widget.onPlayheadSeek != null &&
@@ -195,13 +196,48 @@ class _TrimWaveformState extends State<TrimWaveform> {
             }
           },
           onHorizontalDragEnd: (_) {
-            _draggingIndex = null;
+            setState(() => _draggingIndex = null);
             _draggingPlayhead = false;
           },
           child: _wave(colors, totalWidth),
         );
       },
     );
+  }
+
+  Set<double> _timesThatFit(
+    double width,
+    TextStyle style,
+    String Function(double) clock,
+  ) {
+    (double, double) span(double point) {
+      final painter = TextPainter(
+        text: TextSpan(text: clock(point), style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final half = painter.width / 2;
+      painter.dispose();
+      final centre =
+          (_fullToLocal(point, width) - _timeWidth / 2).clamp(
+            0.0,
+            width - _timeWidth,
+          ) +
+          _timeWidth / 2;
+      return (centre - half, centre + half);
+    }
+
+    final dragged = _draggingIndex;
+    final held = dragged == null ? null : _sorted.elementAtOrNull(dragged);
+    final taken = <double, (double, double)>{};
+    for (final point in [?held, ..._sorted.where((p) => p != held)]) {
+      final (left, right) = span(point);
+      final fits = taken.values.every(
+        (t) => right + _timeGap <= t.$1 || left >= t.$2 + _timeGap,
+      );
+      if (fits) taken[point] = (left, right);
+    }
+    return taken.keys.toSet();
   }
 
   Widget _wave(AppColorSet colors, double width) {
@@ -213,6 +249,12 @@ class _TrimWaveformState extends State<TrimWaveform> {
     final peaks = peaksForWidth(widget.bars, width);
     String clock(double fraction) =>
         formatClock(widget.totalDuration * fraction);
+    final timeStyle = text.bodySmall!.copyWith(
+      color: colors.foreground,
+      fontWeight: FontWeight.w600,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final timed = _timesThatFit(width, timeStyle, clock);
     Widget over(double fraction, double itemWidth, Widget child) =>
         PositionedDirectional(
           start: _fullToLocal(fraction, width) - itemWidth / 2,
@@ -254,26 +296,23 @@ class _TrimWaveformState extends State<TrimWaveform> {
                 ),
               ),
           for (final point in sorted) ...[
-            PositionedDirectional(
-              start: (_fullToLocal(point, width) - _timeWidth / 2).clamp(
-                0.0,
-                width - _timeWidth,
-              ),
-              width: _timeWidth,
-              top: 0,
-              height: _labelHeight,
-              child: ExcludeSemantics(
-                child: Text(
-                  clock(point),
-                  textAlign: TextAlign.center,
-                  style: text.bodySmall!.copyWith(
-                    color: colors.foreground,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+            if (timed.contains(point))
+              PositionedDirectional(
+                start: (_fullToLocal(point, width) - _timeWidth / 2).clamp(
+                  0.0,
+                  width - _timeWidth,
+                ),
+                width: _timeWidth,
+                top: 0,
+                height: _labelHeight,
+                child: ExcludeSemantics(
+                  child: Text(
+                    clock(point),
+                    textAlign: TextAlign.center,
+                    style: timeStyle,
                   ),
                 ),
               ),
-            ),
             over(
               point,
               _areaWidth,
