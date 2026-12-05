@@ -274,9 +274,10 @@ Path: @/lib/features/recording/presentation
   is the one screen where the description gate can reject several items at
   once, hence the per-entry inline error rather than a single banner.
 - The `_canEditRecording` getter on the detail screen is the single
-  client-side authorization chokepoint for the recording. It gates the
-  "⋮" popup menu (split/trim, export, replace, move, classify, cleaning
-  flag, delete), switches off the two buttons under the player
+  client-side authorization chokepoint for the recording. The "⋮" menu
+  is shown to everyone: whoever may edit finds Classificar, Baixar o áudio,
+  Trocar o áudio (not on the web), Marcar/Desmarcar limpeza and Excluir,
+  anyone else Baixar o áudio only. It also switches off the two buttons under the player
   (`RecordingEditButtons`, shown to everyone) and is passed as `canEdit:`
   to `RecordingNeedsBlock`, which switches off its editing buttons when it
   is false. The getter is now a thin delegate to the pure policy
