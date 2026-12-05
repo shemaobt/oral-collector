@@ -13,8 +13,6 @@ import 'save_recording_notifier.dart';
 import 'what_about_step.dart';
 import 'who_told_step.dart';
 
-const _twoColumns = 720.0;
-
 class SaveRecordingWebPage extends ConsumerWidget {
   const SaveRecordingWebPage({
     super.key,
@@ -39,70 +37,6 @@ class SaveRecordingWebPage extends ConsumerWidget {
     final canSave = ref.watch(
       saveRecordingProvider(target).select((s) => s.canSave),
     );
-    final first = ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 560),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 22,
-        children: [
-          Text(l10n.saveForm_whoTold, style: text.displayMedium),
-          WhoToldChoices(target: target, onChosen: () {}),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.recording_description,
-                  style: text.bodySmall?.copyWith(fontSize: 13),
-                ),
-              ),
-              Text(
-                l10n.saveForm_descriptionHint(minDescriptionGraphemes),
-                style: text.bodySmall?.copyWith(fontSize: 13, color: secondary),
-              ),
-            ],
-          ),
-          DescriptionField(target: target, minLines: 4),
-        ],
-      ),
-    );
-    final second = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 18,
-      children: [
-        SectionHeader(title: l10n.saveForm_theRecording),
-        RecordingPlayerControls(recordingId: target.filePath),
-        Text(
-          l10n.saveForm_recordedWhen(recordedWhen),
-          style: text.bodySmall?.copyWith(color: secondary),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              AppButton(
-                label: l10n.saveForm_saveAndSend,
-                sign: Sign.up,
-                onPressed: canSave ? onSend : null,
-              ),
-              Text(
-                l10n.saveForm_sendsToProject,
-                textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(color: secondary),
-              ),
-              SizedBox(
-                height: 48,
-                child: AppWordButton(
-                  label: l10n.common_discard,
-                  onPressed: onDiscard,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(32, 0, 32, 32),
       child: Column(
@@ -112,22 +46,85 @@ class SaveRecordingWebPage extends ConsumerWidget {
             height: 48,
             child: Align(alignment: Alignment.centerRight, child: later),
           ),
-          LayoutBuilder(
-            builder: (context, constraints) =>
-                constraints.maxWidth < _twoColumns
-                ? Column(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 48,
+            children: [
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 48,
-                    children: [first, second],
-                  )
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 48,
+                    spacing: 22,
                     children: [
-                      Flexible(child: first),
-                      SizedBox(width: 340, child: second),
+                      Text(l10n.saveForm_whoTold, style: text.displayMedium),
+                      WhoToldChoices(target: target, onChosen: () {}),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.recording_description,
+                              style: text.bodySmall?.copyWith(fontSize: 13),
+                            ),
+                          ),
+                          Text(
+                            l10n.saveForm_descriptionHint(
+                              minDescriptionGraphemes,
+                            ),
+                            style: text.bodySmall?.copyWith(
+                              fontSize: 13,
+                              color: secondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      DescriptionField(target: target, minLines: 4),
                     ],
                   ),
+                ),
+              ),
+              SizedBox(
+                width: 340,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 18,
+                  children: [
+                    SectionHeader(title: l10n.saveForm_theRecording),
+                    RecordingPlayerControls(recordingId: target.filePath),
+                    Text(
+                      l10n.saveForm_recordedWhen(recordedWhen),
+                      style: text.bodySmall?.copyWith(color: secondary),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 10,
+                        children: [
+                          AppButton(
+                            label: l10n.saveForm_saveAndSend,
+                            sign: Sign.up,
+                            onPressed: canSave ? onSend : null,
+                          ),
+                          Text(
+                            l10n.saveForm_sendsToProject,
+                            textAlign: TextAlign.center,
+                            style: text.bodySmall?.copyWith(color: secondary),
+                          ),
+                          SizedBox(
+                            height: 48,
+                            child: AppWordButton(
+                              label: l10n.common_discard,
+                              onPressed: onDiscard,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
