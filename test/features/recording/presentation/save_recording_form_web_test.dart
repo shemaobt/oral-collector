@@ -25,6 +25,9 @@ import 'package:oral_collector/features/recording/data/repositories/recording_se
 import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
+import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -66,9 +69,10 @@ class _IdleSync extends SyncNotifier {
   Future<void> processQueue() async {}
 }
 
-class _Server implements DirectRecordingUploader {
+class _Server implements DirectRecordingUploader, RecordingApiRepository {
   final sent = <DirectUploadMetadata>[];
   final bytes = <List<int>>[];
+  final held = <ServerRecording>[];
   bool titleTaken = false;
   int lostAnswers = 0;
   int cutShort = 0;
@@ -83,10 +87,13 @@ class _Server implements DirectRecordingUploader {
   }) async {
     sent.add(meta);
     bytes.add(await source.readRange(0, source.length));
-    if (titleTaken) {
+    if (titleTaken || held.any((r) => r.title == meta.title)) {
       throw const ConflictException(code: kDuplicateRecordingTitleCode);
     }
-    if (lostAnswers-- > 0) throw Exception('answer lost');
+    if (lostAnswers-- > 0) {
+      held.add(_onServer(meta.title!, meta));
+      throw Exception('answer lost');
+    }
     if (cutShort-- > 0) {
       await local.upsertRecording(
         LocalRecordingsCompanion.insert(
@@ -106,6 +113,46 @@ class _Server implements DirectRecordingUploader {
     }
     return 'srv-1';
   }
+
+  void colleagueHolds(String title, DirectUploadMetadata like) =>
+      held.add(_onServer(title, like, userId: 'colleague', id: 'srv-other'));
+
+  ServerRecording _onServer(
+    String title,
+    DirectUploadMetadata meta, {
+    String? userId,
+    String id = 'srv-1',
+  }) => ServerRecording(
+    id: id,
+    projectId: meta.projectId,
+    genreId: meta.genreId,
+    userId: userId ?? meta.userId,
+    title: title,
+    durationSeconds: meta.durationSeconds,
+    fileSizeBytes: meta.fileSizeBytes,
+    format: meta.format,
+    uploadStatus: 'uploaded',
+    cleaningStatus: 'none',
+    recordedAt: meta.recordedAt,
+  );
+
+  @override
+  Future<List<ServerRecording>> listRecordings(
+    String projectId, {
+    int offset = 0,
+    int limit = 50,
+    String? title,
+    String? uploadStatus,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async => [
+    for (final r in held)
+      if (r.title == title) r,
+  ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 final _iraci = Storyteller(
@@ -115,6 +162,17 @@ final _iraci = Storyteller(
   sex: StorytellerSex.female,
   externalAcceptanceConfirmed: true,
   createdAt: DateTime(2026),
+);
+
+final _like = DirectUploadMetadata(
+  projectId: _projectId,
+  genreId: 'g',
+  subcategoryId: '',
+  title: '',
+  durationSeconds: 1,
+  fileSizeBytes: 1,
+  format: 'webm',
+  recordedAt: DateTime(2000),
 );
 
 void main() {
@@ -128,6 +186,24 @@ void main() {
 
   setUpAll(initializeDateFormatting);
 
+  ProviderContainer reopened() {
+    final opened = ProviderContainer(
+      overrides: [
+        isWebPlatformProvider.overrideWith((_) => true),
+        appDatabaseProvider.overrideWithValue(db),
+        authNotifierProvider.overrideWith(_SignedIn.new),
+        projectNotifierProvider.overrideWith(_ActiveProject.new),
+        syncNotifierProvider.overrideWith(_IdleSync.new),
+        directRecordingUploaderProvider.overrideWithValue(server),
+        recordingApiRepositoryProvider.overrideWithValue(server),
+        recentStorytellersProvider.overrideWith((_) async => [_iraci]),
+        audioPathResolverProvider.overrideWithValue((_) async => null),
+      ],
+    );
+    server.local = opened.read(localRecordingRepositoryProvider);
+    return opened;
+  }
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     docs = Directory.systemTemp.createTempSync('eng3140_');
@@ -139,19 +215,7 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = RecordingSessionRepository(db);
     server = _Server();
-    container = ProviderContainer(
-      overrides: [
-        isWebPlatformProvider.overrideWith((_) => true),
-        appDatabaseProvider.overrideWithValue(db),
-        authNotifierProvider.overrideWith(_SignedIn.new),
-        projectNotifierProvider.overrideWith(_ActiveProject.new),
-        syncNotifierProvider.overrideWith(_IdleSync.new),
-        directRecordingUploaderProvider.overrideWithValue(server),
-        recentStorytellersProvider.overrideWith((_) async => [_iraci]),
-        audioPathResolverProvider.overrideWithValue((_) async => null),
-      ],
-    );
-    server.local = container.read(localRecordingRepositoryProvider);
+    container = reopened();
   });
 
   tearDown(() async {
@@ -246,7 +310,22 @@ void main() {
     expect(unsaved(), isNot(contains('sess-1')));
   });
 
-  test('3 — a title taken on the server loses nothing and can be sent '
+  test('3 — a name a colleague took is sent again with the seconds the '
+      'recording started at, and then with the seconds of the clock', () async {
+    final notifier = filled(await stopped());
+    server.colleagueHolds('23 nov, 14:32', _like);
+    server.colleagueHolds('23 nov, 14:32:00', _like);
+
+    await notifier.save(locale: 'pt');
+
+    final [first, second, third] = [for (final m in server.sent) m.title];
+    expect([first, second], ['23 nov, 14:32', '23 nov, 14:32:00']);
+    expect(third, matches(RegExp(r'^23 nov, 14:32:\d\d$')));
+    expect(third, isNot(second));
+    expect((await savedRows()).single.title, third);
+  });
+
+  test('3 — after three refusals nothing is lost and it can be sent '
       'again', () async {
     final result = await stopped();
     final notifier = filled(result);
@@ -257,6 +336,7 @@ void main() {
       throwsA(predicate(isDuplicateRecordingTitle)),
     );
 
+    expect(server.sent, hasLength(3));
     expect(await savedRows(), isEmpty);
     expect(File(result.filePath).existsSync(), isTrue);
     final state = container.read(saveRecordingProvider(result));
@@ -267,8 +347,21 @@ void main() {
 
     server.titleTaken = false;
     await notifier.save(locale: 'pt');
-    expect(server.sent, hasLength(2));
+    expect(server.sent, hasLength(4));
     expect((await savedRows()).single.uploadStatus, 'uploaded');
+  });
+
+  test('a tap after an error first finds what the last tap created, and '
+      'counts it as sent', () async {
+    final notifier = filled(await stopped());
+    server.lostAnswers = 1;
+
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    await notifier.save(locale: 'pt');
+
+    expect(server.sent, hasLength(1));
+    final row = (await savedRows()).single;
+    expect([row.serverId, row.uploadStatus], ['srv-1', 'uploaded']);
   });
 
   test('a send whose answer was lost is sent again, even from a reopened '
@@ -278,14 +371,16 @@ void main() {
     server.lostAnswers = 1;
 
     await expectLater(filled(result).save(locale: 'pt'), throwsException);
-    container.invalidate(saveRecordingProvider(result));
-    await Future<void>.delayed(const Duration(milliseconds: 5));
+    container.dispose();
+    container = reopened();
     await filled(result).save(locale: 'pt');
 
     final [first, second] = server.sent;
     expect(first.recordedAt, DateTime(2026, 11, 23, 14, 32));
     expect(second.recordedAt, first.recordedAt);
     expect(second.title, first.title);
+    final row = (await savedRows()).single;
+    expect([row.serverId, row.uploadStatus], ['srv-1', 'uploaded']);
   });
 
   test('a large send cut short is sent again under the same name, and '
@@ -445,8 +540,8 @@ void main() {
       );
     });
 
-    testWidgets('3 — a title taken on the server keeps the page filled and '
-        'says so', (tester) async {
+    testWidgets('3 — after three refusals of its name the page stays filled '
+        'and says so', (tester) async {
       final result = await openPage(tester);
       server.titleTaken = true;
       await tap(tester, 'Dona Iraci');
@@ -454,6 +549,7 @@ void main() {
 
       await tap(tester, 'Salvar e enviar');
 
+      expect(server.sent, hasLength(3));
       expect(
         find.text('Já existe uma gravação com esse nome. Escolha outro.'),
         findsOneWidget,
