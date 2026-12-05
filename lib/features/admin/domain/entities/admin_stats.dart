@@ -25,6 +25,4 @@ class AdminStats {
       activeUsers: readIntOrNull(json, 'active_users') ?? 0,
     );
   }
-
-  double get totalHours => totalDurationSeconds / 3600;
 }
