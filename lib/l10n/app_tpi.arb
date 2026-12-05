@@ -1132,6 +1132,8 @@
   "import_done": "Pinis",
   "import_withoutGenre": "Sapos i no gat kain, audio i go insait olsem «I no makim kain yet».",
   "import_sameForAll": "Wankain kain na man i stori long olgeta",
+  "sendState_queued": "I wet long lain",
+  "import_keepTabOpen": "No ken pasim tab taim em i salim.",
   "recording_resumePromptTitle": "Statim gen aplotim i no pinis",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) i no pinis long aplotim. Em bai go het long ples em i bin stop.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) i no pinis long aplotim. Makim gen wankain fail bilong go het.",

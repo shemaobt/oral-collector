@@ -195,7 +195,7 @@ class _Repo extends LocalRecordingRepository {
 class _Uploader extends Fake implements DirectRecordingUploader {
   _Uploader({this.hold, this.failsOnce});
 
-  final Future<void>? hold;
+  final Map<String, Future<void>>? hold;
   String? failsOnce;
   final sent = <DirectUploadMetadata>[];
 
@@ -207,7 +207,7 @@ class _Uploader extends Fake implements DirectRecordingUploader {
     void Function()? onDetailsNotSaved,
   }) async {
     onProgress?.call(0, source.length);
-    await hold;
+    await hold?[meta.title];
     if (meta.title == failsOnce) {
       failsOnce = null;
       throw Exception('refused');
@@ -604,7 +604,7 @@ void main() {
     Future<_Uploader> dropOnWeb(
       WidgetTester tester,
       int count, {
-      Future<void>? hold,
+      Map<String, Future<void>>? hold,
       String? failsOnce,
       ProjectStorytellersNotifier Function()? tellers,
       bool online = false,
@@ -1155,44 +1155,52 @@ void main() {
       }, hasLength(1));
     });
 
-    testWidgets('while sending, the list holds still and shows how far it is', (
+    testWidgets('while sending, each file says how it stands, one at a time', (
       tester,
     ) async {
-      final hold = Completer<void>();
-      final uploader = await dropOnWeb(tester, 2, hold: hold.future);
+      final first = Completer<void>();
+      final second = Completer<void>();
+      final uploader = await dropOnWeb(
+        tester,
+        2,
+        hold: {'relato-aldeia': first.future, 'cantiga': second.future},
+      );
       await describe(tester, 0);
       await describe(tester, 1);
       await send(tester, 2);
       await tester.pump();
 
-      expect(find.textContaining('0 / 2'), findsOneWidget);
-      for (final control in [
-        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
-        find.text(l10nEn.import_chooseFiles),
-      ]) {
-        await tester.ensureVisible(control);
-        await tester.tap(control, warnIfMissed: false);
-        await tester.pump();
-      }
-      expect(find.text('cantiga'), findsOneWidget);
-      expect(find.text(l10nEn.import_pickFailed), findsNothing);
-      for (final control in [
-        find.text(l10nEn.import_sameForAll),
-        for (var i = 0; i < 3; i++) find.text(l10nEn.import_chooseLater).at(i),
-      ]) {
-        await tester.ensureVisible(control);
-        await tester.tap(control, warnIfMissed: false);
-        await tester.pumpAndSettle(Durations.short1);
-        expect(find.bySemanticsLabel(l10nEn.common_close), findsNothing);
-      }
+      final sending = find.text(l10nEn.sendState_sendingPercent(0));
+      final queued = find.text(l10nEn.sendState_queued);
+      expect([sending, queued], everyElement(findsOneWidget));
       expect(
-        tester
-            .widgetList<TextField>(find.byType(TextField))
-            .map((f) => f.enabled),
-        everyElement(isFalse),
+        tester.getTopLeft(queued).dy,
+        greaterThan(tester.getTopLeft(sending).dy),
       );
+      expect(find.text(l10nEn.import_keepTabOpen), findsOneWidget);
+      expect(find.textContaining(' / '), findsNothing);
+      for (final control in [
+        find.byType(TextField),
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+        find.text(l10nEn.import_sameForAll),
+      ]) {
+        expect(control, findsNothing);
+      }
+      final choose = find.text(l10nEn.import_chooseFiles);
+      await tester.ensureVisible(choose);
+      await tester.tap(choose, warnIfMissed: false);
+      await tester.pump();
+      expect(find.text(l10nEn.import_pickFailed), findsNothing);
+      expect(find.text('cantiga'), findsOneWidget);
 
-      hold.complete();
+      first.complete();
+      await pumpUntil(tester, () => uploader.sent.length == 1);
+      await tester.pump();
+      expect(find.bySemanticsLabel(l10nEn.sendState_sent), findsOneWidget);
+      expect(sending, findsOneWidget);
+      expect(queued, findsNothing);
+
+      second.complete();
       await waitFor(tester, 'list');
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
     });

@@ -1767,6 +1767,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_sameForAll => 'Same genre and storyteller for all';
 
   @override
+  String get sendState_queued => 'Queued';
+
+  @override
+  String get import_keepTabOpen => 'Don\'t close the tab while sending.';
+
+  @override
   String get moveCategory_title => 'Move Category';
 
   @override

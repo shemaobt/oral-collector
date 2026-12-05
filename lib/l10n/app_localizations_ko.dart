@@ -1698,6 +1698,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_sameForAll => '모두 같은 장르와 이야기한 사람';
 
   @override
+  String get sendState_queued => '대기 중';
+
+  @override
+  String get import_keepTabOpen => '보내는 동안 탭을 닫지 마세요.';
+
+  @override
   String get moveCategory_title => '분류 이동';
 
   @override

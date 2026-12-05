@@ -1754,6 +1754,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_sameForAll => 'Wankain kain na man i stori long olgeta';
 
   @override
+  String get sendState_queued => 'I wet long lain';
+
+  @override
+  String get import_keepTabOpen => 'No ken pasim tab taim em i salim.';
+
+  @override
   String get moveCategory_title => 'Muvim Kategori';
 
   @override

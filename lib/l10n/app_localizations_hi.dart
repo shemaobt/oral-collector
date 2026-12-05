@@ -1768,6 +1768,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_sameForAll => 'सभी के लिए वही शैली और कथावाचक';
 
   @override
+  String get sendState_queued => 'कतार में';
+
+  @override
+  String get import_keepTabOpen => 'भेजते समय टैब बंद न करें।';
+
+  @override
   String get moveCategory_title => 'श्रेणी बदलें';
 
   @override

@@ -55,6 +55,7 @@ void main() {
     ('uploading', 42, 'Sending 42%', AppColors.light.deep),
     ('web_uploading', null, 'Sending', AppColors.light.deep),
     ('local', null, 'On the device', AppColors.light.secondary),
+    ('queued', null, 'Queued', AppColors.light.secondary),
     ('something_new', 42, 'On the device', AppColors.light.secondary),
   ]) {
     testWidgets('$status is the word "$word" at 13/600, no sign', (
@@ -155,7 +156,7 @@ void main() {
   group('under width pressure at 2.0x in 80 wide', () {
     for (final compact in [true, false]) {
       for (final locale in const [Locale('en'), Locale('ar')]) {
-        for (final status in ['uploading', 'local', 'failed']) {
+        for (final status in ['uploading', 'local', 'queued', 'failed']) {
           testWidgets('$status, compact $compact, $locale', (tester) async {
             await _pump(
               tester,

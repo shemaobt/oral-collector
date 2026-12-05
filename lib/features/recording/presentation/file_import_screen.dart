@@ -70,7 +70,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   final List<FileImportEntry> _entries = [];
   bool _isAnalyzing = false;
   bool _isSaving = false;
-  SendProgress? _progress;
+  int _percent = 0;
   int _readingCount = 0;
   bool _picking = false;
 
@@ -454,16 +454,12 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   void _setSaving(bool saving) {
     _isSaving = saving;
-    _showProgress(saving ? 0 : null);
+    _showProgress(0);
   }
 
-  void _showProgress(int? sent, [int total = 0]) {
+  void _showProgress(int sent, [int total = 0]) {
     if (!mounted) return;
-    setState(() {
-      _progress = sent == null
-          ? null
-          : (done: _completedEntryIds.length, sent: sent, total: total);
-    });
+    setState(() => _percent = total > 0 ? sent * 100 ~/ total : 0);
   }
 
   Future<void> Function() _saveRun() {
@@ -677,7 +673,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       onChoose: _pickFile,
       onSend: _onSavePressed,
       sending: _isSaving,
-      progress: _progress,
+      percent: _percent,
     );
   }
 
