@@ -126,7 +126,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     await _onStorytellerChanged(picked);
   }
 
-  Future<void> _openEditDetails() async {
+  Future<void> _openEditDetails({bool forDescription = false}) async {
     final recording = _state.recording;
     if (recording == null) return;
     final tried = <PendingMetadataField>{};
@@ -134,6 +134,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       context,
       initialTitle: recording.title ?? '',
       initialDescription: recording.description ?? '',
+      forDescription: forDescription,
       onSave: (details) => _notifier.saveDetails(
         recording,
         title: details.title,
@@ -684,8 +685,10 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
 
   Future<void> _onNeed(RecordingNeedAction action) => switch (action) {
     RecordingNeedAction.rename ||
-    RecordingNeedAction.writeDescription ||
     RecordingNeedAction.editAgain => _openEditDetails(),
+    RecordingNeedAction.writeDescription => _openEditDetails(
+      forDescription: true,
+    ),
     RecordingNeedAction.retry => _retryUpload(),
     RecordingNeedAction.delete => _deleteRecording(),
     RecordingNeedAction.removeSecondary => _clearSecondaryClassification(),
