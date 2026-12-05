@@ -3200,34 +3200,58 @@ abstract class AppLocalizations {
   /// **'Only for platform administrators.'**
   String get admin_accessRequired;
 
+  /// No description provided for @admin_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. The numbers return when it is back.'**
+  String get admin_offline;
+
+  /// No description provided for @admin_statsNotLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the numbers. Pull to try again.'**
+  String get admin_statsNotLoaded;
+
+  /// No description provided for @admin_projectsNotLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the projects. Pull to try again.'**
+  String get admin_projectsNotLoaded;
+
+  /// No description provided for @admin_cleaningNotLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the cleaning queue. Pull to try again.'**
+  String get admin_cleaningNotLoaded;
+
   /// No description provided for @admin_totalProjects.
   ///
   /// In en, this message translates to:
-  /// **'Total Projects'**
+  /// **'projects'**
   String get admin_totalProjects;
 
   /// No description provided for @admin_languages.
   ///
   /// In en, this message translates to:
-  /// **'Languages'**
+  /// **'languages'**
   String get admin_languages;
 
   /// No description provided for @admin_recordings.
   ///
   /// In en, this message translates to:
-  /// **'Recordings'**
+  /// **'recordings'**
   String get admin_recordings;
 
   /// No description provided for @admin_totalHours.
   ///
   /// In en, this message translates to:
-  /// **'Total Hours'**
+  /// **'recorded in total'**
   String get admin_totalHours;
 
   /// No description provided for @admin_activeUsers.
   ///
   /// In en, this message translates to:
-  /// **'Active Users'**
+  /// **'active people'**
   String get admin_activeUsers;
 
   /// No description provided for @admin_projectName.

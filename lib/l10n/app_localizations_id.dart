@@ -1991,19 +1991,35 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_accessRequired => 'Hanya untuk administrator platform.';
 
   @override
-  String get admin_totalProjects => 'Total Proyek';
+  String get admin_offline =>
+      'Tidak ada internet. Angka muncul lagi saat internet kembali.';
 
   @override
-  String get admin_languages => 'Bahasa';
+  String get admin_statsNotLoaded =>
+      'Angka tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.';
 
   @override
-  String get admin_recordings => 'Rekaman';
+  String get admin_projectsNotLoaded =>
+      'Proyek tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.';
 
   @override
-  String get admin_totalHours => 'Total Jam';
+  String get admin_cleaningNotLoaded =>
+      'Antrean pembersihan tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.';
 
   @override
-  String get admin_activeUsers => 'Pengguna Aktif';
+  String get admin_totalProjects => 'proyek';
+
+  @override
+  String get admin_languages => 'bahasa';
+
+  @override
+  String get admin_recordings => 'rekaman';
+
+  @override
+  String get admin_totalHours => 'total terekam';
+
+  @override
+  String get admin_activeUsers => 'orang aktif';
 
   @override
   String get admin_projectName => 'Nama';

@@ -2020,19 +2020,35 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_accessRequired => 'Só para quem administra a plataforma.';
 
   @override
-  String get admin_totalProjects => 'Total de Projetos';
+  String get admin_offline =>
+      'Sem internet. Os números voltam quando a internet voltar.';
 
   @override
-  String get admin_languages => 'Idiomas';
+  String get admin_statsNotLoaded =>
+      'Não deu para carregar os números. Puxe para tentar de novo.';
 
   @override
-  String get admin_recordings => 'Gravações';
+  String get admin_projectsNotLoaded =>
+      'Não deu para carregar os projetos. Puxe para tentar de novo.';
 
   @override
-  String get admin_totalHours => 'Total de Horas';
+  String get admin_cleaningNotLoaded =>
+      'Não deu para carregar a fila de limpeza. Puxe para tentar de novo.';
 
   @override
-  String get admin_activeUsers => 'Usuários Ativos';
+  String get admin_totalProjects => 'projetos';
+
+  @override
+  String get admin_languages => 'idiomas';
+
+  @override
+  String get admin_recordings => 'gravações';
+
+  @override
+  String get admin_totalHours => 'gravados ao todo';
+
+  @override
+  String get admin_activeUsers => 'pessoas ativas';
 
   @override
   String get admin_projectName => 'Nome';

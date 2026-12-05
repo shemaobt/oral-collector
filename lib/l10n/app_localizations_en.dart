@@ -2010,19 +2010,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_accessRequired => 'Only for platform administrators.';
 
   @override
-  String get admin_totalProjects => 'Total Projects';
+  String get admin_offline =>
+      'No internet. The numbers return when it is back.';
 
   @override
-  String get admin_languages => 'Languages';
+  String get admin_statsNotLoaded =>
+      'Couldn\'t load the numbers. Pull to try again.';
 
   @override
-  String get admin_recordings => 'Recordings';
+  String get admin_projectsNotLoaded =>
+      'Couldn\'t load the projects. Pull to try again.';
 
   @override
-  String get admin_totalHours => 'Total Hours';
+  String get admin_cleaningNotLoaded =>
+      'Couldn\'t load the cleaning queue. Pull to try again.';
 
   @override
-  String get admin_activeUsers => 'Active Users';
+  String get admin_totalProjects => 'projects';
+
+  @override
+  String get admin_languages => 'languages';
+
+  @override
+  String get admin_recordings => 'recordings';
+
+  @override
+  String get admin_totalHours => 'recorded in total';
+
+  @override
+  String get admin_activeUsers => 'active people';
 
   @override
   String get admin_projectName => 'Name';

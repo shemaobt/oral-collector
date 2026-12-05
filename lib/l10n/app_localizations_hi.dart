@@ -2012,19 +2012,35 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_accessRequired => 'केवल प्लेटफ़ॉर्म एडमिन के लिए।';
 
   @override
-  String get admin_totalProjects => 'कुल प्रोजेक्ट्स';
+  String get admin_offline =>
+      'इंटरनेट नहीं है। इंटरनेट लौटने पर आँकड़े लौट आएँगे।';
+
+  @override
+  String get admin_statsNotLoaded =>
+      'आँकड़े लोड नहीं हो सके। दोबारा कोशिश करने के लिए नीचे खींचें।';
+
+  @override
+  String get admin_projectsNotLoaded =>
+      'प्रोजेक्ट लोड नहीं हो सके। दोबारा कोशिश करने के लिए नीचे खींचें।';
+
+  @override
+  String get admin_cleaningNotLoaded =>
+      'सफ़ाई की कतार लोड नहीं हो सकी। दोबारा कोशिश करने के लिए नीचे खींचें।';
+
+  @override
+  String get admin_totalProjects => 'प्रोजेक्ट';
 
   @override
   String get admin_languages => 'भाषाएँ';
 
   @override
-  String get admin_recordings => 'रिकॉर्डिंग्स';
+  String get admin_recordings => 'रिकॉर्डिंग';
 
   @override
-  String get admin_totalHours => 'कुल घंटे';
+  String get admin_totalHours => 'कुल रिकॉर्ड किया गया';
 
   @override
-  String get admin_activeUsers => 'सक्रिय उपयोगकर्ता';
+  String get admin_activeUsers => 'सक्रिय लोग';
 
   @override
   String get admin_projectName => 'नाम';

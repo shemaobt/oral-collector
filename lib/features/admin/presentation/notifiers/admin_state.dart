@@ -3,6 +3,8 @@ import '../../../project/domain/entities/project.dart';
 import '../../../recording/domain/entities/recording.dart';
 import '../../domain/entities/admin_stats.dart';
 
+enum AdminPart { stats, projects, cleaningQueue }
+
 class AdminState {
   final AdminStats? stats;
   final List<Project> projects;
@@ -10,6 +12,7 @@ class AdminState {
   final List<Recording> cleaningQueue;
   final bool isLoading;
   final Object? error;
+  final Set<AdminPart> failedParts;
 
   const AdminState({
     this.stats,
@@ -18,6 +21,7 @@ class AdminState {
     this.cleaningQueue = const [],
     this.isLoading = false,
     this.error,
+    this.failedParts = const {},
   });
 
   AdminState copyWith({
@@ -36,6 +40,7 @@ class AdminState {
       cleaningQueue: cleaningQueue ?? this.cleaningQueue,
       isLoading: isLoading ?? this.isLoading,
       error: clearError ? null : (error ?? this.error),
+      failedParts: failedParts,
     );
   }
 }

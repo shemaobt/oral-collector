@@ -1994,19 +1994,35 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_accessRequired => 'Bilong ol admin bilong platfom tasol.';
 
   @override
-  String get admin_totalProjects => 'Olgeta Projek';
+  String get admin_offline =>
+      'Nogat internet. Ol namba bai kam bek taim internet i kam bek.';
 
   @override
-  String get admin_languages => 'Ol Tokples';
+  String get admin_statsNotLoaded =>
+      'I no inap lodim ol namba. Pulim i go daun na traim gen.';
 
   @override
-  String get admin_recordings => 'Ol Rekoding';
+  String get admin_projectsNotLoaded =>
+      'I no inap lodim ol projek. Pulim i go daun na traim gen.';
 
   @override
-  String get admin_totalHours => 'Olgeta Aua';
+  String get admin_cleaningNotLoaded =>
+      'I no inap lodim lain bilong klining. Pulim i go daun na traim gen.';
 
   @override
-  String get admin_activeUsers => 'Ol Aktiv Yusa';
+  String get admin_totalProjects => 'ol projek';
+
+  @override
+  String get admin_languages => 'ol tokples';
+
+  @override
+  String get admin_recordings => 'ol rekoding';
+
+  @override
+  String get admin_totalHours => 'rekodim olgeta';
+
+  @override
+  String get admin_activeUsers => 'ol aktiv manmeri';
 
   @override
   String get admin_projectName => 'Nem';

@@ -1,46 +1,216 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/admin/data/providers.dart';
+import 'package:oral_collector/features/admin/domain/entities/admin_stats.dart';
 import 'package:oral_collector/features/admin/presentation/admin_dashboard_screen.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/cleaning_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/overview_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/projects_section.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/clay_bar.dart';
+import 'package:oral_collector/shared/widgets/updating_line.dart';
 
 import '../../../support/admin_data.dart';
 import '../../../support/router_app.dart';
 import '../../../support/text_scale.dart';
 
+const _offline = 'No internet. The numbers return when it is back.';
+
+class _OfflineSync extends OnlineSync {
+  @override
+  SyncState build() => const SyncState(connectivityKnown: true);
+
+  void reconnect() => state = state.copyWith(isOnline: true);
+  void disconnect() => state = state.copyWith(isOnline: false);
+}
+
+Future<void> _open(
+  WidgetTester tester,
+  FakeAdminData data, {
+  SyncNotifier Function() sync = OnlineSync.new,
+}) async {
+  tester.view.physicalSize = kPhoneSize;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authNotifierProvider.overrideWith(PlatformAdmin.new),
+        syncNotifierProvider.overrideWith(sync),
+        adminRepositoryProvider.overrideWithValue(data),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.lightTheme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const AdminDashboardScreen(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pull(WidgetTester tester) async {
+  await tester.fling(find.byType(OverviewSection), const Offset(0, 400), 1000);
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('each part that did not load is said in its own sentence', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      FakeAdminData(failing: {#stats, #projects, #cleaning, #genres}),
+    );
+
+    final said = <String>[];
+    while (find.textContaining('Pull to try again').evaluate().isNotEmpty) {
+      final notice = find.textContaining('Pull to try again');
+      said.add(tester.widget<Text>(notice).data!);
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+    }
+
+    expect(
+      said,
+      unorderedEquals([
+        "Couldn't load the numbers. Pull to try again.",
+        "Couldn't load the projects. Pull to try again.",
+        "Couldn't load the cleaning queue. Pull to try again.",
+      ]),
+    );
+
+    await _pull(tester);
+    expect(find.textContaining('Pull to try again'), findsOneWidget);
+  });
+
+  testWidgets('the overview shows still shapes until the numbers come, then '
+      'all five in two columns', (tester) async {
+    final data = FakeAdminData(
+      stats: const AdminStats(
+        totalProjects: 4,
+        totalLanguages: 3,
+        totalRecordings: 226,
+        totalDurationSeconds: 17 * 3600 + 45 * 60,
+        activeUsers: 18,
+      ),
+    )..hold = Completer<void>();
+    await _open(tester, data);
+
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    expect(find.byType(ClayBar), findsNWidgets(8));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('Loading'), findsNothing);
+    Rect block(String heard) => tester.getRect(find.bySemanticsLabel(heard));
+    final projects = block('4 projects');
+    final languages = block('3 languages');
+    final recordings = block('226 recordings');
+    final users = block('18 active people');
+    final hours = block('17 hours and 45 minutes recorded in total');
+    expect(languages.top, projects.top);
+    expect(languages.left, projects.right + 12);
+    expect(recordings.top, projects.bottom + 12);
+    expect(users.top, recordings.top);
+    expect(hours.top, recordings.bottom + 12);
+    expect(hours.left, projects.left);
+    expect(hours.right, languages.right);
+  });
+
+  testWidgets('totals the server does not send read zero', (tester) async {
+    await _open(tester, FakeAdminData());
+
+    expect(find.bySemanticsLabel('0 recordings'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('0 minutes recorded in total'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a pull keeps the numbers and shows the thin line, not a '
+      'circle', (tester) async {
+    final data = FakeAdminData();
+    await _open(tester, data);
+    UpdatingLine line() => tester.widget(find.byType(UpdatingLine));
+    expect(line().checking, isFalse);
+
+    data.hold = Completer<void>();
+    await tester.fling(
+      find.byType(OverviewSection),
+      const Offset(0, 400),
+      1000,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(data.asked.where((part) => part == #stats), hasLength(2));
+    expect(line().checking, isTrue);
+    expect(find.byType(RefreshProgressIndicator), findsNothing);
+    expect(find.text('projects'), findsOneWidget);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(line().checking, isFalse);
+  });
+
+  testWidgets('with no internet a band says so and nothing is asked, until '
+      'the internet is back', (tester) async {
+    final failing = <Symbol>{};
+    final data = FakeAdminData(failing: failing);
+    final sync = _OfflineSync();
+    await _open(tester, data, sync: () => sync);
+
+    expect(find.text(_offline), findsOneWidget);
+    expect(find.bySemanticsLabel('0 projects'), findsNothing);
+    await _pull(tester);
+    expect(data.asked, isEmpty);
+
+    sync.reconnect();
+    await tester.pumpAndSettle();
+    expect(find.text(_offline), findsNothing);
+    expect(data.asked, contains(#stats));
+
+    data.asked.clear();
+    data.hold = Completer<void>();
+    await tester.fling(
+      find.byType(OverviewSection),
+      const Offset(0, 400),
+      1000,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(data.asked, contains(#stats));
+
+    sync.disconnect();
+    failing.addAll({#stats, #projects, #cleaning});
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(_offline), findsOneWidget);
+    expect(find.textContaining('Pull to try again'), findsNothing);
+  });
+
   testWidgets('on the phone the admin screen has three tabs and no Genres, '
       'and a tab change swaps only what is under them', (tester) async {
-    tester.view.physicalSize = kPhoneSize;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authNotifierProvider.overrideWith(PlatformAdmin.new),
-          syncNotifierProvider.overrideWith(OnlineSync.new),
-          adminRepositoryProvider.overrideWithValue(FakeAdminData()),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminDashboardScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _open(tester, FakeAdminData());
 
     expect(find.text('Administration'), findsOneWidget);
     expect(find.byType(Tab), findsNWidgets(3));
     expect(find.widgetWithText(Tab, 'Genres'), findsNothing);
+    expect(find.textContaining('Pull to try again'), findsNothing);
+    expect(find.text(_offline), findsNothing);
     expect(find.byType(OverviewSection), findsOneWidget);
     final tabs = tester.getTopLeft(find.byType(TabBar));
 
