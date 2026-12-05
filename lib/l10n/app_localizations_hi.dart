@@ -2510,6 +2510,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_paused => 'रुका हुआ';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'रिकॉर्ड करते हुए आप मेन्यू का उपयोग कर सकते हैं। रिकॉर्डिंग चलती रहती है।';
+
+  @override
   String get recording_recording => 'रिकॉर्डिंग';
 
   @override

@@ -696,6 +696,7 @@
   "projectStats_showPendency": "Onyesha rekodi — {label} ({count})",
   "project_active": "Hai",
   "recording_paused": "Imesimamishwa",
+  "recording_menuKeepsRecording": "Unaweza kutumia menyu ukiwa unarekodi. Kurekodi kunaendelea.",
   "recording_recording": "Inarekodi",
   "recording_tapToRecord": "Gusa ili Kurekodi",
   "recording_sensitivity": "Unyeti",

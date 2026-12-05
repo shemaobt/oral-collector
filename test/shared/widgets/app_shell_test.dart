@@ -990,6 +990,44 @@ void main() {
       await leave(tester, app);
     });
 
+    testWidgets('on a wide window the recording goes on while the person '
+        'opens Home and then Recordings from the menu', (tester) async {
+      final app = await tapDisc(tester);
+      tester.view.physicalSize = const Size(1280, 800) * 3.0;
+      await tester.pump();
+      final recording = app.read(recordingSessionNotifierProvider);
+      expect(find.text('Minimize'), findsNothing);
+      expect(
+        find.text(
+          'You can use the menu while you record. The recording goes on.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.bySemanticsLabel('Home tab'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.bySemanticsLabel('Recordings tab'));
+      await tester.pump(const Duration(seconds: 2));
+
+      final later = app.read(recordingSessionNotifierProvider);
+      expect(find.byType(RecordingsListScreen), findsOneWidget);
+      expect(find.text('Leave without saving?'), findsNothing);
+      expect(later.isRecording, isTrue);
+      expect(later.sessionId, recording.sessionId);
+      expect(later.elapsed, greaterThan(recording.elapsed));
+
+      await tester.tap(find.widgetWithText(AppButton, 'Record'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expect(
+        app.read(recordingSessionNotifierProvider).sessionId,
+        recording.sessionId,
+      );
+      expect(await sessions(), hasLength(1));
+      await leave(tester, app);
+    });
+
     Future<void> withBlob(Future<void> Function() body) {
       SharedPreferences.setMockInitialValues({});
       when(

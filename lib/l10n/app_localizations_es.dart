@@ -2531,6 +2531,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_paused => 'Pausado';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'Puedes usar el menú mientras grabas. La grabación continúa.';
+
+  @override
   String get recording_recording => 'Grabando';
 
   @override

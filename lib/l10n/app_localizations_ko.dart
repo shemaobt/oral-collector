@@ -2421,6 +2421,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_paused => '일시정지됨';
 
   @override
+  String get recording_menuKeepsRecording =>
+      '녹음하는 동안 메뉴를 사용할 수 있습니다. 녹음은 계속됩니다.';
+
+  @override
   String get recording_recording => '녹음 중';
 
   @override

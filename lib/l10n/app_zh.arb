@@ -826,6 +826,7 @@
   "projectStats_showPendency": "查看录音 — {label}（{count}）",
   "project_active": "活跃",
   "recording_paused": "已暂停",
+  "recording_menuKeepsRecording": "录音时可以使用菜单。录音会继续。",
   "recording_recording": "录音中",
   "recording_tapToRecord": "点击录音",
   "recording_sensitivity": "灵敏度",

@@ -742,6 +742,7 @@
   "projectStats_showPendency": "Ver gravações — {label} ({count})",
   "project_active": "Ativo",
   "recording_paused": "Pausado",
+  "recording_menuKeepsRecording": "Você pode usar o menu enquanto grava. A gravação continua.",
   "recording_recording": "Gravando",
   "recording_tapToRecord": "Toque para Gravar",
   "recording_sensitivity": "Sensibilidade",

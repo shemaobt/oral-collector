@@ -696,6 +696,7 @@
   "projectStats_showPendency": "عرض التسجيلات — {label} ({count})",
   "project_active": "نشط",
   "recording_paused": "متوقف مؤقتاً",
+  "recording_menuKeepsRecording": "يمكنك استخدام القائمة أثناء التسجيل. يستمر التسجيل.",
   "recording_recording": "جارٍ التسجيل",
   "recording_tapToRecord": "انقر للتسجيل",
   "recording_sensitivity": "الحساسية",

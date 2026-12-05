@@ -2565,6 +2565,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_paused => 'متوقف مؤقتاً';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'يمكنك استخدام القائمة أثناء التسجيل. يستمر التسجيل.';
+
+  @override
   String get recording_recording => 'جارٍ التسجيل';
 
   @override

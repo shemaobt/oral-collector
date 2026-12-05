@@ -2513,6 +2513,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_paused => 'Imesimamishwa';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'Unaweza kutumia menyu ukiwa unarekodi. Kurekodi kunaendelea.';
+
+  @override
   String get recording_recording => 'Inarekodi';
 
   @override

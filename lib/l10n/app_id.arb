@@ -696,6 +696,7 @@
   "projectStats_showPendency": "Lihat rekaman — {label} ({count})",
   "project_active": "Aktif",
   "recording_paused": "Dijeda",
+  "recording_menuKeepsRecording": "Anda bisa memakai menu sambil merekam. Perekaman tetap berjalan.",
   "recording_recording": "Merekam",
   "recording_tapToRecord": "Ketuk untuk Merekam",
   "recording_sensitivity": "Sensitivitas",
