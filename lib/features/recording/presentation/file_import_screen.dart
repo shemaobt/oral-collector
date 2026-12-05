@@ -397,6 +397,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     if (storyteller == null || !mounted) return;
     setState(() {
       for (final entry in _entries) {
+        if (_completedEntryIds.contains(entry.id)) continue;
         entry.genreId = genre.genreId;
         entry.subcategoryId = genre.subcategoryId;
         entry.storyteller = storyteller;
@@ -667,6 +668,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       entries: _entries,
       genres: ref.watch(genreNotifierProvider).genres,
       errorEntryIds: _errorEntryIds,
+      sentEntryIds: _completedEntryIds,
       errorKeys: _errorKeys,
       scrollController: _scrollController,
       onRemove: _removeEntry,

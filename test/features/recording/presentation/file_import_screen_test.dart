@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/theme/tokens.dart';
@@ -57,8 +58,14 @@ class _FakeProjectNotifier extends ProjectNotifier {
 }
 
 class _FakeSyncNotifier extends SyncNotifier {
+  _FakeSyncNotifier([this._online = false]);
+
+  final bool _online;
+
   @override
-  SyncState build() => const SyncState(isOnline: false);
+  SyncState build() => SyncState(isOnline: _online);
+
+  void connect() => state = const SyncState(isOnline: true);
 
   @override
   Future<void> processQueue() async {}
@@ -112,6 +119,26 @@ class _Tellers extends ProjectStorytellersNotifier {
   Future<void> fetch(String projectId) async {}
 }
 
+class _UnreadTellers extends ProjectStorytellersNotifier {
+  _UnreadTellers(this._error);
+
+  final Object? _error;
+  int _fetches = 0;
+
+  @override
+  ProjectStorytellersState build() =>
+      ProjectStorytellersState(projectId: _projectId, error: _error);
+
+  @override
+  Future<void> fetch(String projectId) async {
+    if (_fetches++ == 0) return;
+    state = ProjectStorytellersState(
+      projectId: _projectId,
+      storytellers: [_teller('iraci', 'Dona Iraci')],
+    );
+  }
+}
+
 class _Picker extends FilePicker {
   _Picker(this.paths, {this.gate, this.fails = 0});
 
@@ -163,9 +190,10 @@ class _Repo extends LocalRecordingRepository {
 }
 
 class _Uploader extends Fake implements DirectRecordingUploader {
-  _Uploader({this.hold});
+  _Uploader({this.hold, this.failsOnce});
 
   final Future<void>? hold;
+  String? failsOnce;
   final sent = <DirectUploadMetadata>[];
 
   @override
@@ -177,6 +205,10 @@ class _Uploader extends Fake implements DirectRecordingUploader {
   }) async {
     onProgress?.call(0, source.length);
     await hold;
+    if (meta.title == failsOnce) {
+      failsOnce = null;
+      throw Exception('refused');
+    }
     sent.add(meta);
     return 'server-${sent.length}';
   }
@@ -231,6 +263,8 @@ void main() {
     String? playerOpens,
     Future<bool> Function(String input, String output)? compress,
     _Uploader? uploader,
+    ProjectStorytellersNotifier Function()? tellers,
+    bool online = false,
   }) async {
     FilePicker.platform = picker ?? _Picker(chosen);
     final router = GoRouter(
@@ -259,7 +293,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         projectNotifierProvider.overrideWith(_FakeProjectNotifier.new),
-        syncNotifierProvider.overrideWith(_FakeSyncNotifier.new),
+        syncNotifierProvider.overrideWith(() => _FakeSyncNotifier(online)),
         recordingsListNotifierProvider.overrideWith(_FakeRecordingsList.new),
         localRecordingRepositoryProvider.overrideWithValue(
           repo ?? LocalRecordingRepository(db),
@@ -277,7 +311,9 @@ void main() {
           isWebPlatformProvider.overrideWithValue(true),
           directRecordingUploaderProvider.overrideWithValue(uploader),
           genreNotifierProvider.overrideWith(_Genres.new),
-          projectStorytellersNotifierProvider.overrideWith(_Tellers.new),
+          projectStorytellersNotifierProvider.overrideWith(
+            tellers ?? _Tellers.new,
+          ),
         ],
         compressToM4aProvider.overrideWithValue(
           compress ??
@@ -566,14 +602,19 @@ void main() {
       WidgetTester tester,
       int count, {
       Future<void>? hold,
+      String? failsOnce,
+      ProjectStorytellersNotifier Function()? tellers,
+      bool online = false,
     }) async {
-      final uploader = _Uploader(hold: hold);
+      final uploader = _Uploader(hold: hold, failsOnce: failsOnce);
       await openImport(
         tester,
         [],
         choose: false,
         playerOpens: 'm4a',
         uploader: uploader,
+        tellers: tellers,
+        online: online,
       );
       final names = ['relato-aldeia', 'cantiga', 'conversa'];
       final dropped = [
@@ -744,10 +785,21 @@ void main() {
       await open(tester, l10nEn.import_genreField, 0);
       await press(tester, genreSquare(l10nEn.genre_poeticSong));
       await press(tester, find.bySemanticsLabel(l10nEn.common_close));
+      await chooseCasual(tester, 0);
+      await open(tester, l10nEn.import_speechField, 0);
+      await press(
+        tester,
+        find.widgetWithText(AppFilterChoice, l10nEn.register_formal),
+      );
+      await press(tester, find.bySemanticsLabel(l10nEn.common_close));
 
       expect(
         fieldReads(tester, l10nEn.import_genreField, 0),
         '${l10nEn.genre_narrative} · ${l10nEn.sub_personalAccount}',
+      );
+      expect(
+        fieldReads(tester, l10nEn.import_speechField, 0),
+        l10nEn.register_casual,
       );
     });
 
@@ -913,6 +965,89 @@ void main() {
         );
       });
     }
+
+    testWidgets('after a failed send a file already sent holds still', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 2, failsOnce: 'cantiga');
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await send(tester, 2);
+      await tester.pumpAndSettle();
+      await tester.pump(MotionScale.noticeStayMax);
+      await tester.pumpAndSettle();
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
+
+      for (final field in [
+        l10nEn.import_genreField,
+        l10nEn.import_speechField,
+        l10nEn.import_toldByField,
+      ]) {
+        await open(tester, field, 0);
+        expect(find.bySemanticsLabel(l10nEn.common_close), findsNothing);
+      }
+      expect(
+        tester
+            .widgetList<TextField>(find.byType(TextField))
+            .map((f) => f.enabled),
+        [false, true],
+      );
+
+      await press(tester, find.text(l10nEn.import_sameForAll));
+      await chooseNarrative(tester);
+      await press(tester, find.text('Dona Iraci'));
+      expect(
+        [
+          for (var file = 0; file < 2; file++)
+            fieldReads(tester, l10nEn.import_toldByField, file),
+        ],
+        [l10nEn.import_chooseLater, 'Dona Iraci'],
+      );
+      expect(
+        fieldReads(tester, l10nEn.import_genreField, 0),
+        l10nEn.import_chooseLater,
+      );
+      await send(tester, 2);
+      await waitFor(tester, 'list');
+      expect(uploader.sent.map((m) => [m.title, m.storytellerId]), [
+        ['relato-aldeia', null],
+        ['cantiga', 'iraci'],
+      ]);
+    });
+
+    testWidgets('storytellers that did not load can be asked for again', (
+      tester,
+    ) async {
+      await dropOnWeb(
+        tester,
+        1,
+        tellers: () => _UnreadTellers(const ServerException(statusCode: 503)),
+        online: true,
+      );
+      await open(tester, l10nEn.import_toldByField, 0);
+      expect(find.text(l10nEn.error_serverFailure), findsOneWidget);
+      await press(tester, find.text(l10nEn.common_retry));
+
+      expect(find.text('Dona Iraci'), findsOneWidget);
+    });
+
+    testWidgets('offline with none held, the window says so until it is back', (
+      tester,
+    ) async {
+      await dropOnWeb(tester, 1, tellers: () => _UnreadTellers(null));
+      await open(tester, l10nEn.import_toldByField, 0);
+
+      expect(find.text(l10nEn.storyteller_offlineNoCache), findsOneWidget);
+      expect(find.text(l10nEn.common_retry), findsOneWidget);
+
+      final sync = ProviderScope.containerOf(
+        tester.element(find.text(l10nEn.common_retry)),
+      ).read(syncNotifierProvider.notifier);
+      (sync as _FakeSyncNotifier).connect();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dona Iraci'), findsOneWidget);
+    });
 
     testWidgets('while sending, the list holds still and shows how far it is', (
       tester,

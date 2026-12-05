@@ -25,6 +25,7 @@ class WebImportEntry extends StatelessWidget {
     required this.onRemove,
     required this.onPick,
     required this.sending,
+    required this.sent,
   });
 
   final FileImportEntry entry;
@@ -33,6 +34,7 @@ class WebImportEntry extends StatelessWidget {
   final VoidCallback onRemove;
   final ValueChanged<ImportField> onPick;
   final bool sending;
+  final bool sent;
 
   String? _genreLabel(AppLocalizations l10n) {
     final genre = genres.where((g) => g.id == entry.genreId).firstOrNull;
@@ -59,8 +61,8 @@ class WebImportEntry extends StatelessWidget {
     ].join(' · ');
     final missing = flagged && !isImportEntryValid(entry);
     final register = getRegisterName(entry.registerId);
-    VoidCallback? pick(ImportField field) =>
-        sending ? null : () => onPick(field);
+    final held = sending || sent;
+    VoidCallback? pick(ImportField field) => held ? null : () => onPick(field);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 18),
       child: Column(
@@ -107,7 +109,7 @@ class WebImportEntry extends StatelessWidget {
               controller: entry.descriptionController,
               hint: l10n.import_descriptionHint,
               errorText: missing ? l10n.import_describeIt : null,
-              enabled: !sending,
+              enabled: !held,
               errorMaxLines: 2,
               minLines: 3,
               maxLines: 6,

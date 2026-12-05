@@ -5,6 +5,7 @@ import '../../../../core/l10n/content_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/error_helpers.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_filter_choice.dart';
@@ -16,6 +17,7 @@ import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/round_button.dart';
+import '../../../../shared/widgets/status_banner.dart';
 import '../../../../shared/widgets/still_rows.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../../genre/presentation/widgets/genre_choices.dart';
@@ -23,6 +25,7 @@ import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../../storyteller/presentation/widgets/storyteller_picker.dart';
 import '../../../storyteller/presentation/widgets/storyteller_picker_sheet.dart';
+import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../domain/entities/register.dart';
 
 const double _windowWidth = 480;
@@ -280,12 +283,14 @@ class _StorytellerWindowState extends ConsumerState<_StorytellerWindow> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      ref
-          .read(projectStorytellersNotifierProvider.notifier)
-          .fetch(widget.projectId);
-    });
+    Future.microtask(_fetch);
+  }
+
+  void _fetch() {
+    if (!mounted) return;
+    ref
+        .read(projectStorytellersNotifierProvider.notifier)
+        .fetch(widget.projectId);
   }
 
   @override
@@ -296,12 +301,31 @@ class _StorytellerWindowState extends ConsumerState<_StorytellerWindow> {
       for (final s in state.storytellers)
         if (s.projectId == widget.projectId) s,
     ];
+    final online = ref.watch(syncNotifierProvider.select((s) => s.isOnline));
+    ref.listen(syncNotifierProvider.select((s) => s.isOnline), (was, isOnline) {
+      if (isOnline && was == false) _fetch();
+    });
     return _Frame(
       title: l10n.saveForm_whoTold,
       children: [
         if (state.isLoading && tellers.isEmpty)
           const StillRows()
-        else
+        else if (tellers.isEmpty && (!online || state.error != null)) ...[
+          StatusBanner(
+            sign: online ? Sign.info : Sign.offline,
+            text: online
+                ? friendlyErrorFor(state.error!, l10n)
+                : l10n.storyteller_offlineNoCache,
+            margin: EdgeInsets.zero,
+          ),
+          AppButton(
+            label: l10n.common_retry,
+            sign: Sign.again,
+            size: HandCutButtonSize.small,
+            tone: HandCutButtonTone.quietOnCard,
+            onPressed: _fetch,
+          ),
+        ] else
           Column(
             children: [
               for (final s in tellers) ...[
