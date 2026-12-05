@@ -62,6 +62,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   );
   ({String title, DateTime? startedAt, bool kept})? _recording;
   bool _discarding = false;
+  bool _sending = false;
 
   RecordingResult get _result => widget.target;
 
@@ -194,11 +195,14 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _send() async {
+    if (_sending) return;
+    _sending = true;
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(saveRecordingProvider(widget.target).notifier);
     try {
       await notifier.save(locale: Localizations.localeOf(context).toString());
     } on Exception catch (e) {
+      _sending = false;
       if (!mounted) return;
       if (isDuplicateRecordingTitle(e)) {
         showQuickNotice(
@@ -331,6 +335,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _later() async {
+    if (_sending) return;
     final interrupted = ref.read(interruptedSessionsNotifierProvider.notifier);
     final sessionId = _result.sessionId;
     if (sessionId != null) await interrupted.keepForLater(sessionId);
@@ -342,7 +347,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _discard() async {
-    if (_discarding) return;
+    if (_discarding || _sending) return;
     _discarding = true;
     try {
       await _trashRecording();

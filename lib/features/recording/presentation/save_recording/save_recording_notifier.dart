@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
+import '../../../../core/errors/app_exception.dart' show ConflictException;
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/platform/file_source.dart';
 import '../../../../shared/utils/recording_description.dart';
@@ -14,6 +15,8 @@ import '../../data/services/confirmation_draft_store.dart';
 import '../../data/services/direct_recording_uploader.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../../domain/entities/server_recording.dart';
+import '../../domain/own_server_recording.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
@@ -175,34 +178,58 @@ class SaveRecordingNotifier
 
   Future<LocalRecordingEntity> _send(LocalRecordingEntity recording) async {
     final bytes = await file_ops.readFileBytes(recording.localFilePath);
-    final serverId = await ref
-        .read(directRecordingUploaderProvider)
-        .upload(
-          source: FileSource.fromBytes(
-            bytes,
-            name: recording.localFilePath,
-            storageKey: recording.localFilePath,
-          ),
-          meta: DirectUploadMetadata(
-            projectId: recording.projectId,
-            genreId: recording.genreId,
-            subcategoryId: kUnclassifiedSubcategoryId,
-            storytellerId: recording.storytellerId,
-            userId: recording.userId,
-            title: recording.title,
-            description: recording.description,
-            durationSeconds: recording.durationSeconds,
-            fileSizeBytes: bytes.length,
-            format: recording.format,
-            recordedAt: recording.recordedAt,
-          ),
-        );
+    final meta = DirectUploadMetadata(
+      projectId: recording.projectId,
+      genreId: recording.genreId,
+      subcategoryId: kUnclassifiedSubcategoryId,
+      storytellerId: recording.storytellerId,
+      userId: recording.userId,
+      title: recording.title,
+      description: recording.description,
+      durationSeconds: recording.durationSeconds,
+      fileSizeBytes: bytes.length,
+      format: recording.format,
+      recordedAt: recording.recordedAt,
+    );
+    String serverId;
+    try {
+      serverId = await ref
+          .read(directRecordingUploaderProvider)
+          .upload(
+            source: FileSource.fromBytes(
+              bytes,
+              name: recording.localFilePath,
+              storageKey: recording.localFilePath,
+            ),
+            meta: meta,
+          );
+    } on ConflictException catch (e) {
+      final own = isDuplicateRecordingTitle(e)
+          ? await _ownFinished(meta)
+          : null;
+      if (own == null) rethrow;
+      serverId = own.id;
+    }
     return recording.copyWith(
       serverId: serverId,
       uploadStatus: 'uploaded',
       localFilePath: '',
       fileSizeBytes: bytes.length,
     );
+  }
+
+  Future<ServerRecording?> _ownFinished(DirectUploadMetadata meta) async {
+    final claim = OwnRecordingClaim(
+      projectId: meta.projectId,
+      title: meta.title,
+      userId: meta.userId,
+      recordedAt: meta.recordedAt,
+      fileSizeBytes: meta.fileSizeBytes,
+    );
+    final held = await ref
+        .read(recordingApiRepositoryProvider)
+        .listRecordings(meta.projectId, title: meta.title, limit: 1);
+    return held.where((r) => isOwnFinishedRecording(r, claim)).firstOrNull;
   }
 
   Future<RecordingMutationResult> classify({

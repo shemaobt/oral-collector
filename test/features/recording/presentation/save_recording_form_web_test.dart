@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -24,6 +25,9 @@ import 'package:oral_collector/features/recording/data/repositories/recording_se
 import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
+import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -65,11 +69,13 @@ class _IdleSync extends SyncNotifier {
   Future<void> processQueue() async {}
 }
 
-class _Server implements DirectRecordingUploader {
+class _Server implements DirectRecordingUploader, RecordingApiRepository {
   final sent = <DirectUploadMetadata>[];
   final bytes = <List<int>>[];
+  final held = <ServerRecording>[];
   bool titleTaken = false;
   int lostAnswers = 0;
+  Completer<void>? answer;
 
   @override
   Future<String> upload({
@@ -80,12 +86,49 @@ class _Server implements DirectRecordingUploader {
   }) async {
     sent.add(meta);
     bytes.add(await source.readRange(0, source.length));
-    if (titleTaken) {
+    await answer?.future;
+    if (titleTaken || held.any((r) => r.title == meta.title)) {
       throw const ConflictException(code: kDuplicateRecordingTitleCode);
     }
-    if (lostAnswers-- > 0) throw Exception('answer lost');
+    if (lostAnswers-- > 0) {
+      held.add(
+        ServerRecording(
+          id: 'srv-1',
+          projectId: meta.projectId,
+          genreId: meta.genreId,
+          userId: meta.userId,
+          title: meta.title,
+          durationSeconds: meta.durationSeconds,
+          fileSizeBytes: meta.fileSizeBytes,
+          format: meta.format,
+          uploadStatus: 'uploaded',
+          cleaningStatus: 'none',
+          recordedAt: meta.recordedAt,
+        ),
+      );
+      throw Exception('answer lost');
+    }
     return 'srv-1';
   }
+
+  @override
+  Future<List<ServerRecording>> listRecordings(
+    String projectId, {
+    int offset = 0,
+    int limit = 50,
+    String? title,
+    String? uploadStatus,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async => [
+    for (final r in held)
+      if (r.title == title) r,
+  ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 final _iraci = Storyteller(
@@ -127,6 +170,7 @@ void main() {
         projectNotifierProvider.overrideWith(_ActiveProject.new),
         syncNotifierProvider.overrideWith(_IdleSync.new),
         directRecordingUploaderProvider.overrideWithValue(server),
+        recordingApiRepositoryProvider.overrideWithValue(server),
         recentStorytellersProvider.overrideWith((_) async => [_iraci]),
         audioPathResolverProvider.overrideWithValue((_) async => null),
       ],
@@ -262,6 +306,8 @@ void main() {
     final [first, second] = server.sent;
     expect(second.recordedAt, first.recordedAt);
     expect(second.title, first.title);
+    final row = (await savedRows()).single;
+    expect([row.serverId, row.uploadStatus], ['srv-1', 'uploaded']);
   });
 
   group('the page', () {
@@ -493,6 +539,40 @@ void main() {
       await settle(tester);
 
       expect(File(result.filePath).existsSync(), isTrue);
+    });
+
+    testWidgets('while sending, a second Salvar e enviar, Depois and '
+        'Descartar wait, and «enviada» is said once it is sent', (
+      tester,
+    ) async {
+      final result = await openPage(tester);
+      await tap(tester, 'Dona Iraci');
+      await fill(tester, _thirtyTwoLetters);
+      server.answer = Completer<void>();
+
+      await tap(tester, 'Salvar e enviar');
+      await tap(tester, 'Salvar e enviar');
+      await tap(tester, 'Descartar');
+      await tester.runAsync(() async {
+        await tester.tap(
+          find.bySemanticsLabel(
+            'Depois. A gravação fica em «para salvar», neste navegador',
+          ),
+        );
+        await Future<void>.delayed(Durations.short4);
+      });
+      await settle(tester);
+
+      expect(find.text('Gravação salva e enviada'), findsNothing);
+      expect([left, server.sent.length], [0, 1]);
+      expect(File(result.filePath).existsSync(), isTrue);
+
+      server.answer!.complete();
+      await pumpUntil(
+        tester,
+        () => find.text('Gravações').evaluate().isNotEmpty,
+      );
+      expect(find.text('Gravação salva e enviada'), findsOneWidget);
     });
   });
 }
