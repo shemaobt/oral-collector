@@ -141,42 +141,39 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     };
 
     final firstLoad = adminState.isLoading && adminState.stats == null;
-    final spins =
-        _selected == _Section.genres || _selected == _Section.cleaning;
-    final body = spins && firstLoad
-        ? const Center(child: CircularProgressIndicator())
-        : switch (_selected) {
-            _Section.overview => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (isOffline)
-                  StatusBanner(
-                    sign: Sign.offline,
-                    text: l10n.admin_offline,
-                    margin: const EdgeInsets.only(bottom: SpacingScale.s12),
-                  ),
-                OverviewSection(
-                  stats: adminState.stats,
-                  unknown:
-                      !adminState.isLoading &&
-                      (isOffline ||
-                          adminState.failedParts.contains(AdminPart.stats)),
-                ),
-              ],
+    final body = switch (_selected) {
+      _Section.genres || _Section.cleaning when firstLoad => const Center(
+        child: CircularProgressIndicator(),
+      ),
+      _Section.overview => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (isOffline)
+            StatusBanner(
+              sign: Sign.offline,
+              text: l10n.admin_offline,
+              margin: const EdgeInsets.only(bottom: SpacingScale.s12),
             ),
-            _Section.projects => ProjectsSection(
-              projects: adminState.projects,
-              waiting: firstLoad && adminState.projects.isEmpty,
-            ),
-            _Section.genres => GenresSection(
-              genres: adminState.genres,
-              onRefresh: () =>
-                  ref.read(adminNotifierProvider.notifier).fetchAll(),
-            ),
-            _Section.cleaning => CleaningSection(
-              recordings: adminState.cleaningQueue,
-            ),
-          };
+          OverviewSection(
+            stats: adminState.stats,
+            unknown:
+                !adminState.isLoading &&
+                (isOffline || adminState.failedParts.contains(AdminPart.stats)),
+          ),
+        ],
+      ),
+      _Section.projects => ProjectsSection(
+        projects: adminState.projects,
+        waiting: adminState.isLoading && adminState.projects.isEmpty,
+      ),
+      _Section.genres => GenresSection(
+        genres: adminState.genres,
+        onRefresh: () => ref.read(adminNotifierProvider.notifier).fetchAll(),
+      ),
+      _Section.cleaning => CleaningSection(
+        recordings: adminState.cleaningQueue,
+      ),
+    };
 
     if (!ref.watch(isWebPlatformProvider)) {
       return UpdatingLine(

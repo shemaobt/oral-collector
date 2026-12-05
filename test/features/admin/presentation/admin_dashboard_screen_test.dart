@@ -90,6 +90,13 @@ Future<void> _pull(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _pullWhileHeld(WidgetTester tester) async {
+  await tester.fling(find.byType(ProjectsSection), const Offset(0, 400), 1000);
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets('each part that did not load is said in its own sentence', (
     tester,
@@ -262,14 +269,7 @@ void main() {
     data.hold!.complete();
     await tester.pumpAndSettle();
     data.hold = Completer<void>();
-    await tester.fling(
-      find.byType(ProjectsSection),
-      const Offset(0, 400),
-      1000,
-    );
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await _pullWhileHeld(tester);
 
     expect(data.asked.where((part) => part == #projects), hasLength(2));
     expect(find.text('Atos'), findsOneWidget);
@@ -277,6 +277,24 @@ void main() {
 
     data.hold!.complete();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('projects that failed on the first load wait as still rows '
+      'when pulled again, though the numbers came', (tester) async {
+    final data = FakeAdminData(failing: {#projects});
+    await _open(tester, data);
+    await tester.tap(find.widgetWithText(Tab, 'Projects'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StillRows), findsNothing);
+
+    data.hold = Completer<void>();
+    await _pullWhileHeld(tester);
+
+    expect(find.byType(StillRows), findsOneWidget);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(StillRows), findsNothing);
   });
 
   testWidgets('with no internet a band says so and nothing is asked, until '
