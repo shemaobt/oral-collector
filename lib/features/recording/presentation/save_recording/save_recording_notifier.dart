@@ -65,6 +65,7 @@ class SaveRecordingNotifier
   bool _touched = false;
   String? _owner;
   String? _savedId;
+  DateTime? _sentAt;
 
   @override
   SaveRecordingState build(SaveRecordingTarget arg) {
@@ -130,7 +131,8 @@ class SaveRecordingNotifier
     final userId = ref.read(authNotifierProvider).currentUser?.id;
     final sessionId = result.sessionId;
     final (:title, :startedAt, :kept) = await recording(locale);
-    final savedAt = DateTime.now();
+    final web = ref.read(isWebPlatformProvider);
+    final savedAt = web ? _sentAt ??= DateTime.now() : DateTime.now();
     final id =
         '${savedAt.millisecondsSinceEpoch}_${kUnclassifiedGenreId.hashCode}';
 
@@ -155,7 +157,6 @@ class SaveRecordingNotifier
       retryCount: 0,
       uploadedBytes: 0,
     );
-    final web = ref.read(isWebPlatformProvider);
     await repo.saveRecording(web ? await _send(local) : local);
     if (kept && sessionId != null) {
       await interrupted.confirmRecovery(
