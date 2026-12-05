@@ -618,7 +618,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectSettings_memberRemoveFailed => 'Falha ao remover membro';
 
   @override
-  String get projectSettings_inviteSent => 'Convite enviado com sucesso';
+  String get projectSettings_inviteSent => 'Convite enviado';
 
   @override
   String get projectSettings_noMembers => 'Nenhum membro ainda';
@@ -3157,7 +3157,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_ok => 'OK';
 
   @override
-  String get invite_title => 'Convidar membro';
+  String get invite_title => 'Convidar';
 
   @override
   String get invite_searchLabel => 'Buscar por nome ou e-mail';
@@ -3178,13 +3178,42 @@ class AppLocalizationsPt extends AppLocalizations {
   String get invite_roleMember => 'Membro';
 
   @override
-  String get invite_roleManager => 'Gerente';
+  String get invite_roleManager => 'Gestor';
 
   @override
   String get invite_sendInvite => 'Enviar convite';
 
   @override
   String get invite_sendFailed => 'Falha ao enviar convite';
+
+  @override
+  String get invite_nameOrEmail => 'Nome ou e-mail';
+
+  @override
+  String get invite_atLeastTwo => 'Escreva pelo menos 2 letras.';
+
+  @override
+  String get invite_nobodyFound => 'Ninguém com esse nome tem conta no app.';
+
+  @override
+  String get invite_who => 'Quem';
+
+  @override
+  String get invite_change => 'Trocar';
+
+  @override
+  String get invite_joinsAs => 'Entra como';
+
+  @override
+  String get invite_managerCan =>
+      'O gestor também convida, tira da equipe e edita o projeto.';
+
+  @override
+  String get invite_failed => 'Não deu para convidar. Tente de novo.';
+
+  @override
+  String get invite_onlyAccounts =>
+      'Só aparece quem já tem conta no app. Escreva pelo menos 2 letras.';
 
   @override
   String get recording_recoveryInProgress => 'Recuperando…';

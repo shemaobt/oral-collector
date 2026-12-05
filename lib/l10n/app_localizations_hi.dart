@@ -3165,6 +3165,36 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invite_sendFailed => 'आमंत्रण भेजने में विफल';
 
   @override
+  String get invite_nameOrEmail => 'नाम या ईमेल';
+
+  @override
+  String get invite_atLeastTwo => 'कम से कम 2 अक्षर लिखें।';
+
+  @override
+  String get invite_nobodyFound =>
+      'इस नाम वाले किसी का भी ऐप में खाता नहीं है।';
+
+  @override
+  String get invite_who => 'कौन';
+
+  @override
+  String get invite_change => 'बदलें';
+
+  @override
+  String get invite_joinsAs => 'किस रूप में जुड़ें';
+
+  @override
+  String get invite_managerCan =>
+      'प्रबंधक आमंत्रित भी कर सकता है, टीम से हटा सकता है और परियोजना बदल सकता है।';
+
+  @override
+  String get invite_failed => 'आमंत्रित नहीं हो सका। फिर से कोशिश करें।';
+
+  @override
+  String get invite_onlyAccounts =>
+      'केवल वही दिखते हैं जिनका ऐप में पहले से खाता है। कम से कम 2 अक्षर लिखें।';
+
+  @override
   String get recording_recoveryInProgress => 'पुनर्प्राप्त किया जा रहा है…';
 
   @override

@@ -5258,6 +5258,60 @@ abstract class AppLocalizations {
   /// **'Failed to send invite'**
   String get invite_sendFailed;
 
+  /// No description provided for @invite_nameOrEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or email'**
+  String get invite_nameOrEmail;
+
+  /// No description provided for @invite_atLeastTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters.'**
+  String get invite_atLeastTwo;
+
+  /// No description provided for @invite_nobodyFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody with that name has an account in the app.'**
+  String get invite_nobodyFound;
+
+  /// No description provided for @invite_who.
+  ///
+  /// In en, this message translates to:
+  /// **'Who'**
+  String get invite_who;
+
+  /// No description provided for @invite_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get invite_change;
+
+  /// No description provided for @invite_joinsAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Joins as'**
+  String get invite_joinsAs;
+
+  /// No description provided for @invite_managerCan.
+  ///
+  /// In en, this message translates to:
+  /// **'A manager can also invite, remove people from the team and edit the project.'**
+  String get invite_managerCan;
+
+  /// No description provided for @invite_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not invite. Try again.'**
+  String get invite_failed;
+
+  /// No description provided for @invite_onlyAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people who already have an account in the app appear. Type at least 2 letters.'**
+  String get invite_onlyAccounts;
+
   /// No description provided for @recording_recoveryInProgress.
   ///
   /// In en, this message translates to:

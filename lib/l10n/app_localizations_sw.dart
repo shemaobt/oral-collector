@@ -3165,6 +3165,36 @@ class AppLocalizationsSw extends AppLocalizations {
   String get invite_sendFailed => 'Imeshindwa kutuma mwaliko';
 
   @override
+  String get invite_nameOrEmail => 'Jina au barua pepe';
+
+  @override
+  String get invite_atLeastTwo => 'Andika angalau herufi 2.';
+
+  @override
+  String get invite_nobodyFound =>
+      'Hakuna mtu mwenye jina hilo aliye na akaunti kwenye programu.';
+
+  @override
+  String get invite_who => 'Nani';
+
+  @override
+  String get invite_change => 'Badilisha';
+
+  @override
+  String get invite_joinsAs => 'Anajiunga kama';
+
+  @override
+  String get invite_managerCan =>
+      'Meneja pia anaweza kualika, kuondoa watu kwenye timu na kuhariri mradi.';
+
+  @override
+  String get invite_failed => 'Imeshindikana kualika. Jaribu tena.';
+
+  @override
+  String get invite_onlyAccounts =>
+      'Wanaoonekana ni wenye akaunti kwenye programu tu. Andika angalau herufi 2.';
+
+  @override
   String get recording_recoveryInProgress => 'Inarekebisha…';
 
   @override

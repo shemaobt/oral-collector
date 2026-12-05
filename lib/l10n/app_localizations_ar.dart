@@ -3213,6 +3213,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invite_sendFailed => 'فشل إرسال الدعوة';
 
   @override
+  String get invite_nameOrEmail => 'الاسم أو البريد الإلكتروني';
+
+  @override
+  String get invite_atLeastTwo => 'اكتب حرفين على الأقل.';
+
+  @override
+  String get invite_nobodyFound => 'لا أحد بهذا الاسم لديه حساب في التطبيق.';
+
+  @override
+  String get invite_who => 'من';
+
+  @override
+  String get invite_change => 'تغيير';
+
+  @override
+  String get invite_joinsAs => 'ينضم بصفة';
+
+  @override
+  String get invite_managerCan =>
+      'يمكن للمدير أيضًا الدعوة وإزالة أعضاء من الفريق وتعديل المشروع.';
+
+  @override
+  String get invite_failed => 'تعذّرت الدعوة. حاول مرة أخرى.';
+
+  @override
+  String get invite_onlyAccounts =>
+      'لا يظهر إلا من لديه حساب في التطبيق. اكتب حرفين على الأقل.';
+
+  @override
   String get recording_recoveryInProgress => 'جاري الاسترداد…';
 
   @override
