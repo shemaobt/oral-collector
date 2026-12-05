@@ -131,6 +131,14 @@ class _Storytellers extends ProjectStorytellersNotifier {
         externalAcceptanceConfirmed: false,
         createdAt: DateTime.utc(2026, 1, 1),
       ),
+      Storyteller(
+        id: 'st-1',
+        projectId: 'p1',
+        name: 'Dona Iraci',
+        sex: StorytellerSex.female,
+        externalAcceptanceConfirmed: false,
+        createdAt: DateTime.utc(2026, 1, 1),
+      ),
     ],
   );
 }
@@ -444,6 +452,7 @@ void main() {
           pendingMetadataJson: Value(encodePendingMetadataFields(owed)),
         ),
       );
+      final tried = <PendingMetadataField>{};
       await pumpAtTextScale(
         tester,
         overrides: [
@@ -481,6 +490,7 @@ void main() {
                       title: details.title,
                       description: details.description,
                       storyteller: details.storyteller,
+                      tried: tried,
                     ),
                   ),
                   child: const Text('Go'),
@@ -544,6 +554,42 @@ void main() {
       await settle(tester);
 
       verifyNever(() => api.updateRecording(any(), any()));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('the opening storyteller picked back after a refusal is sent', (
+      tester,
+    ) async {
+      var refusing = true;
+      when(() => api.updateRecording(any(), any())).thenAnswer((call) async {
+        final request = call.positionalArguments[1] as UpdateRecordingRequest;
+        if (refusing && request.description != null) {
+          throw const ForbiddenException();
+        }
+        return (success: true, reviewFlags: null);
+      });
+      await openOverNotifier(tester, storytellerId: 'st-9');
+      Future<void> pickAndSave(String name) async {
+        await tester.tap(find.byType(AppPickField));
+        await settle(tester);
+        await tester.tap(find.text(name).last);
+        await settle(tester);
+        await tester.tap(find.text(l10nEn.common_save));
+        await settle(tester);
+        await tester.pump(const Duration(seconds: 10));
+      }
+
+      await tester.enterText(
+        find.byType(TextField).last,
+        '$_validDescription Again.',
+      );
+      await pickAndSave('Dona Iraci');
+      refusing = false;
+
+      await pickAndSave('Seu Antônio');
+
+      expect((await repo.getRecordingById(_id))!.storytellerId, 'st-9');
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 10));
     });

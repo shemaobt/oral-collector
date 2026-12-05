@@ -141,12 +141,11 @@ class _EditRecordingDetailsSheetState
     final route = ModalRoute.of(context)!;
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
-    final chosen = _chosen?.id == widget.initialStorytellerId ? null : _chosen;
     final outcome = await widget.onSave(
       EditRecordingDetailsResult(
         title: title,
         description: description,
-        storyteller: chosen,
+        storyteller: _chosen,
       ),
     );
     if (mounted) setState(() => _saving = false);
