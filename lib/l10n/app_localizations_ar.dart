@@ -2035,6 +2035,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_accessRequired => 'لمشرفي المنصة فقط.';
 
   @override
+  String get admin_offline =>
+      'لا يوجد اتصال بالإنترنت. تعود الأرقام عند عودته.';
+
+  @override
+  String get admin_statsNotLoaded =>
+      'تعذّر تحميل الأرقام. اسحب للأسفل للمحاولة مرة أخرى.';
+
+  @override
+  String get admin_projectsNotLoaded =>
+      'تعذّر تحميل المشاريع. اسحب للأسفل للمحاولة مرة أخرى.';
+
+  @override
+  String get admin_cleaningNotLoaded =>
+      'تعذّر تحميل قائمة انتظار التنظيف. اسحب للأسفل للمحاولة مرة أخرى.';
+
+  @override
   String get admin_totalProjects => 'إجمالي المشاريع';
 
   @override

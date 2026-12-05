@@ -9,38 +9,112 @@ import 'package:oral_collector/features/admin/presentation/widgets/cleaning_sect
 import 'package:oral_collector/features/admin/presentation/widgets/overview_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/projects_section.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 
 import '../../../support/admin_data.dart';
 import '../../../support/router_app.dart';
 import '../../../support/text_scale.dart';
 
+const _offline = 'No internet. The numbers return when it is back.';
+
+class _OfflineSync extends OnlineSync {
+  @override
+  SyncState build() => const SyncState(connectivityKnown: true);
+
+  void reconnect() => state = state.copyWith(isOnline: true);
+}
+
+Future<void> _open(
+  WidgetTester tester,
+  FakeAdminData data, {
+  SyncNotifier Function() sync = OnlineSync.new,
+}) async {
+  tester.view.physicalSize = kPhoneSize;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authNotifierProvider.overrideWith(PlatformAdmin.new),
+        syncNotifierProvider.overrideWith(sync),
+        adminRepositoryProvider.overrideWithValue(data),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.lightTheme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const AdminDashboardScreen(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pull(WidgetTester tester) async {
+  await tester.fling(find.byType(OverviewSection), const Offset(0, 400), 1000);
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('each part that did not load is said in its own sentence', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      FakeAdminData(failing: {#stats, #projects, #cleaning, #genres}),
+    );
+
+    final said = <String>[];
+    while (find.textContaining('Pull to try again').evaluate().isNotEmpty) {
+      final notice = find.textContaining('Pull to try again');
+      said.add(tester.widget<Text>(notice).data!);
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+    }
+
+    expect(
+      said,
+      unorderedEquals([
+        "Couldn't load the numbers. Pull to try again.",
+        "Couldn't load the projects. Pull to try again.",
+        "Couldn't load the cleaning queue. Pull to try again.",
+      ]),
+    );
+
+    await _pull(tester);
+    expect(find.textContaining('Pull to try again'), findsOneWidget);
+  });
+
+  testWidgets('with no internet a band says so and nothing is asked, until '
+      'the internet is back', (tester) async {
+    final data = FakeAdminData();
+    final sync = _OfflineSync();
+    await _open(tester, data, sync: () => sync);
+
+    expect(find.text(_offline), findsOneWidget);
+    await _pull(tester);
+    expect(data.asked, isEmpty);
+
+    sync.reconnect();
+    await tester.pumpAndSettle();
+    expect(find.text(_offline), findsNothing);
+    expect(data.asked, contains(#stats));
+
+    data.asked.clear();
+    await _pull(tester);
+    expect(data.asked, contains(#stats));
+  });
+
   testWidgets('on the phone the admin screen has three tabs and no Genres, '
       'and a tab change swaps only what is under them', (tester) async {
-    tester.view.physicalSize = kPhoneSize;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authNotifierProvider.overrideWith(PlatformAdmin.new),
-          syncNotifierProvider.overrideWith(OnlineSync.new),
-          adminRepositoryProvider.overrideWithValue(FakeAdminData()),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminDashboardScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _open(tester, FakeAdminData());
 
     expect(find.text('Administration'), findsOneWidget);
     expect(find.byType(Tab), findsNWidgets(3));
     expect(find.widgetWithText(Tab, 'Genres'), findsNothing);
+    expect(find.textContaining('Pull to try again'), findsNothing);
+    expect(find.text(_offline), findsNothing);
     expect(find.byType(OverviewSection), findsOneWidget);
     final tabs = tester.getTopLeft(find.byType(TabBar));
 
