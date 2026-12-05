@@ -663,10 +663,10 @@ class RecordingDetailNotifier
         : 'none',
   );
 
-  Future<RecordingMutationResult> restoreCleaningStatus(String status) async {
+  Future<RecordingMutationResult> undoCleaningMark() async {
     final recording = state.recording;
     if (recording == null) return RecordingMutationResult.failed;
-    return _writeCleaningStatus(recording, status);
+    return _writeCleaningStatus(recording, 'none');
   }
 
   Future<RecordingMutationResult> _writeCleaningStatus(
