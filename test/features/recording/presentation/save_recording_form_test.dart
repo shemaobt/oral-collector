@@ -650,7 +650,7 @@ void main() {
       web = true;
       await openForm(tester);
 
-      await tap(tester, 'Descartar gravação', until: () => discarded == 1);
+      await tap(tester, 'Descartar', until: () => discarded == 1);
 
       expect(find.text('Gravação descartada'), findsOneWidget);
       expect(find.text('Desfazer'), findsNothing);
