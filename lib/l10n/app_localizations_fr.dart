@@ -2077,19 +2077,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger la file de nettoyage. Tirez vers le bas pour réessayer.';
 
   @override
-  String get admin_totalProjects => 'Total des Projets';
+  String get admin_totalProjects => 'projets';
 
   @override
-  String get admin_languages => 'Langues';
+  String get admin_languages => 'langues';
 
   @override
-  String get admin_recordings => 'Enregistrements';
+  String get admin_recordings => 'enregistrements';
 
   @override
-  String get admin_totalHours => 'Total des Heures';
+  String get admin_totalHours => 'enregistrées au total';
 
   @override
-  String get admin_activeUsers => 'Utilisateurs Actifs';
+  String get admin_activeUsers => 'personnes actives';
 
   @override
   String get admin_projectName => 'Nom';

@@ -13,6 +13,7 @@ import 'package:oral_collector/features/admin/presentation/widgets/projects_sect
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/updating_line.dart';
 
 import '../../../support/admin_data.dart';
 import '../../../support/router_app.dart';
@@ -87,6 +88,33 @@ void main() {
 
     await _pull(tester);
     expect(find.textContaining('Pull to try again'), findsOneWidget);
+  });
+
+  testWidgets('a pull keeps the numbers and shows the thin line, not a '
+      'circle', (tester) async {
+    final data = FakeAdminData();
+    await _open(tester, data);
+    UpdatingLine line() => tester.widget(find.byType(UpdatingLine));
+    expect(line().checking, isFalse);
+
+    data.hold = Completer<void>();
+    await tester.fling(
+      find.byType(OverviewSection),
+      const Offset(0, 400),
+      1000,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(data.asked.where((part) => part == #stats), hasLength(2));
+    expect(line().checking, isTrue);
+    expect(find.byType(RefreshProgressIndicator), findsNothing);
+    expect(find.text('projects'), findsOneWidget);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(line().checking, isFalse);
   });
 
   testWidgets('with no internet a band says so and nothing is asked, until '

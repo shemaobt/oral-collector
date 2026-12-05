@@ -12,6 +12,7 @@ import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/status_banner.dart';
+import '../../../shared/widgets/updating_line.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -161,11 +162,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           };
 
     if (!ref.watch(isWebPlatformProvider)) {
-      return AdminPhoneFrame(
-        tabs: [for (final s in _phoneSections) sections[s]!.label],
-        onTab: (i) => setState(() => _selected = _phoneSections[i]),
-        onRefresh: _refresh,
-        child: body,
+      return UpdatingLine(
+        checking: adminState.isLoading && adminState.stats != null,
+        child: AdminPhoneFrame(
+          tabs: [for (final s in _phoneSections) sections[s]!.label],
+          onTab: (i) => setState(() => _selected = _phoneSections[i]),
+          onRefresh: _refresh,
+          child: body,
+        ),
       );
     }
 

@@ -1953,19 +1953,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_cleaningNotLoaded => '无法加载清理队列。下拉重试。';
 
   @override
-  String get admin_totalProjects => '项目总数';
+  String get admin_totalProjects => '个项目';
 
   @override
-  String get admin_languages => '语言';
+  String get admin_languages => '种语言';
 
   @override
-  String get admin_recordings => '录音';
+  String get admin_recordings => '条录音';
 
   @override
-  String get admin_totalHours => '总时长';
+  String get admin_totalHours => '累计录音';
 
   @override
-  String get admin_activeUsers => '活跃用户';
+  String get admin_activeUsers => '位活跃用户';
 
   @override
   String get admin_projectName => '名称';

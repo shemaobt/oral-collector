@@ -2043,19 +2043,19 @@ class AppLocalizationsSw extends AppLocalizations {
       'Imeshindwa kupakia foleni ya usafishaji. Vuta chini ujaribu tena.';
 
   @override
-  String get admin_totalProjects => 'Jumla ya Miradi';
+  String get admin_totalProjects => 'miradi';
 
   @override
-  String get admin_languages => 'Lugha';
+  String get admin_languages => 'lugha';
 
   @override
-  String get admin_recordings => 'Rekodi';
+  String get admin_recordings => 'rekodi';
 
   @override
-  String get admin_totalHours => 'Jumla ya Masaa';
+  String get admin_totalHours => 'zilizorekodiwa kwa jumla';
 
   @override
-  String get admin_activeUsers => 'Watumiaji Hai';
+  String get admin_activeUsers => 'watu hai';
 
   @override
   String get admin_projectName => 'Jina';

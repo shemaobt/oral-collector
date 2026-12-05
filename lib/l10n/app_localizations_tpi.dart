@@ -2025,19 +2025,19 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I no inap lodim lain bilong klining. Pulim i go daun na traim gen.';
 
   @override
-  String get admin_totalProjects => 'Olgeta Projek';
+  String get admin_totalProjects => 'ol projek';
 
   @override
-  String get admin_languages => 'Ol Tokples';
+  String get admin_languages => 'ol tokples';
 
   @override
-  String get admin_recordings => 'Ol Rekoding';
+  String get admin_recordings => 'ol rekoding';
 
   @override
-  String get admin_totalHours => 'Olgeta Aua';
+  String get admin_totalHours => 'rekodim olgeta';
 
   @override
-  String get admin_activeUsers => 'Ol Aktiv Yusa';
+  String get admin_activeUsers => 'ol aktiv manmeri';
 
   @override
   String get admin_projectName => 'Nem';
