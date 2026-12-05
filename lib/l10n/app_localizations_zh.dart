@@ -2610,15 +2610,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_recoverFailedLastSegment => '末尾附近的部分音频无法读取并已跳过。';
 
   @override
-  String get recording_blockNavTitle => '正在录音';
-
-  @override
-  String get recording_blockNavMessage => '您有一段正在进行的录音。丢弃后将被永久删除。';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => '丢弃并离开';
-
-  @override
   String get recording_finishFirst => '正在录音。请先结束录音。';
 
   @override

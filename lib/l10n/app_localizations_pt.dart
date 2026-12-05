@@ -2741,16 +2741,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Algum áudio próximo ao fim não pôde ser lido e foi ignorado.';
 
   @override
-  String get recording_blockNavTitle => 'Gravação em andamento';
-
-  @override
-  String get recording_blockNavMessage =>
-      'Você tem uma gravação em andamento. Descartar vai apagá-la para sempre.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'Descartar e sair';
-
-  @override
   String get recording_finishFirst => 'Você está gravando. Termine antes.';
 
   @override

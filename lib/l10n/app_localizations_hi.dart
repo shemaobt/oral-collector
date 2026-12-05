@@ -2724,16 +2724,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'अंत के निकट का कुछ ऑडियो पढ़ा नहीं जा सका और छोड़ दिया गया।';
 
   @override
-  String get recording_blockNavTitle => 'रिकॉर्डिंग चल रही है';
-
-  @override
-  String get recording_blockNavMessage =>
-      'आपकी एक रिकॉर्डिंग चल रही है। छोड़ने पर वह हमेशा के लिए मिट जाएगी।';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'छोड़ दें और बाहर जाएँ';
-
-  @override
   String get recording_finishFirst =>
       'आप रिकॉर्ड कर रहे हैं। पहले इसे पूरा करें।';
 

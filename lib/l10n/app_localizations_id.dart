@@ -2712,16 +2712,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Sebagian audio di dekat akhir tidak dapat dibaca dan dilewati.';
 
   @override
-  String get recording_blockNavTitle => 'Perekaman sedang berlangsung';
-
-  @override
-  String get recording_blockNavMessage =>
-      'Anda sedang merekam. Jika dibuang, rekaman akan dihapus permanen.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'Buang dan keluar';
-
-  @override
   String get recording_finishFirst => 'Anda sedang merekam. Selesaikan dulu.';
 
   @override
