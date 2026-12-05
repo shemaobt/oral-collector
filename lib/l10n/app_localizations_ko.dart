@@ -1661,6 +1661,15 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get import_done => '완료';
+
+  @override
+  String get import_withoutGenre => '장르가 없으면 오디오는 «미분류»로 들어갑니다.';
+
+  @override
+  String get import_sameForAll => '모두 같은 장르와 이야기한 사람';
+
+  @override
   String get moveCategory_title => '분류 이동';
 
   @override
@@ -1735,7 +1744,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_adminDashboard => '관리자 대시보드';
 
   @override
-  String get profile_adminSubtitle => '시스템 통계, 프로젝트 및 장르 관리';
+  String get profile_adminSubtitle => '프로젝트 및 클리닝';
 
   @override
   String get profile_account => '계정';
@@ -1905,7 +1914,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_accept => '수락';
 
   @override
-  String get admin_title => '관리자 대시보드';
+  String get admin_title => '관리';
 
   @override
   String get admin_overview => '개요';
@@ -1920,7 +1929,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_cleaning => '클리닝';
 
   @override
-  String get admin_accessRequired => '관리자 권한이 필요합니다';
+  String get admin_accessRequired => '플랫폼 관리자만 이용할 수 있습니다.';
 
   @override
   String get admin_totalProjects => '총 프로젝트';

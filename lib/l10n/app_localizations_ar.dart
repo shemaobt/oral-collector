@@ -1771,6 +1771,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'تم';
+
+  @override
+  String get import_withoutGenre =>
+      'من دون نوع، يدخل الملف الصوتي على أنه «غير مصنف».';
+
+  @override
+  String get import_sameForAll => 'نفس النوع والراوي للجميع';
+
+  @override
   String get moveCategory_title => 'نقل الفئة';
 
   @override
@@ -1845,8 +1855,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_adminDashboard => 'لوحة المشرف';
 
   @override
-  String get profile_adminSubtitle =>
-      'إحصائيات النظام والمشاريع وإدارة الأنواع';
+  String get profile_adminSubtitle => 'المشاريع والتنظيف';
 
   @override
   String get profile_account => 'الحساب';
@@ -2038,7 +2047,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_accept => 'قبول';
 
   @override
-  String get admin_title => 'لوحة المشرف';
+  String get admin_title => 'الإدارة';
 
   @override
   String get admin_overview => 'نظرة عامة';
@@ -2053,7 +2062,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_cleaning => 'التنظيف';
 
   @override
-  String get admin_accessRequired => 'مطلوب صلاحية المشرف';
+  String get admin_accessRequired => 'لمشرفي المنصة فقط.';
 
   @override
   String get admin_totalProjects => 'إجمالي المشاريع';
