@@ -1717,7 +1717,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get import_view => 'See';
+  String get import_view => 'View';
 
   @override
   String get import_notSent => 'Not sent';

@@ -120,7 +120,7 @@ class WebImportList extends StatelessWidget {
       spacing: 12,
       children: [
         WebImportDrop(onChoose: sending ? null : onChoose, more: true),
-        _Summary(entries: entries, onSend: sending ? null : onSend),
+        _Summary(entries: entries, onSend: sending || _allSent ? null : onSend),
       ],
     );
     return LayoutBuilder(

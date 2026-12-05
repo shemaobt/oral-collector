@@ -500,6 +500,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             onDetailsNotSaved: () => notice.show(
               l10n.recording_updateFailed,
               tone: QuickNoticeTone.failed,
+              uncut: true,
             ),
           ),
           onProgress: (_) => _showProgress(0),
