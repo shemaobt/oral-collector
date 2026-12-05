@@ -16,6 +16,7 @@ import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/storyteller_api_repository_impl.dart';
@@ -144,20 +145,21 @@ const _listedIraci =
     '{"id": "s1", "project_id": "p1", "name": "Dona Iraci", "sex": "female", '
     '"created_by_user_id": "u1", "created_at": "2026-01-01T00:00:00Z"}';
 
-StorytellerRepository _serverThatNoLongerHolds({String listed = _listedIraci}) {
+StorytellerRepository _serverThatNoLongerHolds({
+  String listed = _listedIraci,
+}) => _serverOver(
+  (request) async => request.method == 'GET'
+      ? http.Response('[$listed]', 200)
+      : http.Response('{"detail": "Storyteller not found"}', 404),
+);
+
+StorytellerRepository _serverOver(MockClientHandler handler) {
   final storage = _Storage();
   when(
     () => storage.read(key: any(named: 'key')),
   ).thenAnswer((_) async => 'token');
   return StorytellerApiRepositoryImpl(
-    client: AuthenticatedClient(
-      client: MockClient(
-        (request) async => request.method == 'GET'
-            ? http.Response('[$listed]', 200)
-            : http.Response('{"detail": "Storyteller not found"}', 404),
-      ),
-      storage: storage,
-    ),
+    client: AuthenticatedClient(client: MockClient(handler), storage: storage),
     reporter: const NoopErrorReporter(),
   );
 }
@@ -213,6 +215,8 @@ Future<LocalStorytellerRepository> _openForm(
   WidgetTester tester, {
   LocalStorytellerRepository Function(AppDatabase) store =
       LocalStorytellerRepository.new,
+  StorytellerRepository? server,
+  bool web = false,
 }) async {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   addTearDown(db.close);
@@ -222,7 +226,10 @@ Future<LocalStorytellerRepository> _openForm(
     at: '/project/p1/storytellers/new',
     overrides: [
       localStorytellerRepositoryProvider.overrideWithValue(phone),
-      storytellerApiRepositoryProvider.overrideWithValue(_EmptyServer()),
+      storytellerApiRepositoryProvider.overrideWithValue(
+        server ?? _EmptyServer(),
+      ),
+      isWebPlatformProvider.overrideWithValue(web),
     ],
   );
   return phone;
@@ -314,6 +321,45 @@ void main() {
     expect(find.text('Ana Mbala'), findsOneWidget);
     await settle(tester);
   });
+
+  for (final (failure, answer, said) in [
+    (
+      'with no connection',
+      () => throw http.ClientException('XMLHttpRequest error.'),
+      'Creating a storyteller requires an internet connection.',
+    ),
+    (
+      'refused by the server',
+      () => http.Response('{"detail": "Not a member"}', 403),
+      "You don't have permission to perform this action.",
+    ),
+  ]) {
+    testWidgets('on the web a save $failure keeps the form, keeps nothing and '
+        'says why', (tester) async {
+      final phone = await _openForm(
+        tester,
+        web: true,
+        server: _serverOver((_) async => answer()),
+      );
+
+      await tester.enterText(_name, 'Beto Nzinga');
+      await _tap(tester, 'Female');
+      await _tap(tester, _consent);
+      await tester.tap(find.text('Save'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(noticeFill(tester, said), AppColors.light.error);
+      expect(find.byType(StorytellerFormScreen), findsOneWidget);
+      expect(find.text('Beto Nzinga'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Save')),
+        isSemantics(isEnabled: true),
+      );
+      expect(await phone.getByProject('p1', 'u1'), isEmpty);
+      await settle(tester);
+    });
+  }
 
   testWidgets('the close disc returns to the list and creates nothing', (
     tester,
