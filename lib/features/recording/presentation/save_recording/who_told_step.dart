@@ -27,6 +27,27 @@ class WhoToldStep extends ConsumerWidget {
   final Widget foot;
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) => SaveStepFrame(
+    step: 1,
+    recording: recording,
+    title: AppLocalizations.of(context).saveForm_whoTold,
+    later: later,
+    foot: foot,
+    body: WhoToldChoices(target: target, onChosen: onChosen),
+  );
+}
+
+class WhoToldChoices extends ConsumerWidget {
+  const WhoToldChoices({
+    super.key,
+    required this.target,
+    required this.onChosen,
+  });
+
+  final SaveRecordingTarget target;
+  final VoidCallback onChosen;
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final chosen = ref.watch(
@@ -52,29 +73,22 @@ class WhoToldStep extends ConsumerWidget {
       if (picked != null) choose(picked);
     }
 
-    return SaveStepFrame(
-      step: 1,
-      recording: recording,
-      title: l10n.saveForm_whoTold,
-      later: later,
-      foot: foot,
-      body: BigChoiceRow(
-        choices: [
-          for (final storyteller in recent)
-            BigChoice.person(
-              label: storyteller.name,
-              initials: _initials(storyteller.name),
-              chosen: storyteller.id == chosen,
-              onTap: () => choose(storyteller),
-            ),
+    return BigChoiceRow(
+      choices: [
+        for (final storyteller in recent)
           BigChoice.person(
-            label: l10n.saveForm_other,
-            semanticLabel: l10n.saveForm_otherPerson,
-            chosen: false,
-            onTap: chooseAnother,
+            label: storyteller.name,
+            initials: _initials(storyteller.name),
+            chosen: storyteller.id == chosen,
+            onTap: () => choose(storyteller),
           ),
-        ],
-      ),
+        BigChoice.person(
+          label: l10n.saveForm_other,
+          semanticLabel: l10n.saveForm_otherPerson,
+          chosen: false,
+          onTap: chooseAnother,
+        ),
+      ],
     );
   }
 }
