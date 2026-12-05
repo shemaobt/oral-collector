@@ -837,61 +837,109 @@ void main() {
   });
 
   group('upload guard', () {
-    test('syncOne bails while processQueue is in flight', () async {
-      final fakeFgs = _FakeUploadForegroundService();
-      final engineGate = Completer<void>();
+    test(
+      'syncOne waits for the processQueue in flight, then a pass follows',
+      () async {
+        final fakeFgs = _FakeUploadForegroundService();
+        final engineGate = Completer<void>();
 
-      when(
-        () => mockRecordingRepo.getPendingUploadsOf(any()),
-      ).thenAnswer((_) async => [makeRecording()]);
-      when(
-        () => mockSyncEngine.processQueue(
-          deleteAfterUpload: any(named: 'deleteAfterUpload'),
-          wifiOnly: any(named: 'wifiOnly'),
-          maxConcurrency: any(named: 'maxConcurrency'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      ).thenAnswer((_) => engineGate.future);
-      // syncOne's path is stubbed so RED fails on the verifyNever assertion
-      // rather than on a missing stub.
-      when(
-        () => mockRecordingRepo.getRecordingById('rec-1'),
-      ).thenAnswer((_) async => makeRecording(id: 'rec-1'));
-      when(
-        () => mockSyncEngine.uploadSingle(
-          any(),
-          deleteAfterUpload: any(named: 'deleteAfterUpload'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      ).thenAnswer((_) async {});
+        when(
+          () => mockRecordingRepo.getPendingUploadsOf(any()),
+        ).thenAnswer((_) async => [makeRecording()]);
+        when(
+          () => mockSyncEngine.processQueue(
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            wifiOnly: any(named: 'wifiOnly'),
+            maxConcurrency: any(named: 'maxConcurrency'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) => engineGate.future);
+        // syncOne's path is stubbed so RED fails on the verifyNever assertion
+        // rather than on a missing stub.
+        when(
+          () => mockRecordingRepo.getRecordingById('rec-1'),
+        ).thenAnswer((_) async => makeRecording(id: 'rec-1'));
+        when(
+          () => mockSyncEngine.uploadSingle(
+            any(),
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) async {});
 
-      final c = ProviderContainer(
-        overrides: [
-          connectivityServiceProvider.overrideWithValue(mockConnectivity),
-          syncEngineProvider.overrideWithValue(mockSyncEngine),
-          localRecordingRepositoryProvider.overrideWithValue(mockRecordingRepo),
-          uploadForegroundServiceProvider.overrideWithValue(fakeFgs),
-        ],
-      );
-      addTearDown(c.dispose);
+        final c = ProviderContainer(
+          overrides: [
+            connectivityServiceProvider.overrideWithValue(mockConnectivity),
+            syncEngineProvider.overrideWithValue(mockSyncEngine),
+            localRecordingRepositoryProvider.overrideWithValue(
+              mockRecordingRepo,
+            ),
+            uploadForegroundServiceProvider.overrideWithValue(fakeFgs),
+          ],
+        );
+        addTearDown(c.dispose);
 
-      final notifier = c.read(syncNotifierProvider.notifier);
-      await Future<void>.delayed(Duration.zero);
+        final notifier = c.read(syncNotifierProvider.notifier);
+        await Future<void>.delayed(Duration.zero);
 
-      final first = notifier.processQueue();
-      await notifier.syncOne('rec-1');
+        final first = notifier.processQueue();
+        await notifier.syncOne('rec-1');
 
-      verifyNever(
-        () => mockSyncEngine.uploadSingle(
-          any(),
-          deleteAfterUpload: any(named: 'deleteAfterUpload'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      );
+        verifyNever(
+          () => mockSyncEngine.uploadSingle(
+            any(),
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        );
 
-      engineGate.complete();
-      await first;
-    });
+        engineGate.complete();
+        await first;
+
+        verify(
+          () => mockSyncEngine.processQueue(
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            wifiOnly: any(named: 'wifiOnly'),
+            maxConcurrency: any(named: 'maxConcurrency'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).called(2);
+      },
+    );
+
+    test(
+      'a second syncOne is followed by a pass once the first ends',
+      () async {
+        final uploadGate = Completer<void>();
+        when(
+          () => mockRecordingRepo.getRecordingById('rec-1'),
+        ).thenAnswer((_) async => makeRecording());
+        when(
+          () => mockSyncEngine.uploadSingle(
+            any(),
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) => uploadGate.future);
+        final notifier = container.read(syncNotifierProvider.notifier);
+        await pumpEventQueue();
+
+        final first = notifier.syncOne('rec-1');
+        await notifier.syncOne('rec-2');
+        uploadGate.complete();
+        await first;
+        await pumpEventQueue();
+
+        verify(
+          () => mockSyncEngine.processQueue(
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            wifiOnly: any(named: 'wifiOnly'),
+            maxConcurrency: any(named: 'maxConcurrency'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).called(1);
+      },
+    );
 
     test('processQueue bails while syncOne is in flight', () async {
       final fakeFgs = _FakeUploadForegroundService();
@@ -942,6 +990,9 @@ void main() {
 
       uploadGate.complete();
       await first;
+      await pumpEventQueue();
+
+      expect(fakeFgs.startCount, 1);
     });
   });
 
@@ -1298,6 +1349,7 @@ void main() {
 
       uploadGate.complete();
       await inFlight;
+      await pumpEventQueue();
     });
 
     test('clears the block once the device is back on Wi-Fi', () async {

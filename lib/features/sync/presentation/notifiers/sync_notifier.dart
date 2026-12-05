@@ -153,8 +153,12 @@ class SyncNotifier extends Notifier<SyncState> {
     // concurrently. Bail if an upload op is already running. resetAndRetry must
     // NOT acquire this guard — it calls syncOne, and a re-entrant acquire would
     // make the inner syncOne bail and silently skip the upload.
-    if (_isProcessing) return;
+    if (_isProcessing) {
+      _askedWhileBusy = true;
+      return;
+    }
     _isProcessing = true;
+    _askedWhileBusy = false;
     try {
       // An upload is running, so no verdict from an earlier blocked pass is
       // still true. processQueue bails on the shared guard without recomputing
@@ -204,6 +208,7 @@ class SyncNotifier extends Notifier<SyncState> {
       await _refreshPendingCount();
     } finally {
       _isProcessing = false;
+      if (_askedWhileBusy) unawaited(processQueue());
     }
   }
 
