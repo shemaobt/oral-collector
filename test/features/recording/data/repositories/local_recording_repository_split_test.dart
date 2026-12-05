@@ -41,6 +41,7 @@ void main() {
     String? registerId = 'register-primary',
     String cleaningStatus = 'cleaned',
     String format = 'm4a',
+    String? serverId = 'server-orig',
   }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
@@ -59,7 +60,7 @@ void main() {
         format: Value(format),
         localFilePath: const Value('/orig/path.m4a'),
         uploadStatus: const Value('verified'),
-        serverId: const Value('server-orig'),
+        serverId: Value(serverId),
         gcsUrl: const Value('https://gcs.example/orig.m4a'),
         durationSeconds: const Value(60.0),
         fileSizeBytes: const Value(123456),
@@ -195,9 +196,9 @@ void main() {
     expect(c1.lastRetryAt, isNull);
   });
 
-  test('children leave splitFromId / splitIndex / splitSegmentCount unset '
-      '(client deletes parent, so a back-link would dangle)', () async {
-    final parent = await seedParent();
+  test('each part names the original on the server, its position and the '
+      'number of parts', () async {
+    final parent = await seedParent(serverId: 'srv-1');
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
@@ -205,18 +206,37 @@ void main() {
       segments: [
         spec(id: 'c1'),
         spec(id: 'c2'),
+        spec(id: 'c3'),
       ],
     );
 
-    final c1 = await repo.getRecordingById('c1');
-    final c2 = await repo.getRecordingById('c2');
-    expect(c1!.splitFromId, isNull);
-    expect(c1.splitIndex, isNull);
-    expect(c1.splitSegmentCount, isNull);
-    expect(c2!.splitFromId, isNull);
-    expect(c2.splitIndex, isNull);
-    expect(c2.splitSegmentCount, isNull);
+    final parts = [
+      for (final id in ['c1', 'c2', 'c3']) (await repo.getRecordingById(id))!,
+    ];
+    expect(parts.map((p) => p.splitFromId), ['srv-1', 'srv-1', 'srv-1']);
+    expect(parts.map((p) => p.splitIndex), [0, 1, 2]);
+    expect(parts.map((p) => p.splitSegmentCount), [3, 3, 3]);
   });
+
+  test(
+    'the parts of a recording that never went up name it by its local id',
+    () async {
+      final parent = await seedParent(id: 'local-orig', serverId: null);
+
+      await repo.splitRecordingReplacingParent(
+        parent: parent,
+        owner: 'maker-1',
+        segments: [
+          spec(id: 'c1'),
+          spec(id: 'c2'),
+        ],
+      );
+
+      final c1 = await repo.getRecordingById('c1');
+      final c2 = await repo.getRecordingById('c2');
+      expect([c1!.splitFromId, c2!.splitFromId], ['local-orig', 'local-orig']);
+    },
+  );
 
   test('removes the parent row, leaving only the children', () async {
     final parent = await seedParent();

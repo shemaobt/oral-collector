@@ -913,6 +913,16 @@ class SyncEngineImpl implements SyncEngine {
     put('secondary_genre_id', recording.secondaryGenreId);
     put('secondary_subcategory_id', recording.secondarySubcategoryId);
     put('secondary_register_id', recording.secondaryRegisterId);
+    if ((
+          recording.splitFromId,
+          recording.splitIndex,
+          recording.splitSegmentCount,
+        )
+        case (final from?, final index?, final count?)) {
+      body['split_from_id'] = from;
+      body['split_index'] = index;
+      body['split_segment_count'] = count;
+    }
   }
 
   /// Writes a status the drain will never pick up again, with the retry budget

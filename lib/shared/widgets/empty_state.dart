@@ -16,6 +16,7 @@ class EmptyState extends StatelessWidget {
     this.action,
     this.tone = EmptyTone.calm,
     this.padding = _padding,
+    this.titleGap = _gap,
     this.textGap = _gap,
   }) : sign = null,
        signColor = null;
@@ -28,6 +29,7 @@ class EmptyState extends StatelessWidget {
     this.action,
     this.tone = EmptyTone.calm,
     this.padding = _padding,
+    this.titleGap = _gap,
     this.textGap = _gap,
   }) : icon = null;
 
@@ -39,6 +41,7 @@ class EmptyState extends StatelessWidget {
   final Widget? action;
   final EmptyTone tone;
   final EdgeInsets padding;
+  final double titleGap;
   final double textGap;
   static const _gap = 14.0;
   static const _padding = EdgeInsets.all(SpacingScale.s32);
@@ -70,7 +73,7 @@ class EmptyState extends StatelessWidget {
                         ? Icon(icon)
                         : BrushSign(sign!, color: signColor),
                   ),
-                  const SizedBox(height: _gap),
+                  SizedBox(height: titleGap),
                   Text(
                     title,
                     style: theme.textTheme.bodyLarge?.copyWith(
