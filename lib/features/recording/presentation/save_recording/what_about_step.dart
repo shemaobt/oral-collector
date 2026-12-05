@@ -79,10 +79,12 @@ class DescriptionField extends ConsumerStatefulWidget {
     super.key,
     required this.target,
     required this.minLines,
+    this.semanticLabel,
   });
 
   final SaveRecordingTarget target;
   final int minLines;
+  final String? semanticLabel;
 
   @override
   ConsumerState<DescriptionField> createState() => _DescriptionFieldState();
@@ -105,7 +107,7 @@ class _DescriptionFieldState extends ConsumerState<DescriptionField> {
     ref.listen(provider.select((s) => s.description), (_, description) {
       if (description != _text.text) _text.text = description;
     });
-    return AppField(
+    final field = AppField(
       controller: _text,
       minLines: widget.minLines,
       maxLines: 10,
@@ -113,5 +115,7 @@ class _DescriptionFieldState extends ConsumerState<DescriptionField> {
       textCapitalization: TextCapitalization.sentences,
       onChanged: ref.read(provider.notifier).describe,
     );
+    final label = widget.semanticLabel;
+    return label == null ? field : Semantics(label: label, child: field);
   }
 }
