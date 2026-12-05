@@ -24,9 +24,12 @@ import 'package:oral_collector/features/recording/data/services/waveform_loader.
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/volume_step.dart';
 import 'package:oral_collector/features/recording/presentation/excluded_range.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart'
     show isWebPlatformProvider;
+import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_state.dart';
 import 'package:oral_collector/features/recording/presentation/parts_screen.dart';
@@ -44,6 +47,11 @@ import '../../../support/text_scale.dart';
 const _recordingId = 'rec-1';
 
 class _MockPlayer extends Mock implements AudioPlayer {}
+
+class _PlainDetail extends RecordingDetailNotifier {
+  @override
+  RecordingDetailState build(String arg) => const RecordingDetailState();
+}
 
 class _FakeTrimEditorNotifier extends TrimEditorNotifier {
   _FakeTrimEditorNotifier({
@@ -168,13 +176,11 @@ void main() {
     WidgetTester tester,
     _FakeTrimEditorNotifier fake, {
     bool isWeb = true,
+    Size size = const Size(1200, 1600),
   }) async {
     await pumpAtTextScale(
       tester,
-      // A roomy canvas: the waveform panel's segment row overflows a phone
-      // width once there are splits (a pre-existing layout trait, unrelated to
-      // the delegation under test).
-      size: const Size(1200, 1600),
+      size: size,
       overrides: [
         audioPlayerFactoryProvider.overrideWithValue(() => player),
         fileExistsProvider.overrideWithValue((_) async => true),
@@ -183,6 +189,8 @@ void main() {
               List<double>.filled(targetCount, 0.5),
         ),
         isWebPlatformProvider.overrideWithValue(isWeb),
+        storytellerNamesProvider.overrideWith((ref) => const {}),
+        recordingDetailProvider.overrideWith(_PlainDetail.new),
         trimEditorProvider.overrideWith(() => fake),
       ],
       child: const TrimEditorScreen(recordingId: _recordingId),
@@ -270,6 +278,37 @@ void main() {
       findsNothing,
     );
   });
+
+  for (final (width, beside) in [
+    (1280.0, true),
+    (800.0, false),
+    (390.0, false),
+  ]) {
+    testWidgets('on the web at $width wide, the parts stand '
+        '${beside ? 'beside' : 'under'} the wave, with no app bar', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _FakeTrimEditorNotifier(
+          recording: recording,
+          outcome: const TrimSaveAborted(),
+        ),
+        size: Size(width, 1600),
+      );
+      final wave = tester.getRect(find.byType(TrimWaveform));
+      final part = tester.getRect(find.byType(SegmentCard).first);
+
+      expect(part.left > wave.right, beside);
+      expect(part.top > wave.bottom, !beside);
+      expect(find.byType(AppBar), findsNothing);
+      final title = tester.getRect(find.text(l10n.recording_editAudio));
+      final back = tester.getRect(find.byType(RoundButton).first);
+      expect(title.top - back.bottom, 10);
+      expect(find.bySemanticsLabel(l10n.common_back), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('tapping save confirms then delegates to the notifier; a failed '
       'outcome shows the split-error snackbar', (tester) async {

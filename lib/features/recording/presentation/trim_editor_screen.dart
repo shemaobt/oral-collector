@@ -33,16 +33,17 @@ import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
 import 'notifiers/trim_player_provider.dart';
 import 'trim_edit_decision.dart';
+import 'widgets/cut_header.dart';
 import 'widgets/cut_phone_body.dart';
 import 'widgets/cut_waiting.dart';
 import 'widgets/divide_where_listening.dart';
-import 'widgets/edit_transport_bar.dart';
 import 'widgets/playback_key_handler.dart';
 import 'widgets/segment_card.dart';
 import 'widgets/segment_taxonomy_sheet.dart';
 import 'widgets/trim_action_bar.dart';
 import 'widgets/trim_save_choice_dialog.dart';
 import 'widgets/trim_waveform_panel.dart';
+import 'widgets/trim_web_columns.dart';
 import 'widgets/volume_section.dart';
 
 class TrimEditorScreen extends ConsumerStatefulWidget {
@@ -758,83 +759,15 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(onPressed: _leave),
-        title: Text(l10n.trim_title),
-        actions: [
-          TextButton(
-            onPressed: _leave,
-            child: Text(
-              l10n.common_cancel,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.foreground.withValues(alpha: 0.6),
-              ),
-            ),
+      body: SafeArea(
+        bottom: false,
+        child: PlaybackKeyHandler(
+          onSpace: _toggleTransport,
+          child: TrimWebColumns(
+            first: _webWaveColumn(l10n, state, playheadFraction),
+            second: segmentsList,
+            foot: actionBar,
           ),
-        ],
-      ),
-      body: PlaybackKeyHandler(
-        onSpace: _toggleTransport,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 700;
-
-            if (isWide) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(SpacingScale.s24),
-                      child: _buildWaveformPanel(state, playheadFraction),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(
-                              0,
-                              SpacingScale.s24,
-                              SpacingScale.s24,
-                              SpacingScale.s16,
-                            ),
-                            child: segmentsList,
-                          ),
-                        ),
-                        actionBar,
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            }
-
-            return Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: SpacingScale.s16,
-                      vertical: SpacingScale.s16,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildWaveformPanel(state, playheadFraction),
-                        const SizedBox(height: SpacingScale.s20),
-                        segmentsList,
-                      ],
-                    ),
-                  ),
-                ),
-                actionBar,
-              ],
-            );
-          },
         ),
       ),
     );
@@ -919,17 +852,25 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     },
   );
 
-  Widget _buildWaveformPanel(TrimEditorState state, double? playheadFraction) {
+  Widget _webWaveColumn(
+    AppLocalizations l10n,
+    TrimEditorState state,
+    double? playheadFraction,
+  ) {
     return Column(
+      spacing: 22,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        EditTransportBar(
-          isPlaying: _isTransportPlaying,
+        CutHeader(
+          back: true,
+          title: l10n.recording_editAudio,
+          recording: state.recording!,
+          total: state.totalDuration,
           position: _transportPosition,
-          duration: state.totalDuration,
-          onPlayPause: _toggleTransport,
+          playing: _isTransportPlaying,
+          onLeave: state.isSaving ? null : _leave,
+          onToggle: _toggleTransport,
         ),
-        const SizedBox(height: SpacingScale.s8),
         TrimWaveformPanel(
           waveformBars: state.bars,
           splitPoints: state.splitPoints,
@@ -942,20 +883,16 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           onPlayheadSeek: _seekPlayheadTo,
           onSeekAndPlay: _seekAndPlay,
         ),
-        const SizedBox(height: SpacingScale.s16),
         DivideWhereListening(
           position: _transportPosition,
           onDivide: !state.isSaving && state.canDivideAt(_transportPosition)
               ? _divideWhereListening
               : null,
         ),
-        const SizedBox(height: SpacingScale.s16),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: kIsWeb ? 440 : double.infinity,
-            ),
+            constraints: const BoxConstraints(maxWidth: 440),
             child: _volumeSection(state),
           ),
         ),

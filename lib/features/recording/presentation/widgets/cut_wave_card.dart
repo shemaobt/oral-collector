@@ -613,7 +613,7 @@ class WaveTimes extends StatelessWidget {
         spacing: 8,
         children: [
           Expanded(child: Text(start, style: clock)),
-          Flexible(
+          Expanded(
             child: Text(
               middle,
               style: clock.copyWith(

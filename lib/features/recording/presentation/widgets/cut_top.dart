@@ -14,12 +14,14 @@ class CutTop extends StatelessWidget {
     required this.recording,
     required this.onLeave,
     this.details,
+    this.back = false,
   });
 
   final String title;
   final LocalRecordingEntity? recording;
   final VoidCallback? onLeave;
   final String? details;
+  final bool back;
 
   @override
   Widget build(BuildContext context) {
@@ -31,15 +33,15 @@ class CutTop extends StatelessWidget {
     final name = recording?.title?.trim() ?? '';
 
     return Column(
-      spacing: 14,
+      spacing: back ? 10 : 14,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: RoundButton.sign(
-            sign: Sign.plus,
-            turns: 0.125,
-            semanticLabel: l10n.common_close,
+            sign: back ? Sign.back : Sign.plus,
+            turns: back ? 0 : 0.125,
+            semanticLabel: back ? l10n.common_back : l10n.common_close,
             onPressed: onLeave,
             size: RoundButtonSize.small,
             tone: RoundButtonTone.resting,
@@ -50,32 +52,35 @@ class CutTop extends StatelessWidget {
           style: text.displayMedium!.copyWith(color: colors.foreground),
         ),
         if (recording != null)
-          Column(
-            spacing: 4,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name.isEmpty
-                    ? formatDayAndTime(
-                        recording.recordedAt,
-                        Localizations.localeOf(context).languageCode,
-                      )
-                    : name,
-                style: text.bodyLarge!.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: colors.foreground,
-                ),
-              ),
-              if (details != null)
+          Padding(
+            padding: EdgeInsets.only(top: back ? 12 : 0),
+            child: Column(
+              spacing: 4,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  details,
-                  style: text.bodyMedium!.copyWith(
-                    fontSize: 13,
-                    color: colors.secondary,
+                  name.isEmpty
+                      ? formatDayAndTime(
+                          recording.recordedAt,
+                          Localizations.localeOf(context).languageCode,
+                        )
+                      : name,
+                  style: text.bodyLarge!.copyWith(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: colors.foreground,
                   ),
                 ),
-            ],
+                if (details != null)
+                  Text(
+                    details,
+                    style: text.bodyMedium!.copyWith(
+                      fontSize: 13,
+                      color: colors.secondary,
+                    ),
+                  ),
+              ],
+            ),
           ),
       ],
     );
