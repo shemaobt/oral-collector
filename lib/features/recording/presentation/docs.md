@@ -205,8 +205,11 @@ Path: @/lib/features/recording/presentation
   described. A file's genre, way of speaking and storyteller are chosen in the
   windows of `web_import_choice_windows.dart`, each optional: «Escolher
   depois» clears the choice, closing keeps it. «Mesmo gênero e narrador para
-  todos» sets genre, subcategory and storyteller on every file, and only once
-  both windows are answered; on the phone it saves at once with no ficha (genre and subcategory
+  todos» sets genre, subcategory and storyteller on every file not yet sent,
+  and only once both windows are answered. After a failed send, the fields of a
+  file already sent stay off. With no storyteller to list, «Quem
+  contou?» says that it is offline, or that the load failed and offers a retry.
+  On the phone it saves at once with no ficha (genre and subcategory
   `unclassified`, no description), so the sync's `failed_description`
   pre-flight keeps the files on the device until their ficha is complete,
   then announces «N áudios importados» with «Completar ficha». The per-batch save

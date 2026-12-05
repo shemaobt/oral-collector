@@ -24,6 +24,7 @@ class WebImportList extends StatelessWidget {
     required this.entries,
     required this.genres,
     required this.errorEntryIds,
+    required this.sentEntryIds,
     required this.errorKeys,
     required this.scrollController,
     required this.onRemove,
@@ -38,6 +39,7 @@ class WebImportList extends StatelessWidget {
   final List<FileImportEntry> entries;
   final List<Genre> genres;
   final Set<String> errorEntryIds;
+  final Set<String> sentEntryIds;
   final Map<String, GlobalKey> errorKeys;
   final ScrollController scrollController;
   final ValueChanged<String> onRemove;
@@ -82,6 +84,7 @@ class WebImportList extends StatelessWidget {
                   onRemove: () => onRemove(entry.id),
                   onPick: (field) => onPick(entry, field),
                   sending: sending,
+                  sent: sentEntryIds.contains(entry.id),
                 ),
               ],
             ],
