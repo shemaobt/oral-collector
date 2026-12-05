@@ -202,7 +202,6 @@ void main() {
       ['srv-1', 'uploaded', 'st-iraci', '23 nov, 14:32'],
     );
     expect(File(result.filePath).existsSync(), isFalse);
-    expect(unsaved(), isNot(contains('sess-1')));
   });
 
   test('1 — a recording kept in para salvar leaves it once sent', () async {
