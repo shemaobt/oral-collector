@@ -216,6 +216,7 @@ Path: @/lib/features/recording/presentation/notifiers
     answers `failed` when the server is out of reach, and nothing is reloaded.
     A name or description is written when it differs from what the sheet opened
     with, or when the same sheet already tried it (the caller keeps `tried`).
+    A picked storyteller follows the same rule.
     The row is the one the page resolved, which may not be the id it was opened
     by.
     `saveDetails` owns the symmetric exit for
