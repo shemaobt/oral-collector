@@ -1456,11 +1456,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_accessFailed => '无法访问所选文件';
 
   @override
-  String import_saveError(String error) {
-    return '保存文件出错：$error';
-  }
-
-  @override
   String get import_unknownFile => '未知文件';
 
   @override
@@ -1686,6 +1681,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_sameForAll => '全部使用同一类型和讲述人';
+
+  @override
+  String get sendState_queued => '排队中';
+
+  @override
+  String get import_keepTabOpen => '发送时请勿关闭标签页。';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已发送 $count 个音频',
+      one: '已发送 1 个音频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => '查看';
+
+  @override
+  String get sendState_notSent => '未发送';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name 未发送。';
+  }
 
   @override
   String get moveCategory_title => '移动分类';
@@ -3157,7 +3180,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => '管理员';
+  String get profile_adminBadge => '管理平台';
 
   @override
   String get profile_setYourName => '设置您的姓名';

@@ -1531,11 +1531,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_accessFailed => 'Haiwezi kufikia faili iliyochaguliwa';
 
   @override
-  String import_saveError(String error) {
-    return 'Hitilafu ya kuhifadhi faili: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Faili isiyojulikana';
 
   @override
@@ -1767,6 +1762,34 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Aina na msimulizi sawa kwa zote';
+
+  @override
+  String get sendState_queued => 'Kwenye foleni';
+
+  @override
+  String get import_keepTabOpen => 'Usifunge kichupo wakati wa kutuma.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauti $count zimetumwa',
+      one: 'Sauti 1 imetumwa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Ona';
+
+  @override
+  String get sendState_notSent => 'Haijatumwa';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name haikutumwa.';
+  }
 
   @override
   String get moveCategory_title => 'Hamisha Kategoria';
@@ -3313,7 +3336,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'Msimamizi';
+  String get profile_adminBadge => 'Msimamizi wa jukwaa';
 
   @override
   String get profile_setYourName => 'Weka jina lako';

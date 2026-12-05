@@ -1529,11 +1529,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_accessFailed => 'Could not access selected file';
 
   @override
-  String import_saveError(String error) {
-    return 'Error saving file: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Unknown file';
 
   @override
@@ -1765,6 +1760,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Same genre and storyteller for all';
+
+  @override
+  String get sendState_queued => 'Queued';
+
+  @override
+  String get import_keepTabOpen => 'Don\'t close the tab while sending.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios sent',
+      one: '1 audio sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'View';
+
+  @override
+  String get sendState_notSent => 'Not sent';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name wasn\'t sent.';
+  }
 
   @override
   String get moveCategory_title => 'Move Category';
@@ -3316,7 +3339,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'Admin';
+  String get profile_adminBadge => 'Manages the platform';
 
   @override
   String get profile_setYourName => 'Set your name';
