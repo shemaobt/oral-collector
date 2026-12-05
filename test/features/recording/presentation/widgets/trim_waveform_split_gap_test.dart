@@ -367,4 +367,31 @@ void main() {
       ]);
     },
   );
+
+  for (final (dragged, to, stop) in [
+    (45.0, 150.0, 134.75),
+    (135.0, 30.0, 45.25),
+  ]) {
+    testWidgets('arrastar o corte de $dragged s para além do vizinho o segura '
+        'a 250 ms dele', (tester) async {
+      final emissions = <List<double>>[];
+      await tester.pumpWidget(
+        _harness(
+          totalDuration: threeMinutes,
+          initialSplits: const [0.25, 0.75],
+          emissions: emissions,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final from = _atSeconds(tester, threeMinutes, dragged);
+      await tester.dragFrom(from, _atSeconds(tester, threeMinutes, to) - from);
+      await tester.pumpAndSettle();
+
+      expect(
+        emissions.last.map((m) => _seconds(m, threeMinutes)),
+        contains(closeTo(stop, 0.01)),
+      );
+    });
+  }
 }
