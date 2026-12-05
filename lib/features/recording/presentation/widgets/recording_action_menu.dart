@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 
 const double _width = 270;
 const double _rowPadding = 18;
-const double _signGap = 12;
 const double _lineHeight = 13;
 
 class RecordingActionMenu extends StatefulWidget {
@@ -102,7 +102,7 @@ class _MenuRow extends StatelessWidget {
     return Row(
       children: [
         BrushSign(sign, size: 18, color: ink),
-        const SizedBox(width: _signGap),
+        const SizedBox(width: SpacingScale.s12),
         Expanded(
           child: Text(
             word,
