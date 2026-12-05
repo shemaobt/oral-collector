@@ -9,17 +9,25 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/app_labelled.dart';
+import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/app_rule.dart';
+import '../../../../shared/widgets/app_selector.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/app_shell.dart';
+import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/pressable.dart';
+import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../user/data/user_lookup_provider.dart';
 import '../../../user/data/user_search_repository.dart';
+import '../notifiers/member_notifier.dart';
 import 'sheet_parts.dart';
 
 const _wait = Duration(milliseconds: 400);
 const _letters = 2;
+const _roles = ['member', 'manager'];
 
 Future<bool?> showInviteSheet(
   BuildContext context, {
@@ -48,6 +56,9 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
   Timer? _debounce;
   List<UserLookup>? _found;
   int _ask = 0;
+  UserLookup? _chosen;
+  int _role = 0;
+  bool _sending = false;
 
   @override
   void dispose() {
@@ -74,26 +85,61 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
     setState(() => _found = found);
   }
 
+  void _choose(UserLookup? user) {
+    _debounce?.cancel();
+    _ask++;
+    _query.clear();
+    setState(() {
+      _found = null;
+      _chosen = user;
+      _role = 0;
+    });
+  }
+
+  Future<void> _send(UserLookup user) async {
+    setState(() => _sending = true);
+    final failed = AppLocalizations.of(context).invite_failed;
+    final notice = quickNoticeOf(context);
+    final sent = await ref
+        .read(memberNotifierProvider.notifier)
+        .inviteMember(
+          projectId: widget.projectId,
+          email: user.email,
+          role: _roles[_role],
+        );
+    if (!mounted) return;
+    if (sent) return Navigator.of(context).pop(true);
+    setState(() => _sending = false);
+    notice.show(failed, tone: QuickNoticeTone.failed);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final chosen = _chosen;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        SpacingScale.s20,
-        SpacingScale.s24,
-        SpacingScale.s20,
-        keyboard > 0
-            ? keyboard + SpacingScale.s16
-            : AppShell.scrollPaddingFor(context),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: SpacingScale.s12,
-        children: [
-          SheetTitle(l10n.invite_title, closing: false),
-          ..._finding(context, l10n),
-        ],
+    return PopScope(
+      canPop: !_sending,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          SpacingScale.s20,
+          SpacingScale.s24,
+          SpacingScale.s20,
+          keyboard > 0
+              ? keyboard + SpacingScale.s16
+              : AppShell.scrollPaddingFor(context),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: SpacingScale.s12,
+          children: [
+            SheetTitle(l10n.invite_title, closing: _sending),
+            if (chosen == null)
+              ..._finding(context, l10n)
+            else
+              _joining(context, l10n, chosen),
+          ],
+        ),
       ),
     );
   }
@@ -119,9 +165,12 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
         Column(
           children: [
             for (final user in found) ...[
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 60),
-                child: _Person(user: user),
+              Pressable(
+                onTap: () => _choose(user),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 60),
+                  child: _Person(user: user),
+                ),
               ),
               const AppRule(),
             ],
@@ -131,12 +180,70 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
       AppButton(label: l10n.invite_sendInvite, onPressed: null),
     ];
   }
+
+  Widget _joining(
+    BuildContext context,
+    AppLocalizations l10n,
+    UserLookup user,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        AppLabelled(
+          label: l10n.invite_who,
+          child: AppTile(
+            outlined: true,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: _Person(
+                user: user,
+                chosen: true,
+                trailing: AppLink(
+                  label: l10n.invite_change,
+                  flush: true,
+                  onPressed: _sending ? null : () => _choose(null),
+                ),
+              ),
+            ),
+          ),
+        ),
+        AppLabelled(
+          label: l10n.invite_joinsAs,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: SpacingScale.s8,
+            children: [
+              AppSelector(
+                labels: [l10n.invite_roleMember, l10n.invite_roleManager],
+                selectedIndex: _role,
+                onChanged: (role) {
+                  if (!_sending) setState(() => _role = role);
+                },
+              ),
+              _Line(l10n.invite_managerCan, height: 1.4, padded: false),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: SpacingScale.s8),
+          child: AppButton(
+            label: l10n.invite_sendInvite,
+            onPressed: _sending ? null : () => _send(user),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _Person extends StatelessWidget {
-  const _Person({required this.user});
+  const _Person({required this.user, this.chosen = false, this.trailing});
 
   final UserLookup user;
+  final bool chosen;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +266,11 @@ class _Person extends StatelessWidget {
             children: [
               Text(
                 name,
-                style: text.bodyLarge?.copyWith(fontSize: 17, height: 1.25),
+                style: text.bodyLarge?.copyWith(
+                  fontSize: 17,
+                  height: 1.25,
+                  fontWeight: chosen ? FontWeight.w600 : null,
+                ),
               ),
               if (named)
                 Text(
@@ -172,24 +283,30 @@ class _Person extends StatelessWidget {
             ],
           ),
         ),
+        ?trailing,
       ],
     );
   }
 }
 
 class _Line extends StatelessWidget {
-  const _Line(this.text);
+  const _Line(this.text, {this.height, this.padded = true});
 
   final String text;
+  final double? height;
+  final bool padded;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 6, 2, SpacingScale.s8),
+      padding: padded
+          ? const EdgeInsets.fromLTRB(2, 6, 2, SpacingScale.s8)
+          : EdgeInsets.zero,
       child: Text(
         text,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
           fontSize: 15,
+          height: height,
           color: AppColors.of(context).secondary,
         ),
       ),
