@@ -22,6 +22,13 @@ final storytellerNamesProvider =
           .namesByProject(projectId, userId);
     });
 
+final storytellerByIdProvider = FutureProvider.autoDispose
+    .family<Storyteller?, String>(
+      (ref, id) async =>
+          await ref.read(localStorytellerRepositoryProvider).getById(id) ??
+          await ref.read(storytellerApiRepositoryProvider).get(id),
+    );
+
 String? storytellerNameOf(
   LocalRecordingEntity recording, {
   required Storyteller? resolved,
