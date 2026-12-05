@@ -11,6 +11,7 @@ import 'package:oral_collector/features/admin/presentation/admin_dashboard_scree
 import 'package:oral_collector/features/admin/presentation/widgets/cleaning_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/overview_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/projects_section.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -18,6 +19,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_tile.dart';
 import 'package:oral_collector/shared/widgets/clay_bar.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:oral_collector/shared/widgets/updating_line.dart';
 
 import '../../../support/admin_data.dart';
@@ -43,6 +45,16 @@ class _Network implements ConnectivityService {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} not expected in test');
+}
+
+class _OneProject extends FakeAdminData {
+  _OneProject({super.failing});
+
+  @override
+  Future<List<Project>> fetchAllProjects() async {
+    await super.fetchAllProjects();
+    return const [Project(id: 'p1', name: 'Atos', languageId: 'l1')];
+  }
 }
 
 Future<void> _open(
@@ -235,6 +247,36 @@ void main() {
     data.hold!.complete();
     await tester.pumpAndSettle();
     expect(line().checking, isFalse);
+  });
+
+  testWidgets('the projects wait as still rows the first time, and the rows '
+      'held stay while a pull asks again', (tester) async {
+    final data = _OneProject(failing: {#stats})..hold = Completer<void>();
+    await _open(tester, data);
+    await tester.tap(find.widgetWithText(Tab, 'Projects'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StillRows), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+    data.hold = Completer<void>();
+    await tester.fling(
+      find.byType(ProjectsSection),
+      const Offset(0, 400),
+      1000,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(data.asked.where((part) => part == #projects), hasLength(2));
+    expect(find.text('Atos'), findsOneWidget);
+    expect(find.byType(StillRows), findsNothing);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('with no internet a band says so and nothing is asked, until '
