@@ -1867,7 +1867,12 @@ void main() {
 
         expect(await save(c, recording), answer);
         expect((await row()).storytellerId, 'st-9');
+        expect(api.updateCalls, online ? 1 : 0);
         expect(api.lastUpdate['storytellerId'], online ? 'st-9' : null);
+        expect(
+          decodePendingMetadataFields((await row()).pendingMetadataJson),
+          online ? isEmpty : {PendingMetadataField.storyteller},
+        );
       });
     }
 
@@ -2096,6 +2101,48 @@ void main() {
       expect((await repo.getRecordingById(recordingId))!.title, 'Story 2');
     },
   );
+
+  for (final (name, picks, written) in [
+    ('the storyteller it already has is not written', ['st-1'], <String>[]),
+    (
+      'picking the opening storyteller back is written',
+      ['st-9', 'st-1'],
+      ['st-9', 'st-1'],
+    ),
+  ]) {
+    test(name, () async {
+      final recording = await seed(
+        serverId: 'srv-1',
+        uploadStatus: 'uploaded',
+        storytellerId: 'st-1',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+      final tried = <PendingMetadataField>{};
+      final sent = <Object?>[];
+
+      for (final id in picks) {
+        final calls = api.updateCalls;
+        await notifierOf(c).saveDetails(
+          recording,
+          title: 'Story',
+          description: 'initial',
+          storyteller: Storyteller(
+            id: id,
+            projectId: 'proj',
+            name: 'Ana',
+            sex: StorytellerSex.female,
+            externalAcceptanceConfirmed: false,
+            createdAt: DateTime.utc(2026, 1, 1),
+          ),
+          tried: tried,
+        );
+        if (api.updateCalls > calls) sent.add(api.lastUpdate['storytellerId']);
+      }
+
+      expect(sent, written);
+    });
+  }
 
   group('a recording only on the server, with the server out of reach', () {
     final server = ServerRecording(
