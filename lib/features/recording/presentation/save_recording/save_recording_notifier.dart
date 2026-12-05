@@ -28,6 +28,10 @@ typedef SaveRecordingTarget = RecordingResult;
 
 const _automaticTitleCreates = 3;
 
+final recordingClockProvider = Provider<DateTime Function()>(
+  (_) => DateTime.now,
+);
+
 class SaveRecordingState {
   const SaveRecordingState({
     this.storytellerId,
@@ -205,6 +209,7 @@ class SaveRecordingNotifier
     );
     final last = _lastCreate;
     var serverId = last == null ? null : await _ownFinished(last);
+    final refused = <String>{};
     for (var creates = 1; serverId == null; creates++) {
       final meta = _lastCreate = create(title);
       try {
@@ -222,10 +227,14 @@ class SaveRecordingNotifier
         if (!isDuplicateRecordingTitle(e)) rethrow;
         serverId = await _ownFinished(meta);
         if (serverId == null && creates == _automaticTitleCreates) rethrow;
-        title = recordingTitleWithSeconds(
-          automatic,
-          title == automatic ? recording.recordedAt : DateTime.now(),
-        );
+        refused.add(title);
+        var at = title == automatic
+            ? recording.recordedAt
+            : ref.read(recordingClockProvider)();
+        while (refused.contains(title)) {
+          title = recordingTitleWithSeconds(automatic, at);
+          at = at.add(const Duration(seconds: 1));
+        }
       }
     }
     await ref

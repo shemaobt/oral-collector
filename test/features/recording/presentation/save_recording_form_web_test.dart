@@ -186,6 +186,8 @@ void main() {
 
   setUpAll(initializeDateFormatting);
 
+  late DateTime clockNow;
+
   ProviderContainer reopened() {
     final opened = ProviderContainer(
       overrides: [
@@ -196,6 +198,7 @@ void main() {
         syncNotifierProvider.overrideWith(_IdleSync.new),
         directRecordingUploaderProvider.overrideWithValue(server),
         recordingApiRepositoryProvider.overrideWithValue(server),
+        recordingClockProvider.overrideWithValue(() => clockNow),
         recentStorytellersProvider.overrideWith((_) async => [_iraci]),
         audioPathResolverProvider.overrideWithValue((_) async => null),
       ],
@@ -215,6 +218,7 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = RecordingSessionRepository(db);
     server = _Server();
+    clockNow = DateTime(2026, 12, 5, 11, 0, 7);
     container = reopened();
   });
 
@@ -318,11 +322,27 @@ void main() {
 
     await notifier.save(locale: 'pt');
 
-    final [first, second, third] = [for (final m in server.sent) m.title];
-    expect([first, second], ['23 nov, 14:32', '23 nov, 14:32:00']);
-    expect(third, matches(RegExp(r'^23 nov, 14:32:\d\d$')));
-    expect(third, isNot(second));
-    expect((await savedRows()).single.title, third);
+    expect(
+      [for (final m in server.sent) m.title],
+      ['23 nov, 14:32', '23 nov, 14:32:00', '23 nov, 14:32:07'],
+    );
+    expect((await savedRows()).single.title, '23 nov, 14:32:07');
+  });
+
+  test('3 — a clock on the same second the recording started never sends '
+      'a refused name again', () async {
+    final notifier = filled(await stopped());
+    server.titleTaken = true;
+    clockNow = DateTime(2026, 12, 5, 11, 0, 0);
+
+    await expectLater(
+      notifier.save(locale: 'pt'),
+      throwsA(predicate(isDuplicateRecordingTitle)),
+    );
+
+    final titles = [for (final m in server.sent) m.title];
+    expect(titles, hasLength(3));
+    expect(titles.toSet(), hasLength(3));
   });
 
   test('3 — after three refusals nothing is lost and it can be sent '
