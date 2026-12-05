@@ -781,14 +781,6 @@
   "import_selectFile": "Select an audio file to import",
   "import_chooseFile": "Choose File",
   "import_accessFailed": "Could not access selected file",
-  "import_saveError": "Error saving file: {error}",
-  "@import_saveError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "import_unknownFile": "Unknown file",
   "import_importAndSave": "Import & Save",
   "import_setForAll": "Set for all files",
@@ -976,6 +968,15 @@
     }
   },
   "import_view": "See",
+  "import_notSent": "Not sent",
+  "import_notSentName": "{name} wasn't sent.",
+  "@import_notSentName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "moveCategory_title": "Move Category",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",

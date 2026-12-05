@@ -1476,11 +1476,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível acessar o arquivo selecionado';
 
   @override
-  String import_saveError(String error) {
-    return 'Erro ao salvar arquivo: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Arquivo desconhecido';
 
   @override
@@ -1732,6 +1727,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get import_view => 'Ver';
+
+  @override
+  String get import_notSent => 'Não enviada';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name não foi enviado.';
+  }
 
   @override
   String get moveCategory_title => 'Mover Categoria';

@@ -2474,12 +2474,6 @@ abstract class AppLocalizations {
   /// **'Could not access selected file'**
   String get import_accessFailed;
 
-  /// No description provided for @import_saveError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error saving file: {error}'**
-  String import_saveError(String error);
-
   /// No description provided for @import_unknownFile.
   ///
   /// In en, this message translates to:
@@ -2755,6 +2749,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See'**
   String get import_view;
+
+  /// No description provided for @import_notSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get import_notSent;
+
+  /// No description provided for @import_notSentName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wasn\'t sent.'**
+  String import_notSentName(String name);
 
   /// No description provided for @moveCategory_title.
   ///

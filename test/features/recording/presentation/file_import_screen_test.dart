@@ -984,6 +984,15 @@ void main() {
       await tester.pump(MotionScale.noticeStayMax);
       await tester.pumpAndSettle();
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
+      expect(find.bySemanticsLabel(l10nEn.sendState_sent), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(l10nEn.import_takeOff('relato-aldeia')),
+        findsNothing,
+      );
+      expect(
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+        findsOneWidget,
+      );
 
       for (final field in [
         l10nEn.import_genreField,
@@ -1019,6 +1028,51 @@ void main() {
         ['relato-aldeia', null],
         ['cantiga', 'iraci'],
       ]);
+    });
+
+    testWidgets('a file not sent is named, and trying again sends only the '
+        'files that did not go up', (tester) async {
+      final uploader = await dropOnWeb(tester, 3, failsOnce: 'cantiga');
+      for (var i = 0; i < 3; i++) {
+        await describe(tester, i);
+      }
+      await send(tester, 3);
+      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
+      final rows = [
+        find.bySemanticsLabel(l10nEn.sendState_sent),
+        find.text(l10nEn.import_notSent),
+        find.text(l10nEn.import_queued),
+      ];
+      expect(rows, everyElement(findsOneWidget));
+      final heights = [for (final row in rows) tester.getTopLeft(row).dy];
+      expect(heights, orderedEquals([...heights]..sort()));
+
+      await tester.tap(find.text(l10nEn.common_retry));
+      await waitFor(tester, l10nEn.import_sentCount(3));
+      expect(uploader.sent.map((m) => m.title), [
+        'relato-aldeia',
+        'cantiga',
+        'conversa',
+      ]);
+    });
+
+    testWidgets('a file taken out after a failure is not sent by trying '
+        'again', (tester) async {
+      final uploader = await dropOnWeb(tester, 3, failsOnce: 'cantiga');
+      for (var i = 0; i < 3; i++) {
+        await describe(tester, i);
+      }
+      await send(tester, 3);
+      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+      await press(
+        tester,
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+      );
+
+      await tester.tap(find.text(l10nEn.common_retry));
+      await waitFor(tester, l10nEn.import_sentCount(2));
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'conversa']);
     });
 
     testWidgets('storytellers that did not load can be asked for again', (

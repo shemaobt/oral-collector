@@ -19,7 +19,6 @@ import '../../../core/platform/web_file_picker.dart' as web_picker;
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../shared/utils/error_helpers.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
 import '../../../shared/widgets/app_tile.dart';
@@ -76,6 +75,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   final Set<String> _errorEntryIds = {};
   final Set<String> _completedEntryIds = {};
+  String? _failedEntryId;
   final Map<String, String> _recordingIds = {};
   final Map<String, GlobalKey> _errorKeys = {};
   final ScrollController _scrollController = ScrollController();
@@ -447,6 +447,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     await _save();
   }
 
+  Future<void> _retrySend() async {
+    if (mounted) await _onSavePressed();
+  }
+
   Future<void> _save() async {
     if (_entries.isEmpty) return;
     await _saveRun()();
@@ -479,6 +483,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     late final Future<void> Function() run;
     run = () async {
       if (_isSaving) return;
+      _failedEntryId = null;
       _setSaving(true);
       try {
         await runImportSave(
@@ -501,18 +506,22 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         );
       } catch (e, st) {
         _log.severe('import save failed', e, st);
-        _setSaving(false);
         final failed = entries.firstWhere(
           (entry) => !_completedEntryIds.contains(entry.id),
         );
+        _failedEntryId = failed.id;
+        _setSaving(false);
         notice.show(
           onWeb
-              ? l10n.import_saveError(friendlyErrorFor(e, l10n))
+              ? l10n.import_notSentName(
+                  failed.fileName.replaceAll(RegExp(r'\.[^.]+$'), ''),
+                )
               : l10n.import_writeFailed(failed.fileName),
           tone: QuickNoticeTone.failed,
-          action: onWeb
-              ? null
-              : QuickNoticeAction(l10n.common_retry, () => unawaited(run())),
+          action: QuickNoticeAction(
+            l10n.common_retry,
+            () => unawaited(onWeb ? _retrySend() : run()),
+          ),
         );
         return;
       }
@@ -674,6 +683,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       genres: ref.watch(genreNotifierProvider).genres,
       errorEntryIds: _errorEntryIds,
       sentEntryIds: _completedEntryIds,
+      failedEntryId: _failedEntryId,
       errorKeys: _errorKeys,
       scrollController: _scrollController,
       onRemove: _removeEntry,

@@ -1466,11 +1466,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_accessFailed => 'चयनित फ़ाइल तक पहुँच नहीं हो सकी';
 
   @override
-  String import_saveError(String error) {
-    return 'फ़ाइल सहेजने में त्रुटि: $error';
-  }
-
-  @override
   String get import_unknownFile => 'अज्ञात फ़ाइल';
 
   @override
@@ -1723,6 +1718,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get import_view => 'देखें';
+
+  @override
+  String get import_notSent => 'नहीं भेजा गया';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name नहीं भेजा गया।';
+  }
 
   @override
   String get moveCategory_title => 'श्रेणी बदलें';

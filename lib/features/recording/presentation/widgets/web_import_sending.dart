@@ -10,7 +10,7 @@ import '../../../../shared/widgets/row_group.dart';
 import '../../../../shared/widgets/upload_status_badge.dart';
 import '../file_import_entry.dart';
 
-enum ImportSendState { queued, sending, sent }
+enum ImportSendState { queued, sending, sent, notSent }
 
 class ImportSendMark extends StatelessWidget {
   const ImportSendMark(this.state, {super.key, this.percent = 0});
@@ -29,15 +29,26 @@ class ImportSendMark extends StatelessWidget {
       percent: percent,
       compact: true,
     ),
-    ImportSendState.queued => Text(
+    ImportSendState.queued => _word(
+      context,
       AppLocalizations.of(context).import_queued,
-      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color: AppColors.of(context).secondary,
-      ),
+      AppColors.of(context).secondary,
+    ),
+    ImportSendState.notSent => _word(
+      context,
+      AppLocalizations.of(context).import_notSent,
+      AppColors.of(context).error,
     ),
   };
+
+  Widget _word(BuildContext context, String word, Color color) => Text(
+    word,
+    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: color,
+    ),
+  );
 }
 
 class WebImportSending extends StatelessWidget {

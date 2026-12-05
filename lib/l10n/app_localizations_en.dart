@@ -1467,11 +1467,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_accessFailed => 'Could not access selected file';
 
   @override
-  String import_saveError(String error) {
-    return 'Error saving file: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Unknown file';
 
   @override
@@ -1723,6 +1718,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_view => 'See';
+
+  @override
+  String get import_notSent => 'Not sent';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name wasn\'t sent.';
+  }
 
   @override
   String get moveCategory_title => 'Move Category';
