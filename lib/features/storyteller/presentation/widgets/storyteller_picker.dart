@@ -16,19 +16,29 @@ Future<Storyteller?> showStorytellerPickerSheet(
   required String projectId,
   bool showAddNew = false,
   String? chosenId,
+}) => chooseStorytellerOrAdd(
+  context,
+  projectId: projectId,
+  choose: () => showAppSheet<Object?>(
+    context: context,
+    isScrollControlled: true,
+    scrollable: false,
+    useSafeArea: true,
+    builder: (_) => StorytellerPickerSheet(
+      projectId: projectId,
+      showAddNew: showAddNew,
+      chosenId: chosenId,
+    ),
+  ),
+);
+
+Future<Storyteller?> chooseStorytellerOrAdd(
+  BuildContext context, {
+  required String projectId,
+  required Future<Object?> Function() choose,
 }) async {
   while (true) {
-    final result = await showAppSheet<Object?>(
-      context: context,
-      isScrollControlled: true,
-      scrollable: false,
-      useSafeArea: true,
-      builder: (_) => StorytellerPickerSheet(
-        projectId: projectId,
-        showAddNew: showAddNew,
-        chosenId: chosenId,
-      ),
-    );
+    final result = await choose();
     if (result is! NewStorytellerRequest || !context.mounted) {
       return result as Storyteller?;
     }

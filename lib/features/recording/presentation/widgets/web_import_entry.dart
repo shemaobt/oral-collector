@@ -14,7 +14,7 @@ import '../../domain/entities/register.dart';
 import '../file_import_entry.dart';
 import '../file_import_validation.dart';
 
-enum ImportField { genre, speech }
+enum ImportField { genre, speech, storyteller }
 
 class WebImportEntry extends StatelessWidget {
   const WebImportEntry({
@@ -128,7 +128,11 @@ class WebImportEntry extends StatelessWidget {
                 register == null ? null : localizedRegisterName(l10n, register),
                 pick(ImportField.speech),
               ),
-              _Pick(l10n.import_toldByField, entry.storyteller?.name, null),
+              _Pick(
+                l10n.import_toldByField,
+                entry.storyteller?.name,
+                pick(ImportField.storyteller),
+              ),
             ],
           ),
         ],

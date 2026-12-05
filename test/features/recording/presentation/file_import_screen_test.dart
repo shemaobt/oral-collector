@@ -30,6 +30,9 @@ import 'package:oral_collector/features/recording/presentation/file_import_scree
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -66,6 +69,17 @@ class _FakeRecordingsList extends RecordingsListNotifier {
   Future<void> fetchRecordings() async {}
 }
 
+Storyteller _teller(String id, String name) => Storyteller(
+  id: id,
+  projectId: _projectId,
+  name: name,
+  sex: StorytellerSex.female,
+  age: 72,
+  location: 'Rio das Cobras',
+  externalAcceptanceConfirmed: true,
+  createdAt: DateTime(2026),
+);
+
 class _Genres extends GenreNotifier {
   @override
   GenreState build() => GenreState(
@@ -85,6 +99,17 @@ class _Genres extends GenreNotifier {
       Genre(id: 'poetic', name: 'Poetic / Song'),
     ],
   );
+}
+
+class _Tellers extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() => ProjectStorytellersState(
+    projectId: _projectId,
+    storytellers: [_teller('iraci', 'Dona Iraci')],
+  );
+
+  @override
+  Future<void> fetch(String projectId) async {}
 }
 
 class _Picker extends FilePicker {
@@ -217,6 +242,13 @@ void main() {
           builder: (_, _) => const FileImportScreen(),
         ),
         GoRoute(
+          path: '/project/:projectId/storytellers/new',
+          builder: (context, _) => TextButton(
+            onPressed: () => context.pop(_teller('teresa', 'Dona Teresa')),
+            child: const Text('save teller'),
+          ),
+        ),
+        GoRoute(
           path: '/recording/:id',
           builder: (_, state) => Text('ficha ${state.pathParameters['id']}'),
         ),
@@ -245,6 +277,7 @@ void main() {
           isWebPlatformProvider.overrideWithValue(true),
           directRecordingUploaderProvider.overrideWithValue(uploader),
           genreNotifierProvider.overrideWith(_Genres.new),
+          projectStorytellersNotifierProvider.overrideWith(_Tellers.new),
         ],
         compressToM4aProvider.overrideWithValue(
           compress ??
@@ -736,6 +769,41 @@ void main() {
       await send(tester, 2);
       await waitFor(tester, 'list');
       expect(uploader.sent.map((m) => m.registerId), ['casual', null]);
+    });
+
+    testWidgets('who told is chosen among the storytellers or added', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 2);
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await open(tester, l10nEn.import_toldByField, 0);
+      expect(
+        find.text('Rio das Cobras · ${l10nEn.storyteller_ageYearsShort(72)}'),
+        findsOneWidget,
+      );
+      await press(tester, find.text('Dona Iraci'));
+      await open(tester, l10nEn.import_toldByField, 1);
+      await press(tester, find.text(l10nEn.storyteller_newOne));
+      await press(tester, find.text('save teller'));
+
+      expect(fieldReads(tester, l10nEn.import_toldByField, 0), 'Dona Iraci');
+      expect(fieldReads(tester, l10nEn.import_toldByField, 1), 'Dona Teresa');
+      await send(tester, 2);
+      await waitFor(tester, 'list');
+      expect(uploader.sent.map((m) => m.storytellerId), ['iraci', 'teresa']);
+    });
+
+    testWidgets('leaving the new storyteller form returns to the window', (
+      tester,
+    ) async {
+      await dropOnWeb(tester, 1);
+      await open(tester, l10nEn.import_toldByField, 0);
+      await press(tester, find.text(l10nEn.storyteller_newOne));
+      tester.element(find.text('save teller')).pop();
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10nEn.saveForm_whoTold), findsOneWidget);
     });
 
     testWidgets('while sending, the list holds still and shows how far it is', (
