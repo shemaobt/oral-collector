@@ -31,6 +31,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -109,6 +110,9 @@ class _Repo extends LocalRecordingRepository {
 }
 
 class _Uploader extends Fake implements DirectRecordingUploader {
+  _Uploader({this.hold});
+
+  final Future<void>? hold;
   final sent = <DirectUploadMetadata>[];
 
   @override
@@ -118,6 +122,8 @@ class _Uploader extends Fake implements DirectRecordingUploader {
     void Function(int sent, int total)? onProgress,
     void Function()? onDetailsNotSaved,
   }) async {
+    onProgress?.call(0, source.length);
+    await hold;
     sent.add(meta);
     return 'server-${sent.length}';
   }
@@ -494,8 +500,12 @@ void main() {
   group('on the web', () {
     const told = 'Grandmother Ama retells the flood story at dusk.';
 
-    Future<_Uploader> dropOnWeb(WidgetTester tester, int count) async {
-      final uploader = _Uploader();
+    Future<_Uploader> dropOnWeb(
+      WidgetTester tester,
+      int count, {
+      Future<void>? hold,
+    }) async {
+      final uploader = _Uploader(hold: hold);
       await openImport(
         tester,
         [],
@@ -511,29 +521,39 @@ void main() {
       tester
           .widget<ImportDropZone>(find.byType(ImportDropZone))
           .onFilesDropped(dropped);
-      await waitFor(tester, l10nEn.import_importNFiles(count));
+      await waitFor(tester, l10nEn.import_toSend(count));
       return uploader;
     }
 
     Future<void> describe(WidgetTester tester, int index) async {
-      final field = find
-          .byWidgetPredicate(
-            (w) =>
-                w is TextField &&
-                w.decoration?.hintText == l10nEn.recording_descriptionHint,
-          )
-          .at(index);
+      final field = find.byType(TextField).at(index);
       await tester.ensureVisible(field);
       await tester.enterText(field, told);
       await tester.pump();
     }
 
     Future<void> send(WidgetTester tester, int count) async {
-      final button = find.text(l10nEn.import_importNFiles(count));
+      final button = find.text(l10nEn.import_sendCount(count));
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);
     }
+
+    testWidgets('the empty card spans the page under the title', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openImport(tester, [], choose: false, uploader: _Uploader());
+      await waitFor(tester, l10nEn.import_dropTitle);
+
+      final card = find.ancestor(
+        of: find.text(l10nEn.import_dropTitle),
+        matching: find.byType(AppTile),
+      );
+      expect(tester.getSize(card).width, 1280 - 40);
+    });
 
     testWidgets('files with only a description are all sent unclassified', (
       tester,
@@ -555,6 +575,62 @@ void main() {
         expect([meta.registerId, meta.storytellerId], [null, null]);
         expect(meta.description, told);
       }
+    });
+
+    testWidgets('one undescribed file holds back the batch and is marked', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 3);
+      await describe(tester, 0);
+      await describe(tester, 1);
+
+      await send(tester, 3);
+      await tester.pumpAndSettle();
+
+      expect(uploader.sent, isEmpty);
+      expect(find.text(l10nEn.import_undescribed(1)), findsOneWidget);
+      final error = find.text(l10nEn.import_describeIt);
+      expect(error, findsOneWidget);
+      expect(
+        tester.getTopLeft(error).dy,
+        greaterThan(tester.getTopLeft(find.text('conversa')).dy),
+      );
+      expect(find.text('list'), findsNothing);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('while sending, the list holds still and shows how far it is', (
+      tester,
+    ) async {
+      final hold = Completer<void>();
+      final uploader = await dropOnWeb(tester, 2, hold: hold.future);
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await send(tester, 2);
+      await tester.pump();
+
+      expect(find.textContaining('0 / 2'), findsOneWidget);
+      for (final control in [
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+        find.text(l10nEn.import_chooseFiles),
+      ]) {
+        await tester.ensureVisible(control);
+        await tester.tap(control, warnIfMissed: false);
+        await tester.pump();
+      }
+      expect(find.text('cantiga'), findsOneWidget);
+      expect(find.text(l10nEn.import_pickFailed), findsNothing);
+      expect(
+        tester
+            .widgetList<TextField>(find.byType(TextField))
+            .map((f) => f.enabled),
+        everyElement(isFalse),
+      );
+
+      hold.complete();
+      await waitFor(tester, 'list');
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
     });
   });
 }

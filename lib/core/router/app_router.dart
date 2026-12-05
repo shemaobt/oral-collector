@@ -289,8 +289,13 @@ List<RouteBase> _recordRoutes(Ref ref, {required bool isWeb}) => [
   GoRoute(
     path: '/record',
     redirect: _requireActiveProject(ref),
-    builder: (context, state) =>
-        _freshOnEveryEntry(state, const RecordingFlowScreen()),
+    builder: (context, state) {
+      final extra = state.extra;
+      return _freshOnEveryEntry(
+        state,
+        RecordingFlowScreen(stopped: extra is RecordingResult ? extra : null),
+      );
+    },
   ),
   if (isWeb)
     GoRoute(

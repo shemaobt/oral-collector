@@ -154,14 +154,22 @@ Path: @/lib/features/recording/presentation
   With a division that counts, «Continuar» pushes «As partes»
   (`parts_screen.dart`, `/recording/:id/trim/divide/parts`): one row per
   part with its times and its own classification or «Igual à gravação»,
-  a part taken out marked «Tirada».
+  a part taken out marked «Tirada». «Salvar N partes» asks once, then
+  `saveParts`; back does nothing while it saves, and after it Gravações
+  replaces the whole stack, with the quick notice «Dividida em N
+  gravações». On the phone «Cortar»'s «Salvar» never asks «Salvar
+  alterações?»: with nothing taken out (only the volume) it saves at once.
   The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the
   player, runs the `fileExistsProvider` availability check, loads the
   waveform peaks (`waveformLoaderProvider`) or synthesizes bars, and
   finishes the load by calling the notifier's `completeLoad` /
-  `setUnavailable` / `loadFailed`. On save, the notifier exports the
+  `setUnavailable` / `loadFailed`. Until then
+  the phone shows one card instead of the editor: still shapes while it
+  opens, «Tentar de novo» when it does not open (a player or wave failure
+  included), and a sentence with no button for a recording that is gone or
+  cannot be split. On save, the notifier exports the
   segments (native) or calls the server (web), then branches on whether the
   edit made any cut points (ENG-402): a gain-only edit runs the
   [../data/services/recording_boost_persister.dart](../data/services/recording_boost_persister.dart)
@@ -192,8 +200,9 @@ Path: @/lib/features/recording/presentation
 - `file_import_screen.dart` is the multi-file import flow: it picks /
   drops candidates, probes each via
   [../data/services/audio_probe.dart](../data/services/audio_probe.dart),
-  and saves the batch. On the web it first collects each entry's ficha; on
-  the phone it saves at once with no ficha (genre and subcategory
+  and saves the batch. On the web (`isWebPlatformProvider`, so tests run it)
+  it lists each file in `WebImportList` and sends them all once each is
+  described; on the phone it saves at once with no ficha (genre and subcategory
   `unclassified`, no description), so the sync's `failed_description`
   pre-flight keeps the files on the device until their ficha is complete,
   then announces «N áudios importados» with «Completar ficha». The per-batch save

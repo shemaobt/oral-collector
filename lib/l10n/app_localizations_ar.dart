@@ -651,12 +651,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => 'أضف وصفاً';
-
-  @override
-  String get recording_titleEmpty => 'أضف عنواناً';
-
-  @override
   String get recording_titleRequired => 'لا يمكن أن يكون العنوان فارغاً';
 
   @override
@@ -986,9 +980,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => 'جارٍ الرفع';
-
-  @override
   String get sendState_onDevice => 'على الجهاز';
 
   @override
@@ -1040,32 +1031,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => 'تعارض في الاسم';
-
-  @override
-  String get recording_statusDescriptionTooShort => 'الوصف قصير جدًا';
-
-  @override
   String get recording_descriptionGapMessage =>
       'لا يمكن رفع هذا التسجيل حتى تضيف وصفًا أطول.';
-
-  @override
-  String get recording_statusFileMissing => 'ملف الصوت مفقود';
-
-  @override
-  String get recording_metadataSyncPending => 'التعديل في انتظار الإرسال';
-
-  @override
-  String get recording_metadataSyncForbidden =>
-      'تم رفض التعديل: لا يمكنك تغيير هذا التسجيل';
-
-  @override
-  String get recording_metadataSyncConflict =>
-      'تم رفض التعديل: هناك تسجيل آخر بهذا العنوان';
-
-  @override
-  String get recording_metadataSyncExhausted =>
-      'لم يُرسل التعديل — عدّل مرة أخرى لإعادة المحاولة';
 
   @override
   String get recording_uploadExhaustedMessage =>
@@ -1117,6 +1084,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_notFound => 'التسجيل غير موجود';
+
+  @override
+  String get trim_opening => 'جارٍ فتح الصوت';
+
+  @override
+  String get trim_openFailed => 'تعذّر فتح صوت هذا التسجيل.';
+
+  @override
+  String get trim_saving => 'جارٍ الحفظ';
+
+  @override
+  String get trim_savingCut => 'جارٍ حفظ القص';
 
   @override
   String get trim_audioUrlNotAvailable => 'رابط الصوت غير متاح لهذا التسجيل.';
@@ -2545,25 +2524,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get detail_size => 'الحجم';
 
   @override
-  String get detail_format => 'الصيغة';
-
-  @override
-  String get detail_status => 'الحالة';
-
-  @override
-  String get detail_upload => 'الرفع';
-
-  @override
-  String get detail_uploaded => 'تم الرفع';
-
-  @override
   String get detail_cleaning => 'التنظيف';
-
-  @override
-  String get detail_metadataSync => 'التعديلات';
-
-  @override
-  String get detail_recorded => 'تاريخ التسجيل';
 
   @override
   String get detail_retry => 'إعادة المحاولة';
@@ -2572,40 +2533,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get detail_notFlagged => 'غير مُعلّم';
 
   @override
-  String get detail_uploadStuck => 'متوقف — انقر إعادة المحاولة';
-
-  @override
-  String get detail_uploading => 'جارٍ الرفع...';
-
-  @override
-  String get detail_maxRetries => 'أقصى محاولات — انقر إعادة المحاولة';
-
-  @override
-  String get detail_uploadFailed => 'فشل الرفع';
-
-  @override
-  String get detail_pendingRetried => 'قيد الانتظار (أُعيدت المحاولة)';
-
-  @override
-  String get detail_notSynced => 'غير مُزامن';
-
-  @override
-  String get action_actions => 'الإجراءات';
-
-  @override
-  String get action_split => 'تحرير';
-
-  @override
   String get action_flagClean => 'تعليم للتنظيف';
 
   @override
   String get action_clearFlag => 'إزالة التعليم';
-
-  @override
-  String get action_move => 'نقل';
-
-  @override
-  String get action_delete => 'حذف';
 
   @override
   String get projectPage_recordings => 'تسجيلات';
@@ -2653,6 +2584,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_paused => 'متوقف مؤقتاً';
+
+  @override
+  String get recording_menuKeepsRecording =>
+      'يمكنك استخدام القائمة أثناء التسجيل. يستمر التسجيل.';
 
   @override
   String get recording_recording => 'جارٍ التسجيل';
@@ -2739,12 +2674,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classify_clearAlternative => 'مسح البديل';
-
-  @override
-  String get recording_alsoClassifiedAs => 'صُنّف أيضًا كـ';
-
-  @override
-  String get recording_addAlternative => 'إضافة تصنيف بديل';
 
   @override
   String get recording_removeSecondary => 'إزالة التصنيف البديل';
@@ -2869,16 +2798,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       'تعذرت قراءة بعض الصوت قرب النهاية وتم تخطيه.';
-
-  @override
-  String get recording_blockNavTitle => 'جارٍ التسجيل';
-
-  @override
-  String get recording_blockNavMessage =>
-      'لديك تسجيل قيد التنفيذ. التجاهل سيحذفه نهائيًا.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'تجاهل واخرج';
 
   @override
   String get recording_finishFirst => 'أنت تسجّل الآن. أنهِ التسجيل أولًا.';
@@ -3108,12 +3027,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_deleteFailed => 'تعذّر الحذف. حاول مرة أخرى.';
 
   @override
-  String get storyteller_noneAssigned => 'لم يُعيَّن راوٍ';
-
-  @override
-  String get storyteller_unknown => 'راوٍ غير معروف';
-
-  @override
   String get storyteller_selectHint => 'اختر راويًا';
 
   @override
@@ -3144,12 +3057,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'راوٍ جديد';
-
-  @override
-  String get storyteller_assign => 'تعيين';
-
-  @override
-  String get storyteller_reassign => 'إعادة التعيين';
 
   @override
   String get storyteller_ageValidator => 'اكتب عمرًا بين 1 و120.';
@@ -3413,6 +3320,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن تحميل تفاصيل المشروع بدون اتصال بالإنترنت. ستُحمَّل تلقائيًا عند إعادة الاتصال.';
 
   @override
+  String get projectSettings_noInternet => 'لا يوجد إنترنت';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      'يُفتح المشروع عندما يعود الإنترنت.';
+
+  @override
   String get recording_noAudioAvailable => 'لا يوجد صوت متاح';
 
   @override
@@ -3420,16 +3334,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_uploadQueue => 'قائمة انتظار الرفع';
-
-  @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/ث';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return 'متبقي ~$eta';
-  }
 
   @override
   String get recording_previewSelection => 'معاينة التحديد';
@@ -3460,16 +3364,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => 'لم يتم العثور على الملف الصوتي';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return 'الجزء $part من $total';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return 'مقسم من $sourceId';
-  }
 
   @override
   String trim_segmentRemoved(int index) {
