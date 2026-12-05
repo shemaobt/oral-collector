@@ -10,6 +10,7 @@ import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/row_group.dart';
 import '../../../../shared/widgets/section_header.dart';
+import '../../../../shared/widgets/still_rows.dart';
 import '../../../project/domain/entities/project.dart';
 
 const double _headingGap = 6;
@@ -18,13 +19,21 @@ const double _signGap = 14;
 const double _lineGap = 2;
 
 class ProjectsSection extends StatelessWidget {
-  const ProjectsSection({super.key, required this.projects});
+  const ProjectsSection({
+    super.key,
+    required this.projects,
+    this.waiting = false,
+  });
 
   final List<Project> projects;
+  final bool waiting;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (waiting) {
+      return const AppTile(padding: EdgeInsets.all(18), child: StillRows());
+    }
     if (projects.isEmpty) {
       return SizedBox(
         width: double.infinity,
