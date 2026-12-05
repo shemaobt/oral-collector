@@ -13,6 +13,7 @@ Future<List<List<double>>> _pump(
   TextDirection direction = TextDirection.ltr,
 }) async {
   final emissions = <List<double>>[];
+  var splits = splitPoints;
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('pt'),
@@ -24,12 +25,17 @@ Future<List<List<double>>> _pump(
             width: 400,
             child: Directionality(
               textDirection: direction,
-              child: TrimWaveform(
-                bars: List<double>.filled(64, 0.5),
-                splitPoints: splitPoints,
-                excludedSegments: excludedSegments,
-                totalDuration: const Duration(minutes: 3),
-                onSplitPointsChanged: emissions.add,
+              child: StatefulBuilder(
+                builder: (context, setState) => TrimWaveform(
+                  bars: List<double>.filled(64, 0.5),
+                  splitPoints: splits,
+                  excludedSegments: excludedSegments,
+                  totalDuration: const Duration(minutes: 3),
+                  onSplitPointsChanged: (next) {
+                    emissions.add(next);
+                    setState(() => splits = next);
+                  },
+                ),
               ),
             ),
           ),
@@ -147,6 +153,26 @@ void main() {
       findsOneWidget,
     );
     handle.dispose();
+  });
+
+  testWidgets('the division being dragged keeps its time, over the one it '
+      'would print on', (tester) async {
+    await _pump(tester, splitPoints: const [0.4, 0.6]);
+    final wave = tester.getRect(find.byType(TrimWaveform));
+    final finger = await tester.startGesture(
+      wave.centerLeft + const Offset(240, 0),
+    );
+
+    await finger.moveBy(const Offset(-20, 0));
+    await finger.moveBy(const Offset(-40, 0));
+    await tester.pump();
+    expect(find.text('1:21'), findsOneWidget);
+    expect(find.text('1:12'), findsNothing);
+
+    await finger.up();
+    await tester.pump();
+    expect(find.text('1:12'), findsOneWidget);
+    expect(find.text('1:21'), findsNothing);
   });
 
   testWidgets('a division drags by its own 22 wide area and by nothing '
