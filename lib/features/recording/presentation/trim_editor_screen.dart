@@ -664,25 +664,19 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           RowGroup(
             padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s16),
             children: [
-              for (final (n, part) in state.divisionParts.indexed)
+              for (var i = 0; i < state.segmentCount; i++)
                 WebPartRow(
-                  number: n + 1,
+                  number: i + 1,
                   times:
-                      '${formatClock(state.totalDuration * part.start)}'
-                      ' – ${formatClock(state.totalDuration * part.end)}',
-                  classification: _classification(l10n, state, part.index),
-                  out: part.out,
-                  playing: _playingSegment == part.index,
-                  onOpen: () => _openTaxonomySheet(part.index),
-                  onListen: () => _previewSegment(part.index),
-                  onTakeOut: state.isSaving
-                      ? null
-                      : () => _toggleExclude(part.index),
-                  onBringBack:
-                      !state.isSaving &&
-                          state.excludedSegments.contains(part.index)
-                      ? () => _toggleExclude(part.index)
-                      : null,
+                      '${formatClock(state.segmentStart(i))}'
+                      ' – ${formatClock(state.segmentEnd(i))}',
+                  classification: _classification(l10n, state, i),
+                  out: state.excludedSegments.contains(i),
+                  playing: _playingSegment == i,
+                  onOpen: () => _openTaxonomySheet(i),
+                  onListen: () => _previewSegment(i),
+                  onTakeOut: state.isSaving ? null : () => _toggleExclude(i),
+                  onBringBack: state.isSaving ? null : () => _toggleExclude(i),
                 ),
             ],
           ),

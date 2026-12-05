@@ -10,7 +10,8 @@ Path: @/lib/features/recording/presentation/widgets
   header, needs block and file details, the guided ficha-completion overlay/pill/sheet
   (`CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`, ENG-374),
   recording flow widgets
-  (segment cards, waveforms, finalizing overlays, recording step), the list
+  (waveforms, finalizing overlays, recording step), the web's part rows
+  (`WebPartRow`), the list
   card, the wide window's table of recordings (`RecordingsTable`, on the
   kit's `AppTable`, with the row's one state mark), the pending-web-upload
   card, and the player bar + playback controls.
@@ -66,7 +67,7 @@ Path: @/lib/features/recording/presentation/widgets
   call the server and mirror the change locally; the replace-audio
   dialog is the confirmation gate that fronts
   `_handleReplaceAudio` on the detail screen.
-- Recording-flow widgets (the recording step, segment card, scrolling
+- Recording-flow widgets (the recording step, scrolling
   waveform, finalizing overlay, confirmation step) consume
   `recordingSessionNotifierProvider` and visualize the segmented
   recorder's progress; they call back into the notifier for transport

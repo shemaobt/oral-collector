@@ -371,6 +371,21 @@ void main() {
     expect(find.text(l10n.trim_saveParts(3)), findsOneWidget);
   });
 
+  testWidgets('a part under a second is listed as kept, as «Salvar» counts '
+      'it', (tester) async {
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+        splitPoints: const [0.5, 0.55],
+      ),
+    );
+
+    expect(find.text(l10n.trim_partOut), findsNothing);
+    expect(find.text(l10n.trim_saveParts(3)), findsOneWidget);
+  });
+
   testWidgets('tapping save confirms then delegates to the notifier; a failed '
       'outcome shows the split-error snackbar', (tester) async {
     final fake = _FakeTrimEditorNotifier(
