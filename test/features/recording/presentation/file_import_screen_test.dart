@@ -193,10 +193,11 @@ class _Repo extends LocalRecordingRepository {
 }
 
 class _Uploader extends Fake implements DirectRecordingUploader {
-  _Uploader({this.hold, this.failsOnce});
+  _Uploader({this.hold, this.failsOnce, this.detailsFail});
 
   final Map<String, Future<void>>? hold;
   String? failsOnce;
+  final String? detailsFail;
   final sent = <DirectUploadMetadata>[];
 
   @override
@@ -212,6 +213,7 @@ class _Uploader extends Fake implements DirectRecordingUploader {
       failsOnce = null;
       throw Exception('refused');
     }
+    if (meta.title == detailsFail) onDetailsNotSaved?.call();
     sent.add(meta);
     return 'server-${sent.length}';
   }
@@ -606,10 +608,15 @@ void main() {
       int count, {
       Map<String, Future<void>>? hold,
       String? failsOnce,
+      String? detailsFail,
       ProjectStorytellersNotifier Function()? tellers,
       bool online = false,
     }) async {
-      final uploader = _Uploader(hold: hold, failsOnce: failsOnce);
+      final uploader = _Uploader(
+        hold: hold,
+        failsOnce: failsOnce,
+        detailsFail: detailsFail,
+      );
       await openImport(
         tester,
         [],
@@ -643,6 +650,11 @@ void main() {
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);
+    }
+
+    Future<void> sendAll(WidgetTester tester, int count) async {
+      await send(tester, count);
+      await waitFor(tester, l10nEn.import_sentCount(count));
     }
 
     Future<void> press(WidgetTester tester, Finder target) async {
@@ -718,8 +730,7 @@ void main() {
       await open(tester, l10nEn.import_genreField, 0);
       await chooseNarrative(tester);
 
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
 
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
       expect(uploader.sent.map((m) => [m.genreId, m.subcategoryId]), [
@@ -771,8 +782,7 @@ void main() {
         fieldReads(tester, l10nEn.import_genreField, 0),
         l10nEn.import_chooseLater,
       );
-      await send(tester, 1);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 1);
       expect(
         [uploader.sent.single.genreId, uploader.sent.single.subcategoryId],
         ['unclassified', 'unclassified'],
@@ -826,8 +836,7 @@ void main() {
         fieldReads(tester, l10nEn.import_speechField, 0),
         l10nEn.register_casual,
       );
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
       expect(uploader.sent.map((m) => m.registerId), ['casual', null]);
     });
 
@@ -849,8 +858,7 @@ void main() {
 
       expect(fieldReads(tester, l10nEn.import_toldByField, 0), 'Dona Iraci');
       expect(fieldReads(tester, l10nEn.import_toldByField, 1), 'Dona Teresa');
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
       expect(uploader.sent.map((m) => m.storytellerId), ['iraci', 'teresa']);
     });
 
@@ -887,8 +895,7 @@ void main() {
       await press(tester, find.text(l10nEn.import_sameForAll));
       await chooseNarrative(tester);
       await press(tester, find.text('Dona Iraci'));
-      await send(tester, 3);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 3);
 
       expect(
         uploader.sent.map((m) => [m.genreId, m.subcategoryId, m.storytellerId]),
@@ -917,8 +924,7 @@ void main() {
         await press(tester, find.text(l10nEn.import_sameForAll));
         await press(tester, find.text(l10nEn.import_chooseLater).last);
         await press(tester, find.text('Dona Iraci'));
-        await send(tester, 2);
-        await waitFor(tester, 'list');
+        await sendAll(tester, 2);
 
         expect(
           uploader.sent.map(
@@ -1016,11 +1022,46 @@ void main() {
         l10nEn.import_chooseLater,
       );
       await send(tester, 2);
-      await waitFor(tester, 'list');
+      await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => [m.title, m.storytellerId]), [
         ['relato-aldeia', null],
         ['cantiga', 'iraci'],
       ]);
+    });
+
+    testWidgets('a file added after a send is counted alone when it goes up', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 2);
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await sendAll(tester, 2);
+      await tester.pump(MotionScale.noticeStayMax);
+      await tester.pumpAndSettle();
+
+      final third = File(m4a).copySync('${sources.path}/conversa.m4a').path;
+      tester.widget<ImportDropZone>(find.byType(ImportDropZone)).onFilesDropped(
+        [XFile(third)],
+      );
+      await waitFor(tester, 'conversa');
+      await describe(tester, 2);
+      await send(tester, 3);
+      await waitFor(tester, l10nEn.import_sentCount(1));
+      expect(uploader.sent.map((m) => m.title), [
+        'relato-aldeia',
+        'cantiga',
+        'conversa',
+      ]);
+    });
+
+    testWidgets('details the server did not take are still told after all '
+        'is sent', (tester) async {
+      await dropOnWeb(tester, 1, detailsFail: 'relato-aldeia');
+      await describe(tester, 0);
+      await send(tester, 1);
+      await waitFor(tester, l10nEn.recording_updateFailed);
+      await tester.pump(MotionScale.noticeStayMax);
+      await waitFor(tester, l10nEn.import_sentCount(1));
     });
 
     testWidgets('storytellers that did not load can be asked for again', (
@@ -1074,8 +1115,7 @@ void main() {
         fieldReads(tester, l10nEn.import_toldByField, 0),
         l10nEn.import_chooseLater,
       );
-      await send(tester, 1);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 1);
       expect(uploader.sent.single.storytellerId, null);
     });
 
@@ -1091,8 +1131,7 @@ void main() {
       await chooseNarrative(tester);
       await press(tester, later());
 
-      await send(tester, 2);
-      await waitFor(tester, 'list');
+      await sendAll(tester, 2);
       expect(uploader.sent.map((m) => [m.genreId, m.storytellerId]), [
         ['narrative', null],
         ['narrative', null],
@@ -1201,8 +1240,22 @@ void main() {
       expect(queued, findsNothing);
 
       second.complete();
-      await waitFor(tester, 'list');
+      await waitFor(tester, l10nEn.import_sentCount(2));
+      expect(find.bySemanticsLabel(l10nEn.sendState_sent), findsNWidgets(2));
+      expect(find.text(l10nEn.import_keepTabOpen), findsNothing);
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
+      expect(
+        tester
+            .widget<AppButton>(
+              find.widgetWithText(AppButton, l10nEn.import_sendCount(2)),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      await tester.tap(find.text(l10nEn.import_view));
+      await tester.pumpAndSettle();
+      expect(find.text('list'), findsOneWidget);
     });
   });
 }

@@ -519,6 +519,8 @@
   "import_sameForAll": "Mesmo gênero e narrador para todos",
   "sendState_queued": "Na fila",
   "import_keepTabOpen": "Não feche a aba enquanto envia.",
+  "import_sentCount": "{count, plural, =1{1 áudio enviado} other{{count} áudios enviados}}",
+  "import_view": "Ver",
   "common_resume": "Retomar",
   "common_undo": "Desfazer",
   "common_undoFailed": "Não deu para desfazer.",

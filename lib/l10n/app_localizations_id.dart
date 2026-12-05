@@ -1756,6 +1756,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_keepTabOpen => 'Jangan tutup tab selama mengirim.';
 
   @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio terkirim',
+      one: '1 audio terkirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Lihat';
+
+  @override
   String get moveCategory_title => 'Pindah Kategori';
 
   @override

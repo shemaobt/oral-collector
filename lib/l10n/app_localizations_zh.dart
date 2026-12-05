@@ -1694,6 +1694,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_keepTabOpen => '发送时请勿关闭标签页。';
 
   @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已发送 $count 个音频',
+      one: '已发送 1 个音频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => '查看';
+
+  @override
   String get moveCategory_title => '移动分类';
 
   @override

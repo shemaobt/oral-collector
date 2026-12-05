@@ -1817,6 +1817,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_keepTabOpen => 'لا تغلق علامة التبويب أثناء الإرسال.';
 
   @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم إرسال $count مقطع صوتي',
+      many: 'تم إرسال $count مقطعًا صوتيًا',
+      few: 'تم إرسال $count مقاطع صوتية',
+      two: 'تم إرسال مقطعين صوتيين',
+      one: 'تم إرسال مقطع صوتي واحد',
+      zero: 'لم يُرسل أي مقطع صوتي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'عرض';
+
+  @override
   String get moveCategory_title => 'نقل الفئة';
 
   @override

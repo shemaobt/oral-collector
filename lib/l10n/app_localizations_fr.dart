@@ -1803,6 +1803,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get import_keepTabOpen => 'Ne fermez pas l\'onglet pendant l\'envoi.';
 
   @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios envoyés',
+      one: '1 audio envoyé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Voir';
+
+  @override
   String get moveCategory_title => 'Déplacer la Catégorie';
 
   @override

@@ -1134,6 +1134,8 @@
   "import_sameForAll": "Genre dan pencerita yang sama untuk semua",
   "sendState_queued": "Dalam antrean",
   "import_keepTabOpen": "Jangan tutup tab selama mengirim.",
+  "import_sentCount": "{count, plural, =1{1 audio terkirim} other{{count} audio terkirim}}",
+  "import_view": "Lihat",
   "recording_resumePromptTitle": "Lanjutkan unggahan yang terhenti",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) belum selesai diunggah. Lanjutkan dari tempat berhentinya.",
   "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) belum selesai diunggah. Pilih lagi berkas yang sama untuk melanjutkan.",

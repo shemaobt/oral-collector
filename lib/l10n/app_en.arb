@@ -1035,6 +1035,15 @@
   "import_sameForAll": "Same genre and storyteller for all",
   "sendState_queued": "Queued",
   "import_keepTabOpen": "Don't close the tab while sending.",
+  "import_sentCount": "{count, plural, =1{1 audio sent} other{{count} audios sent}}",
+  "@import_sentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_view": "View",
   "moveCategory_title": "Move Category",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",
