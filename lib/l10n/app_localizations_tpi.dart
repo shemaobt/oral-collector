@@ -1681,6 +1681,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Pinis';
+
+  @override
+  String get import_withoutGenre =>
+      'Sapos i no gat kain, audio i go insait olsem «I no makim kain yet».';
+
+  @override
+  String get import_sameForAll => 'Wankain kain na man i stori long olgeta';
+
+  @override
   String get moveCategory_title => 'Muvim Kategori';
 
   @override

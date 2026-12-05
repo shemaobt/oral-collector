@@ -1741,6 +1741,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'تم';
+
+  @override
+  String get import_withoutGenre =>
+      'من دون نوع، يدخل الملف الصوتي على أنه «غير مصنف».';
+
+  @override
+  String get import_sameForAll => 'نفس النوع والراوي للجميع';
+
+  @override
   String get moveCategory_title => 'نقل الفئة';
 
   @override

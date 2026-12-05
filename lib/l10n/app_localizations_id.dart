@@ -1678,6 +1678,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Selesai';
+
+  @override
+  String get import_withoutGenre =>
+      'Tanpa genre, audio masuk sebagai «Belum diklasifikasi».';
+
+  @override
+  String get import_sameForAll => 'Genre dan pencerita yang sama untuk semua';
+
+  @override
   String get moveCategory_title => 'Pindah Kategori';
 
   @override

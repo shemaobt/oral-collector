@@ -1695,6 +1695,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'हो गया';
+
+  @override
+  String get import_withoutGenre =>
+      'शैली के बिना ऑडियो «अवर्गीकृत» के रूप में जाता है।';
+
+  @override
+  String get import_sameForAll => 'सभी के लिए वही शैली और कथावाचक';
+
+  @override
   String get moveCategory_title => 'श्रेणी बदलें';
 
   @override

@@ -962,6 +962,9 @@
       }
     }
   },
+  "import_done": "Done",
+  "import_withoutGenre": "Without a genre, the audio goes in as «Unclassified».",
+  "import_sameForAll": "Same genre and storyteller for all",
   "moveCategory_title": "Move Category",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",

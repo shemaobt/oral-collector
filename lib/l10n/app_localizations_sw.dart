@@ -1697,6 +1697,16 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Imekamilika';
+
+  @override
+  String get import_withoutGenre =>
+      'Bila aina, sauti inaingia kama «Haijainishwa».';
+
+  @override
+  String get import_sameForAll => 'Aina na msimulizi sawa kwa zote';
+
+  @override
   String get moveCategory_title => 'Hamisha Kategoria';
 
   @override

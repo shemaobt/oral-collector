@@ -1633,6 +1633,15 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get import_done => '완료';
+
+  @override
+  String get import_withoutGenre => '장르가 없으면 오디오는 «미분류»로 들어갑니다.';
+
+  @override
+  String get import_sameForAll => '모두 같은 장르와 이야기한 사람';
+
+  @override
   String get moveCategory_title => '분류 이동';
 
   @override

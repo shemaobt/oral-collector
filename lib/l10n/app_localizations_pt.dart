@@ -1704,6 +1704,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Pronto';
+
+  @override
+  String get import_withoutGenre =>
+      'Sem gênero, o áudio entra como «Não classificado».';
+
+  @override
+  String get import_sameForAll => 'Mesmo gênero e narrador para todos';
+
+  @override
   String get moveCategory_title => 'Mover Categoria';
 
   @override

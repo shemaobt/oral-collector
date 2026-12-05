@@ -2714,6 +2714,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 audio has no description.} other{{count} audios have no description.}}'**
   String import_undescribed(int count);
 
+  /// No description provided for @import_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get import_done;
+
+  /// No description provided for @import_withoutGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a genre, the audio goes in as «Unclassified».'**
+  String get import_withoutGenre;
+
+  /// No description provided for @import_sameForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Same genre and storyteller for all'**
+  String get import_sameForAll;
+
   /// No description provided for @moveCategory_title.
   ///
   /// In en, this message translates to:

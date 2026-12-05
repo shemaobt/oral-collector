@@ -288,6 +288,8 @@ Path: @/lib/shared/widgets
   `scrollable: false`. Content asks `AppWindow.contains(context)` and drops its
   own padding there; inside it a `quietOnCard` button draws as `quiet` and an
   `onCard` disc as `resting` (card with the printed paper shadow).
+  `showAppChoiceSheet` is the same pair for content that scrolls by itself and
+  asks its own window width.
 - **`showQuickNotice`** ([quick_notice.dart](quick_notice.dart)) says a short
   message on a hand-cut bar on the root `Overlay`, margin to margin. A new
   notice replaces a plain one on screen at once; one with an `action`, or asked
@@ -380,8 +382,8 @@ Path: @/lib/shared/widgets
   ([app_filter_choice.dart](app_filter_choice.dart),
   [app_active_filter.dart](app_active_filter.dart)) are the two filter pieces.
   The choice sits in the filter sheet: hand-cut, 38 high in a touch area of 44,
-  `card` at rest with the paper shadow, `primary` with the ink shadow when
-  chosen. The active filter sits in the list: 36 high in 44, `primary`, no
+  `card` at rest (`pale` with `onCard`) with the paper shadow, `primary` with
+  the ink shadow when chosen. The active filter sits in the list: 36 high in 44, `primary`, no
   shadow, the name then a «close» sign; one tap on it calls `onRemove`, and a
   screen reader hears «Tirar o filtro {name}». The genre's subcategories use the
   choice, and so do the storytellers of «Filtrar» in a window. The
