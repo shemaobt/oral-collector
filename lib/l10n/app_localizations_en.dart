@@ -1726,6 +1726,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Done';
+
+  @override
+  String get import_withoutGenre =>
+      'Without a genre, the audio goes in as «Unclassified».';
+
+  @override
+  String get import_sameForAll => 'Same genre and storyteller for all';
+
+  @override
   String get moveCategory_title => 'Move Category';
 
   @override
@@ -1800,8 +1810,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_adminDashboard => 'Admin Dashboard';
 
   @override
-  String get profile_adminSubtitle =>
-      'System stats, projects & genre management';
+  String get profile_adminSubtitle => 'Projects & cleaning';
 
   @override
   String get profile_account => 'Account';
@@ -1976,7 +1985,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_accept => 'Accept';
 
   @override
-  String get admin_title => 'Admin Dashboard';
+  String get admin_title => 'Administration';
 
   @override
   String get admin_overview => 'Overview';
@@ -1991,7 +2000,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_cleaning => 'Cleaning';
 
   @override
-  String get admin_accessRequired => 'Admin access required';
+  String get admin_accessRequired => 'Only for platform administrators.';
 
   @override
   String get admin_totalProjects => 'Total Projects';

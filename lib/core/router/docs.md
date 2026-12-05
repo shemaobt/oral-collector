@@ -70,9 +70,9 @@ Path: @/lib/core/router
   Home, with a back disc and no bar; its doors open it with `openScreen`, never
   `context.go`, or it would have nothing to go back to. On the web it stays in
   its tab's branch, beside the menu.
-- The `/admin` route always redirects to `/profile`; `AdminDashboardScreen`
-  is reached from a widget inside the profile screen, not by landing on
-  `/admin` directly — the route exists so a stale deep link doesn't 404.
+- On the phone `/admin` is an inner screen too, opened from Profile's row.
+  The route has no redirect: `AdminDashboardScreen` itself sends anyone who is
+  not a platform admin to `/profile`.
 
 ### Core Implementation
 

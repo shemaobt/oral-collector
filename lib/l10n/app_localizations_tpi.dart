@@ -1712,6 +1712,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Pinis';
+
+  @override
+  String get import_withoutGenre =>
+      'Sapos i no gat kain, audio i go insait olsem «I no makim kain yet».';
+
+  @override
+  String get import_sameForAll => 'Wankain kain na man i stori long olgeta';
+
+  @override
   String get moveCategory_title => 'Muvim Kategori';
 
   @override
@@ -1786,8 +1796,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_adminDashboard => 'Admin Dasbot';
 
   @override
-  String get profile_adminSubtitle =>
-      'Sistem stets, ol projek na lukautim ol kain';
+  String get profile_adminSubtitle => 'Ol projek na klining';
 
   @override
   String get profile_account => 'Akaun';
@@ -1959,7 +1968,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_accept => 'Orait';
 
   @override
-  String get admin_title => 'Admin Dasbot';
+  String get admin_title => 'Administresen';
 
   @override
   String get admin_overview => 'Ova Viu';
@@ -1974,7 +1983,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_cleaning => 'Klining';
 
   @override
-  String get admin_accessRequired => 'Admin akses i nidim';
+  String get admin_accessRequired => 'Bilong ol admin bilong platfom tasol.';
 
   @override
   String get admin_totalProjects => 'Olgeta Projek';

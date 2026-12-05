@@ -17,20 +17,23 @@ class AppFilterChoice extends StatelessWidget {
     required this.label,
     required this.chosen,
     required this.onTap,
+    this.onCard = false,
   });
 
   final String label;
   final bool chosen;
   final VoidCallback? onTap;
+  final bool onCard;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final shadows = PrintedShadows.of(context);
+    final resting = onCard ? colors.pale : colors.card;
     final piece = PrintedShadowScope(
       child: CustomPaint(
         painter: HandCutRectPainter(
-          fill: chosen ? colors.primary : colors.card,
+          fill: chosen ? colors.primary : resting,
           radius: RadiusScale.r12,
           shadow: chosen ? shadows.ink : shadows.paper,
           shadowOffset: markShadowOffset,

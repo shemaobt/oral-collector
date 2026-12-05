@@ -1735,6 +1735,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get import_done => 'Pronto';
+
+  @override
+  String get import_withoutGenre =>
+      'Sem gênero, o áudio entra como «Não classificado».';
+
+  @override
+  String get import_sameForAll => 'Mesmo gênero e narrador para todos';
+
+  @override
   String get moveCategory_title => 'Mover Categoria';
 
   @override
@@ -1807,11 +1817,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_administration => 'Administração';
 
   @override
-  String get profile_adminDashboard => 'Painel do Admin';
+  String get profile_adminDashboard => 'Painel de administração';
 
   @override
-  String get profile_adminSubtitle =>
-      'Estatísticas do sistema, projetos e gerenciamento de gêneros';
+  String get profile_adminSubtitle => 'Projetos e limpeza';
 
   @override
   String get profile_account => 'Conta';
@@ -1986,10 +1995,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_accept => 'Aceitar';
 
   @override
-  String get admin_title => 'Painel do Admin';
+  String get admin_title => 'Administração';
 
   @override
-  String get admin_overview => 'Visão Geral';
+  String get admin_overview => 'Visão geral';
 
   @override
   String get admin_projects => 'Projetos';
@@ -2001,7 +2010,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_cleaning => 'Limpeza';
 
   @override
-  String get admin_accessRequired => 'Acesso de administrador necessário';
+  String get admin_accessRequired => 'Só para quem administra a plataforma.';
 
   @override
   String get admin_totalProjects => 'Total de Projetos';
