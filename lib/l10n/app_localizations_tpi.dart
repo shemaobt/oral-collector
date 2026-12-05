@@ -2940,6 +2940,23 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String storyteller_recordingsDoor(String name) {
+    return 'Ol rekoding bilong $name';
+  }
+
+  @override
+  String storyteller_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekoding',
+      one: '1 rekoding',
+      zero: 'I no gat rekoding yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get storyteller_delete => 'Rausim stori man';
 
   @override

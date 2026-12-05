@@ -918,13 +918,16 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
-  Future<void> setStorytellerFilter(String? storytellerId) async {
+  Future<void> setStorytellerFilter(
+    String? storytellerId, {
+    bool refresh = true,
+  }) async {
     if (storytellerId == null) {
       state = state.copyWith(clearStorytellerId: true);
     } else {
       state = state.copyWith(selectedStorytellerId: storytellerId);
     }
-    await fetchRecordings();
+    if (refresh) await fetchRecordings();
   }
 
   Future<void> setUserFilter(String? userId) async {

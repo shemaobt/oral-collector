@@ -853,6 +853,8 @@
   "storyteller_createRequiresConnection": "Créer un narrateur nécessite une connexion Internet.",
   "storyteller_deleteTitle": "Supprimer le narrateur ?",
   "storyteller_deleteMessage": "Les enregistrements de {name} restent sans narrateur.",
+  "storyteller_recordingsDoor": "Enregistrements de {name}",
+  "storyteller_recordingCount": "{count, plural, =0{Aucun enregistrement pour l'instant} =1{1 enregistrement} other{{count} enregistrements}}",
   "storyteller_delete": "Supprimer le narrateur",
   "storyteller_deleted": "Narrateur supprimé",
   "storyteller_deleteFailed": "Suppression impossible. Réessayez.",

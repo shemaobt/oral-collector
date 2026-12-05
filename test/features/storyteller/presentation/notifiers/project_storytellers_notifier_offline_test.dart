@@ -68,6 +68,53 @@ void main() {
     await db.close();
   });
 
+  test(
+    'the count of the last list outlives the cache, a failed refetch and an edit',
+    () async {
+      Storyteller maria({int? count, String name = 'Maria'}) => Storyteller(
+        id: 's1',
+        projectId: 'proj-1',
+        name: name,
+        sex: StorytellerSex.female,
+        externalAcceptanceConfirmed: true,
+        createdAt: DateTime(2026),
+        recordingCount: count,
+      );
+      final notifier = container.read(
+        projectStorytellersNotifierProvider.notifier,
+      );
+      int? held() => container
+          .read(projectStorytellersNotifierProvider)
+          .storytellers
+          .single
+          .recordingCount;
+
+      when(
+        () => mockApi.listByProject('proj-1'),
+      ).thenAnswer((_) async => [maria(count: 14)]);
+      await notifier.fetch('proj-1');
+      expect(held(), 14);
+
+      when(
+        () => mockApi.listByProject('proj-1'),
+      ).thenThrow(Exception('no answer'));
+      await notifier.fetch('proj-1');
+      expect(held(), 14);
+
+      when(
+        () => mockApi.update('s1', name: 'Maria Rosa'),
+      ).thenAnswer((_) async => maria(name: 'Maria Rosa'));
+      await notifier.update('s1', name: 'Maria Rosa');
+      expect(held(), 14);
+
+      when(
+        () => mockApi.listByProject('proj-1'),
+      ).thenAnswer((_) async => [maria()]);
+      await notifier.fetch('proj-1');
+      expect(held(), isNull);
+    },
+  );
+
   group('create offline (local-first)', () {
     test(
       'create() inserts storyteller locally without calling the API',
