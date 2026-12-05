@@ -175,7 +175,7 @@ class _TrimWaveformState extends State<TrimWaveform> {
           },
           onHorizontalDragStart: (details) {
             final x = at(details.localPosition);
-            _draggingIndex = _hitTestMarker(x, totalWidth);
+            setState(() => _draggingIndex = _hitTestMarker(x, totalWidth));
             _draggingPlayhead =
                 _draggingIndex == null &&
                 widget.onPlayheadSeek != null &&
@@ -196,7 +196,7 @@ class _TrimWaveformState extends State<TrimWaveform> {
             }
           },
           onHorizontalDragEnd: (_) {
-            _draggingIndex = null;
+            setState(() => _draggingIndex = null);
             _draggingPlayhead = false;
           },
           child: _wave(colors, totalWidth),
@@ -210,9 +210,7 @@ class _TrimWaveformState extends State<TrimWaveform> {
     TextStyle style,
     String Function(double) clock,
   ) {
-    final shown = <double>{};
-    var edge = double.negativeInfinity;
-    for (final point in _sorted) {
+    (double, double) span(double point) {
       final painter = TextPainter(
         text: TextSpan(text: clock(point), style: style),
         textDirection: Directionality.of(context),
@@ -226,11 +224,20 @@ class _TrimWaveformState extends State<TrimWaveform> {
             width - _timeWidth,
           ) +
           _timeWidth / 2;
-      if (centre - half < edge + _timeGap) continue;
-      shown.add(point);
-      edge = centre + half;
+      return (centre - half, centre + half);
     }
-    return shown;
+
+    final dragged = _draggingIndex;
+    final held = dragged == null ? null : _sorted.elementAtOrNull(dragged);
+    final taken = <double, (double, double)>{};
+    for (final point in [?held, ..._sorted.where((p) => p != held)]) {
+      final (left, right) = span(point);
+      final fits = taken.values.every(
+        (t) => right + _timeGap <= t.$1 || left >= t.$2 + _timeGap,
+      );
+      if (fits) taken[point] = (left, right);
+    }
+    return taken.keys.toSet();
   }
 
   Widget _wave(AppColorSet colors, double width) {
