@@ -36,6 +36,53 @@ class WebPartRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final title = text.bodyLarge!.copyWith(
+      color: out ? colors.secondary : colors.foreground,
+    );
+    final area = Row(
+      spacing: 12,
+      children: [
+        AppDisc(
+          tone: DiscTone.onCard,
+          child: BrushSign(out ? Sign.scissors : Sign.tag),
+        ),
+        Expanded(
+          child: Column(
+            spacing: 2,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text.rich(
+                TextSpan(
+                  text: l10n.trim_partNumber(number),
+                  style: title.copyWith(fontWeight: FontWeight.w600),
+                  children: [
+                    TextSpan(
+                      text: ' · $times',
+                      style: title.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                out ? l10n.trim_partOut : classification,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall!.copyWith(color: colors.secondary),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 68),
       child: Padding(
@@ -45,11 +92,9 @@ class WebPartRow extends StatelessWidget {
             Expanded(
               child: Pressable(
                 onTap: onOpen,
-                child: _Area(
-                  name: l10n.trim_partNumber(number),
-                  times: times,
-                  detail: out ? l10n.trim_partOut : classification,
-                  out: out,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  child: area,
                 ),
               ),
             ),
@@ -77,74 +122,6 @@ class WebPartRow extends StatelessWidget {
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Area extends StatelessWidget {
-  const _Area({
-    required this.name,
-    required this.times,
-    required this.detail,
-    required this.out,
-  });
-
-  final String name;
-  final String times;
-  final String detail;
-  final bool out;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final text = Theme.of(context).textTheme;
-    final title = text.bodyLarge!.copyWith(
-      color: out ? colors.secondary : colors.foreground,
-    );
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
-      child: Row(
-        spacing: 12,
-        children: [
-          AppDisc(
-            tone: DiscTone.onCard,
-            child: BrushSign(out ? Sign.scissors : Sign.tag),
-          ),
-          Expanded(
-            child: Column(
-              spacing: 2,
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    text: name,
-                    style: title.copyWith(fontWeight: FontWeight.w600),
-                    children: [
-                      TextSpan(
-                        text: ' · $times',
-                        style: title.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  detail,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall!.copyWith(color: colors.secondary),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
