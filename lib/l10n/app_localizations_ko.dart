@@ -858,6 +858,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_replaceAudio => '오디오 교체';
 
   @override
+  String get recording_menuDownloadAudio => '오디오 다운로드';
+
+  @override
+  String get recording_menuReplaceAudio => '오디오 교체';
+
+  @override
+  String get recording_menuMarkCleaning => '정리 표시';
+
+  @override
+  String get recording_menuUnmarkCleaning => '정리 표시 해제';
+
+  @override
+  String get recording_downloadingAudio => '오디오 다운로드 중';
+
+  @override
+  String get recording_downloadNeedsInternet => '오디오를 다운로드하려면 인터넷이 필요합니다.';
+
+  @override
+  String get recording_markedForCleaning => '정리 표시됨';
+
+  @override
   String get recording_replaceTitle => '오디오를 교체하시겠습니까?';
 
   @override

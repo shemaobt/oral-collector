@@ -887,6 +887,28 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_replaceAudio => 'Senisim sat';
 
   @override
+  String get recording_menuDownloadAudio => 'Daunlodim sat';
+
+  @override
+  String get recording_menuReplaceAudio => 'Senisim sat';
+
+  @override
+  String get recording_menuMarkCleaning => 'Makim long klinim';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'Rausim mak bilong klinim';
+
+  @override
+  String get recording_downloadingAudio => 'Daunlodim sat nau';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'Yu mas gat intanet long daunlodim sat.';
+
+  @override
+  String get recording_markedForCleaning => 'Makim pinis long klinim';
+
+  @override
   String get recording_replaceTitle => 'Senisim sat?';
 
   @override

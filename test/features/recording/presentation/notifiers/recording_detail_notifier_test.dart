@@ -92,6 +92,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   Object? getRecordingError;
 
   int updateCalls = 0;
+  final cleaningSent = <String?>[];
   int getRecordingCalls = 0;
   String? lastServerId;
   String? lastGetServerId;
@@ -104,6 +105,7 @@ class _FakeApiRepo implements RecordingApiRepository {
     UpdateRecordingRequest request,
   ) async {
     updateCalls++;
+    cleaningSent.add(request.cleaningStatus);
     lastServerId = serverId;
     lastBody = request.toJson();
     lastUpdate = {
@@ -1214,6 +1216,48 @@ void main() {
         (await repo.getRecordingById(recordingId))!.cleaningStatus,
         'none',
       );
+    });
+    test('undoing a mark sends the mark, then its undo, and leaves the '
+        'recording unmarked', () async {
+      final recording = await seed(
+        uploadStatus: 'verified',
+        cleaningStatus: 'none',
+        serverId: 'srv-1',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(c).toggleCleaningStatus(recording);
+      final result = await notifierOf(c).restoreCleaningStatus('none');
+
+      expect(result, RecordingMutationResult.success);
+      expect(api.cleaningSent, ['needs_cleaning', 'none']);
+      expect(
+        (await repo.getRecordingById(recordingId))!.cleaningStatus,
+        'none',
+      );
+    });
+
+    test('a mark undone offline leaves the recording unmarked and owes the '
+        'server only the unmarked state', () async {
+      final recording = await seed(
+        uploadStatus: 'verified',
+        cleaningStatus: 'none',
+        serverId: 'srv-1',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(api: api);
+
+      await notifierOf(c).toggleCleaningStatus(recording);
+      final result = await notifierOf(c).restoreCleaningStatus('none');
+
+      expect(result, RecordingMutationResult.savedLocallyOnly);
+      expect(api.updateCalls, 0);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(row.cleaningStatus, 'none');
+      expect(decodePendingMetadataFields(row.pendingMetadataJson), {
+        PendingMetadataField.cleaningStatus,
+      });
     });
   });
 

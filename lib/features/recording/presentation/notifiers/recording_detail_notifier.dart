@@ -656,12 +656,23 @@ class RecordingDetailNotifier
 
   Future<RecordingMutationResult> toggleCleaningStatus(
     LocalRecordingEntity recording,
-  ) async {
-    final newStatus =
-        const {'none', 'cleaned'}.contains(recording.cleaningStatus)
+  ) => _writeCleaningStatus(
+    recording,
+    const {'none', 'cleaned'}.contains(recording.cleaningStatus)
         ? 'needs_cleaning'
-        : 'none';
+        : 'none',
+  );
 
+  Future<RecordingMutationResult> restoreCleaningStatus(String status) async {
+    final recording = state.recording;
+    if (recording == null) return RecordingMutationResult.failed;
+    return _writeCleaningStatus(recording, status);
+  }
+
+  Future<RecordingMutationResult> _writeCleaningStatus(
+    LocalRecordingEntity recording,
+    String newStatus,
+  ) async {
     // `serverId`, not `uploadStatus` — the same gate the other four mutations
     // use. The two agreed only because `markAsUploaded` writes the status and
     // the id in one statement, an undocumented invariant the outbox would have
