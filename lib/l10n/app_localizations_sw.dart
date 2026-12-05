@@ -445,9 +445,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_projectName => 'Jina la Mradi';
 
   @override
-  String get project_projectNameHint => 'mf. Tafsiri ya Biblia ya Kosrae';
-
-  @override
   String get project_projectNameRequired => 'Andika jina la mradi.';
 
   @override
@@ -461,9 +458,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get project_selectLanguage => 'Chagua lugha';
-
-  @override
-  String get project_pleaseSelectLanguage => 'Tafadhali chagua lugha';
 
   @override
   String get project_createProject => 'Unda Mradi';
@@ -486,9 +480,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get project_languageName => 'Jina';
-
-  @override
-  String get project_languageNameHint => 'mf. Kikosrae';
 
   @override
   String get project_languageNameRequired => 'Andika jina la lugha.';
@@ -524,9 +515,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get project_searchLanguages => 'Tafuta lugha';
-
-  @override
-  String get project_backToList => 'Rudi kwenye orodha';
 
   @override
   String get projectSettings_title => 'Mipangilio ya Mradi';
@@ -3147,21 +3135,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get invite_title => 'Alika mwanachama';
 
   @override
-  String get invite_searchLabel => 'Tafuta kwa jina au barua pepe';
-
-  @override
-  String get invite_searchHint => 'Andika angalau herufi 2';
-
-  @override
-  String get invite_noUsersFound => 'Hakuna watumiaji waliopatikana';
-
-  @override
-  String get invite_changeUser => 'Badilisha mtumiaji';
-
-  @override
-  String get invite_roleLabel => 'Jukumu *';
-
-  @override
   String get invite_roleMember => 'Mwanachama';
 
   @override
@@ -3169,9 +3142,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get invite_sendInvite => 'Tuma mwaliko';
-
-  @override
-  String get invite_sendFailed => 'Imeshindwa kutuma mwaliko';
 
   @override
   String get invite_nameOrEmail => 'Jina au barua pepe';
