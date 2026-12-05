@@ -25,8 +25,6 @@ typedef SaveDetails =
       EditRecordingDetailsResult details,
     );
 
-/// The sheet closes only once [onSave] says the details were saved, so a
-/// refusal keeps what was typed.
 Future<void> showEditRecordingDetailsSheet(
   BuildContext context, {
   required String initialTitle,
