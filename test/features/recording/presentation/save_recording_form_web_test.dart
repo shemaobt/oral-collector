@@ -33,6 +33,7 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/recen
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -252,8 +253,11 @@ void main() {
       await tester.pump(Durations.long2);
     }
 
-    Future<RecordingResult> openPage(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1280, 900);
+    Future<RecordingResult> openPage(
+      WidgetTester tester, {
+      double width = 1280,
+    }) async {
+      tester.view.physicalSize = Size(width, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final result = (await tester.runAsync(stopped))!;
@@ -334,7 +338,25 @@ void main() {
       await tap(tester, 'Salvar e enviar');
 
       expect(server.sent, isEmpty);
-      expect(find.text('Salvar e enviar'), findsOneWidget);
+      expect(
+        tester
+            .widget<AppButton>(
+              find.widgetWithText(AppButton, 'Salvar e enviar'),
+            )
+            .onPressed,
+        isNull,
+      );
+    });
+
+    testWidgets('a window too narrow for two columns puts the recording '
+        'under the description', (tester) async {
+      await openPage(tester, width: 640);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getTopLeft(find.text('A gravação')).dy,
+        greaterThan(tester.getBottomLeft(find.byType(TextField)).dy),
+      );
     });
   });
 }
