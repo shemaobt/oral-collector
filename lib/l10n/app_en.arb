@@ -764,6 +764,9 @@
   "trim_partsLead": "Each part becomes a recording. Tap one to listen or change it.",
   "trim_partSameAsRecording": "Same as the recording",
   "trim_partTakenOut": "Taken out: does not become a recording",
+  "trim_partsHeading": "Parts",
+  "trim_joinAll": "Join it all again",
+  "trim_partsHint": "Click a part to give it another classification. Each part becomes a recording.",
   "trim_saveParts": "{count, plural, =1{Save 1 part} other{Save {count} parts}}",
   "@trim_saveParts": {
     "placeholders": {

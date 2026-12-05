@@ -310,6 +310,35 @@ void main() {
     });
   }
 
+  testWidgets('«Juntar tudo de novo» leaves no «Partes» and only «Cancelar» '
+      'and «Salvar», with nothing to save', (tester) async {
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+        splitPoints: const [0.3, 0.6],
+        excludedSegments: const {2},
+      ),
+    );
+    expect(find.text(l10n.trim_partsHeading), findsOneWidget);
+    expect(find.text(l10n.trim_saveParts(2)), findsOneWidget);
+
+    await tester.tap(find.text(l10n.trim_joinAll));
+    await tester.pump();
+
+    expect(find.text(l10n.trim_partsHeading), findsNothing);
+    expect(find.text(l10n.trim_joinAll), findsNothing);
+    expect(find.text(l10n.trim_partsHint), findsNothing);
+    expect(find.text(l10n.common_cancel), findsOneWidget);
+    expect(
+      tester
+          .widget<AppButton>(find.widgetWithText(AppButton, l10n.common_save))
+          .onPressed,
+      isNull,
+    );
+  });
+
   testWidgets('tapping save confirms then delegates to the notifier; a failed '
       'outcome shows the split-error snackbar', (tester) async {
     final fake = _FakeTrimEditorNotifier(
@@ -318,7 +347,7 @@ void main() {
     );
     await pump(tester, fake);
 
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_saveParts(2)));
     await tester.pump();
     expect(find.text(l10n.trim_saveConfirmTitle), findsOneWidget);
 

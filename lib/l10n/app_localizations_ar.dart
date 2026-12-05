@@ -1380,6 +1380,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_partTakenOut => 'مُزال: لا يصبح تسجيلًا';
 
   @override
+  String get trim_partsHeading => 'الأجزاء';
+
+  @override
+  String get trim_joinAll => 'اجمع الكل من جديد';
+
+  @override
+  String get trim_partsHint =>
+      'انقر على جزء لتعطيه تصنيفًا آخر. كل جزء يصبح تسجيلًا.';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

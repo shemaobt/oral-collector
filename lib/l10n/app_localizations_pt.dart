@@ -1397,6 +1397,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_partTakenOut => 'Tirada: não vira gravação';
 
   @override
+  String get trim_partsHeading => 'Partes';
+
+  @override
+  String get trim_joinAll => 'Juntar tudo de novo';
+
+  @override
+  String get trim_partsHint =>
+      'Clique numa parte para dar outra classificação. Cada parte vira uma gravação.';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

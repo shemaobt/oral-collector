@@ -1370,6 +1370,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_partTakenOut => 'Dikeluarkan: tidak menjadi rekaman';
 
   @override
+  String get trim_partsHeading => 'Bagian';
+
+  @override
+  String get trim_joinAll => 'Gabungkan semua lagi';
+
+  @override
+  String get trim_partsHint =>
+      'Klik sebuah bagian untuk memberinya klasifikasi lain. Setiap bagian menjadi rekaman.';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
