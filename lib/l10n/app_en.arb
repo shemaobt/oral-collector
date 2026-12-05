@@ -859,14 +859,6 @@
   "import_selectFile": "Select an audio file to import",
   "import_chooseFile": "Choose File",
   "import_accessFailed": "Could not access selected file",
-  "import_saveError": "Error saving file: {error}",
-  "@import_saveError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "import_unknownFile": "Unknown file",
   "import_importAndSave": "Import & Save",
   "import_setForAll": "Set for all files",
@@ -1043,6 +1035,26 @@
   "import_done": "Done",
   "import_withoutGenre": "Without a genre, the audio goes in as «Unclassified».",
   "import_sameForAll": "Same genre and storyteller for all",
+  "sendState_queued": "Queued",
+  "import_keepTabOpen": "Don't close the tab while sending.",
+  "import_sentCount": "{count, plural, =1{1 audio sent} other{{count} audios sent}}",
+  "@import_sentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_view": "View",
+  "sendState_notSent": "Not sent",
+  "import_notSentName": "{name} wasn't sent.",
+  "@import_notSentName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "moveCategory_title": "Move Category",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",
@@ -1776,7 +1788,7 @@
       }
     }
   },
-  "profile_adminBadge": "Admin",
+  "profile_adminBadge": "Manages the platform",
   "profile_setYourName": "Set your name",
   "profile_changePhoto": "Change photo",
   "profile_edit": "Edit",

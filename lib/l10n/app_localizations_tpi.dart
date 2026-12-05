@@ -1528,11 +1528,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_accessFailed => 'No inap opim fail yu makim';
 
   @override
-  String import_saveError(String error) {
-    return 'Hevi long sevim fail: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Fail i no save';
 
   @override
@@ -1764,6 +1759,34 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Wankain kain na man i stori long olgeta';
+
+  @override
+  String get sendState_queued => 'I wet long lain';
+
+  @override
+  String get import_keepTabOpen => 'No ken pasim tab taim em i salim.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count odio i go pinis',
+      one: '1 odio i go pinis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Lukim';
+
+  @override
+  String get sendState_notSent => 'I no go';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name i no go.';
+  }
 
   @override
   String get moveCategory_title => 'Muvim Kategori';
@@ -3306,7 +3329,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'Admin';
+  String get profile_adminBadge => 'Bosim platfom';
 
   @override
   String get profile_setYourName => 'Raitim nem bilong yu';
