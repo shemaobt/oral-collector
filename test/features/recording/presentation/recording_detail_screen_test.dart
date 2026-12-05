@@ -212,7 +212,7 @@ void main() {
 
     Future<void> save(String name) async {
       await tester.enterText(find.byType(TextField).first, name);
-      await tester.tap(find.text(l10n.recording_saveChanges));
+      await tester.tap(find.text(l10n.common_save));
       await settle();
     }
 
@@ -227,7 +227,7 @@ void main() {
 
     await save('The hunter and the river');
 
-    expect(find.text(l10n.recording_saveChanges), findsOneWidget);
+    expect(find.text(l10n.common_save), findsOneWidget);
     expect(find.text(l10n.recording_nameTaken), findsOneWidget);
     expect(
       (await repo.getRecordingById(recordingId))!.title,
