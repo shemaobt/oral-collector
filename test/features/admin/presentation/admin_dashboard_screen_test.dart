@@ -110,7 +110,7 @@ void main() {
     expect(data.asked.where((part) => part == #stats), hasLength(2));
     expect(line().checking, isTrue);
     expect(find.byType(RefreshProgressIndicator), findsNothing);
-    expect(find.byType(OverviewSection), findsOneWidget);
+    expect(find.text('projects'), findsOneWidget);
 
     data.hold!.complete();
     await tester.pumpAndSettle();
