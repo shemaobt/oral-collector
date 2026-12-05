@@ -37,6 +37,7 @@ class Storyteller {
   final String? createdByUserId;
   final DateTime createdAt;
   final DateTime? updatedAt;
+  final int? recordingCount;
 
   const Storyteller({
     required this.id,
@@ -50,6 +51,7 @@ class Storyteller {
     this.createdByUserId,
     required this.createdAt,
     this.updatedAt,
+    this.recordingCount,
   });
 
   factory Storyteller.fromJson(Map<String, dynamic> json) {
@@ -66,6 +68,7 @@ class Storyteller {
       createdByUserId: json['created_by_user_id'] as String?,
       createdAt: readDate(json, 'created_at'),
       updatedAt: readDateOrNull(json, 'updated_at'),
+      recordingCount: (json['recording_count'] as num?)?.toInt(),
     );
   }
 
@@ -89,6 +92,7 @@ class Storyteller {
     int? age,
     String? location,
     String? dialect,
+    int? recordingCount,
   }) {
     return Storyteller(
       id: id,
@@ -102,6 +106,7 @@ class Storyteller {
       createdByUserId: createdByUserId,
       createdAt: createdAt,
       updatedAt: updatedAt,
+      recordingCount: recordingCount ?? this.recordingCount,
     );
   }
 }

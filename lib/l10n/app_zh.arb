@@ -986,6 +986,8 @@
   "storyteller_createRequiresConnection": "创建讲述者需要联网。",
   "storyteller_deleteTitle": "删除讲述者？",
   "storyteller_deleteMessage": "{name} 的录音将没有讲述者。",
+  "storyteller_recordingsDoor": "{name}的录音",
+  "storyteller_recordingCount": "{count, plural, =0{还没有录音} =1{1 条录音} other{{count} 条录音}}",
   "storyteller_delete": "删除讲述者",
   "storyteller_deleted": "讲述者已删除",
   "storyteller_deleteFailed": "删除失败。请重试。",

@@ -2996,6 +2996,23 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String storyteller_recordingsDoor(String name) {
+    return 'Gravações de $name';
+  }
+
+  @override
+  String storyteller_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gravações',
+      one: '1 gravação',
+      zero: 'Nenhuma gravação ainda',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get storyteller_delete => 'Excluir narrador';
 
   @override

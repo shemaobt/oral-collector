@@ -2858,6 +2858,23 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String storyteller_recordingsDoor(String name) {
+    return '$name의 녹음';
+  }
+
+  @override
+  String storyteller_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개',
+      one: '녹음 1개',
+      zero: '아직 녹음이 없습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get storyteller_delete => '화자 삭제';
 
   @override

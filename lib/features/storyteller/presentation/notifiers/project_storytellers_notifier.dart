@@ -33,10 +33,12 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   String? _inflightProjectId;
 
   final _savedOnWeb = <Storyteller>[];
+  final _counts = <String, int?>{};
 
   @override
   ProjectStorytellersState build() {
     ref.watch(authNotifierProvider.select((s) => s.currentUser?.id));
+    _counts.clear();
     return const ProjectStorytellersState();
   }
 
@@ -52,7 +54,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
 
       final cached = await _local.getByProject(projectId, _userId);
       if (state.projectId != projectId) return;
-      state = state.copyWith(storytellers: cached);
+      state = state.copyWith(storytellers: _counted(cached));
 
       if (!ref.read(syncNotifierProvider).isOnline) {
         state = state.copyWith(isLoading: false);
@@ -62,11 +64,15 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       try {
         final savedBefore = _savedOnWeb.length;
         final items = await _api.listByProject(projectId);
+        _counts.addAll({for (final s in items) s.id: s.recordingCount});
         await _local.upsertAll(items, projectId);
         await _keepSavedSince(savedBefore, projectId);
         final merged = await _local.getByProject(projectId, _userId);
         if (state.projectId != projectId) return;
-        state = state.copyWith(storytellers: merged, isLoading: false);
+        state = state.copyWith(
+          storytellers: _counted(merged),
+          isLoading: false,
+        );
       } on Exception catch (e, st) {
         _reportUnexpected(e, st);
         if (state.projectId != projectId) return;
@@ -76,6 +82,10 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       _inflightProjectId = null;
     }
   }
+
+  List<Storyteller> _counted(List<Storyteller> storytellers) => [
+    for (final s in storytellers) s.copyWith(recordingCount: _counts[s.id]),
+  ];
 
   Future<void> _keepSavedSince(int count, String projectId) async {
     for (final saved in _savedOnWeb.skip(count).toList()) {
@@ -171,7 +181,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
               (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
             );
       await _local.insertLocal(updated, syncStatus: 'synced');
-      state = state.copyWith(storytellers: next, isMutating: false);
+      state = state.copyWith(storytellers: _counted(next), isMutating: false);
       return updated;
     } on Exception catch (e, st) {
       _reportUnexpected(e, st);

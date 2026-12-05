@@ -2840,6 +2840,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String storyteller_recordingsDoor(String name) {
+    return '$name的录音';
+  }
+
+  @override
+  String storyteller_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条录音',
+      one: '1 条录音',
+      zero: '还没有录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get storyteller_delete => '删除讲述者';
 
   @override

@@ -55,8 +55,9 @@ Path: @/lib/features/recording/presentation
   page on screen under a URL that names no filter. Both halves are pinned in
   [/test/features/recording/presentation/recordings_list_filter_reset_test.dart](../../../../test/features/recording/presentation/recordings_list_filter_reset_test.dart).
   `didUpdateWidget` follows the pendency, and re-applies a changed
-  `initialGenreId` or `initialSubcategoryId` and refetches, since those
-  filters live on the server too (ENG-3310).
+  `initialGenreId`, `initialSubcategoryId` or `initialStorytellerId`
+  (`/recordings?storytellerId=`) and refetches, since those filters live on the
+  server too (ENG-3310).
 - The detail screen is now a thin consumer of `RecordingDetailNotifier`
   (ENG-194), which owns the load orchestration, the metadata/audio mutations,
   and the `localRecordingStreamProvider` listen (see

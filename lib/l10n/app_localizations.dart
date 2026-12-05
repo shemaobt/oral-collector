@@ -4946,6 +4946,18 @@ abstract class AppLocalizations {
   /// **'{name}\'s recordings will have no storyteller.'**
   String storyteller_deleteMessage(String name);
 
+  /// No description provided for @storyteller_recordingsDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings of {name}'**
+  String storyteller_recordingsDoor(String name);
+
+  /// No description provided for @storyteller_recordingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No recordings yet} =1{1 recording} other{{count} recordings}}'**
+  String storyteller_recordingCount(int count);
+
   /// No description provided for @storyteller_delete.
   ///
   /// In en, this message translates to:

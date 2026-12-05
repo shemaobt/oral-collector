@@ -62,12 +62,14 @@ class RecordingsListScreen extends ConsumerStatefulWidget {
     super.key,
     this.initialGenreId,
     this.initialSubcategoryId,
+    this.initialStorytellerId,
     this.initialReviewFlag,
     this.initialMissing = false,
   });
 
   final String? initialGenreId;
   final String? initialSubcategoryId;
+  final String? initialStorytellerId;
   final PendencyKind? initialReviewFlag;
   final bool initialMissing;
 
@@ -137,7 +139,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     // filter the user picked from the sheet or a chip is not in the URL, and
     // keying this on the route alone would wipe it on any rebuild.
     if (widget.initialGenreId != oldWidget.initialGenreId ||
-        widget.initialSubcategoryId != oldWidget.initialSubcategoryId) {
+        widget.initialSubcategoryId != oldWidget.initialSubcategoryId ||
+        widget.initialStorytellerId != oldWidget.initialStorytellerId) {
       Future.microtask(() {
         if (mounted) _applyGenreFromAddress(refresh: true);
       });
@@ -160,11 +163,16 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     final sid = widget.initialSubcategoryId;
     final hasGenre = gid != null && gid.isNotEmpty;
     final hasSubcategory = sid != null && sid.isNotEmpty;
+    final tid = widget.initialStorytellerId;
+    final hasStoryteller = tid != null && tid.isNotEmpty;
     if (hasGenre) unawaited(notifier.setGenreFilter(gid, refresh: false));
     if (hasSubcategory) {
       unawaited(notifier.setSubcategoryFilter(sid, refresh: false));
     }
-    if (refresh && (hasGenre || hasSubcategory)) {
+    if (hasStoryteller) {
+      unawaited(notifier.setStorytellerFilter(tid, refresh: false));
+    }
+    if (refresh && (hasGenre || hasSubcategory || hasStoryteller)) {
       unawaited(notifier.fetchRecordings());
     }
   }

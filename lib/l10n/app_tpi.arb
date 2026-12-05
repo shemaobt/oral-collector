@@ -858,6 +858,8 @@
   "storyteller_createRequiresConnection": "Wokim stori man i nidim intenet.",
   "storyteller_deleteTitle": "Rausim stori man?",
   "storyteller_deleteMessage": "Ol rekoding bilong {name} bai i stap nating, i no gat stori man.",
+  "storyteller_recordingsDoor": "Ol rekoding bilong {name}",
+  "storyteller_recordingCount": "{count, plural, =0{I no gat rekoding yet} =1{1 rekoding} other{{count} rekoding}}",
   "storyteller_delete": "Rausim stori man",
   "storyteller_deleted": "Stori man i raus pinis",
   "storyteller_deleteFailed": "I no inap rausim. Traim gen.",

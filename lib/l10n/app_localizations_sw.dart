@@ -2980,6 +2980,23 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String storyteller_recordingsDoor(String name) {
+    return 'Rekodi za $name';
+  }
+
+  @override
+  String storyteller_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rekodi $count',
+      one: 'rekodi 1',
+      zero: 'Bado hakuna rekodi',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get storyteller_delete => 'Futa msimulizi';
 
   @override

@@ -2968,6 +2968,23 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String storyteller_recordingsDoor(String name) {
+    return 'Rekaman $name';
+  }
+
+  @override
+  String storyteller_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekaman',
+      one: '1 rekaman',
+      zero: 'Belum ada rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get storyteller_delete => 'Hapus pencerita';
 
   @override

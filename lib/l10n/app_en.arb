@@ -1564,6 +1564,10 @@
       }
     }
   },
+  "storyteller_recordingsDoor": "Recordings of {name}",
+  "@storyteller_recordingsDoor": {"placeholders": {"name": {"type": "String"}}},
+  "storyteller_recordingCount": "{count, plural, =0{No recordings yet} =1{1 recording} other{{count} recordings}}",
+  "@storyteller_recordingCount": {"placeholders": {"count": {"type": "int"}}},
   "storyteller_delete": "Delete storyteller",
   "storyteller_deleted": "Storyteller deleted",
   "storyteller_deleteFailed": "Could not delete. Try again.",
