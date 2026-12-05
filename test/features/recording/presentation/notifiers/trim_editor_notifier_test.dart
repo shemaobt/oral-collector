@@ -674,8 +674,12 @@ void main() {
           registerId: null,
         );
 
+      expect(outByPart(c), [false, false, true]);
+      expect(stateOf(c).hasOwnClassification(0), isTrue);
+
       notifierOf(c).joinAll();
 
+      expect(stateOf(c).splitPoints, isEmpty);
       expect(outByPart(c), [false]);
       expect(stateOf(c).segGenreBySig, isEmpty);
       expect(stateOf(c).segSubcatBySig, isEmpty);

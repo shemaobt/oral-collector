@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_link.dart';
@@ -42,7 +43,7 @@ class WebPartRow extends StatelessWidget {
       color: out ? colors.secondary : colors.foreground,
     );
     final area = Row(
-      spacing: 12,
+      spacing: SpacingScale.s12,
       children: [
         AppDisc(
           tone: DiscTone.onCard,
@@ -116,7 +117,10 @@ class WebPartRow extends StatelessWidget {
                 label: l10n.trim_partTakeOut,
                 semanticLabel: l10n.trim_partTakeOutLabel(number),
                 small: true,
-                padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+                padding: const EdgeInsetsDirectional.only(
+                  start: SpacingScale.s12,
+                  end: SpacingScale.s4,
+                ),
                 onPressed: onTakeOut,
               ),
             ],
