@@ -6,6 +6,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/widgets/app_sheet.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/quick_notice.dart';
+import '../notifiers/recording_detail_notifier.dart';
 
 class EditRecordingDetailsResult {
   const EditRecordingDetailsResult({
@@ -17,17 +20,24 @@ class EditRecordingDetailsResult {
   final String description;
 }
 
-Future<EditRecordingDetailsResult?> showEditRecordingDetailsSheet(
+typedef SaveDetails =
+    Future<RecordingMutationResult> Function(
+      EditRecordingDetailsResult details,
+    );
+
+Future<void> showEditRecordingDetailsSheet(
   BuildContext context, {
   required String initialTitle,
   required String initialDescription,
+  required SaveDetails onSave,
 }) {
-  return showAppSheet<EditRecordingDetailsResult>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (ctx) => _EditRecordingDetailsSheet(
       initialTitle: initialTitle,
       initialDescription: initialDescription,
+      onSave: onSave,
     ),
   );
 }
@@ -36,10 +46,12 @@ class _EditRecordingDetailsSheet extends StatefulWidget {
   const _EditRecordingDetailsSheet({
     required this.initialTitle,
     required this.initialDescription,
+    required this.onSave,
   });
 
   final String initialTitle;
   final String initialDescription;
+  final SaveDetails onSave;
 
   @override
   State<_EditRecordingDetailsSheet> createState() =>
@@ -52,6 +64,7 @@ class _EditRecordingDetailsSheetState
   late final TextEditingController _descriptionController;
   String? _titleError;
   String? _descriptionError;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -69,7 +82,7 @@ class _EditRecordingDetailsSheetState
     super.dispose();
   }
 
-  void _onSave() {
+  Future<void> _onSave() async {
     final l10n = AppLocalizations.of(context);
     final title = _titleController.text.trim();
     if (title.isEmpty) {
@@ -85,9 +98,35 @@ class _EditRecordingDetailsSheetState
       );
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(EditRecordingDetailsResult(title: title, description: description));
+    final notice = quickNoticeOf(context);
+    final route = ModalRoute.of(context)!;
+    final navigator = Navigator.of(context);
+    setState(() => _saving = true);
+    final outcome = await widget.onSave(
+      EditRecordingDetailsResult(title: title, description: description),
+    );
+    if (mounted) setState(() => _saving = false);
+    void close() {
+      if (route.isCurrent) navigator.pop();
+    }
+
+    switch (outcome) {
+      case RecordingMutationResult.success:
+        close();
+        notice.show(l10n.recording_detailsSaved);
+      case RecordingMutationResult.savedLocallyOnly:
+        close();
+        notice.show(l10n.recording_savedOnDeviceOnly, sign: Sign.device);
+      case RecordingMutationResult.titleConflict:
+        if (mounted) setState(() => _titleError = l10n.recording_nameTaken);
+      case RecordingMutationResult.forbidden:
+        notice.show(
+          l10n.recording_updateNoPermission,
+          tone: QuickNoticeTone.failed,
+        );
+      case RecordingMutationResult.failed:
+        notice.show(l10n.recording_updateFailed, tone: QuickNoticeTone.failed);
+    }
   }
 
   @override
@@ -147,6 +186,7 @@ class _EditRecordingDetailsSheetState
               decoration: InputDecoration(
                 hintText: l10n.recording_titleHint,
                 errorText: _titleError,
+                errorMaxLines: 3,
                 filled: true,
                 fillColor: colors.surfaceAlt,
                 border: OutlineInputBorder(
@@ -220,7 +260,7 @@ class _EditRecordingDetailsSheetState
             SizedBox(
               height: 52,
               child: ElevatedButton(
-                onPressed: _onSave,
+                onPressed: _saving ? null : _onSave,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: colors.accent,
                   foregroundColor: AppColors.white,

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/edit_recording_details_sheet.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/recording_description.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
 /// Comfortably past [minDescriptionGraphemes]; ENG-354 made the field required.
 const _validDescription = 'A folk tale about the river spirits.';
@@ -14,6 +16,7 @@ Widget _hostApp({
   required String initialDescription,
   required void Function(EditRecordingDetailsResult?) onResult,
   required VoidCallback onDone,
+  RecordingMutationResult outcome = RecordingMutationResult.success,
 }) {
   return MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -24,12 +27,15 @@ Widget _hostApp({
         builder: (context) => Center(
           child: ElevatedButton(
             onPressed: () async {
-              final result = await showEditRecordingDetailsSheet(
+              await showEditRecordingDetailsSheet(
                 context,
                 initialTitle: initialTitle,
                 initialDescription: initialDescription,
+                onSave: (details) async {
+                  onResult(details);
+                  return outcome;
+                },
               );
-              onResult(result);
               onDone();
             },
             child: const Text('Go'),
@@ -142,6 +148,99 @@ void main() {
     expect(done, isFalse, reason: 'sheet should still be open');
     expect(captured, isNull);
     expect(find.text(l10nEn.recording_titleRequired), findsOneWidget);
+  });
+
+  Future<void> saveAnswering(
+    WidgetTester tester,
+    RecordingMutationResult outcome, {
+    required VoidCallback onDone,
+  }) async {
+    await tester.pumpWidget(
+      _hostApp(
+        initialTitle: 'Old',
+        initialDescription: _validDescription,
+        onResult: (_) {},
+        onDone: onDone,
+        outcome: outcome,
+      ),
+    );
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Typed');
+    await tester.enterText(
+      find.byType(TextField).last,
+      '$_validDescription Typed too.',
+    );
+    await tester.tap(find.text(l10nEn.recording_saveChanges));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  for (final (outcome, closes, sentence, sign) in [
+    (
+      RecordingMutationResult.success,
+      true,
+      l10nEn.recording_detailsSaved,
+      Sign.check,
+    ),
+    (
+      RecordingMutationResult.savedLocallyOnly,
+      true,
+      l10nEn.recording_savedOnDeviceOnly,
+      Sign.device,
+    ),
+    (
+      RecordingMutationResult.forbidden,
+      false,
+      l10nEn.recording_updateNoPermission,
+      Sign.info,
+    ),
+    (
+      RecordingMutationResult.failed,
+      false,
+      l10nEn.recording_updateFailed,
+      Sign.info,
+    ),
+    (
+      RecordingMutationResult.titleConflict,
+      false,
+      l10nEn.recording_nameTaken,
+      null,
+    ),
+  ]) {
+    testWidgets('a save answered ${outcome.name} closes: $closes', (
+      tester,
+    ) async {
+      var done = false;
+      await saveAnswering(tester, outcome, onDone: () => done = true);
+
+      expect(done, closes);
+      for (final typed in ['Typed', '$_validDescription Typed too.']) {
+        expect(find.text(typed), closes ? findsNothing : findsOneWidget);
+      }
+      expect(find.text(sentence), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is BrushSign && w.sign == sign),
+        sign == null ? findsNothing : findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    });
+  }
+
+  testWidgets('the taken name leaves when the name is written again', (
+    tester,
+  ) async {
+    await saveAnswering(
+      tester,
+      RecordingMutationResult.titleConflict,
+      onDone: () {},
+    );
+
+    await tester.enterText(find.byType(TextField).first, 'Another');
+    await tester.pump();
+
+    expect(find.text(l10nEn.recording_nameTaken), findsNothing);
   });
 
   // ENG-354: the description carries the same weight as the title now — an
