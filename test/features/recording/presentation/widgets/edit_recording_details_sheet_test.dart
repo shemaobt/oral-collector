@@ -1,9 +1,11 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
@@ -13,18 +15,27 @@ import 'package:oral_collector/features/recording/data/local_recording_entity_to
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/edit_recording_details_sheet.dart';
+import 'package:oral_collector/features/storyteller/data/providers.dart'
+    show storytellerApiRepositoryProvider;
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/recording_description.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_pick_field.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
 import '../../../../support/signed_in.dart';
@@ -88,6 +99,7 @@ Widget _hostApp({
                 context,
                 initialTitle: initialTitle,
                 initialDescription: initialDescription,
+                projectId: 'p1',
                 forDescription: forDescription,
                 onSave: (details) async {
                   onResult(details);
@@ -101,6 +113,33 @@ Widget _hostApp({
         ),
       ),
     ),
+  );
+}
+
+class _NoServer extends Mock implements StorytellerRepository {}
+
+class _Storytellers extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() => ProjectStorytellersState(
+    projectId: 'p1',
+    storytellers: [
+      Storyteller(
+        id: 'st-9',
+        projectId: 'p1',
+        name: 'Seu Antônio',
+        sex: StorytellerSex.male,
+        externalAcceptanceConfirmed: false,
+        createdAt: DateTime.utc(2026, 1, 1),
+      ),
+      Storyteller(
+        id: 'st-1',
+        projectId: 'p1',
+        name: 'Dona Iraci',
+        sex: StorytellerSex.female,
+        externalAcceptanceConfirmed: false,
+        createdAt: DateTime.utc(2026, 1, 1),
+      ),
+    ],
   );
 }
 
@@ -156,6 +195,7 @@ void main() {
     expect(captured, isNotNull);
     expect(captured!.title, 'New title');
     expect(captured!.description, _validDescription);
+    expect(captured!.storyteller, isNull);
   });
 
   testWidgets('the close disc saves nothing', (tester) async {
@@ -199,6 +239,18 @@ void main() {
     Rect box(int i) =>
         tester.getRect(find.byWidgetPredicate((w) => w is TextField).at(i));
     expect(find.text(l10nEn.recording_descriptionPlaceholder), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        l10nEn.recording_narratorChange(l10nEn.recordings_noStoryteller),
+      ),
+      findsOneWidget,
+    );
+    final narrator = tester.getRect(find.byType(AppPickField));
+    expect(
+      narrator.top -
+          tester.getRect(find.text(l10nEn.detail_storyteller)).bottom,
+      10,
+    );
     expect(box(1).height, 112);
     expect(box(0).top - tester.getRect(find.text('Name')).bottom, 10);
     final save = tester.getRect(find.byType(AppButton));
@@ -315,7 +367,13 @@ void main() {
       }
       expect(find.text(sentence), findsOneWidget);
       expect(
-        find.byWidgetPredicate((w) => w is BrushSign && w.sign == sign),
+        find.byWidgetPredicate(
+          (w) =>
+              w is BrushSign &&
+              (sign == null
+                  ? const {Sign.check, Sign.device, Sign.info}.contains(w.sign)
+                  : w.sign == sign),
+        ),
         sign == null ? findsNothing : findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 10));
@@ -359,17 +417,18 @@ void main() {
       }
     }
 
-    testWidgets('a taken name keeps the sheet, what was typed and the name '
-        'on the device', (tester) async {
-      when(
-        () => api.updateRecording(any(), any()),
-      ).thenThrow(const ConflictException());
+    Future<void> openOverNotifier(
+      WidgetTester tester, {
+      String? storytellerId,
+      Set<PendingMetadataField> owed = const {},
+    }) async {
       await repo.insertRecording(
         localRecordingEntityToCompanion(
           LocalRecordingEntity(
             id: _id,
             projectId: 'p1',
             genreId: 'g1',
+            storytellerId: storytellerId,
             userId: 'owner',
             serverId: 'srv-1',
             title: 'Old',
@@ -387,11 +446,20 @@ void main() {
           ),
         ),
       );
+      await repo.updateRecording(
+        _id,
+        LocalRecordingsCompanion(
+          pendingMetadataJson: Value(encodePendingMetadataFields(owed)),
+        ),
+      );
+      final tried = <PendingMetadataField>{};
       await pumpAtTextScale(
         tester,
         overrides: [
           signedInAs('owner'),
+          appDatabaseProvider.overrideWithValue(db),
           localRecordingRepositoryProvider.overrideWithValue(repo),
+          storytellerApiRepositoryProvider.overrideWithValue(_NoServer()),
           localRecordingStreamProvider(
             _id,
           ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
@@ -400,6 +468,8 @@ void main() {
           roleNotifierProvider.overrideWith(_Roles.new),
           memberNotifierProvider.overrideWith(_Members.new),
           recordingsListNotifierProvider.overrideWith(_List.new),
+          projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
+          recentStorytellersProvider.overrideWith((_) async => []),
         ],
         child: Consumer(
           builder: (context, ref, _) {
@@ -413,10 +483,14 @@ void main() {
                     context,
                     initialTitle: recording!.title!,
                     initialDescription: recording.description!,
+                    projectId: recording.projectId,
+                    initialStorytellerId: recording.storytellerId,
                     onSave: (details) => notifier.saveDetails(
                       recording,
                       title: details.title,
                       description: details.description,
+                      storyteller: details.storyteller,
+                      tried: tried,
                     ),
                   ),
                   child: const Text('Go'),
@@ -430,6 +504,147 @@ void main() {
       await settle(tester);
       await tester.tap(find.text('Go'));
       await settle(tester);
+    }
+
+    testWidgets('a new storyteller chosen in «Narrador» reaches the device and '
+        'the server', (tester) async {
+      when(
+        () => api.updateRecording(any(), any()),
+      ).thenAnswer((_) async => (success: true, reviewFlags: null));
+      await openOverNotifier(tester);
+
+      await tester.tap(find.text(l10nEn.recordings_noStoryteller));
+      await settle(tester);
+      await tester.tap(find.text('Seu Antônio'));
+      await settle(tester);
+
+      expect(
+        find.bySemanticsLabel(l10nEn.recording_narratorChange('Seu Antônio')),
+        findsOneWidget,
+      );
+      verifyNever(() => api.updateRecording(any(), any()));
+
+      await tester.tap(find.text(l10nEn.common_save));
+      await settle(tester);
+
+      final request =
+          verify(
+                () => api.updateRecording('srv-1', captureAny()),
+              ).captured.single
+              as UpdateRecordingRequest;
+      expect(request.storytellerId, 'st-9');
+      expect((await repo.getRecordingById(_id))!.storytellerId, 'st-9');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('choosing the storyteller it already has changes none', (
+      tester,
+    ) async {
+      when(
+        () => api.updateRecording(any(), any()),
+      ).thenAnswer((_) async => (success: true, reviewFlags: null));
+      await openOverNotifier(tester, storytellerId: 'st-9');
+
+      await tester.tap(find.byType(AppPickField));
+      await settle(tester);
+      await tester.tap(find.text('Seu Antônio').last);
+      await settle(tester);
+      await tester.tap(find.text(l10nEn.common_save));
+      await settle(tester);
+
+      verifyNever(() => api.updateRecording(any(), any()));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('the opening storyteller picked back after a refusal is sent', (
+      tester,
+    ) async {
+      var refusing = true;
+      when(() => api.updateRecording(any(), any())).thenAnswer((call) async {
+        final request = call.positionalArguments[1] as UpdateRecordingRequest;
+        if (refusing && request.description != null) {
+          throw const ForbiddenException();
+        }
+        return (success: true, reviewFlags: null);
+      });
+      await openOverNotifier(tester, storytellerId: 'st-9');
+      Future<void> pickAndSave(String name) async {
+        await tester.tap(find.byType(AppPickField));
+        await settle(tester);
+        await tester.tap(find.text(name).last);
+        await settle(tester);
+        await tester.tap(find.text(l10nEn.common_save));
+        await settle(tester);
+        await tester.pump(const Duration(seconds: 10));
+      }
+
+      await tester.enterText(
+        find.byType(TextField).last,
+        '$_validDescription Again.',
+      );
+      await pickAndSave('Dona Iraci');
+      refusing = false;
+
+      await pickAndSave('Seu Antônio');
+
+      expect((await repo.getRecordingById(_id))!.storytellerId, 'st-9');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('«Salvar» with nothing changed sends what the recording owes', (
+      tester,
+    ) async {
+      when(
+        () => api.updateRecording(any(), any()),
+      ).thenAnswer((_) async => (success: true, reviewFlags: null));
+      await openOverNotifier(tester, owed: {PendingMetadataField.genre});
+
+      await tester.tap(find.text(l10nEn.common_save));
+      await settle(tester);
+
+      final request =
+          verify(
+                () => api.updateRecording('srv-1', captureAny()),
+              ).captured.single
+              as UpdateRecordingRequest;
+      expect(request.genreId, 'g1');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('a refusal keeps the chosen storyteller, and the keyboard '
+        'does not come back after choosing', (tester) async {
+      when(
+        () => api.updateRecording(any(), any()),
+      ).thenThrow(const ForbiddenException());
+      await openOverNotifier(tester);
+      await tester.tap(find.byType(TextField).first);
+      await tester.pump();
+
+      await tester.tap(find.byType(AppPickField));
+      await settle(tester);
+      await tester.tap(find.text('Seu Antônio'));
+      await settle(tester);
+      expect(tester.testTextInput.isVisible, isFalse);
+
+      await tester.tap(find.text(l10nEn.common_save));
+      await settle(tester);
+
+      expect(find.text(l10nEn.recording_updateNoPermission), findsOneWidget);
+      expect(find.text('Seu Antônio'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('a taken name keeps the sheet, what was typed and the name '
+        'on the device', (tester) async {
+      when(
+        () => api.updateRecording(any(), any()),
+      ).thenThrow(const ConflictException());
+      await openOverNotifier(tester);
 
       await tester.enterText(find.byType(TextField).first, 'Taken');
       await tester.enterText(

@@ -135,10 +135,14 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       initialTitle: recording.title ?? '',
       initialDescription: recording.description ?? '',
       forDescription: forDescription,
+      projectId: recording.projectId,
+      initialStoryteller: _state.resolvedStoryteller,
+      initialStorytellerId: recording.storytellerId,
       onSave: (details) => _notifier.saveDetails(
         recording,
         title: details.title,
         description: details.description,
+        storyteller: details.storyteller,
         tried: tried,
       ),
     );
