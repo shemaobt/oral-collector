@@ -281,6 +281,38 @@ void main() {
     );
   });
 
+  testWidgets('«Tirar» on the part that plays stops it', (tester) async {
+    when(() => player.playing).thenReturn(false);
+    when(() => player.seek(any())).thenAnswer((_) async {});
+    when(() => player.setVolume(any())).thenAnswer((_) async {});
+    when(() => player.play()).thenAnswer((_) async {});
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+      ),
+    );
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is RoundButton && w.semanticLabel == l10n.trim_listenPart(2),
+      ),
+    );
+    await tester.pump();
+    clearInteractions(player);
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) =>
+            w is AppWordButton &&
+            w.semanticLabel == l10n.trim_partTakeOutLabel(2),
+      ),
+    );
+    await tester.pump();
+
+    verify(() => player.pause()).called(1);
+  });
+
   for (final (width, beside) in [
     (1280.0, true),
     (800.0, false),

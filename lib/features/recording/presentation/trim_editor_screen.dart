@@ -414,6 +414,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         l10n.trim_atLeastOneSegment,
         tone: QuickNoticeTone.failed,
       );
+    } else if (_playingSegment == index) {
+      unawaited(_stopPreview());
     }
   }
 
