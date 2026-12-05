@@ -41,6 +41,11 @@ class _OfflineSyncNotifier extends SyncNotifier {
   Future<void> syncOne(String recordingId) async {}
 }
 
+class _RefusingSyncNotifier extends _OfflineSyncNotifier {
+  @override
+  Future<void> resetAndRetry(String recordingId) async {}
+}
+
 class _MockAudioPlayer extends Mock implements AudioPlayer {}
 
 _MockAudioPlayer _player() {
@@ -82,6 +87,7 @@ void main() {
   Future<void> seedRecording({
     String uploadStatus = 'uploaded',
     String? secondaryGenreId,
+    String? serverId = 'srv-1',
   }) => repo.insertRecording(
     localRecordingEntityToCompanion(
       LocalRecordingEntity(
@@ -89,7 +95,7 @@ void main() {
         projectId: 'p1',
         genreId: 'g1',
         userId: 'owner',
-        serverId: 'srv-1',
+        serverId: serverId,
         title: 'The hunter and the river',
         durationSeconds: 482,
         fileSizeBytes: 2048,
@@ -108,7 +114,11 @@ void main() {
     ),
   );
 
-  Future<void> pumpScreen(WidgetTester tester, {String as = 'owner'}) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    String as = 'owner',
+    SyncNotifier Function() sync = _OfflineSyncNotifier.new,
+  }) async {
     await pumpAtTextScale(
       tester,
       overrides: [
@@ -120,7 +130,7 @@ void main() {
           recordingId,
         ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
         recordingApiRepositoryProvider.overrideWithValue(_FakeApiRepo()),
-        syncNotifierProvider.overrideWith(_OfflineSyncNotifier.new),
+        syncNotifierProvider.overrideWith(sync),
         signedInAs(as),
         audioPlayerFactoryProvider.overrideWithValue(_player),
       ],
@@ -186,6 +196,43 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text(l10n.common_save), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('typing the refused name back is sent again, not called saved', (
+    tester,
+  ) async {
+    await seedRecording(uploadStatus: 'failed_conflict', serverId: null);
+    await pumpScreen(tester, sync: _RefusingSyncNotifier.new);
+    Future<void> settle() async {
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> save(String name) async {
+      await tester.enterText(find.byType(TextField).first, name);
+      await tester.tap(find.text(l10n.recording_saveChanges));
+      await settle();
+    }
+
+    await settle();
+    await tester.tap(find.text(l10n.recording_editDetails));
+    await settle();
+    await tester.enterText(
+      find.byType(TextField).last,
+      'A folk tale about the river spirits.',
+    );
+    await save('Another taken name');
+
+    await save('The hunter and the river');
+
+    expect(find.text(l10n.recording_saveChanges), findsOneWidget);
+    expect(find.text(l10n.recording_nameTaken), findsOneWidget);
+    expect(
+      (await repo.getRecordingById(recordingId))!.title,
+      'The hunter and the river',
+    );
     await unmount(tester);
   });
 
