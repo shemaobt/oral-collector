@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_shell.dart';
 
 class TrimWebColumns extends StatelessWidget {
@@ -21,9 +22,14 @@ class TrimWebColumns extends StatelessWidget {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
+              padding: const EdgeInsets.fromLTRB(
+                SpacingScale.s16,
+                SpacingScale.s20,
+                SpacingScale.s16,
+                SpacingScale.s40,
+              ),
               child: Column(
-                spacing: 28,
+                spacing: SpacingScale.s28,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [first, second],
               ),
@@ -34,24 +40,32 @@ class TrimWebColumns extends StatelessWidget {
       );
     }
     return Row(
-      spacing: 28,
+      spacing: SpacingScale.s28,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsetsDirectional.fromSTEB(28, 20, 0, 40),
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              SpacingScale.s28,
+              SpacingScale.s20,
+              0,
+              SpacingScale.s40,
+            ),
             child: first,
           ),
         ),
         Padding(
-          padding: const EdgeInsetsDirectional.only(end: 12),
+          padding: const EdgeInsetsDirectional.only(end: SpacingScale.s12),
           child: SizedBox(
             width: 360,
             child: Column(
               children: [
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(top: 20, bottom: 40),
+                    padding: const EdgeInsets.only(
+                      top: SpacingScale.s20,
+                      bottom: SpacingScale.s40,
+                    ),
                     child: second,
                   ),
                 ),

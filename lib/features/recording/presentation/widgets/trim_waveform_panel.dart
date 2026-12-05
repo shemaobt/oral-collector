@@ -109,7 +109,7 @@ class _TrimWaveformPanelState extends State<TrimWaveformPanel> {
             inset: 0,
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: SpacingScale.s4),
             child: LookCloser(
               selected: _zoomIndex,
               onChanged: (index) {

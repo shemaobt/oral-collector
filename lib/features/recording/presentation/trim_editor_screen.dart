@@ -892,9 +892,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: kIsWeb ? 440 : double.infinity,
-            ),
+            constraints: const BoxConstraints(maxWidth: 440),
             child: _volumeSection(state),
           ),
         ),
