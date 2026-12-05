@@ -14,7 +14,7 @@ class ProjectDoors extends StatelessWidget {
     required this.onStorytellers,
   });
 
-  final int storytellerCount;
+  final int? storytellerCount;
   final VoidCallback onStorytellers;
 
   @override
@@ -31,7 +31,7 @@ class ProjectDoors extends StatelessWidget {
               spacing: 8,
               children: [
                 Text(
-                  '$storytellerCount',
+                  '${storytellerCount ?? '—'}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,

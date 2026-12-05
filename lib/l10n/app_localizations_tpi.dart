@@ -648,12 +648,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => 'Raitim stori';
-
-  @override
-  String get recording_titleEmpty => 'Putim nem';
-
-  @override
   String get recording_titleRequired => 'Nem i no inap stap emti';
 
   @override
@@ -964,9 +958,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => 'I go antap';
-
-  @override
   String get sendState_onDevice => 'Long fon';
 
   @override
@@ -1018,32 +1009,8 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => 'Nem i pait';
-
-  @override
-  String get recording_statusDescriptionTooShort => 'Stori i sotpela tumas';
-
-  @override
   String get recording_descriptionGapMessage =>
       'Yu no inap salim dispela rekod inap yu putim wanpela longpela stori.';
-
-  @override
-  String get recording_statusFileMissing => 'Odio fail i lus';
-
-  @override
-  String get recording_metadataSyncPending => 'Senis i wet long go';
-
-  @override
-  String get recording_metadataSyncForbidden =>
-      'Senis i no orait: yu no inap senisim dispela rekoding';
-
-  @override
-  String get recording_metadataSyncConflict =>
-      'Senis i no orait: narapela rekoding i gat dispela nem pinis';
-
-  @override
-  String get recording_metadataSyncExhausted =>
-      'Senis i no go — senisim gen bilong traim gen';
 
   @override
   String get recording_uploadExhaustedMessage =>
@@ -1092,6 +1059,19 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get trim_notFound => 'Rekoding i no stap';
+
+  @override
+  String get trim_opening => 'Opim odio';
+
+  @override
+  String get trim_openFailed =>
+      'Mipela no inap opim odio bilong dispela rekoding.';
+
+  @override
+  String get trim_saving => 'Sevim i go';
+
+  @override
+  String get trim_savingCut => 'Sevim katim i go';
 
   @override
   String get trim_audioUrlNotAvailable =>
@@ -2454,25 +2434,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get detail_size => 'Sais';
 
   @override
-  String get detail_format => 'Fomet';
-
-  @override
-  String get detail_status => 'Stetas';
-
-  @override
-  String get detail_upload => 'Salim i go antap';
-
-  @override
-  String get detail_uploaded => 'Go antap pinis';
-
-  @override
   String get detail_cleaning => 'Klining';
-
-  @override
-  String get detail_metadataSync => 'Ol senis';
-
-  @override
-  String get detail_recorded => 'Rekodim long';
 
   @override
   String get detail_retry => 'Traim gen';
@@ -2481,40 +2443,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get detail_notFlagged => 'I no makim';
 
   @override
-  String get detail_uploadStuck => 'I pas — presim Traim gen';
-
-  @override
-  String get detail_uploading => 'I go antap...';
-
-  @override
-  String get detail_maxRetries => 'Maks traim — presim Traim gen';
-
-  @override
-  String get detail_uploadFailed => 'Salim i go antap i pundaun';
-
-  @override
-  String get detail_pendingRetried => 'I wet (traim gen pinis)';
-
-  @override
-  String get detail_notSynced => 'I no singk yet';
-
-  @override
-  String get action_actions => 'Ol Aksen';
-
-  @override
-  String get action_split => 'Stretim';
-
-  @override
   String get action_flagClean => 'Makim Klinim';
 
   @override
   String get action_clearFlag => 'Rausim Makim';
-
-  @override
-  String get action_move => 'Muvim';
-
-  @override
-  String get action_delete => 'Rausim';
 
   @override
   String get projectPage_recordings => 'rekording';
@@ -2558,6 +2490,10 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_paused => 'I stop';
+
+  @override
+  String get recording_menuKeepsRecording =>
+      'Yu ken yusim menu taim yu rekodim. Rekoding i wok yet.';
 
   @override
   String get recording_recording => 'Rekodim';
@@ -2645,12 +2581,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get classify_clearAlternative => 'Rausim narapela';
-
-  @override
-  String get recording_alsoClassifiedAs => 'Tu ol i klasifaim olsem';
-
-  @override
-  String get recording_addAlternative => 'Putim narapela klasifikesen';
 
   @override
   String get recording_removeSecondary => 'Rausim narapela klasifikesen';
@@ -2777,16 +2707,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       'Sampela audio klostu long pinis ino inap rid na mipela skipim.';
-
-  @override
-  String get recording_blockNavTitle => 'Rekodim i wok yet';
-
-  @override
-  String get recording_blockNavMessage =>
-      'Yu gat wanpela rekoding i wok yet. Sapos yu tromoi, em bai lus olgeta.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'Tromoi na go';
 
   @override
   String get recording_finishFirst => 'Yu wok long rekodim. Pinisim pastaim.';
@@ -3020,12 +2940,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_deleteFailed => 'I no inap rausim. Traim gen.';
 
   @override
-  String get storyteller_noneAssigned => 'I no gat stori man i stap';
-
-  @override
-  String get storyteller_unknown => 'Stori man yumi no save';
-
-  @override
   String get storyteller_selectHint => 'Makim wanpela stori man';
 
   @override
@@ -3056,12 +2970,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'Nupela man bilong stori';
-
-  @override
-  String get storyteller_assign => 'Makim';
-
-  @override
-  String get storyteller_reassign => 'Makim gen';
 
   @override
   String get storyteller_ageValidator => 'Raitim krismas namel long 1 na 120.';
@@ -3324,6 +3232,13 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Ol detail bilong projek i no inap kamap sapos yu no gat intenet. Em bai kamap wanpela yet taim yu konek gen.';
 
   @override
+  String get projectSettings_noInternet => 'No gat intanet';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      'Projek bai op taim intanet i kam bek.';
+
+  @override
   String get recording_noAudioAvailable => 'I no gat sat i stap';
 
   @override
@@ -3331,16 +3246,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_uploadQueue => 'Lain bilong aplot';
-
-  @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/s';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return '~$eta i stap yet';
-  }
 
   @override
   String get recording_previewSelection => 'Lukim ol makim pastaim';
@@ -3371,16 +3276,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => 'I no lukim sat fail';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return 'Hap $part bilong $total';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return 'Brukim long $sourceId';
-  }
 
   @override
   String trim_segmentRemoved(int index) {

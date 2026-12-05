@@ -9,6 +9,7 @@ import '../../../../shared/widgets/round_button.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/storyteller_names_provider.dart';
+import 'cut_top.dart';
 
 class CutHeader extends ConsumerWidget {
   const CutHeader({
@@ -27,7 +28,7 @@ class CutHeader extends ConsumerWidget {
   final Duration total;
   final Duration position;
   final bool playing;
-  final VoidCallback onLeave;
+  final VoidCallback? onLeave;
   final VoidCallback onToggle;
 
   @override
@@ -45,12 +46,7 @@ class CutHeader extends ConsumerWidget {
       ),
       names: ref.watch(storytellerNamesProvider).valueOrNull,
     );
-    final name = recording.title?.trim() ?? '';
     final totalClock = formatClock(total);
-    final muted = text.bodyMedium!.copyWith(
-      fontSize: 13,
-      color: colors.secondary,
-    );
     final time = text.bodyLarge!.copyWith(
       fontSize: 17,
       fontWeight: FontWeight.w600,
@@ -63,43 +59,13 @@ class CutHeader extends ConsumerWidget {
         spacing: 18,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Column(
-            spacing: 14,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: RoundButton.sign(
-                  sign: Sign.plus,
-                  turns: 0.125,
-                  semanticLabel: l10n.common_close,
-                  onPressed: onLeave,
-                  size: RoundButtonSize.small,
-                  tone: RoundButtonTone.resting,
-                ),
-              ),
-              Text(
-                title,
-                style: text.displayMedium!.copyWith(color: colors.foreground),
-              ),
-              Column(
-                spacing: 4,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name.isEmpty
-                        ? formatDayAndTime(recording.recordedAt, locale)
-                        : name,
-                    style: time,
-                  ),
-                  Text(
-                    '${storyteller ?? l10n.recordings_noStoryteller}'
-                    ' · $totalClock · ${l10n.trim_recordedOn(formatDayAndMonth(recording.recordedAt, locale))}',
-                    style: muted,
-                  ),
-                ],
-              ),
-            ],
+          CutTop(
+            title: title,
+            recording: recording,
+            onLeave: onLeave,
+            details:
+                '${storyteller ?? l10n.recordings_noStoryteller}'
+                ' · $totalClock · ${l10n.trim_recordedOn(formatDayAndMonth(recording.recordedAt, locale))}',
           ),
           Row(
             spacing: 14,
