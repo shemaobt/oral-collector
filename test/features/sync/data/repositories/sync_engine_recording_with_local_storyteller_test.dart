@@ -326,6 +326,7 @@ void main() {
             'a recording blocked on an unsynced storyteller must revert to '
             'local (re-enqueueable), not stay stranded in uploading',
       );
+      expect(blocked.storytellerId, localId);
 
       httpClient.close();
     },

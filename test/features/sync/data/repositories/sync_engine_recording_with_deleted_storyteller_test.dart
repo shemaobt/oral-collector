@@ -1,0 +1,213 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/network/authenticated_client.dart';
+import 'package:oral_collector/features/recording/data/local_recording_to_entity.dart';
+import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
+import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
+import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
+import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/sync_engine_api.dart';
+
+class MockConnectivity extends Mock implements ConnectivityService {}
+
+class MockSecureStorage extends Mock implements FlutterSecureStorage {}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late AppDatabase db;
+  late LocalRecordingRepository recordingRepo;
+  late MockConnectivity connectivity;
+  late MockSecureStorage storage;
+  late Directory tempDir;
+  late List<Map<String, dynamic>> creates;
+  late List<String> storytellersOnServer;
+  late List<Map<String, dynamic>> changes;
+  late Future<void> Function() beforeListAnswers;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    recordingRepo = LocalRecordingRepository(db);
+    connectivity = MockConnectivity();
+    storage = MockSecureStorage();
+    tempDir = Directory.systemTemp.createTempSync('deleted_storyteller_test');
+    creates = [];
+    changes = [];
+    storytellersOnServer = ['srv-other'];
+    beforeListAnswers = () async {};
+
+    when(() => connectivity.isOnline).thenAnswer((_) async => true);
+    when(() => connectivity.isOnWifi).thenAnswer((_) async => true);
+    when(
+      () => storage.read(key: any(named: 'key')),
+    ).thenAnswer((_) async => 'test-token');
+  });
+
+  tearDown(() async {
+    tempDir.deleteSync(recursive: true);
+    await db.close();
+  });
+
+  Future<void> seedRecording({
+    String uploadStatus = 'local',
+    int retryCount = 0,
+  }) async {
+    final file = File('${tempDir.path}/rec.m4a')
+      ..writeAsBytesSync(Uint8List(1024));
+    await recordingRepo.insertRecording(
+      LocalRecordingsCompanion(
+        id: const Value('rec'),
+        projectId: const Value('proj-1'),
+        userId: const Value('user-a'),
+        genreId: const Value('g-1'),
+        title: const Value('Rec'),
+        description: const Value('A description with enough substance'),
+        durationSeconds: const Value(10.0),
+        fileSizeBytes: const Value(1024),
+        format: const Value('m4a'),
+        localFilePath: Value(file.path),
+        uploadStatus: Value(uploadStatus),
+        retryCount: Value(retryCount),
+        storytellerId: const Value('srv-teller'),
+        recordedAt: Value(DateTime(2026, 1, 1)),
+      ),
+    );
+  }
+
+  Future<http.Response> server(http.Request request) async {
+    final path = request.url.path;
+    if (request.method == 'GET' &&
+        path == '/api/oc/projects/proj-1/storytellers') {
+      await beforeListAnswers();
+      return http.Response(
+        jsonEncode([
+          for (final id in storytellersOnServer) {'id': id},
+        ]),
+        200,
+      );
+    }
+    if (request.method == 'POST' && path == '/api/oc/recordings') {
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      creates.add(body);
+      final named = body['storyteller_id'];
+      if (named == 'srv-teller') {
+        return http.Response('{"code":"NOT_FOUND"}', 404);
+      }
+      return http.Response(
+        jsonEncode({
+          'id': 'srv-rec',
+          'review_flags': [
+            if (named == null)
+              {'code': 'missing_storyteller', 'origin': 'system'},
+          ],
+        }),
+        201,
+      );
+    }
+    if (request.method == 'PATCH' && path == '/api/oc/recordings/srv-rec') {
+      changes.add(jsonDecode(request.body) as Map<String, dynamic>);
+      return http.Response(jsonEncode({'id': 'srv-rec'}), 200);
+    }
+    if (path == '/api/oc/recordings/upload-url') {
+      return http.Response(
+        jsonEncode({
+          'upload_url': 'https://storage.googleapis.com/test',
+          'content_type': 'audio/mp4',
+        }),
+        200,
+      );
+    }
+    if (request.url.host == 'storage.googleapis.com') {
+      return http.Response('', 200);
+    }
+    if (path.endsWith('/confirm-upload')) {
+      return http.Response(jsonEncode({'gcs_url': 'https://f'}), 200);
+    }
+    return http.Response('Not Found', 404);
+  }
+
+  Future<LocalRecording> send() async {
+    final client = AuthenticatedClient(
+      client: MockClient(server),
+      storage: storage,
+    );
+    await SyncEngineImpl(
+      recordingRepo: recordingRepo,
+      storytellerRepo: LocalStorytellerRepository(db),
+      connectivity: connectivity,
+      client: client,
+      recordingApi: apiRepoFor(client),
+      signedInUserId: () => 'user-a',
+    ).processQueue();
+    return (await recordingRepo.getRecordingById('rec'))!;
+  }
+
+  void expectSentWithNoStoryteller(LocalRecording sent) {
+    expect(sent.uploadStatus, 'uploaded');
+    expect(sent.storytellerId, isNull);
+    expect(creates.last, {...creates.first}..remove('storyteller_id'));
+    expect(recordingPendencies(localRecordingToEntity(sent)), [
+      PendencyKind.storyteller,
+    ]);
+    expect(changes, isEmpty);
+  }
+
+  test('a storyteller the server no longer has is dropped, the '
+      'recording is sent and misses only its storyteller', () async {
+    await seedRecording();
+
+    expectSentWithNoStoryteller(await send());
+  });
+
+  test(
+    'a storyteller the server still lists stays, and the send stops',
+    () async {
+      storytellersOnServer = ['srv-other', 'srv-teller'];
+      await seedRecording();
+
+      final stopped = await send();
+
+      expect(stopped.uploadStatus, 'failed_exhausted');
+      expect(stopped.storytellerId, 'srv-teller');
+      expect(creates, hasLength(1));
+    },
+  );
+
+  test('a recording already stopped is sent with no storyteller after '
+      '«Tentar de novo»', () async {
+    await seedRecording(uploadStatus: 'failed_exhausted', retryCount: 5);
+    await recordingRepo.resetRetryCount('rec');
+
+    expectSentWithNoStoryteller(await send());
+  });
+
+  test(
+    'a storyteller picked while the list is read is kept and sent',
+    () async {
+      await seedRecording();
+      beforeListAnswers = () =>
+          recordingRepo.setStoryteller('rec', storytellerId: 'srv-other');
+
+      final sent = await send();
+
+      expect(sent.storytellerId, 'srv-other');
+      expect(changes, [
+        {'storyteller_id': 'srv-other'},
+      ]);
+    },
+  );
+}
