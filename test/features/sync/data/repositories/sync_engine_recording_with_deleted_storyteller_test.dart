@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/config/upload_retry_policy.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/recording/data/local_recording_to_entity.dart';
@@ -166,6 +167,7 @@ void main() {
   void expectSentWithNoStoryteller(LocalRecording sent) {
     expect(sent.uploadStatus, 'uploaded');
     expect(sent.storytellerId, isNull);
+    expect(creates.first['storyteller_id'], 'srv-teller');
     expect(creates.last, {...creates.first}..remove('storyteller_id'));
     expect(recordingPendencies(localRecordingToEntity(sent)), [
       PendencyKind.storyteller,
@@ -196,7 +198,10 @@ void main() {
 
   test('a recording already stopped is sent with no storyteller after '
       '«Tentar de novo»', () async {
-    await seedRecording(uploadStatus: 'failed_exhausted', retryCount: 5);
+    await seedRecording(
+      uploadStatus: 'failed_exhausted',
+      retryCount: kMaxUploadRetries,
+    );
     await recordingRepo.resetRetryCount('rec');
     await engine().uploadSingle('rec');
 
