@@ -28,7 +28,7 @@ class CutHeader extends ConsumerWidget {
   final Duration total;
   final Duration position;
   final bool playing;
-  final VoidCallback onLeave;
+  final VoidCallback? onLeave;
   final VoidCallback onToggle;
 
   @override

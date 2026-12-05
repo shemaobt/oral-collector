@@ -892,12 +892,11 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
               bars: state.bars,
               playheadFraction: playheadFraction,
               volume: _volumeSection(state),
-              onLeave: _leave,
+              saving: state.isSaving,
+              onLeave: state.isSaving ? null : _leave,
               onToggle: _toggleTransport,
               onSeek: _seekPlayheadTo,
-              onSave: state.isSaving || !state.cutDecision.canSave
-                  ? null
-                  : _saveSplit,
+              onSave: state.cutDecision.canSave ? _saveSplit : null,
               start: state.startFraction,
               end: state.endFraction,
               kept: state.keptShown,

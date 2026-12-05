@@ -318,6 +318,8 @@
   "trim_notFound": "रिकॉर्डिंग नहीं मिली",
   "trim_opening": "ऑडियो खुल रहा है",
   "trim_openFailed": "इस रिकॉर्डिंग का ऑडियो नहीं खुल सका।",
+  "trim_saving": "सहेजा जा रहा है",
+  "trim_savingCut": "कट सहेजा जा रहा है",
   "trim_audioUrlNotAvailable": "इस रिकॉर्डिंग के लिए ऑडियो URL उपलब्ध नहीं है।",
   "trim_localNotAvailable": "स्थानीय ऑडियो फ़ाइल उपलब्ध नहीं है। पहले रिकॉर्डिंग डाउनलोड करें।",
   "trim_atLeastOneSegment": "कम से कम एक खंड रखना आवश्यक है",

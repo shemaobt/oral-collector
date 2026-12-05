@@ -1036,6 +1036,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_openFailed => '이 녹음의 오디오를 열 수 없습니다.';
 
   @override
+  String get trim_saving => '저장 중';
+
+  @override
+  String get trim_savingCut => '자른 내용 저장 중';
+
+  @override
   String get trim_audioUrlNotAvailable => '이 녹음의 오디오 URL을 사용할 수 없습니다.';
 
   @override

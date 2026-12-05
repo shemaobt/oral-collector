@@ -1068,6 +1068,12 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Mipela no inap opim odio bilong dispela rekoding.';
 
   @override
+  String get trim_saving => 'Sevim i go';
+
+  @override
+  String get trim_savingCut => 'Sevim katim i go';
+
+  @override
   String get trim_audioUrlNotAvailable =>
       'Audio URL i no stap bilong dispela rekoding.';
 

@@ -1096,6 +1096,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'ouvrir l\'audio de cet enregistrement.';
 
   @override
+  String get trim_saving => 'Enregistrement';
+
+  @override
+  String get trim_savingCut => 'Enregistrement de la coupe';
+
+  @override
   String get trim_audioUrlNotAvailable =>
       'URL audio non disponible pour cet enregistrement.';
 
