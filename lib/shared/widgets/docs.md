@@ -316,6 +316,8 @@ Path: @/lib/shared/widgets
 - **`AppLabelled`** ([app_labelled.dart](app_labelled.dart)) is a form group:
   its label (13/500, `secondary`) 8px over its piece. A screen reader hears
   the label with the piece, not as a text of its own.
+- **`AppTile`** ([app_tile.dart](app_tile.dart)) is the plain `card` surface.
+  `outlined` draws a 2px `foreground` line inside it, around what was chosen.
 
 - **`AppSelector`** ([app_selector.dart](app_selector.dart)) takes a null
   `selectedIndex` for a choice not made yet. It switches between up
