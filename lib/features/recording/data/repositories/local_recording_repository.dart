@@ -1086,7 +1086,12 @@ class LocalRecordingRepository {
   }) async {
     _assertNoSecondaryCollision(parent, segments);
     return _db.transaction(() async {
-      final ids = await _insertSplitChildren(parent, segments, owner);
+      final ids = await _insertSplitChildren(
+        parent,
+        segments,
+        owner,
+        asParts: true,
+      );
       await (_db.delete(
         _db.localRecordings,
       )..where((t) => t.id.equals(parent.id))).go();
@@ -1110,10 +1115,11 @@ class LocalRecordingRepository {
   Future<List<String>> _insertSplitChildren(
     LocalRecordingEntity parent,
     List<SplitSegmentSpec> segments,
-    String? owner,
-  ) async {
+    String? owner, {
+    bool asParts = false,
+  }) async {
     final ids = <String>[];
-    for (final seg in segments) {
+    for (final (index, seg) in segments.indexed) {
       await _db
           .into(_db.localRecordings)
           .insert(
@@ -1149,6 +1155,9 @@ class LocalRecordingRepository {
               uploadStatus: const Value('local'),
               cleaningStatus: const Value('none'),
               recordedAt: Value(parent.recordedAt),
+              splitFromId: Value(asParts ? parent.serverId ?? parent.id : null),
+              splitIndex: Value(asParts ? index : null),
+              splitSegmentCount: Value(asParts ? segments.length : null),
             ),
           );
       ids.add(seg.id);
