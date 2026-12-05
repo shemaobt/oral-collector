@@ -13,6 +13,7 @@ import 'package:oral_collector/features/recording/domain/entities/server_recordi
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/move_category_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_file_details.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_needs_block.dart';
@@ -118,9 +119,11 @@ void main() {
     WidgetTester tester, {
     String as = 'owner',
     SyncNotifier Function() sync = _OfflineSyncNotifier.new,
+    Size size = kPhoneSize,
   }) async {
     await pumpAtTextScale(
       tester,
+      size: size,
       overrides: [
         localRecordingRepositoryProvider.overrideWithValue(repo),
         // The real Drift watch stream leaves a pending Timer that flutter_test
@@ -148,12 +151,13 @@ void main() {
     String as = 'owner',
     String uploadStatus = 'uploaded',
     String? secondaryGenreId,
+    Size size = kPhoneSize,
   }) async {
     await seedRecording(
       uploadStatus: uploadStatus,
       secondaryGenreId: secondaryGenreId,
     );
-    await pumpScreen(tester, as: as);
+    await pumpScreen(tester, as: as, size: size);
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
@@ -364,6 +368,34 @@ void main() {
     ]) {
       expect(find.text(word), findsOneWidget);
     }
+    await unmount(tester);
+  });
+
+  testWidgets('the ⋮ disc is announced only as «More actions»', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpLoaded(tester);
+
+    final node = tester.getSemantics(
+      find.byType(PopupMenuButton<VoidCallback>),
+    );
+
+    expect(node.label, isNot(contains('Show menu')));
+    expect(node.tooltip, isEmpty);
+    expect(find.bySemanticsLabel(l10n.common_moreActions), findsOneWidget);
+    handle.dispose();
+    await unmount(tester);
+  });
+
+  testWidgets('«Classificar» on a classified recording opens «Mover '
+      'categoria»', (tester) async {
+    await pumpLoaded(tester, size: const Size(1200, 900));
+
+    await openMenu(tester);
+    await tester.tap(find.text(l10n.classify_action));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(MoveCategoryDialog), findsOneWidget);
     await unmount(tester);
   });
 
