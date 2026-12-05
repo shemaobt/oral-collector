@@ -2008,7 +2008,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_accept => 'قبول';
 
   @override
-  String get admin_title => 'لوحة المشرف';
+  String get admin_title => 'الإدارة';
 
   @override
   String get admin_overview => 'نظرة عامة';

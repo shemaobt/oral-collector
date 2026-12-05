@@ -1947,7 +1947,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_accept => 'Kubali';
 
   @override
-  String get admin_title => 'Dashibodi ya Msimamizi';
+  String get admin_title => 'Utawala';
 
   @override
   String get admin_overview => 'Muhtasari';

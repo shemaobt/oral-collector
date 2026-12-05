@@ -1926,7 +1926,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_accept => 'Terima';
 
   @override
-  String get admin_title => 'Dasbor Admin';
+  String get admin_title => 'Administrasi';
 
   @override
   String get admin_overview => 'Ringkasan';

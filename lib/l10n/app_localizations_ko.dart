@@ -1877,7 +1877,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_accept => '수락';
 
   @override
-  String get admin_title => '관리자 대시보드';
+  String get admin_title => '관리';
 
   @override
   String get admin_overview => '개요';

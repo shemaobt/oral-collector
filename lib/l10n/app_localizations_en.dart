@@ -1945,7 +1945,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_accept => 'Accept';
 
   @override
-  String get admin_title => 'Admin Dashboard';
+  String get admin_title => 'Administration';
 
   @override
   String get admin_overview => 'Overview';

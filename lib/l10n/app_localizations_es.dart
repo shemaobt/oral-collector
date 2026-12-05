@@ -1958,7 +1958,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profile_accept => 'Aceptar';
 
   @override
-  String get admin_title => 'Panel de Admin';
+  String get admin_title => 'Administración';
 
   @override
   String get admin_overview => 'Resumen';

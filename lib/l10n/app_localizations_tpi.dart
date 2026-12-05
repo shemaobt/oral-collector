@@ -1928,7 +1928,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_accept => 'Orait';
 
   @override
-  String get admin_title => 'Admin Dasbot';
+  String get admin_title => 'Administresen';
 
   @override
   String get admin_overview => 'Ova Viu';
