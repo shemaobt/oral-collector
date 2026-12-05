@@ -1061,6 +1061,19 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_notFound => 'Rekoding i no stap';
 
   @override
+  String get trim_opening => 'Opim odio';
+
+  @override
+  String get trim_openFailed =>
+      'Mipela no inap opim odio bilong dispela rekoding.';
+
+  @override
+  String get trim_saving => 'Sevim i go';
+
+  @override
+  String get trim_savingCut => 'Sevim katim i go';
+
+  @override
   String get trim_audioUrlNotAvailable =>
       'Audio URL i no stap bilong dispela rekoding.';
 
