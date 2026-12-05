@@ -76,6 +76,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   final Set<String> _errorEntryIds = {};
   final Set<String> _completedEntryIds = {};
   String? _failedEntryId;
+  ({QuickNotice notice, String sentence})? _notSent;
+  static const _sendNoticeKey = 'webImportSend';
   final Map<String, String> _recordingIds = {};
   final Map<String, GlobalKey> _errorKeys = {};
   final ScrollController _scrollController = ScrollController();
@@ -102,6 +104,15 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   @override
   void dispose() {
+    if (_notSent case (:final notice, :final sentence)) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => notice.show(
+          sentence,
+          tone: QuickNoticeTone.failed,
+          key: _sendNoticeKey,
+        ),
+      );
+    }
     for (final e in _entries) {
       e.dispose();
     }
@@ -348,6 +359,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _entries.removeAt(idx);
       _errorEntryIds.remove(id);
       _completedEntryIds.remove(id);
+      if (id == _failedEntryId) _notSent = null;
       _errorKeys.remove(id);
     });
   }
@@ -447,6 +459,20 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     await _save();
   }
 
+  void _tellNotSent(QuickNotice notice, AppLocalizations l10n, String name) {
+    final sentence = l10n.import_notSentName(name);
+    final here = mounted;
+    _notSent = here ? (notice: notice, sentence: sentence) : null;
+    notice.show(
+      sentence,
+      tone: QuickNoticeTone.failed,
+      key: _sendNoticeKey,
+      action: here
+          ? QuickNoticeAction(l10n.common_retry, () => unawaited(_retrySend()))
+          : null,
+    );
+  }
+
   Future<void> _retrySend() async {
     if (mounted) await _onSavePressed();
   }
@@ -484,6 +510,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     run = () async {
       if (_isSaving) return;
       _failedEntryId = null;
+      _notSent = null;
       final sentBefore = _completedEntryIds.length;
       _setSaving(true);
       try {
@@ -513,17 +540,18 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         );
         _failedEntryId = failed.id;
         _setSaving(false);
+        if (onWeb) {
+          _tellNotSent(
+            notice,
+            l10n,
+            failed.fileName.replaceAll(RegExp(r'\.[^.]+$'), ''),
+          );
+          return;
+        }
         notice.show(
-          onWeb
-              ? l10n.import_notSentName(
-                  failed.fileName.replaceAll(RegExp(r'\.[^.]+$'), ''),
-                )
-              : l10n.import_writeFailed(failed.fileName),
+          l10n.import_writeFailed(failed.fileName),
           tone: QuickNoticeTone.failed,
-          action: QuickNoticeAction(
-            l10n.common_retry,
-            () => unawaited(onWeb ? _retrySend() : run()),
-          ),
+          action: QuickNoticeAction(l10n.common_retry, () => unawaited(run())),
         );
         return;
       }
@@ -533,6 +561,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         _setSaving(false);
         notice.show(
           l10n.import_sentCount(_completedEntryIds.length - sentBefore),
+          key: _sendNoticeKey,
           action: QuickNoticeAction(
             l10n.import_view,
             () => router.go('/recordings'),

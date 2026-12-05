@@ -1123,7 +1123,7 @@
   "import_keepTabOpen": "보내는 동안 탭을 닫지 마세요.",
   "import_sentCount": "{count, plural, =1{오디오 1개 보냄} other{오디오 {count}개 보냄}}",
   "import_view": "보기",
-  "import_notSent": "보내지 못함",
+  "sendState_notSent": "보내지 못함",
   "import_notSentName": "{name} 파일을 보내지 못했습니다.",
   "recording_resumePromptTitle": "중단된 업로드 재개",
   "recording_resumePromptBodyStored": "\"{name}\"({size}) 업로드가 끝나지 않았습니다. 중단된 지점부터 이어서 올립니다.",

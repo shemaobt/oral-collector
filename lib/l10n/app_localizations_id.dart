@@ -1703,7 +1703,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_view => 'Lihat';
 
   @override
-  String get import_notSent => 'Tidak terkirim';
+  String get sendState_notSent => 'Tidak terkirim';
 
   @override
   String import_notSentName(String name) {

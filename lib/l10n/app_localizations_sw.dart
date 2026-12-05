@@ -1722,7 +1722,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_view => 'Ona';
 
   @override
-  String get import_notSent => 'Haijatumwa';
+  String get sendState_notSent => 'Haijatumwa';
 
   @override
   String import_notSentName(String name) {

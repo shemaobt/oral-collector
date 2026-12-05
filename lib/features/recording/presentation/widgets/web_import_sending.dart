@@ -33,21 +33,11 @@ class ImportSendMark extends StatelessWidget {
       status: 'queued',
       compact: true,
     ),
-    ImportSendState.notSent => _word(
-      context,
-      AppLocalizations.of(context).import_notSent,
-      AppColors.of(context).error,
+    ImportSendState.notSent => const UploadStatusBadge(
+      status: 'not_sent',
+      compact: true,
     ),
   };
-
-  Widget _word(BuildContext context, String word, Color color) => Text(
-    word,
-    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-      fontSize: 13,
-      fontWeight: FontWeight.w600,
-      color: color,
-    ),
-  );
 }
 
 class WebImportSending extends StatelessWidget {

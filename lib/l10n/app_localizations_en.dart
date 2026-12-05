@@ -1720,7 +1720,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_view => 'View';
 
   @override
-  String get import_notSent => 'Not sent';
+  String get sendState_notSent => 'Not sent';
 
   @override
   String import_notSentName(String name) {

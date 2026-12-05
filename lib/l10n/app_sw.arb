@@ -1123,7 +1123,7 @@
   "import_keepTabOpen": "Usifunge kichupo wakati wa kutuma.",
   "import_sentCount": "{count, plural, =1{Sauti 1 imetumwa} other{Sauti {count} zimetumwa}}",
   "import_view": "Ona",
-  "import_notSent": "Haijatumwa",
+  "sendState_notSent": "Haijatumwa",
   "import_notSentName": "{name} haikutumwa.",
   "recording_resumePromptTitle": "Endelea upakiaji uliokatizwa",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) haikumaliza kupakiwa. Endelea kutoka mahali ilipoishia.",

@@ -968,7 +968,7 @@
     }
   },
   "import_view": "View",
-  "import_notSent": "Not sent",
+  "sendState_notSent": "Not sent",
   "import_notSentName": "{name} wasn't sent.",
   "@import_notSentName": {
     "placeholders": {

@@ -1647,7 +1647,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_view => '查看';
 
   @override
-  String get import_notSent => '未发送';
+  String get sendState_notSent => '未发送';
 
   @override
   String import_notSentName(String name) {

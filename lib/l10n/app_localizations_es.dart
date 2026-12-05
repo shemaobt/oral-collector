@@ -1731,7 +1731,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import_view => 'Ver';
 
   @override
-  String get import_notSent => 'No enviada';
+  String get sendState_notSent => 'No enviada';
 
   @override
   String import_notSentName(String name) {

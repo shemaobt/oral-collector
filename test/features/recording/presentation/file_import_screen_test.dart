@@ -1049,7 +1049,7 @@ void main() {
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
       final rows = [
         find.bySemanticsLabel(l10nEn.sendState_sent),
-        find.text(l10nEn.import_notSent),
+        find.text(l10nEn.sendState_notSent),
         find.text(l10nEn.sendState_queued),
       ];
       expect(rows, everyElement(findsOneWidget));
@@ -1107,6 +1107,51 @@ void main() {
       await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'conversa']);
     });
+
+    testWidgets('the failure notice gives way once the files go up', (
+      tester,
+    ) async {
+      await dropOnWeb(tester, 2, failsOnce: 'cantiga');
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await send(tester, 2);
+      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+
+      await send(tester, 2);
+      await tester.pumpAndSettle();
+      expect(find.text(l10nEn.import_sentCount(1)), findsOneWidget);
+      expect(find.text(l10nEn.import_notSentName('cantiga')), findsNothing);
+    });
+
+    for (final noticeFirst in [false, true]) {
+      testWidgets('a file not sent after leaving the screen '
+          '${noticeFirst ? 'once told' : 'mid-send'} offers no dead retry', (
+        tester,
+      ) async {
+        final release = Completer<void>();
+        final uploader = await dropOnWeb(
+          tester,
+          1,
+          failsOnce: 'relato-aldeia',
+          hold: {'relato-aldeia': release.future},
+        );
+        await describe(tester, 0);
+        await send(tester, 1);
+        await tester.pump();
+        if (noticeFirst) {
+          release.complete();
+          await waitFor(tester, l10nEn.common_retry);
+        }
+        await tester.tap(find.bySemanticsLabel('Back'));
+        await tester.pumpAndSettle();
+        if (!noticeFirst) release.complete();
+
+        await waitFor(tester, l10nEn.import_notSentName('relato-aldeia'));
+        expect(find.text('list'), findsOneWidget);
+        expect(find.text(l10nEn.common_retry), findsNothing);
+        expect(uploader.sent, isEmpty);
+      });
+    }
 
     testWidgets('details the server did not take are still told after all '
         'is sent', (tester) async {

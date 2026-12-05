@@ -1657,7 +1657,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_view => '보기';
 
   @override
-  String get import_notSent => '보내지 못함';
+  String get sendState_notSent => '보내지 못함';
 
   @override
   String import_notSentName(String name) {

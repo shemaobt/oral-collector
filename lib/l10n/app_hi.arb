@@ -1123,7 +1123,7 @@
   "import_keepTabOpen": "भेजते समय टैब बंद न करें।",
   "import_sentCount": "{count, plural, =1{1 ऑडियो भेजा गया} other{{count} ऑडियो भेजे गए}}",
   "import_view": "देखें",
-  "import_notSent": "नहीं भेजा गया",
+  "sendState_notSent": "नहीं भेजा गया",
   "import_notSentName": "{name} नहीं भेजा गया।",
   "recording_resumePromptTitle": "रुका हुआ अपलोड फिर से शुरू करें",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) का अपलोड पूरा नहीं हुआ। जहाँ रुका था वहीं से जारी रखें।",

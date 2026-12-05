@@ -179,7 +179,8 @@ Path: @/lib/shared/widgets
 - **`UploadStatusBadge` draws a send state as a word or a sign, never a pill.**
   `compact` is the row form (check alone, word, or the 32 disc); the page form
   is the sign at 18 then the word at 15/600. No retry lives here. `queued`
-  («Na fila», muted) is a file waiting its turn in a web import.
+  («Na fila», muted) is a file waiting its turn in a web import, `not_sent`
+  («Não enviada», in `error`) one whose send stopped.
 - **`HandCutRectPainter`** ([hand_cut_rect.dart](hand_cut_rect.dart)) is the
   kit's rectangle cut by hand: outline wobbles per axis by 0.012 × the short side
   (at least 0.35, at most 1.1 from a short side of 92); the combined shift of a

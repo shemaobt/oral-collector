@@ -506,7 +506,7 @@
   "import_keepTabOpen": "Não feche a aba enquanto envia.",
   "import_sentCount": "{count, plural, =1{1 áudio enviado} other{{count} áudios enviados}}",
   "import_view": "Ver",
-  "import_notSent": "Não enviada",
+  "sendState_notSent": "Não enviada",
   "import_notSentName": "{name} não foi enviado.",
   "common_resume": "Retomar",
   "common_undo": "Desfazer",

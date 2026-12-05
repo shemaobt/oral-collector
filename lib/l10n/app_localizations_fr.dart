@@ -1749,7 +1749,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get import_view => 'Voir';
 
   @override
-  String get import_notSent => 'Non envoyée';
+  String get sendState_notSent => 'Non envoyée';
 
   @override
   String import_notSentName(String name) {

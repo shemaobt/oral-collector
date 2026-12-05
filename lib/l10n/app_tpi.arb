@@ -1123,7 +1123,7 @@
   "import_keepTabOpen": "No ken pasim tab taim em i salim.",
   "import_sentCount": "{count, plural, =1{1 odio i go pinis} other{{count} odio i go pinis}}",
   "import_view": "Lukim",
-  "import_notSent": "I no go",
+  "sendState_notSent": "I no go",
   "import_notSentName": "{name} i no go.",
   "recording_resumePromptTitle": "Statim gen aplotim i no pinis",
   "recording_resumePromptBodyStored": "\"{name}\" ({size}) i no pinis long aplotim. Em bai go het long ples em i bin stop.",

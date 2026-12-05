@@ -1770,7 +1770,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_view => 'عرض';
 
   @override
-  String get import_notSent => 'لم يُرسل';
+  String get sendState_notSent => 'لم يُرسل';
 
   @override
   String import_notSentName(String name) {

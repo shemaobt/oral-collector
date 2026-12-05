@@ -2750,11 +2750,11 @@ abstract class AppLocalizations {
   /// **'View'**
   String get import_view;
 
-  /// No description provided for @import_notSent.
+  /// No description provided for @sendState_notSent.
   ///
   /// In en, this message translates to:
   /// **'Not sent'**
-  String get import_notSent;
+  String get sendState_notSent;
 
   /// No description provided for @import_notSentName.
   ///

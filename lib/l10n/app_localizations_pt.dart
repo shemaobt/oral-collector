@@ -1729,7 +1729,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_view => 'Ver';
 
   @override
-  String get import_notSent => 'Não enviada';
+  String get sendState_notSent => 'Não enviada';
 
   @override
   String import_notSentName(String name) {

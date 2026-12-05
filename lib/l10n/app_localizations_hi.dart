@@ -1720,7 +1720,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_view => 'देखें';
 
   @override
-  String get import_notSent => 'नहीं भेजा गया';
+  String get sendState_notSent => 'नहीं भेजा गया';
 
   @override
   String import_notSentName(String name) {
