@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/section_header.dart';
@@ -16,6 +17,7 @@ import '../../data/services/audio_probe.dart';
 import '../notifiers/recording_player_notifier.dart';
 import '../widgets/recording_player_controls.dart';
 import 'save_recording_notifier.dart';
+import 'web_classification.dart';
 import 'what_about_step.dart';
 import 'who_told_step.dart';
 
@@ -74,6 +76,8 @@ class SaveRecordingWebPage extends ConsumerWidget {
             minLines: 4,
             semanticLabel: l10n.recording_description,
           ),
+          const AppRule(),
+          WebClassification(target: target),
         ],
       ),
     );

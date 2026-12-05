@@ -19,6 +19,9 @@ import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/theme/app_motion.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
@@ -72,10 +75,40 @@ class _ActiveProject extends ProjectNotifier {
 
 class _IdleSync extends SyncNotifier {
   @override
-  SyncState build() => const SyncState();
+  SyncState build() => const SyncState(isOnline: true);
 
   @override
   Future<void> processQueue() async {}
+}
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState();
+
+  @override
+  Future<void> fetchGenres() async => state = const GenreState(
+    genres: [
+      Genre(id: 'unclassified', name: 'Unclassified'),
+      Genre(
+        id: 'g-narrative',
+        name: 'Narrative',
+        subcategories: [
+          Subcategory(
+            id: 's-origin',
+            genreId: 'g-narrative',
+            name: 'Origin / Creation Story',
+          ),
+        ],
+      ),
+      Genre(
+        id: 'g-discourse',
+        name: 'Oral Discourse',
+        subcategories: [
+          Subcategory(id: 's-prayer', genreId: 'g-discourse', name: 'Prayer'),
+        ],
+      ),
+    ],
+  );
 }
 
 class _Server implements DirectRecordingUploader, RecordingApiRepository {
@@ -242,6 +275,7 @@ void main() {
         authNotifierProvider.overrideWith(_SignedIn.new),
         projectNotifierProvider.overrideWith(_ActiveProject.new),
         syncNotifierProvider.overrideWith(_IdleSync.new),
+        genreNotifierProvider.overrideWith(_Genres.new),
         directRecordingUploaderProvider.overrideWithValue(server),
         recordingApiRepositoryProvider.overrideWithValue(server),
         recordingClockProvider.overrideWithValue(() => clockNow),
@@ -715,7 +749,7 @@ void main() {
 
       expect(tester.getCenter(find.text('Depois')).dx, lessThan(640));
       expect(find.text('3:12'), findsWidgets);
-      expect(find.textContaining('/'), findsNothing);
+      expect(find.textContaining(RegExp(r'\d /')), findsNothing);
       final wave = tester.widget<WaveformVisualizer>(
         find.byType(WaveformVisualizer),
       );
@@ -757,6 +791,94 @@ void main() {
         tester.getTopLeft(find.text('A gravação')).dy,
         greaterThan(tester.getBottomLeft(find.byType(TextField)).dy),
       );
+    });
+
+    Future<void> scrollAndTap(WidgetTester tester, String text) async {
+      await tester.ensureVisible(find.text(text));
+      await tester.pump();
+      await tap(tester, text);
+    }
+
+    Future<void> sendFilled(WidgetTester tester) async {
+      await scrollAndTap(tester, 'Dona Iraci');
+      await fill(tester, _thirtyTwoLetters);
+      await scrollAndTap(tester, 'Salvar e enviar');
+      await pumpUntil(
+        tester,
+        () => find.text('Gravações').evaluate().isNotEmpty,
+      );
+    }
+
+    testWidgets('1 — Narrativa, História de origem and Informal are '
+        'what the uploader is asked with', (tester) async {
+      await openPage(tester);
+      await scrollAndTap(tester, 'Narrativa');
+      await scrollAndTap(tester, 'História de Origem / Criação');
+      await scrollAndTap(tester, 'Informal');
+
+      await sendFilled(tester);
+
+      expect(sentChoices(), [
+        ['g-narrative', 's-origin', 'casual', '23 nov, 14:32'],
+      ]);
+    });
+
+    testWidgets('2 — a genre and no subcategory is sent as that genre with '
+        'subcategory unclassified', (tester) async {
+      await openPage(tester);
+      await scrollAndTap(tester, 'Narrativa');
+
+      await sendFilled(tester);
+
+      expect(sentChoices(), [
+        ['g-narrative', 'unclassified', null, '23 nov, 14:32'],
+      ]);
+    });
+
+    testWidgets('2 — a second tap unchooses a genre, a subcategory and a '
+        'register', (tester) async {
+      await openPage(tester);
+      await scrollAndTap(tester, 'Narrativa');
+      await scrollAndTap(tester, 'História de Origem / Criação');
+      await scrollAndTap(tester, 'História de Origem / Criação');
+      await scrollAndTap(tester, 'Informal');
+      await scrollAndTap(tester, 'Informal');
+      await scrollAndTap(tester, 'Narrativa');
+
+      await sendFilled(tester);
+
+      expect(sentChoices(), [
+        ['unclassified', 'unclassified', null, '23 nov, 14:32'],
+      ]);
+    });
+
+    testWidgets('the subcategories show only once a genre is chosen, and are '
+        'those of that genre', (tester) async {
+      await openPage(tester);
+      expect(find.textContaining('Subcategoria de'), findsNothing);
+
+      await scrollAndTap(tester, 'Narrativa');
+      expect(find.text('Subcategoria de Narrativa'), findsOneWidget);
+      expect(find.text('História de Origem / Criação'), findsOneWidget);
+
+      await scrollAndTap(tester, 'Discurso Oral');
+      expect(find.text('Subcategoria de Narrativa'), findsNothing);
+      expect(find.text('Subcategoria de Discurso Oral'), findsOneWidget);
+      expect(find.text('História de Origem / Criação'), findsNothing);
+    });
+
+    testWidgets('with nothing chosen the page says it will wait in Falta '
+        'algo', (tester) async {
+      await openPage(tester);
+
+      for (final words in [
+        'Gênero',
+        'Como foi a fala',
+        'Sem a classificação completa, a gravação fica em «Falta algo» até '
+            'você completar.',
+      ]) {
+        expect(find.text(words), findsWidgets, reason: words);
+      }
     });
 
     testWidgets('3 — after three refusals of its name the page stays filled '
