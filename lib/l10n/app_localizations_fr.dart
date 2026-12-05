@@ -1567,11 +1567,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'accéder au fichier sélectionné';
 
   @override
-  String import_saveError(String error) {
-    return 'Erreur de sauvegarde du fichier : $error';
-  }
-
-  @override
   String get import_unknownFile => 'Fichier inconnu';
 
   @override
@@ -1807,6 +1802,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Même genre et même conteur pour tous';
+
+  @override
+  String get sendState_queued => 'En attente';
+
+  @override
+  String get import_keepTabOpen => 'Ne fermez pas l\'onglet pendant l\'envoi.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios envoyés',
+      one: '1 audio envoyé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Voir';
+
+  @override
+  String get sendState_notSent => 'Non envoyée';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name n\'a pas été envoyé.';
+  }
 
   @override
   String get moveCategory_title => 'Déplacer la Catégorie';
@@ -3377,7 +3400,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'Admin';
+  String get profile_adminBadge => 'Administre la plateforme';
 
   @override
   String get profile_setYourName => 'Définissez votre nom';

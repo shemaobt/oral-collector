@@ -13,6 +13,7 @@ import '../../../genre/domain/entities/genre.dart';
 import '../../domain/entities/register.dart';
 import '../file_import_entry.dart';
 import '../file_import_validation.dart';
+import 'web_import_sending.dart';
 
 enum ImportField { genre, speech, storyteller }
 
@@ -24,8 +25,7 @@ class WebImportEntry extends StatelessWidget {
     required this.flagged,
     required this.onRemove,
     required this.onPick,
-    required this.sending,
-    required this.sent,
+    required this.state,
   });
 
   final FileImportEntry entry;
@@ -33,8 +33,7 @@ class WebImportEntry extends StatelessWidget {
   final bool flagged;
   final VoidCallback onRemove;
   final ValueChanged<ImportField> onPick;
-  final bool sending;
-  final bool sent;
+  final ImportSendState? state;
 
   String? _genreLabel(AppLocalizations l10n) {
     final genre = genres.where((g) => g.id == entry.genreId).firstOrNull;
@@ -61,8 +60,8 @@ class WebImportEntry extends StatelessWidget {
     ].join(' · ');
     final missing = flagged && !isImportEntryValid(entry);
     final register = getRegisterName(entry.registerId);
-    final held = sending || sent;
-    VoidCallback? pick(ImportField field) => held ? null : () => onPick(field);
+    final sent = state == ImportSendState.sent;
+    VoidCallback? pick(ImportField field) => sent ? null : () => onPick(field);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 18),
       child: Column(
@@ -94,13 +93,15 @@ class WebImportEntry extends StatelessWidget {
                   ],
                 ),
               ),
-              RoundButton.sign(
-                sign: Sign.plus,
-                turns: 0.125,
-                size: RoundButtonSize.small,
-                semanticLabel: l10n.import_takeOff(name),
-                onPressed: sending ? null : onRemove,
-              ),
+              if (state case final state?) ImportSendMark(state),
+              if (!sent)
+                RoundButton.sign(
+                  sign: Sign.plus,
+                  turns: 0.125,
+                  size: RoundButtonSize.small,
+                  semanticLabel: l10n.import_takeOff(name),
+                  onPressed: onRemove,
+                ),
             ],
           ),
           AppLabelled(
@@ -109,7 +110,7 @@ class WebImportEntry extends StatelessWidget {
               controller: entry.descriptionController,
               hint: l10n.import_descriptionHint,
               errorText: missing ? l10n.import_describeIt : null,
-              enabled: !held,
+              enabled: !sent,
               errorMaxLines: 2,
               minLines: 3,
               maxLines: 6,
