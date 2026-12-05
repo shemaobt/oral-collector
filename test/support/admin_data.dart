@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/features/admin/domain/entities/admin_stats.dart';
 import 'package:oral_collector/features/admin/domain/repositories/admin_repository.dart';
@@ -19,10 +21,12 @@ class FakeAdminData implements AdminRepository {
   FakeAdminData({this.failing = const {}});
 
   final Set<Symbol> failing;
+  Completer<void>? hold;
   final asked = <Symbol>[];
 
   Future<T> _answer<T>(Symbol part, T value) async {
     asked.add(part);
+    await hold?.future;
     if (failing.contains(part)) throw Exception('down');
     return value;
   }

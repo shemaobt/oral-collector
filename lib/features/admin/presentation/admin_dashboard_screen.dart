@@ -70,6 +70,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   }
 
   void _sayFailed(Set<AdminPart> parts) {
+    if (!ref.read(syncNotifierProvider).isOnline) return;
     final l10n = AppLocalizations.of(context);
     for (final part in parts) {
       showQuickNotice(
