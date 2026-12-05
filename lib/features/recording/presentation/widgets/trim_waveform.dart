@@ -1,14 +1,19 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/waveform_visualizer.dart';
 import '../excluded_range.dart';
 import '../trim_edit_decision.dart';
+import 'cut_wave_card.dart' show DashPainter, peaksForWidth;
 
-const double kTrimWaveformTop = 28.0;
+const _bandHeight = 96.0;
+const _waveHeight = 76.0;
+const _waveOpacity = 0.75;
+const _dimOpacity = 0.72;
+const _lineReach = 6.0;
+const _lineWidth = 2.0;
 
 class TrimWaveform extends StatefulWidget {
   const TrimWaveform({
@@ -44,7 +49,6 @@ class TrimWaveform extends StatefulWidget {
 }
 
 class _TrimWaveformState extends State<TrimWaveform> {
-  static const double _waveformHeight = 160.0;
   static const double _handleRadius = 12.0;
   static const double _handleHitSlop = 24.0;
 
@@ -133,8 +137,6 @@ class _TrimWaveformState extends State<TrimWaveform> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final totalHeight = _waveformHeight + kTrimWaveformTop;
 
     return Semantics(
       label: AppLocalizations.of(context).a11y_splitWaveform,
@@ -205,231 +207,61 @@ class _TrimWaveformState extends State<TrimWaveform> {
               _draggingIndex = null;
               _draggingPlayhead = false;
             },
-            child: SizedBox(
-              height: totalHeight,
-              width: totalWidth,
-              child: CustomPaint(
-                size: Size(totalWidth, totalHeight),
-                painter: _SplitWaveformPainter(
-                  bars: widget.bars,
-                  splitPoints: _sorted,
-                  excludedSegments: widget.excludedSegments,
-                  playheadFraction: widget.playheadFraction,
-                  dimColor: colors.card.withValues(alpha: 0.72),
-                  accentColor: colors.accent,
-                  barColor: isDark
-                      ? colors.foreground.withValues(alpha: 0.18)
-                      : colors.foreground.withValues(alpha: 0.12),
-                  handleRadius: _handleRadius,
-                  waveformHeight: _waveformHeight,
-                  isDark: isDark,
-                  foreground: colors.foreground,
-                ),
-              ),
-            ),
+            child: _wave(colors, totalWidth),
           );
         },
       ),
     );
   }
-}
 
-class _SplitWaveformPainter extends CustomPainter {
-  _SplitWaveformPainter({
-    required this.bars,
-    required this.splitPoints,
-    required this.excludedSegments,
-    required this.playheadFraction,
-    required this.dimColor,
-    required this.accentColor,
-    required this.barColor,
-    required this.handleRadius,
-    required this.waveformHeight,
-    required this.isDark,
-    required this.foreground,
-  });
-
-  final List<double> bars;
-  final List<double> splitPoints;
-  final Set<int> excludedSegments;
-  final double? playheadFraction;
-  final Color dimColor;
-  final Color accentColor;
-  final Color barColor;
-  final double handleRadius;
-  final double waveformHeight;
-  final bool isDark;
-  final Color foreground;
-
-  double _fullToLocal(double fullFraction, double width) {
-    return fullFraction * width;
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (bars.isEmpty) return;
-
-    const waveTop = kTrimWaveformTop;
-    final waveBottom = waveTop + waveformHeight;
-    final boundaries = [0.0, ...splitPoints, 1.0];
-
-    final waveRect = RRect.fromRectAndRadius(
-      Rect.fromLTRB(0, waveTop, size.width, waveBottom),
-      const Radius.circular(RadiusScale.r12),
+  Widget _wave(AppColorSet colors, double width) {
+    final boundaries = [0.0, ..._sorted, 1.0];
+    final playhead = widget.playheadFraction;
+    Widget line(double fraction, Widget child) => Positioned(
+      left: _fullToLocal(fraction, width) - _lineWidth / 2,
+      width: _lineWidth,
+      top: 0,
+      bottom: 0,
+      child: child,
     );
-    canvas.save();
-    canvas.clipRRect(waveRect);
 
-    final bgPaint = Paint()
-      ..color = (isDark ? AppColors.white : AppColors.black).withValues(
-        alpha: 0.04,
-      )
-      ..style = PaintingStyle.fill;
-    canvas.drawRect(Rect.fromLTRB(0, waveTop, size.width, waveBottom), bgPaint);
-
-    _drawBars(canvas, size, waveTop);
-
-    canvas.restore();
-
-    for (var i = 0; i < boundaries.length - 1; i++) {
-      if (!excludedSegments.contains(i)) continue;
-      canvas.drawRect(
-        Rect.fromLTRB(
-          _fullToLocal(boundaries[i], size.width),
-          waveTop,
-          _fullToLocal(boundaries[i + 1], size.width),
-          waveBottom,
-        ),
-        Paint()..color = dimColor,
-      );
-    }
-
-    for (var i = 0; i < splitPoints.length; i++) {
-      final x = _fullToLocal(splitPoints[i], size.width);
-      if (x < -handleRadius || x > size.width + handleRadius) continue;
-      _drawSplitMarker(canvas, x, waveTop, waveBottom);
-    }
-
-    final ph = playheadFraction;
-    if (ph != null && ph >= 0 && ph <= 1) {
-      final x = _fullToLocal(ph, size.width);
-      if (x >= -2 && x <= size.width + 2) {
-        _drawPlayhead(canvas, x, waveTop, waveBottom);
-      }
-    }
-  }
-
-  void _drawBars(Canvas canvas, Size size, double waveTop) {
-    final barCount = bars.length;
-    if (barCount == 0) return;
-
-    const firstBar = 0;
-    final lastBar = barCount - 1;
-    final stepWidth =
-        size.width / ((lastBar - firstBar + 1).clamp(1, barCount));
-    final barWidth = stepWidth * 0.6;
-
-    final centerY = waveTop + waveformHeight / 2;
-    const minBarHeight = 3.0;
-    final maxBarHeight = waveformHeight - 12;
-
-    for (var i = firstBar; i <= lastBar; i++) {
-      final amplitude = bars[i].clamp(0.0, 1.0);
-      final barHeight = minBarHeight + amplitude * maxBarHeight;
-      final fractional = (i + 0.5) / barCount;
-      final cx = _fullToLocal(fractional, size.width);
-      final x = cx - barWidth / 2;
-      final top = centerY - barHeight / 2;
-
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(x, top, barWidth, barHeight),
-          Radius.circular(barWidth / 2),
-        ),
-        Paint()
-          ..color = barColor
-          ..style = PaintingStyle.fill,
-      );
-    }
-  }
-
-  void _drawSplitMarker(
-    Canvas canvas,
-    double x,
-    double waveTop,
-    double waveBottom,
-  ) {
-    final linePaint = Paint()
-      ..color = (isDark ? AppColors.white : foreground).withValues(alpha: 0.7)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-
-    const dashHeight = 4.0;
-    const gapHeight = 3.0;
-    var y = waveTop;
-    while (y < waveBottom) {
-      final end = (y + dashHeight).clamp(y, waveBottom);
-      canvas.drawLine(Offset(x, y), Offset(x, end), linePaint);
-      y += dashHeight + gapHeight;
-    }
-
-    final handleCenter = Offset(x, handleRadius);
-    canvas.drawCircle(handleCenter, handleRadius, Paint()..color = accentColor);
-
-    final gripPaint = Paint()
-      ..color = (isDark ? AppColors.black : AppColors.white).withValues(
-        alpha: 0.8,
-      )
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawLine(
-      Offset(x - 3, handleRadius - 4),
-      Offset(x - 3, handleRadius + 4),
-      gripPaint,
+    return SizedBox(
+      width: width,
+      height: _bandHeight + 2 * _lineReach,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            top: _lineReach + (_bandHeight - _waveHeight) / 2,
+            child: Opacity(
+              opacity: _waveOpacity,
+              child: WaveformVisualizer(
+                amplitudes: peaksForWidth(widget.bars, width),
+                fillWidth: true,
+                height: _waveHeight,
+                barColor: colors.foreground,
+              ),
+            ),
+          ),
+          for (final i in widget.excludedSegments)
+            if (i < boundaries.length - 1)
+              Positioned(
+                left: _fullToLocal(boundaries[i], width),
+                width: _fullToLocal(boundaries[i + 1] - boundaries[i], width),
+                top: _lineReach,
+                height: _bandHeight,
+                child: ColoredBox(
+                  color: colors.card.withValues(alpha: _dimOpacity),
+                ),
+              ),
+          for (final point in _sorted)
+            line(point, CustomPaint(painter: DashPainter(colors.foreground))),
+          if (playhead != null)
+            line(playhead, ColoredBox(color: colors.foreground)),
+        ],
+      ),
     );
-    canvas.drawLine(
-      Offset(x + 3, handleRadius - 4),
-      Offset(x + 3, handleRadius + 4),
-      gripPaint,
-    );
-  }
-
-  void _drawPlayhead(
-    Canvas canvas,
-    double x,
-    double waveTop,
-    double waveBottom,
-  ) {
-    final linePaint = Paint()
-      ..color = foreground.withValues(alpha: 0.9)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    canvas.drawLine(Offset(x, waveTop - 2), Offset(x, waveBottom), linePaint);
-
-    final handleFill = Paint()
-      ..color = foreground.withValues(alpha: 0.95)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(x, waveTop - 6), 5, handleFill);
-
-    final handleStroke = Paint()
-      ..color = (isDark ? AppColors.black : AppColors.white).withValues(
-        alpha: 0.9,
-      )
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    canvas.drawCircle(Offset(x, waveTop - 6), 5, handleStroke);
-  }
-
-  @override
-  bool shouldRepaint(covariant _SplitWaveformPainter oldDelegate) {
-    return oldDelegate.bars != bars ||
-        oldDelegate.splitPoints != splitPoints ||
-        oldDelegate.excludedSegments != excludedSegments ||
-        oldDelegate.playheadFraction != playheadFraction ||
-        oldDelegate.dimColor != dimColor ||
-        oldDelegate.accentColor != accentColor ||
-        oldDelegate.isDark != isDark;
   }
 }
