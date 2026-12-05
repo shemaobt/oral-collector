@@ -680,6 +680,7 @@ void main() {
       notifierOf(c).joinAll();
 
       expect(stateOf(c).splitPoints, isEmpty);
+      expect(stateOf(c).excludedSegments, isEmpty);
       expect(outByPart(c), [false]);
       expect(stateOf(c).segGenreBySig, isEmpty);
       expect(stateOf(c).segSubcatBySig, isEmpty);
