@@ -1521,11 +1521,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_accessFailed => 'Tidak dapat mengakses file yang dipilih';
 
   @override
-  String import_saveError(String error) {
-    return 'Kesalahan menyimpan file: $error';
-  }
-
-  @override
   String get import_unknownFile => 'File tidak dikenal';
 
   @override
@@ -1758,6 +1753,34 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Genre dan pencerita yang sama untuk semua';
+
+  @override
+  String get sendState_queued => 'Dalam antrean';
+
+  @override
+  String get import_keepTabOpen => 'Jangan tutup tab selama mengirim.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio terkirim',
+      one: '1 audio terkirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Lihat';
+
+  @override
+  String get sendState_notSent => 'Tidak terkirim';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name tidak terkirim.';
+  }
 
   @override
   String get moveCategory_title => 'Pindah Kategori';

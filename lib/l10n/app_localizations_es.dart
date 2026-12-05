@@ -1549,11 +1549,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo acceder al archivo seleccionado';
 
   @override
-  String import_saveError(String error) {
-    return 'Error al guardar archivo: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Archivo desconocido';
 
   @override
@@ -1785,6 +1780,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Mismo género y narrador para todos';
+
+  @override
+  String get sendState_queued => 'En cola';
+
+  @override
+  String get import_keepTabOpen => 'No cierres la pestaña mientras se envía.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios enviados',
+      one: '1 audio enviado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Ver';
+
+  @override
+  String get sendState_notSent => 'No enviada';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name no se envió.';
+  }
 
   @override
   String get moveCategory_title => 'Mover Categoría';
