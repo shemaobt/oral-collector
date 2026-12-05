@@ -1241,6 +1241,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get trim_webWaveHint => '点击波形从该处收听。拖动分割线可改变位置。';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return '在 $time 分开';
+  }
+
+  @override
   String trim_divisionCount(int divisions, int parts) {
     String _temp0 = intl.Intl.pluralLogic(
       divisions,

@@ -376,6 +376,8 @@
   "trim_divisionDrag": "{time}에서 나눔. 끌어서 옮기세요",
   "trim_divideTitle": "어디서 나눌까요?",
   "trim_divideHere": "여기서 나누기 · {time}",
+  "trim_webWaveHint": "파형을 클릭하면 거기서부터 들립니다. 나눔선을 끌어 위치를 바꾸세요.",
+  "trim_divideAtTime": "{time}에서 나누기",
   "trim_divisionCount": "{divisions, plural, =1{나눔 1개} other{나눔 {divisions}개}} · {parts, plural, =1{1부분} other{{parts}부분}}",
   "trim_noDivision": "나눔 없음",
   "trim_undoLastDivision": "마지막 나눔 취소",
