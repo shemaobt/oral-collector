@@ -2554,6 +2554,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_paused => 'En pause';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'Vous pouvez utiliser le menu pendant l\'enregistrement. L\'enregistrement continue.';
+
+  @override
   String get recording_recording => 'Enregistrement';
 
   @override
@@ -2771,16 +2775,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       'Une partie de l\'audio près de la fin n\'a pas pu être lue et a été ignorée.';
-
-  @override
-  String get recording_blockNavTitle => 'Enregistrement en cours';
-
-  @override
-  String get recording_blockNavMessage =>
-      'Un enregistrement est en cours. L\'abandonner le supprimera définitivement.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'Abandonner et quitter';
 
   @override
   String get recording_finishFirst => 'Vous enregistrez. Terminez d\'abord.';

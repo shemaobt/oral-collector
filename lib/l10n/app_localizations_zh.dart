@@ -2409,6 +2409,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_paused => '已暂停';
 
   @override
+  String get recording_menuKeepsRecording => '录音时可以使用菜单。录音会继续。';
+
+  @override
   String get recording_recording => '录音中';
 
   @override
@@ -2608,15 +2611,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_recoverFailedLastSegment => '末尾附近的部分音频无法读取并已跳过。';
-
-  @override
-  String get recording_blockNavTitle => '正在录音';
-
-  @override
-  String get recording_blockNavMessage => '您有一段正在进行的录音。丢弃后将被永久删除。';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => '丢弃并离开';
 
   @override
   String get recording_finishFirst => '正在录音。请先结束录音。';

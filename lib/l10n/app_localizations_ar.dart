@@ -2565,6 +2565,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_paused => 'متوقف مؤقتاً';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'يمكنك استخدام القائمة أثناء التسجيل. يستمر التسجيل.';
+
+  @override
   String get recording_recording => 'جارٍ التسجيل';
 
   @override
@@ -2773,16 +2777,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       'تعذرت قراءة بعض الصوت قرب النهاية وتم تخطيه.';
-
-  @override
-  String get recording_blockNavTitle => 'جارٍ التسجيل';
-
-  @override
-  String get recording_blockNavMessage =>
-      'لديك تسجيل قيد التنفيذ. التجاهل سيحذفه نهائيًا.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'تجاهل واخرج';
 
   @override
   String get recording_finishFirst => 'أنت تسجّل الآن. أنهِ التسجيل أولًا.';

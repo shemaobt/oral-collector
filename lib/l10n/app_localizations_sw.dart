@@ -2513,6 +2513,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_paused => 'Imesimamishwa';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'Unaweza kutumia menyu ukiwa unarekodi. Kurekodi kunaendelea.';
+
+  @override
   String get recording_recording => 'Inarekodi';
 
   @override
@@ -2723,16 +2727,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       'Sauti fulani karibu na mwisho haikuweza kusomwa na ikarukwa.';
-
-  @override
-  String get recording_blockNavTitle => 'Kurekodi kunaendelea';
-
-  @override
-  String get recording_blockNavMessage =>
-      'Una rekodi inayoendelea. Ukiitupa itafutwa kabisa.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'Tupa na uondoke';
 
   @override
   String get recording_finishFirst => 'Unarekodi. Maliza kwanza.';

@@ -2421,6 +2421,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_paused => '일시정지됨';
 
   @override
+  String get recording_menuKeepsRecording =>
+      '녹음하는 동안 메뉴를 사용할 수 있습니다. 녹음은 계속됩니다.';
+
+  @override
   String get recording_recording => '녹음 중';
 
   @override
@@ -2622,15 +2626,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       '끝부분의 일부 오디오를 읽을 수 없어 건너뛰었습니다.';
-
-  @override
-  String get recording_blockNavTitle => '녹음 진행 중';
-
-  @override
-  String get recording_blockNavMessage => '녹음이 진행 중입니다. 삭제하면 영구적으로 지워집니다.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => '삭제하고 나가기';
 
   @override
   String get recording_finishFirst => '녹음 중입니다. 먼저 끝내세요.';

@@ -317,6 +317,26 @@ void main() {
 
   group('a save that fails', _failedSaves);
 
+  testWidgets('a tablet 1280 wide keeps the phone recording screen with '
+      '«Minimize»', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      _wrap(state: const RecordingState(isRecording: true)),
+    );
+    await tester.pump();
+
+    expect(find.text('Minimize'), findsOneWidget);
+    expect(
+      find.text(
+        'You can use the menu while you record. The recording goes on.',
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('does not show finalization UI in idle state', (tester) async {
     await tester.pumpWidget(_wrap(state: const RecordingState()));
     await tester.pump();

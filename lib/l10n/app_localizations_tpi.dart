@@ -2492,6 +2492,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_paused => 'I stop';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'Yu ken yusim menu taim yu rekodim. Rekoding i wok yet.';
+
+  @override
   String get recording_recording => 'Rekodim';
 
   @override
@@ -2703,16 +2707,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       'Sampela audio klostu long pinis ino inap rid na mipela skipim.';
-
-  @override
-  String get recording_blockNavTitle => 'Rekodim i wok yet';
-
-  @override
-  String get recording_blockNavMessage =>
-      'Yu gat wanpela rekoding i wok yet. Sapos yu tromoi, em bai lus olgeta.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'Tromoi na go';
 
   @override
   String get recording_finishFirst => 'Yu wok long rekodim. Pinisim pastaim.';

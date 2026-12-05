@@ -2510,6 +2510,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_paused => 'रुका हुआ';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'रिकॉर्ड करते हुए आप मेन्यू का उपयोग कर सकते हैं। रिकॉर्डिंग चलती रहती है।';
+
+  @override
   String get recording_recording => 'रिकॉर्डिंग';
 
   @override
@@ -2722,16 +2726,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       'अंत के निकट का कुछ ऑडियो पढ़ा नहीं जा सका और छोड़ दिया गया।';
-
-  @override
-  String get recording_blockNavTitle => 'रिकॉर्डिंग चल रही है';
-
-  @override
-  String get recording_blockNavMessage =>
-      'आपकी एक रिकॉर्डिंग चल रही है। छोड़ने पर वह हमेशा के लिए मिट जाएगी।';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'छोड़ दें और बाहर जाएँ';
 
   @override
   String get recording_finishFirst =>

@@ -4130,6 +4130,12 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get recording_paused;
 
+  /// Under the controls of the recording screen on a wide window, beside the menu
+  ///
+  /// In en, this message translates to:
+  /// **'You can use the menu while you record. The recording goes on.'**
+  String get recording_menuKeepsRecording;
+
   /// No description provided for @recording_recording.
   ///
   /// In en, this message translates to:
@@ -4501,24 +4507,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some audio near the end could not be read and was skipped.'**
   String get recording_recoverFailedLastSegment;
-
-  /// Title shown when user tries to navigate away during an active recording
-  ///
-  /// In en, this message translates to:
-  /// **'Recording in progress'**
-  String get recording_blockNavTitle;
-
-  /// Body of the block-nav confirmation dialog
-  ///
-  /// In en, this message translates to:
-  /// **'You have a recording in progress. Discarding will permanently delete it.'**
-  String get recording_blockNavMessage;
-
-  /// Destructive action label that discards the recording and navigates away
-  ///
-  /// In en, this message translates to:
-  /// **'Discard and leave'**
-  String get recording_blockNavDiscardAndLeave;
 
   /// Quick notice when a door is refused because a recording is in course or paused
   ///

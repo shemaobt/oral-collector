@@ -2499,6 +2499,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_paused => 'Dijeda';
 
   @override
+  String get recording_menuKeepsRecording =>
+      'Anda bisa memakai menu sambil merekam. Perekaman tetap berjalan.';
+
+  @override
   String get recording_recording => 'Merekam';
 
   @override
@@ -2710,16 +2714,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       'Sebagian audio di dekat akhir tidak dapat dibaca dan dilewati.';
-
-  @override
-  String get recording_blockNavTitle => 'Perekaman sedang berlangsung';
-
-  @override
-  String get recording_blockNavMessage =>
-      'Anda sedang merekam. Jika dibuang, rekaman akan dihapus permanen.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'Buang dan keluar';
 
   @override
   String get recording_finishFirst => 'Anda sedang merekam. Selesaikan dulu.';
