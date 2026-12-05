@@ -148,6 +148,15 @@ class LocalRecordingRepository {
     );
   }
 
+  Future<bool> dropStoryteller(String id, String storytellerId) async {
+    final rows =
+        await (_db.update(_db.localRecordings)..where(
+              (t) => t.id.equals(id) & t.storytellerId.equals(storytellerId),
+            ))
+            .write(const LocalRecordingsCompanion(storytellerId: Value(null)));
+    return rows > 0;
+  }
+
   Future<bool> updateDescription(String id, String description) {
     return updateRecording(
       id,
