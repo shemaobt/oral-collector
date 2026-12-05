@@ -1,9 +1,10 @@
 import '../../../../core/errors/api_exception.dart';
+import '../../../../core/errors/app_exception.dart' show AppException;
 import '../../domain/entities/update_recording_request.dart';
 import '../../domain/repositories/recording_api_repository.dart';
 import '../repositories/local_recording_repository.dart';
 
-enum SaveDescriptionResult { saved, savedLocallyOnly }
+enum SaveDescriptionResult { saved, savedLocallyOnly, rejected }
 
 /// Writes a corrected description to the server first, then to the local row
 /// (ENG-380).
@@ -35,11 +36,19 @@ Future<SaveDescriptionResult> saveRecordingDescription({
   final hasServerCopy = serverId != null && serverId.isNotEmpty;
 
   if (isWeb) {
-    await apiRepo.updateRecording(
-      hasServerCopy ? serverId : recordingId,
-      UpdateRecordingRequest(description: description),
-    );
-    return SaveDescriptionResult.saved;
+    try {
+      final outcome = await apiRepo.updateRecording(
+        hasServerCopy ? serverId : recordingId,
+        UpdateRecordingRequest(description: description),
+      );
+      return outcome.success
+          ? SaveDescriptionResult.saved
+          : SaveDescriptionResult.rejected;
+    } on ForbiddenException {
+      rethrow;
+    } on AppException {
+      return SaveDescriptionResult.rejected;
+    }
   }
 
   // Nothing to correct on the server yet: the description rides along with the
@@ -63,7 +72,9 @@ Future<SaveDescriptionResult> saveRecordingDescription({
     if (flags != null) {
       await localRepo.updateReviewFlags(recordingId, flags);
     }
-    return SaveDescriptionResult.saved;
+    return outcome.success
+        ? SaveDescriptionResult.saved
+        : SaveDescriptionResult.rejected;
   } on ForbiddenException {
     // Writing locally would leave the row asserting a change the server
     // refused.
