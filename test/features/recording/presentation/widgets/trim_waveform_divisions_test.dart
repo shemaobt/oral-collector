@@ -102,6 +102,27 @@ void main() {
     expect(card.contains(tester.getCenter(find.text('1:12'))), isTrue);
   });
 
+  testWidgets('seen closer, the wave stays put while it is held', (
+    tester,
+  ) async {
+    await _pumpCard(tester, playhead: 0.1);
+    await tester.tap(find.text('4×'));
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.byType(TrimWaveformPanel));
+    final held = await tester.startGesture(
+      tester.getCenter(find.byType(SingleChildScrollView)),
+    );
+
+    await _pumpCard(tester, playhead: 0.4);
+    await tester.pumpAndSettle();
+    expect(card.contains(tester.getCenter(find.text('1:12'))), isFalse);
+
+    await held.up();
+    await _pumpCard(tester, playhead: 0.41);
+    await tester.pumpAndSettle();
+    expect(card.contains(tester.getCenter(find.text('1:12'))), isTrue);
+  });
+
   testWidgets('a division shows its time and is heard with it, and each part '
       'is named, the one taken out as such', (tester) async {
     final handle = tester.ensureSemantics();
