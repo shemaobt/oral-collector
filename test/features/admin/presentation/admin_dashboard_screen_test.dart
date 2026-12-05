@@ -28,6 +28,7 @@ class _OfflineSync extends OnlineSync {
   SyncState build() => const SyncState(connectivityKnown: true);
 
   void reconnect() => state = state.copyWith(isOnline: true);
+  void disconnect() => state = state.copyWith(isOnline: false);
 }
 
 Future<void> _open(
@@ -157,7 +158,7 @@ void main() {
     expect(data.asked.where((part) => part == #stats), hasLength(2));
     expect(line().checking, isTrue);
     expect(find.byType(RefreshProgressIndicator), findsNothing);
-    expect(find.byType(OverviewSection), findsOneWidget);
+    expect(find.text('projects'), findsOneWidget);
 
     data.hold!.complete();
     await tester.pumpAndSettle();
@@ -166,7 +167,8 @@ void main() {
 
   testWidgets('with no internet a band says so and nothing is asked, until '
       'the internet is back', (tester) async {
-    final data = FakeAdminData();
+    final failing = <Symbol>{};
+    final data = FakeAdminData(failing: failing);
     final sync = _OfflineSync();
     await _open(tester, data, sync: () => sync);
 
@@ -181,8 +183,23 @@ void main() {
     expect(data.asked, contains(#stats));
 
     data.asked.clear();
-    await _pull(tester);
+    data.hold = Completer<void>();
+    await tester.fling(
+      find.byType(OverviewSection),
+      const Offset(0, 400),
+      1000,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(data.asked, contains(#stats));
+
+    sync.disconnect();
+    failing.addAll({#stats, #projects, #cleaning});
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(_offline), findsOneWidget);
+    expect(find.textContaining('Pull to try again'), findsNothing);
   });
 
   testWidgets('on the phone the admin screen has three tabs and no Genres, '
