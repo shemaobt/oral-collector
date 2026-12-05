@@ -51,7 +51,7 @@ class AdminPhoneFrame extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: RefreshIndicator(
+              child: RefreshIndicator.noSpinner(
                 onRefresh: onRefresh,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),

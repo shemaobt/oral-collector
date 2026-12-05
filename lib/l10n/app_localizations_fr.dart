@@ -1276,6 +1276,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'Reste $kept sur $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'Fin $time';
   }
@@ -1341,11 +1346,30 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'Partie $n · retirée';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'Division à $time. Faites glisser pour la déplacer';
+  }
+
+  @override
   String get trim_divideTitle => 'Où diviser ?';
 
   @override
   String trim_divideHere(String time) {
     return 'Diviser ici · $time';
+  }
+
+  @override
+  String get trim_webWaveHint =>
+      'Cliquez sur l\'onde pour écouter à partir de là. Faites glisser une division pour la déplacer.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return 'Diviser à $time';
   }
 
   @override
@@ -2046,19 +2070,35 @@ class AppLocalizationsFr extends AppLocalizations {
       'Réservé aux personnes qui administrent la plateforme.';
 
   @override
-  String get admin_totalProjects => 'Total des Projets';
+  String get admin_offline =>
+      'Pas d’internet. Les chiffres reviendront avec la connexion.';
 
   @override
-  String get admin_languages => 'Langues';
+  String get admin_statsNotLoaded =>
+      'Impossible de charger les chiffres. Tirez vers le bas pour réessayer.';
 
   @override
-  String get admin_recordings => 'Enregistrements';
+  String get admin_projectsNotLoaded =>
+      'Impossible de charger les projets. Tirez vers le bas pour réessayer.';
 
   @override
-  String get admin_totalHours => 'Total des Heures';
+  String get admin_cleaningNotLoaded =>
+      'Impossible de charger la file de nettoyage. Tirez vers le bas pour réessayer.';
 
   @override
-  String get admin_activeUsers => 'Utilisateurs Actifs';
+  String get admin_totalProjects => 'projets';
+
+  @override
+  String get admin_languages => 'langues';
+
+  @override
+  String get admin_recordings => 'enregistrements';
+
+  @override
+  String get admin_totalHours => 'enregistrées au total';
+
+  @override
+  String get admin_activeUsers => 'personnes actives';
 
   @override
   String get admin_projectName => 'Nom';
@@ -2865,24 +2905,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_recordAnew => 'Enregistrer à nouveau';
 
   @override
-  String get recording_finalizationFailed =>
-      'Impossible d\'enregistrer ce contenu';
+  String get recording_micRefusedWeb =>
+      'Le navigateur n’a pas permis d’utiliser le microphone.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Autorisez le microphone avec le cadenas à côté de l’adresse.';
 
   @override
   String get recording_finalizationFailedBody =>
       'Nous avons essayé de récupérer l\'audio mais aucun segment n\'était disponible.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'Aucun audio n\'est revenu de l\'enregistreur.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'L\'audio a été enregistré, mais il n\'a pas pu être relu.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'L\'enregistrement s\'est arrêté avant que vous appuyiez sur arrêter, donc aucun audio n\'a été conservé.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
@@ -3319,10 +3351,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'Mettre l\'audio en pause';
-
-  @override
-  String get a11y_splitWaveform =>
-      'Forme d\'onde de découpage. Appuyez pour ajouter des marqueurs. Faites glisser pour repositionner. Pincez pour zoomer. Appuyez longuement pour supprimer.';
 
   @override
   String get a11y_minimapScrubber =>

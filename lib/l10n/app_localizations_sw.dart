@@ -1258,6 +1258,11 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'Inabaki $kept kati ya $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'Mwisho $time';
   }
@@ -1321,11 +1326,30 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'Sehemu ya $n · imeondolewa';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'Mgawanyo kwenye $time. Buruta kuhamisha';
+  }
+
+  @override
   String get trim_divideTitle => 'Ugawanye wapi?';
 
   @override
   String trim_divideHere(String time) {
     return 'Gawanya hapa · $time';
+  }
+
+  @override
+  String get trim_webWaveHint =>
+      'Bofya wimbi kusikiliza kutoka hapo. Buruta mgawanyo kubadilisha mahali pake.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return 'Gawanya kwenye $time';
   }
 
   @override
@@ -2012,19 +2036,35 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_accessRequired => 'Kwa wasimamizi wa jukwaa pekee.';
 
   @override
-  String get admin_totalProjects => 'Jumla ya Miradi';
+  String get admin_offline =>
+      'Hakuna intaneti. Nambari zitarudi intaneti ikirudi.';
 
   @override
-  String get admin_languages => 'Lugha';
+  String get admin_statsNotLoaded =>
+      'Imeshindwa kupakia nambari. Vuta chini ujaribu tena.';
 
   @override
-  String get admin_recordings => 'Rekodi';
+  String get admin_projectsNotLoaded =>
+      'Imeshindwa kupakia miradi. Vuta chini ujaribu tena.';
 
   @override
-  String get admin_totalHours => 'Jumla ya Masaa';
+  String get admin_cleaningNotLoaded =>
+      'Imeshindwa kupakia foleni ya usafishaji. Vuta chini ujaribu tena.';
 
   @override
-  String get admin_activeUsers => 'Watumiaji Hai';
+  String get admin_totalProjects => 'miradi';
+
+  @override
+  String get admin_languages => 'lugha';
+
+  @override
+  String get admin_recordings => 'rekodi';
+
+  @override
+  String get admin_totalHours => 'zilizorekodiwa kwa jumla';
+
+  @override
+  String get admin_activeUsers => 'watu hai';
 
   @override
   String get admin_projectName => 'Jina';
@@ -2815,23 +2855,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_recordAnew => 'Rekodi tena';
 
   @override
-  String get recording_finalizationFailed => 'Haikuweza kuhifadhi rekodi hii';
+  String get recording_micRefusedWeb =>
+      'Kivinjari hakikuruhusu kutumia maikrofoni.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Ruhusu maikrofoni kwenye kufuli kando ya anwani.';
 
   @override
   String get recording_finalizationFailedBody =>
       'Tulijaribu kurejesha sauti lakini hakuna sehemu zilizopatikana.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'Hakuna sauti iliyorudi kutoka kwa kinasa.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'Sauti ilinaswa, lakini haikuweza kusomwa tena.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'Kunasa kulisimama kabla hujabonyeza kusimamisha, kwa hivyo hakuna sauti iliyohifadhiwa.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
@@ -3266,10 +3299,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'Simamisha sauti';
-
-  @override
-  String get a11y_splitWaveform =>
-      'Umbo la mawimbi ya kugawanya. Gusa kuweka alama. Buruta kuhamisha. Bana kuzomu. Bonyeza kwa muda ili kuondoa.';
 
   @override
   String get a11y_minimapScrubber =>

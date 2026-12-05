@@ -173,6 +173,15 @@ void main() {
     );
   });
 
+  testWidgets('under the wave, what stays leaves out the part taken out', (
+    tester,
+  ) async {
+    final fake = _FakeTrimEditorNotifier(recording: recording, excluded: {1});
+    await pumpEditor(tester, fake);
+
+    expect(find.text('Fica com 0:50 de 1:00'), findsOneWidget);
+  });
+
   testWidgets('each option saves with its own mode and Cancelar saves '
       'nothing', (tester) async {
     final picks = {

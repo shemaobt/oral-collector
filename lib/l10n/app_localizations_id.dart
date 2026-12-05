@@ -1236,6 +1236,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'Tersisa $kept dari $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'Akhir $time';
   }
@@ -1299,11 +1304,30 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'Bagian $n · dikeluarkan';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'Pembagian di $time. Seret untuk memindahkan';
+  }
+
+  @override
   String get trim_divideTitle => 'Dibagi di mana?';
 
   @override
   String trim_divideHere(String time) {
     return 'Bagi di sini · $time';
+  }
+
+  @override
+  String get trim_webWaveHint =>
+      'Klik gelombang untuk mendengar dari situ. Seret pembagian untuk mengubah letaknya.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return 'Bagi di $time';
   }
 
   @override
@@ -1991,19 +2015,35 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_accessRequired => 'Hanya untuk administrator platform.';
 
   @override
-  String get admin_totalProjects => 'Total Proyek';
+  String get admin_offline =>
+      'Tidak ada internet. Angka muncul lagi saat internet kembali.';
 
   @override
-  String get admin_languages => 'Bahasa';
+  String get admin_statsNotLoaded =>
+      'Angka tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.';
 
   @override
-  String get admin_recordings => 'Rekaman';
+  String get admin_projectsNotLoaded =>
+      'Proyek tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.';
 
   @override
-  String get admin_totalHours => 'Total Jam';
+  String get admin_cleaningNotLoaded =>
+      'Antrean pembersihan tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.';
 
   @override
-  String get admin_activeUsers => 'Pengguna Aktif';
+  String get admin_totalProjects => 'proyek';
+
+  @override
+  String get admin_languages => 'bahasa';
+
+  @override
+  String get admin_recordings => 'rekaman';
+
+  @override
+  String get admin_totalHours => 'total terekam';
+
+  @override
+  String get admin_activeUsers => 'orang aktif';
 
   @override
   String get admin_projectName => 'Nama';
@@ -2802,24 +2842,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_recordAnew => 'Rekam lagi';
 
   @override
-  String get recording_finalizationFailed =>
-      'Tidak dapat menyimpan rekaman ini';
+  String get recording_micRefusedWeb =>
+      'Browser tidak mengizinkan penggunaan mikrofon.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Izinkan mikrofon lewat ikon gembok di samping alamat.';
 
   @override
   String get recording_finalizationFailedBody =>
       'Kami mencoba memulihkan audio tetapi tidak ada segmen yang tersedia.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'Tidak ada audio yang kembali dari perekam.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'Audio terekam, tetapi tidak dapat dibaca kembali.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'Perekaman berhenti sebelum Anda menekan berhenti, jadi tidak ada audio yang disimpan.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
@@ -3256,10 +3288,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'Jeda audio';
-
-  @override
-  String get a11y_splitWaveform =>
-      'Bentuk gelombang pembagi. Ketuk untuk menambahkan penanda. Seret untuk memindahkan. Cubit untuk memperbesar. Tekan lama untuk menghapus.';
 
   @override
   String get a11y_minimapScrubber =>

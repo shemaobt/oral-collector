@@ -363,6 +363,8 @@ Future<void> _pumpShell(
   required _FakeAuthNotifier auth,
   Project? activeProject = _project,
   int unsent = 0,
+  bool web = false,
+  GoRouter? router,
 }) async {
   tester.view.physicalSize = const Size(1280, 810);
   tester.view.devicePixelRatio = 1.0;
@@ -375,6 +377,7 @@ Future<void> _pumpShell(
     ProviderScope(
       overrides: [
         recordingSessionNotifierProvider.overrideWith(() => rec),
+        isWebPlatformProvider.overrideWithValue(web),
         authNotifierProvider.overrideWith(() => auth),
         inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
         roleNotifierProvider.overrideWith(_FakeRoleNotifier.new),
@@ -385,7 +388,7 @@ Future<void> _pumpShell(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
-        routerConfig: _buildRouter(),
+        routerConfig: router ?? _buildRouter(),
       ),
     ),
   );
@@ -761,6 +764,41 @@ void main() {
     },
   );
 
+  for (final (from, tap, arrives, keeps) in [
+    ('/record', 'Home tab', 'home page', false),
+    ('/home', 'Record', 'record page', true),
+  ]) {
+    testWidgets('on the web, with nothing kept, the menu leaves $from', (
+      tester,
+    ) async {
+      const failed = RecordingState(
+        finalizationErrorKind: FinalizationErrorKind.captureInterrupted,
+      );
+      final rec = _FakeRecordingSessionNotifier(failed);
+      final router = _buildRouter();
+      await _pumpShell(
+        tester,
+        rec: rec,
+        auth: _FakeAuthNotifier(const AuthState(currentUser: _testUser)),
+        web: true,
+        router: router,
+      );
+      router.go(from);
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        keeps
+            ? find.widgetWithText(AppButton, tap)
+            : find.bySemanticsLabel(tap),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(arrives), findsOneWidget);
+      expect(find.text('Saving the recording. Wait a moment.'), findsNothing);
+      expect(rec.state.hasFinalizationError, keeps);
+    });
+  }
+
   testWidgets(
     'on the web, tapping a tab while a recording decision is pending shows '
     'the discard dialog; Cancel keeps user on current page',
@@ -1110,7 +1148,7 @@ void main() {
         final key = await discardOnTheScreen(tester);
 
         await tester.tap(find.text('Undo'));
-        await pumpUntil(tester, () => shows(find.byType(ConfirmationStep)));
+        await pumpUntil(tester, () => shows(find.byType(SaveRecordingForm)));
         await pumpUntil(tester, () => !shows(find.text('Undo')));
         await tester.pump(const Duration(seconds: 1));
 

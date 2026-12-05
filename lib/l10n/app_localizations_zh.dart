@@ -1189,6 +1189,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return '保留 $total 中的 $kept';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return '结尾 $time';
   }
@@ -1251,11 +1256,29 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return '第 $n 段 · 已去掉';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return '在 $time 分开。拖动以移动';
+  }
+
+  @override
   String get trim_divideTitle => '在哪里分开？';
 
   @override
   String trim_divideHere(String time) {
     return '在这里分开 · $time';
+  }
+
+  @override
+  String get trim_webWaveHint => '点击波形从该处收听。拖动分割线可改变位置。';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return '在 $time 分开';
   }
 
   @override
@@ -1926,19 +1949,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_accessRequired => '仅限平台管理员。';
 
   @override
-  String get admin_totalProjects => '项目总数';
+  String get admin_offline => '没有网络。网络恢复后数字会重新显示。';
 
   @override
-  String get admin_languages => '语言';
+  String get admin_statsNotLoaded => '无法加载数字。下拉重试。';
 
   @override
-  String get admin_recordings => '录音';
+  String get admin_projectsNotLoaded => '无法加载项目。下拉重试。';
 
   @override
-  String get admin_totalHours => '总时长';
+  String get admin_cleaningNotLoaded => '无法加载清理队列。下拉重试。';
 
   @override
-  String get admin_activeUsers => '活跃用户';
+  String get admin_totalProjects => '个项目';
+
+  @override
+  String get admin_languages => '种语言';
+
+  @override
+  String get admin_recordings => '条录音';
+
+  @override
+  String get admin_totalHours => '累计录音';
+
+  @override
+  String get admin_activeUsers => '位活跃用户';
 
   @override
   String get admin_projectName => '名称';
@@ -2691,20 +2726,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_recordAnew => '重新录音';
 
   @override
-  String get recording_finalizationFailed => '无法保存此录音';
+  String get recording_micRefusedWeb => '浏览器不允许使用麦克风。';
+
+  @override
+  String get recording_micRefusedWebHint => '请在地址旁的锁形图标中允许使用麦克风。';
 
   @override
   String get recording_finalizationFailedBody => '我们尝试恢复音频，但没有可用的片段。';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio => '录音器没有返回音频。';
-
-  @override
-  String get recording_finalizationFailedBodyDownload => '音频已录制，但无法重新读取。';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      '在您按下停止之前录音就已停止，因此没有保存音频。';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
@@ -3116,9 +3144,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => '暂停音频';
-
-  @override
-  String get a11y_splitWaveform => '分割波形。点击添加分割标记。拖动重新定位。捏合缩放。长按移除。';
 
   @override
   String get a11y_minimapScrubber => '音频概览。点击或拖动以跳转到某个位置。';

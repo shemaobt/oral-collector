@@ -9,6 +9,7 @@ import 'package:oral_collector/features/admin/data/providers.dart';
 import 'package:oral_collector/features/admin/domain/entities/admin_stats.dart';
 import 'package:oral_collector/features/admin/domain/repositories/admin_repository.dart';
 import 'package:oral_collector/features/admin/presentation/notifiers/admin_notifier.dart';
+import 'package:oral_collector/features/admin/presentation/notifiers/admin_state.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording.dart';
@@ -201,5 +202,41 @@ void main() {
         );
       },
     );
+
+    test('names each part that failed until a later fetch loads it, and says '
+        'nothing about genres', () async {
+      when(
+        () => repo.fetchStats(),
+      ).thenAnswer((_) async => const AdminStats(totalProjects: 7));
+      when(
+        () => repo.fetchAllProjects(),
+      ).thenAnswer((_) => Future<List<Project>>.error(Exception('down')));
+      when(
+        () => repo.fetchAllGenres(),
+      ).thenAnswer((_) => Future<List<Genre>>.error(Exception('down')));
+
+      final notifier = container.read(adminNotifierProvider.notifier);
+      await notifier.fetchAll();
+
+      var state = container.read(adminNotifierProvider);
+      expect(state.stats?.totalProjects, 7);
+      expect(state.failedParts, {AdminPart.projects});
+
+      when(() => repo.fetchAllProjects()).thenAnswer((_) async => []);
+      await notifier.fetchAll();
+
+      expect(container.read(adminNotifierProvider).failedParts, isEmpty);
+
+      when(
+        () => repo.fetchStats(),
+      ).thenAnswer((_) => Future<AdminStats>.error(Exception('down')));
+      when(
+        () => repo.fetchCleaningQueue(),
+      ).thenAnswer((_) => Future<List<Recording>>.error(Exception('down')));
+      await notifier.fetchAll();
+
+      state = container.read(adminNotifierProvider);
+      expect(state.failedParts, {AdminPart.stats, AdminPart.cleaningQueue});
+    });
   });
 }
