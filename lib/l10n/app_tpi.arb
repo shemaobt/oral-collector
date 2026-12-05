@@ -801,6 +801,8 @@
   "recording_seeKept": "Lukim Long seivim",
   "recording_nothingKept": "Nogat saun i stap.",
   "recording_recordAnew": "Rekodim gen",
+  "recording_micRefusedWeb": "Brausa i no larim yumi yusim maikrofon.",
+  "recording_micRefusedWebHint": "Larim maikrofon long lok klostu long adres.",
   "recording_finalizationFailedBody": "Mipela traim long kisim bek audio tasol i nogat ol hap.",
   "recording_finalizationFailedBodyPipeline": "Mipela i no inap pinisim wok long dispela rekoding. Em i stap long ol rekoding yu no bin sevim.",
   "recording_finalizationErrorBack": "Go bek",

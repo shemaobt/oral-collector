@@ -2768,6 +2768,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_recordAnew => 'फिर से रिकॉर्ड करें';
 
   @override
+  String get recording_micRefusedWeb =>
+      'ब्राउज़र ने माइक्रोफ़ोन इस्तेमाल नहीं करने दिया।';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'पते के पास बने ताले में माइक्रोफ़ोन की अनुमति दें।';
+
+  @override
   String get recording_finalizationFailedBody =>
       'हमने ऑडियो पुनर्प्राप्त करने का प्रयास किया लेकिन कोई खंड उपलब्ध नहीं था।';
 

@@ -801,6 +801,8 @@
   "recording_seeKept": "Voir À enregistrer",
   "recording_nothingKept": "Aucun audio n'a été conservé.",
   "recording_recordAnew": "Enregistrer à nouveau",
+  "recording_micRefusedWeb": "Le navigateur n’a pas permis d’utiliser le microphone.",
+  "recording_micRefusedWebHint": "Autorisez le microphone avec le cadenas à côté de l’adresse.",
   "recording_finalizationFailedBody": "Nous avons essayé de récupérer l'audio mais aucun segment n'était disponible.",
   "recording_finalizationFailedBodyPipeline": "Nous n'avons pas pu terminer le traitement de cet enregistrement. Il est conservé dans vos enregistrements non sauvegardés.",
   "recording_finalizationErrorBack": "Retour",

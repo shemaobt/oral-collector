@@ -801,6 +801,8 @@
   "recording_seeKept": "عرض «للحفظ»",
   "recording_nothingKept": "لم يُحفظ أي صوت.",
   "recording_recordAnew": "سجّل من جديد",
+  "recording_micRefusedWeb": "لم يسمح المتصفح باستخدام الميكروفون.",
+  "recording_micRefusedWebHint": "اسمح بالميكروفون من القفل بجانب العنوان.",
   "recording_finalizationFailedBody": "حاولنا استرداد الصوت لكن لم تكن هناك أجزاء متاحة.",
   "recording_finalizationFailedBodyPipeline": "لم نتمكن من إنهاء معالجة هذا التسجيل. إنه محفوظ ضمن تسجيلاتك غير المحفوظة.",
   "recording_finalizationErrorBack": "رجوع",

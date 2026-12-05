@@ -2755,6 +2755,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_recordAnew => 'Rekam lagi';
 
   @override
+  String get recording_micRefusedWeb =>
+      'Browser tidak mengizinkan penggunaan mikrofon.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Izinkan mikrofon lewat ikon gembok di samping alamat.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Kami mencoba memulihkan audio tetapi tidak ada segmen yang tersedia.';
 

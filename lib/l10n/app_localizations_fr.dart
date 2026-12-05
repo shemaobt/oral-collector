@@ -2816,6 +2816,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_recordAnew => 'Enregistrer à nouveau';
 
   @override
+  String get recording_micRefusedWeb =>
+      'Le navigateur n’a pas permis d’utiliser le microphone.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Autorisez le microphone avec le cadenas à côté de l’adresse.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Nous avons essayé de récupérer l\'audio mais aucun segment n\'était disponible.';
 

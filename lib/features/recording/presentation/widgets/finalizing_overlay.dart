@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
@@ -44,22 +45,38 @@ class FinalizingOverlay extends StatelessWidget {
       FinalizationErrorKind.noAudio ||
       FinalizationErrorKind.downloadFailed ||
       FinalizationErrorKind.storageUnavailable ||
-      FinalizationErrorKind.captureInterrupted => Semantics(
-        liveRegion: true,
-        child: _NothingKept(onRecordAgain: onDiscard),
+      FinalizationErrorKind.captureInterrupted => RecordingNotice(
+        sign: Sign.info,
+        text: l10n.recording_nothingKept,
+        actionLabel: l10n.recording_recordAnew,
+        actionSign: Sign.mic,
+        onAction: onDiscard,
       ),
     };
   }
 }
 
-class _NothingKept extends StatelessWidget {
-  const _NothingKept({required this.onRecordAgain});
+class RecordingNotice extends StatelessWidget {
+  const RecordingNotice({
+    super.key,
+    required this.sign,
+    required this.text,
+    this.hint,
+    required this.actionLabel,
+    required this.actionSign,
+    required this.onAction,
+  });
 
-  final VoidCallback onRecordAgain;
+  final Sign sign;
+  final String text;
+  final String? hint;
+  final String actionLabel;
+  final Sign actionSign;
+  final VoidCallback onAction;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(SpacingScale.s16),
@@ -70,24 +87,39 @@ class _NothingKept extends StatelessWidget {
             child: Column(
               spacing: 14,
               children: [
-                const AppDisc(
+                AppDisc(
                   size: DiscSize.notice,
                   tone: DiscTone.failed,
-                  child: BrushSign(Sign.info),
+                  child: BrushSign(sign),
                 ),
-                Text(
-                  l10n.recording_nothingKept,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(fontSize: 17),
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: Column(
+                    spacing: 14,
+                    children: [
+                      Text(
+                        text,
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyLarge?.copyWith(fontSize: 17),
+                      ),
+                      if (hint case final hint?)
+                        Text(
+                          hint,
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: AppColors.of(context).secondary,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
                 AppButton(
-                  label: l10n.recording_recordAnew,
-                  sign: Sign.mic,
+                  label: actionLabel,
+                  sign: actionSign,
                   tone: HandCutButtonTone.quietOnCard,
                   size: HandCutButtonSize.small,
-                  onPressed: onRecordAgain,
+                  onPressed: onAction,
                 ),
               ],
             ),
