@@ -1250,6 +1250,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get trim_webWaveHint => '파형을 클릭하면 거기서부터 들립니다. 나눔선을 끌어 위치를 바꾸세요.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return '$time에서 나누기';
+  }
+
+  @override
   String trim_divisionCount(int divisions, int parts) {
     String _temp0 = intl.Intl.pluralLogic(
       divisions,

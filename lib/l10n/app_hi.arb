@@ -376,6 +376,8 @@
   "trim_divisionDrag": "{time} पर विभाजन। बदलने के लिए खींचें",
   "trim_divideTitle": "कहाँ बाँटें?",
   "trim_divideHere": "यहाँ बाँटें · {time}",
+  "trim_webWaveHint": "वहाँ से सुनने के लिए तरंग पर क्लिक करें। विभाजन की जगह बदलने के लिए उसे खींचें।",
+  "trim_divideAtTime": "{time} पर बाँटें",
   "trim_divisionCount": "{divisions, plural, =1{1 विभाजन} other{{divisions} विभाजन}} · {parts, plural, =1{1 भाग} other{{parts} भाग}}",
   "trim_noDivision": "कोई विभाजन नहीं",
   "trim_undoLastDivision": "आख़िरी वाला वापस लें",

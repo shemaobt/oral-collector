@@ -1306,6 +1306,15 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get trim_webWaveHint =>
+      'Bofya wimbi kusikiliza kutoka hapo. Buruta mgawanyo kubadilisha mahali pake.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return 'Gawanya kwenye $time';
+  }
+
+  @override
   String trim_divisionCount(int divisions, int parts) {
     String _temp0 = intl.Intl.pluralLogic(
       divisions,
