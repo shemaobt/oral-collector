@@ -229,26 +229,33 @@ void main() {
     },
   );
 
-  test('a storyteller named by its local id is dropped even when the '
-      'storytellers refresh while the list is read', () async {
-    final storytellers = LocalStorytellerRepository(db);
-    await storytellers.insertLocal(
-      Storyteller(
-        id: 'stl-local',
-        projectId: 'proj-1',
-        name: 'Ana',
-        sex: StorytellerSex.female,
-        externalAcceptanceConfirmed: true,
-        createdAt: DateTime(2026, 1, 1),
-        createdByUserId: 'user-a',
-      ),
-    );
-    await storytellers.markUploaded('stl-local', 'srv-teller');
-    await seedRecording(storytellerId: 'stl-local');
-    beforeListAnswers = () => storytellers.upsertAll([], 'proj-1');
+  for (final refreshed in [false, true]) {
+    test(
+      'a storyteller named by its local id is dropped '
+      '(storytellers refreshed while the list is read: $refreshed)',
+      () async {
+        final storytellers = LocalStorytellerRepository(db);
+        await storytellers.insertLocal(
+          Storyteller(
+            id: 'stl-local',
+            projectId: 'proj-1',
+            name: 'Ana',
+            sex: StorytellerSex.female,
+            externalAcceptanceConfirmed: true,
+            createdAt: DateTime(2026, 1, 1),
+            createdByUserId: 'user-a',
+          ),
+        );
+        await storytellers.markUploaded('stl-local', 'srv-teller');
+        await seedRecording(storytellerId: 'stl-local');
+        if (refreshed) {
+          beforeListAnswers = () => storytellers.upsertAll([], 'proj-1');
+        }
 
-    expectSentWithNoStoryteller(await send());
-  });
+        expectSentWithNoStoryteller(await send());
+      },
+    );
+  }
 
   group('a list that cannot be read', () {
     void expectWaitingWithStoryteller(LocalRecording waiting) {
