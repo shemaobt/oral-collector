@@ -1916,7 +1916,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_cleaningNotLoaded => '클리닝 대기열을 불러오지 못했습니다. 아래로 당겨 다시 시도하세요.';
 
   @override
-  String get admin_totalProjects => '총 프로젝트';
+  String get admin_totalProjects => '프로젝트';
 
   @override
   String get admin_languages => '언어';
@@ -1925,10 +1925,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_recordings => '녹음';
 
   @override
-  String get admin_totalHours => '총 시간';
+  String get admin_totalHours => '총 녹음 시간';
 
   @override
-  String get admin_activeUsers => '활성 사용자';
+  String get admin_activeUsers => '활동 중인 사람';
 
   @override
   String get admin_projectName => '이름';
