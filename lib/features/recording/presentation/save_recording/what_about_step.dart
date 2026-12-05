@@ -30,24 +30,10 @@ class WhatAboutStep extends ConsumerStatefulWidget {
 }
 
 class _WhatAboutStepState extends ConsumerState<WhatAboutStep> {
-  late final _text = TextEditingController(
-    text: ref.read(saveRecordingProvider(widget.target)).description,
-  );
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final provider = saveRecordingProvider(widget.target);
-    ref.listen(provider.select((s) => s.description), (_, description) {
-      if (description != _text.text) _text.text = description;
-    });
-    final state = ref.watch(provider);
+    final state = ref.watch(saveRecordingProvider(widget.target));
     final missing = missingDescriptionGraphemes(state.description);
     final meta = Theme.of(
       context,
@@ -62,14 +48,7 @@ class _WhatAboutStepState extends ConsumerState<WhatAboutStep> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8,
         children: [
-          AppField(
-            controller: _text,
-            minLines: 5,
-            maxLines: 10,
-            keyboardType: TextInputType.multiline,
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: ref.read(provider.notifier).describe,
-          ),
+          DescriptionField(target: widget.target, minLines: 5),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Column(
@@ -91,6 +70,48 @@ class _WhatAboutStepState extends ConsumerState<WhatAboutStep> {
         label: l10n.common_save,
         onPressed: state.canSave ? widget.onSave : null,
       ),
+    );
+  }
+}
+
+class DescriptionField extends ConsumerStatefulWidget {
+  const DescriptionField({
+    super.key,
+    required this.target,
+    required this.minLines,
+  });
+
+  final SaveRecordingTarget target;
+  final int minLines;
+
+  @override
+  ConsumerState<DescriptionField> createState() => _DescriptionFieldState();
+}
+
+class _DescriptionFieldState extends ConsumerState<DescriptionField> {
+  late final _text = TextEditingController(
+    text: ref.read(saveRecordingProvider(widget.target)).description,
+  );
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = saveRecordingProvider(widget.target);
+    ref.listen(provider.select((s) => s.description), (_, description) {
+      if (description != _text.text) _text.text = description;
+    });
+    return AppField(
+      controller: _text,
+      minLines: widget.minLines,
+      maxLines: 10,
+      keyboardType: TextInputType.multiline,
+      textCapitalization: TextCapitalization.sentences,
+      onChanged: ref.read(provider.notifier).describe,
     );
   }
 }

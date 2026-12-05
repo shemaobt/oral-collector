@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
+import '../../../../core/errors/app_exception.dart' show ValidationException;
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/platform/file_source.dart';
 import '../../../../shared/utils/recording_description.dart';
@@ -65,7 +66,6 @@ class SaveRecordingNotifier
   bool _touched = false;
   String? _owner;
   String? _savedId;
-  DateTime? _sentAt;
 
   @override
   SaveRecordingState build(SaveRecordingTarget arg) {
@@ -132,7 +132,7 @@ class SaveRecordingNotifier
     final sessionId = result.sessionId;
     final (:title, :startedAt, :kept) = await recording(locale);
     final web = ref.read(isWebPlatformProvider);
-    final savedAt = web ? _sentAt ??= DateTime.now() : DateTime.now();
+    final savedAt = web ? startedAt : DateTime.now();
     final id =
         '${savedAt.millisecondsSinceEpoch}_${kUnclassifiedGenreId.hashCode}';
 
@@ -175,6 +175,9 @@ class SaveRecordingNotifier
 
   Future<LocalRecordingEntity> _send(LocalRecordingEntity recording) async {
     final bytes = await file_ops.readFileBytes(recording.localFilePath);
+    if (bytes.isEmpty) {
+      throw const ValidationException(field: 'audio', code: 'recording_empty');
+    }
     final serverId = await ref
         .read(directRecordingUploaderProvider)
         .upload(
@@ -197,6 +200,9 @@ class SaveRecordingNotifier
             recordedAt: recording.recordedAt,
           ),
         );
+    await ref
+        .read(localRecordingRepositoryProvider)
+        .deleteRecording(webShadowRecordingId(serverId));
     return recording.copyWith(
       serverId: serverId,
       uploadStatus: 'uploaded',
@@ -242,7 +248,7 @@ class SaveRecordingNotifier
     }
   }
 
-  Future<({String title, DateTime? startedAt, bool kept})> recording(
+  Future<({String title, DateTime startedAt, bool kept})> recording(
     String locale,
   ) async {
     final projectId = ref.read(projectNotifierProvider).activeProject?.id ?? '';
@@ -258,7 +264,10 @@ class SaveRecordingNotifier
       title: defaultRecordingTitle(
         locale: locale,
         now: startedAt,
-        existing: existing.map((r) => r.title),
+        existing: [
+          for (final r in existing)
+            if (r.localFilePath != arg.filePath) r.title,
+        ],
       ),
       startedAt: startedAt,
       kept: session?.status == 'crashed',

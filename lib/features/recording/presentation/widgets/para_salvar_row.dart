@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -57,17 +56,11 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
   }
 
   String _when(AppLocalizations l10n, String locale) {
-    final started = widget.session.startedAt;
-    final now = DateTime.now();
-    final day = DateTime(started.year, started.month, started.day);
-    final dayWord = day == DateTime(now.year, now.month, now.day)
-        ? l10n.when_today
-        : day == DateTime(now.year, now.month, now.day - 1)
-        ? l10n.when_yesterday
-        : intl.DateFormat.MMMd(locale).format(started);
-    final when = l10n.paraSalvar_when(
-      dayWord,
-      intl.DateFormat.Hm(locale).format(started),
+    final when = formatDayWordAndClock(
+      widget.session.startedAt,
+      now: DateTime.now(),
+      locale: locale,
+      l10n: l10n,
     );
     return widget.mostRecent ? '$when · ${l10n.paraSalvar_mostRecent}' : when;
   }
