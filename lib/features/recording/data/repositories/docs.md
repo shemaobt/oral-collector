@@ -295,6 +295,12 @@ Path: @/lib/features/recording/data/repositories
   reject every ordinary split. The predicate is the shared
   `secondaryEqualsPrimary(...)` in
   [../../domain/entities/classification.dart](../../domain/entities/classification.dart).
+  Every child is a part (ENG-3189): it keeps the parent's title and records
+  `splitFromId` (the parent's `serverId`, else its local id), `splitIndex` and
+  `splitSegmentCount`, which the sync engine sends on create so the server
+  leaves it out of its one-title-per-project rule. `insertRecordingFromEdit`
+  («Salvar como nova») shares the insert but writes no lineage: its row is not
+  a part.
   The child-insert loop and the collision
   check live in the private helpers `_insertSplitChildren` and
   `_assertNoSecondaryCollision`, which likewise take the entity `parent`. The
