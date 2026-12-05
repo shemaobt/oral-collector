@@ -653,9 +653,8 @@ Path: @/lib/features/recording/presentation
   ([./widgets/trim_waveform.dart](widgets/trim_waveform.dart),
   [./widgets/trim_waveform_panel.dart](widgets/trim_waveform_panel.dart))
   take a `totalDuration` parameter — fed from `TrimEditorState.totalDuration`
-  in `trim_editor_screen.dart` — purely to convert the floor into fraction
-  space at the point of use; the panel's existing `*Label` fields are
-  pre-formatted strings and cannot serve this. The consumers are
+  in `trim_editor_screen.dart` — to convert the floor into fraction
+  space at the point of use. The consumers are
   `TrimWaveform._addSplitAt`/`_moveSplit` (create/drag a marker). Dragging a handle guards against the floor varying with
   `totalDuration`: on a recording shorter than two floors there is no legal
   position at all, so the handle holds still instead of letting `clamp` throw
@@ -672,18 +671,8 @@ Path: @/lib/features/recording/presentation
   segments createable, which is also why the native export path
   ([../data/docs.md](../data/docs.md)) had to stop assuming every save
   without a gain change can stream-copy — see that doc's exporter bullet.
-- **A second, untouched floor still blocks a short cut next to an existing
-  marker.** The handle hit-test radius (`_handleRadius` 12 + `_handleHitSlop`
-  24 = 36 logical px in `TrimWaveform._hitTestMarker`) is checked before a
-  long-press is treated as "create a split" — a long-press inside that
-  radius of an existing marker removes it instead of adding a new one. In
-  pixels-per-second terms (width ÷ duration), half a second is under 2 px
-  on a 3-minute recording, so the two handles would be visually stacked
-  anyway; the wave has no zoom, so a short cut next to a marker is not
-  reachable by finger. This floor was
-  deliberately left alone by ENG-66: shrinking the hit-slop would make the
-  long-press-to-remove gesture harder to land, trading one usability problem
-  for another, and belongs to its own slice.
+- **A long-press within a division's 22 wide area removes it** instead of
+  adding another; «Ver de perto» spreads close divisions apart.
 - **The trim loader distinguishes a failed load from a missing recording
   (ENG-140 F21).** Resolving a server-only recording (now in
   `TrimEditorNotifier.load` →
