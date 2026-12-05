@@ -3176,6 +3176,36 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get invite_sendFailed => 'I no inap salim singaut';
 
   @override
+  String get invite_nameOrEmail => 'Nem o imel';
+
+  @override
+  String get invite_atLeastTwo => 'Raitim 2 leta o moa.';
+
+  @override
+  String get invite_nobodyFound =>
+      'I no gat man o meri wantaim dispela nem i gat akaun long app.';
+
+  @override
+  String get invite_who => 'Husat';
+
+  @override
+  String get invite_change => 'Senisim';
+
+  @override
+  String get invite_joinsAs => 'Bai kam insait olsem';
+
+  @override
+  String get invite_managerCan =>
+      'Maneja tu inap singautim, rausim man long tim na senisim projek.';
+
+  @override
+  String get invite_failed => 'I no inap singautim. Traim gen.';
+
+  @override
+  String get invite_onlyAccounts =>
+      'Ol man i gat akaun long app pinis tasol bai kamap. Raitim 2 leta o moa.';
+
+  @override
   String get recording_recoveryInProgress => 'Wok long kamap bek…';
 
   @override

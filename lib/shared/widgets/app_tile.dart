@@ -9,6 +9,7 @@ class AppTile extends StatelessWidget {
     required this.child,
     this.padding = defaultPadding,
     this.radius = 22,
+    this.outlined = false,
   });
 
   static const defaultPadding = EdgeInsets.symmetric(
@@ -19,12 +20,17 @@ class AppTile extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.of(context).card,
+        color: colors.card,
+        border: outlined
+            ? Border.all(color: colors.foreground, width: 2)
+            : null,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: ShadowTints.of(context).edge,
       ),

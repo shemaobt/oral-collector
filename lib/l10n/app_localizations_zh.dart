@@ -3051,6 +3051,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invite_sendFailed => '邀请发送失败';
 
   @override
+  String get invite_nameOrEmail => '姓名或电子邮件';
+
+  @override
+  String get invite_atLeastTwo => '请至少输入 2 个字。';
+
+  @override
+  String get invite_nobodyFound => '应用中没有叫这个名字的账户。';
+
+  @override
+  String get invite_who => '邀请对象';
+
+  @override
+  String get invite_change => '更换';
+
+  @override
+  String get invite_joinsAs => '加入身份';
+
+  @override
+  String get invite_managerCan => '管理员还可以邀请成员、将人移出团队并编辑项目。';
+
+  @override
+  String get invite_failed => '无法邀请。请重试。';
+
+  @override
+  String get invite_onlyAccounts => '这里只显示已有应用账户的人。请至少输入 2 个字。';
+
+  @override
   String get recording_recoveryInProgress => '正在恢复…';
 
   @override
