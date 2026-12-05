@@ -18,7 +18,8 @@ class FileImportEntry {
     this.storyteller,
     String? initialTitle,
     String? initialDescription,
-  }) : titleController = TextEditingController(text: initialTitle ?? ''),
+  }) : recordedAt = DateTime.now(),
+       titleController = TextEditingController(text: initialTitle ?? ''),
        descriptionController = TextEditingController(
          text: initialDescription ?? '',
        );
@@ -30,6 +31,7 @@ class FileImportEntry {
   final String format;
   final double durationSeconds;
   final FileSource? source;
+  final DateTime recordedAt;
 
   String? genreId;
   String? subcategoryId;
