@@ -77,8 +77,8 @@ Path: @/lib/features/project/data
   `Exception`. All differ from the cache above, which drops the whole snapshot
   on any bad record. The repositories do not cache; caching is the notifier's
   decision after a successful fetch.
-- The three writes the project sheets lock on (add a language, create and update
-  a project) give the answer 30 s; past it they throw the typed
+- The four writes a sheet locks on (add a language, create and update a project,
+  invite) give the answer 30 s; past it they throw the typed
   `TimeoutException`. The server may still have applied the write.
 - The mutation/stats surface is **typed at the repository boundary** (ENG-94):
   `updateProject`/`createProject` take a `ProjectUpdate`

@@ -7,11 +7,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_notice.dart';
-import '../../../shared/widgets/invite_dialog.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/updating_line.dart';
@@ -27,6 +25,7 @@ import 'notifiers/member_notifier.dart';
 import 'notifiers/project_notifier.dart';
 import 'open_with_project_active.dart';
 import 'widgets/edit_project_sheet.dart';
+import 'widgets/invite_sheet.dart';
 import 'widgets/member_list.dart';
 import 'widgets/project_doors.dart';
 import 'widgets/project_numbers.dart';
@@ -136,11 +135,8 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     unawaited(list.clearAllFilters(clearSearch: true));
   }
 
-  Future<void> _showInviteDialog() async {
-    final result = await showAppDialog<bool>(
-      context: context,
-      builder: (_) => InviteDialog(projectId: widget.projectId),
-    );
+  Future<void> _invite() async {
+    final result = await showInviteSheet(context, projectId: widget.projectId);
 
     if (result == true && mounted) {
       showQuickNotice(
@@ -272,7 +268,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
                       MemberList(
                         projectId: widget.projectId,
                         canManage: isManager,
-                        onInvite: _showInviteDialog,
+                        onInvite: _invite,
                       ),
                     ],
                   ],
