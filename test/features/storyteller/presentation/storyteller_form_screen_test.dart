@@ -18,6 +18,7 @@ import 'package:oral_collector/features/home/presentation/notifiers/home_state.d
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
@@ -395,6 +396,11 @@ void main() {
     await settle(tester);
     expect(find.byType(StorytellersListScreen), findsOneWidget);
     expect(find.byType(StorytellerFormScreen), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
   });
 
   for (final (count, said) in [
