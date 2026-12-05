@@ -8,6 +8,7 @@ enum AppRowKind {
   setting(height: 40, leadWidth: 28, pad: 9),
   compact(height: 38, leadWidth: 28, pad: 8),
   choice(height: 40, leadWidth: 28, pad: 8, detailGap: 2, detailLines: 2),
+  door(height: 40, leadWidth: 28, pad: 9, detailGap: 1, titleLines: 2),
   status(
     height: 40,
     leadWidth: 28,

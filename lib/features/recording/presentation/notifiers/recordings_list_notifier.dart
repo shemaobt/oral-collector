@@ -930,6 +930,17 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     if (refresh) await fetchRecordings();
   }
 
+  Future<void> showOnlyStoryteller(String storytellerId) {
+    state = state.copyWith(searchQuery: '', view: RecordingsView.all);
+    return applyFilter((
+      genreId: null,
+      subcategoryId: null,
+      storytellerId: storytellerId,
+      userId: null,
+      onlyNeedsCleaning: false,
+    ));
+  }
+
   Future<void> setUserFilter(String? userId) async {
     if (userId == null) {
       state = state.copyWith(clearUserId: true);
