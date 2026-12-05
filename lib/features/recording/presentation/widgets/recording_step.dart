@@ -297,6 +297,12 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     await notifier.cancelPendingResume();
   }
 
+  void _recordAgain(RecordingSessionNotifier notifier) {
+    notifier.dismissFinalizationError();
+    if (!ref.read(isWebPlatformProvider)) return;
+    _startOnce();
+  }
+
   void _onAutoStopped(RecordingState? prev, RecordingState next) {
     final result = next.autoStoppedResult;
     if (result == null) return;
@@ -346,7 +352,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
             child: hasError
                 ? FinalizingOverlay(
                     errorKind: recState.finalizationErrorKind!,
-                    onDiscard: notifier.dismissFinalizationError,
+                    onDiscard: () => _recordAgain(notifier),
                     onSeeKept: () {
                       notifier.dismissFinalizationError();
                       unawaited(ParaSalvarSheet.show(context));

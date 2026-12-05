@@ -2755,24 +2755,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_recordAnew => 'Rekam lagi';
 
   @override
-  String get recording_finalizationFailed =>
-      'Tidak dapat menyimpan rekaman ini';
-
-  @override
   String get recording_finalizationFailedBody =>
       'Kami mencoba memulihkan audio tetapi tidak ada segmen yang tersedia.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'Tidak ada audio yang kembali dari perekam.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'Audio terekam, tetapi tidak dapat dibaca kembali.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'Perekaman berhenti sebelum Anda menekan berhenti, jadi tidak ada audio yang disimpan.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>

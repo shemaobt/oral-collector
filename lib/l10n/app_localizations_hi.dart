@@ -2768,24 +2768,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_recordAnew => 'फिर से रिकॉर्ड करें';
 
   @override
-  String get recording_finalizationFailed =>
-      'इस रिकॉर्डिंग को सहेजा नहीं जा सका';
-
-  @override
   String get recording_finalizationFailedBody =>
       'हमने ऑडियो पुनर्प्राप्त करने का प्रयास किया लेकिन कोई खंड उपलब्ध नहीं था।';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'रिकॉर्डर से कोई ऑडियो नहीं आया।';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'ऑडियो रिकॉर्ड हुआ, लेकिन उसे दोबारा पढ़ा नहीं जा सका।';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'आपके रोकने से पहले ही रिकॉर्डिंग रुक गई, इसलिए कोई ऑडियो सहेजा नहीं गया।';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>

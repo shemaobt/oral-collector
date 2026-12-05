@@ -48,6 +48,31 @@ class _MutableRecordingSessionNotifier extends RecordingSessionNotifier {
   }
 }
 
+class _RestartableNotifier extends _MutableRecordingSessionNotifier {
+  _RestartableNotifier(super.initial);
+
+  @override
+  Future<StorageCheck<PreStartSeverity>> checkStorageBeforeStart() async =>
+      const StorageCheck(
+        severity: PreStartSeverity.ok,
+        freeBytes: 1 << 40,
+        estimatedSeconds: 1 << 20,
+      );
+
+  @override
+  Future<bool> startRecording(
+    String genreId,
+    String subcategoryId, {
+    String? projectId,
+    String? genreName,
+    String? subcategoryName,
+    bool Function()? stillWanted,
+  }) async {
+    state = const RecordingState(isRecording: true);
+    return true;
+  }
+}
+
 class _DegradedStopNotifier extends _MutableRecordingSessionNotifier {
   _DegradedStopNotifier(super.initial);
 
@@ -283,11 +308,13 @@ Widget _wrap({
   required RecordingState state,
   _MutableRecordingSessionNotifier? notifier,
   ValueChanged<RecordingResult>? onComplete,
+  bool onWeb = false,
 }) {
   final notif = notifier ?? _MutableRecordingSessionNotifier(state);
   return ProviderScope(
     overrides: [
       recordingSessionNotifierProvider.overrideWith(() => notif),
+      isWebPlatformProvider.overrideWithValue(onWeb),
       inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
     ],
     child: MaterialApp(
@@ -316,6 +343,22 @@ void main() {
   });
 
   group('a save that fails', _failedSaves);
+
+  testWidgets('in the browser «Record again» starts recording', (tester) async {
+    const failed = RecordingState(
+      finalizationErrorKind: FinalizationErrorKind.captureInterrupted,
+    );
+    await tester.pumpWidget(
+      _wrap(state: failed, notifier: _RestartableNotifier(failed), onWeb: true),
+    );
+
+    await tester.tap(find.text('Record again'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Pause'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('a tablet 1280 wide keeps the phone recording screen with '
       '«Minimize»', (tester) async {
