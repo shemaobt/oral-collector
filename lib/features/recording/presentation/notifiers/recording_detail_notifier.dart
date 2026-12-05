@@ -330,7 +330,7 @@ class RecordingDetailNotifier
       if (_disposed) return RecordingMutationResult.success;
       serverFlags = write.reviewFlags;
       localOnly = write.status == _ServerWrite.unreachable;
-      if (localOnly && await _isServerOnly()) {
+      if (localOnly && await _isServerOnly(recording.id)) {
         return RecordingMutationResult.failed;
       }
     }
@@ -366,7 +366,7 @@ class RecordingDetailNotifier
   }) async {
     final isOnline = ref.read(syncNotifierProvider).isOnline;
     final localRepo = kIsWeb ? null : _localRepo;
-    final serverOnly = await _isServerOnly();
+    final serverOnly = await _isServerOnly(recording.id);
 
     final titleChanged = _changed(
       PendingMetadataField.title,
@@ -387,7 +387,7 @@ class RecordingDetailNotifier
     if (titleChanged) {
       try {
         final titleResult = await saveRecordingTitle(
-          recordingId: arg,
+          recordingId: recording.id,
           currentTitle: null,
           serverId: recording.serverId,
           newTitle: title,
@@ -412,13 +412,11 @@ class RecordingDetailNotifier
           // for one that never needed it (no server copy). Settling either way
           // is right: the second is a no-op on a row that owes nothing, and it
           // is what clears a title owed from an earlier offline rename.
-          await _settleOutbox(arg, const {
+          await _settleOutbox(recording.id, const {
             PendingMetadataField.title,
           }, owed: titleResult == SaveTitleResult.savedLocallyOnly);
           if (_disposed) return saved();
-          ref
-              .read(recordingsListNotifierProvider.notifier)
-              .patchRecordingTitle(arg, title);
+          _showTitle(title);
         }
       } on ForbiddenException {
         return RecordingMutationResult.forbidden;
@@ -443,7 +441,7 @@ class RecordingDetailNotifier
     if (descriptionChanged) {
       try {
         final descriptionResult = await saveRecordingDescription(
-          recordingId: arg,
+          recordingId: recording.id,
           serverId: recording.serverId,
           description: description,
           isWeb: kIsWeb,
@@ -463,7 +461,7 @@ class RecordingDetailNotifier
           return RecordingMutationResult.failed;
         }
         if (_disposed) return saved();
-        await _settleOutbox(arg, const {
+        await _settleOutbox(recording.id, const {
           PendingMetadataField.description,
         }, owed: descriptionLocalOnly);
         if (_disposed) return saved();
@@ -477,7 +475,7 @@ class RecordingDetailNotifier
     );
     if (_disposed) return saved();
 
-    final owed = await _sendOwedDetails();
+    final owed = await _sendOwedDetails(recording.id);
     if (_disposed) return saved();
     if (titleChanged || descriptionChanged || owed != null) {
       await load();
@@ -498,8 +496,15 @@ class RecordingDetailNotifier
     return changed;
   }
 
-  Future<bool> _isServerOnly() async =>
-      !kIsWeb && await _localRepo.getRecordingById(arg) == null;
+  Future<bool> _isServerOnly(String id) async =>
+      !kIsWeb && await _localRepo.getRecordingById(id) == null;
+
+  void _showTitle(String title) {
+    ref
+        .read(recordingsListNotifierProvider.notifier)
+        .patchRecordingTitle(arg, title);
+    state = state.copyWith(recording: state.recording?.copyWith(title: title));
+  }
 
   Future<RecordingMutationResult> _requeueUnparked(
     LocalRecordingEntity recording,
@@ -525,18 +530,18 @@ class RecordingDetailNotifier
     RecordingMutationResult b,
   ) => a.index >= b.index ? a : b;
 
-  Future<RecordingMutationResult?> _sendOwedDetails() async {
+  Future<RecordingMutationResult?> _sendOwedDetails(String id) async {
     if (kIsWeb) return null;
-    final before = await _localRepo.getRecordingById(arg);
+    final before = await _localRepo.getRecordingById(id);
     final serverId = before?.serverId;
     if (before == null || serverId == null) return null;
     final owed = decodePendingMetadataFields(before.pendingMetadataJson);
     if (owed.isEmpty) return null;
-    await _settleOutbox(arg, owed, owed: true);
+    await _settleOutbox(id, owed, owed: true);
     if (!ref.read(syncNotifierProvider).isOnline) {
       return RecordingMutationResult.savedLocallyOnly;
     }
-    final row = (await _localRepo.getRecordingById(arg))!;
+    final row = (await _localRepo.getRecordingById(id))!;
     try {
       final outcome = await _apiRepo.updateRecording(
         serverId,
@@ -544,26 +549,26 @@ class RecordingDetailNotifier
       );
       if (_disposed) return null;
       if (!outcome.success) {
-        await _parkOwed(MetadataSyncStatus.failedExhausted);
+        await _parkOwed(id, MetadataSyncStatus.failedExhausted);
         return RecordingMutationResult.failed;
       }
       await _localRepo.clearPushedMetadataFields(
-        arg,
+        id,
         owed.difference({PendingMetadataField.audio}),
         row,
       );
-      await _storeReviewFlags(arg, outcome.reviewFlags);
+      await _storeReviewFlags(id, outcome.reviewFlags);
     } on ForbiddenException {
-      await _parkOwed(MetadataSyncStatus.failedForbidden);
+      await _parkOwed(id, MetadataSyncStatus.failedForbidden);
       return RecordingMutationResult.forbidden;
     } on ConflictException {
-      await _parkOwed(MetadataSyncStatus.failedConflict);
+      await _parkOwed(id, MetadataSyncStatus.failedConflict);
       return RecordingMutationResult.titleConflict;
     } on UnauthorizedException {
       return RecordingMutationResult.savedLocallyOnly;
     } on AppException catch (e) {
       if (e.retryable) return RecordingMutationResult.savedLocallyOnly;
-      await _parkOwed(MetadataSyncStatus.failedExhausted);
+      await _parkOwed(id, MetadataSyncStatus.failedExhausted);
       return RecordingMutationResult.failed;
     } on Exception {
       return RecordingMutationResult.savedLocallyOnly;
@@ -571,8 +576,8 @@ class RecordingDetailNotifier
     return RecordingMutationResult.success;
   }
 
-  Future<void> _parkOwed(String status) =>
-      _localRepo.markMetadataSyncTerminal(arg, status: status);
+  Future<void> _parkOwed(String id, String status) =>
+      _localRepo.markMetadataSyncTerminal(id, status: status);
 
   /// Sends a metadata write to the server, classifying the outcome instead of
   /// collapsing every failure into one (ENG-399).
