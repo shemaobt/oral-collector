@@ -341,4 +341,48 @@ void main() {
     expect(find.text(l10n.common_save), findsNothing);
     await unmount(tester);
   });
+
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel(l10n.common_moreActions));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('whoever may edit finds the five actions under ⋮', (
+    tester,
+  ) async {
+    await pumpLoaded(tester);
+
+    await openMenu(tester);
+
+    for (final word in [
+      l10n.classify_action,
+      l10n.recording_menuDownloadAudio,
+      l10n.recording_menuReplaceAudio,
+      l10n.recording_menuMarkCleaning,
+      l10n.common_delete,
+    ]) {
+      expect(find.text(word), findsOneWidget);
+    }
+    await unmount(tester);
+  });
+
+  testWidgets('whoever may not edit finds only «Baixar o áudio» under ⋮', (
+    tester,
+  ) async {
+    await pumpLoaded(tester, as: 'someone-else');
+
+    await openMenu(tester);
+
+    expect(find.text(l10n.recording_menuDownloadAudio), findsOneWidget);
+    for (final word in [
+      l10n.classify_action,
+      l10n.recording_menuReplaceAudio,
+      l10n.recording_menuMarkCleaning,
+      l10n.common_delete,
+    ]) {
+      expect(find.text(word), findsNothing);
+    }
+    await unmount(tester);
+  });
 }

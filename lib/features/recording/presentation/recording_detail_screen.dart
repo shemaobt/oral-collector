@@ -482,16 +482,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     if (recording == null) return;
 
     final l10n = AppLocalizations.of(context);
-
-    if (kIsWeb) {
-      showQuickNotice(
-        context,
-        l10n.recording_replaceNotAvailableWeb,
-        tone: QuickNoticeTone.failed,
-      );
-      return;
-    }
-
     final fresh = recording;
     final wasUploaded =
         fresh.uploadStatus == 'uploaded' || fresh.uploadStatus == 'verified';
@@ -738,7 +728,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(recordingDetailProvider(widget.recordingId));
 
-    final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
 
     if (state.isLoading) {
@@ -801,22 +790,18 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         localizedRegisterName(l10n, secondaryRegister),
     ].join(' · ');
 
-    final menuButton = _canEditRecording
-        ? RecordingActionMenu(
-            colors: colors,
-            isUnclassified: isUnclassified,
-            isFlaggedForCleaning:
-                recording.cleaningStatus != 'none' &&
-                recording.cleaningStatus != 'cleaned',
-            onToggleCleaning: _toggleCleaningStatus,
-            onTrim: _handleTrim,
-            onExport: _handleExportAudio,
-            onReplace: _handleReplaceAudio,
-            onMove: _moveCategory,
-            onClassify: _classifyRecording,
-            onDelete: _deleteRecording,
-          )
-        : null;
+    final menuButton = RecordingActionMenu(
+      canEdit: _canEditRecording,
+      canReplace: !kIsWeb,
+      isFlaggedForCleaning:
+          recording.cleaningStatus != 'none' &&
+          recording.cleaningStatus != 'cleaned',
+      onClassify: isUnclassified ? _classifyRecording : _moveCategory,
+      onDownload: _handleExportAudio,
+      onReplace: _handleReplaceAudio,
+      onToggleCleaning: _toggleCleaningStatus,
+      onDelete: _deleteRecording,
+    );
 
     return Scaffold(
       body: SafeArea(
