@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/recording_description.dart';
@@ -8,6 +12,8 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/section_header.dart';
+import '../../data/services/audio_probe.dart';
+import '../notifiers/recording_player_notifier.dart';
 import '../widgets/recording_player_controls.dart';
 import 'save_recording_notifier.dart';
 import 'what_about_step.dart';
@@ -90,7 +96,7 @@ class SaveRecordingWebPage extends ConsumerWidget {
                   spacing: 18,
                   children: [
                     SectionHeader(title: l10n.saveForm_theRecording),
-                    RecordingPlayerControls(recordingId: target.filePath),
+                    _WebPlayer(target: target),
                     Text(
                       l10n.saveForm_recordedWhen(recordedWhen),
                       style: text.bodySmall?.copyWith(color: secondary),
@@ -130,4 +136,47 @@ class SaveRecordingWebPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _WebPlayer extends ConsumerStatefulWidget {
+  const _WebPlayer({required this.target});
+
+  final SaveRecordingTarget target;
+
+  @override
+  ConsumerState<_WebPlayer> createState() => _WebPlayerState();
+}
+
+class _WebPlayerState extends ConsumerState<_WebPlayer> {
+  String? _url;
+
+  String get _key => widget.target.filePath;
+
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb) unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final player = ref.read(recordingPlayerProvider(_key).notifier);
+    final bytes = await file_ops.readFileBytes(_key);
+    if (!mounted || bytes.isEmpty) return;
+    final url = _url = createPlayableBlobUrl(
+      bytes,
+      widget.target.format == 'webm' ? 'audio/webm' : 'audio/mp4',
+    );
+    await player.load(url: url);
+  }
+
+  @override
+  void dispose() {
+    final url = _url;
+    if (url != null) revokePlayableBlobUrl(url);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      RecordingPlayerControls(recordingId: _key);
 }
