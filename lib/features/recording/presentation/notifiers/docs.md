@@ -303,9 +303,9 @@ Path: @/lib/features/recording/presentation/notifiers
     division or a stretch's edge lands on it; an end never takes a division
     away: one on or outside the ends does not count, in `countedSplits` or
     `divisionParts`, and counts again when the end comes back),
-    `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `clearAllSplits`
-    (marks and excluded segments; excluded ranges stay) and
-    `restoreAllExcluded` (excluded segments and ranges), and `bringBack`
+    `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `joinAll` (the web's
+    «Juntar tudo de novo»: no division, nothing taken out, no part
+    classification), and `bringBack`
     (one merged stretch of `takenOut`). `keptShown` and `shownLength` add up
     the times cut to the second, as shown; the save keeps the exact times.
   - **Parts and stretches are different things.** `divisionParts` gives the
