@@ -137,6 +137,7 @@ class _SyncSpy {
   int resetAndRetryCalls = 0;
   String? storytellerWhenRetried;
   String? descriptionWhenRetried;
+  String? statusAfterRetry;
 }
 
 class _SyncNotifier extends SyncNotifier {
@@ -158,6 +159,12 @@ class _SyncNotifier extends SyncNotifier {
     _spy.storytellerWhenRetried = row?.storytellerId;
     _spy.descriptionWhenRetried = row?.description;
     await repo.resetRetryCount(id);
+    if (_spy.statusAfterRetry case final status?) {
+      await repo.updateRecording(
+        id,
+        LocalRecordingsCompanion(uploadStatus: Value(status)),
+      );
+    }
   }
 }
 
@@ -1938,5 +1945,171 @@ void main() {
       );
       expect(spy.resetAndRetryCalls, 1);
     });
+  });
+
+  for (final (after, answer) in [
+    ('failed_conflict', RecordingMutationResult.titleConflict),
+    ('uploaded', RecordingMutationResult.success),
+    ('failed', RecordingMutationResult.success),
+  ]) {
+    test('a never-sent recording renamed after a taken name, sent back as '
+        '$after, answers ${answer.name}', () async {
+      final recording = await seed(uploadStatus: 'failed_conflict');
+      final spy = _SyncSpy()..statusAfterRetry = after;
+      final c = makeContainer(isOnline: true, syncSpy: spy);
+
+      final result = await notifierOf(
+        c,
+      ).saveDetails(recording, title: 'Also Taken', description: 'initial');
+
+      expect(result, answer);
+      expect((await repo.getRecordingById(recordingId))!.title, 'Also Taken');
+    });
+  }
+
+  test('saving the name already refused, not retyped, saves the rest and sends '
+      'nothing', () async {
+    final recording = await seed(uploadStatus: 'failed_conflict');
+    final spy = _SyncSpy()..statusAfterRetry = 'failed_conflict';
+    final c = makeContainer(isOnline: true, syncSpy: spy);
+
+    final result = await notifierOf(
+      c,
+    ).saveDetails(recording, title: 'Story', description: 'a new note');
+
+    expect(result, RecordingMutationResult.success);
+    expect(
+      (await repo.getRecordingById(recordingId))!.description,
+      'a new note',
+    );
+    expect(spy.resetAndRetryCalls, 0);
+  });
+
+  test('typing the refused name back writes it and sends it again', () async {
+    final recording = await seed(uploadStatus: 'failed_conflict');
+    final spy = _SyncSpy()..statusAfterRetry = 'failed_conflict';
+    final c = makeContainer(isOnline: true, syncSpy: spy);
+    final tried = <PendingMetadataField>{};
+    Future<RecordingMutationResult> rename(String title) =>
+        notifierOf(c).saveDetails(
+          recording,
+          title: title,
+          description: 'initial',
+          tried: tried,
+        );
+    await rename('Also Taken');
+
+    final result = await rename('Story');
+
+    expect(result, RecordingMutationResult.titleConflict);
+    expect((await repo.getRecordingById(recordingId))!.title, 'Story');
+    expect(spy.resetAndRetryCalls, 2);
+  });
+
+  test(
+    'typing the old description back after a rejected one sends it',
+    () async {
+      final recording = await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+      final api = _FakeApiRepo(updateResult: false);
+      final c = makeContainer(isOnline: true, api: api);
+      final tried = <PendingMetadataField>{};
+      Future<RecordingMutationResult> describe(String description) =>
+          notifierOf(c).saveDetails(
+            recording,
+            title: 'Story',
+            description: description,
+            tried: tried,
+          );
+      await describe('a new note');
+      api.updateResult = true;
+
+      final result = await describe('initial');
+
+      expect(result, RecordingMutationResult.success);
+      expect(api.lastUpdate['description'], 'initial');
+      expect(
+        (await repo.getRecordingById(recordingId))!.description,
+        'initial',
+      );
+    },
+  );
+
+  test(
+    'a name the queue changed under the sheet is not written back',
+    () async {
+      await seed();
+      await repo.updateRecording(
+        recordingId,
+        const LocalRecordingsCompanion(automaticTitle: Value('Story')),
+      );
+      final opened = localRecordingToEntity(
+        (await repo.getRecordingById(recordingId))!,
+      );
+      await repo.renameAutomaticTitle(recordingId, 'Story 2');
+      final c = makeContainer();
+
+      await notifierOf(
+        c,
+      ).saveDetails(opened, title: 'Story', description: 'a new note');
+
+      expect((await repo.getRecordingById(recordingId))!.title, 'Story 2');
+    },
+  );
+
+  group('a recording only on the server, with the server out of reach', () {
+    final server = ServerRecording(
+      id: 'srv-1',
+      projectId: 'proj',
+      genreId: 'genre-1',
+      title: 'Story',
+      description: 'initial',
+      durationSeconds: 30,
+      fileSizeBytes: 1000,
+      format: 'm4a',
+      gcsUrl: 'https://gcs/in.m4a',
+      uploadStatus: 'uploaded',
+      cleaningStatus: 'none',
+      userId: 'u1',
+      recordedAt: DateTime.utc(2026, 5, 1),
+    );
+    final ana = Storyteller(
+      id: 'st-9',
+      projectId: 'proj',
+      name: 'Ana',
+      sex: StorytellerSex.female,
+      externalAcceptanceConfirmed: false,
+      createdAt: DateTime.utc(2026, 1, 1),
+    );
+
+    for (final (name, title, description, storyteller) in [
+      ('name', 'A New Title', 'initial', null),
+      ('description', 'Story', 'a new note', null),
+      ('storyteller', 'Story', 'initial', ana),
+    ]) {
+      test('a new $name fails, and the page keeps the recording', () async {
+        final api = _FakeApiRepo(getRecordingResult: server);
+        final list = _ListSpy();
+        final c = makeContainer(isOnline: true, api: api, listSpy: list);
+        addTearDown(
+          c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+        );
+        await notifierOf(c).load();
+        api
+          ..updateError = const NetworkException()
+          ..getRecordingResult = null
+          ..getRecordingError = const NetworkException();
+
+        final result = await notifierOf(c).saveDetails(
+          stateOf(c).recording!,
+          title: title,
+          description: description,
+          storyteller: storyteller,
+        );
+
+        expect(result, RecordingMutationResult.failed);
+        expect(stateOf(c).recording?.title, 'Story');
+        expect(list.patchedTitle, isNull);
+      });
+    }
   });
 }
