@@ -601,6 +601,17 @@
       }
     }
   },
+  "trim_keptOfTotal": "Keeps {kept} of {total}",
+  "@trim_keptOfTotal": {
+    "placeholders": {
+      "kept": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "trim_cutEnd": "End {time}",
   "@trim_cutEnd": {
     "placeholders": {

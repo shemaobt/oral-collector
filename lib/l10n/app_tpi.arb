@@ -355,6 +355,7 @@
   "trim_lookCloserGroup": "Lukim wev klostu",
   "trim_cutStart": "Stat {time}",
   "trim_cutKeeps": "I stap {time}",
+  "trim_keptOfTotal": "I stap {kept} long {total}",
   "trim_cutEnd": "Pinis {time}",
   "trim_cutEndsHint": "Pulim ol raun samting long rausim stat o pinis.",
   "trim_cutStartDisc": "Stat: pulim long rausim stat",

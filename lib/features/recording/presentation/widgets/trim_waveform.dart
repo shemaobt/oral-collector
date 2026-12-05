@@ -31,7 +31,6 @@ class TrimWaveform extends StatefulWidget {
     required this.onSplitPointsChanged,
     this.excludedSegments = const {},
     this.excludedRanges = const [],
-    this.allowSplit = true,
     this.playheadFraction,
     this.onPlayheadSeek,
     this.onSeekAndPlay,
@@ -46,7 +45,6 @@ class TrimWaveform extends StatefulWidget {
   final ValueChanged<List<double>> onSplitPointsChanged;
   final Set<int> excludedSegments;
   final List<ExcludedRange> excludedRanges;
-  final bool allowSplit;
   final double? playheadFraction;
   final ValueChanged<double>? onPlayheadSeek;
   final ValueChanged<double>? onSeekAndPlay;
@@ -162,7 +160,6 @@ class _TrimWaveformState extends State<TrimWaveform> {
             }
           },
           onLongPressStart: (details) {
-            if (!widget.allowSplit) return;
             final x = at(details.localPosition);
             final hit = _hitTestMarker(x, totalWidth);
             if (hit != null) {

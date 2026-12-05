@@ -355,6 +355,7 @@
   "trim_lookCloserGroup": "तरंग को पास से देखें",
   "trim_cutStart": "शुरुआत {time}",
   "trim_cutKeeps": "बचा {time}",
+  "trim_keptOfTotal": "{total} में से {kept} बचा",
   "trim_cutEnd": "अंत {time}",
   "trim_cutEndsHint": "शुरुआत या अंत हटाने के लिए डिस्क खींचें।",
   "trim_cutStartDisc": "शुरुआत: शुरुआत हटाने के लिए खींचें",

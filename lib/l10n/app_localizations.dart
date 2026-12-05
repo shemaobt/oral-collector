@@ -2162,6 +2162,12 @@ abstract class AppLocalizations {
   /// **'Keeps {time}'**
   String trim_cutKeeps(String time);
 
+  /// No description provided for @trim_keptOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps {kept} of {total}'**
+  String trim_keptOfTotal(String kept, String total);
+
   /// No description provided for @trim_cutEnd.
   ///
   /// In en, this message translates to:

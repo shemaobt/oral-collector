@@ -36,7 +36,6 @@ import 'trim_edit_decision.dart';
 import 'widgets/cut_phone_body.dart';
 import 'widgets/cut_waiting.dart';
 import 'widgets/edit_transport_bar.dart';
-import 'widgets/exclude_range_handles.dart';
 import 'widgets/playback_key_handler.dart';
 import 'widgets/segment_card.dart';
 import 'widgets/segment_taxonomy_sheet.dart';
@@ -782,12 +781,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
                     flex: 3,
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(SpacingScale.s24),
-                      child: _buildWaveformPanel(
-                        l10n,
-                        state,
-                        hasSplits,
-                        playheadFraction,
-                      ),
+                      child: _buildWaveformPanel(state, playheadFraction),
                     ),
                   ),
                   Expanded(
@@ -824,12 +818,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildWaveformPanel(
-                          l10n,
-                          state,
-                          hasSplits,
-                          playheadFraction,
-                        ),
+                        _buildWaveformPanel(state, playheadFraction),
                         const SizedBox(height: SpacingScale.s20),
                         segmentsList,
                       ],
@@ -842,15 +831,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           },
         ),
       ),
-    );
-  }
-
-  ExcludeRangeEditing? get _excludeEditing {
-    final draft = _excludeDraft;
-    if (draft == null) return null;
-    return ExcludeRangeEditing(
-      draft: draft,
-      onChanged: (d) => setState(() => _excludeDraft = d),
     );
   }
 
@@ -933,12 +913,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     },
   );
 
-  Widget _buildWaveformPanel(
-    AppLocalizations l10n,
-    TrimEditorState state,
-    bool hasSplits,
-    double? playheadFraction,
-  ) {
+  Widget _buildWaveformPanel(TrimEditorState state, double? playheadFraction) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -968,16 +943,10 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           onSplitPointsChanged: _notifier.setSplitPoints,
           excludedSegments: state.excludedSegments,
           excludedRanges: state.excludedRanges,
-          excludeEditing: _excludeEditing,
-          hasSplits: hasSplits,
-          keptCount: state.keptCount,
-          segmentCount: state.totalPartCount,
-          totalDurationLabel: formatPositionCentis(state.totalDuration),
-          totalDurationShortLabel: _fmtShort(state.totalDuration),
+          keptDuration: state.keptDuration,
           playheadFraction: playheadFraction,
           onPlayheadSeek: _seekPlayheadTo,
           onSeekAndPlay: _seekAndPlay,
-          onClearAll: () => _notifier.clearAllSplits(),
         ),
       ],
     );
