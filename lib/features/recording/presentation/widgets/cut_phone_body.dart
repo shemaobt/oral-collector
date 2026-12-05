@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/screen_foot.dart';
@@ -42,6 +43,7 @@ class CutPhoneBody extends StatelessWidget {
     this.onCancelMarking,
     this.onConfirmMarking,
     this.onBringBack,
+    this.saving = false,
   });
 
   final LocalRecordingEntity recording;
@@ -51,7 +53,7 @@ class CutPhoneBody extends StatelessWidget {
   final List<double> bars;
   final double playheadFraction;
   final Widget volume;
-  final VoidCallback onLeave;
+  final VoidCallback? onLeave;
   final VoidCallback onToggle;
   final ValueChanged<double> onSeek;
   final VoidCallback? onSave;
@@ -70,6 +72,7 @@ class CutPhoneBody extends StatelessWidget {
   final VoidCallback? onCancelMarking;
   final VoidCallback? onConfirmMarking;
   final ValueChanged<ExcludedRange>? onBringBack;
+  final bool saving;
 
   Duration _at(double fraction) =>
       Duration(milliseconds: (fraction * total.inMilliseconds).round());
@@ -186,7 +189,32 @@ class CutPhoneBody extends StatelessWidget {
             ),
           ),
         ),
-        if (marking == null)
+        if (saving)
+          ScreenFoot(
+            children: [
+              Row(
+                spacing: 12,
+                children: [
+                  Semantics(
+                    image: true,
+                    label: l10n.trim_saving,
+                    child: const AppDisc(
+                      size: DiscSize.player,
+                      tone: DiscTone.working,
+                      child: BrushSign(Sign.scissors, size: 22),
+                    ),
+                  ),
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.trim_savingCut,
+                      onPressed: null,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          )
+        else if (marking == null)
           ScreenFoot(
             children: [AppButton(label: l10n.common_save, onPressed: onSave)],
           )

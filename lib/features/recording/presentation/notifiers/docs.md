@@ -602,9 +602,9 @@ Path: @/lib/features/recording/presentation/notifiers
   `AudioPlayer`, runs the file-availability check
   (`fileExistsProvider`), and resolves the waveform/duration, finishing
   the load by calling back into the notifier — `completeLoad` (player
-  wired, duration known), `setUnavailable` (audio missing; stores one of
-  the two hardcoded "audio unavailable" messages), or `loadFailed`
-  (player/waveform setup threw). `loadFailed` drops `recording` back to
+  wired, duration known), `setUnavailable` (keeps the recording and stores
+  why: audio missing, cannot be split, or, on the phone, player/waveform
+  setup threw), or `loadFailed` (the same throw on the web). `loadFailed` drops `recording` back to
   null, matching the screen's original outer-catch contract that a
   recording was only committed on a fully successful load. The player,
   the file probe, and the ffmpeg-backed waveform are device-bound and do
