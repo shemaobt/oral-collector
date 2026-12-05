@@ -17,6 +17,7 @@ import '../../../genre/domain/entities/genre.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../data/providers.dart';
+import '../../data/services/direct_recording_uploader.dart';
 import '../../data/services/recording_trash.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../../domain/entities/classification.dart';
@@ -61,6 +62,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   );
   ({String title, DateTime? startedAt, bool kept})? _recording;
   bool _discarding = false;
+  bool get _sending => ref.read(saveRecordingProvider(widget.target)).sending;
 
   RecordingResult get _result => widget.target;
 
@@ -193,12 +195,20 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _send() async {
+    if (_sending || _discarding) return;
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(saveRecordingProvider(widget.target).notifier);
     try {
       await notifier.save(locale: Localizations.localeOf(context).toString());
     } on Exception catch (e) {
-      if (mounted) {
+      if (!mounted) return;
+      if (isDuplicateRecordingTitle(e)) {
+        showQuickNotice(
+          context,
+          l10n.saveForm_titleTaken,
+          tone: QuickNoticeTone.failed,
+        );
+      } else {
         showErrorNotice(context, e, template: l10n.recording_uploadFailed);
       }
       return;
@@ -323,6 +333,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _later() async {
+    if (_sending) return;
     final interrupted = ref.read(interruptedSessionsNotifierProvider.notifier);
     final sessionId = _result.sessionId;
     if (sessionId != null) await interrupted.keepForLater(sessionId);
@@ -334,7 +345,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<void> _discard() async {
-    if (_discarding) return;
+    if (_discarding || _sending) return;
     _discarding = true;
     try {
       await _trashRecording();
@@ -355,13 +366,18 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final onGivenBack = widget.onGivenBack;
     final reporter = ref.read(errorReporterProvider);
     final web = ref.read(isWebPlatformProvider);
+    final recorder = ref.read(recordingSessionNotifierProvider.notifier);
     final navigator = Navigator.of(context, rootNavigator: true);
     final kept = keptForLater(
       ref,
       show: () => unawaited(ParaSalvarSheet.show(navigator.context)),
     );
     try {
-      await RecordingTrash.putRecordingInTrash(sessions, sessionId);
+      if (web) {
+        await sessions.markDiscarded(sessionId);
+      } else {
+        await RecordingTrash.putRecordingInTrash(sessions, sessionId);
+      }
     } on FileSystemException catch (e) {
       if (mounted) showErrorNotice(context, e);
       return;
@@ -369,8 +385,13 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     await coordinator.refresh();
     if (_decision.mounted) _decision.state = null;
 
+    var givenBack = false;
     Future<bool> giveBack(String id) async {
-      if (!await RecordingTrash.giveBackRecording(sessions, id)) return false;
+      givenBack = true;
+      final back = web
+          ? (await recorder.giveBackDiscarded(id)).form != null
+          : await RecordingTrash.giveBackRecording(sessions, id);
+      if (!back) return false;
       await coordinator.refresh();
       pending.state = PendingRecovery(
         result: RecordingResult(
@@ -389,37 +410,51 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
 
     notice.show(
       l10n.saveForm_discarded,
-      action: web
-          ? null
-          : QuickNoticeAction.undo(
-              () => unawaited(
-                undoDiscard(
-                  notice: notice,
-                  l10n: l10n,
-                  reporter: reporter,
-                  sessionIds: [sessionId],
-                  giveBack: giveBack,
-                  kept: kept,
-                ),
-              ),
-            ),
+      action: QuickNoticeAction.undo(
+        () => unawaited(
+          undoDiscard(
+            notice: notice,
+            l10n: l10n,
+            reporter: reporter,
+            sessionIds: [sessionId],
+            giveBack: giveBack,
+            kept: kept,
+          ),
+        ),
+      ),
+      onGone: web
+          ? () {
+              if (!givenBack) unawaited(recorder.forgetDiscarded(sessionId));
+            }
+          : null,
     );
     if (mounted) widget.onDiscarded();
   }
 
-  Widget _laterButton(BuildContext context) {
+  Widget _laterButton(BuildContext context, {bool web = false}) {
     final l10n = AppLocalizations.of(context);
-    return Semantics(
-      button: true,
-      label: l10n.saveForm_laterSpoken,
-      excludeSemantics: true,
-      onTap: _later,
-      child: AppButton(
-        label: l10n.saveForm_later,
-        tone: HandCutButtonTone.quiet,
-        size: HandCutButtonSize.small,
-        onPressed: _later,
-      ),
+    return Consumer(
+      builder: (context, ref, _) {
+        final later =
+            ref.watch(
+              saveRecordingProvider(widget.target).select((s) => s.sending),
+            )
+            ? null
+            : _later;
+        return Semantics(
+          button: true,
+          enabled: later != null,
+          label: web ? l10n.saveForm_laterWebSpoken : l10n.saveForm_laterSpoken,
+          excludeSemantics: true,
+          onTap: later,
+          child: AppButton(
+            label: l10n.saveForm_later,
+            tone: HandCutButtonTone.quiet,
+            size: HandCutButtonSize.small,
+            onPressed: later,
+          ),
+        );
+      },
     );
   }
 
@@ -468,7 +503,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
       return SaveRecordingWebPage(
         target: widget.target,
         recordedWhen: _recordedWhen(),
-        later: _laterButton(context),
+        later: _laterButton(context, web: true),
         onSend: _send,
         onDiscard: _discard,
       );

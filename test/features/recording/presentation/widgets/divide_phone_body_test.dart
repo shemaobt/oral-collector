@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_card.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/divide_phone_body.dart';
+import 'package:oral_collector/features/storyteller/data/providers.dart';
+import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 
 import '../../../../support/text_scale.dart';
@@ -14,6 +20,10 @@ class _PlainDetail extends RecordingDetailNotifier {
   @override
   RecordingDetailState build(String arg) => const RecordingDetailState();
 }
+
+class _NoCache extends Mock implements LocalStorytellerRepository {}
+
+class _Server extends Mock implements StorytellerRepository {}
 
 void main() {
   late int undone;
@@ -24,6 +34,8 @@ void main() {
     List<WavePart> parts = const [(start: 0, end: 1, out: false)],
     int divisions = 0,
     double scale = 1.0,
+    String? storytellerId,
+    List<Override> storytellers = const [],
   }) async {
     undone = 0;
     divided = 0;
@@ -34,12 +46,14 @@ void main() {
       overrides: [
         storytellerNamesProvider.overrideWith((ref) => const {}),
         recordingDetailProvider.overrideWith(_PlainDetail.new),
+        ...storytellers,
       ],
       child: DividePhoneBody(
         recording: LocalRecordingEntity(
           id: 'r',
           projectId: 'p',
           genreId: 'g',
+          storytellerId: storytellerId,
           title: 'Story',
           durationSeconds: 180,
           fileSizeBytes: 2048,
@@ -72,6 +86,36 @@ void main() {
   AppButton button(WidgetTester tester, String label) => tester.widget(
     find.ancestor(of: find.text(label), matching: find.byType(AppButton)),
   );
+
+  testWidgets('a storyteller no loaded screen knows is asked for and named', (
+    tester,
+  ) async {
+    final cache = _NoCache();
+    final server = _Server();
+    when(() => cache.getById('s1')).thenAnswer((_) async => null);
+    when(() => server.get('s1')).thenAnswer(
+      (_) async => Storyteller(
+        id: 's1',
+        projectId: 'p',
+        name: 'Dona Iraci',
+        sex: StorytellerSex.female,
+        externalAcceptanceConfirmed: true,
+        createdAt: DateTime(2026),
+      ),
+    );
+
+    await pumpBody(
+      tester,
+      storytellerId: 's1',
+      storytellers: [
+        localStorytellerRepositoryProvider.overrideWithValue(cache),
+        storytellerApiRepositoryProvider.overrideWithValue(server),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Dona Iraci ·'), findsOneWidget);
+  });
 
   testWidgets('with no division it says «Nenhuma divisão», offers no undo '
       'and «Continuar» is off', (tester) async {

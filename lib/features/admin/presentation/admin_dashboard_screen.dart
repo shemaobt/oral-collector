@@ -8,11 +8,17 @@ import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
+import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/status_banner.dart';
+import '../../../shared/widgets/updating_line.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
+import '../../sync/data/providers.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/admin_notifier.dart';
+import 'notifiers/admin_state.dart';
 import 'widgets/admin_phone_frame.dart';
 import 'widgets/cleaning_section.dart';
 import 'widgets/genres_section.dart';
@@ -56,10 +62,35 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         }
         return;
       }
-      if (ref.read(syncNotifierProvider).isOnline) {
-        ref.read(adminNotifierProvider.notifier).fetchAll();
-      }
+      _refresh();
     });
+  }
+
+  Future<void> _refresh() async {
+    if (!ref.read(syncNotifierProvider).isOnline) return;
+    await ref.read(adminNotifierProvider.notifier).fetchAll();
+  }
+
+  Future<void> _sayFailed(Set<AdminPart> parts) async {
+    if (parts.isEmpty) return;
+    final reachable = await ref.read(connectivityServiceProvider).isOnline;
+    if (!mounted || !reachable || !ref.read(syncNotifierProvider).isOnline) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    for (final part in parts) {
+      showQuickNotice(
+        context,
+        switch (part) {
+          AdminPart.stats => l10n.admin_statsNotLoaded,
+          AdminPart.projects => l10n.admin_projectsNotLoaded,
+          AdminPart.cleaningQueue => l10n.admin_cleaningNotLoaded,
+        },
+        tone: QuickNoticeTone.failed,
+        key: part,
+        uncut: true,
+      );
+    }
   }
 
   @override
@@ -69,6 +100,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final l10n = AppLocalizations.of(context);
     final adminState = ref.watch(adminNotifierProvider);
     final isWide = MediaQuery.of(context).size.width >= 700;
+    final isOffline = ref.watch(
+      syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
+    );
+
+    ref.listen(
+      adminNotifierProvider.select((s) => s.failedParts),
+      (_, parts) => _sayFailed(parts),
+    );
 
     ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
       if (next && prev == false) {
@@ -101,10 +140,30 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       ),
     };
 
-    final body = adminState.isLoading && adminState.stats == null
+    final body =
+        _selected != _Section.overview &&
+            adminState.isLoading &&
+            adminState.stats == null
         ? const Center(child: CircularProgressIndicator())
         : switch (_selected) {
-            _Section.overview => OverviewSection(stats: adminState.stats),
+            _Section.overview => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (isOffline)
+                  StatusBanner(
+                    sign: Sign.offline,
+                    text: l10n.admin_offline,
+                    margin: const EdgeInsets.only(bottom: SpacingScale.s12),
+                  ),
+                OverviewSection(
+                  stats: adminState.stats,
+                  unknown:
+                      !adminState.isLoading &&
+                      (isOffline ||
+                          adminState.failedParts.contains(AdminPart.stats)),
+                ),
+              ],
+            ),
             _Section.projects => ProjectsSection(projects: adminState.projects),
             _Section.genres => GenresSection(
               genres: adminState.genres,
@@ -117,11 +176,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           };
 
     if (!ref.watch(isWebPlatformProvider)) {
-      return AdminPhoneFrame(
-        tabs: [for (final s in _phoneSections) sections[s]!.label],
-        onTab: (i) => setState(() => _selected = _phoneSections[i]),
-        onRefresh: () => ref.read(adminNotifierProvider.notifier).fetchAll(),
-        child: body,
+      return UpdatingLine(
+        checking: adminState.isLoading && adminState.stats != null,
+        child: AdminPhoneFrame(
+          tabs: [for (final s in _phoneSections) sections[s]!.label],
+          onTab: (i) => setState(() => _selected = _phoneSections[i]),
+          onRefresh: _refresh,
+          child: body,
+        ),
       );
     }
 
@@ -154,10 +216,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             const VerticalDivider(thickness: 1, width: 1),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: () async {
-                  if (!ref.read(syncNotifierProvider).isOnline) return;
-                  await ref.read(adminNotifierProvider.notifier).fetchAll();
-                },
+                onRefresh: _refresh,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(SpacingScale.s24),
@@ -239,8 +298,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
           Expanded(
             child: RefreshIndicator(
-              onRefresh: () =>
-                  ref.read(adminNotifierProvider.notifier).fetchAll(),
+              onRefresh: _refresh,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(SpacingScale.s24),

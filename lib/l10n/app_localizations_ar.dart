@@ -1239,6 +1239,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'يبقى $kept من $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'النهاية $time';
   }
@@ -1301,11 +1306,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'الجزء $n · مُزال';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'تقسيم عند $time. اسحب لتغيير موضعه';
+  }
+
+  @override
   String get trim_divideTitle => 'أين تقسم؟';
 
   @override
   String trim_divideHere(String time) {
     return 'قسّم هنا · $time';
+  }
+
+  @override
+  String get trim_webWaveHint =>
+      'انقر على الموجة للاستماع من هناك. اسحب علامة التقسيم لتغيير موضعها.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return 'قسّم عند $time';
   }
 
   @override
@@ -2071,19 +2095,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_accessRequired => 'لمشرفي المنصة فقط.';
 
   @override
-  String get admin_totalProjects => 'إجمالي المشاريع';
+  String get admin_offline =>
+      'لا يوجد اتصال بالإنترنت. تعود الأرقام عند عودته.';
 
   @override
-  String get admin_languages => 'اللغات';
+  String get admin_statsNotLoaded =>
+      'تعذّر تحميل الأرقام. اسحب للأسفل للمحاولة مرة أخرى.';
 
   @override
-  String get admin_recordings => 'التسجيلات';
+  String get admin_projectsNotLoaded =>
+      'تعذّر تحميل المشاريع. اسحب للأسفل للمحاولة مرة أخرى.';
 
   @override
-  String get admin_totalHours => 'إجمالي الساعات';
+  String get admin_cleaningNotLoaded =>
+      'تعذّر تحميل قائمة انتظار التنظيف. اسحب للأسفل للمحاولة مرة أخرى.';
 
   @override
-  String get admin_activeUsers => 'المستخدمون النشطون';
+  String get admin_totalProjects => 'مشاريع';
+
+  @override
+  String get admin_languages => 'لغات';
+
+  @override
+  String get admin_recordings => 'تسجيلات';
+
+  @override
+  String get admin_totalHours => 'مسجّلة في المجموع';
+
+  @override
+  String get admin_activeUsers => 'أشخاص نشطون';
 
   @override
   String get admin_projectName => 'الاسم';
@@ -2912,23 +2952,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_recordAnew => 'سجّل من جديد';
 
   @override
-  String get recording_finalizationFailed => 'تعذر حفظ هذا التسجيل';
+  String get recording_micRefusedWeb => 'لم يسمح المتصفح باستخدام الميكروفون.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'اسمح بالميكروفون من القفل بجانب العنوان.';
 
   @override
   String get recording_finalizationFailedBody =>
       'حاولنا استرداد الصوت لكن لم تكن هناك أجزاء متاحة.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'لم يرجع أي صوت من المسجل.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'تم تسجيل الصوت لكن تعذّرت إعادة قراءته.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'توقّف التسجيل قبل أن تضغط على إيقاف، لذلك لم يُحفظ أي صوت.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
@@ -3365,10 +3397,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'إيقاف الصوت مؤقتًا';
-
-  @override
-  String get a11y_splitWaveform =>
-      'مخطط الموجة للتقسيم. انقر لإضافة علامات التقسيم. اسحب لإعادة الترتيب. استخدم أصابعك للتكبير. اضغط مطولاً للإزالة.';
 
   @override
   String get a11y_minimapScrubber =>

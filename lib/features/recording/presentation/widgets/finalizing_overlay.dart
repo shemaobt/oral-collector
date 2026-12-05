@@ -1,6 +1,4 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -43,156 +41,91 @@ class FinalizingOverlay extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
         ),
       ),
-      FinalizationErrorKind.noSegments => Semantics(
-        liveRegion: true,
-        child: _NothingKept(onRecordAgain: onDiscard),
-      ),
-      FinalizationErrorKind.noAudio => _browserFailure(
-        context,
-        l10n.recording_finalizationFailedBodyNoAudio,
-      ),
-      FinalizationErrorKind.downloadFailed => _browserFailure(
-        context,
-        l10n.recording_finalizationFailedBodyDownload,
-      ),
-      // Deliberately the generic line: every specific body here would be false
-      // for a refused write — the read worked, and nothing was kept anywhere.
-      // Generic and true beats specific and wrong (ENG-408, ENG-421).
-      FinalizationErrorKind.storageUnavailable => _browserFailure(
-        context,
-        l10n.error_generic,
-      ),
-      FinalizationErrorKind.captureInterrupted => _browserFailure(
-        context,
-        l10n.recording_finalizationFailedBodyCaptureInterrupted,
+      FinalizationErrorKind.noSegments ||
+      FinalizationErrorKind.noAudio ||
+      FinalizationErrorKind.downloadFailed ||
+      FinalizationErrorKind.storageUnavailable ||
+      FinalizationErrorKind.captureInterrupted => RecordingNotice(
+        sign: Sign.info,
+        text: l10n.recording_nothingKept,
+        actionLabel: l10n.recording_recordAnew,
+        actionSign: Sign.mic,
+        onAction: onDiscard,
       ),
     };
   }
-
-  Widget _browserFailure(BuildContext context, String body) {
-    final colors = AppColors.of(context);
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: '${l10n.recording_finalizationFailed}. $body',
-      child: SizedBox.expand(
-        child: ColoredBox(
-          color: colors.background,
-          child: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SpacingScale.s32,
-                ),
-                child: _ErrorContent(
-                  colors: colors,
-                  theme: theme,
-                  l10n: l10n,
-                  body: body,
-                  onDiscard: onDiscard,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
-class _NothingKept extends StatelessWidget {
-  const _NothingKept({required this.onRecordAgain});
+class RecordingNotice extends StatelessWidget {
+  const RecordingNotice({
+    super.key,
+    required this.sign,
+    required this.text,
+    this.hint,
+    required this.actionLabel,
+    required this.actionSign,
+    required this.onAction,
+  });
 
-  final VoidCallback onRecordAgain;
+  final Sign sign;
+  final String text;
+  final String? hint;
+  final String actionLabel;
+  final Sign actionSign;
+  final VoidCallback onAction;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(SpacingScale.s16),
         child: SizedBox(
-          width: double.infinity,
+          width: 334,
           child: AppTile(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
             child: Column(
               spacing: 14,
               children: [
-                const AppDisc(
+                AppDisc(
                   size: DiscSize.notice,
                   tone: DiscTone.failed,
-                  child: BrushSign(Sign.info),
+                  child: BrushSign(sign),
                 ),
-                Text(
-                  l10n.recording_nothingKept,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(fontSize: 17),
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: Column(
+                    spacing: 14,
+                    children: [
+                      Text(
+                        text,
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyLarge?.copyWith(fontSize: 17),
+                      ),
+                      if (hint case final hint?)
+                        Text(
+                          hint,
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: AppColors.of(context).secondary,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
                 AppButton(
-                  label: l10n.recording_recordAnew,
-                  sign: Sign.mic,
+                  label: actionLabel,
+                  sign: actionSign,
                   tone: HandCutButtonTone.quietOnCard,
                   size: HandCutButtonSize.small,
-                  onPressed: onRecordAgain,
+                  onPressed: onAction,
                 ),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ErrorContent extends StatelessWidget {
-  const _ErrorContent({
-    required this.colors,
-    required this.theme,
-    required this.l10n,
-    required this.body,
-    required this.onDiscard,
-  });
-
-  final AppColorSet colors;
-  final ThemeData theme;
-  final AppLocalizations l10n;
-  final String body;
-  final VoidCallback onDiscard;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(LucideIcons.alertTriangle, size: 40, color: colors.accent),
-        const SizedBox(height: SpacingScale.s16),
-        Text(
-          l10n.recording_finalizationFailed,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: colors.foreground,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        Text(
-          body,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(color: colors.secondary),
-        ),
-        const SizedBox(height: SpacingScale.s24),
-        FilledButton.tonal(
-          onPressed: onDiscard,
-          // Dismissing clears the error and nothing else — no audio is thrown
-          // away here, so the button must not say it is.
-          child: Text(l10n.recording_finalizationErrorBack),
-        ),
-      ],
     );
   }
 }

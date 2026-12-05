@@ -5,6 +5,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/big_choice.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../storyteller/domain/entities/storyteller.dart';
+import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../../storyteller/presentation/notifiers/recent_storytellers.dart';
 import '../../../storyteller/presentation/widgets/storyteller_picker.dart';
 import 'save_recording_notifier.dart';
@@ -37,7 +38,7 @@ class WhoToldStep extends ConsumerWidget {
   );
 }
 
-class WhoToldChoices extends ConsumerWidget {
+class WhoToldChoices extends ConsumerStatefulWidget {
   const WhoToldChoices({
     super.key,
     required this.target,
@@ -48,17 +49,27 @@ class WhoToldChoices extends ConsumerWidget {
   final VoidCallback onChosen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WhoToldChoices> createState() => _WhoToldChoicesState();
+}
+
+class _WhoToldChoicesState extends ConsumerState<WhoToldChoices> {
+  Storyteller? _picked;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final chosen = ref.watch(
-      saveRecordingProvider(target).select((s) => s.storytellerId),
+      saveRecordingProvider(widget.target).select((s) => s.storytellerId),
     );
     final recent =
         ref.watch(recentStorytellersProvider).valueOrNull ?? const [];
+    final shown = _withChosen(recent, chosen);
 
     void choose(Storyteller storyteller) {
-      ref.read(saveRecordingProvider(target).notifier).choose(storyteller.id);
-      onChosen();
+      ref
+          .read(saveRecordingProvider(widget.target).notifier)
+          .choose(storyteller.id);
+      widget.onChosen();
     }
 
     Future<void> chooseAnother() async {
@@ -70,12 +81,14 @@ class WhoToldChoices extends ConsumerWidget {
         showAddNew: true,
         chosenId: chosen,
       );
-      if (picked != null) choose(picked);
+      if (picked == null) return;
+      setState(() => _picked = picked);
+      choose(picked);
     }
 
     return BigChoiceRow(
       choices: [
-        for (final storyteller in recent)
+        for (final storyteller in shown)
           BigChoice.person(
             label: storyteller.name,
             initials: _initials(storyteller.name),
@@ -90,6 +103,20 @@ class WhoToldChoices extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  List<Storyteller> _withChosen(List<Storyteller> recent, String? chosen) {
+    if (chosen == null || recent.any((s) => s.id == chosen)) return recent;
+    final picked = _picked;
+    final storyteller = picked?.id == chosen
+        ? picked
+        : ref
+              .watch(projectStorytellersNotifierProvider)
+              .storytellers
+              .where((s) => s.id == chosen)
+              .firstOrNull;
+    if (storyteller == null) return recent;
+    return [storyteller, ...recent.take(recentStorytellerCount - 1)];
   }
 }
 

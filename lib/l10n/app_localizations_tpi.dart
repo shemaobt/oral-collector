@@ -1240,6 +1240,11 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String trim_keptOfTotal(String kept, String total) {
+    return 'I stap $kept long $total';
+  }
+
+  @override
   String trim_cutEnd(String time) {
     return 'Pinis $time';
   }
@@ -1304,11 +1309,30 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'Hap $n · rausim pinis';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'Brukim long $time. Pulim bai yu senisim ples';
+  }
+
+  @override
   String get trim_divideTitle => 'Bai yu brukim we?';
 
   @override
   String trim_divideHere(String time) {
     return 'Brukim hia · $time';
+  }
+
+  @override
+  String get trim_webWaveHint =>
+      'Klikim wev bilong harim stat long dispela hap. Pulim wanpela mak bai yu senisim ples.';
+
+  @override
+  String trim_divideAtTime(String time) {
+    return 'Brukim long $time';
   }
 
   @override
@@ -1994,19 +2018,35 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_accessRequired => 'Bilong ol admin bilong platfom tasol.';
 
   @override
-  String get admin_totalProjects => 'Olgeta Projek';
+  String get admin_offline =>
+      'Nogat internet. Ol namba bai kam bek taim internet i kam bek.';
 
   @override
-  String get admin_languages => 'Ol Tokples';
+  String get admin_statsNotLoaded =>
+      'I no inap lodim ol namba. Pulim i go daun na traim gen.';
 
   @override
-  String get admin_recordings => 'Ol Rekoding';
+  String get admin_projectsNotLoaded =>
+      'I no inap lodim ol projek. Pulim i go daun na traim gen.';
 
   @override
-  String get admin_totalHours => 'Olgeta Aua';
+  String get admin_cleaningNotLoaded =>
+      'I no inap lodim lain bilong klining. Pulim i go daun na traim gen.';
 
   @override
-  String get admin_activeUsers => 'Ol Aktiv Yusa';
+  String get admin_totalProjects => 'ol projek';
+
+  @override
+  String get admin_languages => 'ol tokples';
+
+  @override
+  String get admin_recordings => 'ol rekoding';
+
+  @override
+  String get admin_totalHours => 'rekodim olgeta';
+
+  @override
+  String get admin_activeUsers => 'ol aktiv manmeri';
 
   @override
   String get admin_projectName => 'Nem';
@@ -2832,23 +2872,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_recordAnew => 'Rekodim gen';
 
   @override
-  String get recording_finalizationFailed => 'I no inap sevim dispela rekoding';
+  String get recording_micRefusedWeb =>
+      'Brausa i no larim yumi yusim maikrofon.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Larim maikrofon long lok klostu long adres.';
 
   @override
   String get recording_finalizationFailedBody =>
       'Mipela traim long kisim bek audio tasol i nogat ol hap.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'I nogat audio i kam bek long rekoda.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'Em i rekodim audio, tasol i no inap ritim gen.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'Rekoding i pinis paslain long yu putim stop, olsem na i nogat audio i stap.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
@@ -3283,10 +3316,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'Holim sat';
-
-  @override
-  String get a11y_splitWaveform =>
-      'Wevfom bilong brukim. Klikim bai yu putim mak. Pulim bai yu senisim ples. Rausim pinga bai yu zoom. Holim longpela bai yu rausim.';
 
   @override
   String get a11y_minimapScrubber =>

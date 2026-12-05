@@ -21,7 +21,7 @@ const Key kCutEndDiscKey = Key('cut_end_disc');
 const Key kStretchStartDiscKey = Key('stretch_start_disc');
 const Key kStretchEndDiscKey = Key('stretch_end_disc');
 
-const _zooms = [1, 2, 4];
+const waveZooms = [1, 2, 4];
 const _bandHeight = 72.0;
 const _waveHeight = 56.0;
 const _waveOpacity = 0.75;
@@ -40,7 +40,7 @@ const _dash = 4.0;
 
 typedef WavePart = ({double start, double end, bool out});
 
-List<double> _peaksForWidth(List<double> bars, double width) {
+List<double> peaksForWidth(List<double> bars, double width) {
   final count = math.min(bars.length, (width / _barPitch).floor());
   if (count <= 0) return const [];
   return [
@@ -105,7 +105,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
 
   void _keepPlayheadInView(double viewport) {
     if (!_scroll.hasClients) return;
-    final content = viewport * _zooms[_zoomIndex];
+    final content = viewport * waveZooms[_zoomIndex];
     final x = widget.playheadFraction * content;
     if (x >= _scroll.offset && x <= _scroll.offset + viewport) return;
     _scroll.jumpTo((x - viewport / 2).clamp(0.0, content - viewport));
@@ -195,9 +195,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
         child: Semantics(
           image: true,
           label: label,
-          child: IgnorePointer(
-            child: CustomPaint(painter: _DashPainter(color)),
-          ),
+          child: IgnorePointer(child: CustomPaint(painter: DashPainter(color))),
         ),
       ),
     );
@@ -273,24 +271,6 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final marking = widget.marking;
     final dividing = widget.parts.isNotEmpty;
-    final lookCloser = Row(
-      spacing: 8,
-      children: [
-        BrushSign(Sign.search, size: 15, color: colors.secondary),
-        Flexible(child: Text(l10n.trim_lookCloser, style: meta)),
-      ],
-    );
-    final selector = Semantics(
-      container: true,
-      label: l10n.trim_lookCloserGroup,
-      child: AppSelector(
-        compact: true,
-        labels: [for (final z in _zooms) l10n.trim_zoomLevel(z)],
-        selectedIndex: _zoomIndex,
-        onChanged: (index) => setState(() => _zoomIndex = index),
-      ),
-    );
-
     return AppTile(
       padding: const EdgeInsets.fromLTRB(0, 18 - _lineReach, 0, 14),
       child: Column(
@@ -302,8 +282,8 @@ class _CutWaveCardState extends State<CutWaveCard> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final viewport = constraints.maxWidth - 2 * _inset;
-                final content = viewport * _zooms[_zoomIndex];
-                final peaks = _peaksForWidth(widget.bars, content);
+                final content = viewport * waveZooms[_zoomIndex];
+                final peaks = peaksForWidth(widget.bars, content);
                 final shown = rtl ? peaks.reversed.toList() : peaks;
                 WidgetsBinding.instance.addPostFrameCallback(
                   (_) => _keepPlayheadInView(viewport),
@@ -529,7 +509,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
             ),
           ),
           if (!dividing)
-            _Times(
+            WaveTimes(
               start: marking == null
                   ? l10n.trim_cutStart(formatClock(at(widget.start)))
                   : l10n.trim_stretchStarts(formatClock(at(marking.start))),
@@ -542,22 +522,9 @@ class _CutWaveCardState extends State<CutWaveCard> {
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(_inset, 2, _inset, 0),
-            child: Row(
-              spacing: 8,
-              children: [
-                Flexible(child: lookCloser),
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: _selectorWidth,
-                      ),
-                      child: selector,
-                    ),
-                  ),
-                ),
-              ],
+            child: LookCloser(
+              selected: _zoomIndex,
+              onChanged: (index) => setState(() => _zoomIndex = index),
             ),
           ),
         ],
@@ -566,12 +533,72 @@ class _CutWaveCardState extends State<CutWaveCard> {
   }
 }
 
-class _Times extends StatelessWidget {
-  const _Times({required this.start, required this.middle, required this.end});
+class LookCloser extends StatelessWidget {
+  const LookCloser({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final meta = Theme.of(
+      context,
+    ).textTheme.bodyMedium!.copyWith(color: colors.secondary);
+
+    return Row(
+      spacing: 8,
+      children: [
+        Flexible(
+          child: Row(
+            spacing: 8,
+            children: [
+              BrushSign(Sign.search, size: 15, color: colors.secondary),
+              Flexible(child: Text(l10n.trim_lookCloser, style: meta)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _selectorWidth),
+              child: Semantics(
+                container: true,
+                label: l10n.trim_lookCloserGroup,
+                child: AppSelector(
+                  compact: true,
+                  labels: [for (final z in waveZooms) l10n.trim_zoomLevel(z)],
+                  selectedIndex: selected,
+                  onChanged: onChanged,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class WaveTimes extends StatelessWidget {
+  const WaveTimes({
+    super.key,
+    required this.start,
+    required this.middle,
+    required this.end,
+    this.inset = _inset,
+  });
 
   final String start;
   final String middle;
   final String end;
+  final double inset;
 
   @override
   Widget build(BuildContext context) {
@@ -581,7 +608,7 @@ class _Times extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _inset),
+      padding: EdgeInsets.symmetric(horizontal: inset),
       child: Row(
         spacing: 8,
         children: [
@@ -605,8 +632,8 @@ class _Times extends StatelessWidget {
   }
 }
 
-class _DashPainter extends CustomPainter {
-  const _DashPainter(this.color);
+class DashPainter extends CustomPainter {
+  const DashPainter(this.color);
 
   final Color color;
 
@@ -622,5 +649,5 @@ class _DashPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashPainter old) => old.color != color;
+  bool shouldRepaint(DashPainter old) => old.color != color;
 }
