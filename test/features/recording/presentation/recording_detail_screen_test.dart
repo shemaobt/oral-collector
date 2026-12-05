@@ -1,6 +1,12 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
@@ -8,6 +14,7 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/recording/data/local_recording_entity_to_companion.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/data/services/audio_downloader.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
@@ -40,6 +47,10 @@ class _OfflineSyncNotifier extends SyncNotifier {
   Future<void> processQueue() async {}
   @override
   Future<void> syncOne(String recordingId) async {}
+}
+
+class _ReconnectingSyncNotifier extends _OfflineSyncNotifier {
+  void reconnect() => state = state.copyWith(isOnline: true);
 }
 
 class _RefusingSyncNotifier extends _OfflineSyncNotifier {
@@ -120,7 +131,10 @@ void main() {
     String as = 'owner',
     SyncNotifier Function() sync = _OfflineSyncNotifier.new,
     Size size = kPhoneSize,
+    ValueListenable<bool>? shown,
+    AudioCacheDownloader? downloader,
   }) async {
+    const screen = RecordingDetailScreen(recordingId: recordingId);
     await pumpAtTextScale(
       tester,
       size: size,
@@ -136,8 +150,15 @@ void main() {
         syncNotifierProvider.overrideWith(sync),
         signedInAs(as),
         audioPlayerFactoryProvider.overrideWithValue(_player),
+        if (downloader != null)
+          audioCacheDownloaderProvider.overrideWithValue(downloader),
       ],
-      child: const RecordingDetailScreen(recordingId: recordingId),
+      child: shown == null
+          ? screen
+          : ValueListenableBuilder(
+              valueListenable: shown,
+              builder: (_, show, _) => show ? screen : const SizedBox(),
+            ),
     );
   }
 
@@ -453,6 +474,51 @@ void main() {
 
     expect(find.text(l10n.recording_downloadNeedsInternet), findsOneWidget);
     expect(find.text(l10n.recording_downloadAudioMessage), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('a download goes on after the page is left: the recording keeps '
+      'the audio and nothing is shared', (tester) async {
+    final arrives = Completer<String>();
+    final shown = ValueNotifier(true);
+    final audio = File('${Directory.systemTemp.createTempSync().path}/rec.m4a')
+      ..writeAsBytesSync([0]);
+    var shares = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dev.fluttercommunity.plus/share'),
+      (_) async => shares++,
+    );
+    await seedRecording();
+    await pumpScreen(
+      tester,
+      sync: _ReconnectingSyncNotifier.new,
+      shown: shown,
+      downloader: ({required url, required format}) => arrives.future,
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    (ProviderScope.containerOf(
+              tester.element(find.byType(RecordingDetailScreen)),
+            ).read(syncNotifierProvider.notifier)
+            as _ReconnectingSyncNotifier)
+        .reconnect();
+
+    await openMenu(tester);
+    await tapAndSettle(tester, l10n.recording_menuDownloadAudio);
+    expect(find.text(l10n.recording_downloadingAudio), findsOneWidget);
+    shown.value = false;
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    arrives.complete(audio.path);
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+
+    expect(
+      (await repo.getRecordingById(recordingId))!.localFilePath,
+      audio.path,
+    );
+    expect(shares, 0);
     await unmount(tester);
   });
 }

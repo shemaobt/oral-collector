@@ -164,7 +164,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     if (marking &&
         (result == RecordingMutationResult.success ||
             result == RecordingMutationResult.savedLocallyOnly)) {
-      return _offerUndoOfMark(l10n, recording.cleaningStatus);
+      return _offerUndoOfMark(l10n);
     }
     switch (result) {
       case RecordingMutationResult.forbidden:
@@ -188,19 +188,20 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
   }
 
-  void _offerUndoOfMark(AppLocalizations l10n, String before) {
-    final notice = quickNoticeOf(context);
+  ProviderSubscription<RecordingDetailNotifier> Function() _recordingKeeper() {
     final container = ProviderScope.containerOf(context, listen: false);
-    ProviderSubscription<RecordingDetailNotifier> keepAlive() =>
-        container.listen(
-          recordingDetailProvider(widget.recordingId).notifier,
-          (_, _) {},
-        );
+    final recording = recordingDetailProvider(widget.recordingId).notifier;
+    return () => container.listen(recording, (_, _) {});
+  }
+
+  void _offerUndoOfMark(AppLocalizations l10n) {
+    final notice = quickNoticeOf(context);
+    final keepAlive = _recordingKeeper();
     final shown = keepAlive();
     Future<void> undo() async {
       final undoing = keepAlive();
       try {
-        final result = await undoing.read().restoreCleaningStatus(before);
+        final result = await undoing.read().undoCleaningMark();
         if (result != RecordingMutationResult.success &&
             result != RecordingMutationResult.savedLocallyOnly) {
           notice.show(
@@ -396,11 +397,14 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
 
   Future<bool> _downloadToDevice(LocalRecordingEntity recording) async {
     if (!mounted || !_announceDownload(recording)) return false;
+    final downloading = _recordingKeeper()();
     try {
-      await _notifier.downloadAndCache(recording);
+      await downloading.read().downloadAndCache(recording);
     } catch (e) {
       if (mounted) showErrorNotice(context, e);
       return false;
+    } finally {
+      downloading.close();
     }
     return true;
   }
