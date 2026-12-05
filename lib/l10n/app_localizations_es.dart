@@ -1326,6 +1326,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'Parte $n · quitada';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'División en $time. Arrastra para moverla';
+  }
+
+  @override
   String get trim_divideTitle => '¿Dónde se divide?';
 
   @override
@@ -3284,10 +3294,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'Pausar audio';
-
-  @override
-  String get a11y_splitWaveform =>
-      'Forma de onda para dividir. Toca para añadir marcadores. Arrastra para reposicionar. Pellizca para hacer zoom. Mantén pulsado para eliminar.';
 
   @override
   String get a11y_minimapScrubber =>

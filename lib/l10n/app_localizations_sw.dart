@@ -1321,6 +1321,16 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'Sehemu ya $n · imeondolewa';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'Mgawanyo kwenye $time. Buruta kuhamisha';
+  }
+
+  @override
   String get trim_divideTitle => 'Ugawanye wapi?';
 
   @override
@@ -3259,10 +3269,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'Simamisha sauti';
-
-  @override
-  String get a11y_splitWaveform =>
-      'Umbo la mawimbi ya kugawanya. Gusa kuweka alama. Buruta kuhamisha. Bana kuzomu. Bonyeza kwa muda ili kuondoa.';
 
   @override
   String get a11y_minimapScrubber =>

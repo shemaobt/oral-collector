@@ -380,6 +380,8 @@
   "trim_stretchTakenHere": "Di sini satu bagian dibuang",
   "trim_divisionAt": "Pembagian di {time}",
   "trim_partNumber": "Bagian {n}",
+  "trim_partNumberOut": "Bagian {n} · dikeluarkan",
+  "trim_divisionDrag": "Pembagian di {time}. Seret untuk memindahkan",
   "trim_divideTitle": "Dibagi di mana?",
   "trim_divideHere": "Bagi di sini · {time}",
   "trim_divisionCount": "{divisions, plural, =1{1 pembagian} other{{divisions} pembagian}} · {parts, plural, =1{1 bagian} other{{parts} bagian}}",
@@ -991,7 +993,6 @@
       }
     }
   },
-  "a11y_splitWaveform": "Bentuk gelombang pembagi. Ketuk untuk menambahkan penanda. Seret untuk memindahkan. Cubit untuk memperbesar. Tekan lama untuk menghapus.",
   "a11y_minimapScrubber": "Ikhtisar audio. Ketuk atau seret untuk menuju suatu posisi.",
   "projectSettings_offlineTitle": "Anda sedang offline",
   "projectSettings_offlineDescription": "Detail proyek tidak dapat dimuat tanpa koneksi internet. Akan dimuat secara otomatis saat Anda terhubung kembali.",

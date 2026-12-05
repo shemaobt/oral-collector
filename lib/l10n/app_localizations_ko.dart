@@ -1260,6 +1260,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return '$n부분 · 뺌';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return '$time에서 나눔. 끌어서 옮기세요';
+  }
+
+  @override
   String get trim_divideTitle => '어디서 나눌까요?';
 
   @override
@@ -3126,10 +3136,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => '오디오 일시정지';
-
-  @override
-  String get a11y_splitWaveform =>
-      '분할 파형. 탭하여 분할 마커를 추가하세요. 드래그하여 위치를 바꾸고, 핀치하여 확대하며, 길게 눌러 제거합니다.';
 
   @override
   String get a11y_minimapScrubber => '오디오 개요. 탭하거나 드래그하여 원하는 위치로 이동합니다.';

@@ -1301,6 +1301,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String trim_partNumberOut(int n) {
+    return 'الجزء $n · مُزال';
+  }
+
+  @override
+  String trim_divisionDrag(String time) {
+    return 'تقسيم عند $time. اسحب لتغيير موضعه';
+  }
+
+  @override
   String get trim_divideTitle => 'أين تقسم؟';
 
   @override
@@ -3306,10 +3316,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get a11y_pauseAudio => 'إيقاف الصوت مؤقتًا';
-
-  @override
-  String get a11y_splitWaveform =>
-      'مخطط الموجة للتقسيم. انقر لإضافة علامات التقسيم. اسحب لإعادة الترتيب. استخدم أصابعك للتكبير. اضغط مطولاً للإزالة.';
 
   @override
   String get a11y_minimapScrubber =>
