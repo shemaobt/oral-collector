@@ -669,6 +669,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_saveChanges => 'حفظ التغييرات';
 
   @override
+  String get recording_name => 'الاسم';
+
+  @override
+  String recording_narratorChange(String name) {
+    return 'الراوي: $name. تغيير';
+  }
+
+  @override
+  String get recording_descriptionPlaceholder => 'عمّ يتحدث هذا التسجيل';
+
+  @override
+  String get recording_nameTaken =>
+      'يوجد تسجيل بهذا الاسم بالفعل. اختر اسماً آخر.';
+
+  @override
+  String get recording_descriptionTooShortToSend => 'اكتب أكثر قليلاً ليُرسل.';
+
+  @override
+  String get recording_detailsSaved => 'تم حفظ التفاصيل';
+
+  @override
   String get recording_saveRecording => 'حفظ التسجيل';
 
   @override

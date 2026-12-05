@@ -666,6 +666,28 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_saveChanges => 'Simpan perubahan';
 
   @override
+  String get recording_name => 'Nama';
+
+  @override
+  String recording_narratorChange(String name) {
+    return 'Pencerita: $name. Ganti';
+  }
+
+  @override
+  String get recording_descriptionPlaceholder => 'Rekaman ini tentang apa';
+
+  @override
+  String get recording_nameTaken =>
+      'Sudah ada rekaman dengan nama ini. Pilih nama lain.';
+
+  @override
+  String get recording_descriptionTooShortToSend =>
+      'Tulis sedikit lagi agar bisa dikirim.';
+
+  @override
+  String get recording_detailsSaved => 'Detail disimpan';
+
+  @override
   String get recording_saveRecording => 'Simpan Rekaman';
 
   @override
