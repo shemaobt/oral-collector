@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/finalizing_overlay.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_tile.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
@@ -58,6 +59,20 @@ void main() {
       await tester.tap(find.text('Record again'));
 
       expect(tapped, 1);
+    });
+  }
+
+  for (final (window, card) in const [(1280.0, 334.0), (320.0, 288.0)]) {
+    testWidgets('in a window $window wide the card is $card wide', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(window, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await _pump(tester, FinalizationErrorKind.captureInterrupted);
+
+      expect(tester.getSize(find.byType(AppTile)).width, card);
     });
   }
 }

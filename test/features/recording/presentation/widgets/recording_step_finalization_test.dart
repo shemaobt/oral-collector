@@ -331,6 +331,7 @@ Widget _wrap({
   _MutableRecordingSessionNotifier? notifier,
   ValueChanged<RecordingResult>? onComplete,
   bool onWeb = false,
+  bool startsAtOnce = false,
 }) {
   final notif = notifier ?? _MutableRecordingSessionNotifier(state);
   return ProviderScope(
@@ -353,6 +354,7 @@ Widget _wrap({
           genreId: 'g1',
           subcategoryId: 's1',
           onRecordingComplete: onComplete ?? (_) {},
+          startsAtOnce: startsAtOnce,
         ),
       ),
     ),
@@ -500,6 +502,27 @@ void main() {
       expect(find.byType(RecordingClock), findsNothing);
     });
   }
+
+  testWidgets('arriving to record shows a capture lost elsewhere before '
+      'starting another', (tester) async {
+    const lost = RecordingState(
+      finalizationErrorKind: FinalizationErrorKind.captureInterrupted,
+    );
+    await tester.pumpWidget(
+      _wrap(
+        state: lost,
+        notifier: _RestartableNotifier(lost),
+        onWeb: true,
+        startsAtOnce: true,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('No audio was kept.'), findsOneWidget);
+    expect(find.text('Pause'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('a new visit to the screen does not show an old refusal', (
     tester,

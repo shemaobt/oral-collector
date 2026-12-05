@@ -68,7 +68,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           .read(recordingSessionNotifierProvider.notifier)
           .forgetMicrophoneRefusal();
       ref.read(inputDeviceNotifierProvider.notifier).refresh();
-      if (widget.startsAtOnce && ModalRoute.isCurrentOf(context) != false) {
+      if (widget.startsAtOnce &&
+          !ref.read(recordingSessionNotifierProvider).hasFinalizationError &&
+          ModalRoute.isCurrentOf(context) != false) {
         _startOnce();
       }
     });
