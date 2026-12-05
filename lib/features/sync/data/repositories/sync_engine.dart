@@ -644,9 +644,10 @@ class SyncEngineImpl implements SyncEngine {
         await _projectHasStoryteller(recording.projectId, storytellerId)) {
       return response;
     }
-    if (recording.storytellerId case final named?) {
-      await _recordingRepo.dropStoryteller(recording.id, named);
-    }
+    await _recordingRepo.dropStoryteller(recording.id, {
+      storytellerId,
+      ?recording.storytellerId,
+    });
     body.remove('storyteller_id');
     return post();
   }

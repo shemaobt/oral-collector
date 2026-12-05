@@ -16,6 +16,7 @@ import 'package:oral_collector/features/recording/data/local_recording_to_entity
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,6 +67,7 @@ void main() {
   Future<void> seedRecording({
     String uploadStatus = 'local',
     int retryCount = 0,
+    String storytellerId = 'srv-teller',
   }) async {
     final file = File('${tempDir.path}/rec.m4a')
       ..writeAsBytesSync(Uint8List(1024));
@@ -83,7 +85,7 @@ void main() {
         localFilePath: Value(file.path),
         uploadStatus: Value(uploadStatus),
         retryCount: Value(retryCount),
-        storytellerId: const Value('srv-teller'),
+        storytellerId: Value(storytellerId),
         recordedAt: Value(DateTime(2026, 1, 1)),
       ),
     );
@@ -223,4 +225,32 @@ void main() {
       ]);
     },
   );
+
+  for (final refreshed in [false, true]) {
+    test(
+      'a storyteller named by its local id is dropped '
+      '(storytellers refreshed while the list is read: $refreshed)',
+      () async {
+        final storytellers = LocalStorytellerRepository(db);
+        await storytellers.insertLocal(
+          Storyteller(
+            id: 'stl-local',
+            projectId: 'proj-1',
+            name: 'Ana',
+            sex: StorytellerSex.female,
+            externalAcceptanceConfirmed: true,
+            createdAt: DateTime(2026, 1, 1),
+            createdByUserId: 'user-a',
+          ),
+        );
+        await storytellers.markUploaded('stl-local', 'srv-teller');
+        await seedRecording(storytellerId: 'stl-local');
+        if (refreshed) {
+          beforeListAnswers = () => storytellers.upsertAll([], 'proj-1');
+        }
+
+        expectSentWithNoStoryteller(await send());
+      },
+    );
+  }
 }
