@@ -1772,8 +1772,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_adminDashboard => 'Dashibodi ya Msimamizi';
 
   @override
-  String get profile_adminSubtitle =>
-      'Takwimu za mfumo, miradi na usimamizi wa aina';
+  String get profile_adminSubtitle => 'Miradi na usafishaji';
 
   @override
   String get profile_account => 'Akaunti';
@@ -1962,7 +1961,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_cleaning => 'Usafishaji';
 
   @override
-  String get admin_accessRequired => 'Ufikiaji wa msimamizi unahitajika';
+  String get admin_accessRequired => 'Kwa wasimamizi wa jukwaa pekee.';
 
   @override
   String get admin_totalProjects => 'Jumla ya Miradi';

@@ -1799,8 +1799,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_adminDashboard => 'Tableau de Bord Admin';
 
   @override
-  String get profile_adminSubtitle =>
-      'Statistiques système, projets et gestion des genres';
+  String get profile_adminSubtitle => 'Projets et nettoyage';
 
   @override
   String get profile_account => 'Compte';
@@ -1994,7 +1993,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get admin_cleaning => 'Nettoyage';
 
   @override
-  String get admin_accessRequired => 'Accès administrateur requis';
+  String get admin_accessRequired =>
+      'Réservé aux personnes qui administrent la plateforme.';
 
   @override
   String get admin_totalProjects => 'Total des Projets';

@@ -1781,8 +1781,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profile_adminDashboard => 'Panel de Admin';
 
   @override
-  String get profile_adminSubtitle =>
-      'Estadísticas del sistema, proyectos y gestión de géneros';
+  String get profile_adminSubtitle => 'Proyectos y limpieza';
 
   @override
   String get profile_account => 'Cuenta';
@@ -1973,7 +1972,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admin_cleaning => 'Limpieza';
 
   @override
-  String get admin_accessRequired => 'Se requiere acceso de administrador';
+  String get admin_accessRequired =>
+      'Solo para quienes administran la plataforma.';
 
   @override
   String get admin_totalProjects => 'Total de Proyectos';

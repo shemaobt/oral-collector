@@ -1815,8 +1815,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_adminDashboard => 'لوحة المشرف';
 
   @override
-  String get profile_adminSubtitle =>
-      'إحصائيات النظام والمشاريع وإدارة الأنواع';
+  String get profile_adminSubtitle => 'المشاريع والتنظيف';
 
   @override
   String get profile_account => 'الحساب';
@@ -2023,7 +2022,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_cleaning => 'التنظيف';
 
   @override
-  String get admin_accessRequired => 'مطلوب صلاحية المشرف';
+  String get admin_accessRequired => 'لمشرفي المنصة فقط.';
 
   @override
   String get admin_totalProjects => 'إجمالي المشاريع';
