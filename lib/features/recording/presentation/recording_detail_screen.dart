@@ -37,6 +37,7 @@ import '../domain/recording_edit_policy.dart';
 import '../domain/recording_row_state.dart';
 import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recording_detail_state.dart';
+import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'widgets/classify_recording_dialog.dart';
 import 'widgets/complete_ficha_sheet.dart';
@@ -845,7 +846,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
 
     final menuButton = RecordingActionMenu(
       canEdit: _canEditRecording,
-      canReplace: !kIsWeb,
+      canReplace: !ref.watch(isWebPlatformProvider),
       isFlaggedForCleaning:
           recording.cleaningStatus != 'none' &&
           recording.cleaningStatus != 'cleaned',

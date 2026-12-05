@@ -1259,6 +1259,37 @@ void main() {
         PendingMetadataField.cleaningStatus,
       });
     });
+
+    test('an undo while the mark is still owed goes behind it in the outbox, '
+        'not straight to the server', () async {
+      await seed(
+        uploadStatus: 'verified',
+        cleaningStatus: 'needs_cleaning',
+        serverId: 'srv-1',
+      );
+      await repo.updateRecording(
+        recordingId,
+        LocalRecordingsCompanion(
+          pendingMetadataJson: Value(
+            encodePendingMetadataFields({PendingMetadataField.cleaningStatus}),
+          ),
+        ),
+      );
+      final api = _FakeApiRepo();
+      final spy = _SyncSpy();
+      final c = makeContainer(isOnline: true, api: api, syncSpy: spy);
+      await notifierOf(c).load();
+
+      await notifierOf(c).restoreCleaningStatus('none');
+
+      expect(api.updateCalls, 0);
+      expect(spy.processQueueCalls, 1);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(row.cleaningStatus, 'none');
+      expect(decodePendingMetadataFields(row.pendingMetadataJson), {
+        PendingMetadataField.cleaningStatus,
+      });
+    });
   });
 
   group('moveCategory', () {

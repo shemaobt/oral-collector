@@ -684,6 +684,9 @@ class RecordingDetailNotifier
     // reach the server at all.
     final hasServerId =
         recording.serverId != null && recording.serverId!.isNotEmpty;
+    if (hasServerId && await _owesCleaning()) {
+      return _queueCleaningStatus(newStatus);
+    }
 
     var localOnly = false;
     if (kIsWeb || hasServerId) {
@@ -712,6 +715,31 @@ class RecordingDetailNotifier
     }
     await load();
     return saved;
+  }
+
+  Future<bool> _owesCleaning() async {
+    if (kIsWeb) return false;
+    final row = await _localRepo.getRecordingById(arg);
+    return row != null &&
+        decodePendingMetadataFields(
+          row.pendingMetadataJson,
+        ).contains(PendingMetadataField.cleaningStatus);
+  }
+
+  Future<RecordingMutationResult> _queueCleaningStatus(String status) async {
+    await _localRepo.updateCleaningStatus(arg, status);
+    await _settleOutbox(arg, const {
+      PendingMetadataField.cleaningStatus,
+    }, owed: true);
+    if (_disposed) return RecordingMutationResult.savedLocallyOnly;
+    final online = ref.read(syncNotifierProvider).isOnline;
+    if (online) {
+      unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
+    }
+    await load();
+    return online
+        ? RecordingMutationResult.success
+        : RecordingMutationResult.savedLocallyOnly;
   }
 
   Future<RecordingMutationResult> moveCategory(
