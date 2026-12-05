@@ -2855,7 +2855,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_adminSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'System stats, projects & genre management'**
+  /// **'Projects & cleaning'**
   String get profile_adminSubtitle;
 
   /// No description provided for @profile_account.
@@ -3125,7 +3125,7 @@ abstract class AppLocalizations {
   /// No description provided for @admin_accessRequired.
   ///
   /// In en, this message translates to:
-  /// **'Admin access required'**
+  /// **'Only for platform administrators.'**
   String get admin_accessRequired;
 
   /// No description provided for @admin_totalProjects.

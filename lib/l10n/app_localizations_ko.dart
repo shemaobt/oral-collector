@@ -1707,7 +1707,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_adminDashboard => '관리자 대시보드';
 
   @override
-  String get profile_adminSubtitle => '시스템 통계, 프로젝트 및 장르 관리';
+  String get profile_adminSubtitle => '프로젝트 및 클리닝';
 
   @override
   String get profile_account => '계정';
@@ -1892,7 +1892,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_cleaning => '클리닝';
 
   @override
-  String get admin_accessRequired => '관리자 권한이 필요합니다';
+  String get admin_accessRequired => '플랫폼 관리자만 이용할 수 있습니다.';
 
   @override
   String get admin_totalProjects => '총 프로젝트';

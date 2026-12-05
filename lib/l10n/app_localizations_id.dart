@@ -1752,8 +1752,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_adminDashboard => 'Dasbor Admin';
 
   @override
-  String get profile_adminSubtitle =>
-      'Statistik sistem, proyek & manajemen genre';
+  String get profile_adminSubtitle => 'Proyek & pembersihan';
 
   @override
   String get profile_account => 'Akun';
@@ -1941,7 +1940,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_cleaning => 'Pembersihan';
 
   @override
-  String get admin_accessRequired => 'Diperlukan akses admin';
+  String get admin_accessRequired => 'Hanya untuk administrator platform.';
 
   @override
   String get admin_totalProjects => 'Total Proyek';

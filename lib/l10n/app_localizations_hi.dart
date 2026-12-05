@@ -1770,8 +1770,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_adminDashboard => 'एडमिन डैशबोर्ड';
 
   @override
-  String get profile_adminSubtitle =>
-      'सिस्टम आँकड़े, प्रोजेक्ट और विधा प्रबंधन';
+  String get profile_adminSubtitle => 'प्रोजेक्ट और सफ़ाई';
 
   @override
   String get profile_account => 'खाता';
@@ -1961,7 +1960,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_cleaning => 'सफ़ाई';
 
   @override
-  String get admin_accessRequired => 'एडमिन पहुँच आवश्यक है';
+  String get admin_accessRequired => 'केवल प्लेटफ़ॉर्म एडमिन के लिए।';
 
   @override
   String get admin_totalProjects => 'कुल प्रोजेक्ट्स';

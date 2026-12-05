@@ -1697,7 +1697,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_adminDashboard => '管理面板';
 
   @override
-  String get profile_adminSubtitle => '系统统计、项目和体裁管理';
+  String get profile_adminSubtitle => '项目与清理';
 
   @override
   String get profile_account => '账户';
@@ -1881,7 +1881,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_cleaning => '清理';
 
   @override
-  String get admin_accessRequired => '需要管理员权限';
+  String get admin_accessRequired => '仅限平台管理员。';
 
   @override
   String get admin_totalProjects => '项目总数';

@@ -1769,8 +1769,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_adminDashboard => 'Admin Dashboard';
 
   @override
-  String get profile_adminSubtitle =>
-      'System stats, projects & genre management';
+  String get profile_adminSubtitle => 'Projects & cleaning';
 
   @override
   String get profile_account => 'Account';
@@ -1960,7 +1959,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_cleaning => 'Cleaning';
 
   @override
-  String get admin_accessRequired => 'Admin access required';
+  String get admin_accessRequired => 'Only for platform administrators.';
 
   @override
   String get admin_totalProjects => 'Total Projects';

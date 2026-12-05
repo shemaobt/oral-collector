@@ -1755,8 +1755,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_adminDashboard => 'Admin Dasbot';
 
   @override
-  String get profile_adminSubtitle =>
-      'Sistem stets, ol projek na lukautim ol kain';
+  String get profile_adminSubtitle => 'Ol projek na klining';
 
   @override
   String get profile_account => 'Akaun';
@@ -1943,7 +1942,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_cleaning => 'Klining';
 
   @override
-  String get admin_accessRequired => 'Admin akses i nidim';
+  String get admin_accessRequired => 'Bilong ol admin bilong platfom tasol.';
 
   @override
   String get admin_totalProjects => 'Olgeta Projek';
