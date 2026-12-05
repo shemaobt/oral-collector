@@ -1338,6 +1338,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_partsHint => '다른 분류를 주려면 부분을 클릭하세요. 각 부분이 녹음 하나가 됩니다.';
 
   @override
+  String trim_listenPart(int n) {
+    return '$n부분 듣기';
+  }
+
+  @override
+  String get trim_partTakeOut => '빼기';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return '$n부분 빼기';
+  }
+
+  @override
+  String get trim_partOut => '뺌';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
