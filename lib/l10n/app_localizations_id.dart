@@ -3186,6 +3186,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get invite_sendFailed => 'Gagal mengirim undangan';
 
   @override
+  String get invite_nameOrEmail => 'Nama atau email';
+
+  @override
+  String get invite_atLeastTwo => 'Ketik minimal 2 huruf.';
+
+  @override
+  String get invite_nobodyFound =>
+      'Tidak ada orang dengan nama itu yang punya akun di aplikasi.';
+
+  @override
+  String get invite_who => 'Siapa';
+
+  @override
+  String get invite_change => 'Ganti';
+
+  @override
+  String get invite_joinsAs => 'Bergabung sebagai';
+
+  @override
+  String get invite_managerCan =>
+      'Manajer juga dapat mengundang, mengeluarkan anggota tim, dan mengubah proyek.';
+
+  @override
+  String get invite_failed => 'Tidak bisa mengundang. Coba lagi.';
+
+  @override
+  String get invite_onlyAccounts =>
+      'Hanya yang sudah punya akun di aplikasi yang muncul. Ketik minimal 2 huruf.';
+
+  @override
   String get recording_recoveryInProgress => 'Memulihkan…';
 
   @override

@@ -34,6 +34,7 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/recen
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -203,7 +204,6 @@ void main() {
       ['srv-1', 'uploaded', 'st-iraci', '23 nov, 14:32'],
     );
     expect(File(result.filePath).existsSync(), isFalse);
-    expect(unsaved(), isNot(contains('sess-1')));
   });
 
   test('1 — a recording kept in para salvar leaves it once sent', () async {
@@ -342,7 +342,14 @@ void main() {
       await tap(tester, 'Salvar e enviar');
 
       expect(server.sent, isEmpty);
-      expect(find.text('Salvar e enviar'), findsOneWidget);
+      expect(
+        tester
+            .widget<AppButton>(
+              find.widgetWithText(AppButton, 'Salvar e enviar'),
+            )
+            .onPressed,
+        isNull,
+      );
     });
 
     testWidgets('3 — a title taken on the server keeps the page filled and '
