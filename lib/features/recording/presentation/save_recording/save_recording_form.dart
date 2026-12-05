@@ -384,10 +384,11 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
 
     var givenBack = false;
     Future<bool> giveBack(String id) async {
-      givenBack = web
+      givenBack = true;
+      final back = web
           ? (await recorder.giveBackDiscarded(id)).form != null
           : await RecordingTrash.giveBackRecording(sessions, id);
-      if (!givenBack) return false;
+      if (!back) return false;
       await coordinator.refresh();
       pending.state = PendingRecovery(
         result: RecordingResult(

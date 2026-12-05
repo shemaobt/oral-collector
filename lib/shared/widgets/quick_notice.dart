@@ -314,8 +314,8 @@ class _QuickNoticeState extends State<_QuickNotice>
 
   void _act() {
     if (_leaving) return;
-    _leave();
     widget.onAct!();
+    _leave();
   }
 
   @override

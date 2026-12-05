@@ -276,6 +276,7 @@ void main() {
     Future<RecordingResult> openPage(
       WidgetTester tester, {
       double width = 1280,
+      bool still = false,
     }) async {
       left = 0;
       tester.view.physicalSize = Size(width, 900);
@@ -318,6 +319,10 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             routerConfig: router,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: still),
+              child: child!,
+            ),
           ),
         ),
       );
@@ -471,6 +476,23 @@ void main() {
       await pumpUntil(tester, () => !File(result.filePath).existsSync());
 
       expect(find.text('Desfazer'), findsNothing);
+    });
+
+    testWidgets('Desfazer with motion off still gives the audio back', (
+      tester,
+    ) async {
+      final result = await openPage(tester, still: true);
+      await tap(tester, 'Descartar');
+
+      await tap(tester, 'Desfazer');
+      await pumpUntil(
+        tester,
+        () => find.text('Salvar e enviar').evaluate().isNotEmpty,
+      );
+      await tester.pump(MotionScale.noticeStayAction);
+      await settle(tester);
+
+      expect(File(result.filePath).existsSync(), isTrue);
     });
   });
 }
