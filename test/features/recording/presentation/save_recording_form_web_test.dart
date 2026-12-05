@@ -445,6 +445,8 @@ void main() {
         'once the notice closes', (tester) async {
       final result = await openPage(tester);
       await tap(tester, 'Descartar');
+      await tester.pump(MotionScale.noticeStayAction - Durations.long2 * 2);
+      await settle(tester);
       expect(find.text('Desfazer'), findsOneWidget);
       expect(File(result.filePath).existsSync(), isTrue);
 
@@ -453,7 +455,6 @@ void main() {
       await pumpUntil(tester, () => !File(result.filePath).existsSync());
 
       expect(find.text('Desfazer'), findsNothing);
-      expect(File(result.filePath).existsSync(), isFalse);
     });
   });
 }
