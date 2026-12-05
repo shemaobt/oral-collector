@@ -70,6 +70,22 @@ Set<PendingMetadataField> detailsToChange(
           PendingMetadataField.storyteller,
       };
 
+Future<ServerRecording?> findOwnFinishedRecording(
+  RecordingApiRepository api,
+  OwnRecordingClaim claim,
+) async {
+  try {
+    final holders = await guard(
+      () => api
+          .listRecordings(claim.projectId, title: claim.title, limit: 1)
+          .timeout(_lookupTimeout),
+    );
+    return holders.where((r) => isOwnFinishedRecording(r, claim)).firstOrNull;
+  } on AppException {
+    return null;
+  }
+}
+
 /// Null on any doubt: a recording is never taken over on a failed lookup.
 Future<ServerRecording?> findOwnServerRecording(
   RecordingApiRepository api,

@@ -16,7 +16,6 @@ import '../../data/services/confirmation_draft_store.dart';
 import '../../data/services/direct_recording_uploader.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
-import '../../domain/entities/server_recording.dart';
 import '../../domain/own_server_recording.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
@@ -26,6 +25,8 @@ import '../notifiers/recordings_list_notifier.dart';
 import '../widgets/classify_recording_dialog.dart' show ClassifyResult;
 
 typedef SaveRecordingTarget = RecordingResult;
+
+const _automaticTitleCreates = 3;
 
 class SaveRecordingState {
   const SaveRecordingState({
@@ -70,6 +71,7 @@ class SaveRecordingNotifier
   static const _drafts = ConfirmationDraftStore();
 
   bool _busy = false;
+  DirectUploadMetadata? _lastCreate;
   bool _touched = false;
   String? _owner;
   String? _savedId;
@@ -141,6 +143,7 @@ class SaveRecordingNotifier
     final sessionId = result.sessionId;
     final (:title, :startedAt, :kept) = await recording(locale);
     final web = ref.read(isWebPlatformProvider);
+    final automatic = defaultRecordingTitle(locale: locale, now: startedAt);
     final savedAt = web ? startedAt : DateTime.now();
     final id =
         '${savedAt.millisecondsSinceEpoch}_${kUnclassifiedGenreId.hashCode}';
@@ -153,7 +156,7 @@ class SaveRecordingNotifier
       storytellerId: state.storytellerId,
       userId: userId,
       title: title,
-      automaticTitle: defaultRecordingTitle(locale: locale, now: startedAt),
+      automaticTitle: automatic,
       description: state.description.trim(),
       durationSeconds: result.durationSeconds,
       fileSizeBytes: await file_ops.fileLength(result.filePath),
@@ -166,7 +169,9 @@ class SaveRecordingNotifier
       retryCount: 0,
       uploadedBytes: 0,
     );
-    await repo.saveRecording(web ? await _send(local) : local);
+    await repo.saveRecording(
+      web ? await _send(local, title, automatic) : local,
+    );
     if (kept && sessionId != null) {
       await interrupted.confirmRecovery(
         sessionId,
@@ -182,66 +187,77 @@ class SaveRecordingNotifier
     unawaited(sync.processQueue());
   }
 
-  Future<LocalRecordingEntity> _send(LocalRecordingEntity recording) async {
+  Future<LocalRecordingEntity> _send(
+    LocalRecordingEntity recording,
+    String title,
+    String automatic,
+  ) async {
     final bytes = await file_ops.readFileBytes(recording.localFilePath);
     if (bytes.isEmpty) {
       throw const ValidationException(field: 'audio', code: 'recording_empty');
     }
-    final meta = DirectUploadMetadata(
+    DirectUploadMetadata create(String title) => DirectUploadMetadata(
       projectId: recording.projectId,
       genreId: recording.genreId,
       subcategoryId: kUnclassifiedSubcategoryId,
       storytellerId: recording.storytellerId,
       userId: recording.userId,
-      title: recording.title,
+      title: title,
       description: recording.description,
       durationSeconds: recording.durationSeconds,
       fileSizeBytes: bytes.length,
       format: recording.format,
       recordedAt: recording.recordedAt,
     );
-    String serverId;
-    try {
-      serverId = await ref
-          .read(directRecordingUploaderProvider)
-          .upload(
-            source: FileSource.fromBytes(
-              bytes,
-              name: recording.localFilePath,
-              storageKey: recording.localFilePath,
-            ),
-            meta: meta,
-          );
-    } on ConflictException catch (e) {
-      final own = isDuplicateRecordingTitle(e)
-          ? await _ownFinished(meta)
-          : null;
-      if (own == null) rethrow;
-      serverId = own.id;
+    final last = _lastCreate;
+    var serverId = last == null ? null : await _ownFinished(last);
+    for (var creates = 1; serverId == null; creates++) {
+      final meta = _lastCreate = create(title);
+      try {
+        serverId = await ref
+            .read(directRecordingUploaderProvider)
+            .upload(
+              source: FileSource.fromBytes(
+                bytes,
+                name: recording.localFilePath,
+                storageKey: recording.localFilePath,
+              ),
+              meta: meta,
+            );
+      } on ConflictException catch (e) {
+        if (!isDuplicateRecordingTitle(e)) rethrow;
+        serverId = await _ownFinished(meta);
+        if (serverId == null && creates == _automaticTitleCreates) rethrow;
+        title = recordingTitleWithSeconds(
+          automatic,
+          title == automatic ? recording.recordedAt : DateTime.now(),
+        );
+      }
     }
     await ref
         .read(localRecordingRepositoryProvider)
         .deleteRecording(webShadowRecordingId(serverId));
     return recording.copyWith(
       serverId: serverId,
+      title: _lastCreate!.title,
       uploadStatus: 'uploaded',
       localFilePath: '',
       fileSizeBytes: bytes.length,
     );
   }
 
-  Future<ServerRecording?> _ownFinished(DirectUploadMetadata meta) async {
-    final claim = OwnRecordingClaim(
-      projectId: meta.projectId,
-      title: meta.title,
-      userId: meta.userId,
-      recordedAt: meta.recordedAt,
-      fileSizeBytes: meta.fileSizeBytes,
+  Future<String?> _ownFinished(DirectUploadMetadata meta) async {
+    final own = await findOwnFinishedRecording(
+      ref.read(recordingApiRepositoryProvider),
+      OwnRecordingClaim(
+        projectId: meta.projectId,
+        title: meta.title,
+        userId: meta.userId,
+        recordedAt: meta.recordedAt,
+        fileSizeBytes: meta.fileSizeBytes,
+      ),
     );
-    final held = await ref
-        .read(recordingApiRepositoryProvider)
-        .listRecordings(meta.projectId, title: meta.title, limit: 1);
-    return held.where((r) => isOwnFinishedRecording(r, claim)).firstOrNull;
+    return own?.id;
   }
 
   Future<RecordingMutationResult> classify({
