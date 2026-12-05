@@ -109,7 +109,10 @@ void main() {
       creates.add(body);
       final named = body['storyteller_id'];
       if (named == 'srv-teller') {
-        return http.Response('{"code":"NOT_FOUND"}', 404);
+        return http.Response(
+          '{"code":"NOT_FOUND","detail":"Storyteller not found"}',
+          404,
+        );
       }
       return http.Response(
         jsonEncode({
@@ -144,19 +147,23 @@ void main() {
     return http.Response('Not Found', 404);
   }
 
-  Future<LocalRecording> send() async {
+  SyncEngineImpl engine() {
     final client = AuthenticatedClient(
       client: MockClient(server),
       storage: storage,
     );
-    await SyncEngineImpl(
+    return SyncEngineImpl(
       recordingRepo: recordingRepo,
       storytellerRepo: LocalStorytellerRepository(db),
       connectivity: connectivity,
       client: client,
       recordingApi: apiRepoFor(client),
       signedInUserId: () => 'user-a',
-    ).processQueue();
+    );
+  }
+
+  Future<LocalRecording> send() async {
+    await engine().processQueue();
     return (await recordingRepo.getRecordingById('rec'))!;
   }
 
@@ -195,8 +202,9 @@ void main() {
       '«Tentar de novo»', () async {
     await seedRecording(uploadStatus: 'failed_exhausted', retryCount: 5);
     await recordingRepo.resetRetryCount('rec');
+    await engine().uploadSingle('rec');
 
-    expectSentWithNoStoryteller(await send());
+    expectSentWithNoStoryteller((await recordingRepo.getRecordingById('rec'))!);
   });
 
   test(

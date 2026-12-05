@@ -653,9 +653,8 @@ class SyncEngineImpl implements SyncEngine {
         await _projectHasStoryteller(recording.projectId, storytellerId)) {
       return response;
     }
-    final row = await _recordingRepo.getRecordingById(recording.id);
-    if (row?.storytellerId == recording.storytellerId) {
-      await _recordingRepo.setStoryteller(recording.id, storytellerId: null);
+    if (recording.storytellerId case final named?) {
+      await _recordingRepo.dropStoryteller(recording.id, named);
     }
     body.remove('storyteller_id');
     return post();
