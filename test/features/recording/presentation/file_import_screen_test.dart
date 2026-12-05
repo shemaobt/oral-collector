@@ -1153,6 +1153,26 @@ void main() {
       });
     }
 
+    testWidgets('taking out the file that failed, with nothing left to send, '
+        'leaves no retry', (tester) async {
+      final uploader = await dropOnWeb(tester, 2, failsOnce: 'cantiga');
+      await describe(tester, 0);
+      await describe(tester, 1);
+      await send(tester, 2);
+      await waitFor(tester, l10nEn.common_retry);
+      await press(
+        tester,
+        find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
+      );
+      expect(find.text(l10nEn.common_retry), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('list'), findsOneWidget);
+      expect(find.text(l10nEn.common_retry), findsNothing);
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
+    });
+
     testWidgets('details the server did not take are still told after all '
         'is sent', (tester) async {
       await dropOnWeb(tester, 1, detailsFail: 'relato-aldeia');

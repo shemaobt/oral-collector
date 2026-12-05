@@ -104,14 +104,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   @override
   void dispose() {
-    if (_notSent case (:final notice, :final sentence)) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => notice.show(
-          sentence,
-          tone: QuickNoticeTone.failed,
-          key: _sendNoticeKey,
-        ),
-      );
+    if (_notSent != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _dropRetry());
     }
     for (final e in _entries) {
       e.dispose();
@@ -359,9 +353,18 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _entries.removeAt(idx);
       _errorEntryIds.remove(id);
       _completedEntryIds.remove(id);
-      if (id == _failedEntryId) _notSent = null;
       _errorKeys.remove(id);
     });
+    if (_entries.every((e) => _completedEntryIds.contains(e.id))) {
+      _dropRetry();
+    }
+  }
+
+  void _dropRetry() {
+    if (_notSent case (:final notice, :final sentence)) {
+      notice.show(sentence, tone: QuickNoticeTone.failed, key: _sendNoticeKey);
+    }
+    _notSent = null;
   }
 
   String get _projectId =>
