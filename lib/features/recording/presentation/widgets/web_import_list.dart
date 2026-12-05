@@ -50,8 +50,7 @@ class WebImportList extends StatelessWidget {
   final bool sending;
   final int percent;
 
-  List<FileImportEntry> get _unsent =>
-      entries.where((e) => !sentEntryIds.contains(e.id)).toList();
+  bool get _allSent => entries.every((e) => sentEntryIds.contains(e.id));
 
   ImportSendState _stateOf(FileImportEntry entry) {
     if (sentEntryIds.contains(entry.id)) return ImportSendState.sent;
@@ -65,8 +64,7 @@ class WebImportList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final unsent = _unsent;
-    final Widget list = sending || unsent.isEmpty
+    final Widget list = sending || _allSent
         ? WebImportSending(
             entries: entries,
             stateOf: _stateOf,
@@ -83,7 +81,7 @@ class WebImportList extends StatelessWidget {
                 children: [
                   IntrinsicWidth(
                     child: SectionHeader(
-                      title: l10n.import_toSend(unsent.length),
+                      title: l10n.import_toSend(entries.length),
                     ),
                   ),
                   AppLink(
@@ -122,8 +120,7 @@ class WebImportList extends StatelessWidget {
       spacing: 12,
       children: [
         WebImportDrop(onChoose: sending ? null : onChoose, more: true),
-        if (unsent.isNotEmpty)
-          _Summary(entries: unsent, onSend: sending ? null : onSend),
+        _Summary(entries: entries, onSend: sending || _allSent ? null : onSend),
       ],
     );
     return LayoutBuilder(
