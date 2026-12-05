@@ -648,12 +648,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => 'Tambah deskripsi';
-
-  @override
-  String get recording_titleEmpty => 'Tambah judul';
-
-  @override
   String get recording_titleRequired => 'Judul tidak boleh kosong';
 
   @override
@@ -984,9 +978,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => 'Mengunggah';
-
-  @override
   String get sendState_onDevice => 'Di perangkat';
 
   @override
@@ -1038,32 +1029,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => 'Konflik nama';
-
-  @override
-  String get recording_statusDescriptionTooShort => 'Deskripsi terlalu pendek';
-
-  @override
   String get recording_descriptionGapMessage =>
       'Rekaman ini tidak dapat diunggah sampai Anda menambahkan deskripsi yang lebih panjang.';
-
-  @override
-  String get recording_statusFileMissing => 'Berkas audio hilang';
-
-  @override
-  String get recording_metadataSyncPending => 'Suntingan menunggu dikirim';
-
-  @override
-  String get recording_metadataSyncForbidden =>
-      'Suntingan ditolak: Anda tidak dapat mengubah rekaman ini';
-
-  @override
-  String get recording_metadataSyncConflict =>
-      'Suntingan ditolak: rekaman lain sudah memakai judul ini';
-
-  @override
-  String get recording_metadataSyncExhausted =>
-      'Suntingan tidak terkirim — sunting lagi untuk mencoba kembali';
 
   @override
   String get recording_uploadExhaustedMessage =>
@@ -1111,6 +1078,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trim_notFound => 'Rekaman tidak ditemukan';
+
+  @override
+  String get trim_opening => 'Membuka audio';
+
+  @override
+  String get trim_openFailed => 'Audio rekaman ini tidak bisa dibuka.';
+
+  @override
+  String get trim_saving => 'Menyimpan';
+
+  @override
+  String get trim_savingCut => 'Menyimpan potongan';
 
   @override
   String get trim_audioUrlNotAvailable =>
@@ -2484,25 +2463,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get detail_size => 'Ukuran';
 
   @override
-  String get detail_format => 'Format';
-
-  @override
-  String get detail_status => 'Status';
-
-  @override
-  String get detail_upload => 'Unggah';
-
-  @override
-  String get detail_uploaded => 'Diunggah';
-
-  @override
   String get detail_cleaning => 'Pembersihan';
-
-  @override
-  String get detail_metadataSync => 'Suntingan';
-
-  @override
-  String get detail_recorded => 'Direkam';
 
   @override
   String get detail_retry => 'Coba lagi';
@@ -2511,40 +2472,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get detail_notFlagged => 'Tidak ditandai';
 
   @override
-  String get detail_uploadStuck => 'Macet — ketuk Coba lagi';
-
-  @override
-  String get detail_uploading => 'Mengunggah...';
-
-  @override
-  String get detail_maxRetries => 'Maks percobaan — ketuk Coba lagi';
-
-  @override
-  String get detail_uploadFailed => 'Unggahan Gagal';
-
-  @override
-  String get detail_pendingRetried => 'Tertunda (dicoba lagi)';
-
-  @override
-  String get detail_notSynced => 'Belum disinkronkan';
-
-  @override
-  String get action_actions => 'Tindakan';
-
-  @override
-  String get action_split => 'Edit';
-
-  @override
   String get action_flagClean => 'Tandai Bersihkan';
 
   @override
   String get action_clearFlag => 'Hapus Tanda';
-
-  @override
-  String get action_move => 'Pindahkan';
-
-  @override
-  String get action_delete => 'Hapus';
 
   @override
   String get projectPage_recordings => 'rekaman';
@@ -2588,6 +2519,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_paused => 'Dijeda';
+
+  @override
+  String get recording_menuKeepsRecording =>
+      'Anda bisa memakai menu sambil merekam. Perekaman tetap berjalan.';
 
   @override
   String get recording_recording => 'Merekam';
@@ -2675,12 +2610,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get classify_clearAlternative => 'Bersihkan alternatif';
-
-  @override
-  String get recording_alsoClassifiedAs => 'Juga diklasifikasikan sebagai';
-
-  @override
-  String get recording_addAlternative => 'Tambah klasifikasi alternatif';
 
   @override
   String get recording_removeSecondary => 'Hapus klasifikasi alternatif';
@@ -2807,16 +2736,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_recoverFailedLastSegment =>
       'Sebagian audio di dekat akhir tidak dapat dibaca dan dilewati.';
-
-  @override
-  String get recording_blockNavTitle => 'Perekaman sedang berlangsung';
-
-  @override
-  String get recording_blockNavMessage =>
-      'Anda sedang merekam. Jika dibuang, rekaman akan dihapus permanen.';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => 'Buang dan keluar';
 
   @override
   String get recording_finishFirst => 'Anda sedang merekam. Selesaikan dulu.';
@@ -3052,12 +2971,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_deleteFailed => 'Tidak bisa menghapus. Coba lagi.';
 
   @override
-  String get storyteller_noneAssigned => 'Tidak ada pencerita yang ditetapkan';
-
-  @override
-  String get storyteller_unknown => 'Pencerita tidak diketahui';
-
-  @override
   String get storyteller_selectHint => 'Pilih pencerita';
 
   @override
@@ -3089,12 +3002,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyteller_newOne => 'Narator baru';
-
-  @override
-  String get storyteller_assign => 'Tetapkan';
-
-  @override
-  String get storyteller_reassign => 'Tetapkan ulang';
 
   @override
   String get storyteller_ageValidator => 'Tulis usia antara 1 dan 120.';
@@ -3356,6 +3263,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Detail proyek tidak dapat dimuat tanpa koneksi internet. Akan dimuat secara otomatis saat Anda terhubung kembali.';
 
   @override
+  String get projectSettings_noInternet => 'Tidak ada internet';
+
+  @override
+  String get projectSettings_noInternetDescription =>
+      'Proyek terbuka saat internet kembali.';
+
+  @override
   String get recording_noAudioAvailable => 'Tidak ada audio tersedia';
 
   @override
@@ -3363,16 +3277,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_uploadQueue => 'Antrean unggah';
-
-  @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/s';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return '~$eta tersisa';
-  }
 
   @override
   String get recording_previewSelection => 'Pratinjau pilihan';
@@ -3404,16 +3308,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => 'File audio tidak ditemukan';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return 'Bagian $part dari $total';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return 'Dipisahkan dari $sourceId';
-  }
 
   @override
   String trim_segmentRemoved(int index) {
