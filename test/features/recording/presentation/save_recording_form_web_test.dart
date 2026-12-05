@@ -543,7 +543,7 @@ void main() {
       expect(wave.amplitudes!.toSet(), {0.0});
       expect(
         tester.getSemantics(find.byType(EditableText)),
-        containsSemantics(label: 'Descrição', isTextField: true),
+        isSemantics(label: 'Descrição', isTextField: true),
       );
       semantics.dispose();
     });
