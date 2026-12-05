@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/trim_waveform.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/trim_waveform_panel.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 
 const _division = 'Divisão em 1:12. Arraste para mudar';
@@ -34,7 +35,68 @@ Future<List<List<double>>> _pump(
   return emissions;
 }
 
+Future<List<List<double>>> _pumpCard(
+  WidgetTester tester, {
+  double? playhead,
+}) async {
+  final emissions = <List<double>>[];
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('pt'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 436,
+            child: TrimWaveformPanel(
+              waveformBars: List<double>.filled(64, 0.5),
+              splitPoints: const [0.4],
+              excludedSegments: const {},
+              totalDuration: const Duration(minutes: 3),
+              keptDuration: const Duration(minutes: 3),
+              playheadFraction: playhead,
+              onSplitPointsChanged: emissions.add,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  return emissions;
+}
+
 void main() {
+  testWidgets('«2×» spreads the wave to twice the card, where a drag moves a '
+      'division half as far', (tester) async {
+    final handle = tester.ensureSemantics();
+    final emissions = await _pumpCard(tester);
+
+    await tester.tap(find.text('2×'));
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.byType(TrimWaveform)).width, 800);
+    await tester.dragFrom(
+      tester.getCenter(find.bySemanticsLabel(_division)),
+      const Offset(40, 0),
+    );
+    expect(emissions.last.single, closeTo(0.45, 0.005));
+    handle.dispose();
+  });
+
+  testWidgets('seen closer, the wave follows the playhead', (tester) async {
+    await _pumpCard(tester, playhead: 0.1);
+    await tester.tap(find.text('4×'));
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.byType(TrimWaveformPanel));
+    expect(card.contains(tester.getCenter(find.text('1:12'))), isFalse);
+
+    await _pumpCard(tester, playhead: 0.4);
+    await tester.pumpAndSettle();
+
+    expect(card.contains(tester.getCenter(find.text('1:12'))), isTrue);
+  });
+
   testWidgets('a division shows its time and is heard with it, and each part '
       'is named, the one taken out as such', (tester) async {
     final handle = tester.ensureSemantics();
