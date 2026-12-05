@@ -193,10 +193,11 @@ class _Repo extends LocalRecordingRepository {
 }
 
 class _Uploader extends Fake implements DirectRecordingUploader {
-  _Uploader({this.hold, this.failsOnce});
+  _Uploader({this.hold, this.failsOnce, this.detailsFail});
 
   final Map<String, Future<void>>? hold;
   String? failsOnce;
+  final String? detailsFail;
   final sent = <DirectUploadMetadata>[];
 
   @override
@@ -212,6 +213,7 @@ class _Uploader extends Fake implements DirectRecordingUploader {
       failsOnce = null;
       throw Exception('refused');
     }
+    if (meta.title == detailsFail) onDetailsNotSaved?.call();
     sent.add(meta);
     return 'server-${sent.length}';
   }
@@ -606,10 +608,15 @@ void main() {
       int count, {
       Map<String, Future<void>>? hold,
       String? failsOnce,
+      String? detailsFail,
       ProjectStorytellersNotifier Function()? tellers,
       bool online = false,
     }) async {
-      final uploader = _Uploader(hold: hold, failsOnce: failsOnce);
+      final uploader = _Uploader(
+        hold: hold,
+        failsOnce: failsOnce,
+        detailsFail: detailsFail,
+      );
       await openImport(
         tester,
         [],
@@ -1021,6 +1028,16 @@ void main() {
       ]);
     });
 
+    testWidgets('details the server did not take are still told after all '
+        'is sent', (tester) async {
+      await dropOnWeb(tester, 1, detailsFail: 'relato-aldeia');
+      await describe(tester, 0);
+      await send(tester, 1);
+      await waitFor(tester, l10nEn.recording_updateFailed);
+      await tester.pump(MotionScale.noticeStayMax);
+      await waitFor(tester, l10nEn.import_sentCount(1));
+    });
+
     testWidgets('storytellers that did not load can be asked for again', (
       tester,
     ) async {
@@ -1201,6 +1218,14 @@ void main() {
       expect(find.bySemanticsLabel(l10nEn.sendState_sent), findsNWidgets(2));
       expect(find.text(l10nEn.import_keepTabOpen), findsNothing);
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'cantiga']);
+      expect(
+        tester
+            .widget<AppButton>(
+              find.widgetWithText(AppButton, l10nEn.import_sendCount(2)),
+            )
+            .onPressed,
+        isNull,
+      );
 
       await tester.tap(find.text(l10nEn.import_view));
       await tester.pumpAndSettle();
