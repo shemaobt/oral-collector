@@ -1972,6 +1972,64 @@ void main() {
     });
   }
 
+  test('saving the name already refused, not retyped, saves the rest and sends '
+      'nothing', () async {
+    final recording = await seed(uploadStatus: 'failed_conflict');
+    final spy = _SyncSpy()..statusAfterRetry = 'failed_conflict';
+    final c = makeContainer(isOnline: true, syncSpy: spy);
+
+    final result = await notifierOf(
+      c,
+    ).saveDetails(recording, title: 'Story', description: 'a new note');
+
+    expect(result, RecordingMutationResult.success);
+    expect(
+      (await repo.getRecordingById(recordingId))!.description,
+      'a new note',
+    );
+    expect(spy.resetAndRetryCalls, 0);
+  });
+
+  test('typing the refused name back writes it and sends it again', () async {
+    final recording = await seed(uploadStatus: 'failed_conflict');
+    final spy = _SyncSpy()..statusAfterRetry = 'failed_conflict';
+    final c = makeContainer(isOnline: true, syncSpy: spy);
+    Future<RecordingMutationResult> rename(String title) => notifierOf(
+      c,
+    ).saveDetails(recording, title: title, description: 'initial');
+    await rename('Also Taken');
+
+    final result = await rename('Story');
+
+    expect(result, RecordingMutationResult.titleConflict);
+    expect((await repo.getRecordingById(recordingId))!.title, 'Story');
+    expect(spy.resetAndRetryCalls, 2);
+  });
+
+  test(
+    'typing the old description back after a rejected one sends it',
+    () async {
+      final recording = await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+      final api = _FakeApiRepo(updateResult: false);
+      final c = makeContainer(isOnline: true, api: api);
+      Future<RecordingMutationResult> describe(String description) =>
+          notifierOf(
+            c,
+          ).saveDetails(recording, title: 'Story', description: description);
+      await describe('a new note');
+      api.updateResult = true;
+
+      final result = await describe('initial');
+
+      expect(result, RecordingMutationResult.success);
+      expect(api.lastUpdate['description'], 'initial');
+      expect(
+        (await repo.getRecordingById(recordingId))!.description,
+        'initial',
+      );
+    },
+  );
+
   group('a recording only on the server, with the server out of reach', () {
     final server = ServerRecording(
       id: 'srv-1',
