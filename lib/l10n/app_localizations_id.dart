@@ -663,9 +663,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_editAudio => 'Edit audio';
 
   @override
-  String get recording_saveChanges => 'Simpan perubahan';
-
-  @override
   String get recording_name => 'Nama';
 
   @override

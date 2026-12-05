@@ -197,7 +197,6 @@
   "recording_description": "Descripción",
   "recording_editDetails": "Editar detalles",
   "recording_editAudio": "Editar audio",
-  "recording_saveChanges": "Guardar cambios",
   "recording_name": "Nombre",
   "recording_narratorChange": "Narrador: {name}. Cambiar",
   "recording_descriptionPlaceholder": "De qué trata esta grabación",

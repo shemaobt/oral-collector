@@ -195,7 +195,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text(l10n.recording_saveChanges), findsOneWidget);
+    expect(find.text(l10n.common_save), findsOneWidget);
     await unmount(tester);
   });
 
@@ -212,7 +212,7 @@ void main() {
 
     Future<void> save(String name) async {
       await tester.enterText(find.byType(TextField).first, name);
-      await tester.tap(find.text(l10n.recording_saveChanges));
+      await tester.tap(find.text(l10n.common_save));
       await settle();
     }
 
@@ -227,7 +227,7 @@ void main() {
 
     await save('The hunter and the river');
 
-    expect(find.text(l10n.recording_saveChanges), findsOneWidget);
+    expect(find.text(l10n.common_save), findsOneWidget);
     expect(find.text(l10n.recording_nameTaken), findsOneWidget);
     expect(
       (await repo.getRecordingById(recordingId))!.title,
@@ -279,7 +279,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text(l10n.recording_saveChanges), findsOneWidget);
+    expect(find.text(l10n.common_save), findsOneWidget);
     await unmount(tester);
   });
 
@@ -338,7 +338,7 @@ void main() {
     await tapAndSettle(tester, l10n.recording_needRemoveSecondary);
 
     expect((await repo.getRecordingById(recordingId))!.secondaryGenreId, null);
-    expect(find.text(l10n.recording_saveChanges), findsNothing);
+    expect(find.text(l10n.common_save), findsNothing);
     await unmount(tester);
   });
 }

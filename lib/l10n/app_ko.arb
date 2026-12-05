@@ -197,7 +197,6 @@
   "recording_description": "설명",
   "recording_editDetails": "세부 정보 편집",
   "recording_editAudio": "오디오 편집",
-  "recording_saveChanges": "변경사항 저장",
   "recording_name": "이름",
   "recording_narratorChange": "화자: {name}. 바꾸기",
   "recording_descriptionPlaceholder": "이 녹음이 무엇에 관한 것인지",
