@@ -613,9 +613,9 @@ Path: @/lib/features/recording/presentation/notifiers
   `AudioPlayer`, runs the file-availability check
   (`fileExistsProvider`), and resolves the waveform/duration, finishing
   the load by calling back into the notifier — `completeLoad` (player
-  wired, duration known), `setUnavailable` (audio missing; stores one of
-  the two hardcoded "audio unavailable" messages), or `loadFailed`
-  (player/waveform setup threw). `loadFailed` drops `recording` back to
+  wired, duration known), `setUnavailable` (keeps the recording and stores
+  why: audio missing, cannot be split, or, on the phone, player/waveform
+  setup threw), or `loadFailed` (the same throw on the web). `loadFailed` drops `recording` back to
   null, matching the screen's original outer-catch contract that a
   recording was only committed on a fully successful load. The player,
   the file probe, and the ffmpeg-backed waveform are device-bound and do
@@ -763,7 +763,13 @@ Path: @/lib/features/recording/presentation/notifiers
 - **«Descartar» while recording puts the recording in the trash (ENG-3125).**
   `discardRecording` finishes the recorder and trashes the session, or leaves
   it in «para salvar» if the trash refuses; `giveBackDiscarded` joins it back
-  like a stop. No «Desfazer» on the web or for a loaded-but-not-resumed session.
+  like a stop. No «Desfazer» for a loaded-but-not-resumed session.
+- **On the web «Descartar» keeps the audio until its notice closes
+  (ENG-3139).** The browser has no trash: the discard stores the capture like
+  a stop and marks the row discarded; `giveBackDiscarded` restores it, and
+  `forgetDiscarded`, called when the notice closes without «Desfazer», deletes
+  the bytes only while the row is still discarded. A tab closed before that
+  leaves the key to the 24 h sweep.
 - **Neither "resume" nor "leave" may swallow a session's audio (ENG-521).**
   Two paths on `RecordingSessionNotifier` wrote the terminal `discarded` status
   without ever reading the anchor, and both are reached by exactly the session
@@ -772,9 +778,8 @@ Path: @/lib/features/recording/presentation/notifiers
   sweep promotes a *finished* session back to `crashed` with its anchor intact
   precisely when the fire-and-forget deletions took its sources, so the row it
   buried was the one holding the unsaved recording. `discardRecording`'s
-  resumed-session branch is reached from the leaving question in
-  [../widgets/block_navigation_dialog.dart](../widgets/block_navigation_dialog.dart)
-  — not a request to delete the finalized audio — and it deleted the pending segments and marked the row discarded,
+  resumed-session branch was reached from a leaving question — not a request
+  to delete the finalized audio — and it deleted the pending segments and marked the row discarded,
   never touching the finalized file it stranded. Both now ask
   [`sessionHoldsReachableAudio`](../../data/services/session_audio.dart) first,
   and the criterion is that the audio is still *there*, not that the anchor
