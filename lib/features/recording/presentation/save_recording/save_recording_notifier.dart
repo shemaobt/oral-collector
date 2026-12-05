@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueGetter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
@@ -37,6 +38,9 @@ class SaveRecordingState {
     this.storytellerId,
     this.description = '',
     this.genreId,
+    this.subcategoryId,
+    this.registerId,
+    this.title = '',
     this.classifying = false,
     this.sending = false,
   });
@@ -44,19 +48,28 @@ class SaveRecordingState {
   final String? storytellerId;
   final String description;
   final String? genreId;
+  final String? subcategoryId;
+  final String? registerId;
+  final String title;
   final bool classifying;
   final bool sending;
 
   SaveRecordingState copyWith({
     String? storytellerId,
     String? description,
-    String? genreId,
+    ValueGetter<String?>? genreId,
+    ValueGetter<String?>? subcategoryId,
+    ValueGetter<String?>? registerId,
+    String? title,
     bool? classifying,
     bool? sending,
   }) => SaveRecordingState(
     storytellerId: storytellerId ?? this.storytellerId,
     description: description ?? this.description,
-    genreId: genreId ?? this.genreId,
+    genreId: genreId == null ? this.genreId : genreId(),
+    subcategoryId: subcategoryId == null ? this.subcategoryId : subcategoryId(),
+    registerId: registerId == null ? this.registerId : registerId(),
+    title: title ?? this.title,
     classifying: classifying ?? this.classifying,
     sending: sending ?? this.sending,
   );
@@ -95,6 +108,10 @@ class SaveRecordingNotifier
     state = SaveRecordingState(
       storytellerId: draft.storytellerId,
       description: draft.description,
+      genreId: draft.genreId,
+      subcategoryId: draft.subcategoryId,
+      registerId: draft.registerId,
+      title: ref.read(isWebPlatformProvider) ? draft.title : '',
     );
   }
 
@@ -103,7 +120,21 @@ class SaveRecordingNotifier
 
   void describe(String text) => _change(state.copyWith(description: text));
 
-  void pickGenre(String genreId) => state = state.copyWith(genreId: genreId);
+  void chooseGenre(String? id) {
+    if (id == state.genreId) return;
+    _change(state.copyWith(genreId: () => id, subcategoryId: () => null));
+  }
+
+  void chooseSubcategory(String? id) =>
+      _change(state.copyWith(subcategoryId: () => id));
+
+  void chooseRegister(String? id) =>
+      _change(state.copyWith(registerId: () => id));
+
+  void retitle(String text) => _change(state.copyWith(title: text));
+
+  void pickGenre(String genreId) =>
+      state = state.copyWith(genreId: () => genreId);
 
   void _change(SaveRecordingState next) {
     _touched = true;
@@ -115,9 +146,12 @@ class SaveRecordingNotifier
         owner,
         arg.filePath,
         ConfirmationDraft(
-          title: '',
+          title: next.title,
           description: next.description,
           storytellerId: next.storytellerId,
+          genreId: next.genreId,
+          subcategoryId: next.subcategoryId,
+          registerId: next.registerId,
         ),
       ),
     );
@@ -145,9 +179,13 @@ class SaveRecordingNotifier
     final list = ref.read(recordingsListNotifierProvider.notifier);
     final userId = ref.read(authNotifierProvider).currentUser?.id;
     final sessionId = result.sessionId;
-    final (:title, :startedAt, :kept) = await recording(locale);
+    final (title: dated, :startedAt, :kept) = await recording(locale);
+    final typed = state.title.trim();
+    final title = typed.isEmpty ? dated : typed;
     final web = ref.read(isWebPlatformProvider);
-    final automatic = defaultRecordingTitle(locale: locale, now: startedAt);
+    final automatic = typed.isEmpty
+        ? defaultRecordingTitle(locale: locale, now: startedAt)
+        : null;
     final savedAt = web ? startedAt : DateTime.now();
     final id =
         '${savedAt.millisecondsSinceEpoch}_${kUnclassifiedGenreId.hashCode}';
@@ -155,8 +193,9 @@ class SaveRecordingNotifier
     final local = LocalRecordingEntity(
       id: id,
       projectId: projectId,
-      genreId: kUnclassifiedGenreId,
-      subcategoryId: kUnclassifiedSubcategoryId,
+      genreId: state.genreId ?? kUnclassifiedGenreId,
+      subcategoryId: state.subcategoryId ?? kUnclassifiedSubcategoryId,
+      registerId: state.registerId,
       storytellerId: state.storytellerId,
       userId: userId,
       title: title,
@@ -194,7 +233,7 @@ class SaveRecordingNotifier
   Future<LocalRecordingEntity> _send(
     LocalRecordingEntity recording,
     String title,
-    String automatic,
+    String? automatic,
   ) async {
     final bytes = await file_ops.readFileBytes(recording.localFilePath);
     if (bytes.isEmpty) {
@@ -203,7 +242,8 @@ class SaveRecordingNotifier
     DirectUploadMetadata create(String title) => DirectUploadMetadata(
       projectId: recording.projectId,
       genreId: recording.genreId,
-      subcategoryId: kUnclassifiedSubcategoryId,
+      subcategoryId: recording.subcategoryId ?? kUnclassifiedSubcategoryId,
+      registerId: recording.registerId,
       storytellerId: recording.storytellerId,
       userId: recording.userId,
       title: title,
@@ -232,7 +272,11 @@ class SaveRecordingNotifier
       } on ConflictException catch (e) {
         if (!isDuplicateRecordingTitle(e)) rethrow;
         serverId = await _ownFinished(meta);
-        if (serverId == null && creates == _automaticTitleCreates) rethrow;
+        if (serverId == null &&
+            (automatic == null || creates == _automaticTitleCreates)) {
+          rethrow;
+        }
+        if (automatic == null) continue;
         refused.add(title);
         var at = title == automatic
             ? recording.recordedAt

@@ -319,6 +319,11 @@ void main() {
       .read(localRecordingRepositoryProvider)
       .getAllRecordings(_projectId);
 
+  List<List<String?>> sentChoices() => [
+    for (final m in server.sent)
+      [m.genreId, m.subcategoryId, m.registerId, m.title],
+  ];
+
   void expectSentOnce() {
     final meta = server.sent.single;
     expect(
@@ -484,6 +489,98 @@ void main() {
 
     expect(server.sent, isEmpty);
     expect(await savedRows(), isEmpty);
+  });
+
+  test('1 — the genre, subcategory, register and title chosen are sent '
+      'with the recording and kept with it', () async {
+    final notifier = filled(await stopped())
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-origin')
+      ..chooseRegister('casual')
+      ..retitle(' Chegada ao rio ');
+
+    await notifier.save(locale: 'pt');
+
+    expect(sentChoices(), [
+      ['g-narrative', 's-origin', 'casual', 'Chegada ao rio'],
+    ]);
+    final row = (await savedRows()).single;
+    expect(
+      [row.genreId, row.subcategoryId, row.registerId, row.title],
+      ['g-narrative', 's-origin', 'casual', 'Chegada ao rio'],
+    );
+    expect(row.automaticTitle, isNull);
+  });
+
+  test('2 — another genre drops the subcategory of the first, and a title '
+      'of spaces is the date title', () async {
+    final notifier = filled(await stopped())
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-origin')
+      ..chooseGenre('g-discourse')
+      ..retitle('   ');
+
+    await notifier.save(locale: 'pt');
+
+    expect(sentChoices(), [
+      ['g-discourse', 'unclassified', null, '23 nov, 14:32'],
+    ]);
+  });
+
+  test('2 — a genre and a register unchosen are not sent', () async {
+    final notifier = filled(await stopped())
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-origin')
+      ..chooseRegister('casual')
+      ..chooseGenre(null)
+      ..chooseRegister(null);
+
+    await notifier.save(locale: 'pt');
+
+    expect(sentChoices(), [
+      ['unclassified', 'unclassified', null, '23 nov, 14:32'],
+    ]);
+  });
+
+  test('a typed title a colleague holds is never renamed', () async {
+    final result = await stopped();
+    final notifier = filled(result)..retitle('Chegada ao rio');
+    server.colleagueHolds('Chegada ao rio', _like);
+
+    await expectLater(
+      notifier.save(locale: 'pt'),
+      throwsA(predicate(isDuplicateRecordingTitle)),
+    );
+
+    expect([for (final m in server.sent) m.title], ['Chegada ao rio']);
+    expect(await savedRows(), isEmpty);
+    expect(File(result.filePath).existsSync(), isTrue);
+  });
+
+  test('a reopened page keeps the choices and the title, and a lost answer '
+      'is not sent again as a second recording', () async {
+    final result = await stopped();
+    final first = filled(result)
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-origin')
+      ..chooseRegister('casual')
+      ..retitle('Chegada ao rio');
+    server.lostAnswers = 1;
+    await expectLater(first.save(locale: 'pt'), throwsException);
+    container.dispose();
+    container = reopened();
+    final provider = saveRecordingProvider(result);
+    container.listen(provider, (_, _) {});
+    await pumpEventQueue();
+
+    await container.read(provider.notifier).save(locale: 'pt');
+
+    expect(sentChoices(), [
+      for (var i = 0; i < 2; i++)
+        ['g-narrative', 's-origin', 'casual', 'Chegada ao rio'],
+    ]);
+    final row = (await savedRows()).single;
+    expect([row.serverId, row.title], ['srv-1', 'Chegada ao rio']);
   });
 
   group('the page', () {

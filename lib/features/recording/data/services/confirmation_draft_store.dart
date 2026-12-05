@@ -10,20 +10,33 @@ class ConfirmationDraft {
     required this.title,
     required this.description,
     required this.storytellerId,
+    this.genreId,
+    this.subcategoryId,
+    this.registerId,
   });
 
   final String title;
   final String description;
   final String? storytellerId;
+  final String? genreId;
+  final String? subcategoryId;
+  final String? registerId;
 
   /// Nothing worth surviving a process death.
   bool get isBlank =>
-      title.isEmpty && description.isEmpty && storytellerId == null;
+      title.isEmpty &&
+      description.isEmpty &&
+      storytellerId == null &&
+      genreId == null &&
+      registerId == null;
 
   Map<String, dynamic> _toJson() => {
     'title': title,
     'description': description,
     'storytellerId': storytellerId,
+    'genreId': genreId,
+    'subcategoryId': subcategoryId,
+    'registerId': registerId,
   };
 
   static ConfirmationDraft? _fromJson(Map<String, dynamic> json) {
@@ -31,6 +44,9 @@ class ConfirmationDraft {
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
       storytellerId: json['storytellerId'] as String?,
+      genreId: json['genreId'] as String?,
+      subcategoryId: json['subcategoryId'] as String?,
+      registerId: json['registerId'] as String?,
     );
     return draft.isBlank ? null : draft;
   }
