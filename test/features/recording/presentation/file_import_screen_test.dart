@@ -199,6 +199,7 @@ class _Uploader extends Fake implements DirectRecordingUploader {
   String? failsOnce;
   final String? detailsFail;
   final sent = <DirectUploadMetadata>[];
+  final created = <String?, DateTime>{};
 
   @override
   Future<String> upload({
@@ -209,6 +210,11 @@ class _Uploader extends Fake implements DirectRecordingUploader {
   }) async {
     onProgress?.call(0, source.length);
     await hold?[meta.title];
+    final held = created[meta.title];
+    if (held != null && held != meta.recordedAt) {
+      throw const ConflictException(code: kDuplicateRecordingTitleCode);
+    }
+    created[meta.title] = meta.recordedAt;
     if (meta.title == failsOnce) {
       failsOnce = null;
       throw Exception('refused');

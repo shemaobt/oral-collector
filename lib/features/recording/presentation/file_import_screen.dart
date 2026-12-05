@@ -627,7 +627,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           durationSeconds: entry.durationSeconds,
           fileSizeBytes: source.length,
           format: format,
-          recordedAt: DateTime.now(),
+          recordedAt: entry.recordedAt,
         ),
         onProgress: _showProgress,
       );
