@@ -585,9 +585,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_selectGenre => '选择体裁';
 
   @override
-  String get recording_selectRegister => '选择语域';
-
-  @override
   String get recording_selectRegisterSubtitle => '选择语言语域';
 
   @override
@@ -604,9 +601,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => '暂无可用子类别';
-
-  @override
-  String get recording_registerDescription => '选择最能描述此录音语气和正式程度的语域。';
 
   @override
   String get recording_titleHint => '录音标题';
@@ -2526,9 +2520,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_pause => '暂停';
-
-  @override
-  String get quickRecord_title => '快速录音';
 
   @override
   String get quickRecord_subtitle => '稍后分类';

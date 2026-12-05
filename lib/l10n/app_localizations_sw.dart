@@ -608,9 +608,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_selectGenre => 'Chagua Aina';
 
   @override
-  String get recording_selectRegister => 'Chagua Rejista';
-
-  @override
   String get recording_selectRegisterSubtitle => 'Chagua rejista ya usemi';
 
   @override
@@ -627,10 +624,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'Hakuna aina ndogo zinazopatikana';
-
-  @override
-  String get recording_registerDescription =>
-      'Chagua rejista ya usemi inayoelezea vizuri toni na utaratibu wa rekodi hii.';
 
   @override
   String get recording_titleHint => 'Kichwa cha rekodi';
@@ -2642,9 +2635,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_pause => 'Simamisha';
-
-  @override
-  String get quickRecord_title => 'Rekodi Haraka';
 
   @override
   String get quickRecord_subtitle => 'Ainisha baadaye';

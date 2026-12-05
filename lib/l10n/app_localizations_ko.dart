@@ -585,9 +585,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_selectGenre => '장르 선택';
 
   @override
-  String get recording_selectRegister => '언어 사용역 선택';
-
-  @override
   String get recording_selectRegisterSubtitle => '언어 사용역을 선택하세요';
 
   @override
@@ -604,10 +601,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => '사용 가능한 하위 분류가 없습니다';
-
-  @override
-  String get recording_registerDescription =>
-      '이 녹음의 어조와 격식 수준을 가장 잘 나타내는 언어 사용역을 선택하세요.';
 
   @override
   String get recording_titleHint => '녹음 제목';
@@ -2539,9 +2532,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_pause => '일시정지';
-
-  @override
-  String get quickRecord_title => '빠른 녹음';
 
   @override
   String get quickRecord_subtitle => '나중에 분류';

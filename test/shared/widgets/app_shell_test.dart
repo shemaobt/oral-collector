@@ -335,11 +335,6 @@ GoRouter _buildRouter({Map<String, WidgetBuilder> screens = const {}}) {
         ],
       ),
       GoRoute(
-        path: '/record-flow',
-        builder: (_, _) =>
-            const Scaffold(body: Center(child: Text('record page'))),
-      ),
-      GoRoute(
         path: '/profile',
         builder: (_, _) => const Scaffold(
           key: ValueKey('profile-screen'),
@@ -1512,11 +1507,7 @@ void main() {
       return app;
     }
 
-    for (final (web, path) in [
-      (true, '/record'),
-      (true, '/quick-record'),
-      (false, '/quick-record'),
-    ]) {
+    for (final (web, path) in [(true, '/record'), (false, '/record')]) {
       testWidgets('the recording screen at $path (web: $web) has no bar', (
         tester,
       ) async {
@@ -1528,10 +1519,10 @@ void main() {
       });
     }
 
-    for (final (web, path) in [(true, '/record'), (false, '/quick-record')]) {
-      testWidgets('Minimize before the start goes Home from $path '
+    for (final web in [true, false]) {
+      testWidgets('Minimize before the start goes Home from /record '
           '(web: $web)', (tester) async {
-        final app = await idleAt(tester, path, web: web);
+        final app = await idleAt(tester, '/record', web: web);
 
         await tester.tap(find.text('Minimize'));
         await tester.pumpAndSettle();
@@ -1643,7 +1634,7 @@ void main() {
 
     for (final (name, leave) in leaves) {
       testWidgets('$name with nothing beneath lands on Home', (tester) async {
-        final app = await minimisedAt(tester, '/record-flow');
+        final app = await minimisedAt(tester, '/record');
         expect(find.byType(RecordingStep), findsOneWidget);
 
         await leave(tester);

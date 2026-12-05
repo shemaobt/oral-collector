@@ -603,9 +603,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_selectGenre => 'विधा चुनें';
 
   @override
-  String get recording_selectRegister => 'भाषा शैली चुनें';
-
-  @override
   String get recording_selectRegisterSubtitle => 'बोलने की शैली चुनें';
 
   @override
@@ -622,10 +619,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'कोई उपश्रेणी उपलब्ध नहीं';
-
-  @override
-  String get recording_registerDescription =>
-      'वह भाषा शैली चुनें जो इस रिकॉर्डिंग के लहज़े और औपचारिकता का सबसे अच्छा वर्णन करती है।';
 
   @override
   String get recording_titleHint => 'रिकॉर्डिंग का शीर्षक';
@@ -2640,9 +2633,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_pause => 'रोकें';
-
-  @override
-  String get quickRecord_title => 'त्वरित रिकॉर्ड';
 
   @override
   String get quickRecord_subtitle => 'बाद में वर्गीकृत करें';

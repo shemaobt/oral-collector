@@ -603,9 +603,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_selectGenre => 'اختيار النوع';
 
   @override
-  String get recording_selectRegister => 'اختيار السجل';
-
-  @override
   String get recording_selectRegisterSubtitle => 'اختر سجل الكلام';
 
   @override
@@ -622,10 +619,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'لا توجد فئات فرعية متاحة';
-
-  @override
-  String get recording_registerDescription =>
-      'اختر سجل الكلام الذي يصف أفضل نبرة وشكلية هذا التسجيل.';
 
   @override
   String get recording_titleHint => 'عنوان التسجيل';
@@ -2692,9 +2685,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_pause => 'إيقاف مؤقت';
-
-  @override
-  String get quickRecord_title => 'تسجيل سريع';
 
   @override
   String get quickRecord_subtitle => 'تصنيف لاحقاً';

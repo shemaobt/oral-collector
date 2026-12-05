@@ -1172,12 +1172,6 @@ abstract class AppLocalizations {
   /// **'Select Genre'**
   String get recording_selectGenre;
 
-  /// No description provided for @recording_selectRegister.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Register'**
-  String get recording_selectRegister;
-
   /// No description provided for @recording_selectRegisterSubtitle.
   ///
   /// In en, this message translates to:
@@ -1213,12 +1207,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No subcategories available'**
   String get recording_noSubcategories;
-
-  /// No description provided for @recording_registerDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the speech register that best describes the tone and formality of this recording.'**
-  String get recording_registerDescription;
 
   /// No description provided for @recording_titleHint.
   ///
@@ -4339,12 +4327,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get recording_pause;
-
-  /// No description provided for @quickRecord_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick Record'**
-  String get quickRecord_title;
 
   /// No description provided for @quickRecord_subtitle.
   ///

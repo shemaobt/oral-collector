@@ -600,9 +600,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_selectGenre => 'Pilih Genre';
 
   @override
-  String get recording_selectRegister => 'Pilih Register';
-
-  @override
   String get recording_selectRegisterSubtitle => 'Pilih register bicara';
 
   @override
@@ -619,10 +616,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'Tidak ada subkategori tersedia';
-
-  @override
-  String get recording_registerDescription =>
-      'Pilih register bicara yang paling menggambarkan nada dan formalitas rekaman ini.';
 
   @override
   String get recording_titleHint => 'Judul rekaman';
@@ -2628,9 +2621,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_pause => 'Jeda';
-
-  @override
-  String get quickRecord_title => 'Rekam Cepat';
 
   @override
   String get quickRecord_subtitle => 'Klasifikasi nanti';
