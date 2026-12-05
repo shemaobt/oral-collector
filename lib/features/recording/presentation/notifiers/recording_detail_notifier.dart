@@ -362,14 +362,24 @@ class RecordingDetailNotifier
     required String title,
     required String description,
     Storyteller? storyteller,
+    Set<PendingMetadataField>? tried,
   }) async {
     final isOnline = ref.read(syncNotifierProvider).isOnline;
     final localRepo = kIsWeb ? null : _localRepo;
     final serverOnly = await _isServerOnly();
-    final known = await _comparedWith(recording, title, description);
 
-    final titleChanged = title != known.title;
-    final descriptionChanged = description != known.description;
+    final titleChanged = _changed(
+      PendingMetadataField.title,
+      title,
+      recording.title,
+      tried,
+    );
+    final descriptionChanged = _changed(
+      PendingMetadataField.description,
+      description,
+      recording.description,
+      tried,
+    );
 
     final outcomes = [RecordingMutationResult.success];
     RecordingMutationResult saved() => outcomes.reduce(_worse);
@@ -378,7 +388,7 @@ class RecordingDetailNotifier
       try {
         final titleResult = await saveRecordingTitle(
           recordingId: arg,
-          currentTitle: known.title,
+          currentTitle: null,
           serverId: recording.serverId,
           newTitle: title,
           isWeb: kIsWeb,
@@ -476,28 +486,21 @@ class RecordingDetailNotifier
     return saved();
   }
 
-  Future<({String title, String description})> _comparedWith(
-    LocalRecordingEntity opened,
-    String title,
-    String description,
-  ) async {
-    final held = kIsWeb ? null : await _localRepo.getRecordingById(arg);
-    String against(String typed, String? first, String? now) {
-      final atOpening = (first ?? '').trim();
-      return typed != atOpening ? atOpening : (now ?? atOpening).trim();
-    }
-
-    return (
-      title: against(title, opened.title, held?.title),
-      description: against(description, opened.description, held?.description),
-    );
+  bool _changed(
+    PendingMetadataField field,
+    String typed,
+    String? opened,
+    Set<PendingMetadataField>? tried,
+  ) {
+    final changed =
+        (tried?.contains(field) ?? false) || typed != (opened ?? '').trim();
+    if (changed) tried?.add(field);
+    return changed;
   }
 
   Future<bool> _isServerOnly() async =>
       !kIsWeb && await _localRepo.getRecordingById(arg) == null;
 
-  /// The upload runs inside the requeue, so a name refused again shows on the
-  /// row as soon as it returns.
   Future<RecordingMutationResult> _requeueUnparked(
     LocalRecordingEntity recording,
     bool titleChanged,

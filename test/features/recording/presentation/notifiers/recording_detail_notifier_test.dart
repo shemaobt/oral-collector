@@ -1989,9 +1989,14 @@ void main() {
     final recording = await seed(uploadStatus: 'failed_conflict');
     final spy = _SyncSpy()..statusAfterRetry = 'failed_conflict';
     final c = makeContainer(isOnline: true, syncSpy: spy);
-    Future<RecordingMutationResult> rename(String title) => notifierOf(
-      c,
-    ).saveDetails(recording, title: title, description: 'initial');
+    final tried = <PendingMetadataField>{};
+    Future<RecordingMutationResult> rename(String title) =>
+        notifierOf(c).saveDetails(
+          recording,
+          title: title,
+          description: 'initial',
+          tried: tried,
+        );
     await rename('Also Taken');
 
     final result = await rename('Story');
@@ -2007,10 +2012,14 @@ void main() {
       final recording = await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
       final api = _FakeApiRepo(updateResult: false);
       final c = makeContainer(isOnline: true, api: api);
+      final tried = <PendingMetadataField>{};
       Future<RecordingMutationResult> describe(String description) =>
-          notifierOf(
-            c,
-          ).saveDetails(recording, title: 'Story', description: description);
+          notifierOf(c).saveDetails(
+            recording,
+            title: 'Story',
+            description: description,
+            tried: tried,
+          );
       await describe('a new note');
       api.updateResult = true;
 
@@ -2022,6 +2031,28 @@ void main() {
         (await repo.getRecordingById(recordingId))!.description,
         'initial',
       );
+    },
+  );
+
+  test(
+    'a name the queue changed under the sheet is not written back',
+    () async {
+      await seed();
+      await repo.updateRecording(
+        recordingId,
+        const LocalRecordingsCompanion(automaticTitle: Value('Story')),
+      );
+      final opened = localRecordingToEntity(
+        (await repo.getRecordingById(recordingId))!,
+      );
+      await repo.renameAutomaticTitle(recordingId, 'Story 2');
+      final c = makeContainer();
+
+      await notifierOf(
+        c,
+      ).saveDetails(opened, title: 'Story', description: 'a new note');
+
+      expect((await repo.getRecordingById(recordingId))!.title, 'Story 2');
     },
   );
 

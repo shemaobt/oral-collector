@@ -214,8 +214,8 @@ Path: @/lib/features/recording/presentation/notifiers
     A name refused again by that requeued upload answers `titleConflict`, with
     the typed name kept on the row. A recording with no row on this device
     answers `failed` when the server is out of reach, and nothing is reloaded.
-    A name or description counts as changed when it differs from what the sheet
-    opened with or from what the row holds by now.
+    A name or description is written when it differs from what the sheet opened
+    with, or when the same sheet already tried it (the caller keeps `tried`).
     `saveDetails` owns the symmetric exit for
     `failed_description` (ENG-354): after the description write it calls
     `resetAndRetry` when the row was parked there, so a lengthened description
