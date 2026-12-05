@@ -42,8 +42,10 @@ class SaveRecordingWebPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final secondary = AppColors.of(context).secondary;
-    final canSave = ref.watch(
-      saveRecordingProvider(target).select((s) => s.canSave),
+    final (:canSave, :sending) = ref.watch(
+      saveRecordingProvider(
+        target,
+      ).select((s) => (canSave: s.canSave, sending: s.sending)),
     );
     final first = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
@@ -92,9 +94,11 @@ class SaveRecordingWebPage extends ConsumerWidget {
             spacing: 10,
             children: [
               AppButton(
-                label: l10n.saveForm_saveAndSend,
+                label: sending
+                    ? l10n.recording_uploading
+                    : l10n.saveForm_saveAndSend,
                 sign: Sign.up,
-                onPressed: canSave ? onSend : null,
+                onPressed: canSave && !sending ? onSend : null,
               ),
               Text(
                 l10n.saveForm_sendsToProject,
@@ -105,7 +109,7 @@ class SaveRecordingWebPage extends ConsumerWidget {
                 height: 48,
                 child: AppWordButton(
                   label: l10n.common_discard,
-                  onPressed: onDiscard,
+                  onPressed: sending ? null : onDiscard,
                 ),
               ),
             ],
@@ -187,10 +191,13 @@ class _WebPlayerState extends ConsumerState<_WebPlayer> {
   }
 
   @override
-  Widget build(BuildContext context) => RecordingPlayerControls(
-    recordingId: _key,
-    length: Duration(
-      milliseconds: (widget.target.durationSeconds * 1000).round(),
-    ),
-  );
+  Widget build(BuildContext context) {
+    ref.watch(recordingPlayerProvider(_key).notifier);
+    return RecordingPlayerControls(
+      recordingId: _key,
+      length: Duration(
+        milliseconds: (widget.target.durationSeconds * 1000).round(),
+      ),
+    );
+  }
 }

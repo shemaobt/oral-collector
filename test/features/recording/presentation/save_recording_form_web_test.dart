@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -8,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
@@ -34,12 +37,17 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_player_controls.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_word_button.dart';
+import 'package:oral_collector/shared/widgets/big_choice.dart';
 import 'package:oral_collector/shared/widgets/waveform_visualizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -76,6 +84,7 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   final held = <ServerRecording>[];
   bool titleTaken = false;
   int lostAnswers = 0;
+  Completer<void>? answer;
   int cutShort = 0;
   late LocalRecordingRepository local;
 
@@ -88,6 +97,7 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   }) async {
     sent.add(meta);
     bytes.add(await source.readRange(0, source.length));
+    await answer?.future;
     if (titleTaken || held.any((r) => r.title == meta.title)) {
       throw const ConflictException(code: kDuplicateRecordingTitleCode);
     }
@@ -153,7 +163,8 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   ];
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 final _iraci = Storyteller(
@@ -164,6 +175,39 @@ final _iraci = Storyteller(
   externalAcceptanceConfirmed: true,
   createdAt: DateTime(2026),
 );
+
+final _benedito = Storyteller(
+  id: 'st-benedito',
+  projectId: _projectId,
+  name: 'Seu Benedito',
+  sex: StorytellerSex.male,
+  externalAcceptanceConfirmed: true,
+  createdAt: DateTime(2026),
+);
+
+class _Storytellers extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() => ProjectStorytellersState(
+    projectId: _projectId,
+    storytellers: [_iraci, _benedito],
+  );
+
+  @override
+  Future<void> fetch(String projectId) async {}
+}
+
+class _Player extends Mock implements AudioPlayer {
+  _Player() {
+    when(dispose).thenAnswer((_) async {});
+    when(() => durationStream).thenAnswer((_) => const Stream.empty());
+    when(() => positionStream).thenAnswer((_) => const Stream.empty());
+    when(() => playerStateStream).thenAnswer((_) => const Stream.empty());
+    when(
+      () => playerState,
+    ).thenReturn(PlayerState(false, ProcessingState.ready));
+    when(play).thenAnswer((_) async {});
+  }
+}
 
 final _like = DirectUploadMetadata(
   projectId: _projectId,
@@ -188,6 +232,7 @@ void main() {
   setUpAll(initializeDateFormatting);
 
   late DateTime clockNow;
+  late List<_Player> players;
 
   ProviderContainer reopened() {
     final opened = ProviderContainer(
@@ -200,6 +245,12 @@ void main() {
         directRecordingUploaderProvider.overrideWithValue(server),
         recordingApiRepositoryProvider.overrideWithValue(server),
         recordingClockProvider.overrideWithValue(() => clockNow),
+        projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
+        audioPlayerFactoryProvider.overrideWithValue(() {
+          final player = _Player();
+          players.add(player);
+          return player;
+        }),
         recentStorytellersProvider.overrideWith((_) async => [_iraci]),
         audioPathResolverProvider.overrideWithValue((_) async => null),
       ],
@@ -219,6 +270,7 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = RecordingSessionRepository(db);
     server = _Server();
+    players = [];
     clockNow = DateTime(2026, 12, 5, 11, 0, 7);
     container = reopened();
   });
@@ -529,6 +581,36 @@ void main() {
       expect(find.text('Gravação salva e enviada'), findsOneWidget);
     });
 
+    testWidgets('1 — a storyteller chosen through Outro, not among the '
+        'recent ones, shows on the page as chosen', (tester) async {
+      await openPage(tester);
+
+      await tap(tester, 'Outro');
+      await tap(tester, 'Seu Benedito');
+
+      expect(
+        tester
+            .widget<BigChoice>(find.widgetWithText(BigChoice, 'Seu Benedito'))
+            .chosen,
+        isTrue,
+      );
+    });
+
+    testWidgets('the page keeps one player for the recording while it is '
+        'open, and play reaches it', (tester) async {
+      await openPage(tester);
+
+      await tester.runAsync(() async {
+        await tester.tap(find.byType(PlayPauseDisc));
+        await Future<void>.delayed(Durations.short4);
+      });
+      await settle(tester);
+
+      final [player] = players;
+      verifyNever(player.dispose);
+      verify(player.play).called(1);
+    });
+
     testWidgets('Depois sits at the start, the recording shows its length '
         'on a flat line, and the description field is named', (tester) async {
       final semantics = tester.ensureSemantics();
@@ -683,6 +765,72 @@ void main() {
       await settle(tester);
 
       expect(File(result.filePath).existsSync(), isTrue);
+    });
+
+    testWidgets('while sending, the page says so, and Salvar e enviar, '
+        'Depois and Descartar are off until it is sent', (tester) async {
+      final result = await openPage(tester);
+      await tap(tester, 'Dona Iraci');
+      await fill(tester, _thirtyTwoLetters);
+      server.answer = Completer<void>();
+
+      await tap(tester, 'Salvar e enviar');
+
+      VoidCallback? pressOf<T extends Widget>(String label) {
+        final widget = tester.widget(find.widgetWithText(T, label));
+        return widget is AppButton
+            ? widget.onPressed
+            : (widget as AppWordButton).onPressed;
+      }
+
+      expect(
+        [
+          pressOf<AppButton>('Enviando gravação…'),
+          pressOf<AppButton>('Depois'),
+          pressOf<AppWordButton>('Descartar'),
+        ],
+        [null, null, null],
+      );
+      await tap(tester, 'Enviando gravação…');
+      await tap(tester, 'Descartar');
+      await tester.runAsync(() async {
+        await tester.tap(
+          find.bySemanticsLabel(
+            'Depois. A gravação fica em «para salvar», neste navegador',
+          ),
+        );
+        await Future<void>.delayed(Durations.short4);
+      });
+      await settle(tester);
+
+      expect(find.text('Gravação salva e enviada'), findsNothing);
+      expect([left, server.sent.length], [0, 1]);
+      expect(File(result.filePath).existsSync(), isTrue);
+
+      server.answer!.complete();
+      await pumpUntil(
+        tester,
+        () => find.text('Gravações').evaluate().isNotEmpty,
+      );
+      expect(find.text('Gravação salva e enviada'), findsOneWidget);
+    });
+
+    testWidgets('Salvar e enviar right after Descartar sends nothing', (
+      tester,
+    ) async {
+      await openPage(tester);
+      await tap(tester, 'Dona Iraci');
+      await fill(tester, _thirtyTwoLetters);
+
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Descartar'));
+        await tester.tap(find.text('Salvar e enviar'));
+        await Future<void>.delayed(Durations.short4);
+      });
+      await settle(tester);
+
+      expect(server.sent, isEmpty);
+      expect(find.text('Gravação descartada'), findsOneWidget);
     });
   });
 }
