@@ -4580,6 +4580,18 @@ abstract class AppLocalizations {
   /// **'Record again'**
   String get recording_recordAnew;
 
+  /// No description provided for @recording_micRefusedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser didn\'t let us use the microphone.'**
+  String get recording_micRefusedWeb;
+
+  /// No description provided for @recording_micRefusedWebHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone in the padlock next to the address.'**
+  String get recording_micRefusedWebHint;
+
   /// No description provided for @recording_finalizationFailedBody.
   ///
   /// In en, this message translates to:

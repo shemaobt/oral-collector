@@ -2664,6 +2664,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_recordAnew => '다시 녹음';
 
   @override
+  String get recording_micRefusedWeb => '브라우저에서 마이크 사용을 허용하지 않았습니다.';
+
+  @override
+  String get recording_micRefusedWebHint => '주소 옆의 자물쇠에서 마이크를 허용하세요.';
+
+  @override
   String get recording_finalizationFailedBody =>
       '오디오 복구를 시도했지만 사용 가능한 구간이 없었습니다.';
 

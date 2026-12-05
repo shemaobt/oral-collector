@@ -73,6 +73,26 @@ class _RestartableNotifier extends _MutableRecordingSessionNotifier {
   }
 }
 
+class _RefusingNotifier extends _RestartableNotifier {
+  _RefusingNotifier() : super(const RecordingState());
+
+  bool allowed = false;
+
+  @override
+  Future<bool> startRecording(
+    String genreId,
+    String subcategoryId, {
+    String? projectId,
+    String? genreName,
+    String? subcategoryName,
+    bool Function()? stillWanted,
+  }) async {
+    if (allowed) return super.startRecording(genreId, subcategoryId);
+    state = const RecordingState(microphoneRefused: true);
+    return false;
+  }
+}
+
 class _DegradedStopNotifier extends _MutableRecordingSessionNotifier {
   _DegradedStopNotifier(super.initial);
 
@@ -358,6 +378,46 @@ void main() {
 
     expect(find.text('Pause'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a refused microphone says where to allow it, and «Retry» '
+      'records once allowed', (tester) async {
+    final notifier = _RefusingNotifier();
+    await tester.pumpWidget(
+      _wrap(state: const RecordingState(), notifier: notifier, onWeb: true),
+    );
+    notifier.setStateForTest(const RecordingState(microphoneRefused: true));
+    await tester.pump();
+
+    expect(
+      find.text("The browser didn't let us use the microphone."),
+      findsOne,
+    );
+    expect(
+      find.text('Allow the microphone in the padlock next to the address.'),
+      findsOne,
+    );
+    expect(find.text('Tap to Record'), findsNothing);
+    expect(find.text('Minimize'), findsOne);
+
+    notifier.allowed = true;
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Pause'), findsOne);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a new visit to the screen does not show an old refusal', (
+    tester,
+  ) async {
+    const refused = RecordingState(microphoneRefused: true);
+    await tester.pumpWidget(_wrap(state: refused, onWeb: true));
+    await tester.pump();
+
+    expect(find.text('Retry'), findsNothing);
+    expect(find.text('Tap to Record'), findsOne);
   });
 
   testWidgets('a tablet 1280 wide keeps the phone recording screen with '

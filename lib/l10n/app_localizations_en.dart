@@ -2771,6 +2771,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_recordAnew => 'Record again';
 
   @override
+  String get recording_micRefusedWeb =>
+      'The browser didn\'t let us use the microphone.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Allow the microphone in the padlock next to the address.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'We tried to recover the audio but no segments were available.';
 

@@ -801,6 +801,8 @@
   "recording_seeKept": "Tazama Za kuhifadhi",
   "recording_nothingKept": "Hakuna sauti iliyohifadhiwa.",
   "recording_recordAnew": "Rekodi tena",
+  "recording_micRefusedWeb": "Kivinjari hakikuruhusu kutumia maikrofoni.",
+  "recording_micRefusedWebHint": "Ruhusu maikrofoni kwenye kufuli kando ya anwani.",
   "recording_finalizationFailedBody": "Tulijaribu kurejesha sauti lakini hakuna sehemu zilizopatikana.",
   "recording_finalizationFailedBodyPipeline": "Hatukuweza kumaliza kuchakata rekodi hii. Imehifadhiwa katika rekodi zako ambazo hazijahifadhiwa.",
   "recording_finalizationErrorBack": "Rudi",

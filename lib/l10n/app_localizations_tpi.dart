@@ -2748,6 +2748,14 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_recordAnew => 'Rekodim gen';
 
   @override
+  String get recording_micRefusedWeb =>
+      'Brausa i no larim yumi yusim maikrofon.';
+
+  @override
+  String get recording_micRefusedWebHint =>
+      'Larim maikrofon long lok klostu long adres.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Mipela traim long kisim bek audio tasol i nogat ol hap.';
 

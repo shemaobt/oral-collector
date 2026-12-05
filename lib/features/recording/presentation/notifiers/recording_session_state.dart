@@ -62,6 +62,7 @@ class RecordingState {
   final bool finalizationDegraded;
   final bool isPendingResume;
   final bool wasResumedSession;
+  final bool microphoneRefused;
   final String? currentGenreName;
   final String? currentSubcategoryName;
   final RecordingStopError? lastStopError;
@@ -85,6 +86,7 @@ class RecordingState {
     this.finalizationDegraded = false,
     this.isPendingResume = false,
     this.wasResumedSession = false,
+    this.microphoneRefused = false,
     this.currentGenreName,
     this.currentSubcategoryName,
     this.lastStopError,
@@ -110,6 +112,7 @@ class RecordingState {
     bool? finalizationDegraded,
     bool? isPendingResume,
     bool? wasResumedSession,
+    bool? microphoneRefused,
     String? currentGenreName,
     String? currentSubcategoryName,
     RecordingStopError? lastStopError,
@@ -151,6 +154,7 @@ class RecordingState {
       finalizationDegraded: finalizationDegraded ?? this.finalizationDegraded,
       isPendingResume: isPendingResume ?? this.isPendingResume,
       wasResumedSession: wasResumedSession ?? this.wasResumedSession,
+      microphoneRefused: microphoneRefused ?? this.microphoneRefused,
       currentGenreName: clearGenreId
           ? null
           : (currentGenreName ?? this.currentGenreName),
