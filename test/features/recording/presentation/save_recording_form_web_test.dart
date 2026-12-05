@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -40,6 +41,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -75,6 +77,7 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   final held = <ServerRecording>[];
   bool titleTaken = false;
   int lostAnswers = 0;
+  Completer<void>? answer;
   int cutShort = 0;
   late LocalRecordingRepository local;
 
@@ -87,6 +90,7 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   }) async {
     sent.add(meta);
     bytes.add(await source.readRange(0, source.length));
+    await answer?.future;
     if (titleTaken || held.any((r) => r.title == meta.title)) {
       throw const ConflictException(code: kDuplicateRecordingTitleCode);
     }
@@ -152,7 +156,8 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   ];
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 final _iraci = Storyteller(
@@ -663,6 +668,72 @@ void main() {
       await settle(tester);
 
       expect(File(result.filePath).existsSync(), isTrue);
+    });
+
+    testWidgets('while sending, the page says so, and Salvar e enviar, '
+        'Depois and Descartar are off until it is sent', (tester) async {
+      final result = await openPage(tester);
+      await tap(tester, 'Dona Iraci');
+      await fill(tester, _thirtyTwoLetters);
+      server.answer = Completer<void>();
+
+      await tap(tester, 'Salvar e enviar');
+
+      VoidCallback? pressOf<T extends Widget>(String label) {
+        final widget = tester.widget(find.widgetWithText(T, label));
+        return widget is AppButton
+            ? widget.onPressed
+            : (widget as AppWordButton).onPressed;
+      }
+
+      expect(
+        [
+          pressOf<AppButton>('Enviando gravação…'),
+          pressOf<AppButton>('Depois'),
+          pressOf<AppWordButton>('Descartar'),
+        ],
+        [null, null, null],
+      );
+      await tap(tester, 'Enviando gravação…');
+      await tap(tester, 'Descartar');
+      await tester.runAsync(() async {
+        await tester.tap(
+          find.bySemanticsLabel(
+            'Depois. A gravação fica em «para salvar», neste navegador',
+          ),
+        );
+        await Future<void>.delayed(Durations.short4);
+      });
+      await settle(tester);
+
+      expect(find.text('Gravação salva e enviada'), findsNothing);
+      expect([left, server.sent.length], [0, 1]);
+      expect(File(result.filePath).existsSync(), isTrue);
+
+      server.answer!.complete();
+      await pumpUntil(
+        tester,
+        () => find.text('Gravações').evaluate().isNotEmpty,
+      );
+      expect(find.text('Gravação salva e enviada'), findsOneWidget);
+    });
+
+    testWidgets('Salvar e enviar right after Descartar sends nothing', (
+      tester,
+    ) async {
+      await openPage(tester);
+      await tap(tester, 'Dona Iraci');
+      await fill(tester, _thirtyTwoLetters);
+
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Descartar'));
+        await tester.tap(find.text('Salvar e enviar'));
+        await Future<void>.delayed(Durations.short4);
+      });
+      await settle(tester);
+
+      expect(server.sent, isEmpty);
+      expect(find.text('Gravação descartada'), findsOneWidget);
     });
   });
 }
