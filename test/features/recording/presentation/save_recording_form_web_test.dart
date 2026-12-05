@@ -69,6 +69,7 @@ class _Server implements DirectRecordingUploader {
   final sent = <DirectUploadMetadata>[];
   final bytes = <List<int>>[];
   bool titleTaken = false;
+  int lostAnswers = 0;
 
   @override
   Future<String> upload({
@@ -82,6 +83,7 @@ class _Server implements DirectRecordingUploader {
     if (titleTaken) {
       throw const ConflictException(code: kDuplicateRecordingTitleCode);
     }
+    if (lostAnswers-- > 0) throw Exception('answer lost');
     return 'srv-1';
   }
 }
@@ -246,6 +248,20 @@ void main() {
     await notifier.save(locale: 'pt');
     expect(server.sent, hasLength(2));
     expect((await savedRows()).single.uploadStatus, 'uploaded');
+  });
+
+  test('a send whose answer was lost is sent again as the same recording, '
+      'so the server can tell it already has it', () async {
+    final notifier = filled(await stopped());
+    server.lostAnswers = 1;
+
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await notifier.save(locale: 'pt');
+
+    final [first, second] = server.sent;
+    expect(second.recordedAt, first.recordedAt);
+    expect(second.title, first.title);
   });
 
   group('the page', () {
