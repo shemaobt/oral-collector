@@ -18,7 +18,6 @@ class TrimWaveformPanel extends StatelessWidget {
     required this.splitPoints,
     required this.totalDuration,
     required this.onSplitPointsChanged,
-    required this.playingSegment,
     required this.excludedSegments,
     required this.hasSplits,
     required this.keptCount,
@@ -42,7 +41,6 @@ class TrimWaveformPanel extends StatelessWidget {
   /// and cannot serve this purpose.
   final Duration totalDuration;
   final ValueChanged<List<double>> onSplitPointsChanged;
-  final int? playingSegment;
   final Set<int> excludedSegments;
   final List<ExcludedRange> excludedRanges;
   final ExcludeRangeEditing? excludeEditing;
@@ -122,19 +120,12 @@ class TrimWaveformPanel extends StatelessWidget {
                   splitPoints: splitPoints,
                   totalDuration: totalDuration,
                   onSplitPointsChanged: onSplitPointsChanged,
-                  playingSegment: playingSegment,
                   excludedSegments: excludedSegments,
                   excludedRanges: excludedRanges,
                   allowSplit: excludeEditing == null,
                   playheadFraction: playheadFraction,
                   onPlayheadSeek: onPlayheadSeek,
                   onSeekAndPlay: onSeekAndPlay,
-                  stretch: excludeEditing == null
-                      ? null
-                      : (
-                          start: excludeEditing!.draft.start,
-                          end: excludeEditing!.draft.end,
-                        ),
                 ),
               ),
               if (excludeEditing != null)
