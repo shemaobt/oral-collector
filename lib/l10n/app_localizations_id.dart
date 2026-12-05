@@ -437,9 +437,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_projectName => 'Nama Proyek';
 
   @override
-  String get project_projectNameHint => 'mis. Terjemahan Alkitab Kosrae';
-
-  @override
   String get project_projectNameRequired => 'Tulis nama proyek.';
 
   @override
@@ -453,9 +450,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get project_selectLanguage => 'Pilih bahasa';
-
-  @override
-  String get project_pleaseSelectLanguage => 'Silakan pilih bahasa';
 
   @override
   String get project_createProject => 'Buat Proyek';
@@ -478,9 +472,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get project_languageName => 'Nama';
-
-  @override
-  String get project_languageNameHint => 'mis. Kosrae';
 
   @override
   String get project_languageNameRequired => 'Tulis nama bahasa.';
@@ -517,9 +508,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get project_searchLanguages => 'Cari bahasa';
-
-  @override
-  String get project_backToList => 'Kembali ke daftar';
 
   @override
   String get projectSettings_title => 'Pengaturan Proyek';
@@ -3173,21 +3161,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get invite_title => 'Undang anggota';
 
   @override
-  String get invite_searchLabel => 'Cari berdasarkan nama atau email';
-
-  @override
-  String get invite_searchHint => 'Ketik minimal 2 karakter';
-
-  @override
-  String get invite_noUsersFound => 'Tidak ada pengguna ditemukan';
-
-  @override
-  String get invite_changeUser => 'Ganti pengguna';
-
-  @override
-  String get invite_roleLabel => 'Peran *';
-
-  @override
   String get invite_roleMember => 'Anggota';
 
   @override
@@ -3195,9 +3168,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get invite_sendInvite => 'Kirim undangan';
-
-  @override
-  String get invite_sendFailed => 'Gagal mengirim undangan';
 
   @override
   String get invite_nameOrEmail => 'Nama atau email';

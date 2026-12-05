@@ -878,12 +878,6 @@ abstract class AppLocalizations {
   /// **'Project Name'**
   String get project_projectName;
 
-  /// No description provided for @project_projectNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Kosrae Bible Translation'**
-  String get project_projectNameHint;
-
   /// No description provided for @project_projectNameRequired.
   ///
   /// In en, this message translates to:
@@ -913,12 +907,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the language'**
   String get project_selectLanguage;
-
-  /// No description provided for @project_pleaseSelectLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select a language'**
-  String get project_pleaseSelectLanguage;
 
   /// No description provided for @project_createProject.
   ///
@@ -961,12 +949,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name'**
   String get project_languageName;
-
-  /// No description provided for @project_languageNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Kosraean'**
-  String get project_languageNameHint;
 
   /// No description provided for @project_languageNameRequired.
   ///
@@ -1033,12 +1015,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search language'**
   String get project_searchLanguages;
-
-  /// No description provided for @project_backToList.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to list'**
-  String get project_backToList;
 
   /// No description provided for @projectSettings_title.
   ///
@@ -5264,36 +5240,6 @@ abstract class AppLocalizations {
   /// **'Invite Member'**
   String get invite_title;
 
-  /// No description provided for @invite_searchLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Search by name or email'**
-  String get invite_searchLabel;
-
-  /// No description provided for @invite_searchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Type at least 2 characters'**
-  String get invite_searchHint;
-
-  /// No description provided for @invite_noUsersFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No users found'**
-  String get invite_noUsersFound;
-
-  /// No description provided for @invite_changeUser.
-  ///
-  /// In en, this message translates to:
-  /// **'Change user'**
-  String get invite_changeUser;
-
-  /// No description provided for @invite_roleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Role *'**
-  String get invite_roleLabel;
-
   /// No description provided for @invite_roleMember.
   ///
   /// In en, this message translates to:
@@ -5311,12 +5257,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send Invite'**
   String get invite_sendInvite;
-
-  /// No description provided for @invite_sendFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to send invite'**
-  String get invite_sendFailed;
 
   /// No description provided for @invite_nameOrEmail.
   ///

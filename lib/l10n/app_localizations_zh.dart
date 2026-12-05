@@ -426,9 +426,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_projectName => '项目名称';
 
   @override
-  String get project_projectNameHint => '例如：科斯雷语圣经翻译';
-
-  @override
   String get project_projectNameRequired => '请填写项目名称。';
 
   @override
@@ -442,9 +439,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get project_selectLanguage => '选择语言';
-
-  @override
-  String get project_pleaseSelectLanguage => '请选择一种语言';
 
   @override
   String get project_createProject => '创建项目';
@@ -466,9 +460,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get project_languageName => '名称';
-
-  @override
-  String get project_languageNameHint => '例如：科斯雷语';
 
   @override
   String get project_languageNameRequired => '请填写语言名称。';
@@ -504,9 +495,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get project_searchLanguages => '搜索语言';
-
-  @override
-  String get project_backToList => '返回列表';
 
   @override
   String get projectSettings_title => '项目设置';
@@ -3039,21 +3027,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invite_title => '邀请成员';
 
   @override
-  String get invite_searchLabel => '按姓名或电子邮件搜索';
-
-  @override
-  String get invite_searchHint => '请至少输入 2 个字符';
-
-  @override
-  String get invite_noUsersFound => '未找到用户';
-
-  @override
-  String get invite_changeUser => '更改用户';
-
-  @override
-  String get invite_roleLabel => '角色 *';
-
-  @override
   String get invite_roleMember => '成员';
 
   @override
@@ -3061,9 +3034,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get invite_sendInvite => '发送邀请';
-
-  @override
-  String get invite_sendFailed => '邀请发送失败';
 
   @override
   String get invite_nameOrEmail => '姓名或电子邮件';

@@ -438,9 +438,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_projectName => 'Nem bilong Projek';
 
   @override
-  String get project_projectNameHint => 'olsem. Kosrae Baibel Tanim Tok';
-
-  @override
   String get project_projectNameRequired => 'Raitim nem bilong projek.';
 
   @override
@@ -454,9 +451,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get project_selectLanguage => 'Makim tokples';
-
-  @override
-  String get project_pleaseSelectLanguage => 'Plis makim wanpela tokples';
 
   @override
   String get project_createProject => 'Wokim Projek';
@@ -479,9 +473,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get project_languageName => 'Nem';
-
-  @override
-  String get project_languageNameHint => 'olsem. Kosrae';
 
   @override
   String get project_languageNameRequired => 'Raitim nem bilong tokples.';
@@ -518,9 +509,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get project_searchLanguages => 'Painim tokples';
-
-  @override
-  String get project_backToList => 'Go bek long lis';
 
   @override
   String get projectSettings_title => 'Seting bilong Projek';
@@ -3164,21 +3152,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get invite_title => 'Singautim wanwok';
 
   @override
-  String get invite_searchLabel => 'Painim long nem o imel';
-
-  @override
-  String get invite_searchHint => 'Raitim 2 leta o moa';
-
-  @override
-  String get invite_noUsersFound => 'I no gat yusa i stap';
-
-  @override
-  String get invite_changeUser => 'Senisim yusa';
-
-  @override
-  String get invite_roleLabel => 'Wok *';
-
-  @override
   String get invite_roleMember => 'Wanwok';
 
   @override
@@ -3186,9 +3159,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get invite_sendInvite => 'Salim singaut';
-
-  @override
-  String get invite_sendFailed => 'I no inap salim singaut';
 
   @override
   String get invite_nameOrEmail => 'Nem o imel';

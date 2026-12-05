@@ -449,9 +449,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get project_projectName => 'Project Name';
 
   @override
-  String get project_projectNameHint => 'e.g. Kosrae Bible Translation';
-
-  @override
   String get project_projectNameRequired => 'Write the project name.';
 
   @override
@@ -465,9 +462,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get project_selectLanguage => 'Choose the language';
-
-  @override
-  String get project_pleaseSelectLanguage => 'Please select a language';
 
   @override
   String get project_createProject => 'Create project';
@@ -490,9 +484,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get project_languageName => 'Name';
-
-  @override
-  String get project_languageNameHint => 'e.g. Kosraean';
 
   @override
   String get project_languageNameRequired => 'Write the language name.';
@@ -528,9 +519,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get project_searchLanguages => 'Search language';
-
-  @override
-  String get project_backToList => 'Back to list';
 
   @override
   String get projectSettings_title => 'Project Settings';
@@ -3186,21 +3174,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invite_title => 'Invite Member';
 
   @override
-  String get invite_searchLabel => 'Search by name or email';
-
-  @override
-  String get invite_searchHint => 'Type at least 2 characters';
-
-  @override
-  String get invite_noUsersFound => 'No users found';
-
-  @override
-  String get invite_changeUser => 'Change user';
-
-  @override
-  String get invite_roleLabel => 'Role *';
-
-  @override
   String get invite_roleMember => 'Member';
 
   @override
@@ -3208,9 +3181,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invite_sendInvite => 'Send Invite';
-
-  @override
-  String get invite_sendFailed => 'Failed to send invite';
 
   @override
   String get invite_nameOrEmail => 'Name or email';

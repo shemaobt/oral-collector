@@ -454,9 +454,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get project_projectName => 'Nombre del Proyecto';
 
   @override
-  String get project_projectNameHint => 'ej. Traducción Bíblica Kosrae';
-
-  @override
   String get project_projectNameRequired => 'Escribe el nombre del proyecto.';
 
   @override
@@ -470,9 +467,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get project_selectLanguage => 'Elegir el idioma';
-
-  @override
-  String get project_pleaseSelectLanguage => 'Por favor, selecciona un idioma';
 
   @override
   String get project_createProject => 'Crear Proyecto';
@@ -495,9 +489,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get project_languageName => 'Nombre';
-
-  @override
-  String get project_languageNameHint => 'ej. Kosraeano';
 
   @override
   String get project_languageNameRequired => 'Escribe el nombre del idioma.';
@@ -533,9 +524,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get project_searchLanguages => 'Buscar idioma';
-
-  @override
-  String get project_backToList => 'Volver a la lista';
 
   @override
   String get projectSettings_title => 'Configuración del Proyecto';
@@ -3210,21 +3198,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invite_title => 'Invitar miembro';
 
   @override
-  String get invite_searchLabel => 'Buscar por nombre o correo';
-
-  @override
-  String get invite_searchHint => 'Escribe al menos 2 caracteres';
-
-  @override
-  String get invite_noUsersFound => 'No se encontraron usuarios';
-
-  @override
-  String get invite_changeUser => 'Cambiar usuario';
-
-  @override
-  String get invite_roleLabel => 'Rol *';
-
-  @override
   String get invite_roleMember => 'Miembro';
 
   @override
@@ -3232,9 +3205,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get invite_sendInvite => 'Enviar invitación';
-
-  @override
-  String get invite_sendFailed => 'Error al enviar la invitación';
 
   @override
   String get invite_nameOrEmail => 'Nombre o correo';

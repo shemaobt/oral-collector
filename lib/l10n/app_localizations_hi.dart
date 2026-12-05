@@ -441,9 +441,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_projectName => 'प्रोजेक्ट का नाम';
 
   @override
-  String get project_projectNameHint => 'जैसे कोसरा बाइबल अनुवाद';
-
-  @override
   String get project_projectNameRequired => 'प्रोजेक्ट का नाम लिखें।';
 
   @override
@@ -457,9 +454,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get project_selectLanguage => 'भाषा चुनें';
-
-  @override
-  String get project_pleaseSelectLanguage => 'कृपया एक भाषा चुनें';
 
   @override
   String get project_createProject => 'प्रोजेक्ट बनाएँ';
@@ -481,9 +475,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get project_languageName => 'नाम';
-
-  @override
-  String get project_languageNameHint => 'जैसे कोसरायन';
 
   @override
   String get project_languageNameRequired => 'भाषा का नाम लिखें।';
@@ -519,9 +510,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get project_searchLanguages => 'भाषा खोजें';
-
-  @override
-  String get project_backToList => 'सूची पर वापस जाएँ';
 
   @override
   String get projectSettings_title => 'प्रोजेक्ट सेटिंग्स';
@@ -3184,21 +3172,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invite_title => 'सदस्य आमंत्रित करें';
 
   @override
-  String get invite_searchLabel => 'नाम या ईमेल से खोजें';
-
-  @override
-  String get invite_searchHint => 'कम से कम 2 अक्षर लिखें';
-
-  @override
-  String get invite_noUsersFound => 'कोई उपयोगकर्ता नहीं मिला';
-
-  @override
-  String get invite_changeUser => 'उपयोगकर्ता बदलें';
-
-  @override
-  String get invite_roleLabel => 'भूमिका *';
-
-  @override
   String get invite_roleMember => 'सदस्य';
 
   @override
@@ -3206,9 +3179,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get invite_sendInvite => 'आमंत्रण भेजें';
-
-  @override
-  String get invite_sendFailed => 'आमंत्रण भेजने में विफल';
 
   @override
   String get invite_nameOrEmail => 'नाम या ईमेल';

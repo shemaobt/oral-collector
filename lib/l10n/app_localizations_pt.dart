@@ -451,9 +451,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get project_projectName => 'Nome do Projeto';
 
   @override
-  String get project_projectNameHint => 'ex. Tradução Bíblica Kosrae';
-
-  @override
   String get project_projectNameRequired => 'Escreva o nome do projeto.';
 
   @override
@@ -467,9 +464,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get project_selectLanguage => 'Escolher o idioma';
-
-  @override
-  String get project_pleaseSelectLanguage => 'Por favor, selecione um idioma';
 
   @override
   String get project_createProject => 'Criar projeto';
@@ -492,9 +486,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get project_languageName => 'Nome';
-
-  @override
-  String get project_languageNameHint => 'ex. Kosraeano';
 
   @override
   String get project_languageNameRequired => 'Escreva o nome do idioma.';
@@ -530,9 +521,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get project_searchLanguages => 'Buscar idioma';
-
-  @override
-  String get project_backToList => 'Voltar para lista';
 
   @override
   String get projectSettings_title => 'Configurações do Projeto';
@@ -3205,21 +3193,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get invite_title => 'Convidar';
 
   @override
-  String get invite_searchLabel => 'Buscar por nome ou e-mail';
-
-  @override
-  String get invite_searchHint => 'Digite pelo menos 2 caracteres';
-
-  @override
-  String get invite_noUsersFound => 'Nenhum usuário encontrado';
-
-  @override
-  String get invite_changeUser => 'Alterar usuário';
-
-  @override
-  String get invite_roleLabel => 'Função *';
-
-  @override
   String get invite_roleMember => 'Membro';
 
   @override
@@ -3227,9 +3200,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get invite_sendInvite => 'Enviar convite';
-
-  @override
-  String get invite_sendFailed => 'Falha ao enviar convite';
 
   @override
   String get invite_nameOrEmail => 'Nome ou e-mail';
