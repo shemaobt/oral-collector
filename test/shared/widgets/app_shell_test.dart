@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
@@ -42,6 +45,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/confirmation_step.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/edit_recording_details_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
@@ -60,6 +64,7 @@ import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/notice_fill.dart';
+import '../../support/pump_until.dart';
 import '../../support/refused_microphone.dart';
 import '../../support/reported_sessions.dart';
 import '../../support/router_app.dart';
@@ -94,13 +99,16 @@ class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
   }
 
   @override
-  Future<RecordingResult?> giveBackDiscarded(String sessionId) async => _gives()
-      ? RecordingResult(
-          filePath: '/docs/recording_$sessionId.m4a',
-          durationSeconds: 192,
-          sessionId: sessionId,
-        )
-      : null;
+  Future<GivenBack> giveBackDiscarded(String sessionId) async => (
+    form: _gives()
+        ? RecordingResult(
+            filePath: '/docs/recording_$sessionId.m4a',
+            durationSeconds: 192,
+            sessionId: sessionId,
+          )
+        : null,
+    keptForLater: false,
+  );
 
   void stopFromOutside(RecordingResult result) =>
       state = RecordingState(autoStoppedResult: result);
@@ -1017,6 +1025,123 @@ void main() {
       await leave(tester, app);
     });
 
+    testWidgets('on a wide window the recording goes on while the person '
+        'opens Home and then Recordings from the menu', (tester) async {
+      final app = await tapDisc(tester);
+      tester.view.physicalSize = const Size(1280, 800) * 3.0;
+      await tester.pump();
+      final recording = app.read(recordingSessionNotifierProvider);
+      expect(find.text('Minimize'), findsNothing);
+      expect(
+        find.text(
+          'You can use the menu while you record. The recording goes on.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.bySemanticsLabel('Home tab'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.bySemanticsLabel('Recordings tab'));
+      await tester.pump(const Duration(seconds: 2));
+
+      final later = app.read(recordingSessionNotifierProvider);
+      expect(find.byType(RecordingsListScreen), findsOneWidget);
+      expect(find.text('Leave without saving?'), findsNothing);
+      expect(later.isRecording, isTrue);
+      expect(later.sessionId, recording.sessionId);
+      expect(later.elapsed, greaterThan(recording.elapsed));
+
+      await tester.tap(find.widgetWithText(AppButton, 'Record'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expect(
+        app.read(recordingSessionNotifierProvider).sessionId,
+        recording.sessionId,
+      );
+      expect(await sessions(), hasLength(1));
+      await leave(tester, app);
+    });
+
+    Future<void> withBlob(Future<void> Function() body) {
+      SharedPreferences.setMockInitialValues({});
+      when(
+        () => recorder.stop(),
+      ).thenAnswer((_) async => 'https://b.invalid/a');
+      return http.runWithClient(
+        body,
+        () => MockClient((_) async => http.Response.bytes(const [], 200)),
+      );
+    }
+
+    bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+
+    Future<String> discardOnTheScreen(WidgetTester tester) async {
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Discard'));
+      await pumpUntil(tester, () => shows(find.text('Undo')));
+      await tester.pump(const Duration(seconds: 1));
+      final key = (await sessions()).first.finalizedAudioPath!;
+      addTearDown(() {
+        if (File(key).existsSync()) File(key).deleteSync();
+      });
+      return key;
+    }
+
+    testWidgets('on the web the discarded audio leaves the browser when the '
+        '«Undo» notice closes', (tester) async {
+      await withBlob(() async {
+        final app = await tapDisc(tester);
+        final key = await discardOnTheScreen(tester);
+        expect(File(key).existsSync(), isTrue);
+
+        await pumpUntil(tester, () => !File(key).existsSync());
+
+        expect(find.text('Undo'), findsNothing);
+        await leave(tester, app);
+      });
+    });
+
+    testWidgets('on the web «Undo» opens the form and keeps the audio', (
+      tester,
+    ) async {
+      await withBlob(() async {
+        final app = await tapDisc(tester);
+        final key = await discardOnTheScreen(tester);
+
+        await tester.tap(find.text('Undo'));
+        await pumpUntil(tester, () => shows(find.byType(ConfirmationStep)));
+        await pumpUntil(tester, () => !shows(find.text('Undo')));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(File(key).existsSync(), isTrue);
+        await leave(tester, app);
+      });
+    });
+
+    testWidgets('«Undo» while a second recording goes opens no form and says '
+        'the first is kept', (tester) async {
+      const kept =
+          'The audio was kept in «To save». You can save it from there.';
+      await withBlob(() async {
+        final app = await tapDisc(tester);
+        await discardOnTheScreen(tester);
+        await tester.tap(find.byType(RoundButton));
+        await pumpUntil(
+          tester,
+          () => app.read(recordingSessionNotifierProvider).isRecording,
+        );
+        final second = app.read(recordingSessionNotifierProvider).sessionId;
+
+        await tester.tap(find.text('Undo'));
+        await pumpUntil(tester, () => shows(find.text(kept)));
+
+        expect(find.byType(ConfirmationStep), findsNothing);
+        expect(app.read(recordingSessionNotifierProvider).sessionId, second);
+        await leave(tester, app);
+      });
+    });
+
     testWidgets('the recording is classified with the unclassified sentinels '
         'and no register', (tester) async {
       final app = await tapDisc(tester);
@@ -1692,7 +1817,7 @@ void main() {
       expect(find.text('Who told it?'), findsNothing);
     });
 
-    testWidgets('on the web «Discard» still asks before discarding', (
+    testWidgets('on the web «Discard» asks nothing and lands on Home', (
       tester,
     ) async {
       final app = await minimisedAt(
@@ -1703,9 +1828,6 @@ void main() {
       await openRecordingScreen(tester);
 
       await tester.tap(find.text('Discard'));
-      await settle(tester);
-      expect(find.text('Recording in progress'), findsOneWidget);
-      await tester.tap(find.text('Discard and leave'));
       await settle(tester);
 
       expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);

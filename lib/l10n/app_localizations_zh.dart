@@ -632,12 +632,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionEmpty => '添加描述';
-
-  @override
-  String get recording_titleEmpty => '添加标题';
-
-  @override
   String get recording_titleRequired => '标题不能为空';
 
   @override
@@ -946,9 +940,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_statusUploading => '上传中';
-
-  @override
   String get sendState_onDevice => '在设备上';
 
   @override
@@ -1000,28 +991,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_statusNameConflict => '名称冲突';
-
-  @override
-  String get recording_statusDescriptionTooShort => '描述太短';
-
-  @override
   String get recording_descriptionGapMessage => '补充更长的描述后才能上传这段录音。';
-
-  @override
-  String get recording_statusFileMissing => '音频文件丢失';
-
-  @override
-  String get recording_metadataSyncPending => '编辑等待发送';
-
-  @override
-  String get recording_metadataSyncForbidden => '编辑被拒绝：您无法更改此录音';
-
-  @override
-  String get recording_metadataSyncConflict => '编辑被拒绝：已有其他录音使用此标题';
-
-  @override
-  String get recording_metadataSyncExhausted => '编辑未发送 — 再次编辑以重试';
 
   @override
   String get recording_uploadExhaustedMessage => '多次尝试后上传已停止。你可以重试。';
@@ -1066,6 +1036,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_notFound => '未找到录音';
+
+  @override
+  String get trim_opening => '正在打开音频';
+
+  @override
+  String get trim_openFailed => '无法打开这条录音的音频。';
+
+  @override
+  String get trim_saving => '正在保存';
+
+  @override
+  String get trim_savingCut => '正在保存剪切';
 
   @override
   String get trim_audioUrlNotAvailable => '此录音的音频 URL 不可用。';
@@ -2386,25 +2368,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detail_size => '大小';
 
   @override
-  String get detail_format => '格式';
-
-  @override
-  String get detail_status => '状态';
-
-  @override
-  String get detail_upload => '上传';
-
-  @override
-  String get detail_uploaded => '已上传';
-
-  @override
   String get detail_cleaning => '清理';
-
-  @override
-  String get detail_metadataSync => '编辑';
-
-  @override
-  String get detail_recorded => '录制时间';
 
   @override
   String get detail_retry => '重试';
@@ -2413,40 +2377,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detail_notFlagged => '未标记';
 
   @override
-  String get detail_uploadStuck => '卡住 — 点击重试';
-
-  @override
-  String get detail_uploading => '上传中...';
-
-  @override
-  String get detail_maxRetries => '已达最大重试次数 — 点击重试';
-
-  @override
-  String get detail_uploadFailed => '上传失败';
-
-  @override
-  String get detail_pendingRetried => '待处理（已重试）';
-
-  @override
-  String get detail_notSynced => '未同步';
-
-  @override
-  String get action_actions => '操作';
-
-  @override
-  String get action_split => '编辑';
-
-  @override
   String get action_flagClean => '标记清理';
 
   @override
   String get action_clearFlag => '清除标记';
-
-  @override
-  String get action_move => '移动';
-
-  @override
-  String get action_delete => '删除';
 
   @override
   String get projectPage_recordings => '录音';
@@ -2490,6 +2424,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_paused => '已暂停';
+
+  @override
+  String get recording_menuKeepsRecording => '录音时可以使用菜单。录音会继续。';
 
   @override
   String get recording_recording => '录音中';
@@ -2574,12 +2511,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get classify_clearAlternative => '清除替代';
-
-  @override
-  String get recording_alsoClassifiedAs => '也归类为';
-
-  @override
-  String get recording_addAlternative => '添加替代分类';
 
   @override
   String get recording_removeSecondary => '移除替代分类';
@@ -2697,15 +2628,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_recoverFailedLastSegment => '末尾附近的部分音频无法读取并已跳过。';
-
-  @override
-  String get recording_blockNavTitle => '正在录音';
-
-  @override
-  String get recording_blockNavMessage => '您有一段正在进行的录音。丢弃后将被永久删除。';
-
-  @override
-  String get recording_blockNavDiscardAndLeave => '丢弃并离开';
 
   @override
   String get recording_finishFirst => '正在录音。请先结束录音。';
@@ -2918,12 +2840,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_deleteFailed => '删除失败。请重试。';
 
   @override
-  String get storyteller_noneAssigned => '未分配讲述者';
-
-  @override
-  String get storyteller_unknown => '未知讲述者';
-
-  @override
   String get storyteller_selectHint => '选择讲述者';
 
   @override
@@ -2952,12 +2868,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyteller_newOne => '新讲述人';
-
-  @override
-  String get storyteller_assign => '分配';
-
-  @override
-  String get storyteller_reassign => '重新分配';
 
   @override
   String get storyteller_ageValidator => '请填写 1 到 120 之间的年龄。';
@@ -3213,6 +3123,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '没有互联网连接无法加载项目详情。重新连接后会自动加载。';
 
   @override
+  String get projectSettings_noInternet => '没有网络';
+
+  @override
+  String get projectSettings_noInternetDescription => '网络恢复后项目就会打开。';
+
+  @override
   String get recording_noAudioAvailable => '没有可用的音频';
 
   @override
@@ -3220,16 +3136,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_uploadQueue => '上传队列';
-
-  @override
-  String recording_uploadSpeed(String speed) {
-    return '$speed/秒';
-  }
-
-  @override
-  String recording_uploadEtaRemaining(String eta) {
-    return '剩余约 $eta';
-  }
 
   @override
   String get recording_previewSelection => '预览选区';
@@ -3257,16 +3163,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_audioFileNotFound => '未找到音频文件';
-
-  @override
-  String recording_partOf(int part, int total) {
-    return '第 $part 部分，共 $total 部分';
-  }
-
-  @override
-  String recording_splitFrom(String sourceId) {
-    return '从 $sourceId 拆分';
-  }
 
   @override
   String trim_segmentRemoved(int index) {

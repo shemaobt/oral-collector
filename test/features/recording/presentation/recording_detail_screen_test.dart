@@ -164,7 +164,7 @@ void main() {
   });
 
   testWidgets('the recording plays from one bar, with edit audio and edit '
-      'details side by side and no actions grid', (tester) async {
+      'details side by side', (tester) async {
     await pumpLoaded(tester);
 
     expect(find.bySemanticsLabel(l10n.a11y_playAudio), findsOneWidget);
@@ -173,7 +173,6 @@ void main() {
     final details = tester.getCenter(find.text(l10n.recording_editDetails));
     expect(audio.dy, details.dy);
     expect(audio.dx, lessThan(details.dx));
-    expect(find.text(l10n.action_actions), findsNothing);
     await unmount(tester);
   });
 

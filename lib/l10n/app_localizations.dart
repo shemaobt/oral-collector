@@ -1262,18 +1262,6 @@ abstract class AppLocalizations {
   /// **'Please describe this recording in at least {count} characters'**
   String recording_descriptionTooShort(int count);
 
-  /// No description provided for @recording_descriptionEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Add description'**
-  String get recording_descriptionEmpty;
-
-  /// No description provided for @recording_titleEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Add title'**
-  String get recording_titleEmpty;
-
   /// No description provided for @recording_titleRequired.
   ///
   /// In en, this message translates to:
@@ -1808,12 +1796,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
   String recordings_count(int count);
 
-  /// No description provided for @recording_statusUploading.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploading'**
-  String get recording_statusUploading;
-
   /// No description provided for @sendState_onDevice.
   ///
   /// In en, this message translates to:
@@ -1904,53 +1886,11 @@ abstract class AppLocalizations {
   /// **'Sending {percent}%'**
   String sendState_sendingPercent(int percent);
 
-  /// No description provided for @recording_statusNameConflict.
-  ///
-  /// In en, this message translates to:
-  /// **'Name conflict'**
-  String get recording_statusNameConflict;
-
-  /// No description provided for @recording_statusDescriptionTooShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Description too short'**
-  String get recording_statusDescriptionTooShort;
-
   /// No description provided for @recording_descriptionGapMessage.
   ///
   /// In en, this message translates to:
   /// **'This recording can\'t be uploaded until you add a longer description.'**
   String get recording_descriptionGapMessage;
-
-  /// No description provided for @recording_statusFileMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio file missing'**
-  String get recording_statusFileMissing;
-
-  /// Mark on a recording whose metadata edit is still in the outbox (ENG-405). Transitory and blameless: the person has to do nothing but reconnect, so the wording must not read as a failure. Says 'change', never 'upload', because the audio may already be safely on the server.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit waiting to be sent'**
-  String get recording_metadataSyncPending;
-
-  /// Mark on a recording whose metadata edit the server refused with a 403 (ENG-405). Terminal and not retryable from the phone; kept apart from the other two refusals because no amount of insisting grants permission.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit refused: you cannot change this recording'**
-  String get recording_metadataSyncForbidden;
-
-  /// Mark on a recording whose metadata edit the server refused with a 409 title clash (ENG-405). Terminal until the user renames, which is the one exit — hence naming the title rather than saying 'refused'.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit refused: another recording has this title'**
-  String get recording_metadataSyncConflict;
-
-  /// Mark on a recording whose metadata edit spent its whole retry budget (ENG-405). Unlike the other two refusals this one is recoverable from the phone: a fresh edit revives the row with a new budget (markMetadataPending), so the label names that exit rather than only reporting the spent budget — the same reason recording_uploadExhaustedMessage says a retry is possible.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit not sent — edit again to retry'**
-  String get recording_metadataSyncExhausted;
 
   /// No description provided for @recording_uploadExhaustedMessage.
   ///
@@ -2017,6 +1957,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recording not found'**
   String get trim_notFound;
+
+  /// No description provided for @trim_opening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the audio'**
+  String get trim_opening;
+
+  /// No description provided for @trim_openFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this recording\'s audio.'**
+  String get trim_openFailed;
+
+  /// No description provided for @trim_saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get trim_saving;
+
+  /// No description provided for @trim_savingCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving the cut'**
+  String get trim_savingCut;
 
   /// No description provided for @trim_audioUrlNotAvailable.
   ///
@@ -4100,47 +4064,11 @@ abstract class AppLocalizations {
   /// **'Size'**
   String get detail_size;
 
-  /// No description provided for @detail_format.
-  ///
-  /// In en, this message translates to:
-  /// **'Format'**
-  String get detail_format;
-
-  /// No description provided for @detail_status.
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get detail_status;
-
-  /// No description provided for @detail_upload.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload'**
-  String get detail_upload;
-
-  /// No description provided for @detail_uploaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploaded'**
-  String get detail_uploaded;
-
   /// No description provided for @detail_cleaning.
   ///
   /// In en, this message translates to:
   /// **'Cleaning'**
   String get detail_cleaning;
-
-  /// Label of the detail screen's status row for the metadata outbox (ENG-405). Names the axis, not the state — the state is the row's value. Kept distinct from detail_upload because a recording can be fully uploaded and still owe an edit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edits'**
-  String get detail_metadataSync;
-
-  /// No description provided for @detail_recorded.
-  ///
-  /// In en, this message translates to:
-  /// **'Recorded'**
-  String get detail_recorded;
 
   /// No description provided for @detail_retry.
   ///
@@ -4154,54 +4082,6 @@ abstract class AppLocalizations {
   /// **'Not flagged'**
   String get detail_notFlagged;
 
-  /// No description provided for @detail_uploadStuck.
-  ///
-  /// In en, this message translates to:
-  /// **'Stuck — tap Retry'**
-  String get detail_uploadStuck;
-
-  /// No description provided for @detail_uploading.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploading...'**
-  String get detail_uploading;
-
-  /// No description provided for @detail_maxRetries.
-  ///
-  /// In en, this message translates to:
-  /// **'Max retries — tap Retry'**
-  String get detail_maxRetries;
-
-  /// No description provided for @detail_uploadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload Failed'**
-  String get detail_uploadFailed;
-
-  /// No description provided for @detail_pendingRetried.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending (retried)'**
-  String get detail_pendingRetried;
-
-  /// No description provided for @detail_notSynced.
-  ///
-  /// In en, this message translates to:
-  /// **'Not synced'**
-  String get detail_notSynced;
-
-  /// No description provided for @action_actions.
-  ///
-  /// In en, this message translates to:
-  /// **'Actions'**
-  String get action_actions;
-
-  /// No description provided for @action_split.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get action_split;
-
   /// No description provided for @action_flagClean.
   ///
   /// In en, this message translates to:
@@ -4213,18 +4093,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear Flag'**
   String get action_clearFlag;
-
-  /// No description provided for @action_move.
-  ///
-  /// In en, this message translates to:
-  /// **'Move'**
-  String get action_move;
-
-  /// No description provided for @action_delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get action_delete;
 
   /// No description provided for @projectPage_recordings.
   ///
@@ -4291,6 +4159,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paused'**
   String get recording_paused;
+
+  /// Under the controls of the recording screen on a wide window, beside the menu
+  ///
+  /// In en, this message translates to:
+  /// **'You can use the menu while you record. The recording goes on.'**
+  String get recording_menuKeepsRecording;
 
   /// No description provided for @recording_recording.
   ///
@@ -4459,18 +4333,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear alternative'**
   String get classify_clearAlternative;
-
-  /// No description provided for @recording_alsoClassifiedAs.
-  ///
-  /// In en, this message translates to:
-  /// **'Also classified as'**
-  String get recording_alsoClassifiedAs;
-
-  /// No description provided for @recording_addAlternative.
-  ///
-  /// In en, this message translates to:
-  /// **'Add alternative classification'**
-  String get recording_addAlternative;
 
   /// No description provided for @recording_removeSecondary.
   ///
@@ -4675,24 +4537,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some audio near the end could not be read and was skipped.'**
   String get recording_recoverFailedLastSegment;
-
-  /// Title shown when user tries to navigate away during an active recording
-  ///
-  /// In en, this message translates to:
-  /// **'Recording in progress'**
-  String get recording_blockNavTitle;
-
-  /// Body of the block-nav confirmation dialog
-  ///
-  /// In en, this message translates to:
-  /// **'You have a recording in progress. Discarding will permanently delete it.'**
-  String get recording_blockNavMessage;
-
-  /// Destructive action label that discards the recording and navigates away
-  ///
-  /// In en, this message translates to:
-  /// **'Discard and leave'**
-  String get recording_blockNavDiscardAndLeave;
 
   /// Quick notice when a door is refused because a recording is in course or paused
   ///
@@ -5102,18 +4946,6 @@ abstract class AppLocalizations {
   /// **'Could not delete. Try again.'**
   String get storyteller_deleteFailed;
 
-  /// No description provided for @storyteller_noneAssigned.
-  ///
-  /// In en, this message translates to:
-  /// **'No storyteller assigned'**
-  String get storyteller_noneAssigned;
-
-  /// No description provided for @storyteller_unknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown storyteller'**
-  String get storyteller_unknown;
-
   /// No description provided for @storyteller_selectHint.
   ///
   /// In en, this message translates to:
@@ -5173,18 +5005,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New storyteller'**
   String get storyteller_newOne;
-
-  /// No description provided for @storyteller_assign.
-  ///
-  /// In en, this message translates to:
-  /// **'Assign'**
-  String get storyteller_assign;
-
-  /// No description provided for @storyteller_reassign.
-  ///
-  /// In en, this message translates to:
-  /// **'Reassign'**
-  String get storyteller_reassign;
 
   /// No description provided for @storyteller_ageValidator.
   ///
@@ -5624,6 +5444,18 @@ abstract class AppLocalizations {
   /// **'Project details can\'t be loaded without an internet connection. They will load automatically when you reconnect.'**
   String get projectSettings_offlineDescription;
 
+  /// No description provided for @projectSettings_noInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet'**
+  String get projectSettings_noInternet;
+
+  /// No description provided for @projectSettings_noInternetDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The project opens when the internet is back.'**
+  String get projectSettings_noInternetDescription;
+
   /// No description provided for @recording_noAudioAvailable.
   ///
   /// In en, this message translates to:
@@ -5641,18 +5473,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload Queue'**
   String get recording_uploadQueue;
-
-  /// No description provided for @recording_uploadSpeed.
-  ///
-  /// In en, this message translates to:
-  /// **'{speed}/s'**
-  String recording_uploadSpeed(String speed);
-
-  /// No description provided for @recording_uploadEtaRemaining.
-  ///
-  /// In en, this message translates to:
-  /// **'~{eta} remaining'**
-  String recording_uploadEtaRemaining(String eta);
 
   /// No description provided for @recording_previewSelection.
   ///
@@ -5707,18 +5527,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audio file not found'**
   String get recording_audioFileNotFound;
-
-  /// No description provided for @recording_partOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Part {part} of {total}'**
-  String recording_partOf(int part, int total);
-
-  /// No description provided for @recording_splitFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'Split from {sourceId}'**
-  String recording_splitFrom(String sourceId);
 
   /// No description provided for @trim_segmentRemoved.
   ///

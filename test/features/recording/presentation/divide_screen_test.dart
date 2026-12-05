@@ -8,9 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/data/services/local_segment_exporter.dart';
 import 'package:oral_collector/features/recording/data/services/waveform_loader.dart';
 import 'package:oral_collector/features/recording/presentation/divide_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
@@ -18,10 +20,14 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/parts_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_card.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+
+import '../../../support/router_app.dart' show FakeAuthNotifier, OnlineSync;
 
 const _recordingId = 'rec-1';
 const _total = Duration(minutes: 3);
@@ -77,7 +83,10 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<void> openCut(WidgetTester tester) async {
+  Future<void> openCut(
+    WidgetTester tester, {
+    List<Override> overrides = const [],
+  }) async {
     tester.view.physicalSize = const Size(400, 1600) * 3;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -85,6 +94,10 @@ void main() {
       initialLocation: '/',
       routes: [
         GoRoute(path: '/', builder: (_, _) => const Text('the list')),
+        GoRoute(
+          path: '/recordings',
+          builder: (_, _) => const Text('Gravações'),
+        ),
         GoRoute(
           path: '/recording/:id',
           builder: (_, _) => const Text('the recording'),
@@ -98,6 +111,13 @@ void main() {
               path: 'divide',
               builder: (_, state) =>
                   DivideScreen(recordingId: state.pathParameters['id']!),
+              routes: [
+                GoRoute(
+                  path: 'parts',
+                  builder: (_, state) =>
+                      PartsScreen(recordingId: state.pathParameters['id']!),
+                ),
+              ],
             ),
           ],
         ),
@@ -120,6 +140,7 @@ void main() {
             (path, {required int targetCount}) async =>
                 List<double>.filled(targetCount, 0.5),
           ),
+          ...overrides,
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -213,5 +234,46 @@ void main() {
     expect(find.text('1 divisão · 2 partes'), findsOneWidget);
     expect(find.text('Parte 2'), findsOneWidget);
     expect(find.text('Parte 3'), findsNothing);
+  });
+
+  testWidgets('while «Dividir» saves, back leaves nothing; once saved, '
+      'Gravações shows', (tester) async {
+    final exported = Completer<List<SplitSegmentSpec>>();
+    await openCut(
+      tester,
+      overrides: [
+        authNotifierProvider.overrideWith(FakeAuthNotifier.new),
+        syncNotifierProvider.overrideWith(OnlineSync.new),
+        localSegmentExporterProvider.overrideWithValue((_) => exported.future),
+      ],
+    );
+    await tapWaveAt(tester, const Duration(minutes: 1));
+    await tapText(tester, 'Dividir em partes');
+    await tapText(tester, 'Dividir aqui · 1:00');
+    await tapText(tester, 'Continuar');
+    await tapText(tester, 'Salvar 2 partes');
+    await tapText(tester, 'Dividir');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Voltar para as divisões'));
+    await tester.pumpAndSettle();
+    expect(find.text('As partes'), findsOneWidget);
+
+    exported.complete(const [
+      SplitSegmentSpec(
+        id: 'c0',
+        title: 'Story',
+        localFilePath: '/out/0.m4a',
+        durationSeconds: 60,
+        fileSizeBytes: 10,
+      ),
+    ]);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Gravações'), findsOneWidget);
+    expect(find.text('Dividida em 2 gravações'), findsOneWidget);
   });
 }
