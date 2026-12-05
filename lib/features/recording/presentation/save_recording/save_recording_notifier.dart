@@ -4,16 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
+import '../../../../core/platform/file_source.dart';
 import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/utils/recording_title.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/services/confirmation_draft_store.dart';
+import '../../data/services/direct_recording_uploader.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
+import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
 import '../notifiers/recordings_list_notifier.dart';
 import '../widgets/classify_recording_dialog.dart' show ClassifyResult;
@@ -131,29 +134,29 @@ class SaveRecordingNotifier
     final id =
         '${savedAt.millisecondsSinceEpoch}_${kUnclassifiedGenreId.hashCode}';
 
-    await repo.saveRecording(
-      LocalRecordingEntity(
-        id: id,
-        projectId: projectId,
-        genreId: kUnclassifiedGenreId,
-        subcategoryId: kUnclassifiedSubcategoryId,
-        storytellerId: state.storytellerId,
-        userId: userId,
-        title: title,
-        automaticTitle: defaultRecordingTitle(locale: locale, now: startedAt),
-        description: state.description.trim(),
-        durationSeconds: result.durationSeconds,
-        fileSizeBytes: await file_ops.fileLength(result.filePath),
-        format: result.format,
-        localFilePath: result.filePath,
-        recordedAt: savedAt,
-        uploadStatus: 'local',
-        cleaningStatus: 'none',
-        createdAt: savedAt,
-        retryCount: 0,
-        uploadedBytes: 0,
-      ),
+    final local = LocalRecordingEntity(
+      id: id,
+      projectId: projectId,
+      genreId: kUnclassifiedGenreId,
+      subcategoryId: kUnclassifiedSubcategoryId,
+      storytellerId: state.storytellerId,
+      userId: userId,
+      title: title,
+      automaticTitle: defaultRecordingTitle(locale: locale, now: startedAt),
+      description: state.description.trim(),
+      durationSeconds: result.durationSeconds,
+      fileSizeBytes: await file_ops.fileLength(result.filePath),
+      format: result.format,
+      localFilePath: result.filePath,
+      recordedAt: savedAt,
+      uploadStatus: 'local',
+      cleaningStatus: 'none',
+      createdAt: savedAt,
+      retryCount: 0,
+      uploadedBytes: 0,
     );
+    final web = ref.read(isWebPlatformProvider);
+    await repo.saveRecording(web ? await _send(local) : local);
     if (kept && sessionId != null) {
       await interrupted.confirmRecovery(
         sessionId,
@@ -164,8 +167,41 @@ class SaveRecordingNotifier
     final owner = _owner;
     if (owner != null) await _drafts.clear(owner, result.filePath);
     _savedId = id;
+    if (web) await file_ops.deleteFile(result.filePath);
     unawaited(list.fetchRecordings());
     unawaited(sync.processQueue());
+  }
+
+  Future<LocalRecordingEntity> _send(LocalRecordingEntity recording) async {
+    final bytes = await file_ops.readFileBytes(recording.localFilePath);
+    final serverId = await ref
+        .read(directRecordingUploaderProvider)
+        .upload(
+          source: FileSource.fromBytes(
+            bytes,
+            name: recording.localFilePath,
+            storageKey: recording.localFilePath,
+          ),
+          meta: DirectUploadMetadata(
+            projectId: recording.projectId,
+            genreId: recording.genreId,
+            subcategoryId: kUnclassifiedSubcategoryId,
+            storytellerId: recording.storytellerId,
+            userId: recording.userId,
+            title: recording.title,
+            description: recording.description,
+            durationSeconds: recording.durationSeconds,
+            fileSizeBytes: bytes.length,
+            format: recording.format,
+            recordedAt: recording.recordedAt,
+          ),
+        );
+    return recording.copyWith(
+      serverId: serverId,
+      uploadStatus: 'uploaded',
+      localFilePath: '',
+      fileSizeBytes: bytes.length,
+    );
   }
 
   Future<RecordingMutationResult> classify({

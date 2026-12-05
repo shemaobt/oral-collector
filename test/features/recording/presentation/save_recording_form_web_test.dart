@@ -1,0 +1,228 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
+import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/platform/file_source.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
+import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _projectId = 'proj-1';
+const _thirtyTwoLetters = 'A festa do milho na beira do rio';
+
+class _SignedIn extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(id: 'u1', email: 'u1@x.org', isPlatformAdmin: false),
+  );
+}
+
+class _ActiveProject extends ProjectNotifier {
+  @override
+  ProjectState build() => const ProjectState(
+    activeProject: Project(id: _projectId, name: 'P', languageId: 'l'),
+  );
+}
+
+class _IdleSync extends SyncNotifier {
+  @override
+  SyncState build() => const SyncState();
+
+  @override
+  Future<void> processQueue() async {}
+}
+
+class _Server implements DirectRecordingUploader {
+  final sent = <DirectUploadMetadata>[];
+  final bytes = <List<int>>[];
+  bool titleTaken = false;
+
+  @override
+  Future<String> upload({
+    required FileSource source,
+    required DirectUploadMetadata meta,
+    void Function(int sent, int total)? onProgress,
+    void Function()? onDetailsNotSaved,
+  }) async {
+    sent.add(meta);
+    bytes.add(await source.readRange(0, source.length));
+    if (titleTaken) {
+      throw const ConflictException(code: kDuplicateRecordingTitleCode);
+    }
+    return 'srv-1';
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory docs;
+  late AppDatabase db;
+  late RecordingSessionRepository sessions;
+  late ProviderContainer container;
+  late _Server server;
+
+  setUpAll(initializeDateFormatting);
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    docs = Directory.systemTemp.createTempSync('eng3140_');
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    sessions = RecordingSessionRepository(db);
+    server = _Server();
+    container = ProviderContainer(
+      overrides: [
+        isWebPlatformProvider.overrideWith((_) => true),
+        appDatabaseProvider.overrideWithValue(db),
+        authNotifierProvider.overrideWith(_SignedIn.new),
+        projectNotifierProvider.overrideWith(_ActiveProject.new),
+        syncNotifierProvider.overrideWith(_IdleSync.new),
+        directRecordingUploaderProvider.overrideWithValue(server),
+      ],
+    );
+  });
+
+  tearDown(() async {
+    container.dispose();
+    await db.close();
+    if (docs.existsSync()) docs.deleteSync(recursive: true);
+  });
+
+  Future<RecordingResult> stopped() async {
+    final audio = '${docs.path}/recording_sess-1.webm';
+    File(audio).writeAsStringSync('audio');
+    await sessions.insertSession(
+      RecordingSessionsCompanion.insert(
+        id: 'sess-1',
+        userId: const Value('u1'),
+        projectId: _projectId,
+        genreId: 'unclassified',
+        startedAt: DateTime(2026, 11, 23, 14, 32),
+        status: const Value('completed'),
+        finalizedAudioPath: Value(audio),
+      ),
+    );
+    return RecordingResult(
+      filePath: audio,
+      durationSeconds: 192,
+      format: 'webm',
+      sessionId: 'sess-1',
+    );
+  }
+
+  SaveRecordingNotifier filled(RecordingResult result) {
+    final provider = saveRecordingProvider(result);
+    container.listen(provider, (_, _) {});
+    return container.read(provider.notifier)
+      ..choose('st-iraci')
+      ..describe(' $_thirtyTwoLetters\n');
+  }
+
+  List<String> unsaved() => [
+    for (final s in container.read(interruptedSessionsProvider)) s.sessionId,
+  ];
+
+  Future<List<LocalRecording>> savedRows() => container
+      .read(localRecordingRepositoryProvider)
+      .getAllRecordings(_projectId);
+
+  void expectSentOnce() {
+    final meta = server.sent.single;
+    expect(
+      [meta.storytellerId, meta.description, meta.title],
+      ['st-iraci', _thirtyTwoLetters, '23 nov, 14:32'],
+    );
+    expect(
+      [meta.projectId, meta.genreId, meta.subcategoryId, meta.durationSeconds],
+      [_projectId, 'unclassified', 'unclassified', 192],
+    );
+    expect(server.bytes.single, 'audio'.codeUnits);
+  }
+
+  test('1 — Salvar e enviar sends the recording to the project once and '
+      'drops it from this browser', () async {
+    final result = await stopped();
+    final notifier = filled(result);
+
+    await Future.wait([
+      notifier.save(locale: 'pt'),
+      notifier.save(locale: 'pt'),
+    ]);
+
+    expectSentOnce();
+    final row = (await savedRows()).single;
+    expect(
+      [row.serverId, row.uploadStatus, row.storytellerId, row.title],
+      ['srv-1', 'uploaded', 'st-iraci', '23 nov, 14:32'],
+    );
+    expect(File(result.filePath).existsSync(), isFalse);
+    expect(unsaved(), isNot(contains('sess-1')));
+  });
+
+  test('1 — a recording kept in para salvar leaves it once sent', () async {
+    final result = await stopped();
+    await sessions.markCrashed('sess-1');
+    await container.read(recoveryCoordinatorProvider).refresh();
+    expect(unsaved(), contains('sess-1'));
+    final kept = await container
+        .read(interruptedSessionsNotifierProvider.notifier)
+        .save('sess-1');
+
+    await filled(kept!).save(locale: 'pt');
+
+    expect(server.sent, hasLength(1));
+    expect(File(result.filePath).existsSync(), isFalse);
+    expect(unsaved(), isNot(contains('sess-1')));
+  });
+
+  test('3 — a title taken on the server loses nothing and can be sent '
+      'again', () async {
+    final result = await stopped();
+    final notifier = filled(result);
+    server.titleTaken = true;
+
+    await expectLater(
+      notifier.save(locale: 'pt'),
+      throwsA(predicate(isDuplicateRecordingTitle)),
+    );
+
+    expect(await savedRows(), isEmpty);
+    expect(File(result.filePath).existsSync(), isTrue);
+    final state = container.read(saveRecordingProvider(result));
+    expect(
+      [state.storytellerId, state.description],
+      ['st-iraci', ' $_thirtyTwoLetters\n'],
+    );
+
+    server.titleTaken = false;
+    await notifier.save(locale: 'pt');
+    expect(server.sent, hasLength(2));
+    expect((await savedRows()).single.uploadStatus, 'uploaded');
+  });
+}
