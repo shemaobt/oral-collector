@@ -551,7 +551,7 @@
   "admin_projectRecordings": "Ol Rekoding",
   "admin_projectDuration": "Hamas longpela taim",
   "admin_projectCreated": "Wokim long",
-  "admin_noProjects": "I no painim projek",
+  "admin_noProjects": "I no gat projek yet.",
   "admin_unknownLanguage": "Tokples i no save",
   "admin_allProjects": "Olgeta projek",
   "admin_projectCount": "{count, plural, other{{count} projek}}",

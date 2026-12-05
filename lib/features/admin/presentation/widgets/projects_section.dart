@@ -32,7 +32,9 @@ class ProjectsSection extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           child: Text(
             l10n.admin_noProjects,
-            style: TextStyle(color: AppColors.of(context).secondary),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.of(context).secondary,
+            ),
           ),
         ),
       );

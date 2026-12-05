@@ -2024,7 +2024,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_projectCreated => 'Dibuat';
 
   @override
-  String get admin_noProjects => 'Tidak ada proyek ditemukan';
+  String get admin_noProjects => 'Belum ada proyek.';
 
   @override
   String get admin_unknownLanguage => 'Bahasa tidak dikenal';

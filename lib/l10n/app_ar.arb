@@ -551,7 +551,7 @@
   "admin_projectRecordings": "التسجيلات",
   "admin_projectDuration": "المدة",
   "admin_projectCreated": "تاريخ الإنشاء",
-  "admin_noProjects": "لم يتم العثور على مشاريع",
+  "admin_noProjects": "لا توجد مشاريع بعد.",
   "admin_unknownLanguage": "لغة غير معروفة",
   "admin_allProjects": "كل المشاريع",
   "admin_projectCount": "{count, plural, zero{لا مشاريع} one{مشروع واحد} two{مشروعان} few{{count} مشاريع} many{{count} مشروعًا} other{{count} مشروع}}",

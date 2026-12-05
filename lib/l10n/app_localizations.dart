@@ -3269,7 +3269,7 @@ abstract class AppLocalizations {
   /// No description provided for @admin_noProjects.
   ///
   /// In en, this message translates to:
-  /// **'No projects found'**
+  /// **'No projects yet.'**
   String get admin_noProjects;
 
   /// No description provided for @admin_unknownLanguage.

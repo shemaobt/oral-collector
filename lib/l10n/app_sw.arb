@@ -551,7 +551,7 @@
   "admin_projectRecordings": "Rekodi",
   "admin_projectDuration": "Muda",
   "admin_projectCreated": "Iliundwa",
-  "admin_noProjects": "Hakuna miradi iliyopatikana",
+  "admin_noProjects": "Bado hakuna miradi.",
   "admin_unknownLanguage": "Lugha isiyojulikana",
   "admin_allProjects": "Miradi yote",
   "admin_projectCount": "{count, plural, =1{mradi 1} other{miradi {count}}}",

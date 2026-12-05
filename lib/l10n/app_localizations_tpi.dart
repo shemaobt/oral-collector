@@ -2027,7 +2027,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_projectCreated => 'Wokim long';
 
   @override
-  String get admin_noProjects => 'I no painim projek';
+  String get admin_noProjects => 'I no gat projek yet.';
 
   @override
   String get admin_unknownLanguage => 'Tokples i no save';

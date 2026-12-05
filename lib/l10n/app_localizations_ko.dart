@@ -1970,7 +1970,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_projectCreated => '생성일';
 
   @override
-  String get admin_noProjects => '프로젝트를 찾을 수 없습니다';
+  String get admin_noProjects => '아직 프로젝트가 없습니다.';
 
   @override
   String get admin_unknownLanguage => '알 수 없는 언어';

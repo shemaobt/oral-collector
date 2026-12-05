@@ -1959,7 +1959,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_projectCreated => '创建时间';
 
   @override
-  String get admin_noProjects => '未找到项目';
+  String get admin_noProjects => '暂无项目。';
 
   @override
   String get admin_unknownLanguage => '未知语言';
