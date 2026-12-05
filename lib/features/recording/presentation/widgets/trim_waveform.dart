@@ -19,6 +19,7 @@ const _lineWidth = 2.0;
 const _areaWidth = 22.0;
 const _labelHeight = 18.0;
 const _timeWidth = 60.0;
+const _timeGap = 4.0;
 const _bandTop = _labelHeight + 10;
 const _height = _bandTop + _bandHeight + 10 + _labelHeight;
 
@@ -204,6 +205,34 @@ class _TrimWaveformState extends State<TrimWaveform> {
     );
   }
 
+  Set<double> _timesThatFit(
+    double width,
+    TextStyle style,
+    String Function(double) clock,
+  ) {
+    final shown = <double>{};
+    var edge = double.negativeInfinity;
+    for (final point in _sorted) {
+      final painter = TextPainter(
+        text: TextSpan(text: clock(point), style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final half = painter.width / 2;
+      painter.dispose();
+      final centre =
+          (_fullToLocal(point, width) - _timeWidth / 2).clamp(
+            0.0,
+            width - _timeWidth,
+          ) +
+          _timeWidth / 2;
+      if (centre - half < edge + _timeGap) continue;
+      shown.add(point);
+      edge = centre + half;
+    }
+    return shown;
+  }
+
   Widget _wave(AppColorSet colors, double width) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
@@ -213,6 +242,12 @@ class _TrimWaveformState extends State<TrimWaveform> {
     final peaks = peaksForWidth(widget.bars, width);
     String clock(double fraction) =>
         formatClock(widget.totalDuration * fraction);
+    final timeStyle = text.bodySmall!.copyWith(
+      color: colors.foreground,
+      fontWeight: FontWeight.w600,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final timed = _timesThatFit(width, timeStyle, clock);
     Widget over(double fraction, double itemWidth, Widget child) =>
         PositionedDirectional(
           start: _fullToLocal(fraction, width) - itemWidth / 2,
@@ -254,26 +289,23 @@ class _TrimWaveformState extends State<TrimWaveform> {
                 ),
               ),
           for (final point in sorted) ...[
-            PositionedDirectional(
-              start: (_fullToLocal(point, width) - _timeWidth / 2).clamp(
-                0.0,
-                width - _timeWidth,
-              ),
-              width: _timeWidth,
-              top: 0,
-              height: _labelHeight,
-              child: ExcludeSemantics(
-                child: Text(
-                  clock(point),
-                  textAlign: TextAlign.center,
-                  style: text.bodySmall!.copyWith(
-                    color: colors.foreground,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+            if (timed.contains(point))
+              PositionedDirectional(
+                start: (_fullToLocal(point, width) - _timeWidth / 2).clamp(
+                  0.0,
+                  width - _timeWidth,
+                ),
+                width: _timeWidth,
+                top: 0,
+                height: _labelHeight,
+                child: ExcludeSemantics(
+                  child: Text(
+                    clock(point),
+                    textAlign: TextAlign.center,
+                    style: timeStyle,
                   ),
                 ),
               ),
-            ),
             over(
               point,
               _areaWidth,

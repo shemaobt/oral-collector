@@ -39,7 +39,7 @@ class CutHeader extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final colors = AppColors.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final storyteller = storytellerNameOf(
+    final known = storytellerNameOf(
       recording,
       resolved: ref.watch(
         recordingDetailProvider(
@@ -48,6 +48,12 @@ class CutHeader extends ConsumerWidget {
       ),
       names: ref.watch(storytellerNamesProvider).valueOrNull,
     );
+    final id = recording.storytellerId;
+    final storyteller =
+        known ??
+        (id == null || id.isEmpty
+            ? null
+            : ref.watch(storytellerByIdProvider(id)).valueOrNull?.name);
     final totalClock = formatClock(total);
     final time = text.bodyLarge!.copyWith(
       fontSize: 17,
