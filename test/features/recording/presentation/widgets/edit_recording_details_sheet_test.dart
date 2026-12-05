@@ -1,15 +1,68 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/member_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/member_state.dart';
+import 'package:oral_collector/features/recording/data/local_recording_entity_to_companion.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
+import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/edit_recording_details_sheet.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/recording_description.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
+import '../../../../support/signed_in.dart';
+import '../../../../support/text_scale.dart';
+
 /// Comfortably past [minDescriptionGraphemes]; ENG-354 made the field required.
 const _validDescription = 'A folk tale about the river spirits.';
+const _id = 'rec-1';
+
+class _MockApi extends Mock implements RecordingApiRepository {}
+
+class _Sync extends SyncNotifier {
+  _Sync(this._online);
+  final bool _online;
+  @override
+  SyncState build() => SyncState(isOnline: _online);
+  @override
+  Future<void> processQueue() async {}
+}
+
+class _Roles extends RoleNotifier {
+  @override
+  RoleState build() => const RoleState();
+  @override
+  Future<void> fetchRoleForProject(String projectId) async {}
+}
+
+class _Members extends MemberNotifier {
+  @override
+  MemberState build() => const MemberState();
+  @override
+  Future<void> fetchMembers(String projectId) async {}
+}
+
+class _List extends RecordingsListNotifier {
+  @override
+  RecordingsListState build() => const RecordingsListState();
+  @override
+  void patchRecordingTitle(String recordingId, String title) {}
+}
 
 Widget _hostApp({
   required String initialTitle,
@@ -17,6 +70,7 @@ Widget _hostApp({
   required void Function(EditRecordingDetailsResult?) onResult,
   required VoidCallback onDone,
   RecordingMutationResult outcome = RecordingMutationResult.success,
+  bool forDescription = false,
 }) {
   return MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -31,6 +85,7 @@ Widget _hostApp({
                 context,
                 initialTitle: initialTitle,
                 initialDescription: initialDescription,
+                forDescription: forDescription,
                 onSave: (details) async {
                   onResult(details);
                   return outcome;
@@ -241,6 +296,145 @@ void main() {
     await tester.pump();
 
     expect(find.text(l10nEn.recording_nameTaken), findsNothing);
+  });
+
+  group('over the detail notifier', () {
+    late AppDatabase db;
+    late LocalRecordingRepository repo;
+    late _MockApi api;
+
+    setUpAll(() => registerFallbackValue(const UpdateRecordingRequest()));
+    setUp(() {
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      repo = LocalRecordingRepository(db);
+      api = _MockApi();
+      when(() => api.getRecording(any())).thenThrow(const NetworkException());
+    });
+    tearDown(() => db.close());
+
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 12; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('a taken name keeps the sheet, what was typed and the name '
+        'on the device', (tester) async {
+      when(
+        () => api.updateRecording(any(), any()),
+      ).thenThrow(const ConflictException());
+      await repo.insertRecording(
+        localRecordingEntityToCompanion(
+          LocalRecordingEntity(
+            id: _id,
+            projectId: 'p1',
+            genreId: 'g1',
+            userId: 'owner',
+            serverId: 'srv-1',
+            title: 'Old',
+            description: _validDescription,
+            durationSeconds: 30,
+            fileSizeBytes: 1000,
+            format: 'm4a',
+            localFilePath: '',
+            uploadStatus: 'uploaded',
+            cleaningStatus: 'none',
+            recordedAt: DateTime(2026, 1, 1),
+            createdAt: DateTime(2026, 1, 1),
+            retryCount: 0,
+            uploadedBytes: 0,
+          ),
+        ),
+      );
+      await pumpAtTextScale(
+        tester,
+        overrides: [
+          signedInAs('owner'),
+          localRecordingRepositoryProvider.overrideWithValue(repo),
+          localRecordingStreamProvider(
+            _id,
+          ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
+          recordingApiRepositoryProvider.overrideWithValue(api),
+          syncNotifierProvider.overrideWith(() => _Sync(true)),
+          roleNotifierProvider.overrideWith(_Roles.new),
+          memberNotifierProvider.overrideWith(_Members.new),
+          recordingsListNotifierProvider.overrideWith(_List.new),
+        ],
+        child: Consumer(
+          builder: (context, ref, _) {
+            final notifier = ref.read(recordingDetailProvider(_id).notifier);
+            final recording = ref.watch(recordingDetailProvider(_id)).recording;
+            return Column(
+              children: [
+                TextButton(onPressed: notifier.load, child: const Text('Load')),
+                TextButton(
+                  onPressed: () => showEditRecordingDetailsSheet(
+                    context,
+                    initialTitle: recording!.title!,
+                    initialDescription: recording.description!,
+                    onSave: (details) => notifier.saveDetails(
+                      recording,
+                      title: details.title,
+                      description: details.description,
+                    ),
+                  ),
+                  child: const Text('Go'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+      await tester.tap(find.text('Load'));
+      await settle(tester);
+      await tester.tap(find.text('Go'));
+      await settle(tester);
+
+      await tester.enterText(find.byType(TextField).first, 'Taken');
+      await tester.enterText(
+        find.byType(TextField).last,
+        '$_validDescription Again.',
+      );
+      await tester.tap(find.text(l10nEn.recording_saveChanges));
+      await settle(tester);
+
+      expect(find.text(l10nEn.recording_nameTaken), findsOneWidget);
+      expect(find.text('Taken'), findsOneWidget);
+      expect(find.text('$_validDescription Again.'), findsOneWidget);
+      final row = (await repo.getRecordingById(_id))!;
+      expect((row.title, row.description), ('Old', _validDescription));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(Duration.zero);
+    });
+  });
+
+  testWidgets('opened to write the description, a short one is said at once', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _hostApp(
+        initialTitle: 'Old',
+        initialDescription: 'Short',
+        onResult: (_) {},
+        onDone: () {},
+        forDescription: true,
+      ),
+    );
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+    final sentence = find.text(l10nEn.recording_descriptionTooShortToSend);
+
+    expect(sentence, findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).last, _validDescription);
+    await tester.pump();
+    expect(sentence, findsNothing);
+
+    await tester.enterText(find.byType(TextField).last, 'Short again');
+    await tester.tap(find.text(l10nEn.recording_saveChanges));
+    await tester.pump();
+    expect(sentence, findsOneWidget);
   });
 
   // ENG-354: the description carries the same weight as the title now — an

@@ -30,6 +30,7 @@ Future<void> showEditRecordingDetailsSheet(
   required String initialTitle,
   required String initialDescription,
   required SaveDetails onSave,
+  bool forDescription = false,
 }) {
   return showAppSheet<void>(
     context: context,
@@ -38,6 +39,7 @@ Future<void> showEditRecordingDetailsSheet(
       initialTitle: initialTitle,
       initialDescription: initialDescription,
       onSave: onSave,
+      forDescription: forDescription,
     ),
   );
 }
@@ -47,11 +49,13 @@ class _EditRecordingDetailsSheet extends StatefulWidget {
     required this.initialTitle,
     required this.initialDescription,
     required this.onSave,
+    required this.forDescription,
   });
 
   final String initialTitle;
   final String initialDescription;
   final SaveDetails onSave;
+  final bool forDescription;
 
   @override
   State<_EditRecordingDetailsSheet> createState() =>
@@ -63,7 +67,9 @@ class _EditRecordingDetailsSheetState
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   String? _titleError;
-  String? _descriptionError;
+  late bool _tooShort =
+      widget.forDescription &&
+      !isDescriptionSufficient(widget.initialDescription.trim());
   bool _saving = false;
 
   @override
@@ -91,11 +97,7 @@ class _EditRecordingDetailsSheetState
     }
     final description = _descriptionController.text.trim();
     if (!isDescriptionSufficient(description)) {
-      setState(
-        () => _descriptionError = l10n.recording_descriptionTooShort(
-          minDescriptionGraphemes,
-        ),
-      );
+      setState(() => _tooShort = true);
       return;
     }
     final notice = quickNoticeOf(context);
@@ -230,7 +232,14 @@ class _EditRecordingDetailsSheetState
               style: theme.textTheme.bodyMedium,
               decoration: InputDecoration(
                 hintText: l10n.recording_descriptionHint,
-                errorText: _descriptionError,
+                errorText: !_tooShort
+                    ? null
+                    : widget.forDescription
+                    ? l10n.recording_descriptionTooShortToSend
+                    : l10n.recording_descriptionTooShort(
+                        minDescriptionGraphemes,
+                      ),
+                errorMaxLines: 3,
                 filled: true,
                 fillColor: colors.surfaceAlt,
                 border: OutlineInputBorder(
@@ -251,9 +260,7 @@ class _EditRecordingDetailsSheetState
                 ),
               ),
               onChanged: (_) {
-                if (_descriptionError != null) {
-                  setState(() => _descriptionError = null);
-                }
+                if (_tooShort) setState(() => _tooShort = false);
               },
             ),
             const SizedBox(height: SpacingScale.s20),
