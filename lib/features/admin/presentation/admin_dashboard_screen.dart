@@ -135,10 +135,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       ),
     };
 
-    final body =
-        _selected != _Section.overview &&
-            adminState.isLoading &&
-            adminState.stats == null
+    final firstLoad = adminState.isLoading && adminState.stats == null;
+    final spins =
+        _selected == _Section.genres || _selected == _Section.cleaning;
+    final body = spins && firstLoad
         ? const Center(child: CircularProgressIndicator())
         : switch (_selected) {
             _Section.overview => Column(
@@ -153,7 +153,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 OverviewSection(stats: adminState.stats),
               ],
             ),
-            _Section.projects => ProjectsSection(projects: adminState.projects),
+            _Section.projects => ProjectsSection(
+              projects: adminState.projects,
+              waiting: firstLoad && adminState.projects.isEmpty,
+            ),
             _Section.genres => GenresSection(
               genres: adminState.genres,
               onRefresh: () =>
