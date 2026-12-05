@@ -1329,6 +1329,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_partsHint => '点击一段，给它另一个分类。每一段都会成为一条录音。';
 
   @override
+  String trim_listenPart(int n) {
+    return '收听第 $n 段';
+  }
+
+  @override
+  String get trim_partTakeOut => '去掉';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return '去掉第 $n 段';
+  }
+
+  @override
+  String get trim_partOut => '已去掉';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
