@@ -2837,24 +2837,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_recordAnew => 'Grabar de nuevo';
 
   @override
-  String get recording_finalizationFailed =>
-      'No se pudo guardar esta grabación';
-
-  @override
   String get recording_finalizationFailedBody =>
       'Intentamos recuperar el audio pero no había segmentos disponibles.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'No volvió ningún audio de la grabadora.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'El audio se grabó, pero no se pudo volver a leer.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'La grabación se detuvo antes de que pulsaras parar, así que no se guardó ningún audio.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>

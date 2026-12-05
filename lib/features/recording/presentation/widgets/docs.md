@@ -253,8 +253,9 @@ Path: @/lib/features/recording/presentation/widgets
   never by what it returned.
 - **`FinalizingOverlay` promises where the audio is, so the notifier decides
   the kind by what «Para salvar» lists.** `finalizationFailed` means listed;
-  the screen leads there. `dismissFinalizationError` deletes no audio. The
-  browser's kinds keep their own sentences and «Back» (ENG-408).
+  the screen leads there. `dismissFinalizationError` deletes no audio. Every
+  other kind kept no audio and offers to record again; in the browser that
+  starts the next recording at once.
 - **The player bar is not the owner of playback state.** The
   `AudioPlayer` lives in `RecordingPlayerNotifier` (an
   `AutoDisposeFamilyNotifier` keyed by recording id). ENG-69 was the

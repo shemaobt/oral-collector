@@ -4652,35 +4652,11 @@ abstract class AppLocalizations {
   /// **'Record again'**
   String get recording_recordAnew;
 
-  /// No description provided for @recording_finalizationFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t save this recording'**
-  String get recording_finalizationFailed;
-
   /// No description provided for @recording_finalizationFailedBody.
   ///
   /// In en, this message translates to:
   /// **'We tried to recover the audio but no segments were available.'**
   String get recording_finalizationFailedBody;
-
-  /// No description provided for @recording_finalizationFailedBodyNoAudio.
-  ///
-  /// In en, this message translates to:
-  /// **'No audio came back from the recorder.'**
-  String get recording_finalizationFailedBodyNoAudio;
-
-  /// No description provided for @recording_finalizationFailedBodyDownload.
-  ///
-  /// In en, this message translates to:
-  /// **'The audio was recorded but could not be read back.'**
-  String get recording_finalizationFailedBodyDownload;
-
-  /// No description provided for @recording_finalizationFailedBodyCaptureInterrupted.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording stopped before you pressed stop, so no audio was kept.'**
-  String get recording_finalizationFailedBodyCaptureInterrupted;
 
   /// No description provided for @recording_finalizationFailedBodyPipeline.
   ///

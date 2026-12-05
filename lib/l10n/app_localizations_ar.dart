@@ -2861,23 +2861,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_recordAnew => 'سجّل من جديد';
 
   @override
-  String get recording_finalizationFailed => 'تعذر حفظ هذا التسجيل';
-
-  @override
   String get recording_finalizationFailedBody =>
       'حاولنا استرداد الصوت لكن لم تكن هناك أجزاء متاحة.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'لم يرجع أي صوت من المسجل.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'تم تسجيل الصوت لكن تعذّرت إعادة قراءته.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'توقّف التسجيل قبل أن تضغط على إيقاف، لذلك لم يُحفظ أي صوت.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>

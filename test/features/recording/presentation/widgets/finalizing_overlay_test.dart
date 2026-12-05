@@ -35,51 +35,25 @@ Future<void> _pump(
 );
 
 void main() {
-  const sentences = {
-    FinalizationErrorKind.noAudio: 'No audio came back from the recorder.',
-    FinalizationErrorKind.downloadFailed:
-        'The audio was recorded but could not be read back.',
-    FinalizationErrorKind.storageUnavailable:
-        'Something went wrong. Please try again later.',
-    FinalizationErrorKind.captureInterrupted:
-        'Recording stopped before you pressed stop, so no audio was kept.',
-  };
+  const browserKinds = [
+    FinalizationErrorKind.noAudio,
+    FinalizationErrorKind.downloadFailed,
+    FinalizationErrorKind.storageUnavailable,
+    FinalizationErrorKind.captureInterrupted,
+  ];
 
-  for (final MapEntry(key: kind, value: sentence) in sentences.entries) {
-    testWidgets('${kind.name} says what happened', (tester) async {
-      await _pump(tester, kind);
+  for (final kind in [FinalizationErrorKind.noSegments, ...browserKinds]) {
+    testWidgets('${kind.name}: no audio kept, «Record again» calls back', (
+      tester,
+    ) async {
+      var tapped = 0;
+      await _pump(tester, kind, onDiscard: () => tapped++);
 
-      expect(find.text("Couldn't save this recording"), findsOneWidget);
-      expect(find.text(sentence), findsOneWidget);
+      expect(find.text('No audio was kept.'), findsOneWidget);
+      expect(find.text('Back'), findsNothing);
+      await tester.tap(find.text('Record again'));
+
+      expect(tapped, 1);
     });
   }
-
-  testWidgets('no audio kept: «Record again» dismisses', (tester) async {
-    var tapped = 0;
-    await _pump(
-      tester,
-      FinalizationErrorKind.noSegments,
-      onDiscard: () => tapped++,
-    );
-
-    expect(find.text('No audio was kept.'), findsOneWidget);
-    expect(find.text('Back'), findsNothing);
-    await tester.tap(find.text('Record again'));
-
-    expect(tapped, 1);
-  });
-
-  testWidgets('«Back» dismisses, claiming to discard nothing', (tester) async {
-    var tapped = 0;
-    await _pump(
-      tester,
-      FinalizationErrorKind.captureInterrupted,
-      onDiscard: () => tapped++,
-    );
-
-    await tester.tap(find.text('Back'));
-    await tester.pump();
-
-    expect(tapped, 1);
-  });
 }

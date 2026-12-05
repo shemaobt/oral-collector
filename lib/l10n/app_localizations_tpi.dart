@@ -2796,23 +2796,8 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_recordAnew => 'Rekodim gen';
 
   @override
-  String get recording_finalizationFailed => 'I no inap sevim dispela rekoding';
-
-  @override
   String get recording_finalizationFailedBody =>
       'Mipela traim long kisim bek audio tasol i nogat ol hap.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'I nogat audio i kam bek long rekoda.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'Em i rekodim audio, tasol i no inap ritim gen.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'Rekoding i pinis paslain long yu putim stop, olsem na i nogat audio i stap.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>

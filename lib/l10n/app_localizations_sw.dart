@@ -2815,23 +2815,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_recordAnew => 'Rekodi tena';
 
   @override
-  String get recording_finalizationFailed => 'Haikuweza kuhifadhi rekodi hii';
-
-  @override
   String get recording_finalizationFailedBody =>
       'Tulijaribu kurejesha sauti lakini hakuna sehemu zilizopatikana.';
-
-  @override
-  String get recording_finalizationFailedBodyNoAudio =>
-      'Hakuna sauti iliyorudi kutoka kwa kinasa.';
-
-  @override
-  String get recording_finalizationFailedBodyDownload =>
-      'Sauti ilinaswa, lakini haikuweza kusomwa tena.';
-
-  @override
-  String get recording_finalizationFailedBodyCaptureInterrupted =>
-      'Kunasa kulisimama kabla hujabonyeza kusimamisha, kwa hivyo hakuna sauti iliyohifadhiwa.';
 
   @override
   String get recording_finalizationFailedBodyPipeline =>
