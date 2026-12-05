@@ -205,7 +205,6 @@ class _Player extends Mock implements AudioPlayer {
     when(
       () => playerState,
     ).thenReturn(PlayerState(false, ProcessingState.ready));
-    when(() => setFilePath(any())).thenAnswer((_) async => null);
     when(play).thenAnswer((_) async {});
   }
 }
@@ -253,7 +252,7 @@ void main() {
           return player;
         }),
         recentStorytellersProvider.overrideWith((_) async => [_iraci]),
-        audioPathResolverProvider.overrideWithValue((path) async => path),
+        audioPathResolverProvider.overrideWithValue((_) async => null),
       ],
     );
     server.local = opened.read(localRecordingRepositoryProvider);
@@ -597,8 +596,9 @@ void main() {
       );
     });
 
-    testWidgets('the recording plays from the page', (tester) async {
-      final result = await openPage(tester);
+    testWidgets('the page keeps one player for the recording while it is '
+        'open, and play reaches it', (tester) async {
+      await openPage(tester);
 
       await tester.runAsync(() async {
         await tester.tap(find.byType(PlayPauseDisc));
@@ -606,12 +606,9 @@ void main() {
       });
       await settle(tester);
 
-      final loaded = [
-        for (final p in players)
-          if (verify(() => p.setFilePath(result.filePath)).callCount > 0) p,
-      ];
-      expect(loaded, hasLength(1));
-      verify(loaded.single.play).called(1);
+      final [player] = players;
+      verifyNever(player.dispose);
+      verify(player.play).called(1);
     });
 
     testWidgets('Depois sits at the start, the recording shows its length '
