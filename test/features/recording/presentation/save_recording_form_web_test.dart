@@ -21,6 +21,7 @@ import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/confirmation_draft_store.dart';
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
@@ -76,6 +77,8 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   bool titleTaken = false;
   int lostAnswers = 0;
   Completer<void>? answer;
+  int cutShort = 0;
+  late LocalRecordingRepository local;
 
   @override
   Future<String> upload({
@@ -107,6 +110,23 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
         ),
       );
       throw Exception('answer lost');
+    }
+    if (cutShort-- > 0) {
+      await local.upsertRecording(
+        LocalRecordingsCompanion.insert(
+          id: webShadowRecordingId('srv-1'),
+          projectId: meta.projectId,
+          genreId: meta.genreId,
+          title: Value(meta.title),
+          durationSeconds: Value(meta.durationSeconds),
+          fileSizeBytes: Value(meta.fileSizeBytes),
+          format: Value(meta.format),
+          localFilePath: source.storageKey!,
+          uploadStatus: const Value('web_uploading'),
+          recordedAt: meta.recordedAt,
+        ),
+      );
+      throw Exception('cut short');
     }
     return 'srv-1';
   }
@@ -175,6 +195,7 @@ void main() {
         audioPathResolverProvider.overrideWithValue((_) async => null),
       ],
     );
+    server.local = container.read(localRecordingRepositoryProvider);
   });
 
   tearDown(() async {
@@ -294,20 +315,53 @@ void main() {
     expect((await savedRows()).single.uploadStatus, 'uploaded');
   });
 
-  test('a send whose answer was lost is sent again as the same recording, '
-      'so the server can tell it already has it', () async {
-    final notifier = filled(await stopped());
+  test('a send whose answer was lost is sent again, even from a reopened '
+      'page, as the same recording, so the server can tell it already has '
+      'it', () async {
+    final result = await stopped();
     server.lostAnswers = 1;
 
-    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    await expectLater(filled(result).save(locale: 'pt'), throwsException);
+    container.invalidate(saveRecordingProvider(result));
     await Future<void>.delayed(const Duration(milliseconds: 5));
-    await notifier.save(locale: 'pt');
+    await filled(result).save(locale: 'pt');
 
     final [first, second] = server.sent;
+    expect(first.recordedAt, DateTime(2026, 11, 23, 14, 32));
     expect(second.recordedAt, first.recordedAt);
     expect(second.title, first.title);
     final row = (await savedRows()).single;
     expect([row.serverId, row.uploadStatus], ['srv-1', 'uploaded']);
+  });
+
+  test('a large send cut short is sent again under the same name, and '
+      'nothing is left saying it is still sending', () async {
+    final notifier = filled(await stopped());
+    server.cutShort = 1;
+
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    await notifier.save(locale: 'pt');
+
+    final [first, second] = server.sent;
+    expect(second.title, first.title);
+    final rows = await savedRows();
+    expect(
+      [for (final r in rows) (r.serverId, r.uploadStatus)],
+      [('srv-1', 'uploaded')],
+    );
+  });
+
+  test('an audio this browser no longer holds is not sent', () async {
+    final result = await stopped();
+    File(result.filePath).writeAsStringSync('');
+
+    await expectLater(
+      filled(result).save(locale: 'pt'),
+      throwsA(isA<ValidationException>()),
+    );
+
+    expect(server.sent, isEmpty);
+    expect(await savedRows(), isEmpty);
   });
 
   group('the page', () {
