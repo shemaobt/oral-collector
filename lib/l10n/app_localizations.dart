@@ -5441,7 +5441,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_adminBadge.
   ///
   /// In en, this message translates to:
-  /// **'Admin'**
+  /// **'Manages the platform'**
   String get profile_adminBadge;
 
   /// No description provided for @profile_setYourName.

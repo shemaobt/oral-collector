@@ -968,7 +968,7 @@
   "a11y_playAudio": "오디오 재생",
   "a11y_pauseAudio": "오디오 일시정지",
   "a11y_tabLabel": "{label} 탭",
-  "profile_adminBadge": "관리자",
+  "profile_adminBadge": "플랫폼 관리자",
   "profile_setYourName": "이름 설정",
   "profile_changePhoto": "사진 바꾸기",
   "profile_edit": "편집",

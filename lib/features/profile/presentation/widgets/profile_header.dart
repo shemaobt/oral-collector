@@ -13,6 +13,7 @@ import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/domain/entities/user.dart';
 
 const double _photo = 88;
+const double _adminSign = 14;
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
@@ -23,6 +24,7 @@ class ProfileHeader extends StatelessWidget {
     required this.theme,
     required this.onPickAvatar,
     required this.onEditName,
+    this.administers = false,
   });
 
   final User? user;
@@ -31,6 +33,7 @@ class ProfileHeader extends StatelessWidget {
   final ThemeData theme;
   final VoidCallback onPickAvatar;
   final VoidCallback onEditName;
+  final bool administers;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +104,26 @@ class ProfileHeader extends StatelessWidget {
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colors.secondary,
                     ),
+                  ),
+                if (administers)
+                  Row(
+                    spacing: 6,
+                    children: [
+                      BrushSign(
+                        Sign.shield,
+                        size: _adminSign,
+                        color: colors.secondary,
+                      ),
+                      Flexible(
+                        child: Text(
+                          l10n.profile_adminBadge,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 13,
+                            color: colors.secondary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 if (share != null)
                   Column(

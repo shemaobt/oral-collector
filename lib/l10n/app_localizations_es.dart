@@ -3310,7 +3310,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'Admin';
+  String get profile_adminBadge => 'Administra la plataforma';
 
   @override
   String get profile_setYourName => 'Establece tu nombre';

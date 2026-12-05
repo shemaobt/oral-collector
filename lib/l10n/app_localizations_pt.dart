@@ -3305,7 +3305,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get profile_adminBadge => 'Admin';
+  String get profile_adminBadge => 'Administra a plataforma';
 
   @override
   String get profile_setYourName => 'Defina seu nome';

@@ -968,7 +968,7 @@
   "a11y_playAudio": "Lire l'audio",
   "a11y_pauseAudio": "Mettre l'audio en pause",
   "a11y_tabLabel": "Onglet {label}",
-  "profile_adminBadge": "Admin",
+  "profile_adminBadge": "Administre la plateforme",
   "profile_setYourName": "Définissez votre nom",
   "profile_changePhoto": "Changer la photo",
   "profile_edit": "Modifier",
