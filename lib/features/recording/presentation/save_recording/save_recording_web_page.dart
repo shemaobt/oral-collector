@@ -69,7 +69,11 @@ class SaveRecordingWebPage extends ConsumerWidget {
               ),
             ],
           ),
-          DescriptionField(target: target, minLines: 4),
+          DescriptionField(
+            target: target,
+            minLines: 4,
+            semanticLabel: l10n.recording_description,
+          ),
         ],
       ),
     );
@@ -120,7 +124,10 @@ class SaveRecordingWebPage extends ConsumerWidget {
         children: [
           SizedBox(
             height: 48,
-            child: Align(alignment: Alignment.centerRight, child: later),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: later,
+            ),
           ),
           LayoutBuilder(
             builder: (context, constraints) =>
@@ -187,6 +194,11 @@ class _WebPlayerState extends ConsumerState<_WebPlayer> {
   @override
   Widget build(BuildContext context) {
     ref.watch(recordingPlayerProvider(_key).notifier);
-    return RecordingPlayerControls(recordingId: _key);
+    return RecordingPlayerControls(
+      recordingId: _key,
+      length: Duration(
+        milliseconds: (widget.target.durationSeconds * 1000).round(),
+      ),
+    );
   }
 }

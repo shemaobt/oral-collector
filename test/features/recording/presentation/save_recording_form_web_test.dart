@@ -48,6 +48,7 @@ import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
+import 'package:oral_collector/shared/widgets/waveform_visualizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -611,6 +612,25 @@ void main() {
       ];
       expect(loaded, hasLength(1));
       verify(loaded.single.play).called(1);
+    });
+
+    testWidgets('Depois sits at the start, the recording shows its length '
+        'on a flat line, and the description field is named', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await openPage(tester);
+
+      expect(tester.getCenter(find.text('Depois')).dx, lessThan(640));
+      expect(find.text('3:12'), findsWidgets);
+      expect(find.textContaining('/'), findsNothing);
+      final wave = tester.widget<WaveformVisualizer>(
+        find.byType(WaveformVisualizer),
+      );
+      expect(wave.amplitudes!.toSet(), {0.0});
+      expect(
+        tester.getSemantics(find.byType(EditableText)),
+        isSemantics(label: 'Descrição', isTextField: true),
+      );
+      semantics.dispose();
     });
 
     testWidgets('2 — with no storyteller, or 19 letters, Salvar e enviar '
