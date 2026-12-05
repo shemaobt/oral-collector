@@ -8,10 +8,16 @@ import '../../core/theme/app_spacing.dart';
 const double _width = 520;
 
 class AppWindow extends StatelessWidget {
-  const AppWindow({super.key, required this.child, this.scrollable = true});
+  const AppWindow({
+    super.key,
+    required this.child,
+    this.scrollable = true,
+    this.width = _width,
+  });
 
   final Widget child;
   final bool scrollable;
+  final double width;
 
   static bool contains(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_WindowScope>() != null;
@@ -24,7 +30,7 @@ class AppWindow extends StatelessWidget {
         bottom: SpacingScale.s24 + MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _width),
+        constraints: BoxConstraints(maxWidth: width),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.of(context).card,

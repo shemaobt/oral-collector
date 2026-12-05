@@ -2762,6 +2762,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 audio has no description.} other{{count} audios have no description.}}'**
   String import_undescribed(int count);
 
+  /// No description provided for @import_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get import_done;
+
+  /// No description provided for @import_withoutGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a genre, the audio goes in as «Unclassified».'**
+  String get import_withoutGenre;
+
+  /// No description provided for @import_sameForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Same genre and storyteller for all'**
+  String get import_sameForAll;
+
   /// No description provided for @moveCategory_title.
   ///
   /// In en, this message translates to:
@@ -2903,7 +2921,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_adminSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'System stats, projects & genre management'**
+  /// **'Projects & cleaning'**
   String get profile_adminSubtitle;
 
   /// No description provided for @profile_account.
@@ -3143,7 +3161,7 @@ abstract class AppLocalizations {
   /// No description provided for @admin_title.
   ///
   /// In en, this message translates to:
-  /// **'Admin Dashboard'**
+  /// **'Administration'**
   String get admin_title;
 
   /// No description provided for @admin_overview.
@@ -3173,7 +3191,7 @@ abstract class AppLocalizations {
   /// No description provided for @admin_accessRequired.
   ///
   /// In en, this message translates to:
-  /// **'Admin access required'**
+  /// **'Only for platform administrators.'**
   String get admin_accessRequired;
 
   /// No description provided for @admin_totalProjects.

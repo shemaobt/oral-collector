@@ -10,8 +10,10 @@ import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../auth/data/providers/role_provider.dart';
+import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/admin_notifier.dart';
+import 'widgets/admin_phone_frame.dart';
 import 'widgets/cleaning_section.dart';
 import 'widgets/genres_section.dart';
 import 'widgets/overview_section.dart';
@@ -19,6 +21,14 @@ import 'widgets/projects_section.dart';
 
 @Preview(name: 'Admin Dashboard', wrapper: previewWrapper)
 Widget adminDashboardPreview() => const AdminDashboardScreen();
+
+enum _Section { overview, projects, genres, cleaning }
+
+const _phoneSections = [
+  _Section.overview,
+  _Section.projects,
+  _Section.cleaning,
+];
 
 class AdminDashboardScreen extends ConsumerStatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -29,7 +39,7 @@ class AdminDashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
-  int _selectedSection = 0;
+  _Section _selected = _Section.overview;
 
   @override
   void initState() {
@@ -75,33 +85,44 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       }
     });
 
-    final sections = [
-      (icon: LucideIcons.layoutDashboard, label: l10n.admin_overview),
-      (icon: LucideIcons.folderOpen, label: l10n.admin_projects),
-      (icon: LucideIcons.bookOpen, label: l10n.admin_genres),
-      (icon: LucideIcons.sparkles, label: l10n.admin_cleaning),
-    ];
+    final sections = {
+      _Section.overview: (
+        icon: LucideIcons.layoutDashboard,
+        label: l10n.admin_overview,
+      ),
+      _Section.projects: (
+        icon: LucideIcons.folderOpen,
+        label: l10n.admin_projects,
+      ),
+      _Section.genres: (icon: LucideIcons.bookOpen, label: l10n.admin_genres),
+      _Section.cleaning: (
+        icon: LucideIcons.sparkles,
+        label: l10n.admin_cleaning,
+      ),
+    };
 
-    Widget body;
-    if (adminState.isLoading && adminState.stats == null) {
-      body = const Center(child: CircularProgressIndicator());
-    } else {
-      switch (_selectedSection) {
-        case 0:
-          body = OverviewSection(stats: adminState.stats);
-        case 1:
-          body = ProjectsSection(projects: adminState.projects);
-        case 2:
-          body = GenresSection(
-            genres: adminState.genres,
-            onRefresh: () =>
-                ref.read(adminNotifierProvider.notifier).fetchAll(),
-          );
-        case 3:
-          body = CleaningSection(recordings: adminState.cleaningQueue);
-        default:
-          body = const SizedBox.shrink();
-      }
+    final body = adminState.isLoading && adminState.stats == null
+        ? const Center(child: CircularProgressIndicator())
+        : switch (_selected) {
+            _Section.overview => OverviewSection(stats: adminState.stats),
+            _Section.projects => ProjectsSection(projects: adminState.projects),
+            _Section.genres => GenresSection(
+              genres: adminState.genres,
+              onRefresh: () =>
+                  ref.read(adminNotifierProvider.notifier).fetchAll(),
+            ),
+            _Section.cleaning => CleaningSection(
+              recordings: adminState.cleaningQueue,
+            ),
+          };
+
+    if (!ref.watch(isWebPlatformProvider)) {
+      return AdminPhoneFrame(
+        tabs: [for (final s in _phoneSections) sections[s]!.label],
+        onTab: (i) => setState(() => _selected = _phoneSections[i]),
+        onRefresh: () => ref.read(adminNotifierProvider.notifier).fetchAll(),
+        child: body,
+      );
     }
 
     if (isWide) {
@@ -116,12 +137,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         body: Row(
           children: [
             NavigationRail(
-              selectedIndex: _selectedSection,
+              selectedIndex: _selected.index,
               onDestinationSelected: (index) {
-                setState(() => _selectedSection = index);
+                setState(() => _selected = _Section.values[index]);
               },
               labelType: NavigationRailLabelType.all,
-              destinations: sections
+              destinations: sections.values
                   .map(
                     (s) => NavigationRailDestination(
                       icon: Icon(s.icon),
@@ -173,8 +194,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s24),
             child: Row(
               children: List.generate(sections.length, (i) {
-                final section = sections[i];
-                final isSelected = i == _selectedSection;
+                final section = sections[_Section.values[i]]!;
+                final isSelected = i == _selected.index;
                 return Padding(
                   padding: const EdgeInsets.only(right: SpacingScale.s8),
                   child: FilterChip(
@@ -191,7 +212,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                         Text(section.label),
                       ],
                     ),
-                    onSelected: (_) => setState(() => _selectedSection = i),
+                    onSelected: (_) =>
+                        setState(() => _selected = _Section.values[i]),
                     selectedColor: colors.accent.withValues(alpha: 0.12),
                     labelStyle: theme.textTheme.bodyMedium?.copyWith(
                       color: isSelected ? colors.accent : colors.secondary,
