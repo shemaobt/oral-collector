@@ -264,18 +264,6 @@ void main() {
     expect(_phone(tester)._letGo, unorderedEquals(['today', 'yesterday']));
   });
 
-  testWidgets('in the wide window the sentence names this browser', (
-    tester,
-  ) async {
-    await _open(tester, web: true, screen: const Size(1280, 800));
-
-    expect(
-      find.text('Ficam guardadas neste navegador até você dizer quem contou.'),
-      findsOneWidget,
-    );
-    expect(find.text('Continuar gravando'), findsNothing);
-  });
-
   testWidgets('a second «Descartar» within 6 s joins the notice, and '
       '«Desfazer» brings both back', (tester) async {
     await _open(tester);

@@ -206,6 +206,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
               ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: window ? 14 : 0,
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
@@ -251,14 +252,16 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
                   onDiscard: () => _discard(session),
                 ),
               ),
-            const SizedBox(height: 6),
+            if (!window) const SizedBox(height: 6),
             SizedBox(
               height: 48,
               child: AppWordButton(
                 label: l10n.recovery_discardAll,
                 sign: Sign.trash,
-                onPressed: () =>
-                    _discardAll([for (final s in live) s.sessionId]),
+                onPressed: () => _discardAll([
+                  for (final s in live)
+                    if (!_gone.contains(s.sessionId)) s.sessionId,
+                ]),
               ),
             ),
           ],

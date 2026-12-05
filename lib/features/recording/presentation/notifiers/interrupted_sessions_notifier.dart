@@ -114,9 +114,14 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     final sessions = ref.read(recordingSessionRepositoryProvider);
     final bool given;
     if (ref.read(isWebPlatformProvider)) {
-      final status = _webTrash.remove(sessionId);
-      if (status != null) await sessions.restoreStatus(sessionId, status);
-      given = status != null;
+      final status = _webTrash[sessionId];
+      final anchor = (await sessions.getById(sessionId))?.finalizedAudioPath;
+      given =
+          status != null && anchor != null && await durableAudioExists(anchor);
+      if (given) {
+        await sessions.restoreStatus(sessionId, status);
+        _webTrash.remove(sessionId);
+      }
     } else {
       given = await RecordingTrash.giveBackRecording(sessions, sessionId);
     }

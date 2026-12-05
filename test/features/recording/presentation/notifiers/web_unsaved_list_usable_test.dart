@@ -345,6 +345,15 @@ void main() {
       expect(await file_ops.readFileBytes(keyOf[other]!), audioBytes());
     });
 
+    test('«Desfazer» de uma cujo áudio sumiu não a traz de volta', () async {
+      final [one, other] = keyOf.keys.toList();
+      await unsaved.putInTrash(one);
+      await file_ops.deleteFile(keyOf[one]!);
+
+      expect(await unsaved.giveBack(one), isFalse);
+      expect(listed(), [other]);
+    });
+
     test('soltar uma que voltou com «Desfazer» não apaga nada', () async {
       final [one, _] = keyOf.keys.toList();
 
