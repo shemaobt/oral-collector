@@ -1707,7 +1707,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_sameForAll => 'Aina na msimulizi sawa kwa zote';
 
   @override
-  String get import_queued => 'Kwenye foleni';
+  String get sendState_queued => 'Kwenye foleni';
 
   @override
   String get import_keepTabOpen => 'Usifunge kichupo wakati wa kutuma.';

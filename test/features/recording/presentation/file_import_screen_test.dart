@@ -1171,7 +1171,7 @@ void main() {
       await tester.pump();
 
       final sending = find.text(l10nEn.sendState_sendingPercent(0));
-      final queued = find.text(l10nEn.import_queued);
+      final queued = find.text(l10nEn.sendState_queued);
       expect([sending, queued], everyElement(findsOneWidget));
       expect(
         tester.getTopLeft(queued).dy,
