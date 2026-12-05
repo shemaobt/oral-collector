@@ -30,6 +30,7 @@ import '../data/services/audio_exporter.dart';
 import '../data/supported_audio_formats.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/local_recording_entity_classification.dart';
+import '../domain/entities/pending_metadata_field.dart';
 import '../domain/entities/register.dart';
 import '../domain/entities/review_pendency.dart';
 import '../domain/recording_edit_policy.dart';
@@ -128,8 +129,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<void> _openEditDetails({bool forDescription = false}) async {
     final recording = _state.recording;
     if (recording == null) return;
-    // The recording as it was on opening: a second «Salvar» after a refusal
-    // sends again what the first one tried.
+    final tried = <PendingMetadataField>{};
     await showEditRecordingDetailsSheet(
       context,
       initialTitle: recording.title ?? '',
@@ -139,6 +139,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         recording,
         title: details.title,
         description: details.description,
+        tried: tried,
       ),
     );
   }
