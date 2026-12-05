@@ -12,7 +12,10 @@ import 'dart:io';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/errors/api_exception.dart';
@@ -22,6 +25,7 @@ import 'package:oral_collector/core/errors/app_exception.dart'
         NetworkException,
         UnauthorizedException,
         ValidationException;
+import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/member_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/member_state.dart';
@@ -52,9 +56,11 @@ import 'package:oral_collector/features/recording/presentation/widgets/move_cate
 import 'package:oral_collector/features/recording/presentation/widgets/secondary_classification_fields.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart'
     as storyteller_providers;
+import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
+import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/data/services/upload_foreground_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
@@ -92,6 +98,9 @@ class _FakeApiRepo implements RecordingApiRepository {
   Object? getRecordingError;
 
   int updateCalls = 0;
+  final cleaningSent = <String?>[];
+  Completer<void>? holdNext;
+  String? serverCleaning;
   int getRecordingCalls = 0;
   String? lastServerId;
   String? lastGetServerId;
@@ -104,6 +113,7 @@ class _FakeApiRepo implements RecordingApiRepository {
     UpdateRecordingRequest request,
   ) async {
     updateCalls++;
+    cleaningSent.add(request.cleaningStatus);
     lastServerId = serverId;
     lastBody = request.toJson();
     lastUpdate = {
@@ -121,8 +131,12 @@ class _FakeApiRepo implements RecordingApiRepository {
       'durationSeconds': request.durationSeconds,
       'fileSizeBytes': request.fileSizeBytes,
     };
+    final held = holdNext;
+    holdNext = null;
+    if (held != null) await held.future;
     if (updateError != null) throw updateError!;
     if (updateCalls > 1 && laterError != null) throw laterError!;
+    serverCleaning = request.cleaningStatus ?? serverCleaning;
     return (success: updateResult, reviewFlags: updateReviewFlags);
   }
 
@@ -437,6 +451,25 @@ void main() {
     );
     addTearDown(container.dispose);
     return container;
+  }
+
+  SyncEngineImpl drainTo(_FakeApiRepo api) => SyncEngineImpl(
+    recordingRepo: repo,
+    storytellerRepo: LocalStorytellerRepository(db),
+    connectivity: _Wifi(),
+    client: AuthenticatedClient(
+      client: MockClient((_) async => http.Response('', 404)),
+      storage: const FlutterSecureStorage(),
+    ),
+    recordingApi: api,
+    signedInUserId: () => 'u1',
+  );
+
+  Future<void> drain(ProviderContainer c) async {
+    final sync = c.read(syncNotifierProvider.notifier);
+    await pumpEventQueue();
+    unawaited(sync.processQueue());
+    await pumpEventQueue();
   }
 
   RecordingDetailNotifier notifierOf(ProviderContainer c) =>
@@ -1214,6 +1247,100 @@ void main() {
         (await repo.getRecordingById(recordingId))!.cleaningStatus,
         'none',
       );
+    });
+    test('undoing a mark sends the mark, then its undo, and leaves the '
+        'recording unmarked', () async {
+      final recording = await seed(
+        uploadStatus: 'verified',
+        cleaningStatus: 'none',
+        serverId: 'srv-1',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(c).toggleCleaningStatus(recording);
+      final result = await notifierOf(c).undoCleaningMark();
+
+      expect(result, RecordingMutationResult.success);
+      expect(api.cleaningSent, ['needs_cleaning', 'none']);
+      expect(
+        (await repo.getRecordingById(recordingId))!.cleaningStatus,
+        'none',
+      );
+    });
+
+    test('a mark undone offline cancels it in the queue: the server never '
+        'sees the mark', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      final recording = await seed(
+        uploadStatus: 'verified',
+        cleaningStatus: 'none',
+        serverId: 'srv-1',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(api: api);
+
+      await notifierOf(c).toggleCleaningStatus(recording);
+      final result = await notifierOf(c).undoCleaningMark();
+
+      expect(result, RecordingMutationResult.savedLocallyOnly);
+      expect(api.updateCalls, 0);
+      await drain(makeContainer(api: api, engine: drainTo(api)));
+
+      expect(api.cleaningSent, ['none']);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(row.cleaningStatus, 'none');
+      expect(decodePendingMetadataFields(row.pendingMetadataJson), isEmpty);
+    });
+
+    test('undoing a mark on a cleaned recording leaves it unmarked, not '
+        'cleaned', () async {
+      final recording = await seed(
+        uploadStatus: 'verified',
+        cleaningStatus: 'cleaned',
+        serverId: 'srv-1',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(c).toggleCleaningStatus(recording);
+      await notifierOf(c).undoCleaningMark();
+
+      expect(api.cleaningSent, ['needs_cleaning', 'none']);
+      expect(
+        (await repo.getRecordingById(recordingId))!.cleaningStatus,
+        'none',
+      );
+    });
+
+    test('an undo while the drain is still sending the mark lands after it, '
+        'so the server ends unmarked', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      await seed(
+        uploadStatus: 'verified',
+        cleaningStatus: 'needs_cleaning',
+        serverId: 'srv-1',
+      );
+      await repo.markMetadataPending(recordingId, {
+        PendingMetadataField.cleaningStatus,
+      }, editedBy: 'u1');
+      final markArrives = Completer<void>();
+      final api = _FakeApiRepo()..holdNext = markArrives;
+      final c = makeContainer(api: api, engine: drainTo(api));
+      await drain(c);
+      expect(api.cleaningSent, ['needs_cleaning']);
+      await notifierOf(c).load();
+
+      await notifierOf(c).undoCleaningMark();
+      markArrives.complete();
+      await pumpEventQueue(times: 200);
+
+      expect(api.serverCleaning, 'none');
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(row.cleaningStatus, 'none');
+      expect(decodePendingMetadataFields(row.pendingMetadataJson), isEmpty);
     });
   });
 

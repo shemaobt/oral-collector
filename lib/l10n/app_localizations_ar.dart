@@ -884,6 +884,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_replaceAudio => 'استبدال الصوت';
 
   @override
+  String get recording_menuDownloadAudio => 'تنزيل الصوت';
+
+  @override
+  String get recording_menuReplaceAudio => 'استبدال الصوت';
+
+  @override
+  String get recording_menuMarkCleaning => 'وضع علامة للتنظيف';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'إزالة علامة التنظيف';
+
+  @override
+  String get recording_downloadingAudio => 'جارٍ تنزيل الصوت';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'تحتاج إلى الإنترنت لتنزيل الصوت.';
+
+  @override
+  String get recording_markedForCleaning => 'تم وضع علامة للتنظيف';
+
+  @override
   String get recording_replaceTitle => 'استبدال الصوت؟';
 
   @override
