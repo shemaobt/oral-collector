@@ -2865,6 +2865,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_systemDefault => 'Default perangkat';
 
   @override
+  String get profile_browserDefault => 'Default browser';
+
+  @override
   String get error_network =>
       'Tidak dapat menghubungi server. Periksa koneksi internet Anda dan coba lagi.';
 

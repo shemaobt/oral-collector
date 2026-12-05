@@ -2893,6 +2893,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_systemDefault => 'Padrão do aparelho';
 
   @override
+  String get profile_browserDefault => 'Padrão do navegador';
+
+  @override
   String get error_network =>
       'Não foi possível acessar o servidor. Verifique sua conexão com a internet e tente novamente.';
 

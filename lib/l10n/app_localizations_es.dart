@@ -2900,6 +2900,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profile_systemDefault => 'Predeterminado del aparato';
 
   @override
+  String get profile_browserDefault => 'Predeterminado del navegador';
+
+  @override
   String get error_network =>
       'No se pudo conectar al servidor. Verifica tu conexión a internet e inténtalo de nuevo.';
 

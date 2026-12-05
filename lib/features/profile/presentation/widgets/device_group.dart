@@ -6,16 +6,19 @@ import '../../../../core/l10n/supported_locales.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_row.dart';
 import '../../../../shared/widgets/app_sheet.dart';
+import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/locale_picker_sheet.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/row_group.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../recording/presentation/notifiers/input_device_notifier.dart';
+import '../../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../../recording/presentation/widgets/input_device_picker_sheet.dart';
 
 const double _headerGap = 6;
 const double _nextSize = 14;
+const double _windowWidth = 480;
 
 class DeviceGroup extends ConsumerStatefulWidget {
   const DeviceGroup({super.key});
@@ -32,6 +35,17 @@ class _DeviceGroupState extends ConsumerState<DeviceGroup> {
       if (!mounted) return;
       ref.read(inputDeviceNotifierProvider.notifier).refresh();
     });
+  }
+
+  void _open(VoidCallback sheet, Widget content) {
+    if (MediaQuery.sizeOf(context).width < AppShell.wideBreakpoint) {
+      return sheet();
+    }
+    showAppChoiceSheet<void>(
+      context: context,
+      windowWidth: _windowWidth,
+      builder: (_) => content,
+    );
   }
 
   @override
@@ -51,13 +65,16 @@ class _DeviceGroupState extends ConsumerState<DeviceGroup> {
         RowGroup(
           children: [
             Pressable(
-              onTap: () => showAppSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                useRootNavigator: true,
-                scrollable: false,
-                constraints: const BoxConstraints(maxWidth: 600),
-                builder: (_) => const LocalePickerSheet(),
+              onTap: () => _open(
+                () => showAppSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  useRootNavigator: true,
+                  scrollable: false,
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  builder: (_) => const LocalePickerSheet(),
+                ),
+                const LocalePickerSheet(),
               ),
               child: AppRow(
                 kind: AppRowKind.status,
@@ -68,17 +85,22 @@ class _DeviceGroupState extends ConsumerState<DeviceGroup> {
               ),
             ),
             Pressable(
-              onTap: () => showAppSheet<void>(
-                context: context,
-                useRootNavigator: true,
-                builder: (_) => const InputDevicePickerSheet(),
+              onTap: () => _open(
+                () => showAppSheet<void>(
+                  context: context,
+                  useRootNavigator: true,
+                  builder: (_) => const InputDevicePickerSheet(),
+                ),
+                const InputDevicePickerSheet(),
               ),
               child: AppRow(
                 kind: AppRowKind.status,
                 lead: const BrushSign(Sign.mic),
                 title: l10n.profile_defaultMicrophone,
                 detail: input == null || input.isEmpty
-                    ? l10n.profile_systemDefault
+                    ? ref.watch(isWebPlatformProvider)
+                          ? l10n.profile_browserDefault
+                          : l10n.profile_systemDefault
                     : input,
                 state: next,
               ),

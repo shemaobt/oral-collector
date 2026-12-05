@@ -2747,6 +2747,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_systemDefault => '设备默认';
 
   @override
+  String get profile_browserDefault => '浏览器默认';
+
+  @override
   String get error_network => '无法连接到服务器。请检查您的网络连接并重试。';
 
   @override

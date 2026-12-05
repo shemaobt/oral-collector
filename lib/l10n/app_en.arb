@@ -1542,6 +1542,10 @@
   },
   "profile_defaultMicrophone": "Microphone",
   "profile_systemDefault": "Device default",
+  "profile_browserDefault": "Browser default",
+  "@profile_browserDefault": {
+    "description": "The microphone nobody chose, in a web browser"
+  },
   "error_network": "Unable to reach the server. Please check your internet connection and try again.",
   "error_secureConnection": "A secure connection could not be established. Please try again later.",
   "error_timeout": "The request timed out. Please check your connection and try again.",

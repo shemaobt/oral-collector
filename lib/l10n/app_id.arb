@@ -828,6 +828,7 @@
   "recording_savingPleaseWait": "Menyimpan rekaman. Tunggu sebentar.",
   "profile_defaultMicrophone": "Mikrofon",
   "profile_systemDefault": "Default perangkat",
+  "profile_browserDefault": "Default browser",
   "error_network": "Tidak dapat menghubungi server. Periksa koneksi internet Anda dan coba lagi.",
   "error_secureConnection": "Koneksi aman tidak dapat dibuat. Silakan coba lagi nanti.",
   "error_timeout": "Permintaan telah habis waktu. Periksa koneksi Anda dan coba lagi.",

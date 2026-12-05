@@ -4760,6 +4760,12 @@ abstract class AppLocalizations {
   /// **'Device default'**
   String get profile_systemDefault;
 
+  /// The microphone nobody chose, in a web browser
+  ///
+  /// In en, this message translates to:
+  /// **'Browser default'**
+  String get profile_browserDefault;
+
   /// No description provided for @error_network.
   ///
   /// In en, this message translates to:

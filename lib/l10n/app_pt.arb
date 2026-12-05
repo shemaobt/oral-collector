@@ -875,6 +875,7 @@
   "recording_savingPleaseWait": "Salvando a gravação. Espere um pouco.",
   "profile_defaultMicrophone": "Microfone",
   "profile_systemDefault": "Padrão do aparelho",
+  "profile_browserDefault": "Padrão do navegador",
   "error_network": "Não foi possível acessar o servidor. Verifique sua conexão com a internet e tente novamente.",
   "error_secureConnection": "Não foi possível estabelecer uma conexão segura. Tente novamente mais tarde.",
   "error_timeout": "A solicitação expirou. Verifique sua conexão e tente novamente.",
