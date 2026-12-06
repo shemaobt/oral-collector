@@ -39,6 +39,7 @@ import 'package:oral_collector/features/recording/presentation/widgets/web_part_
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
@@ -343,6 +344,26 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('on the web under 1024 wide, «Salvar» scrolls out above the '
+      'bottom bar', (tester) async {
+    const height = 700.0;
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+      ),
+      size: const Size(800, height),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getBottomLeft(find.byType(AppButton).last).dy,
+      lessThanOrEqualTo(height - AppShell.scrollBottomPadding),
+    );
+  });
 
   testWidgets('«Juntar tudo de novo» leaves no «Partes» and only «Cancelar» '
       'and «Salvar», with nothing to save', (tester) async {

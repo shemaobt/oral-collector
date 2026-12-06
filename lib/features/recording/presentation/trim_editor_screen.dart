@@ -655,31 +655,43 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (hasSplits) ...[
-          SectionHeader(
-            title: l10n.trim_partsHeading,
-            trailing: AppLink(
-              label: l10n.trim_joinAll,
-              onPressed: state.isSaving ? null : _joinAll,
-              flush: true,
-            ),
-          ),
-          RowGroup(
-            padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s16),
+          Column(
+            spacing: 6,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < state.segmentCount; i++)
-                WebPartRow(
-                  number: i + 1,
-                  times:
-                      '${formatClock(state.segmentStart(i))}'
-                      ' – ${formatClock(state.segmentEnd(i))}',
-                  classification: _classification(l10n, state, i),
-                  out: state.excludedSegments.contains(i),
-                  playing: _playingSegment == i,
-                  onOpen: () => _openTaxonomySheet(i),
-                  onListen: () => _previewSegment(i),
-                  onTakeOut: state.isSaving ? null : () => _toggleExclude(i),
-                  onBringBack: state.isSaving ? null : () => _toggleExclude(i),
+              SectionHeader(
+                title: l10n.trim_partsHeading,
+                trailing: AppLink(
+                  label: l10n.trim_joinAll,
+                  onPressed: state.isSaving ? null : _joinAll,
+                  flush: true,
                 ),
+              ),
+              RowGroup(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SpacingScale.s16,
+                ),
+                children: [
+                  for (var i = 0; i < state.segmentCount; i++)
+                    WebPartRow(
+                      number: i + 1,
+                      times:
+                          '${formatClock(state.segmentStart(i))}'
+                          ' – ${formatClock(state.segmentEnd(i))}',
+                      classification: _classification(l10n, state, i),
+                      out: state.excludedSegments.contains(i),
+                      playing: _playingSegment == i,
+                      onOpen: () => _openTaxonomySheet(i),
+                      onListen: () => _previewSegment(i),
+                      onTakeOut: state.isSaving
+                          ? null
+                          : () => _toggleExclude(i),
+                      onBringBack: state.isSaving
+                          ? null
+                          : () => _toggleExclude(i),
+                    ),
+                ],
+              ),
             ],
           ),
           Padding(
