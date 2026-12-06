@@ -283,6 +283,60 @@ void main() {
       expect(tester.getRect(find.bySemanticsLabel(pt.common_close)), close);
     });
 
+    testWidgets('a tap where the leaving step was does nothing', (
+      tester,
+    ) async {
+      final saved = await open(tester);
+      final discourse = tester.getCenter(find.text(pt.genre_oralDiscourse));
+
+      await tester.tap(find.text(pt.genre_narrative));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(discourse);
+      await tester.pumpAndSettle();
+
+      expect(saved.map((s) => s.genreId), ['narrative']);
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    });
+
+    testWidgets('the leaving step goes back and the next comes from ahead', (
+      tester,
+    ) async {
+      await open(tester);
+      final edge = tester.getTopLeft(find.text(pt.saveForm_whatGenre)).dx;
+
+      await tester.tap(find.text(pt.genre_narrative));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(
+        tester.getTopLeft(find.text(pt.saveForm_whatGenre)).dx,
+        lessThan(edge),
+      );
+      expect(
+        tester.getTopLeft(find.text(pt.saveForm_whatKind('narrativa'))).dx,
+        greaterThan(edge),
+      );
+    });
+
+    testWidgets('with less motion, a step changes at once and cleanly', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await open(tester);
+
+      await tester.tap(find.text(pt.genre_narrative));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(pt.saveForm_whatGenre), findsNothing);
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    });
+
     testWidgets('the kind question uses the genre short name', (tester) async {
       await open(tester);
 
