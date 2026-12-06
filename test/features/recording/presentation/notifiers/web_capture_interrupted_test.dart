@@ -65,6 +65,9 @@ void main() {
     ).thenAnswer((_) => recorderState.stream);
     when(() => recorder.stop()).thenAnswer((_) async => null);
     when(() => recorder.dispose()).thenAnswer((_) async {});
+    when(
+      () => recorder.isEncoderSupported(AudioEncoder.opus),
+    ).thenAnswer((_) async => true);
 
     container = ProviderContainer(
       overrides: [

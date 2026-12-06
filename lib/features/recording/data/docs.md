@@ -195,6 +195,9 @@ Path: @/lib/features/recording/data
   extensions used by the file-import flow, plus `kImportFileByteLimit` (the
   2,000,000,000-byte ceiling, on the phone and the web, enforced in
   [../presentation/file_import_screen.dart](../presentation/file_import_screen.dart)).
+  It is also the one place a recording's format becomes its mime type, and a
+  browser storage key its format: Safari and every iPhone and iPad browser
+  record `m4a`, the others `webm` (ENG-3508).
 - The `repositories/` subfolder hosts `LocalRecordingRepository`,
   `RecordingApiRepositoryImpl`, and `RecordingSessionRepository`. See
   [./repositories/docs.md](repositories/docs.md).
