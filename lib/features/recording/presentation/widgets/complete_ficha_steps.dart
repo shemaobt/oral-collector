@@ -218,8 +218,6 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     ),
   );
 
-  Widget _rows(List<Widget> children) => RowGroup(
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
-    children: children,
-  );
+  Widget _rows(List<Widget> children) =>
+      RowGroup(card: false, children: children);
 }

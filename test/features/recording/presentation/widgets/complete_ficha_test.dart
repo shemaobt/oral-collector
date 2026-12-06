@@ -283,6 +283,15 @@ void main() {
       expect(tester.getRect(find.bySemanticsLabel(pt.common_close)), close);
     });
 
+    testWidgets('answers line up with the question', (tester) async {
+      await open(tester, genreId: 'narrative');
+
+      expect(
+        tester.getTopLeft(find.text(pt.register_casual)).dx,
+        tester.getTopLeft(find.text(pt.saveForm_howWasSpeech)).dx,
+      );
+    });
+
     testWidgets('a tap where the leaving step was does nothing', (
       tester,
     ) async {
