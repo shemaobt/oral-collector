@@ -2289,6 +2289,18 @@ class AppLocalizationsSw extends AppLocalizations {
       'Hotuba, mafundisho, sala, na aina za mazungumzo ya mdomo';
 
   @override
+  String get genre_narrativeShort => 'simulizi';
+
+  @override
+  String get genre_poeticSongShort => 'ushairi';
+
+  @override
+  String get genre_instructionalShort => 'mafundisho';
+
+  @override
+  String get genre_oralDiscourseShort => 'hotuba';
+
+  @override
   String get sub_historicalNarrative => 'Simulizi ya Kihistoria';
 
   @override
