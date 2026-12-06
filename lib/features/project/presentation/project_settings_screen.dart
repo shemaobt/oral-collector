@@ -327,6 +327,11 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
           ref,
           '/project/${widget.projectId}/storytellers',
         ),
+        onHours: () => openScreen<void>(
+          context,
+          ref,
+          '/project/${widget.projectId}/hours',
+        ),
       ),
     ];
   }
