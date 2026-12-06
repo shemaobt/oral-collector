@@ -19,7 +19,6 @@ import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_link.dart';
-import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_rule.dart';
 import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_sheet.dart';
@@ -45,6 +44,7 @@ import '../domain/entities/review_pendency.dart';
 import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
+import 'recording_need_actions.dart';
 import 'widgets/active_filter_line.dart';
 import 'widgets/empty_project_card.dart';
 import 'widgets/filter_sheet.dart';
@@ -202,50 +202,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     }
   }
 
-  Future<void> _deleteRecording(LocalRecordingEntity recording) async {
-    final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.recording_deleteTitle),
-        content: Text(l10n.recording_deleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(foregroundColor: colors.error),
-            child: Text(l10n.common_delete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-
-    final result = await ref
-        .read(recordingsListNotifierProvider.notifier)
-        .deleteRecording(recording);
-    if (!mounted) return;
-    switch (result) {
-      case DeleteRecordingResult.ok:
-        break;
-      case DeleteRecordingResult.forbidden:
-        showQuickNotice(
-          context,
-          l10n.recording_deleteNoPermission,
-          tone: QuickNoticeTone.failed,
-        );
-      case DeleteRecordingResult.failed:
-        showQuickNotice(
-          context,
-          l10n.recording_deleteFailed,
-          tone: QuickNoticeTone.failed,
-        );
-    }
-  }
+  Future<void> _deleteRecording(LocalRecordingEntity recording) =>
+      deleteRecording(context, ref, recording);
 
   Future<void> _open(LocalRecordingEntity recording) async {
     await openScreen<void>(context, ref, '/recording/${recording.id}');
