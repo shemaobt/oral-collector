@@ -133,6 +133,13 @@ void main() {
       tester.getTopLeft(find.text('Kosraean')).dx,
       tester.getTopLeft(find.text('Idioma')).dx,
     );
+    final heading = tester.widget<Text>(find.text('Idioma')).style;
+    expect(heading?.fontSize, 13);
+    expect(heading?.fontWeight, FontWeight.w600);
+    expect(
+      heading?.color,
+      isNot(tester.widget<Text>(find.text('Atos')).style?.color),
+    );
     final name = tester.widget<Text>(find.text('Atos')).style;
     expect(name?.fontWeight, FontWeight.w600);
   });
