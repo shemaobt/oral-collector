@@ -459,6 +459,20 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('on a web window under 1024 the admin screen has the phone\'s '
+      'three tabs', (tester) async {
+    await _open(
+      tester,
+      FakeAdminData(),
+      size: const Size(1023, 800),
+      web: true,
+    );
+
+    expect(find.byType(Tab), findsNWidgets(3));
+    expect(find.byIcon(LucideIcons.arrowLeft), findsNothing);
+    expect(find.byType(NavigationRail), findsNothing);
+  });
+
   testWidgets('on the phone the first load of the queue is still rows, and a '
       'pull on an empty queue keeps saying it is empty', (tester) async {
     final data = FakeAdminData()..hold = Completer<void>();
@@ -499,7 +513,7 @@ void main() {
     await tester.tap(find.text('Cleaning'));
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(StillRows), findsOneWidget);
     expect(find.byType(CleaningSection), findsNothing);
 
     data.hold!.complete();
