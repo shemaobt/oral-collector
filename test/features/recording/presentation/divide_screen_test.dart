@@ -384,4 +384,18 @@ void main() {
     await tester.pumpAndSettle();
     verifyNever(() => player.pause());
   });
+
+  testWidgets('a part left out by a cut offers neither «Voltar» nor «Tirar '
+      'esta parte»', (tester) async {
+    await openPartsDividedAt1(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 1 / 3, endFraction: 1);
+    await tester.pumpAndSettle();
+
+    await tapPart(tester, 2);
+
+    expect(find.text('Voltar'), findsNothing);
+    expect(find.text('Tirar esta parte'), findsNothing);
+  });
 }

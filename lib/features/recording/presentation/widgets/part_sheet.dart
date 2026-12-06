@@ -178,7 +178,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                 ),
               ],
             ),
-            if (part.out)
+            if (state.excludedSegments.contains(widget.index))
               AppButton(
                 label: l10n.common_back,
                 sign: Sign.undo,
@@ -190,7 +190,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                           .read(trimEditorProvider(widget.recordingId).notifier)
                           .toggleExclude(widget.index),
               )
-            else
+            else if (!part.out)
               AppButton(
                 label: l10n.trim_partTakeOutThis,
                 sign: Sign.trash,
