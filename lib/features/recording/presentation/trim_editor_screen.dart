@@ -10,7 +10,6 @@ import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/errors/app_exception.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -399,7 +398,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (mounted) setState(() => _playingSegment = null);
   }
 
-  Future<void> _saveSplit({bool retry = false}) async {
+  Future<void> _saveSplit() async {
     if (_saving || !mounted) return;
     final recording = _state.recording;
     if (recording == null) return;
@@ -413,13 +412,22 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         ? _askBeforeServerSave(decision)
         : Future.value(decision.mode));
     if (chosenMode == null || !mounted) return;
-    await _runSave(chosenMode, withDivisions: withDivisions, retry: retry);
+    await _runSave(chosenMode, withDivisions: withDivisions);
+  }
+
+  Future<void> _retryServerSave() async {
+    if (_saving || !mounted) return;
+    _saving = true;
+    final outcome = await _notifier.resumeServerSave();
+    _saving = false;
+    if (!mounted) return;
+    if (outcome == null) return _saveSplit();
+    _endSave(AppLocalizations.of(context), outcome, withDivisions: true);
   }
 
   Future<void> _runSave(
     TrimSaveMode chosenMode, {
     required bool withDivisions,
-    bool retry = false,
   }) async {
     if (_saving || !mounted) return;
     _saving = true;
@@ -436,7 +444,15 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       withDivisions: withDivisions,
     );
     if (!mounted) return;
+    _endSave(l10n, outcome, withDivisions: withDivisions);
+    _saving = false;
+  }
 
+  void _endSave(
+    AppLocalizations l10n,
+    TrimSaveOutcome outcome, {
+    required bool withDivisions,
+  }) {
     switch (outcome) {
       case TrimSaveSucceeded() when withDivisions:
         _landOnRecordings(l10n, outcome);
@@ -463,16 +479,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         } else {
           context.go('/recordings');
         }
-      case TrimSaveFailed(error: ConflictException())
-          when withDivisions && retry:
-        _landOnRecordings(
-          l10n,
-          TrimSaveSucceeded(
-            mode: chosenMode,
-            keptCount: _state.decision.keptCount,
-            excludedCount: 0,
-          ),
-        );
       case TrimSaveFailed() when withDivisions:
         showQuickNotice(
           context,
@@ -480,7 +486,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           tone: QuickNoticeTone.failed,
           action: QuickNoticeAction(
             l10n.common_retry,
-            () => unawaited(_saveSplit(retry: true)),
+            () => unawaited(_retryServerSave()),
           ),
         );
       case TrimSaveFailed(:final error):
@@ -496,7 +502,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       case TrimSaveAborted():
         break;
     }
-    _saving = false;
   }
 
   void _landOnRecordings(AppLocalizations l10n, TrimSaveSucceeded outcome) {
