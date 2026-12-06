@@ -59,7 +59,7 @@ Path: @/lib/core/theme
   `error` reads «did not work».
 - `onPrimary` (ENG-374) is the content color for text/icons drawn on a
   `primary`-filled surface, e.g. the recording detail screen's
-  `CompleteFichaPill`/`CompleteFichaSheet`
+  `CompleteFichaPill`
   ([/lib/features/recording/presentation/widgets/complete_ficha_pill.dart](/lib/features/recording/presentation/widgets/complete_ficha_pill.dart)).
   The Material `ColorScheme.onPrimary` reads the same pair in both themes (the
   page tone in light, `darkBackground` in dark), never pure white on cream.
