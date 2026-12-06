@@ -405,7 +405,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (!decision.canSave) return;
 
     final l10n = AppLocalizations.of(context);
-    final chosenMode = await (decision.offersJoinChoice(isWeb: kIsWeb)
+    final chosenMode = await (decision.offersJoinChoice(isWeb: withDivisions)
         ? showTrimSaveChoiceDialog(context)
         : withDivisions
         ? _askBeforeServerSave(decision)
