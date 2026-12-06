@@ -1209,11 +1209,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_saveConfirmTitle => '¿Guardar cambios?';
 
   @override
-  String trim_saveConfirmBody(int count) {
-    return 'Esto reemplaza la grabación original con $count segmento(s). Esta acción no se puede deshacer.';
-  }
-
-  @override
   String get trim_copyFromPrevious => 'Copiar del anterior';
 
   @override
@@ -1501,6 +1496,52 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Tiene que quedar un pedazo de la grabación.';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'La original sale, y las $count partes quedan como grabaciones. No se puede deshacer.',
+      one:
+          'La original sale, y la parte queda como grabación. No se puede deshacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'La original sale, y las $count partes quedan como grabaciones.',
+      one: 'La original sale, y la parte queda como grabación.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Las partes $parts se descartan.',
+      one: 'La parte $parts se descarta.',
+    );
+    return '$_temp0 $_temp1 No se puede deshacer.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => '¿Guardar el volumen?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'La grabación se reemplaza por una nueva, con el volumen cambiado. No se puede deshacer.';
+
+  @override
+  String get trim_volumeSaved => 'Volumen guardado';
+
+  @override
+  String get trim_notSaved => 'No se pudo guardar.';
+
+  @override
+  String get common_see => 'Ver';
 
   @override
   String trim_recordedOn(String date) {

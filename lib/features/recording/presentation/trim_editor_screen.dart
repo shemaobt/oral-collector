@@ -11,6 +11,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -396,29 +397,35 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (mounted) setState(() => _playingSegment = null);
   }
 
-  Future<void> _saveSplit() async {
-    if (_saving) return;
+  Future<void> _saveSplit({bool retry = false}) async {
+    if (_saving || !mounted) return;
     final recording = _state.recording;
     if (recording == null) return;
     final withDivisions = ref.read(isWebPlatformProvider);
     final decision = withDivisions ? _state.decision : _state.cutDecision;
     if (!decision.canSave) return;
 
-    final l10n = AppLocalizations.of(context);
-    final chosenMode = await (decision.offersJoinChoice(isWeb: kIsWeb)
+    final chosenMode = await (decision.offersJoinChoice(isWeb: withDivisions)
         ? showTrimSaveChoiceDialog(context)
         : withDivisions
-        ? _confirmSave(l10n, decision)
+        ? _askBeforeServerSave(decision)
         : Future.value(decision.mode));
     if (chosenMode == null || !mounted) return;
+    await _runSave(chosenMode, withDivisions: withDivisions, retry: retry);
+  }
 
-    // Block re-entry during the stop window before the notifier flips isSaving
-    // (the original disabled the save button via setState before stopping).
+  Future<void> _runSave(
+    TrimSaveMode chosenMode, {
+    required bool withDivisions,
+    bool retry = false,
+  }) async {
+    if (_saving || !mounted) return;
     _saving = true;
     await _stopPreview();
     await _player?.stop();
     if (!mounted) return;
 
+    final l10n = AppLocalizations.of(context);
     final localeTag = Localizations.localeOf(context).toString();
     final outcome = await _notifier.saveSplit(
       isWeb: kIsWeb,
@@ -429,6 +436,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (!mounted) return;
 
     switch (outcome) {
+      case TrimSaveSucceeded() when withDivisions:
+        _landOnRecordings(l10n, outcome);
       case TrimSaveSucceeded(
         :final mode,
         :final keptCount,
@@ -452,6 +461,26 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         } else {
           context.go('/recordings');
         }
+      case TrimSaveFailed(error: ConflictException())
+          when withDivisions && retry:
+        _landOnRecordings(
+          l10n,
+          TrimSaveSucceeded(
+            mode: chosenMode,
+            keptCount: _state.decision.keptCount,
+            excludedCount: 0,
+          ),
+        );
+      case TrimSaveFailed() when withDivisions:
+        showQuickNotice(
+          context,
+          l10n.trim_notSaved,
+          tone: QuickNoticeTone.failed,
+          action: QuickNoticeAction(
+            l10n.common_retry,
+            () => unawaited(_saveSplit(retry: true)),
+          ),
+        );
       case TrimSaveFailed(:final error):
         final friendly = friendlyErrorFor(error, l10n);
         showQuickNotice(
@@ -465,28 +494,59 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _saving = false;
   }
 
-  Future<TrimSaveMode?> _confirmSave(
-    AppLocalizations l10n,
-    TrimEditDecision decision,
-  ) async {
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.trim_saveConfirmTitle),
-        content: Text(l10n.trim_saveConfirmBody(decision.keptParts.length)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.common_save),
-          ),
-        ],
-      ),
+  void _landOnRecordings(AppLocalizations l10n, TrimSaveSucceeded outcome) {
+    final router = GoRouter.of(context);
+    final divided = outcome.mode == TrimSaveMode.split;
+    final first = outcome.recordingIds.firstOrNull;
+    showQuickNotice(
+      context,
+      divided
+          ? l10n.trim_dividedInto(outcome.keptCount)
+          : l10n.trim_volumeSaved,
+      action: divided && first != null
+          ? QuickNoticeAction(
+              l10n.common_see,
+              () => router.go('/recording/$first'),
+            )
+          : null,
     );
-    return confirmed == true ? decision.mode : null;
+    router.go('/recordings');
+  }
+
+  Future<TrimSaveMode?> _askBeforeServerSave(TrimEditDecision decision) async {
+    final l10n = AppLocalizations.of(context);
+    final divides = decision.mode == TrimSaveMode.split;
+    final kept = decision.keptCount;
+    final out = _state.excludedSegments.toList()..sort();
+    final yes = await showAppQuestion<bool>(
+      context: context,
+      title: divides
+          ? l10n.trim_divideQuestion(kept)
+          : l10n.trim_saveVolumeQuestion,
+      message: !divides
+          ? l10n.trim_saveVolumeBody
+          : out.isEmpty
+          ? l10n.trim_webDivideBody(kept)
+          : l10n.trim_webDivideBodyTakenOut(
+              kept,
+              out.length,
+              out.map((i) => '${i + 1}').join(', '),
+            ),
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: divides ? l10n.trim_divide : l10n.common_save,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    );
+    return yes == true ? decision.mode : null;
   }
 
   @override
