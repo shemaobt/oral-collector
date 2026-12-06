@@ -13,6 +13,8 @@
   "common_continue": "继续",
   "common_next": "下一步",
   "common_retry": "重试",
+  "projectHours_noInternetDescription": "网络恢复后会显示时长。",
+  "projectHours_loadFailed": "无法加载时长。",
   "projectHours_title": "按子类别统计的时长",
   "projectHours_lead": "每种故事类型已录制的内容。",
   "projectHours_recordings": "{count, plural, other{{count} 段录音}}",

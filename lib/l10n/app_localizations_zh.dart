@@ -66,6 +66,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_retry => '重试';
 
   @override
+  String get projectHours_noInternetDescription => '网络恢复后会显示时长。';
+
+  @override
+  String get projectHours_loadFailed => '无法加载时长。';
+
+  @override
   String get projectHours_title => '按子类别统计的时长';
 
   @override

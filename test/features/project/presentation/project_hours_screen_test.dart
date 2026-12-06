@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
@@ -12,8 +13,12 @@ import 'package:oral_collector/features/project/presentation/notifiers/stats_sta
 import 'package:oral_collector/features/project/presentation/project_hours_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/l10n/app_localizations_pt.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 
 import '../../../support/text_scale.dart';
+
+final _l10n = AppLocalizationsPt();
 
 const _genres = [
   Genre(
@@ -115,6 +120,13 @@ Future<void> _pump(
   await tester.pump();
 }
 
+void _comeBack(WidgetTester tester) {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(ProjectHoursScreen)),
+  );
+  (container.read(syncNotifierProvider.notifier) as _Sync).comeBack();
+}
+
 void _expectHours() {
   expect(find.text('18 gravações'), findsOneWidget);
   expect(find.text('2 h 5 min'), findsNWidgets(2));
@@ -123,6 +135,78 @@ void _expectHours() {
 void main() {
   testWidgets('the hours show once the server answers on open', (tester) async {
     await _pump(tester);
+
+    _expectHours();
+  });
+
+  testWidgets('nothing held shows still rows until the server answers', (
+    tester,
+  ) async {
+    await _pump(tester, genresHeld: false, slow: true);
+
+    expect(find.byType(StillRows), findsNWidgets(2));
+
+    _gate!.complete();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    _expectHours();
+  });
+
+  testWidgets('hours held show at once, even without internet', (tester) async {
+    await _pump(tester, statsHeldFor: 'p1', online: false);
+
+    _expectHours();
+    expect(find.text(_l10n.projectSettings_noInternet), findsNothing);
+  });
+
+  testWidgets('hours of another project never read as nothing recorded', (
+    tester,
+  ) async {
+    await _pump(tester, statsHeldFor: 'p2', slow: true);
+
+    expect(find.byType(StillRows), findsNWidgets(2));
+    expect(find.text(_l10n.projectHours_none), findsNothing);
+    expect(find.text('0 min'), findsNothing);
+  });
+
+  testWidgets('no internet and nothing held says so, and loads on return', (
+    tester,
+  ) async {
+    await _pump(tester, genresHeld: false, online: false);
+
+    expect(find.text(_l10n.projectSettings_noInternet), findsOneWidget);
+    expect(find.text(_l10n.projectHours_noInternetDescription), findsOne);
+
+    _comeBack(tester);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    _expectHours();
+  });
+
+  testWidgets('Tentar de novo loads the hours', (tester) async {
+    await _pump(tester, genresHeld: false, online: false);
+
+    await tester.tap(find.text(_l10n.common_retry));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    _expectHours();
+  });
+
+  testWidgets('a server error with nothing held offers to try again', (
+    tester,
+  ) async {
+    await _pump(tester, genresHeld: false, serverAnswers: false);
+
+    expect(find.text(_l10n.projectHours_loadFailed), findsOneWidget);
+    expect(find.byType(StillRows), findsNothing);
+
+    _serverAnswers = true;
+    await tester.tap(find.text(_l10n.common_retry));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
     _expectHours();
   });

@@ -66,6 +66,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_retry => 'Tentar de novo';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'As horas aparecem quando a internet voltar.';
+
+  @override
+  String get projectHours_loadFailed => 'Não deu para carregar as horas.';
+
+  @override
   String get projectHours_title => 'Horas por subcategoria';
 
   @override

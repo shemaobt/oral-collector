@@ -67,6 +67,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get common_retry => 'Traim gen';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Ol aua bai kamap taim intanet i kam bek.';
+
+  @override
+  String get projectHours_loadFailed => 'I no inap lodim ol aua.';
+
+  @override
   String get projectHours_title => 'Aua long olgeta liklik grup';
 
   @override

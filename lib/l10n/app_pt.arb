@@ -13,6 +13,8 @@
   "common_continue": "Continuar",
   "common_next": "Próximo",
   "common_retry": "Tentar de novo",
+  "projectHours_noInternetDescription": "As horas aparecem quando a internet voltar.",
+  "projectHours_loadFailed": "Não deu para carregar as horas.",
   "projectHours_title": "Horas por subcategoria",
   "projectHours_lead": "Quanto já foi gravado em cada tipo de história.",
   "projectHours_recordings": "{count, plural, =1{1 gravação} other{{count} gravações}}",
