@@ -282,7 +282,7 @@ class _TrimWaveformState extends State<TrimWaveform> {
               ),
               top: _bandTop,
               height: _bandHeight,
-              child: ColoredBox(color: colors.soft),
+              child: ColoredBox(color: colors.stretch),
             ),
           Positioned(
             left: 0,
@@ -358,7 +358,7 @@ class _TrimWaveformState extends State<TrimWaveform> {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: text.bodyMedium!.copyWith(
-                    color: i == chosen ? colors.noteInk : colors.secondary,
+                    color: i == chosen ? colors.foreground : colors.secondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
