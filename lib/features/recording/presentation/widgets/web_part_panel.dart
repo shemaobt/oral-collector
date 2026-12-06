@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/utils/genre_helpers.dart';
@@ -67,11 +68,19 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
     final genres = ref.watch(genreNotifierProvider).genres;
     final state = ref.watch(trimEditorProvider(widget.recordingId));
     final recording = state.recording!;
+    final inherited = (
+      genreId: recording.genreId,
+      subcategoryId: recording.subcategoryId,
+      registerId: recording.registerId,
+    );
     final i = widget.index;
     final own = state.hasOwnClassification(i);
     final previous = i > 0 ? state.part(i - 1) : null;
     return AppTile(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 18),
+      padding: const EdgeInsets.symmetric(
+        vertical: SpacingScale.s20,
+        horizontal: 18,
+      ),
       child: Column(
         spacing: 18,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,11 +115,7 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
           ),
           AppOption(
             title: l10n.trim_partSameAsRecording,
-            explanation: describePart(l10n, genres, (
-              genreId: recording.genreId,
-              subcategoryId: recording.subcategoryId,
-              registerId: recording.registerId,
-            )),
+            explanation: describePart(l10n, genres, inherited),
             selected: !own,
             onCard: true,
             onTap: () => _notifier.sameAsRecording(i),
@@ -125,6 +130,7 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
             ),
           PartChoices(
             chosen: state.part(i),
+            recording: inherited,
             secondary: (
               genreId: recording.secondaryGenreId,
               subcategoryId: recording.secondarySubcategoryId,
@@ -138,7 +144,7 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
             children: [
               const AppRule(),
               Row(
-                spacing: 12,
+                spacing: SpacingScale.s12,
                 children: [
                   Expanded(
                     child: AppTick(

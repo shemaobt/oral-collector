@@ -81,6 +81,9 @@ class _TwoParts extends TrimEditorNotifier {
       genreId: 'g-primary',
       subcategoryId: 'sub-A',
       registerId: 'intimate',
+      secondaryGenreId: 'g-primary',
+      secondarySubcategoryId: 'sub-A',
+      secondaryRegisterId: 'ceremonial',
       durationSeconds: 10,
       fileSizeBytes: 10,
       format: 'm4a',
@@ -118,14 +121,8 @@ void _classify(ProviderContainer c, int index, PartClassification to) => c
       registerId: to.registerId,
     );
 
-PartClassification _classificationOf(ProviderContainer c, int i) {
-  final state = c.read(trimEditorProvider('r'));
-  return _part(
-    state.effectiveGenre(i),
-    state.effectiveSubcategory(i),
-    state.effectiveRegister(i),
-  );
-}
+PartClassification _partOf(ProviderContainer c, int i) =>
+    c.read(trimEditorProvider('r')).part(i);
 
 Future<void> _openPanel(
   WidgetTester tester,
@@ -172,11 +169,13 @@ void main() {
       expect(find.text('Song · Lullaby · Ceremonial'), findsOneWidget);
       await _tapChoice(tester, 'Same as part 1');
 
-      expect(_classificationOf(c, 1), _song);
+      expect(_partOf(c, 1), _song);
     });
 
     testWidgets('a genre, subcategory and speech ticked for all the parts '
-        'reach every part on «Done», which closes the panel', (tester) async {
+        'reach every part on «Done», which closes the panel; the way back to '
+        'the recording\'s genre, which would now equal its alternative '
+        'classification, is not offered', (tester) async {
       final c = _twoParts();
       var closed = false;
       await _openPanel(tester, c, 1, onClose: () => closed = true);
@@ -184,12 +183,13 @@ void main() {
       for (final choice in ['Song', 'Lullaby', 'Ceremonial']) {
         await _tapChoice(tester, choice);
       }
+      expect(find.text('Folktale'), findsNothing);
       await _tapChoice(tester, 'Apply to all the parts');
       await _tapChoice(tester, 'Done');
 
       expect(closed, isTrue);
-      expect(_classificationOf(c, 0), _song);
-      expect(_classificationOf(c, 1), _song);
+      expect(_partOf(c, 0), _song);
+      expect(_partOf(c, 1), _song);
     });
 
     testWidgets('«Same as the recording» gives the part back the recording\'s '
@@ -206,7 +206,7 @@ void main() {
 
       expect(closed, isTrue);
       expect(c.read(trimEditorProvider('r')).hasOwnClassification(0), isFalse);
-      expect(_classificationOf(c, 0), _part('g-primary', 'sub-A', 'intimate'));
+      expect(_partOf(c, 0), _part('g-primary', 'sub-A', 'intimate'));
     });
   });
 
