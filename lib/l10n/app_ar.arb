@@ -435,36 +435,9 @@
   "import_accessFailed": "تعذر الوصول إلى الملف المحدد",
   "import_unknownFile": "ملف غير معروف",
   "import_importAndSave": "استيراد وحفظ",
-  "import_setForAll": "تعيين لجميع الملفات",
-  "import_applyToAll": "تطبيق على الكل",
   "import_fieldRequired": "مطلوب",
-  "import_validationBanner": "{count, plural, =1{ملف واحد يفتقد حقول مطلوبة} other{{count} ملفات تفتقد حقول مطلوبة}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "إزالة الملف",
-  "import_supportedFormats": "الصيغ المدعومة: {formats}. يتم تخطي الملفات غير المدعومة أو غير القابلة للقراءة.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{ملف واحد} other{{count} ملفات}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "استيراد {count, plural, =1{ملف واحد} other{{count} ملفات}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"

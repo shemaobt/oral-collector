@@ -1561,32 +1561,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_importAndSave => 'Importar e Salvar';
 
   @override
-  String get import_setForAll => 'Definir para todos os arquivos';
-
-  @override
-  String get import_applyToAll => 'Aplicar a todos';
-
-  @override
   String get import_fieldRequired => 'Obrigatório';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count arquivos estão sem campos obrigatórios',
-      one: '1 arquivo está sem campos obrigatórios',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Remover arquivo';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Formatos suportados: $formats. Arquivos não suportados ou ilegíveis são ignorados.';
-  }
 
   @override
   String import_countFiles(int count) {
@@ -1597,17 +1572,6 @@ class AppLocalizationsPt extends AppLocalizations {
       one: '1 arquivo',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count arquivos',
-      one: '1 arquivo',
-    );
-    return 'Importar $_temp0';
   }
 
   @override

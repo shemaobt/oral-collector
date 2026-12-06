@@ -1532,32 +1532,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_importAndSave => 'Impor dan Simpan';
 
   @override
-  String get import_setForAll => 'Tetapkan untuk semua file';
-
-  @override
-  String get import_applyToAll => 'Terapkan ke semua';
-
-  @override
   String get import_fieldRequired => 'Wajib';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count file kehilangan bidang wajib',
-      one: '1 file kehilangan bidang wajib',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Hapus file';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Format yang didukung: $formats. File yang tidak didukung atau tidak dapat dibaca akan dilewati.';
-  }
 
   @override
   String import_countFiles(int count) {
@@ -1568,17 +1543,6 @@ class AppLocalizationsId extends AppLocalizations {
       one: '1 file',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count file',
-      one: '1 file',
-    );
-    return 'Impor $_temp0';
   }
 
   @override

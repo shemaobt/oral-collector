@@ -1571,32 +1571,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_importAndSave => 'استيراد وحفظ';
 
   @override
-  String get import_setForAll => 'تعيين لجميع الملفات';
-
-  @override
-  String get import_applyToAll => 'تطبيق على الكل';
-
-  @override
   String get import_fieldRequired => 'مطلوب';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ملفات تفتقد حقول مطلوبة',
-      one: 'ملف واحد يفتقد حقول مطلوبة',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'إزالة الملف';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'الصيغ المدعومة: $formats. يتم تخطي الملفات غير المدعومة أو غير القابلة للقراءة.';
-  }
 
   @override
   String import_countFiles(int count) {
@@ -1607,17 +1582,6 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'ملف واحد',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ملفات',
-      one: 'ملف واحد',
-    );
-    return 'استيراد $_temp0';
   }
 
   @override
