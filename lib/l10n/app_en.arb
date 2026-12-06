@@ -561,11 +561,11 @@
   "trim_savingCut": "Saving the cut",
   "trim_audioUrlNotAvailable": "This recording's audio is not available yet.",
   "trim_localNotAvailable": "Local audio file not available. Download the recording first.",
-  "trim_atLeastOneSegment": "At least one segment must be kept",
+  "trim_atLeastOneSegment": "A part of the recording has to remain.",
   "trim_segments": "Segments",
   "trim_restoreAll": "Restore all",
   "trim_instructions": "Tap on the waveform above to place\nsplit markers and divide this recording",
-  "trim_splitting": "Splitting...",
+  "trim_splitting": "Dividing",
   "trim_saveSegments": "{count, plural, =1{Save 1 segment} other{Save {count} segments}}",
   "@trim_saveSegments": {
     "placeholders": {
@@ -838,6 +838,8 @@
   "trim_stretchStartDisc": "Start of the stretch",
   "trim_stretchEndDisc": "End of the stretch",
   "trim_somethingMustRemain": "A piece of the recording has to remain.",
+  "trim_dividingDontClose": "Dividing, don't close the tab",
+  "trim_savingDontClose": "Saving, don't close the tab",
   "trim_secondaryEqualsPrimary": "This recording's alternative classification is the same as its main one. Fix it before dividing.",
   "common_fix": "Fix",
   "trim_webDivideBody": "{count, plural, =1{The original goes, and the part stays as a recording. This cannot be undone.} other{The original goes, and the {count} parts stay as recordings. This cannot be undone.}}",

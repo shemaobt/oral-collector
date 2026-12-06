@@ -1144,7 +1144,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'स्थानीय ऑडियो फ़ाइल उपलब्ध नहीं है। पहले रिकॉर्डिंग डाउनलोड करें।';
 
   @override
-  String get trim_atLeastOneSegment => 'कम से कम एक खंड रखना आवश्यक है';
+  String get trim_atLeastOneSegment => 'रिकॉर्डिंग का एक भाग बचा रहना चाहिए।';
 
   @override
   String get trim_segments => 'खंड';
@@ -1157,7 +1157,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'विभाजन चिह्न लगाने और इस रिकॉर्डिंग\nको विभाजित करने के लिए ऊपर तरंग पर टैप करें';
 
   @override
-  String get trim_splitting => 'विभाजित हो रहा है...';
+  String get trim_splitting => 'बाँटा जा रहा है';
 
   @override
   String trim_saveSegments(int count) {
@@ -1509,6 +1509,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'रिकॉर्डिंग का कुछ हिस्सा बचना चाहिए।';
+
+  @override
+  String get trim_dividingDontClose => 'बाँटा जा रहा है, टैब बंद न करें';
+
+  @override
+  String get trim_savingDontClose => 'सहेजा जा रहा है, टैब बंद न करें';
 
   @override
   String get trim_secondaryEqualsPrimary =>
