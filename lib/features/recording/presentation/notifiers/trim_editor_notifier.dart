@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/utils/recording_title.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
@@ -18,6 +19,7 @@ import '../../data/services/recording_trash.dart';
 import '../../domain/audible_gain.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/split_segment_request.dart';
+import '../../domain/entities/split_status.dart';
 import '../../domain/repositories/recording_api_repository.dart';
 import '../../domain/volume_step.dart';
 import '../exclude_range_draft.dart';
@@ -45,6 +47,10 @@ class TrimSaveSucceeded extends TrimSaveOutcome {
   final int keptCount;
   final int excludedCount;
   final List<String> recordingIds;
+}
+
+class TrimSaveStillRunning extends TrimSaveOutcome {
+  const TrimSaveStillRunning();
 }
 
 class TrimSaveAborted extends TrimSaveOutcome {
@@ -390,19 +396,18 @@ class TrimEditorNotifier
         ? state.excludedStretchCount
         : mergedRanges(decision.removedRanges).length;
 
+    final awaitSplit = _splitAwaiter(recording, saveMode, excludedCount);
     state = state.copyWith(isSaving: true);
     try {
-      var recordingIds = const <String>[];
       if (isWeb) {
-        recordingIds = await _saveServerSide(recording);
-      } else {
-        await _saveLocally(recording, localeTag, saveMode, parts);
+        await _saveServerSide(recording);
+        return await awaitSplit();
       }
+      await _saveLocally(recording, localeTag, saveMode, parts);
       return TrimSaveSucceeded(
         mode: saveMode,
         keptCount: keptCount,
         excludedCount: excludedCount,
-        recordingIds: recordingIds,
       );
     } on Object catch (e) {
       if (!_disposed) state = state.copyWith(isSaving: false);
@@ -467,7 +472,69 @@ class TrimEditorNotifier
     removed: removed,
   );
 
-  Future<List<String>> _saveServerSide(LocalRecordingEntity recording) async {
+  Future<TrimSaveOutcome?> resumeServerSave() async {
+    final recording = state.recording;
+    if (recording == null) return null;
+    final awaitSplit = _splitAwaiter(
+      recording,
+      state.decision.mode,
+      state.excludedStretchCount,
+    );
+    try {
+      final status = await _apiRepo.splitStatus(
+        recording.serverId ?? recording.id,
+      );
+      if (status.state case SplitState.failed || SplitState.notStarted) {
+        return null;
+      }
+      if (!_disposed) state = state.copyWith(isSaving: true);
+      return await awaitSplit();
+    } on Object catch (e) {
+      if (!_disposed) state = state.copyWith(isSaving: false);
+      return TrimSaveFailed(e);
+    }
+  }
+
+  Future<TrimSaveOutcome> Function() _splitAwaiter(
+    LocalRecordingEntity recording,
+    TrimSaveMode mode,
+    int excludedCount,
+  ) {
+    final serverId = recording.serverId ?? recording.id;
+    final read = _apiRepo.splitStatus;
+    final wait = ref.read(splitWaitProvider);
+    return () async {
+      for (var asked = 0; asked < wait.asks; asked++) {
+        await Future<void>.delayed(wait.every);
+        if (_disposed) return const TrimSaveAborted();
+        final SplitStatus status;
+        try {
+          status = await read(serverId);
+        } on AppException catch (e, st) {
+          if (!e.retryable) rethrow;
+          _log.warning('split status of $serverId unread', e, st);
+          continue;
+        }
+        switch (status.state) {
+          case SplitState.done:
+            return TrimSaveSucceeded(
+              mode: mode,
+              keptCount: status.partIds.length,
+              excludedCount: excludedCount,
+              recordingIds: status.partIds,
+            );
+          case SplitState.failed:
+            if (!_disposed) state = state.copyWith(isSaving: false);
+            return TrimSaveFailed(StateError('split of $serverId failed'));
+          case SplitState.running || SplitState.notStarted:
+            continue;
+        }
+      }
+      return const TrimSaveStillRunning();
+    };
+  }
+
+  Future<void> _saveServerSide(LocalRecordingEntity recording) async {
     final apiRepo = _apiRepo;
     final serverId = recording.serverId ?? recording.id;
     final kept = state.keptSegmentIndices;
@@ -491,7 +558,7 @@ class TrimEditorNotifier
       );
     }).toList();
 
-    return apiRepo.splitRecording(serverId: serverId, segments: segments);
+    await apiRepo.splitRecording(serverId: serverId, segments: segments);
   }
 
   Future<void> _saveLocally(
