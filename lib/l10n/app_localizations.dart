@@ -230,6 +230,30 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get common_retry;
 
+  /// No description provided for @projectHours_noInternetDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The hours appear when the internet is back.'**
+  String get projectHours_noInternetDescription;
+
+  /// No description provided for @projectHours_loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the hours.'**
+  String get projectHours_loadFailed;
+
+  /// No description provided for @projectHours_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours by subcategory'**
+  String get projectHours_title;
+
+  /// No description provided for @projectHours_lead.
+  ///
+  /// In en, this message translates to:
+  /// **'How much has been recorded in each kind of story.'**
+  String get projectHours_lead;
+
   /// No description provided for @projectHours_recordings.
   ///
   /// In en, this message translates to:
@@ -2027,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @trim_atLeastOneSegment.
   ///
   /// In en, this message translates to:
-  /// **'At least one segment must be kept'**
+  /// **'A part of the recording has to remain.'**
   String get trim_atLeastOneSegment;
 
   /// No description provided for @trim_segments.
@@ -2051,7 +2075,7 @@ abstract class AppLocalizations {
   /// No description provided for @trim_splitting.
   ///
   /// In en, this message translates to:
-  /// **'Splitting...'**
+  /// **'Dividing'**
   String get trim_splitting;
 
   /// No description provided for @trim_saveSegments.
@@ -2503,6 +2527,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A piece of the recording has to remain.'**
   String get trim_somethingMustRemain;
+
+  /// No description provided for @trim_dividingDontClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividing, don\'t close the tab'**
+  String get trim_dividingDontClose;
+
+  /// No description provided for @trim_savingDontClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving, don\'t close the tab'**
+  String get trim_savingDontClose;
+
+  /// No description provided for @trim_stillRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished yet. The change shows up here when it is ready.'**
+  String get trim_stillRunning;
 
   /// No description provided for @trim_secondaryEqualsPrimary.
   ///

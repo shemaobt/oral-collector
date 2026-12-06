@@ -27,6 +27,10 @@ final recordingApiRepositoryProvider = Provider<RecordingApiRepository>((ref) {
   );
 });
 
+final splitWaitProvider = Provider<({Duration every, int asks})>(
+  (_) => (every: const Duration(seconds: 2), asks: 90),
+);
+
 final localRecordingRepositoryProvider = Provider<LocalRecordingRepository>((
   ref,
 ) {
