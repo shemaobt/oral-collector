@@ -15,8 +15,6 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
 import 'package:oral_collector/shared/widgets/still_rows.dart';
-import 'package:oral_collector/l10n/app_localizations_pt.dart';
-import 'package:oral_collector/shared/widgets/still_rows.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -54,8 +52,6 @@ const _answer = {
     },
   ),
 };
-
-final _asked = <String>[];
 
 var _genresHeld = true;
 String? _statsHeldFor;
