@@ -1610,31 +1610,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_importAndSave => 'Ingiza na Uhifadhi';
 
   @override
-  String get import_setForAll => 'Weka kwa faili zote';
-
-  @override
-  String get import_applyToAll => 'Tumia kwa zote';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Faili $count hazina sehemu zinazohitajika',
-      one: 'Faili 1 haina sehemu zinazohitajika',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Ondoa faili';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Miundo inayotumika: $formats. Faili zisizotumika au zisizosomeka zinarukwa.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1643,17 +1618,6 @@ class AppLocalizationsSw extends AppLocalizations {
       one: 'Faili 1',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'faili $count',
-      one: 'faili 1',
-    );
-    return 'Ingiza $_temp0';
   }
 
   @override

@@ -1595,31 +1595,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_importAndSave => 'Importim na Sevim';
 
   @override
-  String get import_setForAll => 'Makim long olgeta fail';
-
-  @override
-  String get import_applyToAll => 'Yusim long olgeta';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fail i nogat ol samting i mas stap',
-      one: '1 fail i nogat ol samting i mas stap',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Rausim fail';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Ol gutpela kain fail: $formats. Ol fail ol i no save kisim o i no redim em i lusim.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1628,17 +1603,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       one: '1 fail',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fail',
-      one: '1 fail',
-    );
-    return 'Importim $_temp0';
   }
 
   @override

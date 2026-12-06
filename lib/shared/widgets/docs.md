@@ -280,9 +280,12 @@ Path: @/lib/shared/widgets
 
 - **`showAppSheet`** ([app_sheet.dart](app_sheet.dart)) is the one way a sheet
   opens: its own route. The frame (corner 26, grab) is the helper's; content
-  leaves the top 24 free. The keyboard's insets are never read. A `PopScope` that
+  leaves the top 24 free. The keyboard's insets are never read: content
+  with a field pads itself. A `PopScope` that
   refuses the pop also holds against the swipe: the sheet springs back. `constraints`
-  caps the sheet's width; `useRootNavigator` pushes it on the root navigator.
+  caps the sheet's width. It is always pushed on the root navigator, over the
+  shell's bar, and leaves by itself when the address moves to another path,
+  unless it was opened with `isDismissible: false`.
   Content asks `AppSheet.contains(context)` to know it sits on the phone sheet.
   From `AppShell.wideBreakpoint` the same call opens an **`AppWindow`**
   ([app_window.dart](app_window.dart)) in the middle through `showAppDialog`:

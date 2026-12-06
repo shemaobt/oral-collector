@@ -451,35 +451,8 @@
   "import_accessFailed": "No inap opim fail yu makim",
   "import_unknownFile": "Fail i no save",
   "import_importAndSave": "Importim na Sevim",
-  "import_setForAll": "Makim long olgeta fail",
-  "import_applyToAll": "Yusim long olgeta",
-  "import_validationBanner": "{count, plural, =1{1 fail i nogat ol samting i mas stap} other{{count} fail i nogat ol samting i mas stap}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "Rausim fail",
-  "import_supportedFormats": "Ol gutpela kain fail: {formats}. Ol fail ol i no save kisim o i no redim em i lusim.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 fail} other{{count} fail}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "Importim {count, plural, =1{1 fail} other{{count} fail}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
