@@ -375,12 +375,14 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$minutes minutes',
       one: '1 minute',
+      zero: '0 minute',
     );
     String _temp2 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
       other: '$seconds secondes',
       one: '1 seconde',
+      zero: '0 seconde',
     );
     return 'Enregistrement, $_temp0$_temp1 et $_temp2. Revenir à l\'enregistrement';
   }

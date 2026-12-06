@@ -868,6 +868,144 @@ void main() {
     });
   }
 
+  group('the web menu while a recording goes on (ENG-3108)', () {
+    const going = RecordingState(
+      isRecording: true,
+      sessionId: 's1',
+      elapsed: Duration(minutes: 3, seconds: 12),
+    );
+    const spoken = 'Recording, 3 minutes and 12 seconds. Back to the recording';
+
+    Finder word(String text) => find.descendant(
+      of: find.byType(WebSidebar),
+      matching: find.widgetWithText(AppButton, text),
+    );
+    Future<void> pumpMenu(
+      WidgetTester tester,
+      _FakeRecordingSessionNotifier rec,
+    ) => _pumpShell(
+      tester,
+      rec: rec,
+      auth: _FakeAuthNotifier(const AuthState(currentUser: _testUser)),
+      web: true,
+    );
+
+    for (final (name, state, byScreenReader) in [
+      ('recording', going, false),
+      ('paused', going.copyWith(isPaused: true), true),
+    ]) {
+      testWidgets('$name, «Recording · 3:12» is reached by focus and opens the '
+          'recording screen', (tester) async {
+        final rec = _FakeRecordingSessionNotifier(state);
+        await pumpMenu(tester, rec);
+        expect(word('Recording · 3:12'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: word('Recording · 3:12'),
+            matching: find.byWidgetPredicate(
+              (w) => w is BrushSign && w.sign == Sign.mic,
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(spoken)),
+          isSemantics(
+            isButton: true,
+            hasTapAction: true,
+            isFocusable: true,
+            hasFocusAction: true,
+          ),
+        );
+
+        if (byScreenReader) {
+          tester.semantics.tap(find.semantics.byLabel(spoken));
+        } else {
+          await tester.tap(word('Recording · 3:12'));
+        }
+        await tester.pumpAndSettle();
+
+        expect(find.text('record page'), findsOneWidget);
+      });
+    }
+
+    testWidgets('with the active project gone, the button still leads back to '
+        'the recording screen', (tester) async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final app = await pumpApp(
+        tester,
+        at: '/home',
+        overrides: [
+          isWebPlatformProvider.overrideWithValue(true),
+          recordingSessionNotifierProvider.overrideWith(
+            () => _FakeRecordingSessionNotifier(going),
+          ),
+          projectNotifierProvider.overrideWith(() => _Projects(null)),
+          storageGuardProvider.overrideWithValue(_Storage()),
+          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+          noiseSensitivityProvider.overrideWith(_Medium.new),
+          homeNotifierProvider.overrideWith(_QuietHome.new),
+          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
+          appDatabaseProvider.overrideWithValue(db),
+        ],
+      );
+      tester.view.physicalSize = const Size(1280, 810) * 3.0;
+      await settle(tester);
+
+      await tester.tap(word('Recording · 3:12'));
+      await settle(tester);
+
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expect(app.read(recordingSessionNotifierProvider).sessionId, 's1');
+    });
+
+    testWidgets('the time follows the session, and «Record» comes back when it '
+        'ends', (tester) async {
+      final rec = _FakeRecordingSessionNotifier(going);
+      await pumpMenu(tester, rec);
+
+      rec.state = going.copyWith(
+        elapsed: const Duration(minutes: 3, seconds: 13),
+      );
+      await tester.pump();
+      expect(word('Recording · 3:13'), findsOneWidget);
+
+      rec.state = _idle;
+      await tester.pump();
+      expect(word('Record'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Back to the recording')),
+        findsNothing,
+      );
+    });
+  });
+
+  group('the spoken time of a recording going on (ENG-3108)', () {
+    for (final (language, seconds, heard) in [
+      ('pt', 20, 'Gravando, 0 minutos e 20 segundos. Voltar para a gravação'),
+      ('pt', 180, 'Gravando, 3 minutos e 0 segundos. Voltar para a gravação'),
+      (
+        'fr',
+        20,
+        "Enregistrement, 0 minute et 20 secondes. Revenir à l'enregistrement",
+      ),
+      (
+        'fr',
+        180,
+        "Enregistrement, 3 minutes et 0 seconde. Revenir à l'enregistrement",
+      ),
+    ]) {
+      test('in $language at $seconds s it says the zero', () {
+        final l10n = lookupAppLocalizations(Locale(language));
+        expect(
+          l10n.nav_recordingBandSpoken(0, seconds ~/ 60, seconds % 60),
+          heard,
+        );
+      });
+    }
+  });
+
   group('a recording going on in the background (ENG-3097)', () {
     const going = RecordingState(
       isRecording: true,
@@ -1084,7 +1222,12 @@ void main() {
       expect(later.sessionId, recording.sessionId);
       expect(later.elapsed, greaterThan(recording.elapsed));
 
-      await tester.tap(find.widgetWithText(AppButton, 'Record'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(WebSidebar),
+          matching: find.textContaining('Recording · '),
+        ),
+      );
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.byType(RecordingStep), findsOneWidget);

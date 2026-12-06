@@ -120,7 +120,8 @@ Path: @/lib/core/router
 - Routes that need an active project (`/record`, `/recovery-confirm`, and the
   device-side `/import-file`)
   share `_requireActiveProject`: no active project, back to `/home`. The web
-  `/import-file` carries it too.
+  `/import-file` carries it too. The web `/record` lets a recording in
+  progress through without one (ENG-3108).
 - **On the web a screen opens with `go`, so its address is its own.**
   `openScreen` (`go` on the web, `push` on a phone) and `popOrGo` (pop when
   something can, else `go` to the parent) live in `navigation.dart`; a back
