@@ -10,6 +10,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/stats_sta
 import 'package:oral_collector/features/project/presentation/project_hours_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/l10n/app_localizations_pt.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -84,5 +85,29 @@ void main() {
 
     expect(find.text('18 gravações'), findsOneWidget);
     expect(find.text('2 h 5 min'), findsNWidgets(2));
+  });
+
+  testWidgets('the line under the title scrolls with the sections', (
+    tester,
+  ) async {
+    await pumpAtTextScale(
+      tester,
+      locale: const Locale('pt'),
+      overrides: [
+        genreNotifierProvider.overrideWith(_Genres.new),
+        statsNotifierProvider.overrideWith(_Stats.new),
+        syncNotifierProvider.overrideWith(_Online.new),
+      ],
+      child: const ProjectHoursScreen(projectId: 'p1'),
+    );
+    await tester.pump();
+
+    expect(
+      find.descendant(
+        of: find.byType(Scrollable),
+        matching: find.text(AppLocalizationsPt().projectHours_lead),
+      ),
+      findsOneWidget,
+    );
   });
 }

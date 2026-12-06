@@ -70,34 +70,12 @@ class _ProjectHoursScreenState extends ConsumerState<ProjectHoursScreen> {
         title: l10n.projectHours_title,
         onBack: () => popOrGo(context, '/project/${widget.projectId}/settings'),
       ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                SpacingScale.s20,
-                6,
-                SpacingScale.s20,
-                0,
-              ),
-              child: Text(
-                l10n.projectHours_lead,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontSize: 15,
-                  height: 1.45,
-                  color: AppColors.of(context).secondary,
-                ),
-              ),
-            ),
-            Expanded(child: _sections(genres, stats.genreStats, held)),
-          ],
-        ),
-      ),
+      body: SafeArea(child: _sections(l10n, genres, stats.genreStats, held)),
     );
   }
 
   Widget _sections(
+    AppLocalizations l10n,
     List<Genre> genres,
     Map<String, GenreStat> stats,
     bool held,
@@ -105,11 +83,23 @@ class _ProjectHoursScreenState extends ConsumerState<ProjectHoursScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         SpacingScale.s16,
-        18,
+        6,
         SpacingScale.s16,
         SpacingScale.s48,
       ),
       children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s4),
+          child: Text(
+            l10n.projectHours_lead,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontSize: 15,
+              height: 1.45,
+              color: AppColors.of(context).secondary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
         if (held)
           for (final (i, genre) in genres.indexed) ...[
             if (i > 0) const SizedBox(height: 18),
