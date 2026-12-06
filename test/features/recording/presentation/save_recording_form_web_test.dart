@@ -19,6 +19,9 @@ import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/theme/app_motion.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
@@ -76,6 +79,36 @@ class _IdleSync extends SyncNotifier {
 
   @override
   Future<void> processQueue() async {}
+}
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState();
+
+  @override
+  Future<void> fetchGenres() async => state = const GenreState(
+    genres: [
+      Genre(id: 'unclassified', name: 'Unclassified'),
+      Genre(
+        id: 'g-narrative',
+        name: 'Narrative',
+        subcategories: [
+          Subcategory(
+            id: 's-origin',
+            genreId: 'g-narrative',
+            name: 'Origin / Creation Story',
+          ),
+        ],
+      ),
+      Genre(
+        id: 'g-discourse',
+        name: 'Oral Discourse',
+        subcategories: [
+          Subcategory(id: 's-prayer', genreId: 'g-discourse', name: 'Prayer'),
+        ],
+      ),
+    ],
+  );
 }
 
 class _Server implements DirectRecordingUploader, RecordingApiRepository {
@@ -242,6 +275,7 @@ void main() {
         authNotifierProvider.overrideWith(_SignedIn.new),
         projectNotifierProvider.overrideWith(_ActiveProject.new),
         syncNotifierProvider.overrideWith(_IdleSync.new),
+        genreNotifierProvider.overrideWith(_Genres.new),
         directRecordingUploaderProvider.overrideWithValue(server),
         recordingApiRepositoryProvider.overrideWithValue(server),
         recordingClockProvider.overrideWithValue(() => clockNow),
@@ -540,6 +574,26 @@ void main() {
     expect(sentChoices(), [
       ['unclassified', 'unclassified', null, '23 nov, 14:32'],
     ]);
+  });
+
+  test('a genre or subcategory the list no longer has is not sent', () async {
+    await container.read(genreNotifierProvider.notifier).fetchGenres();
+    final notifier = filled(await stopped())
+      ..chooseGenre('g-gone')
+      ..chooseSubcategory('s-origin');
+    server.lostAnswers = 1;
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    server.held.clear();
+    notifier
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-gone');
+
+    await notifier.save(locale: 'pt');
+
+    expect(
+      [for (final m in server.sent) (m.genreId, m.subcategoryId)],
+      [('unclassified', 'unclassified'), ('g-narrative', 'unclassified')],
+    );
   });
 
   test('a typed title a colleague holds is never renamed', () async {
