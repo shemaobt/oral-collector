@@ -336,7 +336,7 @@ class SyncEngineImpl implements SyncEngine {
     return null;
   }
 
-  Future<(String, String)?> _pathToSend(
+  Future<({String path, String sender})?> _pathToSend(
     String id,
     String? Function(LocalRecording row) senderOf,
   ) async {
@@ -344,7 +344,7 @@ class SyncEngineImpl implements SyncEngine {
     if (fresh == null) return null;
     final sender = senderOf(fresh);
     if (sender == null || sender != _signedInUserId()) return null;
-    return (fresh.localFilePath, sender);
+    return (path: fresh.localFilePath, sender: sender);
   }
 
   Future<_UploadOutcome> _uploadRecording(
@@ -357,7 +357,7 @@ class SyncEngineImpl implements SyncEngine {
     final id = queued.id;
     final toSend = await _pathToSend(id, senderOf);
     if (toSend == null) return _UploadOutcome.skipped;
-    final (localFilePath, sender) = toSend;
+    final (path: localFilePath, :sender) = toSend;
     try {
       final resolvedPath = await _resolveFilePath(localFilePath);
       if (resolvedPath == null) {
