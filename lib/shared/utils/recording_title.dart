@@ -22,6 +22,10 @@ String defaultRecordingTitle({
 String recordingTitleWithSeconds(String title, DateTime at) =>
     '$title:${_two(at.second)}';
 
+bool isAutomaticTitle(String title, String automatic) =>
+    title == automatic ||
+    RegExp('^${RegExp.escape(automatic)}:[0-9]{2}\$').hasMatch(title);
+
 String _two(int n) => n.toString().padLeft(2, '0');
 
 String recordingDayAndMonth(String? locale, DateTime at) {
