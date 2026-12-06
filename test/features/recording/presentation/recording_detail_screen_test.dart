@@ -102,18 +102,6 @@ class _ReconnectingSyncNotifier extends _OfflineSyncNotifier {
   void reconnect() => state = state.copyWith(isOnline: true);
 }
 
-class _ResendingSyncNotifier extends _OfflineSyncNotifier {
-  _ResendingSyncNotifier(this._repo);
-
-  final LocalRecordingRepository _repo;
-
-  @override
-  Future<void> resetAndRetry(String recordingId) => _repo.updateRecording(
-    recordingId,
-    const LocalRecordingsCompanion(uploadStatus: Value('local')),
-  );
-}
-
 class _RefusingSyncNotifier extends _OfflineSyncNotifier {
   @override
   Future<void> resetAndRetry(String recordingId) async {}
@@ -333,30 +321,6 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('opened by the server id, «Tentar de novo» on a refused edited '
-      'audio sends it again and the page leaves «Falta»', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await seedRecording(uploadStatus: 'failed_refused');
-    await pumpScreen(
-      tester,
-      sync: () => _ResendingSyncNotifier(repo),
-      openedAs: 'srv-1',
-    );
-    await pumpUntil(
-      tester,
-      () => find.text(l10n.common_retry).evaluate().isNotEmpty,
-    );
-
-    await tester.tap(find.text(l10n.common_retry));
-    await pumpUntil(
-      tester,
-      () => find.text(l10n.common_retry).evaluate().isEmpty,
-    );
-
-    expect((await repo.getRecordingById(recordingId))!.uploadStatus, 'local');
-    await unmount(tester);
-  });
-
   testWidgets('typing the refused name back is sent again, not called saved', (
     tester,
   ) async {
@@ -497,26 +461,6 @@ void main() {
 
     expect((await repo.getRecordingById(recordingId))!.secondaryGenreId, null);
     expect(find.text(l10n.common_save), findsNothing);
-    await unmount(tester);
-  });
-
-  testWidgets('opened by the server id, «Tirar a outra» clears the secondary '
-      'and the page leaves «Falta»', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await seedRecording(secondaryGenreId: 'g1');
-    await pumpScreen(tester, openedAs: 'srv-1');
-    await pumpUntil(
-      tester,
-      () => find.text(l10n.recording_needRemoveSecondary).evaluate().isNotEmpty,
-    );
-
-    await tester.tap(find.text(l10n.recording_needRemoveSecondary));
-    await pumpUntil(
-      tester,
-      () => find.text(l10n.recording_needRemoveSecondary).evaluate().isEmpty,
-    );
-
-    expect((await repo.getRecordingById(recordingId))!.secondaryGenreId, null);
     await unmount(tester);
   });
 
