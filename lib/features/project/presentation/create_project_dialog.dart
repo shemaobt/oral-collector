@@ -12,7 +12,6 @@ import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_pick_field.dart';
 import '../../../shared/widgets/app_rule.dart';
 import '../../../shared/widgets/app_sheet.dart';
-import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/app_window.dart';
 import '../../../shared/widgets/brush_sign.dart';
@@ -121,9 +120,11 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
     final l10n = AppLocalizations.of(context);
     final keyboardInset = MediaQuery.of(context).viewInsets.bottom;
     final window = AppWindow.contains(context);
-    final bottomPadding = keyboardInset > 0
-        ? keyboardInset + SpacingScale.s16
-        : AppShell.scrollPaddingFor(context);
+    final bottomPadding =
+        SpacingScale.s16 +
+        (keyboardInset > 0
+            ? keyboardInset
+            : MediaQuery.paddingOf(context).bottom);
 
     return PopScope(
       canPop: !_isSubmitting,

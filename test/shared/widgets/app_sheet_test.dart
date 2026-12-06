@@ -15,7 +15,6 @@ void main() {
     WidgetTester t, {
     bool isDismissible = true,
     bool still = false,
-    bool root = false,
     BoxConstraints? constraints,
     bool settle = true,
     bool scrollable = true,
@@ -33,7 +32,6 @@ void main() {
               onPressed: () => showAppSheet<void>(
                 context: c,
                 isDismissible: isDismissible,
-                useRootNavigator: root,
                 constraints: constraints,
                 scrollable: scrollable,
                 builder:
@@ -103,8 +101,8 @@ void main() {
     expect(t.getSize(sheet.first).width, 600);
   });
 
-  testWidgets('useRootNavigator pushes above the nested navigator', (t) async {
-    await open(t, root: true);
+  testWidgets('a sheet opens above a nested navigator, unasked', (t) async {
+    await open(t);
     expect(find.text('body'), findsOneWidget);
     expect(
       find.descendant(of: find.byKey(nested), matching: find.text('body')),
