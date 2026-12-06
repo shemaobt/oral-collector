@@ -57,9 +57,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_remove => '제거';
 
   @override
-  String get common_create => '만들기';
-
-  @override
   String get common_continue => '계속';
 
   @override
@@ -423,9 +420,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_newProject => '새 프로젝트';
 
   @override
-  String get project_projectName => '프로젝트 이름';
-
-  @override
   String get project_projectNameRequired => '프로젝트 이름을 입력하세요.';
 
   @override
@@ -497,18 +491,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_searchLanguages => '언어 검색';
 
   @override
-  String get projectSettings_title => '프로젝트 설정';
-
-  @override
-  String get projectSettings_details => '세부 정보';
-
-  @override
-  String get projectSettings_saving => '저장 중...';
-
-  @override
-  String get projectSettings_saveChanges => '변경 사항 저장';
-
-  @override
   String get projectSettings_updated => '프로젝트가 업데이트되었습니다';
 
   @override
@@ -562,24 +544,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => '구성원 제거';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return '이 프로젝트에서 $name을(를) 제거하시겠습니까?';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => '구성원이 제거되었습니다';
-
-  @override
-  String get projectSettings_memberRemoveFailed => '구성원 제거에 실패했습니다';
-
-  @override
   String get projectSettings_inviteSent => '초대가 전송되었습니다';
-
-  @override
-  String get projectSettings_noMembers => '아직 구성원이 없습니다';
 
   @override
   String get recording_selectGenre => '장르 선택';
@@ -2006,9 +1971,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_projects => '프로젝트';
 
   @override
-  String get admin_genres => '장르';
-
-  @override
   String get admin_cleaning => '클리닝';
 
   @override
@@ -2102,73 +2064,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_noRecordings => '녹음 없음';
 
   @override
-  String get admin_genresAndSubcategories => '장르 및 하위 분류';
-
-  @override
-  String get admin_addGenre => '장르 추가';
-
-  @override
-  String get admin_noGenres => '장르를 찾을 수 없습니다';
-
-  @override
-  String get admin_genreName => '장르 이름';
-
-  @override
-  String get admin_required => '필수';
-
-  @override
   String get admin_descriptionOptional => '설명 (선택 사항)';
-
-  @override
-  String get admin_genreCreated => '장르가 생성되었습니다';
-
-  @override
-  String get admin_editGenre => '장르 편집';
-
-  @override
-  String get admin_deleteGenre => '장르 삭제';
-
-  @override
-  String get admin_addSubcategory => '하위 분류 추가';
-
-  @override
-  String get admin_editGenreTitle => '장르 편집';
-
-  @override
-  String get admin_genreUpdated => '장르가 업데이트되었습니다';
-
-  @override
-  String get admin_deleteGenreTitle => '장르 삭제';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return '\"$name\" 및 모든 하위 분류를 삭제하시겠습니까?';
-  }
-
-  @override
-  String get admin_genreDeleted => '장르가 삭제되었습니다';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return '$name에 하위 분류 추가';
-  }
-
-  @override
-  String get admin_subcategoryName => '하위 분류 이름';
-
-  @override
-  String get admin_subcategoryCreated => '하위 분류가 생성되었습니다';
-
-  @override
-  String get admin_deleteSubcategory => '하위 분류 삭제';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return '\"$name\"을(를) 삭제하시겠습니까?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => '하위 분류가 삭제되었습니다';
 
   @override
   String get admin_cleaningQueue => '오디오 클리닝 대기열';
@@ -2573,23 +2469,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => '녹음';
-
-  @override
-  String get projectStats_duration => '길이';
-
-  @override
-  String get projectStats_members => '구성원';
-
-  @override
-  String get projectStats_needsDetails => '정보 필요';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return '녹음 보기 — $label ($count)';
-  }
-
-  @override
   String get project_active => '활성';
 
   @override
@@ -2950,9 +2829,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_singular => '화자';
 
   @override
-  String get storyteller_manageAction => '화자 관리';
-
-  @override
   String get storyteller_addNew => '화자 추가';
 
   @override
@@ -2981,9 +2857,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyteller_dialect => '방언 (선택)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle => '외부 수락 확인';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3312,13 +3185,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get error_downloadFailed => '다운로드 실패.';
-
-  @override
-  String get projectSettings_offlineTitle => '오프라인 상태입니다';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      '인터넷 연결 없이는 프로젝트 세부 정보를 불러올 수 없습니다. 다시 연결되면 자동으로 불러옵니다.';
 
   @override
   String get projectSettings_noInternet => '인터넷 없음';

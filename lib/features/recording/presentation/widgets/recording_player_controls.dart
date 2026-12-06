@@ -134,7 +134,6 @@ class _WaveAndTime extends StatelessWidget {
                 children: [
                   Expanded(
                     child: SeekWave(
-                      flat: length != null,
                       position: position,
                       duration: duration,
                       onSeek: onSeek,

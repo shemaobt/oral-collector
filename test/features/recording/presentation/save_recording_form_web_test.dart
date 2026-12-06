@@ -1007,7 +1007,9 @@ void main() {
     });
 
     testWidgets('Depois sits at the start, the recording shows its length '
-        'on a flat line, and the description field is named', (tester) async {
+        "on the kit's wave, and the description field is named", (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       await openPage(tester);
 
@@ -1017,7 +1019,10 @@ void main() {
       final wave = tester.widget<WaveformVisualizer>(
         find.byType(WaveformVisualizer),
       );
-      expect(wave.amplitudes!.toSet(), {0.0});
+      expect(
+        [for (final a in wave.amplitudes!.take(3)) 2 + a * 26],
+        [closeTo(10.92, 0.01), closeTo(7.84, 0.01), closeTo(19.32, 0.01)],
+      );
       expect(
         tester.getSemantics(find.byType(EditableText).first),
         isSemantics(label: 'Descrição', isTextField: true),

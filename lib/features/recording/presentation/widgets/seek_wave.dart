@@ -26,13 +26,11 @@ class SeekWave extends StatelessWidget {
     required this.position,
     required this.duration,
     required this.onSeek,
-    this.flat = false,
   });
 
   final Duration position;
   final Duration duration;
   final ValueChanged<Duration> onSeek;
-  final bool flat;
 
   double get _fraction => duration == Duration.zero
       ? 0
@@ -118,9 +116,7 @@ class SeekWave extends StatelessWidget {
                             i < width / (_barWidth + _barGap);
                             i++
                           )
-                            flat
-                                ? 0
-                                : _kitAmplitudes[i % _kitAmplitudes.length],
+                            _kitAmplitudes[i % _kitAmplitudes.length],
                         ],
                         barWidth: _barWidth,
                         barSpacing: _barGap,
