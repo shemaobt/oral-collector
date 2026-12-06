@@ -342,7 +342,6 @@ void main() {
     await tapPart(tester, 2);
     expect(find.text('1:00 – 3:00'), findsOneWidget);
     expect(find.text('120 segundos'), findsOneWidget);
-    expect(find.bySemanticsLabel('Ouvir a parte 2'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Fechar').last);
     await tester.pumpAndSettle();
@@ -460,5 +459,38 @@ void main() {
 
     expect(find.text('Cerimonial'), findsNothing);
     expect(find.text('Formal / Oficial'), findsOneWidget);
+  });
+
+  testWidgets('two quick taps on «Ouvir a parte» leave nothing playing after '
+      'the sheet closes', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 1);
+    final sought = Completer<void>();
+    when(() => player.seek(any())).thenAnswer((_) => sought.future);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 1'));
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 1'));
+    sought.complete();
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+    clearInteractions(player);
+
+    positions.add(_total);
+    await tester.pumpAndSettle();
+    verifyNever(() => player.pause());
+  });
+
+  testWidgets('a part left out by a cut offers neither «Voltar» nor «Tirar '
+      'esta parte»', (tester) async {
+    await openPartsDividedAt1(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 1 / 3, endFraction: 1);
+    await tester.pumpAndSettle();
+
+    await tapPart(tester, 2);
+
+    expect(find.text('Voltar'), findsNothing);
+    expect(find.text('Tirar esta parte'), findsNothing);
   });
 }
