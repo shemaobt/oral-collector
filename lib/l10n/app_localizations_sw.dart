@@ -1204,11 +1204,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_saveConfirmTitle => 'Hifadhi mabadiliko?';
 
   @override
-  String trim_saveConfirmBody(int count) {
-    return 'Hii itabadilisha rekodi ya awali na sehemu $count. Kitendo hiki hakiwezi kubatilishwa.';
-  }
-
-  @override
   String get trim_copyFromPrevious => 'Nakili kutoka iliyotangulia';
 
   @override
@@ -1494,6 +1489,44 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'Lazima kibaki kipande cha rekodi.';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi ya awali inaondoka, na sehemu $count zinabaki kama rekodi. Kitendo hiki hakiwezi kubatilishwa.',
+      one:
+          'Rekodi ya awali inaondoka, na sehemu inabaki kama rekodi. Kitendo hiki hakiwezi kubatilishwa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi ya awali inaondoka, na sehemu $count zinabaki kama rekodi.',
+      one: 'Rekodi ya awali inaondoka, na sehemu inabaki kama rekodi.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Sehemu $parts zinatupwa.',
+      one: 'Sehemu $parts inatupwa.',
+    );
+    return '$_temp0 $_temp1 Kitendo hiki hakiwezi kubatilishwa.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'Hifadhi sauti?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'Rekodi inabadilishwa na mpya, yenye sauti iliyobadilishwa. Kitendo hiki hakiwezi kubatilishwa.';
 
   @override
   String trim_recordedOn(String date) {

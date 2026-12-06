@@ -1201,11 +1201,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_saveConfirmTitle => 'Save changes?';
 
   @override
-  String trim_saveConfirmBody(int count) {
-    return 'This replaces the original recording with $count segment(s). This can\'t be undone.';
-  }
-
-  @override
   String get trim_copyFromPrevious => 'Copy from previous';
 
   @override
@@ -1493,6 +1488,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'A piece of the recording has to remain.';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The original goes, and the $count parts stay as recordings. This cannot be undone.',
+      one:
+          'The original goes, and the part stays as a recording. This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The original goes, and the $count parts stay as recordings.',
+      one: 'The original goes, and the part stays as a recording.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Parts $parts are discarded.',
+      one: 'Part $parts is discarded.',
+    );
+    return '$_temp0 $_temp1 This cannot be undone.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'Save the volume?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'The recording is replaced by a new one, with the volume changed. This cannot be undone.';
 
   @override
   String trim_recordedOn(String date) {

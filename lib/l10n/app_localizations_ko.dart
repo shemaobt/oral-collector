@@ -1144,11 +1144,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_saveConfirmTitle => '변경 사항을 저장하시겠습니까?';
 
   @override
-  String trim_saveConfirmBody(int count) {
-    return '원본 녹음을 $count개의 세그먼트로 대체합니다. 이 작업은 취소할 수 없습니다.';
-  }
-
-  @override
   String get trim_copyFromPrevious => '이전에서 복사';
 
   @override
@@ -1427,6 +1422,37 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => '녹음의 일부는 남아 있어야 합니다.';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '원래 녹음은 사라지고 $count부분이 녹음으로 남습니다. 이 작업은 취소할 수 없습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '원래 녹음은 사라지고 $count부분이 녹음으로 남습니다.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: '$parts부분은 버려집니다.',
+    );
+    return '$_temp0 $_temp1 이 작업은 취소할 수 없습니다.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => '볼륨을 저장할까요?';
+
+  @override
+  String get trim_saveVolumeBody => '녹음이 볼륨을 바꾼 새 녹음으로 바뀝니다. 이 작업은 취소할 수 없습니다.';
 
   @override
   String trim_recordedOn(String date) {

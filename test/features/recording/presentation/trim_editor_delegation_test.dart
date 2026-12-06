@@ -515,8 +515,9 @@ void main() {
     expect(find.text(l10n.trim_saveParts(3)), findsOneWidget);
   });
 
-  testWidgets('tapping save confirms then delegates to the notifier; a failed '
-      'outcome shows the split-error snackbar', (tester) async {
+  testWidgets('on the web, «Salvar 2 partes» asks «Dividir em 2 gravações?» '
+      'and «Dividir» delegates to the notifier; a failed outcome shows the '
+      'split-error notice', (tester) async {
     final fake = _FakeTrimEditorNotifier(
       recording: recording,
       outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
@@ -525,9 +526,11 @@ void main() {
 
     await tester.tap(find.widgetWithText(AppButton, l10n.trim_saveParts(2)));
     await tester.pump();
-    expect(find.text(l10n.trim_saveConfirmTitle), findsOneWidget);
+    expect(find.text(l10n.trim_divideQuestion(2)), findsOneWidget);
+    expect(find.text(l10n.trim_webDivideBody(2)), findsOneWidget);
+    expect(fake._saveCalls, 0);
 
-    await tester.tap(find.widgetWithText(FilledButton, l10n.common_save));
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_divide));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
@@ -541,6 +544,57 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('on the web, with part 3 taken out, the question says part 3 '
+      'is discarded', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveAborted(),
+      splitPoints: const [0.3, 0.6],
+      excludedSegments: const {2},
+    );
+    await pump(tester, fake);
+
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_saveParts(2)));
+    await tester.pump();
+
+    expect(find.text(l10n.trim_divideQuestion(2)), findsOneWidget);
+    expect(
+      find.text(l10n.trim_webDivideBodyTakenOut(2, 1, '3')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('on the web, a change of volume alone asks «Salvar o volume?» '
+      'before saving', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveAborted(),
+      splitPoints: const [],
+      gainDb: VolumeStep.louder.gainDb,
+    );
+    await pump(tester, fake);
+
+    await tester.tap(find.widgetWithText(AppButton, l10n.common_save));
+    await tester.pump();
+    expect(find.text(l10n.trim_saveVolumeQuestion), findsOneWidget);
+    expect(find.text(l10n.trim_saveVolumeBody), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(l10n.trim_saveVolumeQuestion),
+          matching: find.byType(Column),
+        ),
+        matching: find.widgetWithText(AppButton, l10n.common_save),
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+
+    expect(fake._saveCalls, 1);
   });
 
   testWidgets('«Salvar 2 partes» › «Cancelar» saves nothing and «As partes» '
