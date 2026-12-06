@@ -897,8 +897,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_replaceConfirm => 'Ganti';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Pengganti harus file $expected, tetapi adalah $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Pilih file $format, seperti aslinya.';
   }
 
   @override

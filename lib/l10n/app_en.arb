@@ -433,13 +433,10 @@
   "recording_replaceMessage": "The current audio will be moved to a 24-hour trash and swapped for the file you pick. Only audio files with the same format as the original can be used.",
   "recording_replaceReuploadNotice": "This recording has already been uploaded. The new file will overwrite it on the server.",
   "recording_replaceConfirm": "Replace",
-  "recording_replaceFormatMismatch": "Replacement must be a {expected} file, but got {actual}",
+  "recording_replaceFormatMismatch": "Choose a {format} file, like the original.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }

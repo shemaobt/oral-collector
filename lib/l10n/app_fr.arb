@@ -268,13 +268,10 @@
   "recording_replaceMessage": "L'audio actuel sera déplacé dans une corbeille de 24 heures et remplacé par le fichier que vous choisissez. Seuls les fichiers audio au même format que l'original peuvent être utilisés.",
   "recording_replaceReuploadNotice": "Cet enregistrement a déjà été envoyé. Le nouveau fichier l'écrasera sur le serveur.",
   "recording_replaceConfirm": "Remplacer",
-  "recording_replaceFormatMismatch": "Le remplacement doit être un fichier {expected}, mais il est au format {actual}",
+  "recording_replaceFormatMismatch": "Choisissez un fichier {format}, comme l'original.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }

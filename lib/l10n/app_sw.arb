@@ -268,13 +268,10 @@
   "recording_replaceMessage": "Sauti ya sasa itahamishiwa kwenye pipa la saa 24 na kubadilishwa na faili uliyochagua. Faili za sauti zenye umbizo sawa na asili pekee zinaweza kutumika.",
   "recording_replaceReuploadNotice": "Rekodi hii tayari imepakiwa. Faili mpya itaibadilisha kwenye seva.",
   "recording_replaceConfirm": "Badilisha",
-  "recording_replaceFormatMismatch": "Faili ya kubadilishia lazima iwe ya {expected}, lakini ni {actual}",
+  "recording_replaceFormatMismatch": "Chagua faili ya {format}, kama ya asili.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }

@@ -268,19 +268,16 @@
   "recording_replaceMessage": "O áudio atual será movido para uma lixeira de 24 horas e trocado pelo arquivo que você escolher. Apenas arquivos de áudio no mesmo formato do original podem ser usados.",
   "recording_replaceReuploadNotice": "Esta gravação já foi enviada. O novo arquivo irá sobrescrevê-la no servidor.",
   "recording_replaceConfirm": "Substituir",
-  "recording_replaceFormatMismatch": "A substituição deve ser um arquivo {expected}, mas é {actual}",
+  "recording_replaceFormatMismatch": "Escolha um arquivo {format}, como o original.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }
   },
   "recording_replaceInvalidAudio": "Não foi possível ler o arquivo de áudio selecionado",
-  "recording_replaceSuccess": "Áudio substituído",
+  "recording_replaceSuccess": "Áudio trocado",
   "recording_replaceFailed": "Falha ao substituir o áudio",
   "recording_replaceNotAvailableWeb": "A substituição de áudio não está disponível no aplicativo web",
   "recordings_title": "Gravações",

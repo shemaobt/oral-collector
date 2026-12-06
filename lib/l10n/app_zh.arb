@@ -275,13 +275,10 @@
   "recording_replaceMessage": "当前音频将被移至 24 小时回收站,并替换为您选择的文件。只能使用与原始文件格式相同的音频文件。",
   "recording_replaceReuploadNotice": "此录音已上传。新文件将在服务器上覆盖它。",
   "recording_replaceConfirm": "替换",
-  "recording_replaceFormatMismatch": "替换文件必须是 {expected},但得到的是 {actual}",
+  "recording_replaceFormatMismatch": "请选择 {format} 文件，与原文件相同。",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }

@@ -916,8 +916,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_replaceConfirm => 'Substituir';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'A substituição deve ser um arquivo $expected, mas é $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Escolha um arquivo $format, como o original.';
   }
 
   @override
@@ -925,7 +925,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível ler o arquivo de áudio selecionado';
 
   @override
-  String get recording_replaceSuccess => 'Áudio substituído';
+  String get recording_replaceSuccess => 'Áudio trocado';
 
   @override
   String get recording_replaceFailed => 'Falha ao substituir o áudio';
