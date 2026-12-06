@@ -2,17 +2,166 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/format.dart';
 import '../../../../shared/utils/genre_helpers.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_filter_choice.dart';
 import '../../../../shared/widgets/app_labelled.dart';
+import '../../../../shared/widgets/app_option.dart';
+import '../../../../shared/widgets/app_rule.dart';
+import '../../../../shared/widgets/app_tick.dart';
+import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/big_choice.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/round_button.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/register.dart';
+import '../notifiers/trim_editor_notifier.dart';
 import '../part_classification.dart';
 
 const double _choiceGap = 10;
+
+class WebPartPanel extends ConsumerStatefulWidget {
+  const WebPartPanel({
+    super.key,
+    required this.recordingId,
+    required this.index,
+    required this.onClose,
+  });
+
+  final String recordingId;
+  final int index;
+  final VoidCallback onClose;
+
+  @override
+  ConsumerState<WebPartPanel> createState() => _WebPartPanelState();
+}
+
+class _WebPartPanelState extends ConsumerState<WebPartPanel> {
+  bool _toAll = false;
+
+  TrimEditorNotifier get _notifier =>
+      ref.read(trimEditorProvider(widget.recordingId).notifier);
+
+  void _close() {
+    if (_toAll) _notifier.classifyAllLike(widget.index);
+    widget.onClose();
+  }
+
+  void _choose(PartClassification to) => _notifier.setSegmentTaxonomy(
+    index: widget.index,
+    applyToAll: false,
+    genreId: to.genreId,
+    subcategoryId: to.subcategoryId,
+    registerId: to.registerId,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final genres = ref.watch(genreNotifierProvider).genres;
+    final state = ref.watch(trimEditorProvider(widget.recordingId));
+    final recording = state.recording!;
+    final i = widget.index;
+    final own = state.hasOwnClassification(i);
+    final previous = i > 0 ? state.part(i - 1) : null;
+    return AppTile(
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 18),
+      child: Column(
+        spacing: 18,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            spacing: 14,
+            children: [
+              RoundButton.sign(
+                sign: Sign.back,
+                semanticLabel: l10n.trim_backToParts,
+                onPressed: _close,
+                size: RoundButtonSize.small,
+                tone: RoundButtonTone.onCard,
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.trim_partNumber(i + 1),
+                      style: text.displaySmall!.copyWith(fontSize: 30),
+                    ),
+                    Text(
+                      '${formatClock(state.segmentStart(i))}'
+                      ' – ${formatClock(state.segmentEnd(i))}',
+                      style: text.bodyMedium!.copyWith(color: colors.secondary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          AppOption(
+            title: l10n.trim_partSameAsRecording,
+            explanation: describePart(l10n, genres, (
+              genreId: recording.genreId,
+              subcategoryId: recording.subcategoryId,
+              registerId: recording.registerId,
+            )),
+            selected: !own,
+            onCard: true,
+            onTap: () => _notifier.sameAsRecording(i),
+          ),
+          if (previous != null)
+            AppOption(
+              title: l10n.trim_sameAsPart(i),
+              explanation: describePart(l10n, genres, previous),
+              selected: own && state.part(i) == previous,
+              onCard: true,
+              onTap: () => _notifier.copyFromPrevious(i),
+            ),
+          PartChoices(
+            chosen: state.part(i),
+            secondary: (
+              genreId: recording.secondaryGenreId,
+              subcategoryId: recording.secondarySubcategoryId,
+              registerId: recording.secondaryRegisterId,
+            ),
+            onChosen: _choose,
+          ),
+          Column(
+            spacing: 14,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const AppRule(),
+              Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: AppTick(
+                      marked: _toAll,
+                      onChanged: (v) => setState(() => _toAll = v),
+                      label: l10n.trim_applyToAllParts,
+                      sentence: true,
+                    ),
+                  ),
+                  AppButton(
+                    label: l10n.trim_partDone,
+                    size: HandCutButtonSize.small,
+                    onPressed: _close,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class PartChoices extends ConsumerWidget {
   const PartChoices({
