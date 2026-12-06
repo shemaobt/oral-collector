@@ -435,7 +435,6 @@
   "import_accessFailed": "Tidak dapat mengakses file yang dipilih",
   "import_unknownFile": "File tidak dikenal",
   "import_importAndSave": "Impor dan Simpan",
-  "import_fieldRequired": "Wajib",
   "import_countFiles": "{count, plural, =1{1 file} other{{count} file}}",
   "@import_countFiles": {
     "placeholders": {

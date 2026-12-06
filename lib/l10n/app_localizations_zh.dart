@@ -1477,9 +1477,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_importAndSave => '导入并保存';
 
   @override
-  String get import_fieldRequired => '必填';
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

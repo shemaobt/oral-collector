@@ -1560,9 +1560,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import_importAndSave => 'Importar y Guardar';
 
   @override
-  String get import_fieldRequired => 'Obligatorio';
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

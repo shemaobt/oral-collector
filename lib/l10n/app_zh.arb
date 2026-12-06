@@ -480,7 +480,6 @@
   "import_accessFailed": "无法访问所选文件",
   "import_unknownFile": "未知文件",
   "import_importAndSave": "导入并保存",
-  "import_fieldRequired": "必填",
   "import_countFiles": "{count, plural, =1{1 个文件} other{{count} 个文件}}",
   "@import_countFiles": {
     "placeholders": {

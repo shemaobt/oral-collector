@@ -1571,9 +1571,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_importAndSave => 'استيراد وحفظ';
 
   @override
-  String get import_fieldRequired => 'مطلوب';
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

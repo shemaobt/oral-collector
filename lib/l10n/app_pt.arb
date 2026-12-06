@@ -446,7 +446,6 @@
   "import_accessFailed": "Não foi possível acessar o arquivo selecionado",
   "import_unknownFile": "Arquivo desconhecido",
   "import_importAndSave": "Importar e Salvar",
-  "import_fieldRequired": "Obrigatório",
   "import_countFiles": "{count, plural, =1{1 arquivo} other{{count} arquivos}}",
   "@import_countFiles": {
     "placeholders": {

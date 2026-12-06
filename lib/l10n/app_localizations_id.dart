@@ -1532,9 +1532,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_importAndSave => 'Impor dan Simpan';
 
   @override
-  String get import_fieldRequired => 'Wajib';
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

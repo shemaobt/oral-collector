@@ -1537,9 +1537,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_importAndSave => 'Importim na Sevim';
 
   @override
-  String get import_fieldRequired => 'Mas i gat';
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

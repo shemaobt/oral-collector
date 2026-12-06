@@ -1552,9 +1552,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_importAndSave => 'Ingiza na Uhifadhi';
 
   @override
-  String get import_fieldRequired => 'Inahitajika';
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

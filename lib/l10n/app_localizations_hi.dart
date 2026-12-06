@@ -1550,9 +1550,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_importAndSave => 'आयात करें और सहेजें';
 
   @override
-  String get import_fieldRequired => 'आवश्यक';
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

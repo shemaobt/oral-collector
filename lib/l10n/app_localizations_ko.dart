@@ -1485,9 +1485,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_importAndSave => '가져오기 및 저장';
 
   @override
-  String get import_fieldRequired => '필수';
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

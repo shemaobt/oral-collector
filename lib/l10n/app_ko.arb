@@ -435,7 +435,6 @@
   "import_accessFailed": "선택한 파일에 접근할 수 없습니다",
   "import_unknownFile": "알 수 없는 파일",
   "import_importAndSave": "가져오기 및 저장",
-  "import_fieldRequired": "필수",
   "import_countFiles": "{count, plural, =1{1개 파일} other{{count}개 파일}}",
   "@import_countFiles": {
     "placeholders": {

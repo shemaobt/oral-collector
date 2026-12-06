@@ -2600,12 +2600,6 @@ abstract class AppLocalizations {
   /// **'Import & Save'**
   String get import_importAndSave;
 
-  /// No description provided for @import_fieldRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get import_fieldRequired;
-
   /// No description provided for @import_countFiles.
   ///
   /// In en, this message translates to:

@@ -435,7 +435,6 @@
   "import_accessFailed": "No inap opim fail yu makim",
   "import_unknownFile": "Fail i no save",
   "import_importAndSave": "Importim na Sevim",
-  "import_fieldRequired": "Mas i gat",
   "import_countFiles": "{count, plural, =1{1 fail} other{{count} fail}}",
   "@import_countFiles": {
     "placeholders": {

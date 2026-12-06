@@ -435,7 +435,6 @@
   "import_accessFailed": "Impossible d'accéder au fichier sélectionné",
   "import_unknownFile": "Fichier inconnu",
   "import_importAndSave": "Importer et Sauvegarder",
-  "import_fieldRequired": "Obligatoire",
   "import_countFiles": "{count, plural, =1{1 fichier} other{{count} fichiers}}",
   "@import_countFiles": {
     "placeholders": {

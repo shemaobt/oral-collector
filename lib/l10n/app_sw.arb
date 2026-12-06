@@ -435,7 +435,6 @@
   "import_accessFailed": "Haiwezi kufikia faili iliyochaguliwa",
   "import_unknownFile": "Faili isiyojulikana",
   "import_importAndSave": "Ingiza na Uhifadhi",
-  "import_fieldRequired": "Inahitajika",
   "import_countFiles": "{count, plural, =1{Faili 1} other{Faili {count}}}",
   "@import_countFiles": {
     "placeholders": {
