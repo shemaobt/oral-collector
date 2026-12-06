@@ -2038,10 +2038,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_projectCreated => '创建时间';
 
   @override
-  String get admin_noProjects => '未找到项目';
+  String get admin_noProjects => '暂无项目。';
 
   @override
   String get admin_unknownLanguage => '未知语言';
+
+  @override
+  String get admin_allProjects => '所有项目';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 位成员',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => '暂无录音';
 
   @override
   String get admin_genresAndSubcategories => '体裁与子类别';
