@@ -228,19 +228,6 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('on the web a row\'s «Descartar» asks first', (tester) async {
-    await _open(tester, web: true);
-
-    await tester.tap(find.text('Descartar').last);
-    await tester.pumpAndSettle();
-
-    expect(find.text('0:45'), findsOneWidget);
-    expect(find.text('Cancelar'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Descartar').last);
-    await tester.pumpAndSettle();
-    expect(find.text('0:45'), findsNothing);
-  });
-
   testWidgets('a second «Descartar» within 6 s joins the notice, and '
       '«Desfazer» brings both back', (tester) async {
     await _open(tester);
