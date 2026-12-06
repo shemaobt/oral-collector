@@ -375,7 +375,7 @@ void main() {
       await open(
         tester,
         genreId: 'narrative',
-        outcome: RecordingMutationResult.savedLocallyOnly,
+        outcome: Future.value(RecordingMutationResult.savedLocallyOnly),
       );
 
       await answer(tester, pt.register_casual);
@@ -427,6 +427,7 @@ void main() {
       await open(tester, outcome: saving.future);
 
       await answer(tester, pt.genre_narrative);
+      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
       expect(find.text(pt.saveForm_whatKind('narrativa')), findsNothing);
 
       saving.complete(RecordingMutationResult.success);
