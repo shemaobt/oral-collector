@@ -14,7 +14,6 @@ import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_selector.dart';
 import '../../../../shared/widgets/app_sheet.dart';
-import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
@@ -134,9 +133,10 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
                 SpacingScale.s20,
                 SpacingScale.s24,
                 SpacingScale.s20,
-                keyboard > 0
-                    ? keyboard + SpacingScale.s16
-                    : AppShell.scrollPaddingFor(context),
+                SpacingScale.s16 +
+                    (keyboard > 0
+                        ? keyboard
+                        : MediaQuery.paddingOf(context).bottom),
               ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
