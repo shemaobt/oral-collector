@@ -45,11 +45,12 @@ void showSavedOnDeviceOnly(BuildContext context) {
 Future<void> openEditDetails(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording, {
   bool forDescription = false,
 }) async {
   final tried = <PendingMetadataField>{};
-  final provider = recordingDetailProvider(recording.id);
+  final provider = recordingDetailProvider(detailId);
   await showEditRecordingDetailsSheet(
     context,
     initialTitle: recording.title ?? '',
@@ -73,10 +74,11 @@ Future<void> openEditDetails(
 Future<void> clearSecondaryClassification(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording,
 ) async {
   final outcome = await ref
-      .read(recordingDetailProvider(recording.id).notifier)
+      .read(recordingDetailProvider(detailId).notifier)
       .saveSecondary(recording, null);
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
@@ -101,9 +103,13 @@ Future<void> clearSecondaryClassification(
   }
 }
 
-Future<void> retryUpload(WidgetRef ref, LocalRecordingEntity recording) async {
+Future<void> retryUpload(
+  WidgetRef ref,
+  String detailId,
+  LocalRecordingEntity recording,
+) async {
   await ref.read(syncNotifierProvider.notifier).resetAndRetry(recording.id);
-  await ref.read(recordingDetailProvider(recording.id).notifier).load();
+  await ref.read(recordingDetailProvider(detailId).notifier).load();
 }
 
 Future<bool> deleteRecording(
@@ -168,23 +174,26 @@ Future<bool> deleteRecording(
 Future<void> runNeedAction(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording,
   RecordingNeedAction action, {
   required Future<void> Function() delete,
 }) => switch (action) {
-  RecordingNeedAction.rename ||
-  RecordingNeedAction.editAgain => openEditDetails(context, ref, recording),
+  RecordingNeedAction.rename || RecordingNeedAction.editAgain =>
+    openEditDetails(context, ref, detailId, recording),
   RecordingNeedAction.writeDescription => openEditDetails(
     context,
     ref,
+    detailId,
     recording,
     forDescription: true,
   ),
-  RecordingNeedAction.retry => retryUpload(ref, recording),
+  RecordingNeedAction.retry => retryUpload(ref, detailId, recording),
   RecordingNeedAction.delete => delete(),
   RecordingNeedAction.removeSecondary => clearSecondaryClassification(
     context,
     ref,
+    detailId,
     recording,
   ),
 };
@@ -192,11 +201,12 @@ Future<void> runNeedAction(
 Future<void> _changeStoryteller(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording,
   Storyteller? storyteller,
 ) async {
   final result = await ref
-      .read(recordingDetailProvider(recording.id).notifier)
+      .read(recordingDetailProvider(detailId).notifier)
       .setStoryteller(recording, storyteller);
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
@@ -224,6 +234,7 @@ Future<void> _changeStoryteller(
 Future<void> _pickStoryteller(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording,
 ) async {
   final picked = await showStorytellerPickerSheet(
@@ -233,15 +244,16 @@ Future<void> _pickStoryteller(
     chosenId: recording.storytellerId,
   );
   if (picked == null || !context.mounted) return;
-  await _changeStoryteller(context, ref, recording, picked);
+  await _changeStoryteller(context, ref, detailId, recording, picked);
 }
 
 Future<void> completeFicha(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording,
 ) async {
-  final provider = recordingDetailProvider(recording.id);
+  final provider = recordingDetailProvider(detailId);
   final missing = whatIsMissing(recording);
   if (missing.contains(MissingDetail.genre) ||
       missing.contains(MissingDetail.register)) {
@@ -271,9 +283,9 @@ Future<void> completeFicha(
     return;
   }
   if (missing.contains(MissingDetail.storyteller)) {
-    return _pickStoryteller(context, ref, recording);
+    return _pickStoryteller(context, ref, detailId, recording);
   }
   if (missing.contains(MissingDetail.description)) {
-    return openEditDetails(context, ref, recording);
+    return openEditDetails(context, ref, detailId, recording);
   }
 }

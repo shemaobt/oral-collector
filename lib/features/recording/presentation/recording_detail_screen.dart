@@ -575,6 +575,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     return runNeedAction(
       context,
       ref,
+      widget.recordingId,
       recording,
       action,
       delete: _deleteRecording,
@@ -584,7 +585,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<void> _openCompleteFichaSheet() {
     final recording = _state.recording;
     if (recording == null) return Future.value();
-    return completeFicha(context, ref, recording);
+    return completeFicha(context, ref, widget.recordingId, recording);
   }
 
   @override
@@ -696,7 +697,12 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
               RecordingEditButtons(
                 onEditAudio: _canEditRecording ? _handleTrim : null,
                 onEditDetails: _canEditRecording
-                    ? () => openEditDetails(context, ref, recording)
+                    ? () => openEditDetails(
+                        context,
+                        ref,
+                        widget.recordingId,
+                        recording,
+                      )
                     : null,
               ),
               if (RecordingNeedsBlock.showsFor(recording))
