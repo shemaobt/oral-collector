@@ -230,6 +230,18 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get common_retry;
 
+  /// No description provided for @projectHours_recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
+  String projectHours_recordings(int count);
+
+  /// No description provided for @projectHours_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings yet'**
+  String get projectHours_none;
+
   /// No description provided for @common_move.
   ///
   /// In en, this message translates to:
@@ -2003,7 +2015,7 @@ abstract class AppLocalizations {
   /// No description provided for @trim_audioUrlNotAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Audio URL not available for this recording.'**
+  /// **'This recording\'s audio is not available yet.'**
   String get trim_audioUrlNotAvailable;
 
   /// No description provided for @trim_localNotAvailable.
@@ -2119,12 +2131,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save changes?'**
   String get trim_saveConfirmTitle;
-
-  /// No description provided for @trim_saveConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This replaces the original recording with {count} segment(s). This can\'t be undone.'**
-  String trim_saveConfirmBody(int count);
 
   /// No description provided for @trim_copyFromPrevious.
   ///
@@ -2497,6 +2503,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A piece of the recording has to remain.'**
   String get trim_somethingMustRemain;
+
+  /// No description provided for @trim_secondaryEqualsPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording\'s alternative classification is the same as its main one. Fix it before dividing.'**
+  String get trim_secondaryEqualsPrimary;
+
+  /// No description provided for @common_fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get common_fix;
+
+  /// No description provided for @trim_webDivideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The original goes, and the part stays as a recording. This cannot be undone.} other{The original goes, and the {count} parts stay as recordings. This cannot be undone.}}'**
+  String trim_webDivideBody(int count);
+
+  /// No description provided for @trim_webDivideBodyTakenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The original goes, and the part stays as a recording.} other{The original goes, and the {count} parts stay as recordings.}} {out, plural, =1{Part {parts} is discarded.} other{Parts {parts} are discarded.}} This cannot be undone.'**
+  String trim_webDivideBodyTakenOut(int count, int out, String parts);
+
+  /// No description provided for @trim_saveVolumeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the volume?'**
+  String get trim_saveVolumeQuestion;
+
+  /// No description provided for @trim_saveVolumeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording is replaced by a new one, with the volume changed. This cannot be undone.'**
+  String get trim_saveVolumeBody;
+
+  /// No description provided for @trim_volumeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume saved'**
+  String get trim_volumeSaved;
+
+  /// No description provided for @trim_notSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save.'**
+  String get trim_notSaved;
+
+  /// No description provided for @common_see.
+  ///
+  /// In en, this message translates to:
+  /// **'See'**
+  String get common_see;
 
   /// No description provided for @trim_recordedOn.
   ///
