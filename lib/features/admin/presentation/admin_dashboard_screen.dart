@@ -21,20 +21,13 @@ import 'notifiers/admin_notifier.dart';
 import 'notifiers/admin_state.dart';
 import 'widgets/admin_phone_frame.dart';
 import 'widgets/cleaning_section.dart';
-import 'widgets/genres_section.dart';
 import 'widgets/overview_section.dart';
 import 'widgets/projects_section.dart';
 
 @Preview(name: 'Admin Dashboard', wrapper: previewWrapper)
 Widget adminDashboardPreview() => const AdminDashboardScreen();
 
-enum _Section { overview, projects, genres, cleaning }
-
-const _phoneSections = [
-  _Section.overview,
-  _Section.projects,
-  _Section.cleaning,
-];
+enum _Section { overview, projects, cleaning }
 
 class AdminDashboardScreen extends ConsumerStatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -133,7 +126,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         icon: LucideIcons.folderOpen,
         label: l10n.admin_projects,
       ),
-      _Section.genres: (icon: LucideIcons.bookOpen, label: l10n.admin_genres),
       _Section.cleaning: (
         icon: LucideIcons.sparkles,
         label: l10n.admin_cleaning,
@@ -142,7 +134,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
     final firstLoad = adminState.isLoading && adminState.stats == null;
     final body = switch (_selected) {
-      _Section.genres || _Section.cleaning when firstLoad => const Center(
+      _Section.cleaning when firstLoad => const Center(
         child: CircularProgressIndicator(),
       ),
       _Section.overview => Column(
@@ -166,10 +158,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         projects: adminState.projects,
         waiting: adminState.isLoading && adminState.projects.isEmpty,
       ),
-      _Section.genres => GenresSection(
-        genres: adminState.genres,
-        onRefresh: () => ref.read(adminNotifierProvider.notifier).fetchAll(),
-      ),
       _Section.cleaning => CleaningSection(
         recordings: adminState.cleaningQueue,
       ),
@@ -179,8 +167,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       return UpdatingLine(
         checking: adminState.isLoading && adminState.stats != null,
         child: AdminPhoneFrame(
-          tabs: [for (final s in _phoneSections) sections[s]!.label],
-          onTab: (i) => setState(() => _selected = _phoneSections[i]),
+          tabs: [for (final s in _Section.values) sections[s]!.label],
+          onTab: (i) => setState(() => _selected = _Section.values[i]),
           onRefresh: _refresh,
           child: body,
         ),
