@@ -487,7 +487,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     try {
       if (!await ref.read(webStorageProbeProvider)()) return false;
     } catch (e, st) {
-      _log.severe('[startWeb] browser storage refused the test file', e, st);
+      _log.warning('[startWeb] browser storage refused the test file', e, st);
       return false;
     }
     final free = await ref.read(webFreeBytesProvider)();

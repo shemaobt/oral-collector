@@ -332,7 +332,11 @@ const _cannotKeepBody =
 void _refusedStarts() {
   var recordersBuilt = 0;
 
-  Future<void> pumpStep(WidgetTester tester, RecordingState state) async {
+  Future<void> pumpStep(
+    WidgetTester tester,
+    RecordingState state, {
+    String language = 'en',
+  }) async {
     recordersBuilt = 0;
     await tester.pumpWidget(
       ProviderScope(
@@ -354,7 +358,7 @@ void _refusedStarts() {
           }),
         ],
         child: MaterialApp(
-          locale: const Locale('en'),
+          locale: Locale(language),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: Scaffold(
@@ -392,6 +396,26 @@ void _refusedStarts() {
     await tester.pumpAndSettle();
 
     await expectNoticeThenReady(tester);
+  });
+
+  testWidgets('says why in Portuguese', (tester) async {
+    await pumpStep(tester, const RecordingState(), language: 'pt');
+
+    await tester.tap(find.bySemanticsLabel('Iniciar gravação'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Este navegador não consegue guardar a gravação'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Saia da janela anônima, libere espaço no aparelho ou use outro '
+        'navegador.',
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('«Record again» says why and records nothing', (tester) async {
