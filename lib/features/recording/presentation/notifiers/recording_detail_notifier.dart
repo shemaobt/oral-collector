@@ -1001,22 +1001,43 @@ class RecordingDetailNotifier
     required Future<bool> Function() confirmForGood,
   }) async {
     var confirmed = false;
-    Future<bool> declined() async {
+    Future<bool> askedAndRefused() async {
       if (confirmed || !await replaceCannotBeUndone(recording.id)) return false;
       confirmed = await confirmForGood();
       return !confirmed;
     }
 
-    if (await declined()) return const AudioRefused(AudioRefusal.declined);
+    if (await askedAndRefused()) {
+      return const AudioRefused(AudioRefusal.declined);
+    }
     final picked = p.extension(fileName).replaceFirst('.', '').toLowerCase();
     if (picked != recording.format.toLowerCase()) {
       return const AudioRefused(AudioRefusal.otherFormat);
     }
     final seconds = await durationOf();
     if (seconds <= 0) return const AudioRefused(AudioRefusal.unreadable);
+    return _inAudioTurn(
+      () => _importAndSwap(
+        recording,
+        sourcePath: sourcePath,
+        fileName: fileName,
+        seconds: seconds,
+        askedAndRefused: askedAndRefused,
+      ),
+    );
+  }
+
+  Future<ReplaceAudioOutcome> _importAndSwap(
+    LocalRecordingEntity recording, {
+    required String sourcePath,
+    required String fileName,
+    required double seconds,
+    required Future<bool> Function() askedAndRefused,
+  }) async {
+    final row = await _localRepo.getRecordingById(recording.id);
+    if (row == null) return const AudioRefused(AudioRefusal.failed);
     final oldPath =
-        await resolveRecordingPath(recording.localFilePath) ??
-        recording.localFilePath;
+        await resolveRecordingPath(row.localFilePath) ?? row.localFilePath;
     try {
       final imported = await _fileImporter(
         sourcePath: sourcePath,
@@ -1028,12 +1049,12 @@ class RecordingDetailNotifier
       final replaced = AudioReplaced(
         recordingId: recording.id,
         oldPath: oldPath,
-        oldDurationSeconds: recording.durationSeconds,
-        oldSizeBytes: recording.fileSizeBytes,
+        oldDurationSeconds: row.durationSeconds,
+        oldSizeBytes: row.fileSizeBytes,
         newPath: imported.path,
         trashedPath: imported.trashedPath,
       );
-      if (imported.trashedPath == null && await declined()) {
+      if (imported.trashedPath == null && await askedAndRefused()) {
         await file_ops.deleteFile(imported.path);
         return const AudioRefused(AudioRefusal.declined);
       }
@@ -1055,9 +1076,22 @@ class RecordingDetailNotifier
     }
   }
 
-  Future<bool> undoReplaceAudio(AudioReplaced replaced) async {
+  Future<void> _audioTurn = Future.value();
+
+  Future<T> _inAudioTurn<T>(Future<T> Function() step) {
+    final run = _audioTurn.then((_) => step());
+    _audioTurn = run.then<void>((_) {}, onError: (Object _) {});
+    return run;
+  }
+
+  Future<bool> undoReplaceAudio(AudioReplaced replaced) =>
+      _inAudioTurn(() => _undoReplaceAudio(replaced));
+
+  Future<bool> _undoReplaceAudio(AudioReplaced replaced) async {
     final trashed = replaced.trashedPath;
     if (trashed == null) return false;
+    final row = await _localRepo.getRecordingById(replaced.recordingId);
+    if (row?.localFilePath != replaced.newPath) return false;
     if (!await RecordingTrash.giveBackFile(trashed, to: replaced.oldPath)) {
       return false;
     }

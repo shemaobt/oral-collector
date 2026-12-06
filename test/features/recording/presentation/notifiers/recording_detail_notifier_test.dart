@@ -38,6 +38,7 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/server_to_recording_entity.dart';
 import 'package:oral_collector/features/recording/data/services/audio_downloader.dart';
+import 'package:oral_collector/features/recording/data/services/recording_file_importer.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
@@ -418,6 +419,7 @@ void main() {
     String signedIn = 'u1',
     bool liveRow = false,
     SyncEngine? engine,
+    RecordingFileImporter? importer,
   }) {
     final container = ProviderContainer(
       overrides: [
@@ -448,6 +450,8 @@ void main() {
         recordingsListNotifierProvider.overrideWith(
           () => _FakeListNotifier(listSpy ?? _ListSpy()),
         ),
+        if (importer != null)
+          recordingFileImporterProvider.overrideWithValue(importer),
         if (cacheDownloader != null)
           audioCacheDownloaderProvider.overrideWithValue(cacheDownloader.call),
         if (exportDownloader != null)
@@ -1906,6 +1910,80 @@ void main() {
       ]);
     });
 
+    test('«Desfazer» of the last replace while the next one reads its file '
+        'leaves the old audio undoable', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+      final first = await replace(c, recording) as AudioReplaced;
+      final afterFirst = localRecordingToEntity(
+        (await repo.getRecordingById(recordingId))!,
+      );
+
+      final second = await notifierOf(c).replaceAudio(
+        afterFirst,
+        sourcePath: pickedPath,
+        fileName: 'picked.m4a',
+        durationOf: () async {
+          expect(await notifierOf(c).undoReplaceAudio(first), isTrue);
+          return 50.0;
+        },
+        confirmForGood: () async => fail('asked about a replace'),
+      );
+
+      final undoable = second as AudioReplaced;
+      expect(undoable.oldPath, oldPath);
+      expect(File(undoable.trashedPath!).readAsBytesSync(), [1, 2, 3]);
+    });
+
+    test('«Desfazer» of the last replace while the next one copies its file '
+        'waits for it, and then changes nothing', () async {
+      final recording = await seed(localFilePath: oldPath);
+      late Future<bool> undone;
+      late AudioReplaced first;
+      late ProviderContainer c;
+      var copies = 0;
+      c = makeContainer(
+        importer:
+            ({
+              required sourcePath,
+              required fileName,
+              required oldPath,
+              required recordingId,
+              required format,
+            }) {
+              if (++copies == 2) undone = notifierOf(c).undoReplaceAudio(first);
+              return importRecordingFile(
+                sourcePath: sourcePath,
+                fileName: fileName,
+                oldPath: oldPath,
+                recordingId: recordingId,
+                format: format,
+              );
+            },
+      );
+      first = await replace(c, recording) as AudioReplaced;
+      final second = await replace(c, recording) as AudioReplaced;
+
+      expect(await undone, isFalse);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(row.localFilePath, second.newPath);
+      expect(File(first.trashedPath!).readAsBytesSync(), [1, 2, 3]);
+    });
+
+    test(
+      '«Desfazer» of an earlier replace after a later one changes nothing',
+      () async {
+        final recording = await seed(localFilePath: oldPath);
+        final c = makeContainer();
+        final first = await replace(c, recording) as AudioReplaced;
+        final second = await replace(c, recording) as AudioReplaced;
+
+        expect(await notifierOf(c).undoReplaceAudio(first), isFalse);
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect(row.localFilePath, second.newPath);
+      },
+    );
+
     test('undone, the row points again to the old audio and the new one is '
         'gone', () async {
       final recording = await seed(localFilePath: oldPath);
@@ -2197,6 +2275,58 @@ void main() {
       expect(
         (await repo.getRecordingById(recordingId))!.localFilePath,
         oldPath,
+      );
+      expect(Directory('${docs.path}/recordings').listSync(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('u1'), isEmpty);
+    });
+
+    test('a recording sent and cleared while the new file is copied asks '
+        'before it is replaced', () async {
+      final recording = await seed(
+        uploadStatus: 'uploading',
+        serverId: 'srv-1',
+        localFilePath: oldPath,
+      );
+      final c = makeContainer(
+        importer:
+            ({
+              required sourcePath,
+              required fileName,
+              required oldPath,
+              required recordingId,
+              required format,
+            }) async {
+              await repo.updateRecording(
+                recordingId,
+                const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
+              );
+              File(oldPath!).deleteSync();
+              return importRecordingFile(
+                sourcePath: sourcePath,
+                fileName: fileName,
+                oldPath: oldPath,
+                recordingId: recordingId,
+                format: format,
+              );
+            },
+      );
+      c.listen(recordingDetailProvider(recordingId), (_, _) {});
+      var asked = 0;
+
+      final outcome = await notifierOf(c).replaceAudio(
+        recording,
+        sourcePath: pickedPath,
+        fileName: 'picked.m4a',
+        durationOf: () async => 42.0,
+        confirmForGood: () async {
+          asked++;
+          return false;
+        },
+      );
+
+      expect(
+        (asked, (outcome as AudioRefused).reason),
+        (1, AudioRefusal.declined),
       );
       expect(Directory('${docs.path}/recordings').listSync(), isEmpty);
     });
