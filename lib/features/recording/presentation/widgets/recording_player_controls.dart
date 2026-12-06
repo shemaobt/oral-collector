@@ -66,12 +66,12 @@ class PlayPauseDisc extends StatelessWidget {
   const PlayPauseDisc({
     super.key,
     required this.player,
-    required this.onTap,
+    this.onTap,
     this.tone = RoundButtonTone.action,
   });
 
   final AudioPlayer player;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final RoundButtonTone tone;
 
   @override

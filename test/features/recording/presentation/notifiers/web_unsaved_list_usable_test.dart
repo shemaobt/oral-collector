@@ -48,6 +48,7 @@ import 'package:oral_collector/features/recording/presentation/widgets/para_salv
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -190,6 +191,11 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         recordingSessionRepositoryProvider.overrideWithValue(sessions),
         audioPlayerFactoryProvider.overrideWithValue(_SilentPlayer.new),
+        readFileBytesProvider.overrideWithValue(
+          (key) async => File(key).existsSync()
+              ? File(key).readAsBytesSync()
+              : Uint8List(0),
+        ),
         playableUrlProvider.overrideWithValue((bytes, type) {
           playable.add((bytes, type));
           return 'blob:${playable.length}';
@@ -476,13 +482,14 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> open(WidgetTester tester) async {
+    Future<void> open(WidgetTester tester, {bool oneLost = false}) async {
       await tester.runAsync(() async {
         container = makeContainer(isWeb: true);
-        await captureAndAbandon(container);
+        final first = await captureAndAbandon(container);
         await Future<void>.delayed(const Duration(milliseconds: 5));
         await captureAndAbandon(container);
         expect(await nextLaunch(container), hasLength(2));
+        if (oneLost) await file_ops.deleteFile(first);
       });
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1;
@@ -553,6 +560,22 @@ void main() {
       expect(playable.map((made) => made.$2), ['audio/webm', 'audio/webm']);
       expect(playable.map((made) => made.$1), everyElement(audioBytes()));
       expect(_playedUrls, unorderedEquals(['blob:1', 'blob:2']));
+    });
+
+    testWidgets('a row whose audio is gone says so and offers no play', (
+      tester,
+    ) async {
+      await open(tester, oneLost: true);
+
+      final lost = find.ancestor(
+        of: find.text('Arquivo de áudio não encontrado'),
+        matching: find.byType(ParaSalvarRow),
+      );
+      expect(lost, findsOneWidget);
+      final disc = tester.widget<RoundButton>(
+        find.descendant(of: lost, matching: find.byType(RoundButton)),
+      );
+      expect(disc.onPressed, isNull);
     });
 
     testWidgets('«Descartar» e «Desfazer» dentro de 6 s: ela volta, com o '
