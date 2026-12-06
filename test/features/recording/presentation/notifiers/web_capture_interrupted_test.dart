@@ -46,8 +46,10 @@ void main() {
   // Desde o ENG-519 a captura no navegador abre uma linha de sessão, então
   // estes casos passam pelo banco. Em memória, como os do aparelho.
   late AppDatabase db;
+  late bool appleBrowser;
 
   setUp(() {
+    appleBrowser = false;
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     recorder = _MockAudioRecorder();
@@ -68,12 +70,16 @@ void main() {
     when(
       () => recorder.isEncoderSupported(AudioEncoder.opus),
     ).thenAnswer((_) async => true);
+    when(
+      () => recorder.isEncoderSupported(AudioEncoder.aacLc),
+    ).thenAnswer((_) async => true);
 
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         signedInAs('user-a'),
         isWebPlatformProvider.overrideWithValue(true),
+        isAppleBrowserProvider.overrideWith((_) => appleBrowser),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
       ],
@@ -252,6 +258,17 @@ void main() {
             'the notice still closes after «Desfazer»; that must not '
             'take the audio the form now plays',
       );
+    });
+
+    test('«Desfazer» gives a Safari recording back as m4a', () async {
+      appleBrowser = true;
+      final (:sessionId, :key) = await discard();
+
+      final back = (await notifier().giveBackDiscarded(sessionId)).form;
+
+      expect(back?.filePath, key);
+      expect(key, endsWith('.m4a'));
+      expect(back?.format, 'm4a');
     });
 
     test('with no «Desfazer», the audio leaves the browser once the notice '
