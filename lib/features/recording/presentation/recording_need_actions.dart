@@ -9,12 +9,17 @@ import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
+import '../../storyteller/domain/entities/storyteller.dart';
+import '../../storyteller/presentation/widgets/storyteller_picker.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/pending_metadata_field.dart';
+import '../domain/entities/review_pendency.dart';
 import '../domain/recording_row_state.dart';
 import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
+import 'notifiers/storyteller_names_provider.dart';
+import 'widgets/complete_ficha_steps.dart';
 import 'widgets/edit_recording_details_sheet.dart';
 
 /// The edit is on this device and the metadata outbox will resend it on
@@ -183,3 +188,92 @@ Future<void> runNeedAction(
     recording,
   ),
 };
+
+Future<void> _changeStoryteller(
+  BuildContext context,
+  WidgetRef ref,
+  LocalRecordingEntity recording,
+  Storyteller? storyteller,
+) async {
+  final result = await ref
+      .read(recordingDetailProvider(recording.id).notifier)
+      .setStoryteller(recording, storyteller);
+  if (!context.mounted) return;
+  final l10n = AppLocalizations.of(context);
+  switch (result) {
+    case RecordingMutationResult.forbidden:
+      showQuickNotice(
+        context,
+        l10n.recording_updateNoPermission,
+        tone: QuickNoticeTone.failed,
+      );
+    case RecordingMutationResult.savedLocallyOnly:
+      showSavedOnDeviceOnly(context);
+    case RecordingMutationResult.failed ||
+        RecordingMutationResult.titleConflict:
+      showQuickNotice(
+        context,
+        l10n.recording_updateFailed,
+        tone: QuickNoticeTone.failed,
+      );
+    case RecordingMutationResult.success:
+      break;
+  }
+}
+
+Future<void> _pickStoryteller(
+  BuildContext context,
+  WidgetRef ref,
+  LocalRecordingEntity recording,
+) async {
+  final picked = await showStorytellerPickerSheet(
+    context,
+    projectId: recording.projectId,
+    showAddNew: true,
+    chosenId: recording.storytellerId,
+  );
+  if (picked == null || !context.mounted) return;
+  await _changeStoryteller(context, ref, recording, picked);
+}
+
+Future<void> completeFicha(
+  BuildContext context,
+  WidgetRef ref,
+  LocalRecordingEntity recording,
+) async {
+  final provider = recordingDetailProvider(recording.id);
+  final missing = whatIsMissing(recording);
+  if (missing.contains(MissingDetail.genre) ||
+      missing.contains(MissingDetail.register)) {
+    final saves = <Future<RecordingMutationResult>>[];
+    await showCompleteFichaSteps(
+      context,
+      recording: recording,
+      storyteller: storytellerNameOf(
+        recording,
+        resolved: ref.read(provider).resolvedStoryteller,
+        names: ref.read(storytellerNamesProvider).valueOrNull,
+      ),
+      onAnswer: (answer) {
+        final save = switch (ref.read(provider).recording) {
+          final now? => ref.read(provider.notifier).classify(now, answer),
+          null => Future.value(RecordingMutationResult.failed),
+        };
+        saves.add(save);
+        return save;
+      },
+    );
+    final outcomes = await Future.wait(saves);
+    if (outcomes.contains(RecordingMutationResult.savedLocallyOnly) &&
+        context.mounted) {
+      showSavedOnDeviceOnly(context);
+    }
+    return;
+  }
+  if (missing.contains(MissingDetail.storyteller)) {
+    return _pickStoryteller(context, ref, recording);
+  }
+  if (missing.contains(MissingDetail.description)) {
+    return openEditDetails(context, ref, recording);
+  }
+}
