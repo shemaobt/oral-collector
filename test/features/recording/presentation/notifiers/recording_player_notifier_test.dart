@@ -246,6 +246,26 @@ void main() {
     }
   });
 
+  test('a stored key with no bytes left reports the file not found', () async {
+    final mockPlayer = _MockAudioPlayer();
+    _stubBasicPlayerStubs(mockPlayer);
+    final container = ProviderContainer(
+      overrides: [
+        audioPlayerFactoryProvider.overrideWithValue(() => mockPlayer),
+        readFileBytesProvider.overrideWithValue((_) async => Uint8List(0)),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(recordingPlayerProvider(_recordingId).notifier)
+        .loadStored('web_record_1.m4a');
+
+    final state = container.read(recordingPlayerProvider(_recordingId));
+    expect(state.isLoading, isFalse);
+    expect(state.errorKind, RecordingPlayerError.fileNotFound);
+  });
+
   group('RecordingPlayerNotifier.togglePlay', () {
     test('calls play when player reports not playing', () async {
       final mockPlayer = _MockAudioPlayer();

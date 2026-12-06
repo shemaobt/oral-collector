@@ -147,7 +147,15 @@ class RecordingPlayerNotifier
 
   Future<void> loadStored(String key) async {
     final bytes = await ref.read(readFileBytesProvider)(key);
-    if (_disposed || bytes.isEmpty) return;
+    if (_disposed) return;
+    if (bytes.isEmpty) {
+      state = const RecordingPlayerState(
+        isLoading: false,
+        hasAudio: false,
+        errorKind: RecordingPlayerError.fileNotFound,
+      );
+      return;
+    }
     final url = ref.read(playableUrlProvider)(
       bytes,
       audioMimeTypeOf(audioFormatOfKey(key)),
