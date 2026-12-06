@@ -22,7 +22,6 @@ import '../../features/recording/presentation/notifiers/interrupted_sessions_not
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_state.dart';
 import '../../features/recording/presentation/parts_screen.dart';
-import '../../features/recording/presentation/quick_recording_screen.dart';
 import '../../features/recording/presentation/recording_detail_screen.dart';
 import '../../features/recording/presentation/recording_flow_screen.dart';
 import '../../features/recording/presentation/recordings_list_screen.dart';
@@ -147,19 +146,9 @@ List<RouteBase> _routesFor(
       builder: (context, state) => const MicrophoneBlockedScreen(),
     ),
     GoRoute(
-      path: '/quick-record',
+      path: '/record',
       redirect: _requireActiveProject(ref),
-      builder: (context, state) => const QuickRecordingScreen(),
-    ),
-    GoRoute(
-      path: '/record-flow',
-      redirect: _requireActiveProject(ref),
-      builder: (context, state) {
-        final extra = state.extra;
-        return RecordingFlowScreen(
-          stopped: extra is RecordingResult ? extra : null,
-        );
-      },
+      builder: (context, state) => _recordingScreen(state),
     ),
     GoRoute(
       path: '/recording/:id',
@@ -284,27 +273,21 @@ List<RouteBase> _homeRoutes({required bool isWeb}) => [
   ],
 ];
 
+Widget _recordingScreen(GoRouterState state) {
+  final extra = state.extra;
+  return RecordingFlowScreen(stopped: extra is RecordingResult ? extra : null);
+}
+
 List<RouteBase> _recordRoutes(Ref ref, {required bool isWeb}) => [
-  GoRoute(
-    path: '/record',
-    redirect: (context, state) =>
-        ref.read(recordingSessionNotifierProvider).isInProgress
-        ? null
-        : _requireActiveProject(ref)(context, state),
-    builder: (context, state) {
-      final extra = state.extra;
-      return _freshOnEveryEntry(
-        state,
-        RecordingFlowScreen(stopped: extra is RecordingResult ? extra : null),
-      );
-    },
-  ),
   if (isWeb)
     GoRoute(
-      path: '/quick-record',
-      redirect: _requireActiveProject(ref),
+      path: '/record',
+      redirect: (context, state) =>
+          ref.read(recordingSessionNotifierProvider).isInProgress
+          ? null
+          : _requireActiveProject(ref)(context, state),
       builder: (context, state) =>
-          _freshOnEveryEntry(state, const QuickRecordingScreen()),
+          _freshOnEveryEntry(state, _recordingScreen(state)),
     ),
   GoRoute(
     path: '/recovery-confirm',

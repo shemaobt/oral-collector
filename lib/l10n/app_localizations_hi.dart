@@ -603,9 +603,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_selectGenre => 'विधा चुनें';
 
   @override
-  String get recording_selectRegister => 'भाषा शैली चुनें';
-
-  @override
   String get recording_selectRegisterSubtitle => 'बोलने की शैली चुनें';
 
   @override
@@ -622,10 +619,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'कोई उपश्रेणी उपलब्ध नहीं';
-
-  @override
-  String get recording_registerDescription =>
-      'वह भाषा शैली चुनें जो इस रिकॉर्डिंग के लहज़े और औपचारिकता का सबसे अच्छा वर्णन करती है।';
 
   @override
   String get recording_titleHint => 'रिकॉर्डिंग का शीर्षक';
@@ -890,6 +883,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_replaceAudio => 'ऑडियो बदलें';
+
+  @override
+  String get recording_menuDownloadAudio => 'ऑडियो डाउनलोड करें';
+
+  @override
+  String get recording_menuReplaceAudio => 'ऑडियो बदलें';
+
+  @override
+  String get recording_menuMarkCleaning => 'सफ़ाई के लिए चिह्नित करें';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'सफ़ाई का चिह्न हटाएँ';
+
+  @override
+  String get recording_downloadingAudio => 'ऑडियो डाउनलोड हो रहा है';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'ऑडियो डाउनलोड करने के लिए इंटरनेट चाहिए।';
+
+  @override
+  String get recording_markedForCleaning => 'सफ़ाई के लिए चिह्नित';
 
   @override
   String get recording_replaceTitle => 'ऑडियो बदलें?';
@@ -1529,11 +1544,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_accessFailed => 'चयनित फ़ाइल तक पहुँच नहीं हो सकी';
 
   @override
-  String import_saveError(String error) {
-    return 'फ़ाइल सहेजने में त्रुटि: $error';
-  }
-
-  @override
   String get import_unknownFile => 'अज्ञात फ़ाइल';
 
   @override
@@ -1766,6 +1776,34 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'सभी के लिए वही शैली और कथावाचक';
+
+  @override
+  String get sendState_queued => 'कतार में';
+
+  @override
+  String get import_keepTabOpen => 'भेजते समय टैब बंद न करें।';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो भेजे गए',
+      one: '1 ऑडियो भेजा गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'देखें';
+
+  @override
+  String get sendState_notSent => 'नहीं भेजा गया';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name नहीं भेजा गया।';
+  }
 
   @override
   String get moveCategory_title => 'श्रेणी बदलें';
@@ -2085,10 +2123,49 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_projectCreated => 'बनाया गया';
 
   @override
-  String get admin_noProjects => 'कोई प्रोजेक्ट नहीं मिला';
+  String get admin_noProjects => 'अभी कोई प्रोजेक्ट नहीं है।';
 
   @override
   String get admin_unknownLanguage => 'अज्ञात भाषा';
+
+  @override
+  String get admin_allProjects => 'सभी प्रोजेक्ट';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रोजेक्ट',
+      one: '1 प्रोजेक्ट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सदस्य',
+      one: '1 सदस्य',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग',
+      one: '1 रिकॉर्डिंग',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'कोई रिकॉर्डिंग नहीं';
 
   @override
   String get admin_genresAndSubcategories => 'विधाएँ और उपश्रेणियाँ';
@@ -2640,9 +2717,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_pause => 'रोकें';
-
-  @override
-  String get quickRecord_title => 'त्वरित रिकॉर्ड';
 
   @override
   String get quickRecord_subtitle => 'बाद में वर्गीकृत करें';

@@ -603,9 +603,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_selectGenre => 'اختيار النوع';
 
   @override
-  String get recording_selectRegister => 'اختيار السجل';
-
-  @override
   String get recording_selectRegisterSubtitle => 'اختر سجل الكلام';
 
   @override
@@ -622,10 +619,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'لا توجد فئات فرعية متاحة';
-
-  @override
-  String get recording_registerDescription =>
-      'اختر سجل الكلام الذي يصف أفضل نبرة وشكلية هذا التسجيل.';
 
   @override
   String get recording_titleHint => 'عنوان التسجيل';
@@ -882,6 +875,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_replaceAudio => 'استبدال الصوت';
+
+  @override
+  String get recording_menuDownloadAudio => 'تنزيل الصوت';
+
+  @override
+  String get recording_menuReplaceAudio => 'استبدال الصوت';
+
+  @override
+  String get recording_menuMarkCleaning => 'وضع علامة للتنظيف';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'إزالة علامة التنظيف';
+
+  @override
+  String get recording_downloadingAudio => 'جارٍ تنزيل الصوت';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'تحتاج إلى الإنترنت لتنزيل الصوت.';
+
+  @override
+  String get recording_markedForCleaning => 'تم وضع علامة للتنظيف';
 
   @override
   String get recording_replaceTitle => 'استبدال الصوت؟';
@@ -1550,11 +1565,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_accessFailed => 'تعذر الوصول إلى الملف المحدد';
 
   @override
-  String import_saveError(String error) {
-    return 'خطأ في حفظ الملف: $error';
-  }
-
-  @override
   String get import_unknownFile => 'ملف غير معروف';
 
   @override
@@ -1809,6 +1819,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'نفس النوع والراوي للجميع';
+
+  @override
+  String get sendState_queued => 'في الانتظار';
+
+  @override
+  String get import_keepTabOpen => 'لا تغلق علامة التبويب أثناء الإرسال.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم إرسال $count مقطع صوتي',
+      many: 'تم إرسال $count مقطعًا صوتيًا',
+      few: 'تم إرسال $count مقاطع صوتية',
+      two: 'تم إرسال مقطعين صوتيين',
+      one: 'تم إرسال مقطع صوتي واحد',
+      zero: 'لم يُرسل أي مقطع صوتي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'عرض';
+
+  @override
+  String get sendState_notSent => 'لم يُرسل';
+
+  @override
+  String import_notSentName(String name) {
+    return 'لم يُرسل $name.';
+  }
 
   @override
   String get moveCategory_title => 'نقل الفئة';
@@ -2144,10 +2186,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_projectCreated => 'تاريخ الإنشاء';
 
   @override
-  String get admin_noProjects => 'لم يتم العثور على مشاريع';
+  String get admin_noProjects => 'لا توجد مشاريع بعد.';
 
   @override
   String get admin_unknownLanguage => 'لغة غير معروفة';
+
+  @override
+  String get admin_allProjects => 'كل المشاريع';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مشروع',
+      many: '$count مشروعًا',
+      few: '$count مشاريع',
+      two: 'مشروعان',
+      one: 'مشروع واحد',
+      zero: 'لا مشاريع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضو',
+      many: '$count عضوًا',
+      few: '$count أعضاء',
+      two: 'عضوان',
+      one: 'عضو واحد',
+      zero: 'لا أعضاء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تسجيل',
+      many: '$count تسجيلًا',
+      few: '$count تسجيلات',
+      two: 'تسجيلان',
+      one: 'تسجيل واحد',
+      zero: 'لا تسجيلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'لا تسجيلات';
 
   @override
   String get admin_genresAndSubcategories => 'الأنواع والفئات الفرعية';
@@ -2692,9 +2785,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_pause => 'إيقاف مؤقت';
-
-  @override
-  String get quickRecord_title => 'تسجيل سريع';
 
   @override
   String get quickRecord_subtitle => 'تصنيف لاحقاً';

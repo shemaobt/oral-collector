@@ -32,6 +32,7 @@ import 'package:oral_collector/features/recording/presentation/recordings_list_s
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_row.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
@@ -427,6 +428,17 @@ void main() {
 
     expect(addressOf(app), '/home');
   });
+
+  for (final gone in ['/quick-record', '/record-flow?genreId=g1']) {
+    testWidgets('$gone is an unknown address and records nothing', (
+      tester,
+    ) async {
+      await _pumpWeb(tester, at: gone);
+
+      expect(find.text('Page Not Found'), findsOneWidget);
+      expect(find.byType(RecordingStep), findsNothing);
+    });
+  }
 
   testWidgets('the project page by its address goes back to Home', (
     tester,

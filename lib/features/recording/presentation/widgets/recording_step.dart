@@ -179,7 +179,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         if (onWeb) {
           router.go('/record', extra: result);
         } else {
-          unawaited(router.push('/record-flow', extra: result));
+          unawaited(router.push('/record', extra: result));
         }
         return true;
       }

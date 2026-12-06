@@ -600,9 +600,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_selectGenre => 'Pilih Genre';
 
   @override
-  String get recording_selectRegister => 'Pilih Register';
-
-  @override
   String get recording_selectRegisterSubtitle => 'Pilih register bicara';
 
   @override
@@ -619,10 +616,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'Tidak ada subkategori tersedia';
-
-  @override
-  String get recording_registerDescription =>
-      'Pilih register bicara yang paling menggambarkan nada dan formalitas rekaman ini.';
 
   @override
   String get recording_titleHint => 'Judul rekaman';
@@ -883,6 +876,28 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_replaceAudio => 'Ganti audio';
+
+  @override
+  String get recording_menuDownloadAudio => 'Unduh audio';
+
+  @override
+  String get recording_menuReplaceAudio => 'Ganti audio';
+
+  @override
+  String get recording_menuMarkCleaning => 'Tandai untuk dibersihkan';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'Hapus tanda pembersihan';
+
+  @override
+  String get recording_downloadingAudio => 'Mengunduh audio';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'Perlu internet untuk mengunduh audio.';
+
+  @override
+  String get recording_markedForCleaning => 'Ditandai untuk dibersihkan';
 
   @override
   String get recording_replaceTitle => 'Ganti audio?';
@@ -1511,11 +1526,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_accessFailed => 'Tidak dapat mengakses file yang dipilih';
 
   @override
-  String import_saveError(String error) {
-    return 'Kesalahan menyimpan file: $error';
-  }
-
-  @override
   String get import_unknownFile => 'File tidak dikenal';
 
   @override
@@ -1748,6 +1758,34 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Genre dan pencerita yang sama untuk semua';
+
+  @override
+  String get sendState_queued => 'Dalam antrean';
+
+  @override
+  String get import_keepTabOpen => 'Jangan tutup tab selama mengirim.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audio terkirim',
+      one: '1 audio terkirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Lihat';
+
+  @override
+  String get sendState_notSent => 'Tidak terkirim';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name tidak terkirim.';
+  }
 
   @override
   String get moveCategory_title => 'Pindah Kategori';
@@ -2064,10 +2102,46 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_projectCreated => 'Dibuat';
 
   @override
-  String get admin_noProjects => 'Tidak ada proyek ditemukan';
+  String get admin_noProjects => 'Belum ada proyek.';
 
   @override
   String get admin_unknownLanguage => 'Bahasa tidak dikenal';
+
+  @override
+  String get admin_allProjects => 'Semua proyek';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count proyek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anggota',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'tidak ada rekaman';
 
   @override
   String get admin_genresAndSubcategories => 'Genre & Subkategori';
@@ -2628,9 +2702,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_pause => 'Jeda';
-
-  @override
-  String get quickRecord_title => 'Rekam Cepat';
 
   @override
   String get quickRecord_subtitle => 'Klasifikasi nanti';

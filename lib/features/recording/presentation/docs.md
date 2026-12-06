@@ -5,7 +5,7 @@ Path: @/lib/features/recording/presentation
 ### Overview
 
 - Holds the user-facing screens for the recording feature: the recordings
-  list, the detail screen, the recording flow / quick recording, the trim
+  list, the detail screen, the recording flow, the trim
   editor, the file import flow, and the supporting notifiers and widgets.
 - The detail screen is the central hub for editing a recording's metadata.
   As of ENG-194 it is a thin consumer: its load orchestration and mutations live
@@ -113,7 +113,9 @@ Path: @/lib/features/recording/presentation
 - What stays in the widget: the dialogs / bottom sheets, the snackbar mapping,
   the `file_picker` invocation, the share/export UI (`AudioExporter`),
   `_probeDuration` (it spins up a real `AudioPlayer` to read the picked file's
-  duration), and `_ensureLocalFile`. `_ensureLocalFile` is now only the
+  duration), and `_ensureLocalFile`. «Baixar o áudio» asks nothing: it says
+  «Baixando o áudio», or, offline with no audio on the phone, that it needs
+  internet. `_ensureLocalFile`, used by cutting only, is the
   **confirmation-dialog + progress-spinner shell**: it asks the user
   (`recording_downloadAudio`), shows a blocking spinner, and delegates the
   actual GCS download + cache write to `_notifier.downloadAndCache` — the
@@ -208,8 +210,19 @@ Path: @/lib/features/recording/presentation
   windows of `web_import_choice_windows.dart`, each optional: «Escolher
   depois» clears the choice, closing keeps it. «Mesmo gênero e narrador para
   todos» sets genre, subcategory and storyteller on every file not yet sent,
-  and only once both windows are answered. After a failed send, the fields of a
-  file already sent stay off. With no storyteller to list, «Quem
+  and only once both windows are answered. While sending, and once every file
+  is sent, `web_import_sending.dart` takes the list's place: one row per file
+  reading sent, sending with the current file's percent, or queued. The
+  screen stays after sending, with «N áudios enviados» and «Ver». A failed
+  send names the file («… não foi enviado.») with «Tentar de novo», which
+  checks the list again and sends only the files not yet up. A file keeps
+  one recording instant from the moment it enters the list, so a retry after
+  the server made its recording takes that recording back instead of a 409; the list comes
+  back with each file's state, and a file already sent can be neither changed
+  nor taken out. The list title, the summary and the send button count only
+  the files not yet up, and the summary is gone once none is left. The failure and sent notices share a key, so a later
+  success replaces the failure. A screen left with a file not sent says so
+  again, with no «Tentar de novo», since the files went with the screen. With no storyteller to list, «Quem
   contou?» says that it is offline, or that the load failed and offers a retry.
   On the phone it saves at once with no ficha (genre and subcategory
   `unclassified`, no description), so the sync's `failed_description`
@@ -259,9 +272,10 @@ Path: @/lib/features/recording/presentation
   is the one screen where the description gate can reject several items at
   once, hence the per-entry inline error rather than a single banner.
 - The `_canEditRecording` getter on the detail screen is the single
-  client-side authorization chokepoint for the recording. It gates the
-  "⋮" popup menu (split/trim, export, replace, move, classify, cleaning
-  flag, delete), switches off the two buttons under the player
+  client-side authorization chokepoint for the recording. The "⋮" menu
+  is shown to everyone: whoever may edit finds Classificar, Baixar o áudio,
+  Trocar o áudio (not on the web), Marcar/Desmarcar limpeza and Excluir,
+  anyone else Baixar o áudio only. It also switches off the two buttons under the player
   (`RecordingEditButtons`, shown to everyone) and is passed as `canEdit:`
   to `RecordingNeedsBlock`, which switches off its editing buttons when it
   is false. The getter is now a thin delegate to the pure policy
@@ -621,7 +635,7 @@ Path: @/lib/features/recording/presentation
   it used to return `SaveTitleResult.saved` when offline with a `serverId`,
   where `saveRecordingDescription` already returned `savedLocallyOnly` in the
   identical situation.
-- **The "download for edit" UX dialog gating.** `_ensureLocalFile` first
+- **The "download for edit" UX dialog gating.** Before cutting, `_ensureLocalFile` first
   asks the user for confirmation (`recording_downloadAudio`) before
   pulling the bytes. If the user cancels, no write happens; if the
   download fails, the dialog dismisses and a localized error snackbar is
@@ -694,7 +708,7 @@ Path: @/lib/features/recording/presentation
   load also leaves `recording` null, the screen's `build` checks the
   error state **before** the not-found state, so a real error is shown
   instead of a misleading "not found" screen.
-- **Quick Recording is resilient to large system fonts via responsive
+- **Recording is resilient to large system fonts via responsive
   layout (ENG-171).** The recording-flow "ready" state (in
   [./widgets/recording_step.dart](widgets/recording_step.dart)) reflows under a
   large OS `textScaler` rather than clamping it down — see

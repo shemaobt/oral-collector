@@ -611,9 +611,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_selectGenre => 'Select Genre';
 
   @override
-  String get recording_selectRegister => 'Select Register';
-
-  @override
   String get recording_selectRegisterSubtitle => 'Choose the speech register';
 
   @override
@@ -630,10 +627,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'No subcategories available';
-
-  @override
-  String get recording_registerDescription =>
-      'Choose the speech register that best describes the tone and formality of this recording.';
 
   @override
   String get recording_titleHint => 'Recording title';
@@ -895,6 +888,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_replaceAudio => 'Replace audio';
+
+  @override
+  String get recording_menuDownloadAudio => 'Download audio';
+
+  @override
+  String get recording_menuReplaceAudio => 'Replace audio';
+
+  @override
+  String get recording_menuMarkCleaning => 'Mark for cleaning';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'Unmark cleaning';
+
+  @override
+  String get recording_downloadingAudio => 'Downloading audio';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'You need internet to download the audio.';
+
+  @override
+  String get recording_markedForCleaning => 'Marked for cleaning';
 
   @override
   String get recording_replaceTitle => 'Replace audio?';
@@ -1529,11 +1544,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_accessFailed => 'Could not access selected file';
 
   @override
-  String import_saveError(String error) {
-    return 'Error saving file: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Unknown file';
 
   @override
@@ -1765,6 +1775,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Same genre and storyteller for all';
+
+  @override
+  String get sendState_queued => 'Queued';
+
+  @override
+  String get import_keepTabOpen => 'Don\'t close the tab while sending.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios sent',
+      one: '1 audio sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'View';
+
+  @override
+  String get sendState_notSent => 'Not sent';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name wasn\'t sent.';
+  }
 
   @override
   String get moveCategory_title => 'Move Category';
@@ -2083,10 +2121,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_projectCreated => 'Created';
 
   @override
-  String get admin_noProjects => 'No projects found';
+  String get admin_noProjects => 'No projects yet.';
 
   @override
   String get admin_unknownLanguage => 'Unknown language';
+
+  @override
+  String get admin_allProjects => 'All projects';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projects',
+      one: '1 project',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recordings',
+      one: '1 recording',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'no recordings';
 
   @override
   String get admin_genresAndSubcategories => 'Genres & Subcategories';
@@ -2644,9 +2721,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_pause => 'Pause';
-
-  @override
-  String get quickRecord_title => 'Quick Record';
 
   @override
   String get quickRecord_subtitle => 'Classify later';

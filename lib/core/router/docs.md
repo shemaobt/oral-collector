@@ -47,9 +47,9 @@ Path: @/lib/core/router
   use is out of reach, as in go_router's own container, and the arriving tab
   takes taps only once it starts to show. A tab tap is `goBranch`: it
   returns to the branch's last screen, or to its first when the tab is already
-  in use. On a device the Record tab is the exception: it pushes `/record-flow`
+  in use. On a device the Record tab is the exception: it pushes `/record`
   outside the shell; on the web it is `goBranch`, and the shell hides the bar
-  on `/record` and `/quick-record`, and while a `PinnedFoot` screen is shown.
+  on `/record`, and while a `PinnedFoot` screen is shown.
 - **A tab's screen outlives its visit, so it refreshes on return.** The shell
   counts the entries into each tab (`TabVisits`), whether by a tap or by a `go`
   that lands in another tab (a save goes to `/home`). Home, Recordings
@@ -60,7 +60,7 @@ Path: @/lib/core/router
   are keyed by that count and by their address, so every entry starts a fresh
   flow, as it did when every tab change built a new page.
 - Several routes gate on `projectNotifierProvider.activeProject` in their own
-  `redirect` (record flow, quick-record, recovery-confirm, import-file):
+  `redirect` (record, recovery-confirm, import-file):
   reading Riverpod state directly inside a `GoRoute.redirect`, rather than
   threading a guard widget, is how this router expresses "you need an active
   project to be here."
@@ -94,11 +94,8 @@ Path: @/lib/core/router
   `/import-file`, `/project/:id/settings`, the storyteller routes, and
   `/admin` are each declared under `if (!isWeb)` **outside** the
   shell, and again under `if (isWeb)` **inside** a branch, where `isWeb` is
-  `isWebPlatformProvider` (so a test can run the web table). (`/record-flow`
-  and the device's `/quick-record` are not one of these: `/record-flow` is the
-  device-only top-level twin of `/record`, and `/quick-record` is top-level on
-  a device and in the shell on the web — same screen, different path and
-  different Navigator, so grepping for the screen finds both.)
+  `isWebPlatformProvider` (so a test can run the web table). So is `/record`,
+  the only address that records.
   Only one branch compiles into the running app for a given platform — this
   is not dead code, it is two different Navigator placements for the same
   path, chosen by `kIsWeb` at route-table construction time:
@@ -120,11 +117,11 @@ Path: @/lib/core/router
   project's page and its storytellers open from Home's «Trocar projeto», so
   on the web they sit in Home's list. The project's page falls back to
   `/home`, its storytellers to the project's page.
-- Routes that need an active project (`/record`, `/record-flow`,
-  `/quick-record`, `/recovery-confirm`, and the device-side `/import-file`)
+- Routes that need an active project (`/record`, `/recovery-confirm`, and the
+  device-side `/import-file`)
   share `_requireActiveProject`: no active project, back to `/home`. The web
-  `/import-file` carries it too. `/record` lets a recording going on through
-  without one (ENG-3108).
+  `/import-file` carries it too. The web `/record` lets a recording in
+  progress through without one (ENG-3108).
 - **On the web a screen opens with `go`, so its address is its own.**
   `openScreen` (`go` on the web, `push` on a phone) and `popOrGo` (pop when
   something can, else `go` to the parent) live in `navigation.dart`; a back

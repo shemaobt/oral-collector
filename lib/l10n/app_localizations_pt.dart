@@ -615,9 +615,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_selectGenre => 'Selecionar Gênero';
 
   @override
-  String get recording_selectRegister => 'Selecionar Registro';
-
-  @override
   String get recording_selectRegisterSubtitle => 'Escolha o registro de fala';
 
   @override
@@ -634,10 +631,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'Nenhuma subcategoria disponível';
-
-  @override
-  String get recording_registerDescription =>
-      'Escolha o registro de fala que melhor descreve o tom e a formalidade desta gravação.';
 
   @override
   String get recording_titleHint => 'Título da gravação';
@@ -900,6 +893,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_replaceAudio => 'Substituir áudio';
+
+  @override
+  String get recording_menuDownloadAudio => 'Baixar o áudio';
+
+  @override
+  String get recording_menuReplaceAudio => 'Trocar o áudio';
+
+  @override
+  String get recording_menuMarkCleaning => 'Marcar para limpeza';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'Desmarcar limpeza';
+
+  @override
+  String get recording_downloadingAudio => 'Baixando o áudio';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'Precisa de internet para baixar o áudio.';
+
+  @override
+  String get recording_markedForCleaning => 'Marcada para limpeza';
 
   @override
   String get recording_replaceTitle => 'Substituir áudio?';
@@ -1538,11 +1553,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível acessar o arquivo selecionado';
 
   @override
-  String import_saveError(String error) {
-    return 'Erro ao salvar arquivo: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Arquivo desconhecido';
 
   @override
@@ -1774,6 +1784,34 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Mesmo gênero e narrador para todos';
+
+  @override
+  String get sendState_queued => 'Na fila';
+
+  @override
+  String get import_keepTabOpen => 'Não feche a aba enquanto envia.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count áudios enviados',
+      one: '1 áudio enviado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Ver';
+
+  @override
+  String get sendState_notSent => 'Não enviada';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name não foi enviado.';
+  }
 
   @override
   String get moveCategory_title => 'Mover Categoria';
@@ -2093,10 +2131,49 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_projectCreated => 'Criado em';
 
   @override
-  String get admin_noProjects => 'Nenhum projeto encontrado';
+  String get admin_noProjects => 'Ainda não há projetos.';
 
   @override
   String get admin_unknownLanguage => 'Idioma desconhecido';
+
+  @override
+  String get admin_allProjects => 'Todos os projetos';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projetos',
+      one: '1 projeto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count membros',
+      one: '1 membro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gravações',
+      one: '1 gravação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'nenhuma gravação';
 
   @override
   String get admin_genresAndSubcategories => 'Gêneros e Subcategorias';
@@ -2656,9 +2733,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_pause => 'Pausar';
-
-  @override
-  String get quickRecord_title => 'Gravação Rápida';
 
   @override
   String get quickRecord_subtitle => 'Classificar depois';

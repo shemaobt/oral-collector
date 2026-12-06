@@ -271,14 +271,12 @@
   "projectSettings_inviteSent": "Invite sent successfully",
   "projectSettings_noMembers": "No members yet",
   "recording_selectGenre": "Select Genre",
-  "recording_selectRegister": "Select Register",
   "recording_selectRegisterSubtitle": "Choose the speech register",
   "recording_recordingStep": "Recording",
   "recording_recordingStepSubtitle": "Capture your story",
   "recording_reviewStep": "Review Recording",
   "recording_reviewStepSubtitle": "Listen and save",
   "recording_noSubcategories": "No subcategories available",
-  "recording_registerDescription": "Choose the speech register that best describes the tone and formality of this recording.",
   "recording_titleHint": "Recording title",
   "recording_descriptionHint": "Describe this recording",
   "recording_descriptionTooShort": "Please describe this recording in at least {count} characters",
@@ -430,6 +428,13 @@
   "recording_exportAudio": "Export audio",
   "recording_exportShareFailed": "Failed to share audio file",
   "recording_replaceAudio": "Replace audio",
+  "recording_menuDownloadAudio": "Download audio",
+  "recording_menuReplaceAudio": "Replace audio",
+  "recording_menuMarkCleaning": "Mark for cleaning",
+  "recording_menuUnmarkCleaning": "Unmark cleaning",
+  "recording_downloadingAudio": "Downloading audio",
+  "recording_downloadNeedsInternet": "You need internet to download the audio.",
+  "recording_markedForCleaning": "Marked for cleaning",
   "recording_replaceTitle": "Replace audio?",
   "recording_replaceMessage": "The current audio will be moved to a 24-hour trash and swapped for the file you pick. Only audio files with the same format as the original can be used.",
   "recording_replaceReuploadNotice": "This recording has already been uploaded. The new file will overwrite it on the server.",
@@ -849,14 +854,6 @@
   "import_selectFile": "Select an audio file to import",
   "import_chooseFile": "Choose File",
   "import_accessFailed": "Could not access selected file",
-  "import_saveError": "Error saving file: {error}",
-  "@import_saveError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "import_unknownFile": "Unknown file",
   "import_importAndSave": "Import & Save",
   "import_setForAll": "Set for all files",
@@ -1033,6 +1030,26 @@
   "import_done": "Done",
   "import_withoutGenre": "Without a genre, the audio goes in as «Unclassified».",
   "import_sameForAll": "Same genre and storyteller for all",
+  "sendState_queued": "Queued",
+  "import_keepTabOpen": "Don't close the tab while sending.",
+  "import_sentCount": "{count, plural, =1{1 audio sent} other{{count} audios sent}}",
+  "@import_sentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_view": "View",
+  "sendState_notSent": "Not sent",
+  "import_notSentName": "{name} wasn't sent.",
+  "@import_notSentName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "moveCategory_title": "Move Category",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",
@@ -1203,8 +1220,16 @@
   "admin_projectRecordings": "Recordings",
   "admin_projectDuration": "Duration",
   "admin_projectCreated": "Created",
-  "admin_noProjects": "No projects found",
+  "admin_noProjects": "No projects yet.",
   "admin_unknownLanguage": "Unknown language",
+  "admin_allProjects": "All projects",
+  "admin_projectCount": "{count, plural, =1{1 project} other{{count} projects}}",
+  "@admin_projectCount": {"placeholders": {"count": {"type": "int"}}},
+  "admin_memberCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "@admin_memberCount": {"placeholders": {"count": {"type": "int"}}},
+  "admin_recordingCount": "{count, plural, =1{1 recording} other{{count} recordings}}",
+  "@admin_recordingCount": {"placeholders": {"count": {"type": "int"}}},
+  "admin_noRecordings": "no recordings",
   "admin_genresAndSubcategories": "Genres & Subcategories",
   "admin_addGenre": "Add Genre",
   "admin_noGenres": "No genres found",
@@ -1448,7 +1473,6 @@
   "recording_minimize": "Minimize",
   "recording_minimizeSpoken": "Minimize. The recording keeps going while you use the app",
   "recording_pause": "Pause",
-  "quickRecord_title": "Quick Record",
   "quickRecord_subtitle": "Classify later",
   "quickRecord_classifyLater": "Classify later",
   "classify_title": "Classify Recording",

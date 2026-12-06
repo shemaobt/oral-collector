@@ -229,7 +229,7 @@ Path: @/lib/features/recording/presentation/widgets
   finished audio, else the segments in order, as one source. «Continuar
   gravando» shows only where it can work: on a phone, on a recording that was
   interrupted, never on one with finished audio (kept by «Depois»). It
-  pushes `/record-flow`, like every other phone entry to the recording screen. «Descartar todas» asks first and deletes exactly the
+  pushes `/record`, like every other phone entry to the recording screen. «Descartar todas» asks first and deletes exactly the
   recordings the question counted.
 
 - **The resume banner's tests run on the live binding, and that is not a
@@ -344,7 +344,7 @@ Path: @/lib/features/recording/presentation/widgets
   the subscriptions is required to stop their `setState` callbacks from firing
   on an unmounted widget. (This widget owns a short-lived preview player only;
   the long-lived detail-screen player still lives in `RecordingPlayerNotifier`.)
-- **The Quick Recording "ready" state is responsive to system text scale,
+- **The recording "ready" state is responsive to system text scale,
   not text-clamped (ENG-171).** `recording_step.dart`'s not-recording layout
   must survive a large OS font (`MediaQuery` `textScaler`) without overflowing
   or hiding controls — a user-reported regression where the fixed-size,
