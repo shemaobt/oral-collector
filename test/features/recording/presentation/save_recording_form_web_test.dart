@@ -1503,6 +1503,23 @@ void main() {
       expect(await tester.runAsync(webSends), isEmpty);
     });
 
+    testWidgets(
+      '2 — a stopped send finished elsewhere while «Envio descartado» '
+      'shows is left on the server',
+      (tester) async {
+        await stopSend(tester);
+        await tester.runAsync(
+          () => server.local.deleteRecording(webShadowRecordingId('srv-1')),
+        );
+
+        await noticeGone(tester);
+        await settle(tester);
+
+        expect(server.rowsAtDelete, isEmpty);
+        expect(server.held, hasLength(1));
+      },
+    );
+
     testWidgets('2 — Descartar then Desfazer: the row and the audio stay and '
         'the form shows the stopped send again', (tester) async {
       final result = await stopSend(tester);
@@ -1535,6 +1552,37 @@ void main() {
       expect(await tester.runAsync(webSends), [result.filePath]);
       expect(server.held, hasLength(1));
       expect(unsaved(), contains('sess-1'));
+
+      final back = await tester.runAsync(
+        () => container
+            .read(interruptedSessionsNotifierProvider.notifier)
+            .save('sess-1'),
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            locale: const Locale('pt'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: Scaffold(
+              body: SaveRecordingForm(
+                target: back!,
+                onSaved: () {},
+                onLater: () {},
+                onDiscarded: () {},
+                onGivenBack: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await pumpUntil(
+        tester,
+        () => find.text('Precisa de você').evaluate().isNotEmpty,
+      );
+      expect(find.text('Tentar de novo'), findsOneWidget);
+      expect(find.text('Descartar'), findsOneWidget);
     });
 
     testWidgets('Salvar e enviar right after Descartar sends nothing', (

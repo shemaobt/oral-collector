@@ -9,7 +9,9 @@ Future<bool> discardStoppedWebSends(
   LocalRecordingRepository rows,
   List<LocalRecording> sends,
 ) async {
-  for (final send in sends) {
+  final ids = {for (final send in sends) send.id};
+  final still = await rows.getPendingWebUploads();
+  for (final send in still.where((r) => ids.contains(r.id))) {
     final serverId = send.serverId;
     if (serverId != null) {
       try {

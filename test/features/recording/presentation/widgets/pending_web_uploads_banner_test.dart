@@ -32,8 +32,13 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:idb_shim/idb_client_memory.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/platform/web_file_store.dart';
@@ -49,6 +54,7 @@ import 'package:oral_collector/features/sync/data/services/resumable_upload_serv
 import 'package:oral_collector/l10n/app_localizations.dart';
 
 import '../../../../support/signed_in.dart';
+import '../../../../support/sync_engine_api.dart';
 
 /// Records what it was handed to upload and answers success or failure on
 /// command. It never reads the source, so a test can tell "the upload happened"
@@ -69,13 +75,7 @@ class _SpyUploadService extends Fake implements ResumableUploadService {
   }
 }
 
-class _SpyUploader extends Fake implements DirectRecordingUploader {
-  final confirmed = <String>[];
-
-  @override
-  Future<void> confirm(String serverId, {required String? crc32c}) async =>
-      confirmed.add(serverId);
-}
+class _Storage extends Mock implements FlutterSecureStorage {}
 
 /// The list refetch the banner kicks off after a successful resume is not what
 /// these tests are about; this keeps it from reaching the network.
@@ -111,7 +111,7 @@ void main() {
   late AppDatabase db;
   late LocalRecordingRepository repo;
   late _SpyUploadService upload;
-  late _SpyUploader uploader;
+  late List<String> requests;
 
   /// How many times the file chooser was opened, and what it answers when it
   /// is. Null answers the way a person who cancels the dialog does.
@@ -124,7 +124,7 @@ void main() {
     addTearDown(db.close);
     repo = LocalRecordingRepository(db);
     upload = _SpyUploadService();
-    uploader = _SpyUploader();
+    requests = [];
     pickerOpened = 0;
     pickedFile = null;
   });
@@ -169,7 +169,25 @@ void main() {
           isWebPlatformProvider.overrideWithValue(true),
           localRecordingRepositoryProvider.overrideWithValue(repo),
           resumableUploadServiceProvider.overrideWithValue(upload),
-          directRecordingUploaderProvider.overrideWithValue(uploader),
+          directRecordingUploaderProvider.overrideWith((_) {
+            final storage = _Storage();
+            when(
+              () => storage.read(key: any(named: 'key')),
+            ).thenAnswer((_) async => 'token');
+            final auth = AuthenticatedClient(
+              client: MockClient((request) async {
+                requests.add('${request.method} ${request.url.path}');
+                return http.Response('{}', 200);
+              }),
+              storage: storage,
+            );
+            return DirectRecordingUploader(
+              client: auth,
+              recordingApi: apiRepoFor(auth),
+              resumableUploadService: upload,
+              recordingRepo: repo,
+            );
+          }),
           fileExistsProvider.overrideWithValue(browserStorage.exists),
           readFileBytesProvider.overrideWithValue(browserStorage.read),
           deleteFileProvider.overrideWithValue(browserStorage.delete),
@@ -386,7 +404,7 @@ void main() {
     await tapResume(tester);
 
     expect(upload.uploaded, hasLength(1));
-    expect(uploader.confirmed, ['srv-1']);
+    expect(requests, ['POST /api/oc/recordings/srv-1/confirm-upload']);
     expect(await browserStorage.exists(key), isFalse);
   });
 }
