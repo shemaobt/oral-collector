@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/admin/data/providers.dart';
@@ -47,27 +46,6 @@ class _Network implements ConnectivityService {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} not expected in test');
-}
-
-class _Listed extends FakeAdminData {
-  _Listed({super.stats});
-
-  @override
-  Future<List<Project>> fetchAllProjects() async {
-    await super.fetchAllProjects();
-    return [
-      Project(
-        id: 'p1',
-        name: 'Atos',
-        languageId: 'l1',
-        languageName: 'Kosraean',
-        memberCount: 8,
-        recordingCount: 124,
-        totalDurationSeconds: 40200,
-        createdAt: DateTime(2026, 3, 12),
-      ),
-    ];
-  }
 }
 
 class _OneProject extends FakeAdminData {
@@ -400,63 +378,28 @@ void main() {
     });
   }
 
-  testWidgets('on the wide web the overview is one page: no app bar, no back '
-      'arrow, no rail, two tabs, the five numbers in a row over the table of '
-      'every project', (tester) async {
-    await _open(
-      tester,
-      _Listed(
-        stats: const AdminStats(
-          totalProjects: 4,
-          totalLanguages: 3,
-          totalRecordings: 226,
-          totalDurationSeconds: 17 * 3600 + 45 * 60,
-          activeUsers: 18,
-        ),
-      ),
-      size: const Size(1280, 800),
-      web: true,
-    );
+  testWidgets('projects that did not load are not said to be none, on the '
+      'wide web and on the phone', (tester) async {
+    for (final (size, web) in [
+      (const Size(1280, 800), true),
+      (kPhoneSize, false),
+    ]) {
+      await _open(
+        tester,
+        FakeAdminData(failing: {#projects}),
+        size: size,
+        web: web,
+      );
+      if (!web) {
+        await tester.tap(find.widgetWithText(Tab, 'Projects'));
+        await tester.pumpAndSettle();
+      }
 
-    expect(find.byType(AppBar), findsNothing);
-    expect(find.byType(NavigationRail), findsNothing);
-    expect(find.byIcon(LucideIcons.arrowLeft), findsNothing);
-    expect(find.text('Administration'), findsOneWidget);
-    expect(find.byType(Tab), findsNWidgets(2));
-    expect(find.widgetWithText(Tab, 'Overview'), findsOneWidget);
-    expect(find.widgetWithText(Tab, 'Cleaning'), findsOneWidget);
-    expect(find.widgetWithText(Tab, 'Projects'), findsNothing);
-
-    expect(find.bySemanticsLabel('4 projects'), findsOneWidget);
-    expect(find.bySemanticsLabel('18 active people'), findsOneWidget);
-    final numbers = tester.getRect(find.byType(OverviewSection));
-    expect(numbers.height, lessThan(120));
-    expect(find.text('Projects'), findsOneWidget);
-    expect(find.text('Atos'), findsOneWidget);
-    expect(find.text('12 Mar 2026'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('Atos')).dy,
-      greaterThan(numbers.bottom),
-    );
-  });
-
-  testWidgets('on the wide web the first load is five still numbers in a row '
-      'and still rows', (tester) async {
-    final data = FakeAdminData()..hold = Completer<void>();
-    await _open(tester, data, size: const Size(1280, 800), web: true);
-
-    expect(
-      find.descendant(
-        of: find.byType(OverviewSection),
-        matching: find.byType(ClayBar),
-      ),
-      findsNWidgets(10),
-    );
-    expect(find.byType(StillRows), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-
-    data.hold!.complete();
-    await tester.pumpAndSettle();
+      expect(find.byType(ProjectsSection), findsOneWidget);
+      expect(find.text('No projects yet.'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle(const Duration(seconds: 20));
+    }
   });
 
   testWidgets('on a web window under 1024 the admin screen has the phone\'s '

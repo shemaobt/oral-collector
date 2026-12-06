@@ -33,10 +33,10 @@ class AdminWidePage extends StatelessWidget {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsetsDirectional.fromSTEB(
-              8,
-              MediaQuery.paddingOf(context).top + 20,
-              12,
-              40,
+              SpacingScale.s8,
+              MediaQuery.paddingOf(context).top + SpacingScale.s20,
+              SpacingScale.s12,
+              SpacingScale.s40,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
