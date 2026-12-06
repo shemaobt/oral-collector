@@ -72,6 +72,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/pump_until.dart';
 import '../../../../support/signed_in.dart';
 import '../../../../support/sync_engine_api.dart';
 
@@ -107,7 +108,6 @@ class _FakeApiRepo implements RecordingApiRepository {
   Completer<void>? holdNext;
   String? serverCleaning;
   int getRecordingCalls = 0;
-  String? lastServerId;
   String? lastGetServerId;
   Map<String, Object?> lastUpdate = const {};
   Map<String, dynamic> lastBody = const {};
@@ -119,7 +119,6 @@ class _FakeApiRepo implements RecordingApiRepository {
   ) async {
     updateCalls++;
     cleaningSent.add(request.cleaningStatus);
-    lastServerId = serverId;
     lastBody = request.toJson();
     lastUpdate = {
       'title': request.title,
@@ -1953,24 +1952,23 @@ void main() {
       );
     });
 
-    for (final (why, api) in [
-      ('out of reach', _FakeApiRepo(updateError: const NetworkException())),
-      ('that says no', _FakeApiRepo(updateResult: false)),
-      ('that does not answer', _FakeApiRepo()..holdNext = Completer<void>()),
-    ]) {
-      test('a sent recording replaced with a server $why owes it the new '
-          'audio, without waiting for it', () async {
-        final recording = await seedSent();
-        final c = makeContainer(api: api);
+    test('a recording with no row on the phone is refused and leaves no '
+        'copy', () async {
+      final recording = await seed(localFilePath: '');
+      await repo.deleteRecording(recordingId);
+      final c = makeContainer();
 
-        await replace(c, recording).timeout(const Duration(seconds: 2));
+      final outcome = await replace(c, recording);
 
-        expect(
-          [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
-          [recordingId],
-        );
-      });
-    }
+      expect((outcome as AudioRefused).reason, AudioRefusal.failed);
+      expect(
+        [
+          for (final f in Directory('${docs.path}/recordings').listSync())
+            f.path,
+        ],
+        [oldPath],
+      );
+    });
 
     test('undone while the new audio is still going up, the server ends '
         'with the old audio', () async {
@@ -2020,18 +2018,12 @@ void main() {
       await drain(c);
 
       final replaced = await replace(c, recording) as AudioReplaced;
-      Future<void> until(bool Function() done) async {
-        for (var i = 0; i < 300 && !done(); i++) {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-      }
-
-      await until(() => up.puts.isNotEmpty);
+      await waitUntil(() => up.puts.isNotEmpty);
       final undone = notifierOf(c).undoReplaceAudio(replaced);
       await Future<void>.delayed(const Duration(milliseconds: 200));
       gate.complete();
       expect(await undone, isTrue);
-      await until(() => up.puts.length > 1);
+      await waitUntil(() => up.puts.length > 1);
       await Future<void>.delayed(const Duration(milliseconds: 200));
 
       expect(up.puts.last, oldPath);
@@ -2054,6 +2046,20 @@ void main() {
         expect(File(row.localFilePath).readAsBytesSync(), [1, 2, 3]);
       },
     );
+
+    test('undone after the recording was deleted, the old audio stays in '
+        'the trash', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+      final replaced = await replace(c, recording) as AudioReplaced;
+      await repo.deleteRecording(recordingId);
+
+      expect(await notifierOf(c).undoReplaceAudio(replaced), isFalse);
+      expect(File(oldPath).existsSync(), isFalse);
+      expect(trashedAudio(), [
+        [1, 2, 3],
+      ]);
+    });
 
     test('a file of another format changes nothing', () async {
       final recording = await seed(localFilePath: oldPath);

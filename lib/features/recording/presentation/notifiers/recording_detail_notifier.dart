@@ -1015,12 +1015,15 @@ class RecordingDetailNotifier
         trashedPath: imported.trashedPath,
       );
       if (_disposed) return replaced;
-      await _swapAudio(
+      if (!await _swapAudioAndResend(
         recording.id,
         imported.path,
         seconds,
         imported.sizeBytes,
-      );
+      )) {
+        await file_ops.deleteFile(imported.path);
+        return const AudioRefused(AudioRefusal.failed);
+      }
       if (_disposed) return replaced;
       await load();
       return replaced;
@@ -1032,11 +1035,14 @@ class RecordingDetailNotifier
   Future<bool> undoReplaceAudio(AudioReplaced replaced) async {
     final trashed = replaced.trashedPath;
     if (trashed == null) return false;
+    if (await _localRepo.getRecordingById(replaced.recordingId) == null) {
+      return false;
+    }
     if (!await RecordingTrash.giveBackFile(trashed, to: replaced.oldPath)) {
       return false;
     }
     if (_disposed) return true;
-    await _swapAudio(
+    await _swapAudioAndResend(
       replaced.recordingId,
       replaced.oldPath,
       replaced.oldDurationSeconds,
@@ -1045,27 +1051,29 @@ class RecordingDetailNotifier
     await RecordingTrash.putInTrash(
       sourcePath: replaced.newPath,
       metadata: {'recordingId': replaced.recordingId, 'reason': 'undone'},
-    );
+    ).catchError((_) => null, test: (e) => e is FileSystemException);
     WaveformExtractor.invalidate(replaced.newPath);
     if (_disposed) return true;
     await load();
     return true;
   }
 
-  Future<void> _swapAudio(
+  Future<bool> _swapAudioAndResend(
     String recordingId,
     String path,
     double seconds,
     int sizeBytes,
   ) async {
-    await _localRepo.replaceAudioAndQueueResend(
+    final swapped = await _localRepo.replaceAudioAndQueueResend(
       recordingId: recordingId,
       newFilePath: path,
       newDurationSeconds: seconds,
       newFileSizeBytes: sizeBytes,
       editedBy: ref.read(authNotifierProvider).currentUser?.id,
     );
-    if (_disposed) return;
-    unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
+    if (swapped && !_disposed) {
+      unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
+    }
+    return swapped;
   }
 }
