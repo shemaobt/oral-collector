@@ -36,7 +36,6 @@ Future<ProjectMember?> showProjectMemberPickerSheet(
     isScrollControlled: true,
     scrollable: false,
     useSafeArea: true,
-    useRootNavigator: true,
     builder: (_) => _ProjectMemberPickerSheet(
       projectId: projectId,
       selectedUserId: selected?.userId,
