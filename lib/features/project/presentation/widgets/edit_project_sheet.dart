@@ -9,7 +9,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/app_sheet.dart';
-import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
@@ -120,9 +119,10 @@ class _EditProjectSheetState extends ConsumerState<_EditProjectSheet> {
                 SpacingScale.s20,
                 SpacingScale.s24,
                 SpacingScale.s20,
-                keyboard > 0
-                    ? keyboard + SpacingScale.s16
-                    : AppShell.scrollPaddingFor(context),
+                SpacingScale.s16 +
+                    (keyboard > 0
+                        ? keyboard
+                        : MediaQuery.paddingOf(context).bottom),
               ),
         child: Form(
           key: _formKey,
