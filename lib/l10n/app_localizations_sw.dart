@@ -66,6 +66,20 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_retry => 'Jaribu tena';
 
   @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rekodi $count',
+      one: 'rekodi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'Bado hakuna rekodi';
+
+  @override
   String get common_move => 'Hamisha';
 
   @override

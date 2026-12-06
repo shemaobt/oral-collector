@@ -19,6 +19,11 @@
   "common_continue": "Continue",
   "common_next": "Next",
   "common_retry": "Retry",
+  "projectHours_recordings": "{count, plural, =1{1 recording} other{{count} recordings}}",
+  "@projectHours_recordings": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "projectHours_none": "No recordings yet",
   "common_move": "Move",
   "common_invite": "Invite",
   "common_download": "Download",

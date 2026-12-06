@@ -13,6 +13,8 @@
   "common_continue": "계속",
   "common_next": "다음",
   "common_retry": "재시도",
+  "projectHours_recordings": "{count, plural, other{{count}개 녹음}}",
+  "projectHours_none": "아직 녹음 없음",
   "common_move": "이동",
   "common_invite": "초대",
   "common_download": "다운로드",

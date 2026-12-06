@@ -66,6 +66,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_retry => 'Reintentar';
 
   @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grabaciones',
+      one: '1 grabación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'Aún no hay grabaciones';
+
+  @override
   String get common_move => 'Mover';
 
   @override

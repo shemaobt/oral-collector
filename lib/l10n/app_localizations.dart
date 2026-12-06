@@ -230,6 +230,18 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get common_retry;
 
+  /// No description provided for @projectHours_recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
+  String projectHours_recordings(int count);
+
+  /// No description provided for @projectHours_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings yet'**
+  String get projectHours_none;
+
   /// No description provided for @common_move.
   ///
   /// In en, this message translates to:

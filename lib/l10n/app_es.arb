@@ -13,6 +13,8 @@
   "common_continue": "Continuar",
   "common_next": "Siguiente",
   "common_retry": "Reintentar",
+  "projectHours_recordings": "{count, plural, =1{1 grabación} other{{count} grabaciones}}",
+  "projectHours_none": "Aún no hay grabaciones",
   "common_move": "Mover",
   "common_invite": "Invitar",
   "common_download": "Descargar",

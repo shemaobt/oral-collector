@@ -67,6 +67,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_retry => 'Coba Lagi';
 
   @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'Belum ada rekaman';
+
+  @override
   String get common_move => 'Pindahkan';
 
   @override

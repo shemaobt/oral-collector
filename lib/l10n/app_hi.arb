@@ -13,6 +13,8 @@
   "common_continue": "जारी रखें",
   "common_next": "अगला",
   "common_retry": "पुनः प्रयास",
+  "projectHours_recordings": "{count, plural, =1{1 रिकॉर्डिंग} other{{count} रिकॉर्डिंग}}",
+  "projectHours_none": "अभी कोई रिकॉर्डिंग नहीं",
   "common_move": "स्थानांतरित करें",
   "common_invite": "आमंत्रित करें",
   "common_download": "डाउनलोड",
