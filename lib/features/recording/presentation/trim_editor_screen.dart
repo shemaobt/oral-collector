@@ -23,6 +23,7 @@ import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/row_group.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../data/providers.dart';
@@ -41,12 +42,12 @@ import 'widgets/cut_phone_body.dart';
 import 'widgets/cut_waiting.dart';
 import 'widgets/divide_where_listening.dart';
 import 'widgets/playback_key_handler.dart';
-import 'widgets/segment_card.dart';
 import 'widgets/segment_taxonomy_sheet.dart';
 import 'widgets/trim_save_choice_dialog.dart';
 import 'widgets/trim_waveform_panel.dart';
 import 'widgets/trim_web_columns.dart';
 import 'widgets/volume_section.dart';
+import 'widgets/web_part_row.dart';
 
 class TrimEditorScreen extends ConsumerStatefulWidget {
   const TrimEditorScreen({super.key, required this.recordingId});
@@ -297,9 +298,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     );
   }
 
-  void _copyFromPrevious(int index) {
-    HapticFeedback.lightImpact();
-    _notifier.copyFromPrevious(index);
+  String _classification(AppLocalizations l10n, TrimEditorState state, int i) {
+    if (!state.hasOwnClassification(i)) return l10n.trim_partSameAsRecording;
+    final genre = state.effectiveGenre(i);
+    return [
+      _genreNameFor(l10n, genre),
+      _subcategoryNameFor(l10n, state.effectiveSubcategory(i), genre),
+      _registerNameFor(l10n, state.effectiveRegister(i)),
+    ].nonNulls.join(' · ');
   }
 
   void _seekPlayheadTo(double fraction) {
@@ -408,6 +414,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         l10n.trim_atLeastOneSegment,
         tone: QuickNoticeTone.failed,
       );
+    } else if (_playingSegment == index) {
+      unawaited(_stopPreview());
     }
   }
 
@@ -556,12 +564,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     return confirmed == true ? decision.mode : null;
   }
 
-  String _fmtShort(Duration d) {
-    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -635,7 +637,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     }
 
     final colors = AppColors.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final hasSplits = state.splitPoints.isNotEmpty;
 
     final totalMs = state.totalDuration.inMilliseconds;
@@ -654,65 +655,43 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (hasSplits) ...[
-          SectionHeader(
-            title: l10n.trim_partsHeading,
-            trailing: AppLink(
-              label: l10n.trim_joinAll,
-              onPressed: state.isSaving ? null : _joinAll,
-              flush: true,
-            ),
-          ),
           Column(
+            spacing: 6,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ...List.generate(state.segmentCount, (i) {
-                final isPlaying = _playingSegment == i;
-                final isExcluded = state.excludedSegments.contains(i);
-                final effGenre = state.effectiveGenre(i);
-                final effSubcat = state.effectiveSubcategory(i);
-                final effRegister = state.effectiveRegister(i);
-                final subName = _subcategoryNameFor(l10n, effSubcat, effGenre);
-                final regName = _registerNameFor(l10n, effRegister);
-                final sig = state.sigForSegment(i);
-                final hasSubcatOverride = state.segSubcatBySig.containsKey(sig);
-                final hasRegOverride = state.segRegisterBySig.containsKey(sig);
-                final hasGenreOverride = state.segGenreBySig.containsKey(sig);
-                final genreName = hasGenreOverride
-                    ? _genreNameFor(l10n, effGenre)
-                    : null;
-                final subDisplay = genreName != null
-                    ? (subName != null
-                          ? '$genreName · $subName'
-                          : '$genreName · ${l10n.trim_inheritLabel}')
-                    : subName;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: SpacingScale.s8),
-                  child: SegmentCard(
-                    index: i,
-                    total: state.segmentCount,
-                    start: formatPositionCentis(state.segmentStart(i)),
-                    end: formatPositionCentis(state.segmentEnd(i)),
-                    duration: _fmtShort(state.segmentDuration(i)),
-                    isPlaying: isPlaying,
-                    isExcluded: isExcluded,
-                    onPlayPause: () => _previewSegment(i),
-                    onToggleExclude: () => _toggleExclude(i),
-                    colors: colors,
-                    isDark: isDark,
-                    subcategoryLabel: subDisplay,
-                    registerLabel: regName,
-                    inheritLabel: l10n.trim_inheritLabel,
-                    copyFromPreviousLabel: l10n.trim_copyFromPrevious,
-                    hasSubcategoryOverride:
-                        hasSubcatOverride || hasGenreOverride,
-                    hasRegisterOverride: hasRegOverride,
-                    canCopyFromPrevious: i > 0,
-                    onClassify: () => _openTaxonomySheet(i),
-                    onCopyFromPrevious: i > 0
-                        ? () => _copyFromPrevious(i)
-                        : null,
-                  ),
-                );
-              }),
+              SectionHeader(
+                title: l10n.trim_partsHeading,
+                trailing: AppLink(
+                  label: l10n.trim_joinAll,
+                  onPressed: state.isSaving ? null : _joinAll,
+                  flush: true,
+                ),
+              ),
+              RowGroup(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SpacingScale.s16,
+                ),
+                children: [
+                  for (var i = 0; i < state.segmentCount; i++)
+                    WebPartRow(
+                      number: i + 1,
+                      times:
+                          '${formatClock(state.segmentStart(i))}'
+                          ' – ${formatClock(state.segmentEnd(i))}',
+                      classification: _classification(l10n, state, i),
+                      out: state.excludedSegments.contains(i),
+                      playing: _playingSegment == i,
+                      onOpen: () => _openTaxonomySheet(i),
+                      onListen: () => _previewSegment(i),
+                      onTakeOut: state.isSaving
+                          ? null
+                          : () => _toggleExclude(i),
+                      onBringBack: state.isSaving
+                          ? null
+                          : () => _toggleExclude(i),
+                    ),
+                ],
+              ),
             ],
           ),
           Padding(

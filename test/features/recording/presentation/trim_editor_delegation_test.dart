@@ -13,7 +13,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
@@ -35,11 +34,14 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/parts_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/segment_card.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/trim_waveform.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/web_part_row.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_shell.dart';
+import 'package:oral_collector/shared/widgets/app_word_button.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 
 import '../../../support/text_scale.dart';
@@ -249,9 +251,8 @@ void main() {
     );
 
     await tester.tap(
-      find.descendant(
-        of: find.byType(SegmentCard).first,
-        matching: find.byIcon(LucideIcons.play),
+      find.byWidgetPredicate(
+        (w) => w is RoundButton && w.semanticLabel == l10n.trim_listenPart(1),
       ),
     );
     await tester.pump();
@@ -272,11 +273,45 @@ void main() {
     verify(() => player.pause()).called(1);
     expect(
       find.descendant(
-        of: find.byType(SegmentCard),
-        matching: find.byIcon(LucideIcons.pause),
+        of: find.byType(WebPartRow),
+        matching: find.byWidgetPredicate(
+          (w) => w is BrushSign && w.sign == Sign.pause,
+        ),
       ),
       findsNothing,
     );
+  });
+
+  testWidgets('«Tirar» on the part that plays stops it', (tester) async {
+    when(() => player.playing).thenReturn(false);
+    when(() => player.seek(any())).thenAnswer((_) async {});
+    when(() => player.setVolume(any())).thenAnswer((_) async {});
+    when(() => player.play()).thenAnswer((_) async {});
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+      ),
+    );
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is RoundButton && w.semanticLabel == l10n.trim_listenPart(2),
+      ),
+    );
+    await tester.pump();
+    clearInteractions(player);
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) =>
+            w is AppWordButton &&
+            w.semanticLabel == l10n.trim_partTakeOutLabel(2),
+      ),
+    );
+    await tester.pump();
+
+    verify(() => player.pause()).called(1);
   });
 
   for (final (width, beside) in [
@@ -297,7 +332,7 @@ void main() {
         size: Size(width, 1600),
       );
       final wave = tester.getRect(find.byType(TrimWaveform));
-      final part = tester.getRect(find.byType(SegmentCard).first);
+      final part = tester.getRect(find.byType(WebPartRow).first);
 
       expect(part.left > wave.right, beside);
       expect(part.top > wave.bottom, !beside);
@@ -309,6 +344,26 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('on the web under 1024 wide, «Salvar» scrolls out above the '
+      'bottom bar', (tester) async {
+    const height = 700.0;
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+      ),
+      size: const Size(800, height),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getBottomLeft(find.byType(AppButton).last).dy,
+      lessThanOrEqualTo(height - AppShell.scrollBottomPadding),
+    );
+  });
 
   testWidgets('«Juntar tudo de novo» leaves no «Partes» and only «Cancelar» '
       'and «Salvar», with nothing to save', (tester) async {
@@ -337,6 +392,51 @@ void main() {
           .onPressed,
       isNull,
     );
+  });
+
+  testWidgets('«Tirar» makes the part «Tirada» and «Salvar» counts the parts '
+      'kept; «Voltar» keeps it again', (tester) async {
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+        splitPoints: const [0.3, 0.6],
+      ),
+    );
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) =>
+            w is AppWordButton &&
+            w.semanticLabel == l10n.trim_partTakeOutLabel(3),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(l10n.trim_partOut), findsOneWidget);
+    expect(find.text(l10n.trim_saveParts(2)), findsOneWidget);
+
+    await tester.tap(find.text(l10n.common_back));
+    await tester.pump();
+
+    expect(find.text(l10n.trim_partOut), findsNothing);
+    expect(find.text(l10n.trim_saveParts(3)), findsOneWidget);
+  });
+
+  testWidgets('a part under a second is listed as kept, as «Salvar» counts '
+      'it', (tester) async {
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+        splitPoints: const [0.5, 0.55],
+      ),
+    );
+
+    expect(find.text(l10n.trim_partOut), findsNothing);
+    expect(find.text(l10n.trim_saveParts(3)), findsOneWidget);
   });
 
   testWidgets('tapping save confirms then delegates to the notifier; a failed '
