@@ -1191,16 +1191,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'وراثة';
-
-  @override
-  String get trim_applyToAll => 'تطبيق على الكل';
-
-  @override
   String get trim_copyFromPrevious => 'نسخ من السابق';
-
-  @override
-  String get trim_classifySegment => 'تصنيف المقطع';
 
   @override
   String get trim_volume => 'مستوى الصوت';

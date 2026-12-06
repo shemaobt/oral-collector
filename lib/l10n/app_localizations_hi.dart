@@ -1208,16 +1208,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'विरासत';
-
-  @override
-  String get trim_applyToAll => 'सभी पर लागू करें';
-
-  @override
   String get trim_copyFromPrevious => 'पिछले से कॉपी करें';
-
-  @override
-  String get trim_classifySegment => 'खंड वर्गीकृत करें';
 
   @override
   String get trim_volume => 'आवाज़';

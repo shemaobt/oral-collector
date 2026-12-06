@@ -1214,16 +1214,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Heredar';
-
-  @override
-  String get trim_applyToAll => 'Aplicar a todos';
-
-  @override
   String get trim_copyFromPrevious => 'Copiar del anterior';
-
-  @override
-  String get trim_classifySegment => 'Clasificar segmento';
 
   @override
   String get trim_volume => 'Volumen';

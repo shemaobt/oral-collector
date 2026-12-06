@@ -617,29 +617,18 @@ void main() {
       expect(stateOf(c).gainDb, 6.0);
     });
 
-    test('setSegmentTaxonomy applies to all segments or just one', () async {
+    test('setSegmentTaxonomy classifies just the one part', () async {
       await seed();
       final c = makeContainer();
       await notifierOf(c).load(isWeb: false);
       notifierOf(c).setSplitPoints([0.5]); // 2 segments
       notifierOf(c).setSegmentTaxonomy(
-        index: 0,
-        applyToAll: true,
-        genreId: 'gAll',
-        subcategoryId: null,
-        registerId: null,
-      );
-      expect(stateOf(c).effectiveGenre(0), 'gAll');
-      expect(stateOf(c).effectiveGenre(1), 'gAll');
-
-      notifierOf(c).setSegmentTaxonomy(
         index: 1,
-        applyToAll: false,
         genreId: 'gOne',
         subcategoryId: null,
         registerId: null,
       );
-      expect(stateOf(c).effectiveGenre(0), 'gAll');
+      expect(stateOf(c).effectiveGenre(0), stateOf(c).recording!.genreId);
       expect(stateOf(c).effectiveGenre(1), 'gOne');
     });
 
@@ -657,7 +646,6 @@ void main() {
         ..setSplitPoints([0.5])
         ..setSegmentTaxonomy(
           index: 0,
-          applyToAll: false,
           genreId: 'poetic',
           subcategoryId: 'legend',
           registerId: 'ceremonial',
@@ -711,7 +699,6 @@ void main() {
         ..toggleExclude(2)
         ..setSegmentTaxonomy(
           index: 0,
-          applyToAll: false,
           genreId: 'gOther',
           subcategoryId: null,
           registerId: null,
@@ -965,7 +952,6 @@ void main() {
         ..toggleExclude(2)
         ..setSegmentTaxonomy(
           index: 1,
-          applyToAll: false,
           genreId: 'g1',
           subcategoryId: 'sub1',
           registerId: 'reg1',

@@ -24,6 +24,9 @@ import '../notifiers/trim_editor_notifier.dart';
 import '../part_classification.dart';
 
 const double _choiceGap = 10;
+const double _inset = 18;
+final double _discSlack =
+    (RoundButton.minTouchTarget - RoundButtonSize.small.diameter) / 2;
 
 class WebPartPanel extends ConsumerStatefulWidget {
   const WebPartPanel({
@@ -54,7 +57,6 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
 
   void _choose(PartClassification to) => _notifier.setSegmentTaxonomy(
     index: widget.index,
-    applyToAll: false,
     genreId: to.genreId,
     subcategoryId: to.subcategoryId,
     registerId: to.registerId,
@@ -77,16 +79,16 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
     final own = state.hasOwnClassification(i);
     final previous = i > 0 ? state.part(i - 1) : null;
     return AppTile(
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         vertical: SpacingScale.s20,
-        horizontal: 18,
+        horizontal: _inset - _discSlack,
       ),
       child: Column(
         spacing: 18,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            spacing: 14,
+            spacing: 14 - _discSlack,
             children: [
               RoundButton.sign(
                 sign: Sign.back,
@@ -113,56 +115,65 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
               ),
             ],
           ),
-          AppOption(
-            title: l10n.trim_partSameAsRecording,
-            explanation: describePart(l10n, genres, inherited),
-            selected: !own,
-            onCard: true,
-            onTap: () => _notifier.sameAsRecording(i),
-          ),
-          if (previous != null)
-            AppOption(
-              title: l10n.trim_sameAsPart(i),
-              explanation: describePart(l10n, genres, previous),
-              selected: own && state.part(i) == previous,
-              onCard: true,
-              onTap: () => _notifier.copyFromPrevious(i),
-            ),
-          PartChoices(
-            chosen: state.part(i),
-            recording: inherited,
-            secondary: (
-              genreId: recording.secondaryGenreId,
-              subcategoryId: recording.secondarySubcategoryId,
-              registerId: recording.secondaryRegisterId,
-            ),
-            onChosen: _choose,
-          ),
-          Column(
-            spacing: 14,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const AppRule(),
-              Row(
-                spacing: SpacingScale.s12,
-                children: [
-                  Expanded(
-                    child: AppTick(
-                      marked: _toAll,
-                      onChanged: (v) => setState(() => _toAll = v),
-                      label: l10n.trim_applyToAllParts,
-                      sentence: true,
-                      onCard: true,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: _discSlack),
+            child: Column(
+              spacing: 18,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppOption(
+                  title: l10n.trim_partSameAsRecording,
+                  explanation: describePart(l10n, genres, inherited),
+                  selected: !own,
+                  onCard: true,
+                  onTap: () => _notifier.sameAsRecording(i),
+                ),
+                if (previous != null)
+                  AppOption(
+                    title: l10n.trim_sameAsPart(i),
+                    explanation: describePart(l10n, genres, previous),
+                    selected: own && state.part(i) == previous,
+                    onCard: true,
+                    onTap: () => _notifier.copyFromPrevious(i),
+                  ),
+                PartChoices(
+                  chosen: state.part(i),
+                  recording: inherited,
+                  secondary: (
+                    genreId: recording.secondaryGenreId,
+                    subcategoryId: recording.secondarySubcategoryId,
+                    registerId: recording.secondaryRegisterId,
+                  ),
+                  onChosen: _choose,
+                ),
+                Column(
+                  spacing: 14,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const AppRule(),
+                    Row(
+                      spacing: SpacingScale.s12,
+                      children: [
+                        Expanded(
+                          child: AppTick(
+                            marked: _toAll,
+                            onChanged: (v) => setState(() => _toAll = v),
+                            label: l10n.trim_applyToAllParts,
+                            compact: true,
+                            onCard: true,
+                          ),
+                        ),
+                        AppButton(
+                          label: l10n.trim_partDone,
+                          size: HandCutButtonSize.small,
+                          onPressed: _close,
+                        ),
+                      ],
                     ),
-                  ),
-                  AppButton(
-                    label: l10n.trim_partDone,
-                    size: HandCutButtonSize.small,
-                    onPressed: _close,
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),

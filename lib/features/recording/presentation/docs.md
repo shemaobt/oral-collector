@@ -168,7 +168,13 @@ Path: @/lib/features/recording/presentation
   On the web the second column lists the parts (`WebPartRow`): a click on
   the disc plays only that part, «Tirar» takes it out and «Voltar» keeps it
   again; «Juntar tudo de novo» removes every division; with no division the
-  column holds only «Cancelar» and «Salvar».
+  column holds only «Cancelar» and «Salvar». A click on a part's
+  classification puts its panel (`WebPartPanel`) in the column's place and
+  paints the part on the wave: «Igual à gravação», «Igual à parte N» (not on
+  the first part), or its own genre, subcategory and speech, each written at
+  once; «Aplicar a todas as partes» gives it to every part when the panel
+  closes, by «Pronto» or the back disc. A new division closes the panel
+  and clears the tick.
   The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the
@@ -763,10 +769,10 @@ Path: @/lib/features/recording/presentation
   then complaining:
   [./widgets/secondary_classification_fields.dart](widgets/secondary_classification_fields.dart)
   for classify / move, and
-  [./widgets/segment_taxonomy_sheet.dart](widgets/segment_taxonomy_sheet.dart)
-  for per-segment overrides in the trim editor. There is no inline "same
-  as primary" error and the segment sheet's save button is never
-  disabled. Call sites must thread the **full** primary triple into the
+  [./widgets/web_part_panel.dart](widgets/web_part_panel.dart)
+  for per-part overrides in the trim editor (a choice whose resulting
+  triple equals the secondary is not offered). There is no inline "same
+  as primary" error. Call sites must thread the **full** primary triple into the
   pickers — with only the genre id the hide-logic under-restricts and a
   colliding triple gets through, which is why those parameters are
   `required` even where they are nullable. The two surfaces that still

@@ -1209,16 +1209,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Rithi';
-
-  @override
-  String get trim_applyToAll => 'Tumia kwa yote';
-
-  @override
   String get trim_copyFromPrevious => 'Nakili kutoka iliyotangulia';
-
-  @override
-  String get trim_classifySegment => 'Ainisha sehemu';
 
   @override
   String get trim_volume => 'Sauti';

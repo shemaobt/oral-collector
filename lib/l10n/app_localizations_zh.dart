@@ -1140,16 +1140,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => '继承';
-
-  @override
-  String get trim_applyToAll => '应用于所有';
-
-  @override
   String get trim_copyFromPrevious => '从上一个复制';
-
-  @override
-  String get trim_classifySegment => '分类片段';
 
   @override
   String get trim_volume => '音量';

@@ -10,6 +10,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/part_classification.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/web_part_panel.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
+import 'package:oral_collector/shared/widgets/app_tile.dart';
 
 class _FakeGenreNotifier extends GenreNotifier {
   @override
@@ -115,7 +117,6 @@ void _classify(ProviderContainer c, int index, PartClassification to) => c
     .read(trimEditorProvider('r').notifier)
     .setSegmentTaxonomy(
       index: index,
-      applyToAll: false,
       genreId: to.genreId,
       subcategoryId: to.subcategoryId,
       registerId: to.registerId,
@@ -207,6 +208,33 @@ void main() {
       expect(closed, isTrue);
       expect(c.read(trimEditorProvider('r')).hasOwnClassification(0), isFalse);
       expect(_partOf(c, 0), _part('g-primary', 'sub-A', 'intimate'));
+    });
+
+    testWidgets('the back disc sits 18 inside the card and 14 before the '
+        'title; the tick\'s words share the centre of «Done»', (tester) async {
+      await _openPanel(tester, _twoParts(), 1);
+      final disc = tester.getRect(find.byType(AppDisc));
+      double centre(String text) => tester.getCenter(find.text(text)).dy;
+
+      expect(disc.left - tester.getRect(find.byType(AppTile)).left, 18);
+      expect(tester.getRect(find.text('Part 2')).left - disc.right, 14);
+      expect(centre('Apply to all the parts'), closeTo(centre('Done'), 1));
+    });
+
+    testWidgets('«Apply to all the parts» is one checkable control at 15: a '
+        'tap between the tick and its words marks it', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _openPanel(tester, _twoParts(), 1);
+      final words = find.text('Apply to all the parts');
+      await tester.tapAt(tester.getRect(words).centerLeft - const Offset(6, 0));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<Text>(words).style!.fontSize, 15);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Apply to all the parts')),
+        containsSemantics(hasCheckedState: true, isChecked: true),
+      );
+      semantics.dispose();
     });
   });
 

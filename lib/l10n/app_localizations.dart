@@ -2126,29 +2126,11 @@ abstract class AppLocalizations {
   /// **'This replaces the original recording with {count} segment(s). This can\'t be undone.'**
   String trim_saveConfirmBody(int count);
 
-  /// No description provided for @trim_inheritLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Inherit'**
-  String get trim_inheritLabel;
-
-  /// No description provided for @trim_applyToAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply to all'**
-  String get trim_applyToAll;
-
   /// No description provided for @trim_copyFromPrevious.
   ///
   /// In en, this message translates to:
   /// **'Copy from previous'**
   String get trim_copyFromPrevious;
-
-  /// No description provided for @trim_classifySegment.
-  ///
-  /// In en, this message translates to:
-  /// **'Classify segment'**
-  String get trim_classifySegment;
 
   /// No description provided for @trim_volume.
   ///

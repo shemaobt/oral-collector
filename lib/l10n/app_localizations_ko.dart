@@ -1149,16 +1149,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => '상속';
-
-  @override
-  String get trim_applyToAll => '모두에 적용';
-
-  @override
   String get trim_copyFromPrevious => '이전에서 복사';
-
-  @override
-  String get trim_classifySegment => '세그먼트 분류';
 
   @override
   String get trim_volume => '볼륨';
