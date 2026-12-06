@@ -24,6 +24,7 @@ import '../../data/recording_heal_companion.dart';
 import '../../data/repositories/local_recording_repository.dart';
 import '../../data/server_to_local_recording.dart';
 import '../../data/services/audio_downloader.dart';
+import '../../data/services/audio_path_resolver.dart';
 import '../../data/services/recording_file_importer.dart';
 import '../../data/services/recording_trash.dart';
 import '../../data/services/waveform_extractor.dart';
@@ -994,17 +995,20 @@ class RecordingDetailNotifier
     }
     final seconds = await durationOf();
     if (seconds <= 0) return const AudioRefused(AudioRefusal.unreadable);
+    final oldPath =
+        await resolveRecordingPath(recording.localFilePath) ??
+        recording.localFilePath;
     try {
       final imported = await _fileImporter(
         sourcePath: sourcePath,
         fileName: fileName,
-        oldPath: recording.localFilePath,
+        oldPath: oldPath,
         recordingId: recording.id,
         format: recording.format,
       );
       final replaced = AudioReplaced(
         recordingId: recording.id,
-        oldPath: recording.localFilePath,
+        oldPath: oldPath,
         oldDurationSeconds: recording.durationSeconds,
         oldSizeBytes: recording.fileSizeBytes,
         newPath: imported.path,

@@ -7,6 +7,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -63,6 +64,7 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
+import 'package:oral_collector/features/sync/data/services/upload_downloader.dart';
 import 'package:oral_collector/features/sync/data/services/upload_foreground_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
@@ -71,6 +73,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../support/signed_in.dart';
+import '../../../../support/sync_engine_api.dart';
 
 const recordingId = 'rec-1';
 
@@ -258,6 +261,35 @@ class _ExportDownloaderSpy {
   }
 }
 
+class _HeldDownloader implements UploadDownloader {
+  final puts = <String>[];
+  Completer<void>? hold;
+
+  @override
+  Future<UploadResult> putChunk({
+    required String taskId,
+    required String url,
+    required String filePath,
+    required int offset,
+    required int end,
+    required Map<String, String> headers,
+  }) async {
+    puts.add(filePath);
+    final held = hold;
+    hold = null;
+    if (held != null) await held.future;
+    return const UploadResult(statusCode: 200);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+class _Token implements FlutterSecureStorage {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<String?>.value('t');
+}
+
 class _Wifi implements ConnectivityService {
   @override
   Future<bool> get isOnline async => true;
@@ -343,6 +375,7 @@ void main() {
     String cleaningStatus = 'none',
     String description = 'initial',
     String localFilePath = '/audio/in.m4a',
+    int fileSizeBytes = 1000,
     String? gcsUrl = 'https://gcs/in.m4a',
     List<ReviewFlag> reviewFlags = const [],
     DateTime? uploadedAt,
@@ -362,7 +395,7 @@ void main() {
         title: const Value('Story'),
         description: Value(description),
         durationSeconds: const Value(30),
-        fileSizeBytes: const Value(1000),
+        fileSizeBytes: Value(fileSizeBytes),
         format: const Value('m4a'),
         localFilePath: Value(localFilePath),
         gcsUrl: Value(gcsUrl),
@@ -378,7 +411,7 @@ void main() {
 
   ProviderContainer makeContainer({
     bool isOnline = false,
-    _FakeApiRepo? api,
+    RecordingApiRepository? api,
     _SyncSpy? syncSpy,
     _ListSpy? listSpy,
     _CacheDownloaderSpy? cacheDownloader,
@@ -1938,6 +1971,89 @@ void main() {
         );
       });
     }
+
+    test('undone while the new audio is still going up, the server ends '
+        'with the old audio', () async {
+      final recording = await seed(
+        uploadStatus: 'uploaded',
+        serverId: 'srv-1',
+        localFilePath: oldPath,
+        fileSizeBytes: 3,
+      );
+      var serverSize = 3;
+      final gate = Completer<void>();
+      final up = _HeldDownloader()..hold = gate;
+      final client = AuthenticatedClient(
+        storage: _Token(),
+        client: MockClient((request) async {
+          final path = request.url.path;
+          if (request.method == 'PATCH') {
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            serverSize = body['file_size_bytes'] as int? ?? serverSize;
+            return http.Response(jsonEncode({'id': 'srv-1'}), 200);
+          }
+          if (path.endsWith('/confirm-upload')) {
+            return File(up.puts.last).lengthSync() == serverSize
+                ? http.Response(jsonEncode({'gcs_url': 'gs://b'}), 200)
+                : http.Response('size mismatch', 400);
+          }
+          return http.Response(
+            jsonEncode({
+              'upload_url': 'https://storage.googleapis.com/t',
+              'content_type': 'audio/mp4',
+            }),
+            200,
+          );
+        }),
+      );
+      final api = apiRepoFor(client);
+      final engine = SyncEngineImpl(
+        recordingRepo: repo,
+        storytellerRepo: LocalStorytellerRepository(db),
+        connectivity: _Wifi(),
+        client: client,
+        recordingApi: api,
+        signedInUserId: () => 'u1',
+        uploadDownloader: up,
+      );
+      final c = makeContainer(isOnline: true, api: api, engine: engine);
+      await drain(c);
+
+      final replaced = await replace(c, recording) as AudioReplaced;
+      Future<void> until(bool Function() done) async {
+        for (var i = 0; i < 300 && !done(); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      }
+
+      await until(() => up.puts.isNotEmpty);
+      final undone = notifierOf(c).undoReplaceAudio(replaced);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      gate.complete();
+      expect(await undone, isTrue);
+      await until(() => up.puts.length > 1);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      expect(up.puts.last, oldPath);
+      expect(serverSize, 3);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect((row.localFilePath, row.uploadStatus), (oldPath, 'uploaded'));
+    });
+
+    test(
+      'a recording whose stored path went stale can still be undone',
+      () async {
+        final recording = await seed(
+          localFilePath: '/gone/Documents/recordings/old.m4a',
+        );
+        final c = makeContainer();
+        final replaced = await replace(c, recording) as AudioReplaced;
+
+        expect(await notifierOf(c).undoReplaceAudio(replaced), isTrue);
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect(File(row.localFilePath).readAsBytesSync(), [1, 2, 3]);
+      },
+    );
 
     test('a file of another format changes nothing', () async {
       final recording = await seed(localFilePath: oldPath);
