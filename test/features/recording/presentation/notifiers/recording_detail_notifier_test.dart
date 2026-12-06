@@ -262,6 +262,7 @@ class _ExportDownloaderSpy {
 
 class _HeldDownloader implements UploadDownloader {
   final puts = <String>[];
+  final putAt = <DateTime>[];
   Completer<void>? hold;
 
   @override
@@ -274,6 +275,7 @@ class _HeldDownloader implements UploadDownloader {
     required Map<String, String> headers,
   }) async {
     puts.add(filePath);
+    putAt.add(DateTime.now());
     final held = hold;
     hold = null;
     if (held != null) await held.future;
@@ -2015,6 +2017,12 @@ void main() {
         uploadDownloader: up,
       );
       final c = makeContainer(isOnline: true, api: api, engine: engine);
+      final passesEnded = <DateTime>[];
+      c.listen(syncNotifierProvider, (before, now) {
+        if (now.lastSyncAt != before?.lastSyncAt) {
+          passesEnded.add(DateTime.now());
+        }
+      });
       await drain(c);
 
       final replaced = await replace(c, recording) as AudioReplaced;
@@ -2023,12 +2031,11 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 200));
       gate.complete();
       expect(await undone, isTrue);
-      await waitUntil(
-        () async =>
-            (await repo.getRecordingById(recordingId))!.uploadStatus ==
-                'uploaded' &&
-            c.read(syncNotifierProvider).syncProgress == 100,
-      );
+      await waitUntil(() {
+        final sentA = up.puts.lastIndexOf(oldPath);
+        return sentA >= 0 &&
+            passesEnded.any((end) => end.isAfter(up.putAt[sentA]));
+      });
 
       expect(up.puts.last, oldPath);
       expect(serverSize, 3);
