@@ -27,6 +27,7 @@ Future<void> showCompleteFichaSteps(
   required LocalRecordingEntity recording,
   required String? storyteller,
   required SaveClassification onAnswer,
+  bool askAll = false,
 }) => showAppSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -36,6 +37,7 @@ Future<void> showCompleteFichaSteps(
     recording: recording,
     storyteller: storyteller,
     onAnswer: onAnswer,
+    askAll: askAll,
   ),
 );
 
@@ -46,11 +48,13 @@ class _CompleteFichaSteps extends ConsumerStatefulWidget {
     required this.recording,
     required this.storyteller,
     required this.onAnswer,
+    required this.askAll,
   });
 
   final LocalRecordingEntity recording;
   final String? storyteller;
   final SaveClassification onAnswer;
+  final bool askAll;
 
   @override
   ConsumerState<_CompleteFichaSteps> createState() => _StepsState();
@@ -71,8 +75,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
   late final _trail = [_asksGenre ? _Ask.genre : _Ask.register];
   bool _saving = false;
 
-  bool get _asksGenre => _missing.contains(MissingDetail.genre);
-  bool get _asksRegister => _missing.contains(MissingDetail.register);
+  bool get _asksGenre =>
+      widget.askAll || _missing.contains(MissingDetail.genre);
+  bool get _asksRegister =>
+      widget.askAll || _missing.contains(MissingDetail.register);
 
   @override
   void dispose() {
