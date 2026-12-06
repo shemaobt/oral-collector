@@ -72,7 +72,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   }) async {
     splitServerId = serverId;
     splitSegments = segments;
-    return segments.map((_) => 'child').toList();
+    return [for (var i = 1; i <= segments.length; i++) 'child-$i'];
   }
 
   @override
@@ -795,7 +795,10 @@ void main() {
       expect(api.splitSegments!.first.startSeconds, 0.0);
       expect(api.splitSegments!.first.endSeconds, 5.0);
       expect(api.splitSegments!.first.gainDb, isNull); // no gain change
-      expect(outcome, isA<TrimSaveSucceeded>());
+      expect((outcome as TrimSaveSucceeded).recordingIds, [
+        'child-1',
+        'child-2',
+      ]);
     });
 
     for (final (step, gainDb) in [
