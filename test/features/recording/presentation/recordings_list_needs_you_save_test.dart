@@ -30,6 +30,18 @@ final _l10n = AppLocalizationsEn();
 const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
 
 class _NoServer implements RecordingApiRepository {
+  _NoServer([this._answer = const []]);
+
+  final List<ServerRecording> _answer;
+
+  @override
+  Future<int> countRecordings(
+    String projectId, {
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async => _answer.length;
+
   @override
   Future<List<ServerRecording>> listRecordings(
     String projectId, {
@@ -40,7 +52,7 @@ class _NoServer implements RecordingApiRepository {
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
     String search = '',
-  }) async => const [];
+  }) async => _answer;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -69,13 +81,16 @@ class _Manager extends RoleNotifier {
 }
 
 class _RecordingRetries extends SyncNotifier {
-  _RecordingRetries(this._repo, this._retried);
+  _RecordingRetries(this._repo, this._retried, {bool online = false})
+    : _online = online;
+
+  final bool _online;
 
   final LocalRecordingRepository _repo;
   final List<String> _retried;
 
   @override
-  SyncState build() => const SyncState();
+  SyncState build() => SyncState(isOnline: _online);
 
   @override
   Future<void> processQueue() async {}
@@ -160,6 +175,77 @@ void main() {
     expect(retried, ['r1']);
     expect(find.text(_l10n.sendState_needsYou), findsNothing);
     expect(find.text('A free name'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('«Tentar de novo» on the server\'s copy of an edited audio whose '
+      'resend was refused resends the device row', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = LocalRecordingRepository(db);
+    final retried = <String>[];
+    await repo.insertRecording(
+      LocalRecordingsCompanion.insert(
+        id: 'r1',
+        projectId: 'p1',
+        genreId: 'g1',
+        registerId: const Value('formal'),
+        title: const Value('Edited story'),
+        description: const Value('A folk tale about the river spirits.'),
+        storytellerId: const Value('st-1'),
+        localFilePath: '/nowhere/r1.m4a',
+        recordedAt: DateTime(2026, 1, 1),
+        userId: const Value('owner'),
+        serverId: const Value('srv-1'),
+        gcsUrl: const Value('https://example.com/r1.m4a'),
+        uploadStatus: const Value('failed_refused'),
+      ),
+    );
+    final served = ServerRecording(
+      id: 'srv-1',
+      projectId: 'p1',
+      genreId: 'g1',
+      registerId: 'formal',
+      storytellerId: 'st-1',
+      userId: 'owner',
+      title: 'Edited story',
+      description: 'A folk tale about the river spirits.',
+      durationSeconds: 30,
+      fileSizeBytes: 1024,
+      format: 'm4a',
+      gcsUrl: 'https://example.com/r1.m4a',
+      uploadStatus: 'uploaded',
+      cleaningStatus: 'none',
+      recordedAt: DateTime(2026, 1, 1),
+    );
+
+    await pumpAtTextScale(
+      tester,
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        localRecordingRepositoryProvider.overrideWithValue(repo),
+        recordingApiRepositoryProvider.overrideWithValue(_NoServer([served])),
+        projectNotifierProvider.overrideWith(_Project.new),
+        genreNotifierProvider.overrideWith(_Genres.new),
+        roleNotifierProvider.overrideWith(_Manager.new),
+        syncNotifierProvider.overrideWith(
+          () => _RecordingRetries(repo, retried, online: true),
+        ),
+        signedInAs('owner'),
+      ],
+      child: const RecordingsListScreen(),
+    );
+    await pumpUntil(
+      tester,
+      () => find.text(_l10n.common_retry).evaluate().isNotEmpty,
+    );
+
+    await tester.tap(find.text(_l10n.common_retry));
+    await pumpUntil(tester, () => retried.isNotEmpty);
+
+    expect(retried, ['r1']);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
   });
