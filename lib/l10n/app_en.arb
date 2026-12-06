@@ -596,14 +596,6 @@
   "trim_savedAsNewRecording": "Saved as a new recording",
   "trim_stretchRemoved": "Stretch removed",
   "trim_saveConfirmTitle": "Save changes?",
-  "trim_saveConfirmBody": "This replaces the original recording with {count} segment(s). This can't be undone.",
-  "@trim_saveConfirmBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trim_copyFromPrevious": "Copy from previous",
   "trim_volume": "Volume",
   "trim_volumeQuieter": "Quieter",
@@ -839,6 +831,33 @@
   "trim_stretchStartDisc": "Start of the stretch",
   "trim_stretchEndDisc": "End of the stretch",
   "trim_somethingMustRemain": "A piece of the recording has to remain.",
+  "trim_webDivideBody": "{count, plural, =1{The original goes, and the part stays as a recording. This cannot be undone.} other{The original goes, and the {count} parts stay as recordings. This cannot be undone.}}",
+  "@trim_webDivideBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_webDivideBodyTakenOut": "{count, plural, =1{The original goes, and the part stays as a recording.} other{The original goes, and the {count} parts stay as recordings.}} {out, plural, =1{Part {parts} is discarded.} other{Parts {parts} are discarded.}} This cannot be undone.",
+  "@trim_webDivideBodyTakenOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "out": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "trim_saveVolumeQuestion": "Save the volume?",
+  "trim_saveVolumeBody": "The recording is replaced by a new one, with the volume changed. This cannot be undone.",
+  "trim_volumeSaved": "Volume saved",
+  "trim_notSaved": "Couldn't save.",
+  "common_see": "See",
   "trim_recordedOn": "recorded on {date}",
   "@trim_recordedOn": {
     "placeholders": {
