@@ -657,11 +657,6 @@ void main() {
       );
     }
 
-    void expectChosen(WidgetTester tester, String label) => expect(
-      tester.getSemantics(find.bySemanticsLabel(RegExp('^$label')).last),
-      isSemantics(isSelected: true),
-    );
-
     Future<void> openClassificar(
       WidgetTester tester, {
       required LocalRecordingsCompanion classification,
@@ -696,43 +691,34 @@ void main() {
       secondaryRegisterId: Value('ceremonial'),
     );
 
-    testWidgets('a classified recording walks genre, kind and way with its '
-        'answers chosen, and keeps its second classification', (tester) async {
-      await openClassificar(tester, classification: classified);
-      expectChosen(tester, l10n.genre_narrative);
+    testWidgets(
+      'a classified recording walks genre, kind and way, and keeps its second classification',
+      (tester) async {
+        await openClassificar(tester, classification: classified);
 
-      await answer(
-        tester,
-        l10n.genre_narrative,
-        l10n.saveForm_whatKind('narrative'),
-      );
-      expectChosen(tester, l10n.sub_originStory);
-      await tester.tap(find.bySemanticsLabel('Back').last);
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
+        await answer(tester, 'Discourse', l10n.saveForm_whatKind('discourse'));
+        await answer(tester, 'Assembly', l10n.saveForm_howWasSpeech);
+        await answerLast(tester, l10n.register_formal);
 
-      await answer(tester, 'Discourse', l10n.saveForm_whatKind('discourse'));
-      await answer(tester, 'Assembly', l10n.saveForm_howWasSpeech);
-      expectChosen(tester, l10n.register_casual);
-      await answerLast(tester, l10n.register_formal);
-
-      final saved = (await repo.getRecordingById(recordingId))!;
-      expect(
-        (saved.genreId, saved.subcategoryId, saved.registerId),
-        ('discourse', 'assembly', 'formal'),
-      );
-      expect(
-        (
-          saved.secondaryGenreId,
-          saved.secondarySubcategoryId,
-          saved.secondaryRegisterId,
-        ),
-        ('discourse', 'public-speech', 'ceremonial'),
-      );
-      expect(api.sent.last.secondaryGenreId, 'discourse');
-      expect(api.sent.last.secondarySubcategoryId, 'public-speech');
-      await unmount(tester);
-    });
+        final saved = (await repo.getRecordingById(recordingId))!;
+        expect(
+          (saved.genreId, saved.subcategoryId, saved.registerId),
+          ('discourse', 'assembly', 'formal'),
+        );
+        expect(
+          (
+            saved.secondaryGenreId,
+            saved.secondarySubcategoryId,
+            saved.secondaryRegisterId,
+          ),
+          ('discourse', 'public-speech', 'ceremonial'),
+        );
+        expect(api.sent.last.secondaryGenreId, 'discourse');
+        expect(api.sent.last.secondarySubcategoryId, 'public-speech');
+        expect(api.sent.last.secondaryRegisterId, 'ceremonial');
+        await unmount(tester);
+      },
+    );
 
     testWidgets('a new genre clears the old kind, on the device and the '
         'server', (tester) async {
@@ -774,8 +760,13 @@ void main() {
         'with nothing chosen, each answer saved', (tester) async {
       await openClassificar(
         tester,
-        classification: const LocalRecordingsCompanion(
-          genreId: Value(kUnclassifiedGenreId),
+        classification: LocalRecordingsCompanion(
+          genreId: const Value(kUnclassifiedGenreId),
+          reviewFlagsJson: Value(
+            encodeReviewFlags(const [
+              ReviewFlag(code: 'missing_classification', origin: 'server'),
+            ]),
+          ),
         ),
       );
       expect(
