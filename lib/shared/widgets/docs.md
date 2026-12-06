@@ -115,7 +115,8 @@ Path: @/lib/shared/widgets
 - [app_tile.dart](app_tile.dart) is the flat card, [row_group.dart](row_group.dart)
   stacks [app_row.dart](app_row.dart) and [app_data_row.dart](app_data_row.dart) in it.
   `RowGroup.padding` changes the card's inner padding (a list of choices uses
-  18 by 2). `AppRowKind.choice` is a row to tap that leads somewhere: at least
+  18 by 2); `card: false` drops the card, so the rows sit flush with the content
+  around them (the answers of a sheet's step). `AppRowKind.choice` is a row to tap that leads somewhere: at least
   56 high, its detail 2 below the title and up to two lines long.
   `AppRowKind.status` is a line that tells how something stands: at least 58
   high, a title that wraps, the detail 2 below, and `below` 10 above the bottom.
@@ -477,7 +478,8 @@ Path: @/lib/shared/widgets
   shadow; on a phone sheet (`AppSheet.contains`) the `pale` tone on the paper
   shadow; in an `AppWindow` the `pale` tone with no shadow; chosen, `primary`
   with the mark in the card colour and the ink shadow, no ring. The name sits 8
-  below at 13, weight 500 (600 chosen), centred, up to two lines. A button in
+  below at 13, weight 500 (600 chosen), centred, up to two lines; under a large
+  text scale it shrinks, never below 13, until it wraps on words. A button in
   semantics, `selected` when chosen, and it takes the press of `Pressable`;
   `semanticLabel` replaces the name for the screen reader («Outro» is heard
   as «Escolher outra pessoa»). `BigChoiceRow` is four equal columns 10 apart,
