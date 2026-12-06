@@ -12,6 +12,10 @@ import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
@@ -34,6 +38,26 @@ AudioPlayer _player() {
     () => player.playerStateStream,
   ).thenAnswer((_) => Stream.value(PlayerState(false, ProcessingState.ready)));
   return player;
+}
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState(
+    genres: [
+      Genre(
+        id: 'narrative',
+        name: 'Narrative',
+        subcategories: [
+          Subcategory(
+            id: 'origin',
+            genreId: 'narrative',
+            name: 'Origin / Creation Story',
+          ),
+        ],
+      ),
+      Genre(id: 'discourse', name: 'Oral Discourse'),
+    ],
+  );
 }
 
 Widget host(Widget child) => MaterialApp(
@@ -242,7 +266,7 @@ void main() {
 
     Future<List<ClassifyResult>> open(
       WidgetTester tester, {
-      String genreId = 'narrative',
+      String genreId = kUnclassifiedGenreId,
       RecordingMutationResult outcome = RecordingMutationResult.success,
     }) async {
       final saved = <ClassifyResult>[];
@@ -266,7 +290,10 @@ void main() {
         tester,
         locale: const Locale('pt'),
         theme: AppTheme.lightTheme,
-        overrides: [audioPlayerFactoryProvider.overrideWithValue(_player)],
+        overrides: [
+          genreNotifierProvider.overrideWith(_Genres.new),
+          audioPlayerFactoryProvider.overrideWithValue(_player),
+        ],
         child: Builder(
           builder: (context) => TextButton(
             onPressed: () => showCompleteFichaSteps(
@@ -295,10 +322,38 @@ void main() {
     Finder dots(int step, int total) =>
         find.bySemanticsLabel(pt.saveForm_stepOf(step, total));
 
-    testWidgets('a genre and no register: only the way of speaking', (
+    testWidgets('no genre and no register: genre, its subcategory, then the '
+        'way of speaking, each answer saved with the ones before', (
       tester,
     ) async {
       final saved = await open(tester);
+      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
+      expect(dots(1, 3), findsOneWidget);
+
+      await answer(tester, pt.genre_narrative);
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+      expect(dots(2, 3), findsOneWidget);
+
+      await answer(tester, pt.sub_originStory);
+      expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
+      expect(dots(3, 3), findsOneWidget);
+
+      await answer(tester, pt.register_casual);
+      expect(
+        [for (final s in saved) (s.genreId, s.subcategoryId, s.registerId)],
+        [
+          ('narrative', null, null),
+          ('narrative', 'origin', null),
+          ('narrative', 'origin', 'casual'),
+        ],
+      );
+      expect(find.text(pt.saveForm_howWasSpeech), findsNothing);
+    });
+
+    testWidgets('a genre and no register: only the way of speaking', (
+      tester,
+    ) async {
+      final saved = await open(tester, genreId: 'narrative');
       expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
       expect(dots(1, 1), findsOneWidget);
 
@@ -311,14 +366,40 @@ void main() {
       expect(find.text(pt.saveForm_howWasSpeech), findsNothing);
     });
 
+    testWidgets('a genre with no subcategory skips that step and counts one '
+        'dot fewer', (tester) async {
+      await open(tester);
+
+      await answer(tester, pt.genre_oralDiscourse);
+
+      expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
+      expect(dots(2, 2), findsOneWidget);
+    });
+
+    testWidgets('back shows the previous question with its answer chosen', (
+      tester,
+    ) async {
+      await open(tester);
+      await answer(tester, pt.genre_narrative);
+
+      await tester.tap(find.bySemanticsLabel('Voltar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(pt.genre_narrative)),
+        isSemantics(isSelected: true),
+      );
+    });
+
     testWidgets('an answer that was not saved does not move on', (
       tester,
     ) async {
       await open(tester, outcome: RecordingMutationResult.failed);
 
-      await answer(tester, pt.register_casual);
+      await answer(tester, pt.genre_narrative);
 
-      expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
+      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
       expect(find.text(pt.recording_updateFailed), findsOneWidget);
     });
   });

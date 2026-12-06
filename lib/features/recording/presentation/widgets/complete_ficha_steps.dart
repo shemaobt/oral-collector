@@ -3,9 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/genre_helpers.dart';
 import '../../../../shared/widgets/app_sheet.dart';
+import '../../../../shared/widgets/big_choice.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/row_group.dart';
+import '../../../genre/domain/entities/genre.dart';
+import '../../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/register.dart';
 import '../../domain/entities/review_pendency.dart';
@@ -34,7 +39,7 @@ Future<void> showCompleteFichaSteps(
   ),
 );
 
-enum _Ask { register }
+enum _Ask { genre, subcategory, register }
 
 class _CompleteFichaSteps extends ConsumerStatefulWidget {
   const _CompleteFichaSteps({
@@ -65,6 +70,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
   );
   bool _saving = false;
 
+  bool get _asksGenre => _missing.contains(MissingDetail.genre);
   bool get _asksRegister => _missing.contains(MissingDetail.register);
 
   @override
@@ -73,20 +79,27 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     super.dispose();
   }
 
-  int _total() => _asksRegister ? 1 : 0;
+  int _total(Genre? chosen) =>
+      (_asksGenre ? 1 : 0) +
+      (_asksGenre && (chosen?.subcategories.isNotEmpty ?? true) ? 1 : 0) +
+      (_asksRegister ? 1 : 0);
 
   Route<void> _route(_Ask ask) => MaterialPageRoute(builder: (_) => _page(ask));
 
   Future<void> _answer(
     BuildContext page, {
+    String? genreId,
+    String? subcategoryId,
     String? registerId,
     required _Ask? next,
   }) async {
     if (_saving) return;
     final now = _now.value;
     final answer = ClassifyResult(
-      genreId: now.genreId,
-      subcategoryId: now.subcategoryId,
+      genreId: genreId ?? now.genreId,
+      subcategoryId: genreId != null
+          ? null
+          : subcategoryId ?? now.subcategoryId,
       registerId: registerId ?? now.registerId,
       secondaryGenreId: now.secondaryGenreId,
       secondarySubcategoryId: now.secondarySubcategoryId,
@@ -114,9 +127,13 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     builder: (_, now, _) => Consumer(
       builder: (page, ref, _) {
         final l10n = AppLocalizations.of(page);
-        final total = _total();
+        final genres = ref.watch(genreNotifierProvider.select((s) => s.genres));
+        final chosen = genres.where((g) => g.id == now.genreId).firstOrNull;
+        final total = _total(chosen);
         return FichaStepFrame(
           step: switch (ask) {
+            _Ask.genre => 1,
+            _Ask.subcategory => 2,
             _Ask.register => total,
           },
           total: total,
@@ -127,9 +144,59 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
           recording: widget.recording,
           storyteller: widget.storyteller,
           question: switch (ask) {
+            _Ask.genre => l10n.saveForm_whatGenre,
+            _Ask.subcategory => l10n.saveForm_whatKind(
+              chosen == null
+                  ? ''
+                  : localizedGenreName(
+                      l10n,
+                      chosen.name,
+                      id: chosen.id,
+                    ).toLowerCase(),
+            ),
             _Ask.register => l10n.saveForm_howWasSpeech,
           },
           answers: switch (ask) {
+            _Ask.genre => BigChoiceRow(
+              choices: [
+                for (final genre in genres)
+                  if (recordingHasGenre(genre.id))
+                    BigChoice.genre(
+                      label: localizedGenreName(l10n, genre.name, id: genre.id),
+                      sign: genreSign(genre.icon),
+                      chosen: genre.id == now.genreId,
+                      onTap: () => _answer(
+                        page,
+                        genreId: genre.id,
+                        next: genre.subcategories.isNotEmpty
+                            ? _Ask.subcategory
+                            : _asksRegister
+                            ? _Ask.register
+                            : null,
+                      ),
+                    ),
+              ],
+            ),
+            _Ask.subcategory => _rows([
+              for (final subcategory
+                  in chosen?.subcategories ?? <Subcategory>[])
+                SaveChoiceRow(
+                  name: localizedSubcategoryName(
+                    l10n,
+                    subcategory.name,
+                    id: subcategory.id,
+                  ),
+                  explanation: localizedSubcategoryDescription(
+                    l10n,
+                    subcategory.name,
+                  ),
+                  onTap: () => _answer(
+                    page,
+                    subcategoryId: subcategory.id,
+                    next: _asksRegister ? _Ask.register : null,
+                  ),
+                ),
+            ]),
             _Ask.register => _rows([
               for (final register in kRegisters)
                 SaveChoiceRow(
@@ -150,6 +217,9 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
   );
 
   @override
-  Widget build(BuildContext context) =>
-      Navigator(onGenerateInitialRoutes: (_, _) => [_route(_Ask.register)]);
+  Widget build(BuildContext context) => Navigator(
+    onGenerateInitialRoutes: (_, _) => [
+      _route(_asksGenre ? _Ask.genre : _Ask.register),
+    ],
+  );
 }
