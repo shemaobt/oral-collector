@@ -66,6 +66,31 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_retry => '재시도';
 
   @override
+  String get projectHours_noInternetDescription => '인터넷이 다시 연결되면 시간이 표시됩니다.';
+
+  @override
+  String get projectHours_loadFailed => '시간을 불러오지 못했습니다.';
+
+  @override
+  String get projectHours_title => '하위 범주별 시간';
+
+  @override
+  String get projectHours_lead => '이야기 종류마다 지금까지 녹음한 양입니다.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 녹음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => '아직 녹음 없음';
+
+  @override
   String get common_move => '이동';
 
   @override
@@ -1083,13 +1108,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_savingCut => '자른 내용 저장 중';
 
   @override
-  String get trim_audioUrlNotAvailable => '이 녹음의 오디오 URL을 사용할 수 없습니다.';
+  String get trim_audioUrlNotAvailable => '이 녹음의 오디오는 아직 사용할 수 없어요.';
 
   @override
   String get trim_localNotAvailable => '로컬 오디오 파일을 사용할 수 없습니다. 먼저 녹음을 다운로드하세요.';
 
   @override
-  String get trim_atLeastOneSegment => '최소 한 개의 세그먼트를 유지해야 합니다';
+  String get trim_atLeastOneSegment => '녹음의 한 부분은 남아야 해요.';
 
   @override
   String get trim_segments => '세그먼트';
@@ -1101,7 +1126,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_instructions => '위의 파형을 탭하여 분할 지점을\n설정하고 이 녹음을 나누세요';
 
   @override
-  String get trim_splitting => '분할 중...';
+  String get trim_splitting => '나누는 중';
 
   @override
   String trim_saveSegments(int count) {
@@ -1153,11 +1178,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => '변경 사항을 저장하시겠습니까?';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return '원본 녹음을 $count개의 세그먼트로 대체합니다. 이 작업은 취소할 수 없습니다.';
-  }
 
   @override
   String get trim_copyFromPrevious => '이전에서 복사';
@@ -1438,6 +1458,62 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => '녹음의 일부는 남아 있어야 합니다.';
+
+  @override
+  String get trim_dividingDontClose => '나누는 중이에요. 탭을 닫지 마세요';
+
+  @override
+  String get trim_savingDontClose => '저장하는 중이에요. 탭을 닫지 마세요';
+
+  @override
+  String get trim_stillRunning => '아직 끝나지 않았어요. 준비되면 여기에 변경 사항이 나타나요.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      '이 녹음의 보조 분류가 주 분류와 같아요. 나누기 전에 고치세요.';
+
+  @override
+  String get common_fix => '고치기';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '원래 녹음은 사라지고 $count부분이 녹음으로 남습니다. 이 작업은 취소할 수 없습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '원래 녹음은 사라지고 $count부분이 녹음으로 남습니다.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: '$parts부분은 버려집니다.',
+    );
+    return '$_temp0 $_temp1 이 작업은 취소할 수 없습니다.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => '볼륨을 저장할까요?';
+
+  @override
+  String get trim_saveVolumeBody => '녹음이 볼륨을 바꾼 새 녹음으로 바뀝니다. 이 작업은 취소할 수 없습니다.';
+
+  @override
+  String get trim_volumeSaved => '볼륨 저장됨';
+
+  @override
+  String get trim_notSaved => '저장하지 못했어요.';
+
+  @override
+  String get common_see => '보기';
 
   @override
   String trim_recordedOn(String date) {

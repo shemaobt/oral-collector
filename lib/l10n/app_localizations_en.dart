@@ -66,6 +66,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_retry => 'Retry';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'The hours appear when the internet is back.';
+
+  @override
+  String get projectHours_loadFailed => 'Could not load the hours.';
+
+  @override
+  String get projectHours_title => 'Hours by subcategory';
+
+  @override
+  String get projectHours_lead =>
+      'How much has been recorded in each kind of story.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recordings',
+      one: '1 recording',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'No recordings yet';
+
+  @override
   String get common_move => 'Move';
 
   @override
@@ -1132,14 +1160,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'Audio URL not available for this recording.';
+      'This recording\'s audio is not available yet.';
 
   @override
   String get trim_localNotAvailable =>
       'Local audio file not available. Download the recording first.';
 
   @override
-  String get trim_atLeastOneSegment => 'At least one segment must be kept';
+  String get trim_atLeastOneSegment => 'A part of the recording has to remain.';
 
   @override
   String get trim_segments => 'Segments';
@@ -1152,7 +1180,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap on the waveform above to place\nsplit markers and divide this recording';
 
   @override
-  String get trim_splitting => 'Splitting...';
+  String get trim_splitting => 'Dividing';
 
   @override
   String trim_saveSegments(int count) {
@@ -1211,11 +1239,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => 'Save changes?';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return 'This replaces the original recording with $count segment(s). This can\'t be undone.';
-  }
 
   @override
   String get trim_copyFromPrevious => 'Copy from previous';
@@ -1505,6 +1528,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'A piece of the recording has to remain.';
+
+  @override
+  String get trim_dividingDontClose => 'Dividing, don\'t close the tab';
+
+  @override
+  String get trim_savingDontClose => 'Saving, don\'t close the tab';
+
+  @override
+  String get trim_stillRunning =>
+      'Not finished yet. The change shows up here when it is ready.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'This recording\'s alternative classification is the same as its main one. Fix it before dividing.';
+
+  @override
+  String get common_fix => 'Fix';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The original goes, and the $count parts stay as recordings. This cannot be undone.',
+      one:
+          'The original goes, and the part stays as a recording. This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The original goes, and the $count parts stay as recordings.',
+      one: 'The original goes, and the part stays as a recording.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Parts $parts are discarded.',
+      one: 'Part $parts is discarded.',
+    );
+    return '$_temp0 $_temp1 This cannot be undone.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'Save the volume?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'The recording is replaced by a new one, with the volume changed. This cannot be undone.';
+
+  @override
+  String get trim_volumeSaved => 'Volume saved';
+
+  @override
+  String get trim_notSaved => 'Couldn\'t save.';
+
+  @override
+  String get common_see => 'See';
 
   @override
   String trim_recordedOn(String date) {
