@@ -29,7 +29,6 @@ import '../data/services/audio_exporter.dart';
 import '../data/supported_audio_formats.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/local_recording_entity_classification.dart';
-import '../domain/entities/pending_metadata_field.dart';
 import '../domain/entities/register.dart';
 import '../domain/entities/review_pendency.dart';
 import '../domain/recording_edit_policy.dart';
@@ -39,9 +38,9 @@ import 'notifiers/recording_detail_state.dart';
 import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/storyteller_names_provider.dart';
+import 'recording_need_actions.dart';
 import 'widgets/classify_recording_dialog.dart';
 import 'widgets/complete_ficha_steps.dart';
-import 'widgets/edit_recording_details_sheet.dart';
 import 'widgets/finish_recording_first.dart';
 import 'widgets/move_category_dialog.dart';
 import 'widgets/recording_action_menu.dart';
@@ -102,7 +101,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           tone: QuickNoticeTone.failed,
         );
       case RecordingMutationResult.savedLocallyOnly:
-        _showSavedOnDeviceOnly();
+        showSavedOnDeviceOnly(context);
       // Only a title edit can clash; elsewhere it reads as a plain failure.
       case RecordingMutationResult.failed ||
           RecordingMutationResult.titleConflict:
@@ -129,28 +128,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     await _onStorytellerChanged(picked);
   }
 
-  Future<void> _openEditDetails({bool forDescription = false}) async {
-    final recording = _state.recording;
-    if (recording == null) return;
-    final tried = <PendingMetadataField>{};
-    await showEditRecordingDetailsSheet(
-      context,
-      initialTitle: recording.title ?? '',
-      initialDescription: recording.description ?? '',
-      forDescription: forDescription,
-      projectId: recording.projectId,
-      initialStoryteller: _state.resolvedStoryteller,
-      initialStorytellerId: recording.storytellerId,
-      onSave: (details) => _notifier.saveDetails(
-        recording,
-        title: details.title,
-        description: details.description,
-        storyteller: details.storyteller,
-        tried: tried,
-      ),
-    );
-  }
-
   Future<void> _toggleCleaningStatus() async {
     final recording = _state.recording;
     if (recording == null) return;
@@ -174,7 +151,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           tone: QuickNoticeTone.failed,
         );
       case RecordingMutationResult.savedLocallyOnly:
-        _showSavedOnDeviceOnly();
+        showSavedOnDeviceOnly(context);
       // Only a title edit can clash; elsewhere it reads as a plain failure.
       case RecordingMutationResult.failed ||
           RecordingMutationResult.titleConflict:
@@ -218,26 +195,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       l10n.recording_markedForCleaning,
       action: QuickNoticeAction.undo(() => unawaited(undo())),
       onGone: shown.close,
-    );
-  }
-
-  /// The edit is on this device and the metadata outbox will resend it on
-  /// reconnect (ENG-403), so the message says to expect that. Under ENG-399 it
-  /// asked the user to redo the edit online, which is now wasted work: every
-  /// mutation that reports `savedLocallyOnly` has a server copy to owe, and
-  /// marks the fields it touched as pending in the same breath.
-  ///
-  /// The one mutation that can report it without queuing is `moveCategory` on a
-  /// recording the server has never seen — it asks the server without checking
-  /// for a `serverId` first. The promise still holds there: that recording is
-  /// in the upload queue, and its genre and subcategory ride along on the
-  /// create call. (Reporting it as pending at all is an ENG-399 quirk, not a
-  /// lost edit.)
-  void _showSavedOnDeviceOnly() {
-    showQuickNotice(
-      context,
-      AppLocalizations.of(context).recording_savedOnDeviceOnly,
-      sign: Sign.device,
     );
   }
 
@@ -663,7 +620,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           tone: QuickNoticeTone.failed,
         );
       case RecordingMutationResult.savedLocallyOnly:
-        _showSavedOnDeviceOnly();
+        showSavedOnDeviceOnly(context);
       // Only a title edit can clash; elsewhere it reads as a plain failure.
       case RecordingMutationResult.failed ||
           RecordingMutationResult.titleConflict:
@@ -699,7 +656,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           tone: QuickNoticeTone.failed,
         );
       case RecordingMutationResult.savedLocallyOnly:
-        _showSavedOnDeviceOnly();
+        showSavedOnDeviceOnly(context);
       // Only a title edit can clash; elsewhere it reads as a plain failure.
       case RecordingMutationResult.failed ||
           RecordingMutationResult.titleConflict:
@@ -713,51 +670,27 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
   }
 
-  Future<void> _clearSecondaryClassification() async {
+  Future<void> _onNeed(RecordingNeedAction action) {
     final recording = _state.recording;
-    if (recording == null) return;
-    final outcome = await _notifier.saveSecondary(recording, null);
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    switch (outcome) {
-      case RecordingMutationResult.forbidden:
-        showQuickNotice(
-          context,
-          l10n.recording_moveNoPermission,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.savedLocallyOnly:
-        _showSavedOnDeviceOnly();
-      // Only a title edit can clash; elsewhere it reads as a plain failure.
-      case RecordingMutationResult.failed ||
-          RecordingMutationResult.titleConflict:
-        showQuickNotice(
-          context,
-          l10n.recording_updateFailed,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.success:
-        showQuickNotice(context, l10n.recording_secondaryRemoved);
-    }
+    if (recording == null) return Future.value();
+    return switch (action) {
+      RecordingNeedAction.rename ||
+      RecordingNeedAction.editAgain => openEditDetails(context, ref, recording),
+      RecordingNeedAction.writeDescription => openEditDetails(
+        context,
+        ref,
+        recording,
+        forDescription: true,
+      ),
+      RecordingNeedAction.retry => retryUpload(ref, recording),
+      RecordingNeedAction.delete => _deleteRecording(),
+      RecordingNeedAction.removeSecondary => clearSecondaryClassification(
+        context,
+        ref,
+        recording,
+      ),
+    };
   }
-
-  Future<void> _retryUpload() async {
-    final recording = _state.recording;
-    if (recording == null) return;
-    await ref.read(syncNotifierProvider.notifier).resetAndRetry(recording.id);
-    await _notifier.load();
-  }
-
-  Future<void> _onNeed(RecordingNeedAction action) => switch (action) {
-    RecordingNeedAction.rename ||
-    RecordingNeedAction.editAgain => _openEditDetails(),
-    RecordingNeedAction.writeDescription => _openEditDetails(
-      forDescription: true,
-    ),
-    RecordingNeedAction.retry => _retryUpload(),
-    RecordingNeedAction.delete => _deleteRecording(),
-    RecordingNeedAction.removeSecondary => _clearSecondaryClassification(),
-  };
 
   Future<void> _openCompleteFichaSheet() async {
     final recording = _state.recording;
@@ -786,12 +719,14 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       final outcomes = await Future.wait(saves);
       if (outcomes.contains(RecordingMutationResult.savedLocallyOnly) &&
           mounted) {
-        _showSavedOnDeviceOnly();
+        showSavedOnDeviceOnly(context);
       }
       return;
     }
     if (missing.contains(MissingDetail.storyteller)) return _pickStoryteller();
-    if (missing.contains(MissingDetail.description)) return _openEditDetails();
+    if (missing.contains(MissingDetail.description)) {
+      return openEditDetails(context, ref, recording);
+    }
   }
 
   @override
@@ -902,7 +837,9 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
               RecordingPlayerBar(recording: recording),
               RecordingEditButtons(
                 onEditAudio: _canEditRecording ? _handleTrim : null,
-                onEditDetails: _canEditRecording ? _openEditDetails : null,
+                onEditDetails: _canEditRecording
+                    ? () => openEditDetails(context, ref, recording)
+                    : null,
               ),
               if (RecordingNeedsBlock.showsFor(recording))
                 RecordingNeedsBlock(
