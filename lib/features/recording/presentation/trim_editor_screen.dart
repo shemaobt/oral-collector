@@ -640,15 +640,18 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           onSpace: state.isSaving ? () {} : _toggleTransport,
           child: AbsorbPointer(
             absorbing: state.isSaving,
-            child: TrimWebColumns(
-              first: _webWaveColumn(l10n, state, playheadFraction),
-              second: _openPart != null
-                  ? WebPartPanel(
-                      recordingId: widget.recordingId,
-                      index: _openPart!,
-                      onClose: () => setState(() => _openPart = null),
-                    )
-                  : partsColumn,
+            child: ExcludeFocus(
+              excluding: state.isSaving,
+              child: TrimWebColumns(
+                first: _webWaveColumn(l10n, state, playheadFraction),
+                second: _openPart != null
+                    ? WebPartPanel(
+                        recordingId: widget.recordingId,
+                        index: _openPart!,
+                        onClose: () => setState(() => _openPart = null),
+                      )
+                    : partsColumn,
+              ),
             ),
           ),
         ),

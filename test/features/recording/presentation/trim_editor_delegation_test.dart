@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -682,8 +683,14 @@ void main() {
 
     await tester.tap(find.byType(WebPartRow).first, warnIfMissed: false);
     await tester.pump();
+    for (var i = 0; i < 12; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+    }
 
     expect(find.text(l10n.trim_partsHeading), findsOneWidget);
+    expect(find.text(l10n.trim_partTakenOut), findsNothing);
   });
 
   testWidgets('«Salvar 2 partes» › «Cancelar» saves nothing and «As partes» '
