@@ -90,10 +90,9 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
     final seconds = widget.session.totalDuration.inMilliseconds / 1000;
     final canContinue = !ref.watch(isWebPlatformProvider);
     final window = AppWindow.contains(context) && !canContinue;
-    final disc = PlayPauseDisc(
-      player: player.audioPlayer(),
-      onTap: failure == null ? player.togglePlay : null,
-    );
+    final disc = failure == null
+        ? PlayPauseDisc(player: player.audioPlayer(), onTap: player.togglePlay)
+        : const SizedBox.square(dimension: RoundButton.minTouchTarget);
     final told = Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

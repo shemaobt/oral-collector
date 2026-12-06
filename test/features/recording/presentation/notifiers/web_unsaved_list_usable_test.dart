@@ -562,7 +562,7 @@ void main() {
       expect(_playedUrls, unorderedEquals(['blob:1', 'blob:2']));
     });
 
-    testWidgets('a row whose audio is gone says so and offers no play', (
+    testWidgets('a row whose audio is gone says so, with no play disc', (
       tester,
     ) async {
       await open(tester, oneLost: true);
@@ -572,10 +572,10 @@ void main() {
         matching: find.byType(ParaSalvarRow),
       );
       expect(lost, findsOneWidget);
-      final disc = tester.widget<RoundButton>(
+      expect(
         find.descendant(of: lost, matching: find.byType(RoundButton)),
+        findsNothing,
       );
-      expect(disc.onPressed, isNull);
     });
 
     testWidgets('«Descartar» e «Desfazer» dentro de 6 s: ela volta, com o '
