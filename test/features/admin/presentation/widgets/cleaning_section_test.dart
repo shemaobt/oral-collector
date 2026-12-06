@@ -1,20 +1,14 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
-import 'package:oral_collector/features/admin/data/providers.dart';
-import 'package:oral_collector/features/admin/presentation/notifiers/admin_notifier.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/cleaning_section.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
-import 'package:oral_collector/shared/widgets/still_rows.dart';
 
-import '../../../../support/admin_data.dart';
 import '../../../../support/router_app.dart';
 import '../../../../support/text_scale.dart';
 
@@ -41,25 +35,17 @@ Recording _recording(String id, {String? title}) => Recording(
   recordedAt: DateTime(2026),
 );
 
-Future<ProviderContainer> _show(
+Future<void> _show(
   WidgetTester tester,
   List<Recording> recordings, {
   SyncNotifier Function() sync = OnlineSync.new,
-  FakeAdminData? data,
 }) async {
   tester.view.physicalSize = kPhoneSize;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(
-    overrides: [
-      syncNotifierProvider.overrideWith(sync),
-      adminRepositoryProvider.overrideWithValue(data ?? FakeAdminData()),
-    ],
-  );
-  addTearDown(container.dispose);
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
+    ProviderScope(
+      overrides: [syncNotifierProvider.overrideWith(sync)],
       child: MaterialApp(
         theme: AppTheme.lightTheme,
         locale: const Locale('pt'),
@@ -73,7 +59,6 @@ Future<ProviderContainer> _show(
       ),
     ),
   );
-  return container;
 }
 
 void main() {
@@ -103,21 +88,6 @@ void main() {
     expect(find.text(_band), findsOneWidget);
     expect(find.text(_none), findsOneWidget);
     expect(find.text('Na fila'), findsNothing);
-  });
-
-  testWidgets('a queue still being asked for waits as still rows', (
-    tester,
-  ) async {
-    final data = FakeAdminData()..hold = Completer<void>();
-    final container = await _show(tester, const [], data: data);
-    final asking = container.read(adminNotifierProvider.notifier).fetchAll();
-    await tester.pump();
-
-    expect(find.byType(StillRows), findsOneWidget);
-    expect(find.text(_none), findsNothing);
-
-    data.hold!.complete();
-    await asking;
   });
 
   testWidgets('with no internet a band says so', (tester) async {

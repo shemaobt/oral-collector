@@ -25,9 +25,14 @@ import 'admin_mini_stat.dart';
 const double _headingGap = 6;
 
 class CleaningSection extends ConsumerStatefulWidget {
-  const CleaningSection({super.key, required this.recordings});
+  const CleaningSection({
+    super.key,
+    required this.recordings,
+    this.waiting = false,
+  });
 
   final List<Recording> recordings;
+  final bool waiting;
 
   @override
   ConsumerState<CleaningSection> createState() => _CleaningSectionState();
@@ -99,7 +104,7 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
   @override
   Widget build(BuildContext context) {
     if (!ref.watch(isWebPlatformProvider)) {
-      return _PhoneQueue(widget.recordings);
+      return _PhoneQueue(widget.recordings, waiting: widget.waiting);
     }
     final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
@@ -374,9 +379,10 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
 }
 
 class _PhoneQueue extends ConsumerWidget {
-  const _PhoneQueue(this.recordings);
+  const _PhoneQueue(this.recordings, {required this.waiting});
 
   final List<Recording> recordings;
+  final bool waiting;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -386,9 +392,6 @@ class _PhoneQueue extends ConsumerWidget {
     ).textTheme.bodySmall?.copyWith(color: AppColors.of(context).secondary);
     final isOffline = ref.watch(
       syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
-    );
-    final isLoading = ref.watch(
-      adminNotifierProvider.select((s) => s.isLoading),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -407,7 +410,7 @@ class _PhoneQueue extends ConsumerWidget {
         if (recordings.isEmpty)
           AppTile(
             padding: const EdgeInsets.all(18),
-            child: isLoading
+            child: waiting
                 ? const StillRows()
                 : Text(
                     l10n.admin_noCleaningRecordings,
