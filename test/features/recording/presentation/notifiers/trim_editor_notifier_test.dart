@@ -44,8 +44,14 @@ const boostedSpec = SplitSegmentSpec(
 /// Stands in for the server, holding the set of recordings it knows about, so a
 /// test can ask what survived a save rather than which methods were called.
 class _FakeApiRepo implements RecordingApiRepository {
-  _FakeApiRepo({this.getRecordingImpl, Set<String>? serverRecordings})
-    : serverRecordings = serverRecordings ?? <String>{};
+  _FakeApiRepo({
+    this.getRecordingImpl,
+    Set<String>? serverRecordings,
+    List<Object> statuses = const [
+      SplitStatus(state: SplitState.done, partIds: ['child-1', 'child-2']),
+    ],
+  }) : serverRecordings = serverRecordings ?? <String>{},
+       _statuses = [...statuses];
 
   final Future<ServerRecording> Function(String id)? getRecordingImpl;
 
@@ -54,6 +60,8 @@ class _FakeApiRepo implements RecordingApiRepository {
 
   String? splitServerId;
   List<SplitSegmentRequest>? splitSegments;
+  final List<Object> _statuses;
+  int statusReads = 0;
 
   @override
   Future<ServerRecording> getRecording(String id) =>
@@ -67,13 +75,22 @@ class _FakeApiRepo implements RecordingApiRepository {
   }
 
   @override
-  Future<List<String>> splitRecording({
+  Future<void> splitRecording({
     required String serverId,
     required List<SplitSegmentRequest> segments,
   }) async {
     splitServerId = serverId;
     splitSegments = segments;
-    return const [];
+  }
+
+  @override
+  Future<SplitStatus> splitStatus(String serverId) async {
+    statusReads++;
+    final next = _statuses.length > 1
+        ? _statuses.removeAt(0)
+        : _statuses.single;
+    if (next is SplitStatus) return next;
+    throw next;
   }
 
   @override
@@ -208,19 +225,11 @@ void main() {
     _ExporterSpy? exporter,
     _FakePersister Function(_FakePersister)? capturePersister,
     bool useRealSplitPersister = false,
-    List<Object> statuses = const [
-      SplitStatus(state: SplitState.done, partIds: ['child-1', 'child-2']),
-    ],
+    int asks = 3,
   }) {
-    final asked = [...statuses];
     final container = ProviderContainer(
       overrides: [
-        splitWaitProvider.overrideWithValue((every: Duration.zero, asks: 3)),
-        splitStatusReaderProvider.overrideWithValue((_) async {
-          final next = asked.length > 1 ? asked.removeAt(0) : asked.single;
-          if (next is SplitStatus) return next;
-          throw next;
-        }),
+        splitWaitProvider.overrideWithValue((every: Duration.zero, asks: asks)),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
         syncNotifierProvider.overrideWith(_FakeSyncNotifier.new),
@@ -732,6 +741,7 @@ void main() {
 
   group('saveSplit', () {
     Future<void> prepareEditableState(ProviderContainer c) async {
+      c.listen(trimEditorProvider(recordingId), (_, _) {});
       await notifierOf(c).load(isWeb: false);
       notifierOf(c).completeLoad(totalDuration: const Duration(seconds: 10));
       notifierOf(c).setSplitPoints([0.5]);
@@ -812,28 +822,78 @@ void main() {
       ]);
     });
 
-    test('web: waits on the server while it divides, and a status that '
-        'cannot be read is asked again', () async {
+    for (final failedRequest in const <AppException>[
+      NetworkException(),
+      TimeoutException(),
+      ServerException(statusCode: 503),
+    ]) {
+      test(
+        'web: waits on the server while it divides, and a status request '
+        'that fails with ${failedRequest.runtimeType} is asked again',
+        () async {
+          await seed(serverId: 'srv-9');
+          final c = makeContainer(
+            api: _FakeApiRepo(
+              statuses: [
+                const SplitStatus(state: SplitState.running),
+                failedRequest,
+                const SplitStatus(
+                  state: SplitState.done,
+                  partIds: ['child-1', 'child-2', 'child-3'],
+                ),
+              ],
+            ),
+          );
+          await prepareEditableState(c);
+
+          final outcome = await notifierOf(
+            c,
+          ).saveSplit(isWeb: true, localeTag: 'en');
+
+          expect((outcome as TrimSaveSucceeded).keptCount, 3);
+          expect(outcome.recordingIds, ['child-1', 'child-2', 'child-3']);
+        },
+      );
+    }
+
+    test('web: leaving the editor stops asking the server about the '
+        'division', () async {
       await seed(serverId: 'srv-9');
-      final c = makeContainer(
-        api: _FakeApiRepo(),
+      final api = _FakeApiRepo(
+        statuses: [const SplitStatus(state: SplitState.running)],
+      );
+      final c = makeContainer(api: api, asks: 200);
+      await prepareEditableState(c);
+
+      final saving = notifierOf(c).saveSplit(isWeb: true, localeTag: 'en');
+      while (api.statusReads < 2) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      c.dispose();
+      final readsWhenLeft = api.statusReads;
+      await saving;
+
+      expect(api.statusReads, readsWhenLeft);
+    });
+
+    test('web: a status the editor cannot understand fails the save at '
+        'once, without asking again', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo(
         statuses: [
-          const SplitStatus(state: SplitState.running),
-          const ServerException(statusCode: 503),
-          const SplitStatus(
-            state: SplitState.done,
-            partIds: ['child-1', 'child-2', 'child-3'],
-          ),
+          const ParseException(field: 'splitting_status', expected: 'String'),
+          const SplitStatus(state: SplitState.done, partIds: ['child-1']),
         ],
       );
+      final c = makeContainer(api: api);
       await prepareEditableState(c);
 
       final outcome = await notifierOf(
         c,
       ).saveSplit(isWeb: true, localeTag: 'en');
 
-      expect((outcome as TrimSaveSucceeded).keptCount, 3);
-      expect(outcome.recordingIds, ['child-1', 'child-2', 'child-3']);
+      expect(outcome, isA<TrimSaveFailed>());
+      expect(api.statusReads, 1);
     });
 
     test(
@@ -841,8 +901,9 @@ void main() {
       () async {
         await seed(serverId: 'srv-9');
         final c = makeContainer(
-          api: _FakeApiRepo(),
-          statuses: [const SplitStatus(state: SplitState.failed)],
+          api: _FakeApiRepo(
+            statuses: [const SplitStatus(state: SplitState.failed)],
+          ),
         );
         await prepareEditableState(c);
 
@@ -859,8 +920,9 @@ void main() {
         'never divided', () async {
       await seed(serverId: 'srv-9');
       final c = makeContainer(
-        api: _FakeApiRepo(),
-        statuses: [const SplitStatus(state: SplitState.running)],
+        api: _FakeApiRepo(
+          statuses: [const SplitStatus(state: SplitState.running)],
+        ),
       );
       await prepareEditableState(c);
 
