@@ -29,8 +29,8 @@ final _l10n = AppLocalizationsEn();
 
 const _project = Project(id: 'p1', name: 'Kwanga stories', languageId: 'l1');
 
-class _NoServer implements RecordingApiRepository {
-  _NoServer([this._answer = const []]);
+class _ServerRows implements RecordingApiRepository {
+  _ServerRows([this._answer = const []]);
 
   final List<ServerRecording> _answer;
 
@@ -134,7 +134,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
-        recordingApiRepositoryProvider.overrideWithValue(_NoServer()),
+        recordingApiRepositoryProvider.overrideWithValue(_ServerRows()),
         projectNotifierProvider.overrideWith(_Project.new),
         genreNotifierProvider.overrideWith(_Genres.new),
         roleNotifierProvider.overrideWith(_Manager.new),
@@ -226,7 +226,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
-        recordingApiRepositoryProvider.overrideWithValue(_NoServer([served])),
+        recordingApiRepositoryProvider.overrideWithValue(_ServerRows([served])),
         projectNotifierProvider.overrideWith(_Project.new),
         genreNotifierProvider.overrideWith(_Genres.new),
         roleNotifierProvider.overrideWith(_Manager.new),
