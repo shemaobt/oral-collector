@@ -81,11 +81,13 @@ class NeedsYouBlock extends StatelessWidget {
               primary: colors.noteInk,
               onPrimary: colors.primary,
               secondary: AppColors.secondary,
+              card: AppColors.noteGround,
+              pale: AppColors.noteGround,
             ),
           }.values,
         ),
         child: PrintedShadowsOverride(
-          shadows: PrintedShadows.onSoft,
+          shadows: PrintedShadows.onNote,
           child: block,
         ),
       );

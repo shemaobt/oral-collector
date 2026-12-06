@@ -219,6 +219,7 @@ abstract class AppColors {
   static const Color error = Color(0xFF872F00);
   static const Color pale = Color(0xFFE9E5DA);
   static const Color mic = Color(0xFF8C2B26);
+  static const Color noteGround = Color(0xFFF6F1E4);
 
   static const Color darkPrimary = Color(0xFFF3EFE2);
   static const Color darkAccent = Color(0xFFE08A52);
