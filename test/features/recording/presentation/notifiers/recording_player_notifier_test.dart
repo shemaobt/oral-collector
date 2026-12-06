@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idb_shim/idb.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
@@ -264,6 +265,28 @@ void main() {
     final state = container.read(recordingPlayerProvider(_recordingId));
     expect(state.isLoading, isFalse);
     expect(state.errorKind, RecordingPlayerError.fileNotFound);
+  });
+
+  test('a storage that refuses the read reports the load failed', () async {
+    final mockPlayer = _MockAudioPlayer();
+    _stubBasicPlayerStubs(mockPlayer);
+    final container = ProviderContainer(
+      overrides: [
+        audioPlayerFactoryProvider.overrideWithValue(() => mockPlayer),
+        readFileBytesProvider.overrideWithValue(
+          (_) async => throw DatabaseError('UnknownError'),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(recordingPlayerProvider(_recordingId).notifier)
+        .loadStored('web_record_1.m4a');
+
+    final state = container.read(recordingPlayerProvider(_recordingId));
+    expect(state.isLoading, isFalse);
+    expect(state.errorKind, RecordingPlayerError.loadFailed);
   });
 
   group('RecordingPlayerNotifier.togglePlay', () {

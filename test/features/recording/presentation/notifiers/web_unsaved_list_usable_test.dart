@@ -365,6 +365,28 @@ void main() {
     },
   );
 
+  test('on the web a kept recording plays from its storage key, which is no '
+      'file on disk', () async {
+    final container = makeContainer(isWeb: true);
+    await sessions.insertSession(
+      RecordingSessionsCompanion.insert(
+        id: 'kept',
+        userId: const Value('user-a'),
+        projectId: 'proj-1',
+        genreId: 'genre-1',
+        startedAt: DateTime(2026, 12, 6),
+        finalizedAudioPath: const Value('web_record_1.m4a'),
+      ),
+    );
+    await sessions.markCrashed('kept');
+
+    final audio = await container
+        .read(interruptedSessionsNotifierProvider.notifier)
+        .audioOf('kept');
+
+    expect(audio, ['web_record_1.m4a']);
+  });
+
   group('ENG-3142: descartar no navegador, com «Desfazer»', () {
     late ProviderContainer container;
     late InterruptedSessionsNotifier unsaved;

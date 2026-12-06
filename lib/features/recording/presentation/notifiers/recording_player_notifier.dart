@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:idb_shim/idb.dart' show DatabaseError;
 import 'package:just_audio/just_audio.dart';
 import 'package:logging/logging.dart';
 
@@ -146,7 +147,19 @@ class RecordingPlayerNotifier
   }
 
   Future<void> loadStored(String key) async {
-    final bytes = await ref.read(readFileBytesProvider)(key);
+    final Uint8List bytes;
+    try {
+      bytes = await ref.read(readFileBytesProvider)(key);
+    } on DatabaseError catch (e, st) {
+      if (_disposed) return;
+      _log.warning('storage read failed', e, st);
+      state = const RecordingPlayerState(
+        isLoading: false,
+        hasAudio: false,
+        errorKind: RecordingPlayerError.loadFailed,
+      );
+      return;
+    }
     if (_disposed) return;
     if (bytes.isEmpty) {
       state = const RecordingPlayerState(
