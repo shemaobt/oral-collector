@@ -368,7 +368,7 @@ Path: @/lib/shared/widgets
 
 - **`AppTick` and `AppSwitch`** ([app_tick.dart](app_tick.dart),
   [app_switch.dart](app_switch.dart)) are the kit's hand-cut tick (26 square,
-  `check` sign when marked) and switch (52 × 30, knob at the start edge off, the
+  `check` sign when marked; `pale` at rest with `onCard`) and switch (52 × 30, knob at the start edge off, the
   end edge on). Both keep their own size under any parent and take the keyboard.
   They paint the printed shadow unless switched off (`onChanged` null, then 40%)
   or inside a piece that paints one. The tick takes an optional `label` that is
@@ -476,7 +476,7 @@ Path: @/lib/shared/widgets
   weight 600, or a `sign` at 18 when there are none, `plus` unless given) or a genre (`.genre`: hand-cut
   disc of 64 with its `sign` at 30). At rest the card colour on the paper
   shadow; on a phone sheet (`AppSheet.contains`) the `pale` tone on the paper
-  shadow; in an `AppWindow` the `pale` tone with no shadow; chosen, `primary`
+  shadow (a genre `onCard` too); in an `AppWindow` the `pale` tone with no shadow; chosen, `primary`
   with the mark in the card colour and the ink shadow, no ring. The name sits 8
   below at 13, weight 500 (600 chosen), centred, up to two lines. A button in
   semantics, `selected` when chosen, and it takes the press of `Pressable`;
