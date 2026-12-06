@@ -140,6 +140,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final shown = wide && _selected == _Section.projects
         ? _Section.overview
         : _selected;
+    final projectsUnknown =
+        !adminState.isLoading &&
+        (isOffline || adminState.failedParts.contains(AdminPart.projects));
     final body = switch (shown) {
       _Section.cleaning when firstLoad && isWeb => const Center(
         child: CircularProgressIndicator(),
@@ -166,6 +169,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           if (wide)
             ProjectsSection(
               wide: true,
+              unknown: projectsUnknown,
               projects: adminState.projects,
               waiting: adminState.isLoading && adminState.projects.isEmpty,
             ),
@@ -173,6 +177,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       ),
       _Section.projects => ProjectsSection(
         projects: adminState.projects,
+        unknown: projectsUnknown,
         waiting: adminState.isLoading && adminState.projects.isEmpty,
       ),
       _Section.cleaning => CleaningSection(
