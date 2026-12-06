@@ -719,6 +719,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_titleTaken => '已有同名录音。请换一个名称。';
 
   @override
+  String get saveForm_genre => '体裁';
+
+  @override
+  String get saveForm_speech => '说话方式';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return '$genre的子类别';
+  }
+
+  @override
+  String get saveForm_incompleteNote => '分类未填完整时，录音会留在“缺少信息”中，直到你补充完整。';
+
+  @override
+  String get saveForm_titleOptional => '标题（选填）';
+
+  @override
   String get saveForm_laterWebSpoken => '稍后。录音会留在此浏览器的「待保存」中';
 
   @override

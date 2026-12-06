@@ -748,6 +748,24 @@ class AppLocalizationsSw extends AppLocalizations {
       'Tayari kuna rekodi yenye jina hilo. Chagua jingine.';
 
   @override
+  String get saveForm_genre => 'Aina';
+
+  @override
+  String get saveForm_speech => 'Jinsi usemi ulivyokuwa';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Aina ndogo ya $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Bila uainishaji kamili, rekodi inabaki katika «Kinakosekana» hadi uikamilishe.';
+
+  @override
+  String get saveForm_titleOptional => 'Kichwa (si lazima)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Baadaye. Rekodi itabaki kwenye «za kuhifadhi», katika kivinjari hiki';
 
