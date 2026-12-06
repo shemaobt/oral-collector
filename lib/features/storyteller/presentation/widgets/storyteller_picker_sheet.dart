@@ -132,11 +132,11 @@ class _StorytellerPickerSheetState
       child: SingleChildScrollView(
         padding: AppWindow.contains(context)
             ? EdgeInsets.zero
-            : const EdgeInsets.fromLTRB(
+            : EdgeInsets.fromLTRB(
                 SpacingScale.s20,
                 SpacingScale.s24,
                 SpacingScale.s20,
-                SpacingScale.s16,
+                SpacingScale.s16 + MediaQuery.viewInsetsOf(context).bottom,
               ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -281,7 +281,9 @@ Path: @/lib/shared/widgets
   opens: its own route. The frame (corner 26, grab) is the helper's; content
   leaves the top 24 free. The keyboard's insets are never read. A `PopScope` that
   refuses the pop also holds against the swipe: the sheet springs back. `constraints`
-  caps the sheet's width; `useRootNavigator` pushes it on the root navigator.
+  caps the sheet's width. It is always pushed on the root navigator, over the
+  shell's bar, and leaves by itself when the address moves to another path.
+  Nothing lifts it for the keyboard: content with a field pads itself.
   Content asks `AppSheet.contains(context)` to know it sits on the phone sheet.
   From `AppShell.wideBreakpoint` the same call opens an **`AppWindow`**
   ([app_window.dart](app_window.dart)) in the middle through `showAppDialog`:
