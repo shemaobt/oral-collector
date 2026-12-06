@@ -308,6 +308,19 @@ void main() {
       expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
     });
 
+    testWidgets('back takes no tap while a step slides', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.text(pt.genre_narrative));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.bySemanticsLabel('Voltar'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+      expect(dots(2, 3), findsOneWidget);
+    });
+
     testWidgets('the leaving step goes back and the next comes from ahead', (
       tester,
     ) async {

@@ -93,12 +93,12 @@ void main() {
     expect(pressed, ['back', 'close']);
   });
 
-  testWidgets('the play disc rests in the card colour', (tester) async {
+  testWidgets('the play disc is pale like the close disc', (tester) async {
     await pump(tester);
 
     expect(
       tester.widget<PlayPauseDisc>(find.byType(PlayPauseDisc)).tone,
-      RoundButtonTone.resting,
+      RoundButtonTone.onCard,
     );
   });
 

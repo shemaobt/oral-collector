@@ -41,13 +41,32 @@ class FichaStepFrame extends StatefulWidget {
   State<FichaStepFrame> createState() => _FichaStepFrameState();
 }
 
-class _FichaStepFrameState extends State<FichaStepFrame> {
+class _FichaStepFrameState extends State<FichaStepFrame>
+    with SingleTickerProviderStateMixin {
   var _forward = true;
+  late final AnimationController _sliding;
+
+  @override
+  void initState() {
+    super.initState();
+    _sliding = AnimationController(vsync: this);
+  }
 
   @override
   void didUpdateWidget(FichaStepFrame old) {
     super.didUpdateWidget(old);
-    if (widget.step != old.step) _forward = widget.step > old.step;
+    if (widget.step == old.step) return;
+    _forward = widget.step > old.step;
+    if (context.motion.still) return;
+    _sliding
+      ..duration = context.motion.base
+      ..forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _sliding.dispose();
+    super.dispose();
   }
 
   Widget _slide(Widget child, Animation<double> run) {
@@ -104,14 +123,21 @@ class _FichaStepFrameState extends State<FichaStepFrame> {
                 if (back == null)
                   _slot
                 else
-                  RoundButton.sign(
-                    sign: Sign.back,
-                    semanticLabel: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    onPressed: back,
-                    size: RoundButtonSize.small,
-                    tone: RoundButtonTone.onCard,
+                  AnimatedBuilder(
+                    animation: _sliding,
+                    child: RoundButton.sign(
+                      sign: Sign.back,
+                      semanticLabel: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
+                      onPressed: back,
+                      size: RoundButtonSize.small,
+                      tone: RoundButtonTone.onCard,
+                    ),
+                    builder: (_, child) => IgnorePointer(
+                      ignoring: _sliding.isAnimating,
+                      child: child,
+                    ),
                   ),
                 Expanded(
                   child: Center(
@@ -185,7 +211,7 @@ class _RecordingLine extends ConsumerWidget {
       children: [
         PlayPauseDisc(
           player: player.audioPlayer(),
-          tone: RoundButtonTone.resting,
+          tone: RoundButtonTone.onCard,
           onTap: () async {
             await player.load(
               filePath: kIsWeb ? null : recording.localFilePath,

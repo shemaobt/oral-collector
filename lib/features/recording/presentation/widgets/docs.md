@@ -144,7 +144,8 @@ Path: @/lib/features/recording/presentation/widgets
   succeeded. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))
   is the one frame every step shares: it stays put, as tall as its step, and
   only the question and its answers slide (forward from ahead, back from
-  behind; no taps while they move; at once with less motion).
+  behind; neither they nor back take a tap while they move; at once with less
+  motion). Its play, back and close discs are all pale (`onCard`).
 - `PendingWebUploadCard` (ENG-196) is the presentational, stateless card for
   one resumable web upload, rendered once per item by
   `PendingWebUploadsBanner` ([./pending_web_uploads_banner.dart](pending_web_uploads_banner.dart)).
