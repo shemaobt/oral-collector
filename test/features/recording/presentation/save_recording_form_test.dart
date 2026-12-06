@@ -44,6 +44,7 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/recen
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_sheet.dart';
 import 'package:oral_collector/shared/widgets/quick_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -540,6 +541,25 @@ void main() {
 
       await back(tester, until: () => left == 2);
       expect([left, platform], [2, isNot(contains('SystemNavigator.pop'))]);
+    });
+
+    testWidgets('going back with a sheet over step 1 closes the sheet only', (
+      tester,
+    ) async {
+      await openForm(tester);
+      unawaited(
+        showAppSheet<void>(
+          context: tester.element(find.text('Quem contou?')),
+          builder: (_) => const SizedBox(height: 200, child: Text('na folha')),
+        ),
+      );
+      await settle(tester);
+
+      await back(tester);
+
+      expect(find.text('na folha'), findsNothing);
+      expect(find.text('Quem contou?'), findsOneWidget);
+      expect(left, 0);
     });
 
     testWidgets('6 — going back on step 2 returns to step 1 with the choice '

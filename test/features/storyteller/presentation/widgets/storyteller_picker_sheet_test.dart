@@ -171,6 +171,23 @@ void main() {
     expect(find.text('Novo narrador'), findsNothing);
   });
 
+  testWidgets('the foot scrolls clear of the keyboard', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 700);
+    addTearDown(t.view.reset);
+    await _open(t, held: everyone, showAddNew: true);
+
+    t.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await t.pumpAndSettle();
+    await t.drag(find.byType(SingleChildScrollView), const Offset(0, -2000));
+    await t.pumpAndSettle();
+
+    expect(
+      t.getBottomLeft(find.text('Novo narrador')).dy,
+      lessThanOrEqualTo(400),
+    );
+  });
+
   testWidgets('«Novo narrador» is offered at the foot when asked', (t) async {
     await _open(t, held: everyone, showAddNew: true);
     expect(find.text('Novo narrador'), findsOneWidget);

@@ -130,7 +130,8 @@ Path: @/lib/core/router
   shows inside a task in progress (the recording's save step, the
   classification field), whose take lives in the flow screen's state; a `go`
   would drop it. The form opened that way keeps the address of the screen under
-  it.
+  it. From the phone sheet it pushes `/new-storyteller/:projectId`, a route
+  outside the shell, so the form lands over every open sheet.
 
 ### Things to Know
 
