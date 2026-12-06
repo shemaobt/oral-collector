@@ -136,12 +136,13 @@ Path: @/lib/features/recording/presentation/widgets
   safe-area offset, the wide-layout offset above the docked player strip, and
   the width constraint on the pill all live.
 - `showCompleteFichaSteps` ([complete_ficha_steps.dart](complete_ficha_steps.dart),
-  ENG-3162) asks what the classification is missing, one question per sheet
-  inside a nested `Navigator` (so each step slides in and back pops it). What
-  it asks is frozen when it opens; a tapped answer goes to the caller's save
-  with every answer so far, and the next sheet shows only once that save
+  ENG-3162) asks what the classification is missing, one question per step.
+  What it asks is frozen when it opens; a tapped answer goes to the caller's
+  save with every answer so far, and the next step shows only once that save
   succeeded. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))
-  is the frame every question shares.
+  is the one frame every step shares: it stays put, as tall as its step, and
+  only the question and its answers slide (forward from ahead, back from
+  behind; no taps while they move; at once with less motion).
 - `PendingWebUploadCard` (ENG-196) is the presentational, stateless card for
   one resumable web upload, rendered once per item by
   `PendingWebUploadsBanner` ([./pending_web_uploads_banner.dart](pending_web_uploads_banner.dart)).
