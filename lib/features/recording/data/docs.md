@@ -403,8 +403,9 @@ Path: @/lib/features/recording/data
   [/lib/core/platform/docs.md](../../../core/platform/docs.md) for the cutoff's
   consequences and for why keys it cannot parse are left alone.
 - `services/confirmation_draft_store.dart` exposes `ConfirmationDraft` (title,
-  description, storyteller id, classification, and the title last sent to the server) and `ConfirmationDraftStore`, which keeps what
-  was typed on the confirmation screen alive across the death of the process
+  description, storyteller id, classification, and the title last sent to the
+  server) and `ConfirmationDraftStore`, which keeps what was typed on the
+  confirmation screen alive across the death of the process
   (ENG-518, slice 1). **The key is the signed-in person and the recording's audio
   path**, not a session and not a single global slot; a draft stored before
   drafts had a person is adopted by whoever reads it first. The path is the only identity the confirmation

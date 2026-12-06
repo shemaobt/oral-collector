@@ -747,6 +747,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'يوجد تسجيل بهذا الاسم بالفعل. اختر اسمًا آخر.';
 
   @override
+  String get saveForm_genre => 'النوع';
+
+  @override
+  String get saveForm_speech => 'كيف كان الكلام';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return 'الفئة الفرعية لـ $genre';
   }
@@ -2205,10 +2211,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_projectCreated => 'تاريخ الإنشاء';
 
   @override
-  String get admin_noProjects => 'لم يتم العثور على مشاريع';
+  String get admin_noProjects => 'لا توجد مشاريع بعد.';
 
   @override
   String get admin_unknownLanguage => 'لغة غير معروفة';
+
+  @override
+  String get admin_allProjects => 'كل المشاريع';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مشروع',
+      many: '$count مشروعًا',
+      few: '$count مشاريع',
+      two: 'مشروعان',
+      one: 'مشروع واحد',
+      zero: 'لا مشاريع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضو',
+      many: '$count عضوًا',
+      few: '$count أعضاء',
+      two: 'عضوان',
+      one: 'عضو واحد',
+      zero: 'لا أعضاء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تسجيل',
+      many: '$count تسجيلًا',
+      few: '$count تسجيلات',
+      two: 'تسجيلان',
+      one: 'تسجيل واحد',
+      zero: 'لا تسجيلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'لا تسجيلات';
 
   @override
   String get admin_genresAndSubcategories => 'الأنواع والفئات الفرعية';

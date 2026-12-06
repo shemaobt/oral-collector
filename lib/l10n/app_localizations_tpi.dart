@@ -748,6 +748,12 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I gat rekoding wantaim dispela nem pinis. Makim narapela.';
 
   @override
+  String get saveForm_genre => 'Kain';
+
+  @override
+  String get saveForm_speech => 'Tok i bin olsem wanem';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return 'Sabkategori bilong $genre';
   }
@@ -2124,10 +2130,46 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_projectCreated => 'Wokim long';
 
   @override
-  String get admin_noProjects => 'I no painim projek';
+  String get admin_noProjects => 'I no gat projek yet.';
 
   @override
   String get admin_unknownLanguage => 'Tokples i no save';
+
+  @override
+  String get admin_allProjects => 'Olgeta projek';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memba',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekoding',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'i no gat rekoding';
 
   @override
   String get admin_genresAndSubcategories => 'Ol Kain na Sabkategori';

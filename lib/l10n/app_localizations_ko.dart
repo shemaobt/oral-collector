@@ -727,6 +727,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_titleTaken => '같은 이름의 녹음이 이미 있어요. 다른 이름을 고르세요.';
 
   @override
+  String get saveForm_genre => '장르';
+
+  @override
+  String get saveForm_speech => '말하기 방식';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return '$genre의 하위 분류';
   }
@@ -2061,10 +2067,46 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_projectCreated => '생성일';
 
   @override
-  String get admin_noProjects => '프로젝트를 찾을 수 없습니다';
+  String get admin_noProjects => '아직 프로젝트가 없습니다.';
 
   @override
   String get admin_unknownLanguage => '알 수 없는 언어';
+
+  @override
+  String get admin_allProjects => '모든 프로젝트';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '프로젝트 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '구성원 $count명',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => '녹음 없음';
 
   @override
   String get admin_genresAndSubcategories => '장르 및 하위 분류';
