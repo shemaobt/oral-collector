@@ -57,9 +57,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_remove => 'إزالة';
 
   @override
-  String get common_create => 'إنشاء';
-
-  @override
   String get common_continue => 'متابعة';
 
   @override
@@ -2101,9 +2098,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_projects => 'المشاريع';
 
   @override
-  String get admin_genres => 'الأنواع';
-
-  @override
   String get admin_cleaning => 'التنظيف';
 
   @override
@@ -2216,73 +2210,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_noRecordings => 'لا تسجيلات';
 
   @override
-  String get admin_genresAndSubcategories => 'الأنواع والفئات الفرعية';
-
-  @override
-  String get admin_addGenre => 'إضافة نوع';
-
-  @override
-  String get admin_noGenres => 'لم يتم العثور على أنواع';
-
-  @override
-  String get admin_genreName => 'اسم النوع';
-
-  @override
-  String get admin_required => 'مطلوب';
-
-  @override
   String get admin_descriptionOptional => 'الوصف (اختياري)';
-
-  @override
-  String get admin_genreCreated => 'تم إنشاء النوع';
-
-  @override
-  String get admin_editGenre => 'تعديل النوع';
-
-  @override
-  String get admin_deleteGenre => 'حذف النوع';
-
-  @override
-  String get admin_addSubcategory => 'إضافة فئة فرعية';
-
-  @override
-  String get admin_editGenreTitle => 'تعديل النوع';
-
-  @override
-  String get admin_genreUpdated => 'تم تحديث النوع';
-
-  @override
-  String get admin_deleteGenreTitle => 'حذف النوع';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return 'حذف \"$name\" وجميع فئاته الفرعية؟';
-  }
-
-  @override
-  String get admin_genreDeleted => 'تم حذف النوع';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'إضافة فئة فرعية إلى $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'اسم الفئة الفرعية';
-
-  @override
-  String get admin_subcategoryCreated => 'تم إنشاء الفئة الفرعية';
-
-  @override
-  String get admin_deleteSubcategory => 'حذف الفئة الفرعية';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return 'حذف \"$name\"؟';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'تم حذف الفئة الفرعية';
 
   @override
   String get admin_cleaningQueue => 'قائمة انتظار تنظيف الصوت';

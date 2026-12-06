@@ -16,7 +16,6 @@
   "common_save": "Save",
   "common_delete": "Delete",
   "common_remove": "Remove",
-  "common_create": "Create",
   "common_continue": "Continue",
   "common_next": "Next",
   "common_retry": "Retry",
@@ -1190,7 +1189,6 @@
   "admin_title": "Administration",
   "admin_overview": "Overview",
   "admin_projects": "Projects",
-  "admin_genres": "Genres",
   "admin_cleaning": "Cleaning",
   "admin_accessRequired": "Only for platform administrators.",
   "admin_offline": "No internet. The numbers return when it is back.",
@@ -1218,48 +1216,7 @@
   "admin_recordingCount": "{count, plural, =1{1 recording} other{{count} recordings}}",
   "@admin_recordingCount": {"placeholders": {"count": {"type": "int"}}},
   "admin_noRecordings": "no recordings",
-  "admin_genresAndSubcategories": "Genres & Subcategories",
-  "admin_addGenre": "Add Genre",
-  "admin_noGenres": "No genres found",
-  "admin_genreName": "Genre Name",
-  "admin_required": "Required",
   "admin_descriptionOptional": "Description (optional)",
-  "admin_genreCreated": "Genre created",
-  "admin_editGenre": "Edit genre",
-  "admin_deleteGenre": "Delete genre",
-  "admin_addSubcategory": "Add subcategory",
-  "admin_editGenreTitle": "Edit Genre",
-  "admin_genreUpdated": "Genre updated",
-  "admin_deleteGenreTitle": "Delete Genre",
-  "admin_deleteGenreConfirm": "Delete \"{name}\" and all its subcategories?",
-  "@admin_deleteGenreConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "admin_genreDeleted": "Genre deleted",
-  "admin_addSubcategoryTo": "Add Subcategory to {name}",
-  "@admin_addSubcategoryTo": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "admin_subcategoryName": "Subcategory Name",
-  "admin_subcategoryCreated": "Subcategory created",
-  "admin_deleteSubcategory": "Delete Subcategory",
-  "admin_deleteSubcategoryConfirm": "Delete \"{name}\"?",
-  "@admin_deleteSubcategoryConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "admin_subcategoryDeleted": "Subcategory deleted",
   "admin_cleaningQueue": "Audio Cleaning Queue",
   "admin_cleanSelected": "Clean Selected ({count})",
   "@admin_cleanSelected": {

@@ -57,9 +57,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_remove => '제거';
 
   @override
-  String get common_create => '만들기';
-
-  @override
   String get common_continue => '계속';
 
   @override
@@ -1960,9 +1957,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_projects => '프로젝트';
 
   @override
-  String get admin_genres => '장르';
-
-  @override
   String get admin_cleaning => '클리닝';
 
   @override
@@ -2056,73 +2050,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_noRecordings => '녹음 없음';
 
   @override
-  String get admin_genresAndSubcategories => '장르 및 하위 분류';
-
-  @override
-  String get admin_addGenre => '장르 추가';
-
-  @override
-  String get admin_noGenres => '장르를 찾을 수 없습니다';
-
-  @override
-  String get admin_genreName => '장르 이름';
-
-  @override
-  String get admin_required => '필수';
-
-  @override
   String get admin_descriptionOptional => '설명 (선택 사항)';
-
-  @override
-  String get admin_genreCreated => '장르가 생성되었습니다';
-
-  @override
-  String get admin_editGenre => '장르 편집';
-
-  @override
-  String get admin_deleteGenre => '장르 삭제';
-
-  @override
-  String get admin_addSubcategory => '하위 분류 추가';
-
-  @override
-  String get admin_editGenreTitle => '장르 편집';
-
-  @override
-  String get admin_genreUpdated => '장르가 업데이트되었습니다';
-
-  @override
-  String get admin_deleteGenreTitle => '장르 삭제';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return '\"$name\" 및 모든 하위 분류를 삭제하시겠습니까?';
-  }
-
-  @override
-  String get admin_genreDeleted => '장르가 삭제되었습니다';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return '$name에 하위 분류 추가';
-  }
-
-  @override
-  String get admin_subcategoryName => '하위 분류 이름';
-
-  @override
-  String get admin_subcategoryCreated => '하위 분류가 생성되었습니다';
-
-  @override
-  String get admin_deleteSubcategory => '하위 분류 삭제';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return '\"$name\"을(를) 삭제하시겠습니까?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => '하위 분류가 삭제되었습니다';
 
   @override
   String get admin_cleaningQueue => '오디오 클리닝 대기열';

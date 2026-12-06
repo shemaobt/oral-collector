@@ -57,9 +57,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_remove => '移除';
 
   @override
-  String get common_create => '创建';
-
-  @override
   String get common_continue => '继续';
 
   @override
@@ -1949,9 +1946,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_projects => '项目';
 
   @override
-  String get admin_genres => '体裁';
-
-  @override
   String get admin_cleaning => '清理';
 
   @override
@@ -2045,73 +2039,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_noRecordings => '暂无录音';
 
   @override
-  String get admin_genresAndSubcategories => '体裁与子类别';
-
-  @override
-  String get admin_addGenre => '添加体裁';
-
-  @override
-  String get admin_noGenres => '未找到体裁';
-
-  @override
-  String get admin_genreName => '体裁名称';
-
-  @override
-  String get admin_required => '必填';
-
-  @override
   String get admin_descriptionOptional => '描述（选填）';
-
-  @override
-  String get admin_genreCreated => '体裁已创建';
-
-  @override
-  String get admin_editGenre => '编辑体裁';
-
-  @override
-  String get admin_deleteGenre => '删除体裁';
-
-  @override
-  String get admin_addSubcategory => '添加子类别';
-
-  @override
-  String get admin_editGenreTitle => '编辑体裁';
-
-  @override
-  String get admin_genreUpdated => '体裁已更新';
-
-  @override
-  String get admin_deleteGenreTitle => '删除体裁';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return '确定要删除\"$name\"及其所有子类别吗？';
-  }
-
-  @override
-  String get admin_genreDeleted => '体裁已删除';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return '向 $name 添加子类别';
-  }
-
-  @override
-  String get admin_subcategoryName => '子类别名称';
-
-  @override
-  String get admin_subcategoryCreated => '子类别已创建';
-
-  @override
-  String get admin_deleteSubcategory => '删除子类别';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return '确定要删除\"$name\"吗？';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => '子类别已删除';
 
   @override
   String get admin_cleaningQueue => '音频清理队列';

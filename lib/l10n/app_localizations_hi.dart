@@ -58,9 +58,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_remove => 'निकालें';
 
   @override
-  String get common_create => 'बनाएँ';
-
-  @override
   String get common_continue => 'जारी रखें';
 
   @override
@@ -2038,9 +2035,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_projects => 'प्रोजेक्ट्स';
 
   @override
-  String get admin_genres => 'विधाएँ';
-
-  @override
   String get admin_cleaning => 'सफ़ाई';
 
   @override
@@ -2141,73 +2135,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_noRecordings => 'कोई रिकॉर्डिंग नहीं';
 
   @override
-  String get admin_genresAndSubcategories => 'विधाएँ और उपश्रेणियाँ';
-
-  @override
-  String get admin_addGenre => 'विधा जोड़ें';
-
-  @override
-  String get admin_noGenres => 'कोई विधा नहीं मिली';
-
-  @override
-  String get admin_genreName => 'विधा का नाम';
-
-  @override
-  String get admin_required => 'आवश्यक';
-
-  @override
   String get admin_descriptionOptional => 'विवरण (वैकल्पिक)';
-
-  @override
-  String get admin_genreCreated => 'विधा बनाई गई';
-
-  @override
-  String get admin_editGenre => 'विधा संपादित करें';
-
-  @override
-  String get admin_deleteGenre => 'विधा हटाएँ';
-
-  @override
-  String get admin_addSubcategory => 'उपश्रेणी जोड़ें';
-
-  @override
-  String get admin_editGenreTitle => 'विधा संपादित करें';
-
-  @override
-  String get admin_genreUpdated => 'विधा अपडेट हुई';
-
-  @override
-  String get admin_deleteGenreTitle => 'विधा हटाएँ';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return '\"$name\" और उसकी सभी उपश्रेणियाँ हटाएँ?';
-  }
-
-  @override
-  String get admin_genreDeleted => 'विधा हटाई गई';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return '$name में उपश्रेणी जोड़ें';
-  }
-
-  @override
-  String get admin_subcategoryName => 'उपश्रेणी का नाम';
-
-  @override
-  String get admin_subcategoryCreated => 'उपश्रेणी बनाई गई';
-
-  @override
-  String get admin_deleteSubcategory => 'उपश्रेणी हटाएँ';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return '\"$name\" हटाएँ?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'उपश्रेणी हटाई गई';
 
   @override
   String get admin_cleaningQueue => 'ऑडियो सफ़ाई कतार';

@@ -57,9 +57,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_remove => 'Quitar';
 
   @override
-  String get common_create => 'Crear';
-
-  @override
   String get common_continue => 'Continuar';
 
   @override
@@ -2048,9 +2045,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admin_projects => 'Proyectos';
 
   @override
-  String get admin_genres => 'Géneros';
-
-  @override
   String get admin_cleaning => 'Limpieza';
 
   @override
@@ -2152,73 +2146,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admin_noRecordings => 'ninguna grabación';
 
   @override
-  String get admin_genresAndSubcategories => 'Géneros y Subcategorías';
-
-  @override
-  String get admin_addGenre => 'Agregar Género';
-
-  @override
-  String get admin_noGenres => 'No se encontraron géneros';
-
-  @override
-  String get admin_genreName => 'Nombre del Género';
-
-  @override
-  String get admin_required => 'Obligatorio';
-
-  @override
   String get admin_descriptionOptional => 'Descripción (opcional)';
-
-  @override
-  String get admin_genreCreated => 'Género creado';
-
-  @override
-  String get admin_editGenre => 'Editar género';
-
-  @override
-  String get admin_deleteGenre => 'Eliminar género';
-
-  @override
-  String get admin_addSubcategory => 'Agregar subcategoría';
-
-  @override
-  String get admin_editGenreTitle => 'Editar Género';
-
-  @override
-  String get admin_genreUpdated => 'Género actualizado';
-
-  @override
-  String get admin_deleteGenreTitle => 'Eliminar Género';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return '¿Eliminar \"$name\" y todas sus subcategorías?';
-  }
-
-  @override
-  String get admin_genreDeleted => 'Género eliminado';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'Agregar Subcategoría a $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'Nombre de la Subcategoría';
-
-  @override
-  String get admin_subcategoryCreated => 'Subcategoría creada';
-
-  @override
-  String get admin_deleteSubcategory => 'Eliminar Subcategoría';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return '¿Eliminar \"$name\"?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'Subcategoría eliminada';
 
   @override
   String get admin_cleaningQueue => 'Cola de Limpieza de Audio';
