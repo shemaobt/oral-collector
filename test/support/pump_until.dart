@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,9 +12,9 @@ Future<void> pumpUntil(WidgetTester tester, bool Function() done) async {
   fail('still waiting after 250 rounds of real time and frames');
 }
 
-Future<void> waitUntil(bool Function() done) async {
+Future<void> waitUntil(FutureOr<bool> Function() done) async {
   for (var i = 0; i < 300; i++) {
-    if (done()) return;
+    if (await done()) return;
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
   fail('still waiting after 300 rounds of real time');
