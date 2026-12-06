@@ -253,7 +253,7 @@ void main() {
         'dot fewer', (tester) async {
       await open(tester);
 
-      await answer(tester, pt.genre_oralDiscourse);
+      await answer(tester, 'Discurso');
 
       expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
       expect(dots(2, 2), findsOneWidget);
@@ -296,7 +296,7 @@ void main() {
       tester,
     ) async {
       final saved = await open(tester);
-      final discourse = tester.getCenter(find.text(pt.genre_oralDiscourse));
+      final discourse = tester.getCenter(find.text('Discurso'));
 
       await tester.tap(find.text(pt.genre_narrative));
       await tester.pump();
@@ -346,10 +346,19 @@ void main() {
       expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
     });
 
-    testWidgets('the kind question uses the genre short name', (tester) async {
+    testWidgets('the squares and the kind question use the genre short name', (
+      tester,
+    ) async {
       await open(tester);
+      expect(
+        [
+          for (final c in tester.widgetList<BigChoice>(find.byType(BigChoice)))
+            c.label,
+        ],
+        ['Narrativa', 'Poético', 'Discurso'],
+      );
 
-      await answer(tester, pt.genre_poeticSong);
+      await answer(tester, 'Poético');
 
       expect(find.text(pt.saveForm_whatKind('poético')), findsOneWidget);
     });

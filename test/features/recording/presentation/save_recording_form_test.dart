@@ -762,7 +762,7 @@ void main() {
       expect(find.text('Salva'), findsOneWidget);
       expect(find.text('3:12 · Dona Iraci'), findsOneWidget);
       expect(find.text('Narrativa'), findsOneWidget);
-      expect(find.text('Discurso Oral'), findsOneWidget);
+      expect(find.text('Discurso'), findsOneWidget);
       expect(find.text('Não Classificado'), findsNothing);
       expect((await savedRow(tester)).genreId, 'unclassified');
     });
@@ -821,7 +821,7 @@ void main() {
       await openForm(tester);
       await saveThroughStepTwo(tester);
 
-      await tap(tester, 'Poético / Canção');
+      await tap(tester, 'Poético');
 
       expect(find.text('Que tipo de poético é?'), findsOneWidget);
     });
@@ -946,7 +946,7 @@ void main() {
       addTearDown(() => _slowClassify = null);
       await openForm(tester);
       await saveThroughStepTwo(tester);
-      await tap(tester, 'Discurso Oral');
+      await tap(tester, 'Discurso');
 
       await tap(tester, 'Narrativa');
       expect(find.text('Que tipo de narrativa é?'), findsNothing);
@@ -975,7 +975,7 @@ void main() {
       await openForm(tester);
       await saveThroughStepTwo(tester);
 
-      await tap(tester, 'Discurso Oral');
+      await tap(tester, 'Discurso');
 
       expect(find.text('3:12 · Dona Iraci · Discurso Oral'), findsOneWidget);
       await tap(tester, 'Informal');

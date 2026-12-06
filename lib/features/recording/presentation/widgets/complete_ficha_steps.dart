@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/utils/genre_helpers.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/big_choice.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/row_group.dart';
 import '../../../genre/domain/entities/genre.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../../genre/presentation/widgets/genre_choices.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/register.dart';
@@ -166,9 +166,9 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
               choices: [
                 for (final genre in genres)
                   if (recordingHasGenre(genre.id))
-                    BigChoice.genre(
-                      label: localizedGenreName(l10n, genre.name, id: genre.id),
-                      sign: genreSign(genre.icon),
+                    genreChoice(
+                      l10n,
+                      genre,
                       chosen: genre.id == now.genreId,
                       onTap: () => _answer(
                         ask,
