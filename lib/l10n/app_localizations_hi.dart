@@ -2353,6 +2353,18 @@ class AppLocalizationsHi extends AppLocalizations {
       'भाषण, शिक्षाएँ, प्रार्थनाएँ और विमर्शात्मक मौखिक रूप';
 
   @override
+  String get genre_narrativeShort => 'कथा';
+
+  @override
+  String get genre_poeticSongShort => 'काव्य';
+
+  @override
+  String get genre_instructionalShort => 'निर्देश';
+
+  @override
+  String get genre_oralDiscourseShort => 'प्रवचन';
+
+  @override
   String get sub_historicalNarrative => 'ऐतिहासिक कथा';
 
   @override

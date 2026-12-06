@@ -2427,6 +2427,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'الخطب والتعاليم والصلوات والأشكال الخطابية الشفهية';
 
   @override
+  String get genre_narrativeShort => 'سرد';
+
+  @override
+  String get genre_poeticSongShort => 'شعر';
+
+  @override
+  String get genre_instructionalShort => 'تعليم';
+
+  @override
+  String get genre_oralDiscourseShort => 'خطاب';
+
+  @override
   String get sub_historicalNarrative => 'سرد تاريخي';
 
   @override

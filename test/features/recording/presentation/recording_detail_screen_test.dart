@@ -431,7 +431,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    Future<void> openFicha(WidgetTester tester) async {
+    Future<void> openFicha(WidgetTester tester, {bool online = true}) async {
       api = _SavingApi();
       await seedRecording();
       await repo.updateRecording(
@@ -456,11 +456,13 @@ void main() {
         tester,
         () => find.text(l10n.recording_completeFicha).evaluate().isNotEmpty,
       );
-      (ProviderScope.containerOf(
-                tester.element(find.byType(RecordingDetailScreen)),
-              ).read(syncNotifierProvider.notifier)
-              as _ReconnectingSyncNotifier)
-          .reconnect();
+      if (online) {
+        (ProviderScope.containerOf(
+                  tester.element(find.byType(RecordingDetailScreen)),
+                ).read(syncNotifierProvider.notifier)
+                as _ReconnectingSyncNotifier)
+            .reconnect();
+      }
       await answer(
         tester,
         l10n.recording_completeFicha,
@@ -503,6 +505,29 @@ void main() {
       );
       expect(api.sent.last.registerId, 'casual');
       expect(api.sent, hasLength(3));
+      await unmount(tester);
+    });
+
+    testWidgets('answers kept only on the device are told once, when the '
+        'sheet closes', (tester) async {
+      await openFicha(tester, online: false);
+
+      await answer(
+        tester,
+        l10n.genre_narrative,
+        l10n.saveForm_whatKind('narrative'),
+      );
+      await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
+      expect(find.text(l10n.recording_savedOnDeviceOnly), findsNothing);
+
+      await tester.tap(find.text(l10n.register_casual));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_howWasSpeech).evaluate().isEmpty,
+      );
+
+      expect(find.text(l10n.recording_savedOnDeviceOnly), findsOneWidget);
+      expect((await stored()).registerId, 'casual');
       await unmount(tester);
     });
 

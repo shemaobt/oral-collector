@@ -48,6 +48,13 @@ class _Genres extends GenreNotifier {
           ),
         ],
       ),
+      Genre(
+        id: 'poetic',
+        name: 'Poetic / Song',
+        subcategories: [
+          Subcategory(id: 's-lament', genreId: 'poetic', name: 'Lament'),
+        ],
+      ),
       Genre(id: 'discourse', name: 'Oral Discourse'),
     ],
   );
@@ -242,6 +249,14 @@ void main() {
 
       expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
       expect(dots(2, 2), findsOneWidget);
+    });
+
+    testWidgets('the kind question uses the genre short name', (tester) async {
+      await open(tester);
+
+      await answer(tester, pt.genre_poeticSong);
+
+      expect(find.text(pt.saveForm_whatKind('poético')), findsOneWidget);
     });
 
     testWidgets('back shows the previous question with its answer chosen', (
