@@ -3314,6 +3314,12 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get admin_projectName;
 
+  /// No description provided for @admin_projectColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get admin_projectColumn;
+
   /// No description provided for @admin_projectLanguage.
   ///
   /// In en, this message translates to:

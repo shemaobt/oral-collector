@@ -1998,6 +1998,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_projectName => '이름';
 
   @override
+  String get admin_projectColumn => '프로젝트';
+
+  @override
   String get admin_projectLanguage => '언어';
 
   @override
