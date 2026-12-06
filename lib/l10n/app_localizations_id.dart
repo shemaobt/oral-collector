@@ -58,9 +58,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_remove => 'Hapus';
 
   @override
-  String get common_create => 'Buat';
-
-  @override
   String get common_continue => 'Lanjutkan';
 
   @override

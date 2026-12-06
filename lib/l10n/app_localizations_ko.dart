@@ -57,9 +57,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_remove => '제거';
 
   @override
-  String get common_create => '만들기';
-
-  @override
   String get common_continue => '계속';
 
   @override

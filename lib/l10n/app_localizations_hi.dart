@@ -58,9 +58,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_remove => 'निकालें';
 
   @override
-  String get common_create => 'बनाएँ';
-
-  @override
   String get common_continue => 'जारी रखें';
 
   @override

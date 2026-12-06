@@ -212,12 +212,6 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get common_remove;
 
-  /// No description provided for @common_create.
-  ///
-  /// In en, this message translates to:
-  /// **'Create'**
-  String get common_create;
-
   /// No description provided for @common_continue.
   ///
   /// In en, this message translates to:

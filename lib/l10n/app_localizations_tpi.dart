@@ -58,9 +58,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get common_remove => 'Rausim';
 
   @override
-  String get common_create => 'Wokim';
-
-  @override
   String get common_continue => 'Go het';
 
   @override

@@ -57,9 +57,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_remove => 'Quitar';
 
   @override
-  String get common_create => 'Crear';
-
-  @override
   String get common_continue => 'Continuar';
 
   @override

@@ -57,9 +57,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_remove => '移除';
 
   @override
-  String get common_create => '创建';
-
-  @override
   String get common_continue => '继续';
 
   @override

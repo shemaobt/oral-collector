@@ -57,9 +57,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_remove => 'Ondoa';
 
   @override
-  String get common_create => 'Unda';
-
-  @override
   String get common_continue => 'Endelea';
 
   @override

@@ -57,9 +57,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_remove => 'إزالة';
 
   @override
-  String get common_create => 'إنشاء';
-
-  @override
   String get common_continue => 'متابعة';
 
   @override
