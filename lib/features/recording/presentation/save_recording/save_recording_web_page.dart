@@ -115,7 +115,6 @@ class SaveRecordingWebPage extends ConsumerWidget {
               if (sending) ...[
                 AppButton(
                   label: l10n.sendState_sendingPercent(sentPercent),
-                  sign: Sign.up,
                   onPressed: null,
                 ),
                 Center(child: ProgressBeads(percent: sentPercent)),
@@ -140,9 +139,8 @@ class SaveRecordingWebPage extends ConsumerWidget {
                 ),
                 SizedBox(
                   height: 48,
-                  child: AppButton(
+                  child: AppWordButton(
                     label: l10n.common_discard,
-                    tone: HandCutButtonTone.danger,
                     onPressed: onDiscard,
                   ),
                 ),
