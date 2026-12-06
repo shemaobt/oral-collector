@@ -1035,19 +1035,22 @@ class RecordingDetailNotifier
   Future<bool> undoReplaceAudio(AudioReplaced replaced) async {
     final trashed = replaced.trashedPath;
     if (trashed == null) return false;
-    if (await _localRepo.getRecordingById(replaced.recordingId) == null) {
-      return false;
-    }
     if (!await RecordingTrash.giveBackFile(trashed, to: replaced.oldPath)) {
       return false;
     }
     if (_disposed) return true;
-    await _swapAudioAndResend(
+    if (!await _swapAudioAndResend(
       replaced.recordingId,
       replaced.oldPath,
       replaced.oldDurationSeconds,
       replaced.oldSizeBytes,
-    );
+    )) {
+      await RecordingTrash.putInTrash(
+        sourcePath: replaced.oldPath,
+        metadata: {'recordingId': replaced.recordingId, 'reason': 'replaced'},
+      );
+      return false;
+    }
     await RecordingTrash.putInTrash(
       sourcePath: replaced.newPath,
       metadata: {'recordingId': replaced.recordingId, 'reason': 'undone'},

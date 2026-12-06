@@ -682,7 +682,11 @@ class LocalRecordingRepository {
       row.secondaryRegisterId,
     ),
     PendingMetadataField.cleaningStatus => row.cleaningStatus,
-    PendingMetadataField.audio => (row.durationSeconds, row.fileSizeBytes),
+    PendingMetadataField.audio => (
+      row.durationSeconds,
+      row.fileSizeBytes,
+      row.localFilePath,
+    ),
     PendingMetadataField.storyteller => row.storytellerId,
   };
 
