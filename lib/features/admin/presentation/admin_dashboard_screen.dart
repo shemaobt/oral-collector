@@ -189,6 +189,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       checking: adminState.isLoading && adminState.stats != null,
       child: AdminPhoneFrame(
         tabs: [for (final s in _Section.values) labels[s]!],
+        selected: _selected.index,
         onTab: (i) => setState(() => _selected = _Section.values[i]),
         onRefresh: _refresh,
         child: body,

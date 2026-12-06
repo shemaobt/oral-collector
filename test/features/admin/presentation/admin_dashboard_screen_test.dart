@@ -473,6 +473,28 @@ void main() {
     expect(find.byType(NavigationRail), findsNothing);
   });
 
+  testWidgets('narrowing the window keeps the chosen tab highlighted', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      FakeAdminData(),
+      size: const Size(1280, 800),
+      web: true,
+    );
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(900, 800);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CleaningSection), findsOneWidget);
+    expect(
+      DefaultTabController.of(tester.element(find.byType(TabBar))).index,
+      2,
+    );
+  });
+
   testWidgets('on the phone the first load of the queue is still rows, and a '
       'pull on an empty queue keeps saying it is empty', (tester) async {
     final data = FakeAdminData()..hold = Completer<void>();
