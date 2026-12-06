@@ -1,6 +1,4 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:idb_shim/idb.dart';
 
@@ -95,7 +93,7 @@ class WebFileStore {
       _inTransaction(idbModeReadWrite, (store) => store.put(bytes, path));
 
   Future<bool> keepsTestFile() async {
-    final path = 'storage_test_${DateTime.now().microsecondsSinceEpoch}';
+    const path = 'storage_test';
     final bytes = Uint8List.fromList(const [1, 2, 3, 4]);
     try {
       await write(path, bytes);
