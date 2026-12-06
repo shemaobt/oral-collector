@@ -1,8 +1,10 @@
 // ignore_for_file: only_kit_pieces
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
@@ -564,7 +566,13 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     final notice = quickNoticeOf(context);
     final keepAlive = _recordingKeeper();
 
-    final picked = await pickAudioFilesFromDevice(allowMultiple: false);
+    final FilePickerResult? picked;
+    try {
+      picked = await pickAudioFilesFromDevice(allowMultiple: false);
+    } on PlatformException {
+      notice.show(l10n.recording_replaceFailed, tone: QuickNoticeTone.failed);
+      return;
+    }
     final file = picked?.files.firstOrNull;
     final path = file?.path;
     if (file == null || path == null) return;
