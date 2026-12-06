@@ -230,6 +230,18 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get common_retry;
 
+  /// No description provided for @projectHours_recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
+  String projectHours_recordings(int count);
+
+  /// No description provided for @projectHours_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings yet'**
+  String get projectHours_none;
+
   /// No description provided for @common_move.
   ///
   /// In en, this message translates to:
@@ -2003,7 +2015,7 @@ abstract class AppLocalizations {
   /// No description provided for @trim_audioUrlNotAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Audio URL not available for this recording.'**
+  /// **'This recording\'s audio is not available yet.'**
   String get trim_audioUrlNotAvailable;
 
   /// No description provided for @trim_localNotAvailable.
@@ -2491,6 +2503,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A piece of the recording has to remain.'**
   String get trim_somethingMustRemain;
+
+  /// No description provided for @trim_secondaryEqualsPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording\'s alternative classification is the same as its main one. Fix it before dividing.'**
+  String get trim_secondaryEqualsPrimary;
+
+  /// No description provided for @common_fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get common_fix;
 
   /// No description provided for @trim_webDivideBody.
   ///

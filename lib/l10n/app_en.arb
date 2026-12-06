@@ -19,6 +19,11 @@
   "common_continue": "Continue",
   "common_next": "Next",
   "common_retry": "Retry",
+  "projectHours_recordings": "{count, plural, =1{1 recording} other{{count} recordings}}",
+  "@projectHours_recordings": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "projectHours_none": "No recordings yet",
   "common_move": "Move",
   "common_invite": "Invite",
   "common_download": "Download",
@@ -552,7 +557,7 @@
   "trim_openFailed": "Could not open this recording's audio.",
   "trim_saving": "Saving",
   "trim_savingCut": "Saving the cut",
-  "trim_audioUrlNotAvailable": "Audio URL not available for this recording.",
+  "trim_audioUrlNotAvailable": "This recording's audio is not available yet.",
   "trim_localNotAvailable": "Local audio file not available. Download the recording first.",
   "trim_atLeastOneSegment": "At least one segment must be kept",
   "trim_segments": "Segments",
@@ -831,6 +836,8 @@
   "trim_stretchStartDisc": "Start of the stretch",
   "trim_stretchEndDisc": "End of the stretch",
   "trim_somethingMustRemain": "A piece of the recording has to remain.",
+  "trim_secondaryEqualsPrimary": "This recording's alternative classification is the same as its main one. Fix it before dividing.",
+  "common_fix": "Fix",
   "trim_webDivideBody": "{count, plural, =1{The original goes, and the part stays as a recording. This cannot be undone.} other{The original goes, and the {count} parts stay as recordings. This cannot be undone.}}",
   "@trim_webDivideBody": {
     "placeholders": {
