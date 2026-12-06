@@ -381,20 +381,12 @@ Path: @/lib/features/recording/presentation
   ([../domain/entities/review_pendency.dart](../domain/entities/review_pendency.dart)),
   the one function that turns the server's flags (once the recording has a
   `serverId`) or the local classification/description/storyteller fields
-  (before that) into an ordered list of steps. Tapping the pill opens
-  `CompleteFichaSheet`
-  ([./widgets/complete_ficha_sheet.dart](widgets/complete_ficha_sheet.dart)) in
-  a modal bottom sheet; `_onFichaStep` routes each step to the existing editor
-  (`_classifyRecording`, `_openEditDetails`, or the new `_pickStoryteller`,
-  which now owns opening `showStorytellerPickerSheet`). The step list itself is frozen at open time so the
-  sheet's ordering never reshuffles under the user's finger; only which steps
-  count as *resolved* is recomputed, by a `Consumer` that re-reads
-  `recordingDetailProvider` and diffs against the frozen list on every
-  rebuild — a step is crossed off only once it drops out of a fresh
-  `recordingPendencies` read. Because that requires the entity to be rebuilt
-  from the server, this works online (every successful edit reloads it) but
-  **cannot complete a step while offline** — the edit call fails before the
-  entity is ever refreshed.
+  (before that) into an ordered list of steps. «Completar ficha» opens
+  `showCompleteFichaSteps`
+  ([./widgets/complete_ficha_steps.dart](widgets/complete_ficha_steps.dart))
+  when the genre or the register is missing, saving each answer through
+  `RecordingDetailNotifier.classify`; otherwise it opens the storyteller
+  picker or the details editor (ENG-3164 brings those in as steps).
 - `notifiers/` holds the Riverpod notifiers for the recording list,
   recording flow, and detail-screen playback (see
   [./notifiers/docs.md](notifiers/docs.md)); `widgets/` holds the
@@ -720,17 +712,15 @@ Path: @/lib/features/recording/presentation
   regression where it lived inside a `StatefulWidget` State and a layout swap
   on rotation disposed it mid-playback; the fix hoists it into
   `RecordingPlayerNotifier`.
-- **The guided-completion flow is tested through its widgets, never through the
-  screen (ENG-374).** `_onFichaStep`'s wiring to the real
-  `_classifyRecording`/`_openEditDetails`/`_pickStoryteller` handlers stays
-  unverified by any test. Everything geometric was pulled out into
+- **The guided-completion flow is tested through its widgets (ENG-374), and
+  the question sheets also through the screen (ENG-3162).** The screen test
+  saves each answer to the device and the server. Everything geometric was pulled out into
   `CompleteFichaOverlay` precisely so it *could* be tested: its placement
   against a wide-layout player strip and against the home-indicator inset is
   covered in
   [/test/features/recording/presentation/widgets/complete_ficha_overlay_test.dart](../../../../test/features/recording/presentation/widgets/complete_ficha_overlay_test.dart),
-  and both widgets are covered at 1.0x/1.5x/2.0x (en, fr, pt) in
-  `complete_ficha_pill_text_scale_test.dart` and
-  `complete_ficha_sheet_text_scale_test.dart`. Behaviour lives in
+  and the pill is covered at 1.0x/1.5x/2.0x (en, fr, pt) in
+  `complete_ficha_pill_text_scale_test.dart`. Behaviour lives in
   [/test/features/recording/presentation/widgets/complete_ficha_test.dart](../../../../test/features/recording/presentation/widgets/complete_ficha_test.dart).
   The same constraint used to block any test of the conditional banners, which
   is why they were moved out of `build` into `RecordingUploadBanners`
