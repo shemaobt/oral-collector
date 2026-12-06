@@ -2164,7 +2164,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get genre_poeticSongShort => '시';
 
   @override
-  String get genre_instructionalShort => '교훈';
+  String get genre_instructionalShort => '지침';
 
   @override
   String get genre_oralDiscourseShort => '담화';

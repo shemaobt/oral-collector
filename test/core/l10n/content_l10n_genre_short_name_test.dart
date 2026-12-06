@@ -18,10 +18,17 @@ void main() {
     );
   });
 
-  test('a short name is read in the user language', () {
+  test('English asks with nouns', () {
+    final en = AppLocalizationsEn();
+
     expect(
-      localizedGenreShortName(AppLocalizationsEn(), 'Poetic / Song', id: 'g2'),
-      'poetic',
+      [
+        localizedGenreShortName(en, 'Narrative', id: 'g1'),
+        localizedGenreShortName(en, 'Poetic / Song', id: 'g2'),
+        localizedGenreShortName(en, 'Instructional / Regulatory', id: 'g3'),
+        localizedGenreShortName(en, 'Oral Discourse', id: 'g4'),
+      ],
+      ['narrative', 'poetry', 'instruction', 'discourse'],
     );
   });
 

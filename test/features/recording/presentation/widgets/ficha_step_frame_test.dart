@@ -6,7 +6,9 @@ import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/ficha_step_frame.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_player_controls.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 
 import '../../../../support/text_scale.dart';
 
@@ -89,6 +91,15 @@ void main() {
     await tester.tap(find.bySemanticsLabel(pt.common_close));
 
     expect(pressed, ['back', 'close']);
+  });
+
+  testWidgets('the play disc rests in the card colour', (tester) async {
+    await pump(tester);
+
+    expect(
+      tester.widget<PlayPauseDisc>(find.byType(PlayPauseDisc)).tone,
+      RoundButtonTone.resting,
+    );
   });
 
   testWidgets('with nowhere to go back, there is no back disc', (tester) async {

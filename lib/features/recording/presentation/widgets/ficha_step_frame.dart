@@ -185,6 +185,7 @@ class _RecordingLine extends ConsumerWidget {
       children: [
         PlayPauseDisc(
           player: player.audioPlayer(),
+          tone: RoundButtonTone.resting,
           onTap: () async {
             await player.load(
               filePath: kIsWeb ? null : recording.localFilePath,
