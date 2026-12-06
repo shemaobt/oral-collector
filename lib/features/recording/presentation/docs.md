@@ -283,8 +283,12 @@ Path: @/lib/features/recording/presentation
   entries stay on screen so the user can fix them and press save again. Import
   is the one screen where the description gate can reject several items at
   once, hence the per-entry inline error rather than a single banner.
-- The `_canEditRecording` getter on the detail screen is the single
-  client-side authorization chokepoint for the recording. The "⋮" menu
+- The page's need actions (edit details, retry, delete, remove the second
+  classification, complete the ficha) live in `recording_need_actions.dart`;
+  the page and the list's «Precisa de você» block call the same functions.
+  The list applies the same edit rule per recording.
+- The `_canEditRecording` getter on the detail screen is the
+  client-side authorization rule for the recording. The "⋮" menu
   is shown to everyone: whoever may edit finds Classificar, Baixar o áudio,
   Trocar o áudio (not on the web), Marcar/Desmarcar limpeza and Excluir,
   anyone else Baixar o áudio only. It also switches off the two buttons under the player

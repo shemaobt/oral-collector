@@ -168,17 +168,18 @@ Future<bool> deleteRecording(
 Future<void> runNeedAction(
   BuildContext context,
   WidgetRef ref,
-  LocalRecordingEntity recording,
+  LocalRecordingEntity listed,
   RecordingNeedAction action, {
   required Future<void> Function() delete,
 }) async {
-  final provider = recordingDetailProvider(recording.id);
+  final provider = recordingDetailProvider(listed.id);
   final hold = ref.listenManual(provider, (_, _) {});
   try {
     if (ref.read(provider).recording == null) {
       await ref.read(provider.notifier).load();
     }
     if (!context.mounted) return;
+    final recording = ref.read(provider).recording ?? listed;
     await switch (action) {
       RecordingNeedAction.rename ||
       RecordingNeedAction.editAgain => openEditDetails(context, ref, recording),
