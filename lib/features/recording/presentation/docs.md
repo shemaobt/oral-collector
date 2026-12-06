@@ -298,7 +298,9 @@ Path: @/lib/features/recording/presentation
   the name the last press sent is looked up first. The web save page keeps that
   name with the draft, so a reopened page looks it up too, changes the recording
   found (finished or cut short) to what the form shows, and a draft the
-  browser refuses to store never holds back the send. **That lookup is
+  browser refuses to store never holds back the send. The web lookup of names
+  already sent is the exception to what follows: if it fails, the send stops,
+  because going ahead blind could make a second recording. **The title lookup is
   best-effort by contract**: offline, with no active project, or on any API
   failure it answers `false` and the save proceeds exactly as before — losing a
   recording to a flaky lookup would be far worse than a late 409. That includes

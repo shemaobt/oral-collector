@@ -121,6 +121,10 @@ class _FullStorage extends InMemorySharedPreferencesStore {
       Future.error(StateError('QuotaExceededError'));
 }
 
+final _refusedChange = throwsA(
+  isA<ValidationException>().having((e) => e.retryable, 'retryable', false),
+);
+
 class _Server implements DirectRecordingUploader, RecordingApiRepository {
   final sent = <DirectUploadMetadata>[];
   final bytes = <List<int>>[];
@@ -617,7 +621,7 @@ void main() {
     notifier.retitle('A pescaria');
     server.refusedChanges = 1;
 
-    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    await expectLater(notifier.save(locale: 'pt'), _refusedChange);
     expect(await savedRows(), isEmpty);
     await notifier.save(locale: 'pt');
 
@@ -682,7 +686,7 @@ void main() {
       ..lookupsMissCut = true
       ..detailsLost = true;
 
-    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    await expectLater(notifier.save(locale: 'pt'), _refusedChange);
     expect(
       [for (final r in await savedRows()) r.uploadStatus],
       ['web_uploading'],
@@ -704,6 +708,18 @@ void main() {
     await notifier.save(locale: 'pt');
 
     expect([for (final r in server.mine) r.first], ['23 nov, 14:32:00']);
+  });
+
+  test('a typed title that only begins like the date title is dropped when '
+      'the field is cleared', () async {
+    final notifier = filled(await stopped())..retitle('23 nov, 14:32 no rio');
+    server.lostAnswers = 1;
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    notifier.retitle('');
+
+    await notifier.save(locale: 'pt');
+
+    expect([for (final r in server.mine) r.first], ['23 nov, 14:32']);
   });
 
   test('when the earlier send cannot be looked up nothing is sent '

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/app_exception.dart'
-    show ConflictException, ServerException, ValidationException;
+    show ConflictException, ValidationException;
 import '../../../../core/network/error_boundary.dart' show guard;
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
@@ -34,10 +34,7 @@ typedef SaveRecordingTarget = RecordingResult;
 
 const _automaticTitleCreates = 3;
 const _changeTimeout = Duration(seconds: 30);
-const _changeRefused = ServerException(
-  statusCode: 200,
-  code: 'recording_change_refused',
-);
+const _changeRefused = ValidationException(code: 'recording_change_refused');
 
 final recordingClockProvider = Provider<DateTime Function()>(
   (_) => DateTime.now,
@@ -309,7 +306,9 @@ class SaveRecordingNotifier
     final refused = <String>{};
     for (var attempts = 1; serverId == null; attempts++) {
       final kept = held?.title;
-      if (automatic != null && kept != null && kept.startsWith(automatic)) {
+      if (automatic != null &&
+          kept != null &&
+          isAutomaticTitle(kept, automatic)) {
         title = kept;
       }
       final meta = create(title);

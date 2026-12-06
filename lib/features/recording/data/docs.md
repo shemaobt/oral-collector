@@ -241,7 +241,8 @@ Path: @/lib/features/recording/data
   of this attempt that differ from it go up through the same edit call the
   detail screen uses; a refused edit leaves the recording sent and calls
   `onDetailsNotSaved`, which the screens show as a failed notice.
-  **A 409 is only a taken title when it comes from the create call.** The
+  **A 409 is only a taken title when it comes from the create call, or from the
+  web save's rename of a recording already sent.** The
   backend deduplicates `POST /api/oc/recordings` on `(project_id, title)`, so
   that one 409 is a name clash the user can resolve by renaming; it is tagged
   inline at that call site with `code: kDuplicateRecordingTitleCode` and read
