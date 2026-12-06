@@ -35,6 +35,7 @@ class TrimWaveform extends StatefulWidget {
     this.playheadFraction,
     this.onPlayheadSeek,
     this.onSeekAndPlay,
+    this.chosenPart,
   });
 
   final List<double> bars;
@@ -49,6 +50,7 @@ class TrimWaveform extends StatefulWidget {
   final double? playheadFraction;
   final ValueChanged<double>? onPlayheadSeek;
   final ValueChanged<double>? onSeekAndPlay;
+  final int? chosenPart;
 
   @override
   State<TrimWaveform> createState() => _TrimWaveformState();
@@ -255,6 +257,7 @@ class _TrimWaveformState extends State<TrimWaveform> {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final timed = _timesThatFit(width, timeStyle, clock);
+    final chosen = widget.chosenPart;
     Widget over(double fraction, double itemWidth, Widget child) =>
         PositionedDirectional(
           start: _fullToLocal(fraction, width) - itemWidth / 2,
@@ -270,6 +273,17 @@ class _TrimWaveformState extends State<TrimWaveform> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
+          if (chosen != null && chosen < boundaries.length - 1)
+            PositionedDirectional(
+              start: _fullToLocal(boundaries[chosen], width),
+              width: _fullToLocal(
+                boundaries[chosen + 1] - boundaries[chosen],
+                width,
+              ),
+              top: _bandTop,
+              height: _bandHeight,
+              child: ColoredBox(color: colors.stretch),
+            ),
           Positioned(
             left: 0,
             right: 0,
@@ -344,7 +358,7 @@ class _TrimWaveformState extends State<TrimWaveform> {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: text.bodyMedium!.copyWith(
-                    color: colors.secondary,
+                    color: i == chosen ? colors.foreground : colors.secondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
