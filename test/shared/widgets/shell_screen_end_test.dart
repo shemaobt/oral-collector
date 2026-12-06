@@ -13,9 +13,14 @@ import 'package:oral_collector/features/home/presentation/notifiers/latest_recor
 import 'package:oral_collector/features/home/presentation/widgets/latest_recordings.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/create_project_dialog.dart';
+import 'package:oral_collector/features/project/presentation/widgets/edit_project_sheet.dart';
+import 'package:oral_collector/features/project/presentation/widgets/invite_sheet.dart';
+import 'package:oral_collector/features/project/presentation/widgets/new_language_sheet.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 
 import '../../support/router_app.dart';
@@ -122,37 +127,52 @@ void main() {
     );
   }
 
-  testWidgets(
-    'three buttons: the create-project sheet ends above the system buttons',
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-    (tester) async {
-      tester.view.viewPadding = const FakeViewPadding(bottom: 144);
-      tester.view.padding = const FakeViewPadding(bottom: 144);
-      tester.view.systemGestureInsets = FakeViewPadding.zero;
-      addTearDown(tester.view.reset);
-      await pumpApp(
-        tester,
-        at: '/home',
-        overrides: [
-          homeNotifierProvider.overrideWith(_Home.new),
-          syncNotifierProvider.overrideWith(_Sync.new),
-          inviteNotifierProvider.overrideWith(_NoInvites.new),
-          genreNotifierProvider.overrideWith(_Genres.new),
-          latestRecordingsProvider.overrideWithValue(AsyncData(_latest)),
-        ],
-      );
-
-      unawaited(
-        showCreateProjectSheet(tester.element(find.byType(HomeScreen))),
-      );
-      await tester.pumpAndSettle();
-
-      final button = find.widgetWithText(FilledButton, 'Create project');
-      expect(button.hitTestable(), findsOneWidget);
-      expect(
-        tester.getBottomLeft(button).dy,
-        lessThanOrEqualTo(kPhoneSize.height - 48),
-      );
-    },
+  const project = Project(
+    id: 'p1',
+    name: 'Project',
+    languageId: 'l1',
+    languageName: 'English',
+    languageCode: 'en',
   );
+  final sheets = <String, void Function(BuildContext)>{
+    'Create project': (c) => unawaited(showCreateProjectSheet(c)),
+    'Save': (c) => unawaited(
+      showEditProjectSheet(c, project: project, onSaved: (_, _) {}),
+    ),
+    'Send Invite': (c) => unawaited(showInviteSheet(c, projectId: 'p1')),
+    'Add': (c) => unawaited(showNewLanguageSheet(c)),
+  };
+  for (final MapEntry(key: foot, value: open) in sheets.entries) {
+    testWidgets(
+      'three buttons: «$foot» sits right above the system buttons',
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+      (tester) async {
+        tester.view.viewPadding = const FakeViewPadding(bottom: 144);
+        tester.view.padding = const FakeViewPadding(bottom: 144);
+        tester.view.systemGestureInsets = FakeViewPadding.zero;
+        addTearDown(tester.view.reset);
+        await pumpApp(
+          tester,
+          at: '/home',
+          overrides: [
+            homeNotifierProvider.overrideWith(_Home.new),
+            syncNotifierProvider.overrideWith(_Sync.new),
+            inviteNotifierProvider.overrideWith(_NoInvites.new),
+            genreNotifierProvider.overrideWith(_Genres.new),
+            latestRecordingsProvider.overrideWithValue(AsyncData(_latest)),
+          ],
+        );
+
+        open(tester.element(find.byType(HomeScreen)));
+        await tester.pumpAndSettle();
+
+        final button = find.widgetWithText(AppButton, foot);
+        expect(button.hitTestable(), findsOneWidget);
+        expect(
+          tester.getBottomLeft(button).dy,
+          moreOrLessEquals(kPhoneSize.height - 48 - 16, epsilon: 6),
+        );
+      },
+    );
+  }
 }
