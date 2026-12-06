@@ -1511,6 +1511,15 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Rekoding i senis i go long nupela, wantaim volium i senis. Yu no inap tanim bek.';
 
   @override
+  String get trim_volumeSaved => 'Volium i sev pinis';
+
+  @override
+  String get trim_notSaved => 'I no inap sevim.';
+
+  @override
+  String get common_see => 'Lukim';
+
+  @override
   String trim_recordedOn(String date) {
     return 'i rekodim long $date';
   }

@@ -1455,6 +1455,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_saveVolumeBody => '녹음이 볼륨을 바꾼 새 녹음으로 바뀝니다. 이 작업은 취소할 수 없습니다.';
 
   @override
+  String get trim_volumeSaved => '볼륨 저장됨';
+
+  @override
+  String get trim_notSaved => '저장하지 못했어요.';
+
+  @override
+  String get common_see => '보기';
+
+  @override
   String trim_recordedOn(String date) {
     return '$date에 녹음';
   }

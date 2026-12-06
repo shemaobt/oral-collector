@@ -13,6 +13,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
@@ -41,7 +42,6 @@ import 'package:oral_collector/features/recording/presentation/trim_editor_scree
 import 'package:oral_collector/features/recording/presentation/widgets/trim_waveform.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/web_part_row.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
-import 'package:oral_collector/shared/utils/error_helpers.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
@@ -515,49 +515,102 @@ void main() {
     expect(find.text(l10n.trim_saveParts(3)), findsOneWidget);
   });
 
-  testWidgets('on the web, «Salvar 2 partes» asks «Dividir em 2 gravações?» '
-      'and «Dividir» delegates to the notifier; a failed outcome shows the '
-      'split-error notice', (tester) async {
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<GoRouter> pumpRouted(
+    WidgetTester tester,
+    _FakeTrimEditorNotifier fake,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/recording/$_recordingId/trim',
+      routes: [
+        GoRoute(
+          path: '/recording/:id/trim',
+          builder: (_, _) => const TrimEditorScreen(recordingId: _recordingId),
+        ),
+        GoRoute(
+          path: '/recording/:id',
+          builder: (_, s) => Text('page of ${s.pathParameters['id']}'),
+        ),
+        GoRoute(path: '/recordings', builder: (_, _) => const Text('list')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await pumpAtTextScale(
+      tester,
+      size: const Size(1280, 800),
+      routerConfig: router,
+      overrides: [
+        audioPlayerFactoryProvider.overrideWithValue(() => player),
+        isWebPlatformProvider.overrideWithValue(true),
+        storytellerNamesProvider.overrideWith((ref) => const {}),
+        recordingDetailProvider.overrideWith(_PlainDetail.new),
+        trimEditorProvider.overrideWith(() => fake),
+        genreNotifierProvider.overrideWith(_Genres.new),
+      ],
+    );
+    await settle(tester);
+    return router;
+  }
+
+  String location(GoRouter router) =>
+      router.routerDelegate.currentConfiguration.uri.toString();
+
+  testWidgets('on the web, «Salvar 2 partes» asks «Dividir em 2 gravações?»; '
+      '«Dividir» lands on Gravações, and «Ver» opens the first part', (
+    tester,
+  ) async {
     final fake = _FakeTrimEditorNotifier(
       recording: recording,
-      outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
+      outcome: const TrimSaveSucceeded(
+        mode: TrimSaveMode.split,
+        keptCount: 2,
+        excludedCount: 0,
+        recordingIds: ['child-1', 'child-2'],
+      ),
     );
-    await pump(tester, fake);
+    final router = await pumpRouted(tester, fake);
 
     await tester.tap(find.widgetWithText(AppButton, l10n.trim_saveParts(2)));
-    await tester.pump();
+    await settle(tester);
     expect(find.text(l10n.trim_divideQuestion(2)), findsOneWidget);
     expect(find.text(l10n.trim_webDivideBody(2)), findsOneWidget);
     expect(fake._saveCalls, 0);
 
     await tester.tap(find.widgetWithText(AppButton, l10n.trim_divide));
-    for (var i = 0; i < 4; i++) {
-      await tester.pump(const Duration(milliseconds: 20));
-    }
+    await settle(tester);
 
     expect(fake._saveCalls, 1);
-    expect(
-      find.text(
-        l10n.trim_splitError(
-          friendlyErrorFor(const ServerException(statusCode: 500), l10n),
-        ),
-      ),
-      findsOneWidget,
-    );
+    expect(location(router), '/recordings');
+    expect(find.text(l10n.trim_dividedInto(2)), findsOneWidget);
+
+    await tester.tap(find.text(l10n.common_see));
+    await settle(tester);
+
+    expect(location(router), '/recording/child-1');
   });
 
   testWidgets('on the web, a change of volume alone asks «Salvar o volume?» '
-      'before saving', (tester) async {
+      'and lands on Gravações with «Volume salvo»', (tester) async {
     final fake = _FakeTrimEditorNotifier(
       recording: recording,
-      outcome: const TrimSaveAborted(),
+      outcome: const TrimSaveSucceeded(
+        mode: TrimSaveMode.boostOnly,
+        keptCount: 1,
+        excludedCount: 0,
+        recordingIds: ['child-1'],
+      ),
       splitPoints: const [],
       gainDb: VolumeStep.louder.gainDb,
     );
-    await pump(tester, fake);
+    final router = await pumpRouted(tester, fake);
 
     await tester.tap(find.widgetWithText(AppButton, l10n.common_save));
-    await tester.pump();
+    await settle(tester);
     expect(find.text(l10n.trim_saveVolumeQuestion), findsOneWidget);
     expect(find.text(l10n.trim_saveVolumeBody), findsOneWidget);
 
@@ -570,11 +623,36 @@ void main() {
         matching: find.widgetWithText(AppButton, l10n.common_save),
       ),
     );
-    for (var i = 0; i < 4; i++) {
-      await tester.pump(const Duration(milliseconds: 20));
-    }
+    await settle(tester);
 
     expect(fake._saveCalls, 1);
+    expect(location(router), '/recordings');
+    expect(find.text(l10n.trim_volumeSaved), findsOneWidget);
+  });
+
+  testWidgets('on the web, a failed save keeps the editor and says «Não deu '
+      'para salvar.»; «Tentar de novo» saves again without asking', (
+    tester,
+  ) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
+    );
+    final router = await pumpRouted(tester, fake);
+
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_saveParts(2)));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_divide));
+    await settle(tester);
+
+    expect(location(router), '/recording/$_recordingId/trim');
+    expect(find.text(l10n.trim_notSaved), findsOneWidget);
+
+    await tester.tap(find.text(l10n.common_retry));
+    await settle(tester);
+
+    expect(find.text(l10n.trim_divideQuestion(2)), findsNothing);
+    expect(fake._saveCalls, 2);
   });
 
   testWidgets('«Salvar 2 partes» › «Cancelar» saves nothing and «As partes» '

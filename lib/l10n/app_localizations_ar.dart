@@ -1552,6 +1552,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'يُستبدل التسجيل بتسجيل جديد بمستوى صوت مُعدَّل. لا يمكن التراجع عن هذا الإجراء.';
 
   @override
+  String get trim_volumeSaved => 'تم حفظ مستوى الصوت';
+
+  @override
+  String get trim_notSaved => 'تعذّر الحفظ.';
+
+  @override
+  String get common_see => 'عرض';
+
+  @override
   String trim_recordedOn(String date) {
     return 'سُجّل في $date';
   }

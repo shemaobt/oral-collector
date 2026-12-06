@@ -1446,6 +1446,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_saveVolumeBody => '录音会被替换为一条调整了音量的新录音。此操作无法撤消。';
 
   @override
+  String get trim_volumeSaved => '音量已保存';
+
+  @override
+  String get trim_notSaved => '保存失败。';
+
+  @override
+  String get common_see => '查看';
+
+  @override
   String trim_recordedOn(String date) {
     return '录制于 $date';
   }
