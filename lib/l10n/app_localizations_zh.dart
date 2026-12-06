@@ -1063,7 +1063,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_savingCut => '正在保存剪切';
 
   @override
-  String get trim_audioUrlNotAvailable => '此录音的音频 URL 不可用。';
+  String get trim_audioUrlNotAvailable => '此录音的音频暂时不可用。';
 
   @override
   String get trim_localNotAvailable => '本地音频文件不可用。请先下载录音。';
@@ -1413,6 +1413,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => '录音必须留下一部分。';
+
+  @override
+  String get trim_secondaryEqualsPrimary => '此录音的备选分类与主分类相同。请先更正再分割。';
+
+  @override
+  String get common_fix => '更正';
 
   @override
   String trim_webDivideBody(int count) {

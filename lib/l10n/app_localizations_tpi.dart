@@ -1112,7 +1112,7 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'Audio URL i no stap bilong dispela rekoding.';
+      'Odio bilong dispela rekoding i no redi yet.';
 
   @override
   String get trim_localNotAvailable =>
@@ -1474,6 +1474,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Sampela hap bilong rekoding i mas stap.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'Narapela klasifikesen bilong dispela rekoding i wankain olsem namba wan. Stretim pastaim long brukim.';
+
+  @override
+  String get common_fix => 'Stretim';
 
   @override
   String trim_webDivideBody(int count) {
