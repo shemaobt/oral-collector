@@ -15,6 +15,7 @@ import 'package:oral_collector/features/recording/data/services/local_segment_ex
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
+import 'package:oral_collector/features/recording/domain/entities/split_status.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
@@ -158,6 +159,10 @@ void main() {
       overrides: [
         localRecordingRepositoryProvider.overrideWithValue(repo),
         recordingApiRepositoryProvider.overrideWithValue(server),
+        splitWaitProvider.overrideWithValue((every: Duration.zero, asks: 1)),
+        splitStatusReaderProvider.overrideWithValue(
+          (_) async => const SplitStatus(state: SplitState.done),
+        ),
         signedInAs('user-a'),
         syncNotifierProvider.overrideWith(
           () => _CountingSyncNotifier(() => uploadKicks++),
