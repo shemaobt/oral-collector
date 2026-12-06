@@ -3,7 +3,6 @@ import 'dart:io' show FileSystemException;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../../core/auth/auth_notifier.dart';
@@ -71,7 +70,6 @@ final recordingDetailProvider = NotifierProvider.autoDispose
 
 class RecordingDetailNotifier
     extends AutoDisposeFamilyNotifier<RecordingDetailState, String> {
-  static final _log = Logger('RecordingDetailNotifier');
   bool _disposed = false;
 
   @override
@@ -1011,23 +1009,13 @@ class RecordingDetailNotifier
         trashedPath: imported.trashedPath,
       );
       if (_disposed) return replaced;
-      await _localRepo.replaceAudio(
-        recordingId: recording.id,
-        newFilePath: imported.path,
-        newDurationSeconds: seconds,
-        newFileSizeBytes: imported.sizeBytes,
+      await _swapAudio(
+        recording.id,
+        imported.path,
+        seconds,
+        imported.sizeBytes,
       );
       if (_disposed) return replaced;
-      if (recording.uploadStatus == 'uploaded' ||
-          recording.uploadStatus == 'verified') {
-        await _resendAudio(
-          recording.id,
-          recording.serverId ?? recording.id,
-          seconds,
-          imported.sizeBytes,
-        );
-        if (_disposed) return replaced;
-      }
       await load();
       return replaced;
     } on FileSystemException {
@@ -1035,30 +1023,20 @@ class RecordingDetailNotifier
     }
   }
 
-  Future<void> _resendAudio(
+  Future<void> _swapAudio(
     String recordingId,
-    String serverId,
+    String path,
     double seconds,
     int sizeBytes,
   ) async {
-    try {
-      await _apiRepo.updateRecording(
-        serverId,
-        UpdateRecordingRequest(
-          durationSeconds: seconds,
-          fileSizeBytes: sizeBytes,
-        ),
-      );
-    } on Exception catch (e) {
-      _log.warning('replace: failed to sync new metadata to server', e);
-      if (_disposed) return;
-      await _localRepo.markMetadataPending(recordingId, const {
-        PendingMetadataField.audio,
-      }, editedBy: ref.read(authNotifierProvider).currentUser?.id);
-    }
-    if (_disposed) return;
-    unawaited(
-      ref.read(syncNotifierProvider.notifier).resetAndRetry(recordingId),
+    await _localRepo.replaceAudioAndQueueResend(
+      recordingId: recordingId,
+      newFilePath: path,
+      newDurationSeconds: seconds,
+      newFileSizeBytes: sizeBytes,
+      editedBy: ref.read(authNotifierProvider).currentUser?.id,
     );
+    if (_disposed) return;
+    unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
   }
 }

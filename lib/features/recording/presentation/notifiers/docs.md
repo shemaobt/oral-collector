@@ -253,9 +253,9 @@ Path: @/lib/features/recording/presentation/notifiers
     `cacheDownloadedAudio`, throws on failure so the widget dismisses its
     progress dialog and shows the error), `downloadForExport` (temp download for
     share, throws), and `replaceAudio` (refuse another format or an unreadable
-    file, import the picked file, update the row, sync new metadata +
-    `resetAndRetry` when the recording was uploaded; returns a
-    `ReplaceAudioOutcome`).
+    file, import the picked file, write the row through
+    `replaceAudioAndQueueResend` and ask for a sync pass without waiting for
+    it; returns a `ReplaceAudioOutcome`).
 - `TrimEditorNotifier` (`trim_editor_notifier.dart`) is a
   `NotifierProvider.autoDispose.family<…, String>` keyed by recording id
   (`trimEditorProvider`). State is the immutable `TrimEditorState`
