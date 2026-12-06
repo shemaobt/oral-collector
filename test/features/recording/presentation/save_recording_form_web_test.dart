@@ -76,7 +76,7 @@ class _ActiveProject extends ProjectNotifier {
 
 class _IdleSync extends SyncNotifier {
   @override
-  SyncState build() => const SyncState();
+  SyncState build() => const SyncState(isOnline: true);
 
   @override
   Future<void> processQueue() async {}
@@ -578,21 +578,6 @@ void main() {
     ]);
   });
 
-  test('2 — a genre and a register unchosen are not sent', () async {
-    final notifier = filled(await stopped())
-      ..chooseGenre('g-narrative')
-      ..chooseSubcategory('s-origin')
-      ..chooseRegister('casual')
-      ..chooseGenre(null)
-      ..chooseRegister(null);
-
-    await notifier.save(locale: 'pt');
-
-    expect(sentChoices(), [
-      ['unclassified', 'unclassified', null, '23 nov, 14:32'],
-    ]);
-  });
-
   test('a genre or subcategory the list no longer has is not sent', () async {
     await container.read(genreNotifierProvider.notifier).fetchGenres();
     final notifier = filled(await stopped())
@@ -803,7 +788,7 @@ void main() {
 
       expect(tester.getCenter(find.text('Depois')).dx, lessThan(640));
       expect(find.text('3:12'), findsWidgets);
-      expect(find.textContaining('/'), findsNothing);
+      expect(find.textContaining(RegExp(r'\d ?/ ?\d')), findsNothing);
       final wave = tester.widget<WaveformVisualizer>(
         find.byType(WaveformVisualizer),
       );
@@ -845,6 +830,80 @@ void main() {
         tester.getTopLeft(find.text('A gravação')).dy,
         greaterThan(tester.getBottomLeft(find.byType(TextField)).dy),
       );
+    });
+
+    Future<void> scrollAndTap(WidgetTester tester, String text) async {
+      await tester.ensureVisible(find.text(text));
+      await tester.pump();
+      await tap(tester, text);
+    }
+
+    Future<void> sendFilled(WidgetTester tester) async {
+      await scrollAndTap(tester, 'Dona Iraci');
+      await fill(tester, _thirtyTwoLetters);
+      await scrollAndTap(tester, 'Salvar e enviar');
+      await pumpUntil(
+        tester,
+        () => find.text('Gravações').evaluate().isNotEmpty,
+      );
+    }
+
+    testWidgets('1 — Narrativa, História de origem and Informal are '
+        'what the uploader is asked with', (tester) async {
+      await openPage(tester);
+      await scrollAndTap(tester, 'Narrativa');
+      await scrollAndTap(tester, 'História de Origem / Criação');
+      await scrollAndTap(tester, 'Informal');
+
+      await sendFilled(tester);
+
+      expect(sentChoices(), [
+        ['g-narrative', 's-origin', 'casual', '23 nov, 14:32'],
+      ]);
+    });
+
+    testWidgets('2 — a genre and no subcategory is sent as that genre with '
+        'subcategory unclassified', (tester) async {
+      await openPage(tester);
+      await scrollAndTap(tester, 'Narrativa');
+
+      await sendFilled(tester);
+
+      expect(sentChoices(), [
+        ['g-narrative', 'unclassified', null, '23 nov, 14:32'],
+      ]);
+    });
+
+    testWidgets('2 — a second tap unchooses a genre, a subcategory and a '
+        'register', (tester) async {
+      await openPage(tester);
+      await scrollAndTap(tester, 'Narrativa');
+      await scrollAndTap(tester, 'História de Origem / Criação');
+      await scrollAndTap(tester, 'História de Origem / Criação');
+      await scrollAndTap(tester, 'Informal');
+      await scrollAndTap(tester, 'Informal');
+      await scrollAndTap(tester, 'Narrativa');
+
+      await sendFilled(tester);
+
+      expect(sentChoices(), [
+        ['unclassified', 'unclassified', null, '23 nov, 14:32'],
+      ]);
+    });
+
+    testWidgets('the subcategories show only once a genre is chosen, and are '
+        'those of that genre', (tester) async {
+      await openPage(tester);
+      expect(find.textContaining('Subcategoria de'), findsNothing);
+
+      await scrollAndTap(tester, 'Narrativa');
+      expect(find.text('Subcategoria de Narrativa'), findsOneWidget);
+      expect(find.text('História de Origem / Criação'), findsOneWidget);
+
+      await scrollAndTap(tester, 'Discurso Oral');
+      expect(find.text('Subcategoria de Narrativa'), findsNothing);
+      expect(find.text('Subcategoria de Discurso Oral'), findsOneWidget);
+      expect(find.text('História de Origem / Criação'), findsNothing);
     });
 
     testWidgets('3 — after three refusals of its name the page stays filled '
