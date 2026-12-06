@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
+import '../../../../core/database/app_database.dart' show LocalRecording;
 import '../../../../core/errors/app_exception.dart'
     show ConflictException, ValidationException;
 import '../../../../core/network/error_boundary.dart' show guard;
@@ -126,24 +127,31 @@ class SaveRecordingNotifier
     if (owner == null) return;
     final draft = await _drafts.read(owner, arg.filePath);
     if (_sentTitles.isEmpty) _sentTitles.addAll(draft?.sentTitles ?? const []);
-    if (draft == null || _touched) return;
-    state = SaveRecordingState(
-      storytellerId: draft.storytellerId,
-      description: draft.description,
-      genreId: draft.genreId,
-      subcategoryId: draft.subcategoryId,
-      registerId: draft.registerId,
-      title: ref.read(isWebPlatformProvider) ? draft.title : '',
-    );
+    if (draft != null && !_touched) {
+      state = SaveRecordingState(
+        storytellerId: draft.storytellerId,
+        description: draft.description,
+        genreId: draft.genreId,
+        subcategoryId: draft.subcategoryId,
+        registerId: draft.registerId,
+        title: ref.read(isWebPlatformProvider) ? draft.title : '',
+      );
+    }
+    final stoppedAt = await _stoppedAt();
+    if (!state.sending) state = state.copyWith(stoppedAt: stoppedAt);
   }
 
-  Future<int?> _stoppedAt() async {
+  Future<LocalRecording?> stoppedSend() async {
     final sends = await ref
         .read(localRecordingRepositoryProvider)
         .getPendingWebUploads();
-    final stopped = sends
+    return sends
         .where((r) => r.localFilePath == arg.filePath && r.userId == _owner)
         .firstOrNull;
+  }
+
+  Future<int?> _stoppedAt() async {
+    final stopped = await stoppedSend();
     if (stopped == null) return null;
     final size = stopped.fileSizeBytes;
     return size > 0 ? stopped.uploadedBytes * 100 ~/ size : 0;

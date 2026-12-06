@@ -724,6 +724,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get saveForm_sendDiscarded => 'Envío descartado';
+
+  @override
   String get saveForm_savedAndSent => 'Grabación guardada y enviada';
 
   @override

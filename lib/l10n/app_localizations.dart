@@ -1358,6 +1358,12 @@ abstract class AppLocalizations {
   /// **'The upload stopped at {percent}%. The audio is kept in this browser.'**
   String saveForm_sendStopped(int percent);
 
+  /// No description provided for @saveForm_sendDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload discarded'**
+  String get saveForm_sendDiscarded;
+
   /// No description provided for @saveForm_savedAndSent.
   ///
   /// In en, this message translates to:

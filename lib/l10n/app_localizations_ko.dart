@@ -687,6 +687,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get saveForm_sendDiscarded => '전송을 버렸어요';
+
+  @override
   String get saveForm_savedAndSent => '녹음을 저장하고 보냈어요';
 
   @override

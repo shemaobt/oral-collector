@@ -208,6 +208,7 @@
   "saveForm_sendsToProject": "بعد الحفظ، يذهب مباشرة إلى المشروع.",
   "saveForm_closeTabHint": "إذا أغلقت التبويب، تكمل لاحقًا في التسجيلات.",
   "saveForm_sendStopped": "توقف الإرسال عند {percent}%. الصوت محفوظ في هذا المتصفح.",
+  "saveForm_sendDiscarded": "تم تجاهل الإرسال",
   "saveForm_savedAndSent": "تم حفظ التسجيل وإرساله",
   "saveForm_titleTaken": "يوجد تسجيل بهذا الاسم بالفعل. اختر اسمًا آخر.",
   "saveForm_genre": "النوع",

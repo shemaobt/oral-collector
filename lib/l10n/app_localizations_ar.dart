@@ -707,6 +707,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get saveForm_sendDiscarded => 'تم تجاهل الإرسال';
+
+  @override
   String get saveForm_savedAndSent => 'تم حفظ التسجيل وإرساله';
 
   @override

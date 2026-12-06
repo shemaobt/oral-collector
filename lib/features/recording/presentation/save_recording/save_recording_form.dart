@@ -22,6 +22,7 @@ import '../../data/providers.dart';
 import '../../data/services/direct_recording_uploader.dart';
 import '../../data/services/recording_trash.dart';
 import '../../data/services/recovery_coordinator.dart';
+import '../../data/services/stopped_web_send.dart';
 import '../../domain/entities/classification.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
@@ -363,6 +364,12 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   Future<void> _trashRecording() async {
     final sessionId = _result.sessionId;
     if (sessionId == null) return;
+    final stopped = ref.read(isWebPlatformProvider)
+        ? await ref
+              .read(saveRecordingProvider(widget.target).notifier)
+              .stoppedSend()
+        : null;
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final sessions = ref.read(recordingSessionRepositoryProvider);
     final coordinator = ref.read(recoveryCoordinatorProvider);
@@ -373,6 +380,9 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final reporter = ref.read(errorReporterProvider);
     final web = ref.read(isWebPlatformProvider);
     final recorder = ref.read(recordingSessionNotifierProvider.notifier);
+    final interrupted = ref.read(interruptedSessionsNotifierProvider.notifier);
+    final api = ref.read(recordingApiRepositoryProvider);
+    final rows = ref.read(localRecordingRepositoryProvider);
     final navigator = Navigator.of(context, rootNavigator: true);
     final kept = keptForLater(
       ref,
@@ -414,8 +424,17 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
       return true;
     }
 
+    Future<void> forget() async {
+      if (stopped != null && !await discardStoppedWebSend(api, rows, stopped)) {
+        await interrupted.keepForLater(sessionId);
+        notice.show(l10n.recording_deleteFailed, tone: QuickNoticeTone.failed);
+        return;
+      }
+      await recorder.forgetDiscarded(sessionId);
+    }
+
     notice.show(
-      l10n.saveForm_discarded,
+      stopped != null ? l10n.saveForm_sendDiscarded : l10n.saveForm_discarded,
       action: QuickNoticeAction.undo(
         () => unawaited(
           undoDiscard(
@@ -430,7 +449,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
       ),
       onGone: web
           ? () {
-              if (!givenBack) unawaited(recorder.forgetDiscarded(sessionId));
+              if (!givenBack) unawaited(forget());
             }
           : null,
     );

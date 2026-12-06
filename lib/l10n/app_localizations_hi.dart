@@ -712,6 +712,9 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get saveForm_sendDiscarded => 'भेजना हटाया गया';
+
+  @override
   String get saveForm_savedAndSent => 'रिकॉर्डिंग सहेजी और भेजी गई';
 
   @override

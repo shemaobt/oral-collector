@@ -332,6 +332,7 @@
       }
     }
   },
+  "saveForm_sendDiscarded": "Upload discarded",
   "saveForm_savedAndSent": "Recording saved and sent",
   "saveForm_titleTaken": "A recording with that name already exists. Choose another.",
   "saveForm_genre": "Genre",

@@ -141,6 +141,8 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   bool detailsLost = false;
   bool lookupsMissCut = false;
   bool lookupsFail = false;
+  bool deletesFail = false;
+  final rowsAtDelete = <int>[];
   late LocalRecordingRepository local;
 
   @override
@@ -193,6 +195,13 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
     }
     held.add(_onServer(meta.title!, meta));
     return 'srv-1';
+  }
+
+  @override
+  Future<void> deleteRecording(String serverId) async {
+    if (deletesFail) throw const NetworkException();
+    rowsAtDelete.add((await local.getPendingWebUploads()).length);
+    held.removeWhere((r) => r.id == serverId);
   }
 
   void colleagueHolds(String title, DirectUploadMetadata like) =>
@@ -756,6 +765,24 @@ void main() {
     expect(
       [for (final r in rows) (r.serverId, r.uploadStatus)],
       [('srv-1', 'uploaded')],
+    );
+  });
+
+  test('1 — a send that stopped is still stopped where it stopped when the '
+      'form opens again, with its answers', () async {
+    final result = await stopped();
+    server.cutShort = 1;
+    final notifier = filled(result)
+      ..chooseGenre('g-narrative')
+      ..retitle('Chegada ao rio');
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+
+    await cameBack(result);
+
+    final state = container.read(saveRecordingProvider(result));
+    expect(
+      [state.stoppedAt, state.storytellerId, state.genreId, state.title],
+      [42, 'st-iraci', 'g-narrative', 'Chegada ao rio'],
     );
   });
 
@@ -1390,6 +1417,76 @@ void main() {
         [for (final r in (await tester.runAsync(savedRows))!) r.uploadStatus],
         ['uploaded'],
       );
+    });
+
+    Future<RecordingResult> stopSend(WidgetTester tester) async {
+      final result = await openPage(tester);
+      server.cutShort = 1;
+      await sendFilled(tester, until: 'Precisa de você');
+      await scrollAndTap(tester, 'Descartar');
+      expect(find.text('Envio descartado'), findsOneWidget);
+      expect(find.text('Início'), findsOneWidget);
+      return result;
+    }
+
+    Future<void> noticeGone(WidgetTester tester) async {
+      await tester.pump(MotionScale.noticeStayAction + Durations.long2);
+      await settle(tester);
+    }
+
+    Future<List<String>> webSends() async => [
+      for (final r
+          in await container
+              .read(localRecordingRepositoryProvider)
+              .getPendingWebUploads())
+        r.localFilePath,
+    ];
+
+    testWidgets('2, 3 — Descartar a stopped send with no Desfazer: its '
+        'recording leaves the server, then the row and the audio leave this '
+        'browser', (tester) async {
+      final result = await stopSend(tester);
+
+      await noticeGone(tester);
+      await pumpUntil(tester, () => !File(result.filePath).existsSync());
+
+      expect(server.rowsAtDelete, [1]);
+      expect(server.held, isEmpty);
+      expect(await tester.runAsync(webSends), isEmpty);
+    });
+
+    testWidgets('2 — Descartar then Desfazer: the row and the audio stay and '
+        'the form shows the stopped send again', (tester) async {
+      final result = await stopSend(tester);
+
+      await tap(tester, 'Desfazer');
+      await pumpUntil(
+        tester,
+        () => find.text('Precisa de você').evaluate().isNotEmpty,
+      );
+      await noticeGone(tester);
+
+      expect(find.text('Tentar de novo'), findsOneWidget);
+      expect(File(result.filePath).existsSync(), isTrue);
+      expect(await tester.runAsync(webSends), [result.filePath]);
+      expect(server.held, hasLength(1));
+    });
+
+    testWidgets('3 — when the server cannot be reached the discard does not '
+        'go through and nothing leaves this browser', (tester) async {
+      final result = await stopSend(tester);
+      server.deletesFail = true;
+
+      await noticeGone(tester);
+      await pumpUntil(
+        tester,
+        () => find.text('Falha ao excluir gravação').evaluate().isNotEmpty,
+      );
+
+      expect(File(result.filePath).existsSync(), isTrue);
+      expect(await tester.runAsync(webSends), [result.filePath]);
+      expect(server.held, hasLength(1));
+      expect(unsaved(), contains('sess-1'));
     });
 
     testWidgets('Salvar e enviar right after Descartar sends nothing', (

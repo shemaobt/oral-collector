@@ -733,6 +733,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get saveForm_sendDiscarded => 'Envoi abandonné';
+
+  @override
   String get saveForm_savedAndSent => 'Enregistrement sauvegardé et envoyé';
 
   @override

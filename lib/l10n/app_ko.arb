@@ -208,6 +208,7 @@
   "saveForm_sendsToProject": "저장하면 바로 프로젝트로 갑니다.",
   "saveForm_closeTabHint": "탭을 닫아도 나중에 녹음 목록에서 이어서 할 수 있어요.",
   "saveForm_sendStopped": "{percent}%에서 전송이 멈췄어요. 오디오는 이 브라우저에 보관되어 있어요.",
+  "saveForm_sendDiscarded": "전송을 버렸어요",
   "saveForm_savedAndSent": "녹음을 저장하고 보냈어요",
   "saveForm_titleTaken": "같은 이름의 녹음이 이미 있어요. 다른 이름을 고르세요.",
   "saveForm_genre": "장르",
