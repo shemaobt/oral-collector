@@ -4,7 +4,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_link.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/screen_foot.dart';
@@ -12,6 +11,7 @@ import '../../domain/entities/local_recording_entity.dart';
 import '../exclude_range_draft.dart';
 import '../excluded_range.dart';
 import 'cut_header.dart';
+import 'cut_saving_row.dart';
 import 'cut_wave_card.dart';
 
 class CutPhoneBody extends StatelessWidget {
@@ -192,26 +192,7 @@ class CutPhoneBody extends StatelessWidget {
         if (saving)
           ScreenFoot(
             children: [
-              Row(
-                spacing: 12,
-                children: [
-                  Semantics(
-                    image: true,
-                    label: l10n.trim_saving,
-                    child: const AppDisc(
-                      size: DiscSize.player,
-                      tone: DiscTone.working,
-                      child: BrushSign(Sign.scissors, size: 22),
-                    ),
-                  ),
-                  Expanded(
-                    child: AppButton(
-                      label: l10n.trim_savingCut,
-                      onPressed: null,
-                    ),
-                  ),
-                ],
-              ),
+              CutSavingRow(heard: l10n.trim_saving, label: l10n.trim_savingCut),
             ],
           )
         else if (marking == null)

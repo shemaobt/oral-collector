@@ -10,7 +10,6 @@ import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/errors/app_exception.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -38,6 +37,7 @@ import 'part_classification.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_header.dart';
 import 'widgets/cut_phone_body.dart';
+import 'widgets/cut_saving_row.dart';
 import 'widgets/cut_top.dart';
 import 'widgets/cut_waiting.dart';
 import 'widgets/divide_where_listening.dart';
@@ -392,7 +392,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (mounted) setState(() => _playingSegment = null);
   }
 
-  Future<void> _saveSplit({bool retry = false}) async {
+  Future<void> _saveSplit() async {
     if (_saving || !mounted) return;
     final recording = _state.recording;
     if (recording == null) return;
@@ -406,13 +406,22 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         ? _askBeforeServerSave(decision)
         : Future.value(decision.mode));
     if (chosenMode == null || !mounted) return;
-    await _runSave(chosenMode, withDivisions: withDivisions, retry: retry);
+    await _runSave(chosenMode, withDivisions: withDivisions);
+  }
+
+  Future<void> _retryServerSave() async {
+    if (_saving || !mounted) return;
+    _saving = true;
+    final outcome = await _notifier.resumeServerSave();
+    _saving = false;
+    if (!mounted) return;
+    if (outcome == null) return _saveSplit();
+    _endSave(AppLocalizations.of(context), outcome, withDivisions: true);
   }
 
   Future<void> _runSave(
     TrimSaveMode chosenMode, {
     required bool withDivisions,
-    bool retry = false,
   }) async {
     if (_saving || !mounted) return;
     _saving = true;
@@ -429,7 +438,15 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       withDivisions: withDivisions,
     );
     if (!mounted) return;
+    _endSave(l10n, outcome, withDivisions: withDivisions);
+    _saving = false;
+  }
 
+  void _endSave(
+    AppLocalizations l10n,
+    TrimSaveOutcome outcome, {
+    required bool withDivisions,
+  }) {
     switch (outcome) {
       case TrimSaveSucceeded() when withDivisions:
         _landOnRecordings(l10n, outcome);
@@ -456,16 +473,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         } else {
           context.go('/recordings');
         }
-      case TrimSaveFailed(error: ConflictException())
-          when withDivisions && retry:
-        _landOnRecordings(
-          l10n,
-          TrimSaveSucceeded(
-            mode: chosenMode,
-            keptCount: _state.decision.keptCount,
-            excludedCount: 0,
-          ),
-        );
       case TrimSaveFailed() when withDivisions:
         showQuickNotice(
           context,
@@ -473,7 +480,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           tone: QuickNoticeTone.failed,
           action: QuickNoticeAction(
             l10n.common_retry,
-            () => unawaited(_saveSplit(retry: true)),
+            () => unawaited(_retryServerSave()),
           ),
         );
       case TrimSaveFailed(:final error):
@@ -483,10 +490,12 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           l10n.trim_splitError(friendly),
           tone: QuickNoticeTone.failed,
         );
+      case TrimSaveStillRunning():
+        showQuickNotice(context, l10n.trim_stillRunning);
+        context.go('/recordings');
       case TrimSaveAborted():
         break;
     }
-    _saving = false;
   }
 
   void _landOnRecordings(AppLocalizations l10n, TrimSaveSucceeded outcome) {
@@ -645,16 +654,22 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       body: SafeArea(
         bottom: false,
         child: PlaybackKeyHandler(
-          onSpace: _toggleTransport,
-          child: TrimWebColumns(
-            first: _webWaveColumn(l10n, state, playheadFraction),
-            second: _openPart != null
-                ? WebPartPanel(
-                    recordingId: widget.recordingId,
-                    index: _openPart!,
-                    onClose: () => setState(() => _openPart = null),
-                  )
-                : partsColumn,
+          onSpace: state.isSaving ? () {} : _toggleTransport,
+          child: AbsorbPointer(
+            absorbing: state.isSaving,
+            child: ExcludeFocus(
+              excluding: state.isSaving,
+              child: TrimWebColumns(
+                first: _webWaveColumn(l10n, state, playheadFraction),
+                second: _openPart != null
+                    ? WebPartPanel(
+                        recordingId: widget.recordingId,
+                        index: _openPart!,
+                        onClose: () => setState(() => _openPart = null),
+                      )
+                    : partsColumn,
+              ),
+            ),
           ),
         ),
       ),
@@ -662,6 +677,15 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   }
 
   Widget _webActions(AppLocalizations l10n, TrimEditorState state) {
+    if (state.isSaving) {
+      final divides = state.decision.mode == TrimSaveMode.split;
+      return CutSavingRow(
+        heard: divides ? l10n.trim_splitting : l10n.trim_saving,
+        label: divides
+            ? l10n.trim_dividingDontClose
+            : l10n.trim_savingDontClose,
+      );
+    }
     final divided = state.splitPoints.isNotEmpty;
     return Row(
       spacing: SpacingScale.s12,
@@ -671,21 +695,17 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           child: AppButton(
             label: l10n.common_cancel,
             tone: HandCutButtonTone.quiet,
-            onPressed: state.isSaving ? null : _leave,
+            onPressed: _leave,
           ),
         ),
         Expanded(
           flex: 3,
           child: AppButton(
-            label: state.isSaving
-                ? l10n.trim_splitting
-                : divided
+            label: divided
                 ? l10n.trim_saveParts(state.keptCount)
                 : l10n.common_save,
             sign: divided ? Sign.scissors : null,
-            onPressed: state.isSaving || !state.decision.canSave
-                ? null
-                : _saveSplit,
+            onPressed: state.decision.canSave ? _saveSplit : null,
           ),
         ),
       ],
