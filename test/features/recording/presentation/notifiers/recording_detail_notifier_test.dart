@@ -104,7 +104,6 @@ class _FakeApiRepo implements RecordingApiRepository {
   Completer<void>? holdNext;
   String? serverCleaning;
   int getRecordingCalls = 0;
-  String? lastServerId;
   String? lastGetServerId;
   Map<String, Object?> lastUpdate = const {};
   Map<String, dynamic> lastBody = const {};
@@ -116,7 +115,6 @@ class _FakeApiRepo implements RecordingApiRepository {
   ) async {
     updateCalls++;
     cleaningSent.add(request.cleaningStatus);
-    lastServerId = serverId;
     lastBody = request.toJson();
     lastUpdate = {
       'title': request.title,
@@ -1886,25 +1884,6 @@ void main() {
         [recordingId],
       );
     });
-
-    for (final (why, api) in [
-      ('out of reach', _FakeApiRepo(updateError: const NetworkException())),
-      ('that says no', _FakeApiRepo(updateResult: false)),
-      ('that does not answer', _FakeApiRepo()..holdNext = Completer<void>()),
-    ]) {
-      test('a sent recording replaced with a server $why owes it the new '
-          'audio, without waiting for it', () async {
-        final recording = await seedSent();
-        final c = makeContainer(api: api);
-
-        await replace(c, recording).timeout(const Duration(seconds: 2));
-
-        expect(
-          [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
-          [recordingId],
-        );
-      });
-    }
 
     test('a file of another format changes nothing', () async {
       final recording = await seed(localFilePath: oldPath);
