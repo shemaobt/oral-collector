@@ -829,6 +829,8 @@
   "recording_recordAnew": "फिर से रिकॉर्ड करें",
   "recording_micRefusedWeb": "ब्राउज़र ने माइक्रोफ़ोन इस्तेमाल नहीं करने दिया।",
   "recording_micRefusedWebHint": "पते के पास बने ताले में माइक्रोफ़ोन की अनुमति दें।",
+  "recording_browserCannotKeepTitle": "यह ब्राउज़र रिकॉर्डिंग सहेज नहीं सकता",
+  "recording_browserCannotKeepBody": "निजी विंडो से बाहर आएँ, डिवाइस में जगह खाली करें या कोई दूसरा ब्राउज़र इस्तेमाल करें।",
   "recording_finalizationFailedBody": "हमने ऑडियो पुनर्प्राप्त करने का प्रयास किया लेकिन कोई खंड उपलब्ध नहीं था।",
   "recording_finalizationFailedBodyPipeline": "हम इस रिकॉर्डिंग की प्रोसेसिंग पूरी नहीं कर सके। यह आपकी बिना सहेजी रिकॉर्डिंग में रखी है।",
   "recording_finalizationErrorBack": "वापस",

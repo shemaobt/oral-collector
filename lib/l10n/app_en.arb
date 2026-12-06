@@ -1566,6 +1566,8 @@
   "recording_recordAnew": "Record again",
   "recording_micRefusedWeb": "The browser didn't let us use the microphone.",
   "recording_micRefusedWebHint": "Allow the microphone in the padlock next to the address.",
+  "recording_browserCannotKeepTitle": "This browser can't keep the recording",
+  "recording_browserCannotKeepBody": "Leave the private window, free up space on the device or use another browser.",
   "recording_finalizationFailedBody": "We tried to recover the audio but no segments were available.",
   "recording_finalizationFailedBodyPipeline": "We couldn't finish processing this recording. It is kept in your unsaved recordings.",
   "recording_finalizationErrorBack": "Back",

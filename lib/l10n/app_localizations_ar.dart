@@ -2998,6 +2998,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسمح بالميكروفون من القفل بجانب العنوان.';
 
   @override
+  String get recording_browserCannotKeepTitle =>
+      'لا يستطيع هذا المتصفح حفظ التسجيل';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'اخرج من النافذة الخاصة أو وفّر مساحة على الجهاز أو استخدم متصفحًا آخر.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'حاولنا استرداد الصوت لكن لم تكن هناك أجزاء متاحة.';
 

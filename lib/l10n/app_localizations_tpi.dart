@@ -2915,6 +2915,14 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Larim maikrofon long lok klostu long adres.';
 
   @override
+  String get recording_browserCannotKeepTitle =>
+      'Dispela brausa i no inap holim rekoding';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Lusim praivet windo, mekim spes long fon o yusim narapela brausa.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Mipela traim long kisim bek audio tasol i nogat ol hap.';
 

@@ -2989,6 +2989,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Autorisez le microphone avec le cadenas à côté de l’adresse.';
 
   @override
+  String get recording_browserCannotKeepTitle =>
+      'Ce navigateur ne peut pas garder l’enregistrement';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Quittez la fenêtre privée, libérez de l’espace sur l’appareil ou utilisez un autre navigateur.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Nous avons essayé de récupérer l\'audio mais aucun segment n\'était disponible.';
 

@@ -829,6 +829,8 @@
   "recording_recordAnew": "Rekodim gen",
   "recording_micRefusedWeb": "Brausa i no larim yumi yusim maikrofon.",
   "recording_micRefusedWebHint": "Larim maikrofon long lok klostu long adres.",
+  "recording_browserCannotKeepTitle": "Dispela brausa i no inap holim rekoding",
+  "recording_browserCannotKeepBody": "Lusim praivet windo, mekim spes long fon o yusim narapela brausa.",
   "recording_finalizationFailedBody": "Mipela traim long kisim bek audio tasol i nogat ol hap.",
   "recording_finalizationFailedBodyPipeline": "Mipela i no inap pinisim wok long dispela rekoding. Em i stap long ol rekoding yu no bin sevim.",
   "recording_finalizationErrorBack": "Go bek",

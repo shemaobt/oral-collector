@@ -2938,6 +2938,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'पते के पास बने ताले में माइक्रोफ़ोन की अनुमति दें।';
 
   @override
+  String get recording_browserCannotKeepTitle =>
+      'यह ब्राउज़र रिकॉर्डिंग सहेज नहीं सकता';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'निजी विंडो से बाहर आएँ, डिवाइस में जगह खाली करें या कोई दूसरा ब्राउज़र इस्तेमाल करें।';
+
+  @override
   String get recording_finalizationFailedBody =>
       'हमने ऑडियो पुनर्प्राप्त करने का प्रयास किया लेकिन कोई खंड उपलब्ध नहीं था।';
 

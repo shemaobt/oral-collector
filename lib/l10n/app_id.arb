@@ -829,6 +829,8 @@
   "recording_recordAnew": "Rekam lagi",
   "recording_micRefusedWeb": "Browser tidak mengizinkan penggunaan mikrofon.",
   "recording_micRefusedWebHint": "Izinkan mikrofon lewat ikon gembok di samping alamat.",
+  "recording_browserCannotKeepTitle": "Browser ini tidak bisa menyimpan rekaman",
+  "recording_browserCannotKeepBody": "Keluar dari jendela samaran, kosongkan ruang di perangkat, atau gunakan browser lain.",
   "recording_finalizationFailedBody": "Kami mencoba memulihkan audio tetapi tidak ada segmen yang tersedia.",
   "recording_finalizationFailedBodyPipeline": "Kami tidak dapat menyelesaikan pemrosesan rekaman ini. Rekaman disimpan di rekaman yang belum tersimpan.",
   "recording_finalizationErrorBack": "Kembali",

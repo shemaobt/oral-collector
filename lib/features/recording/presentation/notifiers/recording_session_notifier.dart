@@ -18,6 +18,7 @@ import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/observability/error_reporter.dart';
+import '../../../../core/platform/disk_space.dart' as disk_space;
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/platform/recording_active_flag.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -99,6 +100,14 @@ final isWebPlatformProvider = Provider<bool>((_) => kIsWeb);
 /// be reproduced without a browser.
 final webAudioRecorderFactoryProvider = Provider<AudioRecorder Function()>(
   (_) => AudioRecorder.new,
+);
+
+final webStorageProbeProvider = Provider<Future<bool> Function()>(
+  (_) => file_ops.keepsTestFile,
+);
+
+final webFreeBytesProvider = Provider<Future<int?> Function()>(
+  (_) => disk_space.getReportedFreeBytes,
 );
 
 final recordingSessionNotifierProvider =
@@ -474,12 +483,28 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     return true;
   }
 
+  Future<bool> _browserCanKeepAudio() async {
+    try {
+      if (!await ref.read(webStorageProbeProvider)()) return false;
+    } catch (e, st) {
+      _log.severe('[startWeb] browser storage refused the test file', e, st);
+      return false;
+    }
+    final free = await ref.read(webFreeBytesProvider)();
+    return free == null || free >= StorageGuard.kRefuseThresholdBytes;
+  }
+
   Future<bool> _startWeb(
     String genreId,
     String subcategoryId,
     String? projectId,
     AmplitudeMapper mapper,
   ) async {
+    if (!await _browserCanKeepAudio()) {
+      state = const RecordingState(browserCannotKeepAudio: true);
+      return false;
+    }
+
     await _disposeWebRecorder();
     final recorder = ref.read(webAudioRecorderFactoryProvider)();
     final hasPermission = await recorder.hasPermission();

@@ -2921,6 +2921,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Izinkan mikrofon lewat ikon gembok di samping alamat.';
 
   @override
+  String get recording_browserCannotKeepTitle =>
+      'Browser ini tidak bisa menyimpan rekaman';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Keluar dari jendela samaran, kosongkan ruang di perangkat, atau gunakan browser lain.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Kami mencoba memulihkan audio tetapi tidak ada segmen yang tersedia.';
 

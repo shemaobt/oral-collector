@@ -2959,6 +2959,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Permite el micrófono en el candado junto a la dirección.';
 
   @override
+  String get recording_browserCannotKeepTitle =>
+      'Este navegador no puede guardar la grabación';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Sal de la ventana de incógnito, libera espacio en el dispositivo o usa otro navegador.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Intentamos recuperar el audio pero no había segmentos disponibles.';
 

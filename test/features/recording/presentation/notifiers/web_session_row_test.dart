@@ -24,10 +24,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:idb_shim/idb_client_memory.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/platform/file_ops.dart' as file_ops;
+import 'package:oral_collector/core/platform/web_file_store.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -39,6 +41,21 @@ import '../../../../support/signed_in.dart';
 class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
 class _FakeRecordConfig extends Fake implements RecordConfig {}
+
+class _FullStore extends WebFileStore {
+  _FullStore(super.factory);
+
+  @override
+  Future<void> write(String path, Uint8List bytes) async =>
+      throw StateError('QuotaExceededError');
+}
+
+class _ForgetfulStore extends WebFileStore {
+  _ForgetfulStore(super.factory);
+
+  @override
+  Future<Uint8List> read(String path) async => Uint8List(0);
+}
 
 class _FakeInputDeviceNotifier extends InputDeviceNotifier {
   @override
@@ -60,6 +77,9 @@ void main() {
   late _MockAudioRecorder recorder;
   late StreamController<RecordState> recorderState;
   late ProviderContainer container;
+  late WebFileStore storage;
+  int? freeBytes;
+  var recordersBuilt = 0;
 
   Uint8List audioBytes() => Uint8List.fromList([0x1a, 0x45, 0xdf, 0xa3, 0x01]);
 
@@ -68,6 +88,9 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     recorder = _MockAudioRecorder();
     recorderState = StreamController<RecordState>.broadcast();
+    storage = WebFileStore(newIdbFactoryMemory());
+    freeBytes = null;
+    recordersBuilt = 0;
 
     when(() => recorder.hasPermission()).thenAnswer((_) async => true);
     when(
@@ -89,7 +112,14 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         signedInAs('user-a'),
         isWebPlatformProvider.overrideWithValue(true),
-        webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
+        webAudioRecorderFactoryProvider.overrideWithValue(() {
+          recordersBuilt++;
+          return recorder;
+        }),
+        webStorageProbeProvider.overrideWithValue(
+          () => storage.keepsTestFile(),
+        ),
+        webFreeBytesProvider.overrideWithValue(() async => freeBytes),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
       ],
     );
@@ -124,6 +154,58 @@ void main() {
       if (leftover.existsSync()) leftover.deleteSync();
     });
     return result!.filePath;
+  }
+
+  Future<void> expectRefusedStart() async {
+    final started = await container
+        .read(recordingSessionNotifierProvider.notifier)
+        .startRecording('genre-1', 'sub-1', projectId: 'project-1');
+
+    expect(started, isFalse);
+    final state = container.read(recordingSessionNotifierProvider);
+    expect(state.browserCannotKeepAudio, isTrue);
+    expect(state.isRecording, isFalse);
+    expect(recordersBuilt, 0);
+    expect(await db.select(db.recordingSessions).get(), isEmpty);
+  }
+
+  test('a storage that refuses the test file starts nothing', () async {
+    storage = _FullStore(newIdbFactoryMemory());
+
+    await expectRefusedStart();
+  });
+
+  test('a storage that does not give the test file back starts nothing and '
+      'keeps nothing', () async {
+    storage = _ForgetfulStore(newIdbFactoryMemory());
+
+    await expectRefusedStart();
+
+    expect(await storage.listKeys(), isEmpty);
+  });
+
+  test('less than 50 MB free starts nothing', () async {
+    freeBytes = 50 * 1024 * 1024 - 1;
+
+    await expectRefusedStart();
+  });
+
+  for (final (name, reported) in const [
+    ('50 MB free', 50 * 1024 * 1024),
+    ('no figure for the free space', null),
+  ]) {
+    test('with $name the recording starts and the test file is gone', () async {
+      freeBytes = reported;
+
+      await startWebRecording();
+
+      expect(recordersBuilt, 1);
+      expect(
+        container.read(recordingSessionNotifierProvider).isRecording,
+        isTrue,
+      );
+      expect(await storage.listKeys(), isEmpty);
+    });
   }
 
   test(

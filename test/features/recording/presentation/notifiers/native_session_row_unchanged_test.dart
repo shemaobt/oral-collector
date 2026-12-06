@@ -114,6 +114,8 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         signedInAs('user-a'),
         isWebPlatformProvider.overrideWithValue(false),
+        webStorageProbeProvider.overrideWithValue(() async => false),
+        webFreeBytesProvider.overrideWithValue(() async => 0),
       ],
     );
   });
