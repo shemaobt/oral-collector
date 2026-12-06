@@ -2126,29 +2126,11 @@ abstract class AppLocalizations {
   /// **'This replaces the original recording with {count} segment(s). This can\'t be undone.'**
   String trim_saveConfirmBody(int count);
 
-  /// No description provided for @trim_inheritLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Inherit'**
-  String get trim_inheritLabel;
-
-  /// No description provided for @trim_applyToAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply to all'**
-  String get trim_applyToAll;
-
   /// No description provided for @trim_copyFromPrevious.
   ///
   /// In en, this message translates to:
   /// **'Copy from previous'**
   String get trim_copyFromPrevious;
-
-  /// No description provided for @trim_classifySegment.
-  ///
-  /// In en, this message translates to:
-  /// **'Classify segment'**
-  String get trim_classifySegment;
 
   /// No description provided for @trim_volume.
   ///
@@ -2389,6 +2371,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Same as the recording'**
   String get trim_partSameAsRecording;
+
+  /// No description provided for @trim_backToParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the parts'**
+  String get trim_backToParts;
+
+  /// No description provided for @trim_sameAsPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as part {n}'**
+  String trim_sameAsPart(int n);
+
+  /// No description provided for @trim_applyToAllParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to all the parts'**
+  String get trim_applyToAllParts;
+
+  /// No description provided for @trim_partDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get trim_partDone;
 
   /// No description provided for @trim_partTakenOut.
   ///

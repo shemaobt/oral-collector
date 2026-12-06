@@ -1208,16 +1208,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'विरासत';
-
-  @override
-  String get trim_applyToAll => 'सभी पर लागू करें';
-
-  @override
   String get trim_copyFromPrevious => 'पिछले से कॉपी करें';
-
-  @override
-  String get trim_classifySegment => 'खंड वर्गीकृत करें';
 
   @override
   String get trim_volume => 'आवाज़';
@@ -1383,6 +1374,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trim_partSameAsRecording => 'रिकॉर्डिंग जैसा ही';
+
+  @override
+  String get trim_backToParts => 'भागों पर वापस जाएँ';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'भाग $n जैसा ही';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'सभी भागों पर लागू करें';
+
+  @override
+  String get trim_partDone => 'हो गया';
 
   @override
   String get trim_partTakenOut => 'निकाला गया: रिकॉर्डिंग नहीं बनेगा';

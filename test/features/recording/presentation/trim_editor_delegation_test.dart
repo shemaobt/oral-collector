@@ -11,11 +11,15 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/recording/data/local_recording_to_entity.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
@@ -53,6 +57,20 @@ class _MockPlayer extends Mock implements AudioPlayer {}
 class _PlainDetail extends RecordingDetailNotifier {
   @override
   RecordingDetailState build(String arg) => const RecordingDetailState();
+}
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState(
+    genres: [
+      Genre(id: 'g0', name: 'Folktale'),
+      Genre(
+        id: 'g1',
+        name: 'Song',
+        subcategories: [Subcategory(id: 's1', genreId: 'g1', name: 'Lullaby')],
+      ),
+    ],
+  );
 }
 
 class _FakeTrimEditorNotifier extends TrimEditorNotifier {
@@ -194,6 +212,7 @@ void main() {
         storytellerNamesProvider.overrideWith((ref) => const {}),
         recordingDetailProvider.overrideWith(_PlainDetail.new),
         trimEditorProvider.overrideWith(() => fake),
+        genreNotifierProvider.overrideWith(_Genres.new),
       ],
       child: const TrimEditorScreen(recordingId: _recordingId),
     );
@@ -280,6 +299,63 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text).first);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a part\'s panel takes the place of the list; «Same as part 1» '
+      'and «Done» give Part 2 the classification of Part 1', (tester) async {
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+      ),
+    );
+
+    await tapText(tester, l10n.trim_partSameAsRecording);
+    expect(find.byType(WebPartRow), findsNothing);
+    for (final choice in ['Song', 'Lullaby', 'Ceremonial']) {
+      await tapText(tester, choice);
+    }
+    await tester.tap(find.bySemanticsLabel(l10n.trim_backToParts));
+    await tester.pumpAndSettle();
+    await tapText(tester, l10n.trim_partSameAsRecording);
+    await tapText(tester, l10n.trim_sameAsPart(1));
+    await tapText(tester, l10n.trim_partDone);
+
+    expect(find.byType(WebPartRow), findsNWidgets(2));
+    expect(find.text('Song · Lullaby · Ceremonial'), findsNWidgets(2));
+  });
+
+  testWidgets('a new division while a part\'s panel is open brings the list '
+      'back and clears the tick for all the parts', (tester) async {
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+      ),
+    );
+    await tester.tap(find.text(l10n.trim_partSameAsRecording).last);
+    await tester.pumpAndSettle();
+    await tapText(tester, l10n.trim_applyToAllParts);
+
+    ProviderScope.containerOf(tester.element(find.byType(TrimEditorScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .setSplitPoints([0.2, 0.5]);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WebPartRow), findsNWidgets(3));
+    await tester.tap(find.text(l10n.trim_partSameAsRecording).last);
+    await tester.pumpAndSettle();
+    for (final choice in ['Song', 'Lullaby', 'Ceremonial', 'Done']) {
+      await tapText(tester, choice);
+    }
+    expect(find.text('Song · Lullaby · Ceremonial'), findsOneWidget);
   });
 
   testWidgets('«Tirar» on the part that plays stops it', (tester) async {

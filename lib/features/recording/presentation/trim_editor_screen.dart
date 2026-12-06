@@ -11,7 +11,6 @@ import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/l10n/content_l10n.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -20,7 +19,6 @@ import '../../../shared/utils/format.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
-import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/row_group.dart';
@@ -29,24 +27,24 @@ import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../data/providers.dart';
 import '../data/services/waveform_loader.dart';
 import '../domain/entities/classification.dart';
-import '../domain/entities/register.dart';
 import '../domain/volume_step.dart';
 import 'exclude_range_draft.dart';
 import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
 import 'notifiers/trim_player_provider.dart';
+import 'part_classification.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_header.dart';
 import 'widgets/cut_phone_body.dart';
 import 'widgets/cut_waiting.dart';
 import 'widgets/divide_where_listening.dart';
 import 'widgets/playback_key_handler.dart';
-import 'widgets/segment_taxonomy_sheet.dart';
 import 'widgets/trim_save_choice_dialog.dart';
 import 'widgets/trim_waveform_panel.dart';
 import 'widgets/trim_web_columns.dart';
 import 'widgets/volume_section.dart';
+import 'widgets/web_part_panel.dart';
 import 'widgets/web_part_row.dart';
 
 class TrimEditorScreen extends ConsumerStatefulWidget {
@@ -77,6 +75,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   ExcludeRangeDraft? _excludeDraft;
 
   bool _saving = false;
+
+  int? _openPart;
 
   TrimEditorNotifier get _notifier =>
       ref.read(trimEditorProvider(widget.recordingId).notifier);
@@ -224,89 +224,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     });
   }
 
-  String? _subcategoryNameFor(
-    AppLocalizations l10n,
-    String? subcategoryId,
-    String? genreId,
-  ) {
-    if (subcategoryId == null || subcategoryId.isEmpty) return null;
-    final genres = ref.read(genreNotifierProvider).genres;
-    final genre = genres
-        .where((g) => g.id == (genreId ?? _state.recording?.genreId))
-        .firstOrNull;
-    final sub = genre?.subcategories
-        .where((s) => s.id == subcategoryId)
-        .firstOrNull;
-    if (sub == null) return null;
-    return localizedSubcategoryName(l10n, sub.name, id: sub.id);
-  }
-
-  String? _genreNameFor(AppLocalizations l10n, String? genreId) {
-    if (genreId == null || genreId.isEmpty) return null;
-    final genres = ref.read(genreNotifierProvider).genres;
-    final genre = genres.where((g) => g.id == genreId).firstOrNull;
-    if (genre == null) return null;
-    return localizedGenreName(l10n, genre.name, id: genre.id);
-  }
-
-  String? _registerNameFor(AppLocalizations l10n, String? registerId) {
-    if (registerId == null || registerId.isEmpty) return null;
-    final reg = kRegisters.where((r) => r.id == registerId).firstOrNull;
-    if (reg == null) return null;
-    return localizedRegisterName(l10n, reg.name);
-  }
-
-  Future<void> _openTaxonomySheet(int index) async {
-    final recording = _state.recording;
-    if (recording == null) return;
-
-    final sig = _state.sigForSegment(index);
-    final initialGenre = _state.segGenreBySig.containsKey(sig)
-        ? _state.segGenreBySig[sig]
-        : null;
-    final initialSub = _state.segSubcatBySig.containsKey(sig)
-        ? _state.segSubcatBySig[sig]
-        : recording.subcategoryId;
-    final initialReg = _state.segRegisterBySig.containsKey(sig)
-        ? _state.segRegisterBySig[sig]
-        : recording.registerId;
-
-    final result = await showAppSheet<SegmentTaxonomyResult>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => SegmentTaxonomySheet(
-        parentGenreId: recording.genreId,
-        parentSubcategoryId: recording.subcategoryId,
-        parentRegisterId: recording.registerId,
-        parentSecondaryGenreId: recording.secondaryGenreId,
-        parentSecondarySubcategoryId: recording.secondarySubcategoryId,
-        parentSecondaryRegisterId: recording.secondaryRegisterId,
-        initialGenreId: initialGenre,
-        initialSubcategoryId: initialSub,
-        initialRegisterId: initialReg,
-      ),
-    );
-
-    if (result == null || !mounted) return;
-
-    _notifier.setSegmentTaxonomy(
-      index: index,
-      applyToAll: result.applyToAll,
-      genreId: result.genreId,
-      subcategoryId: result.subcategoryId,
-      registerId: result.registerId,
-    );
-  }
-
-  String _classification(AppLocalizations l10n, TrimEditorState state, int i) {
-    if (!state.hasOwnClassification(i)) return l10n.trim_partSameAsRecording;
-    final genre = state.effectiveGenre(i);
-    return [
-      _genreNameFor(l10n, genre),
-      _subcategoryNameFor(l10n, state.effectiveSubcategory(i), genre),
-      _registerNameFor(l10n, state.effectiveRegister(i)),
-    ].nonNulls.join(' · ');
-  }
+  String _classification(AppLocalizations l10n, TrimEditorState state, int i) =>
+      state.hasOwnClassification(i)
+      ? describePart(
+          l10n,
+          ref.read(genreNotifierProvider).genres,
+          state.part(i),
+        )
+      : l10n.trim_partSameAsRecording;
 
   void _seekPlayheadTo(double fraction) {
     final player = _player;
@@ -569,6 +494,10 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final state = ref.watch(trimEditorProvider(widget.recordingId));
+    ref.listen(
+      trimEditorProvider(widget.recordingId).select((s) => s.splitPoints),
+      (_, _) => setState(() => _openPart = null),
+    );
     final isWeb = ref.watch(isWebPlatformProvider);
 
     if (!isWeb &&
@@ -681,7 +610,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
                       classification: _classification(l10n, state, i),
                       out: state.excludedSegments.contains(i),
                       playing: _playingSegment == i,
-                      onOpen: () => _openTaxonomySheet(i),
+                      onOpen: () => setState(() => _openPart = i),
                       onListen: () => _previewSegment(i),
                       onTakeOut: state.isSaving
                           ? null
@@ -720,7 +649,13 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           onSpace: _toggleTransport,
           child: TrimWebColumns(
             first: _webWaveColumn(l10n, state, playheadFraction),
-            second: partsColumn,
+            second: _openPart != null
+                ? WebPartPanel(
+                    recordingId: widget.recordingId,
+                    index: _openPart!,
+                    onClose: () => setState(() => _openPart = null),
+                  )
+                : partsColumn,
           ),
         ),
       ),
@@ -867,6 +802,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           playheadFraction: playheadFraction,
           onPlayheadSeek: _seekPlayheadTo,
           onSeekAndPlay: _seekAndPlay,
+          chosenPart: _openPart,
         ),
         DivideWhereListening(
           position: _transportPosition,
