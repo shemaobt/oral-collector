@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/utils/recording_title.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
@@ -477,15 +478,21 @@ class TrimEditorNotifier
     int excludedCount,
   ) {
     final serverId = recording.serverId ?? recording.id;
-    final read = ref.read(splitStatusReaderProvider);
+    final read = ref.read(recordingApiRepositoryProvider).splitStatus;
     final wait = ref.read(splitWaitProvider);
     return () async {
       for (var asked = 0; asked < wait.asks; asked++) {
         await Future<void>.delayed(wait.every);
+        if (_disposed) return const TrimSaveAborted();
         final SplitStatus status;
         try {
           status = await read(serverId);
-        } on Object catch (e, st) {
+        } on AppException catch (e, st) {
+          if (e is! NetworkException &&
+              e is! TimeoutException &&
+              e is! ServerException) {
+            rethrow;
+          }
           _log.warning('split status of $serverId unread', e, st);
           continue;
         }

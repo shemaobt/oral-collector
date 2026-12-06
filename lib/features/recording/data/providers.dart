@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/network/authenticated_client.dart';
-import '../../../core/network/response_decoder.dart';
 import '../../../core/observability/error_reporter.dart';
 import '../../../core/platform/ffmpeg_ops.dart' as ffmpeg_ops;
 import '../../../core/platform/file_ops.dart' as file_ops;
@@ -14,7 +13,6 @@ import '../../../core/platform/web_file_picker.dart' as web_picker;
 import '../../sync/data/services/resumable_upload_service.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/pending_metadata_field.dart';
-import '../domain/entities/split_status.dart';
 import '../domain/repositories/recording_api_repository.dart';
 import 'repositories/local_recording_repository.dart';
 import 'repositories/recording_api_repository_impl.dart';
@@ -28,16 +26,6 @@ final recordingApiRepositoryProvider = Provider<RecordingApiRepository>((ref) {
     reporter: ref.watch(errorReporterProvider),
   );
 });
-
-final splitStatusReaderProvider =
-    Provider<Future<SplitStatus> Function(String serverId)>((ref) {
-      final client = ref.watch(authenticatedClientProvider);
-      return (serverId) async => SplitStatus.fromJson(
-        decodeObject(
-          await client.get('/api/oc/recordings/$serverId/split-status'),
-        ),
-      );
-    });
 
 final splitWaitProvider = Provider<({Duration every, int asks})>(
   (_) => (every: const Duration(seconds: 2), asks: 90),
