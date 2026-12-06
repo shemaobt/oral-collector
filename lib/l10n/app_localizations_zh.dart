@@ -1069,7 +1069,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_localNotAvailable => '本地音频文件不可用。请先下载录音。';
 
   @override
-  String get trim_atLeastOneSegment => '至少需要保留一个片段';
+  String get trim_atLeastOneSegment => '录音至少要保留一段。';
 
   @override
   String get trim_segments => '片段';
@@ -1081,7 +1081,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_instructions => '点击上方波形图放置\n分割标记来分割此录音';
 
   @override
-  String get trim_splitting => '拆分中...';
+  String get trim_splitting => '正在分割';
 
   @override
   String trim_saveSegments(int count) {
@@ -1413,6 +1413,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => '录音必须留下一部分。';
+
+  @override
+  String get trim_dividingDontClose => '正在分割，请勿关闭标签页';
+
+  @override
+  String get trim_savingDontClose => '正在保存，请勿关闭标签页';
 
   @override
   String get trim_secondaryEqualsPrimary => '此录音的备选分类与主分类相同。请先更正再分割。';

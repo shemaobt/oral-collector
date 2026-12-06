@@ -1127,7 +1127,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Local audio file not available. Download the recording first.';
 
   @override
-  String get trim_atLeastOneSegment => 'At least one segment must be kept';
+  String get trim_atLeastOneSegment => 'A part of the recording has to remain.';
 
   @override
   String get trim_segments => 'Segments';
@@ -1140,7 +1140,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap on the waveform above to place\nsplit markers and divide this recording';
 
   @override
-  String get trim_splitting => 'Splitting...';
+  String get trim_splitting => 'Dividing';
 
   @override
   String trim_saveSegments(int count) {
@@ -1488,6 +1488,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'A piece of the recording has to remain.';
+
+  @override
+  String get trim_dividingDontClose => 'Dividing, don\'t close the tab';
+
+  @override
+  String get trim_savingDontClose => 'Saving, don\'t close the tab';
 
   @override
   String get trim_secondaryEqualsPrimary =>

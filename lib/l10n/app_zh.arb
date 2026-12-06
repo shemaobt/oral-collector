@@ -344,11 +344,11 @@
   "trim_savingCut": "正在保存剪切",
   "trim_audioUrlNotAvailable": "此录音的音频暂时不可用。",
   "trim_localNotAvailable": "本地音频文件不可用。请先下载录音。",
-  "trim_atLeastOneSegment": "至少需要保留一个片段",
+  "trim_atLeastOneSegment": "录音至少要保留一段。",
   "trim_segments": "片段",
   "trim_restoreAll": "全部恢复",
   "trim_instructions": "点击上方波形图放置\n分割标记来分割此录音",
-  "trim_splitting": "拆分中...",
+  "trim_splitting": "正在分割",
   "trim_saveSegments": "{count, plural, =1{保存 1 个片段} other{保存 {count} 个片段}}",
   "@trim_saveSegments": {
     "placeholders": {
@@ -448,6 +448,8 @@
   "trim_stretchStartDisc": "片段开头",
   "trim_stretchEndDisc": "片段结尾",
   "trim_somethingMustRemain": "录音必须留下一部分。",
+  "trim_dividingDontClose": "正在分割，请勿关闭标签页",
+  "trim_savingDontClose": "正在保存，请勿关闭标签页",
   "trim_secondaryEqualsPrimary": "此录音的备选分类与主分类相同。请先更正再分割。",
   "common_fix": "更正",
   "trim_webDivideBody": "{count, plural, other{原录音会移除，{count} 段保留为录音。此操作无法撤消。}}",

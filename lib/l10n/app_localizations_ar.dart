@@ -1118,7 +1118,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'ملف الصوت المحلي غير متاح. قم بتحميل التسجيل أولاً.';
 
   @override
-  String get trim_atLeastOneSegment => 'يجب الاحتفاظ بمقطع واحد على الأقل';
+  String get trim_atLeastOneSegment => 'يجب أن يبقى جزء من التسجيل.';
 
   @override
   String get trim_segments => 'المقاطع';
@@ -1131,7 +1131,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'انقر على شكل الموجة أعلاه لوضع\nعلامات التقسيم وتقسيم هذا التسجيل';
 
   @override
-  String get trim_splitting => 'جارٍ التقسيم...';
+  String get trim_splitting => 'جارٍ التقسيم';
 
   @override
   String trim_saveSegments(int count) {
@@ -1505,6 +1505,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'يجب أن يبقى جزء من التسجيل.';
+
+  @override
+  String get trim_dividingDontClose => 'جارٍ التقسيم، لا تغلق علامة التبويب';
+
+  @override
+  String get trim_savingDontClose => 'جارٍ الحفظ، لا تغلق علامة التبويب';
 
   @override
   String get trim_secondaryEqualsPrimary =>
