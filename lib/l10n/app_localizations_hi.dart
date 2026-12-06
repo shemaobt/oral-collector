@@ -1599,31 +1599,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_importAndSave => 'आयात करें और सहेजें';
 
   @override
-  String get import_setForAll => 'सभी फ़ाइलों के लिए सेट करें';
-
-  @override
-  String get import_applyToAll => 'सभी पर लागू करें';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count फ़ाइलों में आवश्यक फ़ील्ड गुम हैं',
-      one: '1 फ़ाइल में आवश्यक फ़ील्ड गुम हैं',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'फ़ाइल हटाएँ';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'समर्थित प्रारूप: $formats. असमर्थित या पठन न योग्य फ़ाइलें छोड़ दी गई हैं।';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1632,17 +1607,6 @@ class AppLocalizationsHi extends AppLocalizations {
       one: '1 फ़ाइल',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count फ़ाइलें',
-      one: '1 फ़ाइल',
-    );
-    return '$_temp0 आयात करें';
   }
 
   @override

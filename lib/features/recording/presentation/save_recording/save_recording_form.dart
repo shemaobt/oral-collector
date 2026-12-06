@@ -537,7 +537,11 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
   }
 
   Future<bool> _backOnStepOne() async {
-    if (ModalRoute.of(context)?.isCurrent != true) return false;
+    final shell = ModalRoute.of(Navigator.of(context).context);
+    if (ModalRoute.of(context)?.isCurrent != true ||
+        shell?.isCurrent == false) {
+      return false;
+    }
     unawaited(_later());
     return true;
   }

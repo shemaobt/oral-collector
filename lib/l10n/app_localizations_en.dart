@@ -1599,31 +1599,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_importAndSave => 'Import & Save';
 
   @override
-  String get import_setForAll => 'Set for all files';
-
-  @override
-  String get import_applyToAll => 'Apply to all';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count files are missing required fields',
-      one: '1 file is missing required fields',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Remove file';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Supported formats: $formats. Unsupported or unreadable files are skipped.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1632,17 +1607,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 file',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count files',
-      one: '1 file',
-    );
-    return 'Import $_temp0';
   }
 
   @override

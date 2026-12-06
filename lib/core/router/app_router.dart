@@ -140,6 +140,13 @@ List<RouteBase> _routesFor(
       builder: (context, state) => const KitCatalogueScreen(),
     ),
 
+  GoRoute(
+    path: '/new-storyteller/:projectId',
+    builder: (context, state) => StorytellerFormScreen(
+      projectId: state.pathParameters['projectId'] ?? '',
+    ),
+  ),
+
   if (!isWeb) ...[
     GoRoute(
       path: '/microphone-blocked',

@@ -70,7 +70,6 @@ class _DeviceGroupState extends ConsumerState<DeviceGroup> {
                 () => showAppSheet<void>(
                   context: context,
                   isScrollControlled: true,
-                  useRootNavigator: true,
                   scrollable: false,
                   constraints: const BoxConstraints(maxWidth: 600),
                   builder: (_) => const LocalePickerSheet(),
@@ -89,7 +88,6 @@ class _DeviceGroupState extends ConsumerState<DeviceGroup> {
               onTap: () => _open(
                 () => showAppSheet<void>(
                   context: context,
-                  useRootNavigator: true,
                   builder: (_) => const InputDevicePickerSheet(),
                 ),
                 const InputDevicePickerSheet(),
