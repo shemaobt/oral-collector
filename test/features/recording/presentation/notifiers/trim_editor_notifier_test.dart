@@ -273,7 +273,7 @@ void main() {
       await notifierOf(c).load(isWeb: false);
 
       expect(stateOf(c).recording?.id, recording.id);
-      expect(stateOf(c).errorMessage, isNull);
+      expect(stateOf(c).unavailable, isNull);
       expect(stateOf(c).loadError, isNull);
     });
 
