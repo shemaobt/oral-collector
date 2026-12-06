@@ -18,7 +18,7 @@ Path: @/lib/core/l10n
 
 - Every screen that renders a taxonomy label calls into here:
   the genre/subcategory pickers and dialogs, the filter bar and filter sheet,
-  the recording card, list and detail screens, and the home and admin genre
+  the recording card, list and detail screens, and the home genre
   cards. They all receive the raw name from
   [/lib/features/genre](/lib/features/genre) (`GET /api/oc/genres`) or from a
   recording row, and pass it through a `localized*` function on the way to a
