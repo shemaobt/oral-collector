@@ -45,6 +45,7 @@ Widget _choices(PartClassification part, PartClassification secondary) {
           child: StatefulBuilder(
             builder: (context, setState) => PartChoices(
               chosen: chosen,
+              recording: part,
               secondary: secondary,
               onChosen: (next) => setState(() => chosen = next),
             ),
@@ -118,8 +119,8 @@ void main() {
       });
     }
 
-    testWidgets('a speech chosen under another subcategory then withholds the '
-        'alternative subcategory', (tester) async {
+    testWidgets('a speech under another subcategory withholds the alternative '
+        'one, then the recording\'s genre from another', (tester) async {
       await tester.pumpWidget(
         _choices(
           _part('g-primary', 'sub-A', 'formal'),
@@ -133,7 +134,8 @@ void main() {
       await _tapChoice(tester, 'Ceremonial');
 
       expect(find.text('Origin myth'), findsNothing);
-      expect(find.text('Folktale'), findsOneWidget);
+      await _tapChoice(tester, 'Song');
+      expect(find.text('Folktale'), findsNothing);
     });
 
     testWidgets('a part may take the alternative genre, which then withholds '
