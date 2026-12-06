@@ -18,7 +18,9 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_pill.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_steps.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/ficha_step_frame.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/big_choice.dart';
 
 import '../../../../support/text_scale.dart';
 
@@ -255,6 +257,30 @@ void main() {
 
       expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
       expect(dots(2, 2), findsOneWidget);
+    });
+
+    testWidgets('the sheet is as tall as its step', (tester) async {
+      await open(tester);
+
+      final frame = tester.getRect(find.byType(FichaStepFrame));
+      final answers = tester.getRect(find.byType(BigChoiceRow));
+      expect(frame.bottom - answers.bottom, 28);
+    });
+
+    testWidgets('only the question and its answers slide; the frame stays', (
+      tester,
+    ) async {
+      await open(tester);
+      final close = tester.getRect(find.bySemanticsLabel(pt.common_close));
+
+      await tester.tap(find.text(pt.genre_narrative));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byType(FichaStepFrame), findsOneWidget);
+      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+      expect(tester.getRect(find.bySemanticsLabel(pt.common_close)), close);
     });
 
     testWidgets('the kind question uses the genre short name', (tester) async {
