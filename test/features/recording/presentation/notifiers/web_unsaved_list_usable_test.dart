@@ -30,6 +30,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/platform/file_ops.dart' as file_ops;
+import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_concat_service.dart';
 import 'package:oral_collector/features/recording/data/services/recording_finalization_service.dart';
@@ -47,6 +48,16 @@ import '../../../../support/signed_in.dart';
 class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
 class _FakeRecordConfig extends Fake implements RecordConfig {}
+
+class _FlakyStore extends RecordingSessionRepository {
+  _FlakyStore(super.db);
+
+  String? refusing;
+
+  @override
+  Future<RecordingSession?> getById(String id) =>
+      id == refusing ? throw StateError('store refused') : super.getById(id);
+}
 
 class _FakeInputDeviceNotifier extends InputDeviceNotifier {
   @override
@@ -85,7 +96,7 @@ void main() {
 
   late Directory docs;
   late AppDatabase db;
-  late RecordingSessionRepository sessions;
+  late _FlakyStore sessions;
   late _MockAudioRecorder recorder;
   late StreamController<RecordState> recorderState;
 
@@ -102,7 +113,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
     db = AppDatabase.forTesting(NativeDatabase.memory());
-    sessions = RecordingSessionRepository(db);
+    sessions = _FlakyStore(db);
 
     recorder = _MockAudioRecorder();
     recorderState = StreamController<RecordState>.broadcast();
@@ -134,6 +145,7 @@ void main() {
       overrides: [
         signedInAs('user-a'),
         appDatabaseProvider.overrideWithValue(db),
+        recordingSessionRepositoryProvider.overrideWithValue(sessions),
         isWebPlatformProvider.overrideWithValue(isWeb),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
@@ -289,4 +301,79 @@ void main() {
       );
     },
   );
+
+  group('ENG-3142: descartar no navegador, com «Desfazer»', () {
+    late ProviderContainer container;
+    late InterruptedSessionsNotifier unsaved;
+    late Map<String, String> keyOf;
+
+    setUp(() async {
+      container = makeContainer(isWeb: true);
+      unsaved = container.read(interruptedSessionsNotifierProvider.notifier);
+      final keys = [await captureAndAbandon(container)];
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      keys.add(await captureAndAbandon(container));
+      final offered = await nextLaunch(container);
+      expect(offered, hasLength(2));
+      keyOf = {
+        for (final s in offered)
+          s.sessionId: (await sessions.getById(
+            s.sessionId,
+          ))!.finalizedAudioPath!,
+      };
+      expect(keyOf.values, unorderedEquals(keys));
+    });
+
+    List<String> listed() => [
+      for (final s in container.read(interruptedSessionsProvider)) s.sessionId,
+    ];
+
+    test('«Desfazer» de uma cujo áudio sumiu não a traz de volta', () async {
+      final [one, other] = keyOf.keys.toList();
+      await unsaved.putInTrash(one);
+      await file_ops.deleteFile(keyOf[one]!);
+
+      expect(await unsaved.giveBack(one), isFalse);
+      expect(listed(), [other]);
+    });
+
+    test(
+      '«Desfazer» depois de recarregar a página ainda a traz de volta',
+      () async {
+        final [one, _] = keyOf.keys.toList();
+        await unsaved.putInTrash(one);
+
+        final reloaded = makeContainer(isWeb: true);
+        final given = await reloaded
+            .read(interruptedSessionsNotifierProvider.notifier)
+            .giveBack(one);
+
+        expect(given, isTrue);
+        expect(await nextLaunch(reloaded), hasLength(2));
+      },
+    );
+
+    test('o aviso que fecha não apaga a gravação que outra aba trouxe de '
+        'volta', () async {
+      final [one, _] = keyOf.keys.toList();
+      await unsaved.putInTrash(one);
+      await sessions.markCrashed(one);
+
+      await unsaved.letGo([one]);
+
+      expect(await file_ops.readFileBytes(keyOf[one]!), audioBytes());
+      expect((await sessions.getById(one))!.status, 'crashed');
+    });
+
+    test('uma que falha ao sair do navegador não segura a outra', () async {
+      final [one, other] = keyOf.keys.toList();
+      await unsaved.putInTrash(one);
+      await unsaved.putInTrash(other);
+      sessions.refusing = one;
+
+      await expectLater(unsaved.letGo([one, other]), throwsStateError);
+
+      expect(await file_ops.fileExists(keyOf[other]!), isFalse);
+    });
+  });
 }
