@@ -406,6 +406,7 @@
   "trim_listenPart": "Harim hap {n}",
   "trim_partTakeOut": "Rausim",
   "trim_partTakeOutLabel": "Rausim hap {n}",
+  "trim_partTakeOutThis": "Rausim dispela hap",
   "trim_partSeconds": "{n, plural, =1{1 sekon} other{{n} sekon}}",
   "trim_partOut": "Rausim pinis",
   "trim_saveParts": "{count, plural, =1{Sevim 1 hap} other{Sevim {count} hap}}",

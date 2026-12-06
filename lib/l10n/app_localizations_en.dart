@@ -1438,6 +1438,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get trim_partTakeOutThis => 'Take out this part';
+
+  @override
   String trim_partSeconds(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,

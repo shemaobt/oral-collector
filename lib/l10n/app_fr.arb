@@ -406,6 +406,7 @@
   "trim_listenPart": "Écouter la partie {n}",
   "trim_partTakeOut": "Retirer",
   "trim_partTakeOutLabel": "Retirer la partie {n}",
+  "trim_partTakeOutThis": "Retirer cette partie",
   "trim_partSeconds": "{n, plural, =1{1 seconde} other{{n} secondes}}",
   "trim_partOut": "Retirée",
   "trim_saveParts": "{count, plural, =1{Enregistrer 1 partie} other{Enregistrer {count} parties}}",

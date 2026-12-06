@@ -336,4 +336,34 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => player.pause()).called(1);
   });
+
+  testWidgets('«Tirar esta parte» closes the sheet and the row reads taken '
+      'out; «Voltar» on its sheet brings it back', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+
+    await tapText(tester, 'Tirar esta parte');
+    expect(find.text('120 segundos'), findsNothing);
+    expect(find.text('Tirada: não vira gravação'), findsOneWidget);
+
+    await tapPart(tester, 2);
+    expect(find.text('Tirar esta parte'), findsNothing);
+    await tapText(tester, 'Voltar');
+    expect(find.text('Tirada: não vira gravação'), findsNothing);
+    expect(find.text('Tirar esta parte'), findsOneWidget);
+  });
+
+  testWidgets('«Tirar esta parte» on the only part kept is refused and the '
+      'part stays kept', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tapText(tester, 'Tirar esta parte');
+    await tapPart(tester, 1);
+
+    await tapText(tester, 'Tirar esta parte');
+
+    expect(find.text('Precisa sobrar uma parte da gravação.'), findsOneWidget);
+    expect(find.text('Tirada: não vira gravação'), findsOneWidget);
+    expect(find.text('Tirar esta parte'), findsOneWidget);
+  });
 }

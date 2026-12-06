@@ -2468,6 +2468,12 @@ abstract class AppLocalizations {
   /// **'Take out part {n}'**
   String trim_partTakeOutLabel(int n);
 
+  /// No description provided for @trim_partTakeOutThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out this part'**
+  String get trim_partTakeOutThis;
+
   /// No description provided for @trim_partSeconds.
   ///
   /// In en, this message translates to:

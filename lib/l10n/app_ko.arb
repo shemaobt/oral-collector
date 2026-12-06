@@ -406,6 +406,7 @@
   "trim_listenPart": "{n}부분 듣기",
   "trim_partTakeOut": "빼기",
   "trim_partTakeOutLabel": "{n}부분 빼기",
+  "trim_partTakeOutThis": "이 부분 빼기",
   "trim_partSeconds": "{n, plural, other{{n}초}}",
   "trim_partOut": "뺌",
   "trim_saveParts": "{count, plural, =1{1부분 저장} other{{count}부분 저장}}",

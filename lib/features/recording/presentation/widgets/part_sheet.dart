@@ -9,8 +9,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../notifiers/trim_editor_notifier.dart';
 import '../notifiers/trim_player_provider.dart';
@@ -73,6 +75,19 @@ class _PartSheetState extends ConsumerState<PartSheet> {
     unawaited(_untilEnd?.cancel());
     if (mounted) setState(() => _untilEnd = null);
     await _player.pause();
+  }
+
+  void _takeOut() {
+    final notifier = ref.read(trimEditorProvider(widget.recordingId).notifier);
+    if (notifier.toggleExclude(widget.index)) {
+      Navigator.of(context).pop();
+    } else {
+      showQuickNotice(
+        context,
+        AppLocalizations.of(context).trim_atLeastOneSegment,
+        tone: QuickNoticeTone.failed,
+      );
+    }
   }
 
   @override
@@ -163,6 +178,26 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                 ),
               ],
             ),
+            if (part.out)
+              AppButton(
+                label: l10n.common_back,
+                sign: Sign.undo,
+                tone: HandCutButtonTone.quietOnCard,
+                size: HandCutButtonSize.band,
+                onPressed: state.isSaving
+                    ? null
+                    : () => ref
+                          .read(trimEditorProvider(widget.recordingId).notifier)
+                          .toggleExclude(widget.index),
+              )
+            else
+              AppButton(
+                label: l10n.trim_partTakeOutThis,
+                sign: Sign.trash,
+                tone: HandCutButtonTone.danger,
+                size: HandCutButtonSize.band,
+                onPressed: state.isSaving ? null : _takeOut,
+              ),
           ],
         ),
       ),
