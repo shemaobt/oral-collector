@@ -62,6 +62,7 @@ class RecordingDetailScreen extends ConsumerStatefulWidget {
 
 class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   bool _exporting = false;
+  bool _replacing = false;
 
   RecordingDetailNotifier get _notifier =>
       ref.read(recordingDetailProvider(widget.recordingId).notifier);
@@ -547,6 +548,16 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   }
 
   Future<void> _handleReplaceAudio() async {
+    if (_replacing) return;
+    _replacing = true;
+    try {
+      await _replaceAudio();
+    } finally {
+      _replacing = false;
+    }
+  }
+
+  Future<void> _replaceAudio() async {
     final recording = _state.recording;
     if (recording == null) return;
     final l10n = AppLocalizations.of(context);
