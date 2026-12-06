@@ -12,10 +12,12 @@ class ProjectDoors extends StatelessWidget {
     super.key,
     required this.storytellerCount,
     required this.onStorytellers,
+    required this.onHours,
   });
 
   final int? storytellerCount;
   final VoidCallback onStorytellers;
+  final VoidCallback onHours;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +45,19 @@ class ProjectDoors extends StatelessWidget {
                   color: AppColors.of(context).secondary,
                 ),
               ],
+            ),
+          ),
+        ),
+        Pressable(
+          onTap: onHours,
+          child: AppRow(
+            kind: AppRowKind.setting,
+            title: AppLocalizations.of(context).projectHours_title,
+            lead: const BrushSign(Sign.clock, size: 24),
+            state: BrushSign(
+              Sign.next,
+              size: 14,
+              color: AppColors.of(context).secondary,
             ),
           ),
         ),

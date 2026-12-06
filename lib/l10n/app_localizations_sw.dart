@@ -66,6 +66,34 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_retry => 'Jaribu tena';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Saa zitaonekana mtandao utakaporudi.';
+
+  @override
+  String get projectHours_loadFailed => 'Imeshindwa kupakia saa.';
+
+  @override
+  String get projectHours_title => 'Saa kwa kila kategoria ndogo';
+
+  @override
+  String get projectHours_lead =>
+      'Kiasi kilichorekodiwa katika kila aina ya hadithi.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rekodi $count',
+      one: 'rekodi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'Bado hakuna rekodi';
+
+  @override
   String get common_move => 'Hamisha';
 
   @override
@@ -1129,14 +1157,14 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'URL ya sauti haipatikani kwa rekodi hii.';
+      'Sauti ya rekodi hii bado haipatikani.';
 
   @override
   String get trim_localNotAvailable =>
       'Faili ya sauti ya ndani haipatikani. Pakua rekodi kwanza.';
 
   @override
-  String get trim_atLeastOneSegment => 'Angalau sehemu moja lazima ihifadhiwe';
+  String get trim_atLeastOneSegment => 'Sehemu moja ya rekodi lazima ibaki.';
 
   @override
   String get trim_segments => 'Sehemu';
@@ -1149,7 +1177,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Gusa kwenye wimbi la sauti hapo juu ili kuweka\nalama za kugawa na kugawa rekodi hii';
 
   @override
-  String get trim_splitting => 'Inagawa...';
+  String get trim_splitting => 'Inagawanya';
 
   @override
   String trim_saveSegments(int count) {
@@ -1489,6 +1517,23 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'Lazima kibaki kipande cha rekodi.';
+
+  @override
+  String get trim_dividingDontClose => 'Inagawanya, usifunge kichupo';
+
+  @override
+  String get trim_savingDontClose => 'Inahifadhi, usifunge kichupo';
+
+  @override
+  String get trim_stillRunning =>
+      'Bado haijaisha. Mabadiliko yataonekana hapa yakiwa tayari.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'Uainishaji mbadala wa rekodi hii ni sawa na ule mkuu. Urekebishe kabla ya kugawanya.';
+
+  @override
+  String get common_fix => 'Rekebisha';
 
   @override
   String trim_webDivideBody(int count) {

@@ -66,6 +66,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_retry => 'Reintentar';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Las horas aparecen cuando vuelva internet.';
+
+  @override
+  String get projectHours_loadFailed => 'No se pudieron cargar las horas.';
+
+  @override
+  String get projectHours_title => 'Horas por subcategoría';
+
+  @override
+  String get projectHours_lead =>
+      'Cuánto se ha grabado de cada tipo de historia.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grabaciones',
+      one: '1 grabación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'Aún no hay grabaciones';
+
+  @override
   String get common_move => 'Mover';
 
   @override
@@ -1128,14 +1156,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'URL de audio no disponible para esta grabación.';
+      'El audio de esta grabación aún no está disponible.';
 
   @override
   String get trim_localNotAvailable =>
       'Archivo de audio local no disponible. Descarga la grabación primero.';
 
   @override
-  String get trim_atLeastOneSegment => 'Se debe conservar al menos un segmento';
+  String get trim_atLeastOneSegment =>
+      'Tiene que quedar una parte de la grabación.';
 
   @override
   String get trim_segments => 'Segmentos';
@@ -1148,7 +1177,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca en la forma de onda de arriba para colocar\nmarcadores de división y dividir esta grabación';
 
   @override
-  String get trim_splitting => 'Dividiendo...';
+  String get trim_splitting => 'Dividiendo';
 
   @override
   String trim_saveSegments(int count) {
@@ -1496,6 +1525,23 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Tiene que quedar un pedazo de la grabación.';
+
+  @override
+  String get trim_dividingDontClose => 'Dividiendo, no cierres la pestaña';
+
+  @override
+  String get trim_savingDontClose => 'Guardando, no cierres la pestaña';
+
+  @override
+  String get trim_stillRunning =>
+      'Todavía no terminó. El cambio aparece aquí cuando esté listo.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'La clasificación alternativa de esta grabación es igual a la principal. Corrígela antes de dividir.';
+
+  @override
+  String get common_fix => 'Corregir';
 
   @override
   String trim_webDivideBody(int count) {
