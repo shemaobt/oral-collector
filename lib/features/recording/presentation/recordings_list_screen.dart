@@ -216,6 +216,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     await runNeedAction(
       context,
       ref,
+      recording.id,
       recording,
       action,
       delete: () => _deleteRecording(recording),

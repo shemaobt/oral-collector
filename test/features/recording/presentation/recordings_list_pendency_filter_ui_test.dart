@@ -232,7 +232,7 @@ void main() {
         'and lists it only there', (tester) async {
       await openAll(tester, [stopped('r1'), stopped('r2'), _entity('r3')]);
 
-      expect(find.text(_l10n.sendState_needsYou), findsNWidgets(1));
+      expect(find.text(_l10n.sendState_needsYou), findsOneWidget);
       expect(find.text(_l10n.recording_needNameTaken), findsNWidgets(2));
       expect(find.text(_l10n.recording_needRename), findsNWidgets(2));
       expect(find.text('Story r1'), findsOneWidget);

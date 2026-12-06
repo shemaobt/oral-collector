@@ -216,13 +216,14 @@ class RecordingsListState {
 
   bool get checking => isRefreshing && view != RecordingsView.waiting;
 
-  List<LocalRecordingEntity> get needsYou => view == RecordingsView.all
-      ? filteredRecordings.where((r) => _needsYou(r) && !isLeaving(r)).toList()
-      : const [];
+  bool _inBlock(LocalRecordingEntity r) =>
+      view == RecordingsView.all && _needsYou(r) && !isLeaving(r);
 
-  List<LocalRecordingEntity> get listed => view == RecordingsView.all
-      ? filteredRecordings.where((r) => !_needsYou(r)).toList()
-      : filteredRecordings;
+  List<LocalRecordingEntity> get needsYou =>
+      filteredRecordings.where(_inBlock).toList();
+
+  List<LocalRecordingEntity> get listed =>
+      filteredRecordings.where((r) => !_inBlock(r)).toList();
 
   List<LocalRecordingEntity> get shownRecordings =>
       filteredRecordings.where((r) => !isLeaving(r)).toList();

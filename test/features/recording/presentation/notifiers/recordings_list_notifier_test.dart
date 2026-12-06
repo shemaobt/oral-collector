@@ -3117,6 +3117,24 @@ void main() {
       expect(listedIds(container), {'plain', 'sent'});
     });
 
+    test('«Tudo» keeps a stopped recording being deleted in the list while '
+        'it leaves, and out of the block', () async {
+      await onDevice('plain');
+      await onDevice('stopped', uploadStatus: 'failed_conflict');
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      final leaving = container
+          .read(recordingsListNotifierProvider)
+          .copyWith(leaving: {'stopped'});
+
+      expect({for (final r in leaving.needsYou) r.id}, isEmpty);
+      expect({for (final r in leaving.listed) r.id}, {'plain', 'stopped'});
+    });
+
     test('«Falta algo» and «Esperando» have no block: a stopped recording '
         'missing a detail stays a row in the first', () async {
       await onDevice('plain');
