@@ -102,7 +102,7 @@ Path: @/lib/features/recording/domain
   (ENG-374 PR-B) turn `reviewFlags`, plus the classification/description/
   storyteller fields, into the ordered list of steps the guided completion
   flow walks the user through
-  ([../presentation/widgets/complete_ficha_sheet.dart](../presentation/widgets/complete_ficha_sheet.dart)).
+  ([../presentation/widgets/complete_ficha_steps.dart](../presentation/widgets/complete_ficha_steps.dart)).
   The rule: once a recording has a `serverId`, the server's flags decide what
   it owes — even where they disagree with the local fields, since the server
   may apply a rule this build predates — and a flag `code` this build has no
@@ -331,9 +331,9 @@ Path: @/lib/features/recording/domain
   recording this device already made and uploaded already has a local row,
   so it takes the *update* branch (which only ever touches `localFilePath`)
   and its flags stay at the `'[]'` default. Second, nothing clears a flag
-  locally when the user fixes what it flagged. `CompleteFichaSheet`
-  ([../presentation/docs.md](../presentation/docs.md)) marks a step done only
-  once it drops out of a fresh `recordingPendencies` read, and every edit
+  locally when the user fixes what it flagged. The page's «Falta» block
+  ([../presentation/docs.md](../presentation/docs.md)) counts only what a
+  fresh `recordingPendencies` read still lists, and every edit
   that reaches the server reloads the entity from the server's response — so
   online this reads as instant progress. **This still holds after ENG-399**,
   though not for the reason it used to: offline no longer stops the entity
