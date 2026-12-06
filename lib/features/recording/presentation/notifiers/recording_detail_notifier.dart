@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io' show FileSystemException;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
@@ -40,6 +42,7 @@ import '../widgets/move_category_dialog.dart' show MoveCategoryResult;
 import '../widgets/secondary_classification_fields.dart' show SecondaryValues;
 import 'recording_detail_state.dart';
 import 'recordings_list_notifier.dart';
+import 'replace_audio_outcome.dart';
 
 /// Outcome the headless notifier hands back to the widget for the metadata
 /// mutations (move/classify/secondary/cleaning/edit). The notifier has no
@@ -979,20 +982,18 @@ class RecordingDetailNotifier
     );
   }
 
-  /// Replaces the recording's audio with a picked file: imports the file (copy +
-  /// trash old + invalidate waveform), updates the row, syncs new metadata to
-  /// the server when the recording was uploaded, then reloads. Returns false on
-  /// failure (the screen showed `recording_replaceFailed`).
-  Future<bool> replaceAudio(
+  Future<ReplaceAudioOutcome> replaceAudio(
     LocalRecordingEntity recording, {
     required String sourcePath,
     required String fileName,
-    required double durationSeconds,
+    required Future<double> Function() durationOf,
   }) async {
-    final wasUploaded =
-        recording.uploadStatus == 'uploaded' ||
-        recording.uploadStatus == 'verified';
-    final sync = ref.read(syncNotifierProvider.notifier);
+    final picked = p.extension(fileName).replaceFirst('.', '').toLowerCase();
+    if (picked != recording.format.toLowerCase()) {
+      return const AudioRefused(AudioRefusal.otherFormat);
+    }
+    final seconds = await durationOf();
+    if (seconds <= 0) return const AudioRefused(AudioRefusal.unreadable);
     try {
       final imported = await _fileImporter(
         sourcePath: sourcePath,
@@ -1001,37 +1002,57 @@ class RecordingDetailNotifier
         recordingId: recording.id,
         format: recording.format,
       );
-      if (_disposed) return true;
+      final replaced = AudioReplaced(
+        recordingId: recording.id,
+        oldPath: recording.localFilePath,
+        oldDurationSeconds: recording.durationSeconds,
+        oldSizeBytes: recording.fileSizeBytes,
+        newPath: imported.path,
+        trashedPath: imported.trashedPath,
+      );
+      if (_disposed) return replaced;
       await _localRepo.replaceAudio(
         recordingId: recording.id,
         newFilePath: imported.path,
-        newDurationSeconds: durationSeconds,
+        newDurationSeconds: seconds,
         newFileSizeBytes: imported.sizeBytes,
       );
-      if (_disposed) return true;
-
-      if (wasUploaded) {
-        final serverId = recording.serverId ?? recording.id;
-        try {
-          await _apiRepo.updateRecording(
-            serverId,
-            UpdateRecordingRequest(
-              durationSeconds: durationSeconds,
-              fileSizeBytes: imported.sizeBytes,
-            ),
-          );
-        } on Exception catch (e) {
-          _log.warning('replace: failed to sync new metadata to server', e);
-        }
-        if (_disposed) return true;
-        await sync.resetAndRetry(recording.id);
-        if (_disposed) return true;
+      if (_disposed) return replaced;
+      if (recording.uploadStatus == 'uploaded' ||
+          recording.uploadStatus == 'verified') {
+        await _resendAudio(
+          recording.id,
+          recording.serverId ?? recording.id,
+          seconds,
+          imported.sizeBytes,
+        );
+        if (_disposed) return replaced;
       }
-
       await load();
-      return true;
-    } catch (_) {
-      return false;
+      return replaced;
+    } on FileSystemException {
+      return const AudioRefused(AudioRefusal.failed);
     }
+  }
+
+  Future<void> _resendAudio(
+    String recordingId,
+    String serverId,
+    double seconds,
+    int sizeBytes,
+  ) async {
+    try {
+      await _apiRepo.updateRecording(
+        serverId,
+        UpdateRecordingRequest(
+          durationSeconds: seconds,
+          fileSizeBytes: sizeBytes,
+        ),
+      );
+    } on Exception catch (e) {
+      _log.warning('replace: failed to sync new metadata to server', e);
+    }
+    if (_disposed) return;
+    await ref.read(syncNotifierProvider.notifier).resetAndRetry(recordingId);
   }
 }
