@@ -26,13 +26,15 @@ typedef DivisionPart = ({
   bool out,
 });
 
+enum TrimUnavailable { secondaryEqualsPrimary, noAudio }
+
 @immutable
 class TrimEditorState {
   const TrimEditorState({
     this.recording,
     this.isLoading = true,
     this.isSaving = false,
-    this.errorMessage,
+    this.unavailable,
     this.loadError,
     this.totalDuration = Duration.zero,
     this.bars = const [],
@@ -51,8 +53,7 @@ class TrimEditorState {
   final bool isLoading;
   final bool isSaving;
 
-  /// A hardcoded "audio unavailable" message (the screen's two literals).
-  final String? errorMessage;
+  final TrimUnavailable? unavailable;
 
   /// A server-fetch failure; the widget localizes it via `friendlyErrorFor`.
   final Object? loadError;
@@ -268,8 +269,8 @@ class TrimEditorState {
     bool clearRecording = false,
     bool? isLoading,
     bool? isSaving,
-    String? errorMessage,
-    bool clearErrorMessage = false,
+    TrimUnavailable? unavailable,
+    bool clearUnavailable = false,
     Object? loadError,
     bool clearLoadError = false,
     Duration? totalDuration,
@@ -288,9 +289,7 @@ class TrimEditorState {
       recording: clearRecording ? null : (recording ?? this.recording),
       isLoading: isLoading ?? this.isLoading,
       isSaving: isSaving ?? this.isSaving,
-      errorMessage: clearErrorMessage
-          ? null
-          : (errorMessage ?? this.errorMessage),
+      unavailable: clearUnavailable ? null : (unavailable ?? this.unavailable),
       loadError: clearLoadError ? null : (loadError ?? this.loadError),
       totalDuration: totalDuration ?? this.totalDuration,
       bars: bars ?? this.bars,
