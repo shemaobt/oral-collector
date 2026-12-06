@@ -3632,6 +3632,30 @@ abstract class AppLocalizations {
   /// **'Speeches, teachings, prayers, and discursive oral forms'**
   String get genre_oralDiscourseDesc;
 
+  /// One lower-case word for the genre, read inside saveForm_whatKind.
+  ///
+  /// In en, this message translates to:
+  /// **'narrative'**
+  String get genre_narrativeShort;
+
+  /// No description provided for @genre_poeticSongShort.
+  ///
+  /// In en, this message translates to:
+  /// **'poetry'**
+  String get genre_poeticSongShort;
+
+  /// No description provided for @genre_instructionalShort.
+  ///
+  /// In en, this message translates to:
+  /// **'instruction'**
+  String get genre_instructionalShort;
+
+  /// No description provided for @genre_oralDiscourseShort.
+  ///
+  /// In en, this message translates to:
+  /// **'discourse'**
+  String get genre_oralDiscourseShort;
+
   /// No description provided for @sub_historicalNarrative.
   ///
   /// In en, this message translates to:
