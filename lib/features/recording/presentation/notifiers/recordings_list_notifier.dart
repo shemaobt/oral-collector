@@ -198,16 +198,16 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   /// [recording]: a refused, queued or failed resend leaves the server row
   /// untouched, so the copy still says uploaded while the device holds an audio
   /// the server has not taken. The server's own status returns only once the
-  /// device has nothing unsettled. A device row is never touched: only a copy
-  /// the server gave carries [LocalRecordingEntity.serverUploadStatus].
+  /// device has nothing unsettled. A device row, which the server does not list
+  /// before its audio is confirmed, follows the device's send the same way.
   static LocalRecordingEntity _withUnsettledUpload(
     LocalRecordingEntity recording,
     Map<String, UnsettledUpload> unsettled,
   ) {
     final serverStatus = recording.serverUploadStatus;
-    if (serverStatus == null) return recording;
     final resend = unsettled[recording.id];
     if (resend == null) {
+      if (serverStatus == null) return recording;
       return serverStatus == recording.uploadStatus &&
               recording.deviceId == null
           ? recording
@@ -218,14 +218,15 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
               resumableSessionUri: null,
             );
     }
+    final deviceId = serverStatus == null ? null : resend.deviceId;
     return resend.status == recording.uploadStatus &&
-            resend.deviceId == recording.deviceId &&
+            deviceId == recording.deviceId &&
             resend.uploadedBytes == recording.uploadedBytes &&
             resend.resumableSessionUri == recording.resumableSessionUri
         ? recording
         : recording.copyWith(
             uploadStatus: resend.status,
-            deviceId: resend.deviceId,
+            deviceId: deviceId,
             uploadedBytes: resend.uploadedBytes,
             resumableSessionUri: resend.resumableSessionUri,
           );

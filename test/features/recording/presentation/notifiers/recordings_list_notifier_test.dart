@@ -2973,6 +2973,26 @@ void main() {
         r.id,
     };
 
+    test('a recording only on the device leaves the block as soon as its send '
+        'starts again', () async {
+      await onDevice('r1', uploadStatus: 'failed_exhausted');
+      onServer(anyMissing: false, answer: () async => []);
+      missingOnServer(0);
+      final c = viewsContainer();
+      addTearDown(c.dispose);
+      RecordingsListState list() => c.read(recordingsListNotifierProvider);
+      await c.read(recordingsListNotifierProvider.notifier).fetchRecordings();
+      expect([for (final r in list().needsYou) r.id], ['r1']);
+
+      await realLocal.markAsUploading('r1');
+      await pumpUntil(() => list().needsYou.isEmpty);
+
+      expect(
+        [for (final r in list().listed) (r.id, r.uploadStatus)],
+        [('r1', 'uploading')],
+      );
+    });
+
     test('«Falta algo» lists the server\'s flagged recordings and the '
         'never-sent ones missing a detail, and counts each once', () async {
       onServer(
