@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +25,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/app_sheet.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
@@ -129,42 +131,54 @@ Future<ProviderContainer> _openSheet(
   bool warm = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
-  await pumpAtTextScale(
-    tester,
-    locale: const Locale('pt'),
-    overrides: [
-      if (server == null)
-        projectNotifierProvider.overrideWith(() => _Held(held))
-      else ...[
-        projectRepositoryProvider.overrideWithValue(server),
-        projectCacheProvider.overrideWithValue(_Device(onDevice)),
-      ],
-      if (online) syncNotifierProvider.overrideWith(_Online.new),
-      if (offline) syncNotifierProvider.overrideWith(_Offline.new),
-      recordingSessionNotifierProvider.overrideWith(
-        () => _Recording(recording),
-      ),
-      ...roles ?? [canCreateProjectProvider.overrideWithValue(canCreate)],
-    ],
-    child: Router.withConfig(
-      config: GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, _) => TextButton(
-              onPressed: () => showAppSheet<void>(
-                context: context,
-                builder: (_) =>
-                    ProjectSwitcherSheet(onNewProject: onNewProject ?? () {}),
-              ),
-              child: const Text('open'),
-            ),
-          ),
-          GoRoute(
-            path: '/project/:id/settings',
-            builder: (_, route) => Text('page ${route.pathParameters['id']}'),
-          ),
+  tester.view.physicalSize = kPhoneSize * 3.0;
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        if (server == null)
+          projectNotifierProvider.overrideWith(() => _Held(held))
+        else ...[
+          projectRepositoryProvider.overrideWithValue(server),
+          projectCacheProvider.overrideWithValue(_Device(onDevice)),
         ],
+        if (online) syncNotifierProvider.overrideWith(_Online.new),
+        if (offline) syncNotifierProvider.overrideWith(_Offline.new),
+        recordingSessionNotifierProvider.overrideWith(
+          () => _Recording(recording),
+        ),
+        ...roles ?? [canCreateProjectProvider.overrideWithValue(canCreate)],
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('pt'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: (_, child) => Scaffold(body: child),
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, _) => TextButton(
+                onPressed: () => showAppSheet<void>(
+                  context: context,
+                  builder: (_) =>
+                      ProjectSwitcherSheet(onNewProject: onNewProject ?? () {}),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+            GoRoute(
+              path: '/project/:id/settings',
+              builder: (_, route) => Text('page ${route.pathParameters['id']}'),
+            ),
+          ],
+        ),
       ),
     ),
   );
