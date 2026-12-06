@@ -220,6 +220,22 @@ void main() {
       expect(tester.getRect(find.text('Part 2')).left - disc.right, 14);
       expect(centre('Apply to all the parts'), closeTo(centre('Done'), 1));
     });
+
+    testWidgets('«Apply to all the parts» is one checkable control at 15: a '
+        'tap between the tick and its words marks it', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _openPanel(tester, _twoParts(), 1);
+      final words = find.text('Apply to all the parts');
+      await tester.tapAt(tester.getRect(words).centerLeft - const Offset(6, 0));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<Text>(words).style!.fontSize, 15);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Apply to all the parts')),
+        containsSemantics(hasCheckedState: true, isChecked: true),
+      );
+      semantics.dispose();
+    });
   });
 
   group('the choices that would equal the alternative classification are not '

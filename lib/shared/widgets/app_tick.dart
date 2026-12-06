@@ -21,6 +21,7 @@ class AppTick extends StatelessWidget {
     required this.onChanged,
     this.label,
     this.sentence = false,
+    this.compact = false,
     this.onCard = false,
   });
 
@@ -30,6 +31,7 @@ class AppTick extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   final String? label;
   final bool sentence;
+  final bool compact;
   final bool onCard;
 
   @override
@@ -85,6 +87,8 @@ class AppTick extends StatelessWidget {
                   text,
                   style: sentence
                       ? style?.copyWith(fontSize: 15, height: 1.4)
+                      : compact
+                      ? style?.copyWith(fontSize: 15)
                       : style,
                 ),
               ),
