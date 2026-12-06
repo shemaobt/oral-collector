@@ -458,35 +458,8 @@
   "import_accessFailed": "Não foi possível acessar o arquivo selecionado",
   "import_unknownFile": "Arquivo desconhecido",
   "import_importAndSave": "Importar e Salvar",
-  "import_setForAll": "Definir para todos os arquivos",
-  "import_applyToAll": "Aplicar a todos",
-  "import_validationBanner": "{count, plural, =1{1 arquivo está sem campos obrigatórios} other{{count} arquivos estão sem campos obrigatórios}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "Remover arquivo",
-  "import_supportedFormats": "Formatos suportados: {formats}. Arquivos não suportados ou ilegíveis são ignorados.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 arquivo} other{{count} arquivos}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "Importar {count, plural, =1{1 arquivo} other{{count} arquivos}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"

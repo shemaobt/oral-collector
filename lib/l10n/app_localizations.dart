@@ -2672,47 +2672,11 @@ abstract class AppLocalizations {
   /// **'Import & Save'**
   String get import_importAndSave;
 
-  /// No description provided for @import_setForAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Set for all files'**
-  String get import_setForAll;
-
-  /// No description provided for @import_applyToAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply to all'**
-  String get import_applyToAll;
-
-  /// No description provided for @import_validationBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 file is missing required fields} other{{count} files are missing required fields}}'**
-  String import_validationBanner(int count);
-
-  /// No description provided for @import_remove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove file'**
-  String get import_remove;
-
-  /// No description provided for @import_supportedFormats.
-  ///
-  /// In en, this message translates to:
-  /// **'Supported formats: {formats}. Unsupported or unreadable files are skipped.'**
-  String import_supportedFormats(String formats);
-
   /// No description provided for @import_countFiles.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 file} other{{count} files}}'**
   String import_countFiles(int count);
-
-  /// No description provided for @import_importNFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Import {count, plural, =1{1 file} other{{count} files}}'**
-  String import_importNFiles(int count);
 
   /// No description provided for @import_emptyFile.
   ///

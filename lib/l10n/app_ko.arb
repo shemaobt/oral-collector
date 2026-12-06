@@ -447,35 +447,8 @@
   "import_accessFailed": "선택한 파일에 접근할 수 없습니다",
   "import_unknownFile": "알 수 없는 파일",
   "import_importAndSave": "가져오기 및 저장",
-  "import_setForAll": "모든 파일에 설정",
-  "import_applyToAll": "모두에 적용",
-  "import_validationBanner": "{count, plural, =1{1개 파일에 필수 항목이 누락됨} other{{count}개 파일에 필수 항목이 누락됨}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "파일 제거",
-  "import_supportedFormats": "지원되는 형식: {formats}. 지원되지 않거나 읽을 수 없는 파일은 건너뜁니다.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1개 파일} other{{count}개 파일}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "{count, plural, =1{1개 파일} other{{count}개 파일}} 가져오기",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
