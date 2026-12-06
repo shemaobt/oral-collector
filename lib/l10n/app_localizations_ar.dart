@@ -440,9 +440,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_newProject => 'مشروع جديد';
 
   @override
-  String get project_projectName => 'اسم المشروع';
-
-  @override
   String get project_projectNameRequired => 'اكتب اسم المشروع.';
 
   @override
@@ -514,18 +511,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_searchLanguages => 'البحث عن لغة';
 
   @override
-  String get projectSettings_title => 'إعدادات المشروع';
-
-  @override
-  String get projectSettings_details => 'التفاصيل';
-
-  @override
-  String get projectSettings_saving => 'جارٍ الحفظ...';
-
-  @override
-  String get projectSettings_saveChanges => 'حفظ التغييرات';
-
-  @override
   String get projectSettings_updated => 'تم تحديث المشروع';
 
   @override
@@ -580,24 +565,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => 'إزالة العضو';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return 'إزالة $name من هذا المشروع؟';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => 'تمت إزالة العضو';
-
-  @override
-  String get projectSettings_memberRemoveFailed => 'فشل في إزالة العضو';
-
-  @override
   String get projectSettings_inviteSent => 'تم إرسال الدعوة بنجاح';
-
-  @override
-  String get projectSettings_noMembers => 'لا يوجد أعضاء بعد';
 
   @override
   String get recording_selectGenre => 'اختيار النوع';
@@ -2732,23 +2700,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => 'التسجيلات';
-
-  @override
-  String get projectStats_duration => 'المدة';
-
-  @override
-  String get projectStats_members => 'الأعضاء';
-
-  @override
-  String get projectStats_needsDetails => 'بيانات ناقصة';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return 'عرض التسجيلات — $label ($count)';
-  }
-
-  @override
   String get project_active => 'نشط';
 
   @override
@@ -3131,9 +3082,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_singular => 'راوٍ';
 
   @override
-  String get storyteller_manageAction => 'إدارة الرواة';
-
-  @override
   String get storyteller_addNew => 'إضافة راوٍ';
 
   @override
@@ -3162,9 +3110,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyteller_dialect => 'اللهجة (اختياري)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle => 'تأكيد الموافقة الخارجية';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3507,13 +3452,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get error_downloadFailed => 'فشل التنزيل.';
-
-  @override
-  String get projectSettings_offlineTitle => 'أنت غير متصل';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      'لا يمكن تحميل تفاصيل المشروع بدون اتصال بالإنترنت. ستُحمَّل تلقائيًا عند إعادة الاتصال.';
 
   @override
   String get projectSettings_noInternet => 'لا يوجد إنترنت';

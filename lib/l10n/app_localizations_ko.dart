@@ -423,9 +423,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_newProject => '새 프로젝트';
 
   @override
-  String get project_projectName => '프로젝트 이름';
-
-  @override
   String get project_projectNameRequired => '프로젝트 이름을 입력하세요.';
 
   @override
@@ -497,18 +494,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_searchLanguages => '언어 검색';
 
   @override
-  String get projectSettings_title => '프로젝트 설정';
-
-  @override
-  String get projectSettings_details => '세부 정보';
-
-  @override
-  String get projectSettings_saving => '저장 중...';
-
-  @override
-  String get projectSettings_saveChanges => '변경 사항 저장';
-
-  @override
   String get projectSettings_updated => '프로젝트가 업데이트되었습니다';
 
   @override
@@ -562,24 +547,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => '구성원 제거';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return '이 프로젝트에서 $name을(를) 제거하시겠습니까?';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => '구성원이 제거되었습니다';
-
-  @override
-  String get projectSettings_memberRemoveFailed => '구성원 제거에 실패했습니다';
-
-  @override
   String get projectSettings_inviteSent => '초대가 전송되었습니다';
-
-  @override
-  String get projectSettings_noMembers => '아직 구성원이 없습니다';
 
   @override
   String get recording_selectGenre => '장르 선택';
@@ -2559,23 +2527,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => '녹음';
-
-  @override
-  String get projectStats_duration => '길이';
-
-  @override
-  String get projectStats_members => '구성원';
-
-  @override
-  String get projectStats_needsDetails => '정보 필요';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return '녹음 보기 — $label ($count)';
-  }
-
-  @override
   String get project_active => '활성';
 
   @override
@@ -2936,9 +2887,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_singular => '화자';
 
   @override
-  String get storyteller_manageAction => '화자 관리';
-
-  @override
   String get storyteller_addNew => '화자 추가';
 
   @override
@@ -2967,9 +2915,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyteller_dialect => '방언 (선택)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle => '외부 수락 확인';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3298,13 +3243,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get error_downloadFailed => '다운로드 실패.';
-
-  @override
-  String get projectSettings_offlineTitle => '오프라인 상태입니다';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      '인터넷 연결 없이는 프로젝트 세부 정보를 불러올 수 없습니다. 다시 연결되면 자동으로 불러옵니다.';
 
   @override
   String get projectSettings_noInternet => '인터넷 없음';

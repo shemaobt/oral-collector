@@ -434,9 +434,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_newProject => 'Proyek Baru';
 
   @override
-  String get project_projectName => 'Nama Proyek';
-
-  @override
   String get project_projectNameRequired => 'Tulis nama proyek.';
 
   @override
@@ -510,18 +507,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_searchLanguages => 'Cari bahasa';
 
   @override
-  String get projectSettings_title => 'Pengaturan Proyek';
-
-  @override
-  String get projectSettings_details => 'Detail';
-
-  @override
-  String get projectSettings_saving => 'Menyimpan...';
-
-  @override
-  String get projectSettings_saveChanges => 'Simpan Perubahan';
-
-  @override
   String get projectSettings_updated => 'Proyek diperbarui';
 
   @override
@@ -577,24 +562,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => 'Hapus Anggota';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return 'Hapus $name dari proyek ini?';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => 'Anggota dihapus';
-
-  @override
-  String get projectSettings_memberRemoveFailed => 'Gagal menghapus anggota';
-
-  @override
   String get projectSettings_inviteSent => 'Undangan berhasil dikirim';
-
-  @override
-  String get projectSettings_noMembers => 'Belum ada anggota';
 
   @override
   String get recording_selectGenre => 'Pilih Genre';
@@ -2649,23 +2617,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => 'Rekaman';
-
-  @override
-  String get projectStats_duration => 'Durasi';
-
-  @override
-  String get projectStats_members => 'Anggota';
-
-  @override
-  String get projectStats_needsDetails => 'Perlu detail';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return 'Lihat rekaman — $label ($count)';
-  }
-
-  @override
   String get project_active => 'Aktif';
 
   @override
@@ -3056,9 +3007,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_singular => 'Pencerita';
 
   @override
-  String get storyteller_manageAction => 'Kelola pencerita';
-
-  @override
   String get storyteller_addNew => 'Tambah pencerita';
 
   @override
@@ -3087,10 +3035,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyteller_dialect => 'Dialek (opsional)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle =>
-      'Validasi persetujuan eksternal';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3430,13 +3374,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get error_downloadFailed => 'Unduhan gagal.';
-
-  @override
-  String get projectSettings_offlineTitle => 'Anda sedang offline';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      'Detail proyek tidak dapat dimuat tanpa koneksi internet. Akan dimuat secara otomatis saat Anda terhubung kembali.';
 
   @override
   String get projectSettings_noInternet => 'Tidak ada internet';

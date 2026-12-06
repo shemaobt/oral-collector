@@ -435,9 +435,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_newProject => 'Nupela Projek';
 
   @override
-  String get project_projectName => 'Nem bilong Projek';
-
-  @override
   String get project_projectNameRequired => 'Raitim nem bilong projek.';
 
   @override
@@ -511,18 +508,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_searchLanguages => 'Painim tokples';
 
   @override
-  String get projectSettings_title => 'Seting bilong Projek';
-
-  @override
-  String get projectSettings_details => 'Ol Deteil';
-
-  @override
-  String get projectSettings_saving => 'Sevim...';
-
-  @override
-  String get projectSettings_saveChanges => 'Sevim Ol Senis';
-
-  @override
   String get projectSettings_updated => 'Projek i apdet pinis';
 
   @override
@@ -577,24 +562,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => 'Rausim Memba';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return 'Rausim $name long dispela projek?';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => 'Memba i raus pinis';
-
-  @override
-  String get projectSettings_memberRemoveFailed => 'No inap rausim memba';
-
-  @override
   String get projectSettings_inviteSent => 'Invitesen i salim pinis';
-
-  @override
-  String get projectSettings_noMembers => 'I no gat memba yet';
 
   @override
   String get recording_selectGenre => 'Makim Kain';
@@ -2643,23 +2611,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => 'Ol Rekoding';
-
-  @override
-  String get projectStats_duration => 'Hamas longpela taim';
-
-  @override
-  String get projectStats_members => 'Ol Memba';
-
-  @override
-  String get projectStats_needsDetails => 'I no pinis yet';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return 'Lukim ol rekoding — $label ($count)';
-  }
-
-  @override
   String get project_active => 'Aktiv';
 
   @override
@@ -3050,9 +3001,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_singular => 'Stori man';
 
   @override
-  String get storyteller_manageAction => 'Lukautim ol stori man';
-
-  @override
   String get storyteller_addNew => 'Putim stori man';
 
   @override
@@ -3081,9 +3029,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get storyteller_dialect => 'Tok ples (sapos yu laik)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle => 'Pruvim tok orait aurait';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3423,13 +3368,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get error_downloadFailed => 'Daunlot i bagarap.';
-
-  @override
-  String get projectSettings_offlineTitle => 'Yu no gat intenet';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      'Ol detail bilong projek i no inap kamap sapos yu no gat intenet. Em bai kamap wanpela yet taim yu konek gen.';
 
   @override
   String get projectSettings_noInternet => 'No gat intanet';

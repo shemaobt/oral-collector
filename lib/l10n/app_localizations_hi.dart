@@ -438,9 +438,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_newProject => 'नया प्रोजेक्ट';
 
   @override
-  String get project_projectName => 'प्रोजेक्ट का नाम';
-
-  @override
   String get project_projectNameRequired => 'प्रोजेक्ट का नाम लिखें।';
 
   @override
@@ -512,18 +509,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_searchLanguages => 'भाषा खोजें';
 
   @override
-  String get projectSettings_title => 'प्रोजेक्ट सेटिंग्स';
-
-  @override
-  String get projectSettings_details => 'विवरण';
-
-  @override
-  String get projectSettings_saving => 'सहेजा जा रहा है...';
-
-  @override
-  String get projectSettings_saveChanges => 'बदलाव सहेजें';
-
-  @override
   String get projectSettings_updated => 'प्रोजेक्ट अपडेट हुआ';
 
   @override
@@ -580,24 +565,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => 'सदस्य हटाएँ';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return '$name को इस प्रोजेक्ट से हटाएँ?';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => 'सदस्य हटाया गया';
-
-  @override
-  String get projectSettings_memberRemoveFailed => 'सदस्य को हटाने में विफल';
-
-  @override
   String get projectSettings_inviteSent => 'आमंत्रण सफलतापूर्वक भेजा गया';
-
-  @override
-  String get projectSettings_noMembers => 'अभी कोई सदस्य नहीं';
 
   @override
   String get recording_selectGenre => 'विधा चुनें';
@@ -2664,23 +2632,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => 'रिकॉर्डिंग्स';
-
-  @override
-  String get projectStats_duration => 'अवधि';
-
-  @override
-  String get projectStats_members => 'सदस्य';
-
-  @override
-  String get projectStats_needsDetails => 'विवरण अधूरा';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return 'रिकॉर्डिंग देखें — $label ($count)';
-  }
-
-  @override
   String get project_active => 'सक्रिय';
 
   @override
@@ -3072,9 +3023,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_singular => 'कथाकार';
 
   @override
-  String get storyteller_manageAction => 'कथाकार प्रबंधित करें';
-
-  @override
   String get storyteller_addNew => 'कथाकार जोड़ें';
 
   @override
@@ -3103,9 +3051,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyteller_dialect => 'बोली (वैकल्पिक)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle => 'बाहरी स्वीकृति सत्यापन';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3445,13 +3390,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get error_downloadFailed => 'डाउनलोड विफल।';
-
-  @override
-  String get projectSettings_offlineTitle => 'आप ऑफ़लाइन हैं';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      'इंटरनेट कनेक्शन के बिना प्रोजेक्ट विवरण लोड नहीं हो सकते। पुनः कनेक्ट होने पर वे स्वचालित रूप से लोड हो जाएंगे।';
 
   @override
   String get projectSettings_noInternet => 'इंटरनेट नहीं है';

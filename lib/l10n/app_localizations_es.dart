@@ -451,9 +451,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get project_newProject => 'Nuevo Proyecto';
 
   @override
-  String get project_projectName => 'Nombre del Proyecto';
-
-  @override
   String get project_projectNameRequired => 'Escribe el nombre del proyecto.';
 
   @override
@@ -526,18 +523,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get project_searchLanguages => 'Buscar idioma';
 
   @override
-  String get projectSettings_title => 'Configuración del Proyecto';
-
-  @override
-  String get projectSettings_details => 'Detalles';
-
-  @override
-  String get projectSettings_saving => 'Guardando...';
-
-  @override
-  String get projectSettings_saveChanges => 'Guardar Cambios';
-
-  @override
   String get projectSettings_updated => 'Proyecto actualizado';
 
   @override
@@ -594,24 +579,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => 'Quitar Miembro';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return '¿Quitar a $name de este proyecto?';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => 'Miembro eliminado';
-
-  @override
-  String get projectSettings_memberRemoveFailed => 'Error al eliminar miembro';
-
-  @override
   String get projectSettings_inviteSent => 'Invitación enviada con éxito';
-
-  @override
-  String get projectSettings_noMembers => 'Aún no hay miembros';
 
   @override
   String get recording_selectGenre => 'Seleccionar Género';
@@ -2684,23 +2652,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => 'Grabaciones';
-
-  @override
-  String get projectStats_duration => 'Duración';
-
-  @override
-  String get projectStats_members => 'Miembros';
-
-  @override
-  String get projectStats_needsDetails => 'Faltan detalles';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return 'Ver grabaciones — $label ($count)';
-  }
-
-  @override
   String get project_active => 'Activo';
 
   @override
@@ -3095,9 +3046,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyteller_singular => 'Narrador';
 
   @override
-  String get storyteller_manageAction => 'Gestionar narradores';
-
-  @override
   String get storyteller_addNew => 'Añadir narrador';
 
   @override
@@ -3126,10 +3074,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyteller_dialect => 'Dialecto (opcional)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle =>
-      'Validación de aceptación externa';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3470,13 +3414,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get error_downloadFailed => 'Error de descarga.';
-
-  @override
-  String get projectSettings_offlineTitle => 'Estás sin conexión';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      'Los detalles del proyecto no pueden cargarse sin conexión a Internet. Se cargarán automáticamente cuando vuelvas a conectarte.';
 
   @override
   String get projectSettings_noInternet => 'Sin internet';
