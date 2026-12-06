@@ -168,35 +168,43 @@ void main() {
     WidgetTester tester, {
     required RecordingApiRepository api,
     bool fileExists = true,
+    Locale locale = const Locale('en'),
   }) async {
     await pumpAtTextScale(
       tester,
+      locale: locale,
       overrides: overrides(api: api, fileExists: fileExists),
       child: const TrimEditorScreen(recordingId: recordingId),
     );
   }
 
-  Future<void> pumpWeb(
+  Future<GoRouter> pumpWeb(
     WidgetTester tester, {
     required RecordingApiRepository api,
     bool Function()? exists,
+    Locale locale = const Locale('en'),
+    GoRouter? sameRouter,
   }) async {
-    final router = GoRouter(
-      initialLocation: '/recording/$recordingId/trim',
-      routes: [
-        GoRoute(
-          path: '/recording/:id/trim',
-          builder: (_, _) => const TrimEditorScreen(recordingId: recordingId),
-        ),
-        GoRoute(
-          path: '/recording/:id',
-          builder: (_, s) => Text('page of ${s.pathParameters['id']}'),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
+    final router =
+        sameRouter ??
+        GoRouter(
+          initialLocation: '/recording/$recordingId/trim',
+          routes: [
+            GoRoute(
+              path: '/recording/:id/trim',
+              builder: (_, _) =>
+                  const TrimEditorScreen(recordingId: recordingId),
+            ),
+            GoRoute(
+              path: '/recording/:id',
+              builder: (_, s) => Text('page of ${s.pathParameters['id']}'),
+            ),
+          ],
+        );
+    if (sameRouter == null) addTearDown(router.dispose);
     await pumpAtTextScale(
       tester,
+      locale: locale,
       size: const Size(1280, 800),
       routerConfig: router,
       overrides: [
@@ -204,6 +212,7 @@ void main() {
         isWebPlatformProvider.overrideWithValue(true),
       ],
     );
+    return router;
   }
 
   Future<void> settleLoad(WidgetTester tester) async {
@@ -411,6 +420,48 @@ void main() {
     await settleLoad(tester);
 
     expect(find.text('page of $recordingId'), findsOneWidget);
+  });
+
+  group('when the app\'s saved language arrives after the editor opened', () {
+    Future<void> seedEqualClassifications() => seed(
+      localFilePath: '/audio/present.m4a',
+      registerId: 'formal',
+      subcategoryId: 'sub-A',
+      secondaryGenreId: 'genre-1',
+      secondarySubcategoryId: 'sub-A',
+      secondaryRegisterId: 'formal',
+    );
+    final api = _FakeApiRepo((_) async => throw StateError('not expected'));
+
+    testWidgets('the web still says «Precisa de você»', (tester) async {
+      await seedEqualClassifications();
+      final router = await pumpWeb(tester, api: api);
+      await settleLoad(tester);
+      await pumpWeb(
+        tester,
+        api: api,
+        locale: const Locale('pt'),
+        sameRouter: router,
+      );
+      await settleLoad(tester);
+      final pt = await AppLocalizations.delegate.load(const Locale('pt'));
+
+      expect(find.text(pt.sendState_needsYou), findsOneWidget);
+      expect(find.text(pt.trim_secondaryEqualsPrimary), findsOneWidget);
+      expect(find.text(pt.trim_audioUrlNotAvailable), findsNothing);
+    });
+
+    testWidgets('the phone still says why, in that language', (tester) async {
+      await seedEqualClassifications();
+      await pumpScreen(tester, api: api);
+      await settleLoad(tester);
+      await pumpScreen(tester, api: api, locale: const Locale('pt'));
+      await settleLoad(tester);
+      final pt = await AppLocalizations.delegate.load(const Locale('pt'));
+
+      expect(find.text(pt.recording_secondaryCollisionBanner), findsOneWidget);
+      expect(find.text(pt.common_retry), findsNothing);
+    });
   });
 
   testWidgets('on the web, while the audio opens, the wave\'s card holds one '

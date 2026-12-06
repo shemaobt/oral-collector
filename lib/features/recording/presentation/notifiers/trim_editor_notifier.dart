@@ -92,7 +92,7 @@ class TrimEditorNotifier
   Future<void> load({required bool isWeb}) async {
     state = state.copyWith(
       isLoading: true,
-      clearErrorMessage: true,
+      clearUnavailable: true,
       clearLoadError: true,
     );
 
@@ -141,9 +141,9 @@ class TrimEditorNotifier
   }
 
   /// The widget's player/availability check found the audio missing.
-  void setUnavailable(String message) {
+  void setUnavailable(TrimUnavailable why) {
     if (_disposed) return;
-    state = state.copyWith(errorMessage: message, isLoading: false);
+    state = state.copyWith(unavailable: why, isLoading: false);
   }
 
   /// The widget finished wiring the player and resolved the total duration.

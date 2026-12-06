@@ -123,7 +123,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     List<double> bars = const [],
   }) {}
   @override
-  void setUnavailable(String message) {}
+  void setUnavailable(TrimUnavailable why) {}
 
   @override
   Future<TrimSaveOutcome> saveSplit({
