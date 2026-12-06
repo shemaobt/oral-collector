@@ -363,7 +363,17 @@ void main() {
         [for (final s in saved) (s.genreId, s.registerId)],
         [('narrative', 'casual')],
       );
-      expect(find.text(pt.saveForm_howWasSpeech), findsNothing);
+      expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+    });
+
+    testWidgets('an answer kept on the device while offline also moves on', (
+      tester,
+    ) async {
+      await open(tester, outcome: RecordingMutationResult.savedLocallyOnly);
+
+      await answer(tester, pt.register_casual);
+
+      expect(find.bySemanticsLabel(pt.common_close), findsNothing);
     });
 
     testWidgets('a genre with no subcategory skips that step and counts one '
