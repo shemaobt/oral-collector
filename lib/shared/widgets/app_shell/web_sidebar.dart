@@ -7,6 +7,7 @@ import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../features/profile/presentation/widgets/sign_out_warning.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../utils/format.dart';
 import '../app_button.dart';
 import '../brush_sign.dart';
 import '../hand_cut_rect.dart';
@@ -22,6 +23,7 @@ class WebSidebar extends ConsumerWidget {
     required this.onTabTapped,
     required this.onRecord,
     required this.recordOff,
+    required this.elapsed,
     required this.onOpenProfile,
   });
 
@@ -33,6 +35,7 @@ class WebSidebar extends ConsumerWidget {
   final ValueChanged<int> onTabTapped;
   final VoidCallback onRecord;
   final bool recordOff;
+  final Duration? elapsed;
   final VoidCallback onOpenProfile;
 
   @override
@@ -41,6 +44,8 @@ class WebSidebar extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(authNotifierProvider).currentUser;
+    final elapsed = this.elapsed;
+    final off = recordOff && elapsed == null;
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(margin, margin, 0, margin),
@@ -61,16 +66,25 @@ class WebSidebar extends ConsumerWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: Semantics(
-                  label: recordOff ? l10n.nav_recordOffNoProject : null,
-                  button: recordOff ? true : null,
-                  enabled: recordOff ? false : null,
-                  excludeSemantics: recordOff,
+                  label: off ? l10n.nav_recordOffNoProject : null,
+                  button: off ? true : null,
+                  enabled: off ? false : null,
+                  excludeSemantics: off,
                   child: AppButton(
-                    label: l10n.nav_record,
+                    label: elapsed != null
+                        ? l10n.nav_recordingBand(formatClock(elapsed))
+                        : l10n.nav_record,
+                    semanticLabel: elapsed != null
+                        ? l10n.nav_recordingBandSpoken(
+                            elapsed.inHours,
+                            elapsed.inMinutes.remainder(60),
+                            elapsed.inSeconds.remainder(60),
+                          )
+                        : null,
                     sign: Sign.mic,
                     tone: HandCutButtonTone.record,
                     size: HandCutButtonSize.menu,
-                    onPressed: recordOff ? null : onRecord,
+                    onPressed: off ? null : onRecord,
                   ),
                 ),
               ),

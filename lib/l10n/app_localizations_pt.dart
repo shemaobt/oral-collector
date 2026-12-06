@@ -368,12 +368,14 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$minutes minutos',
       one: '1 minuto',
+      zero: '0 minutos',
     );
     String _temp2 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
       other: '$seconds segundos',
       one: '1 segundo',
+      zero: '0 segundos',
     );
     return 'Gravando, $_temp0$_temp1 e $_temp2. Voltar para a gravação';
   }
@@ -3880,6 +3882,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get paraSalvar_sentence =>
       'Ficam guardadas neste aparelho até você dizer quem contou.';
+
+  @override
+  String get paraSalvar_sentenceWeb =>
+      'Ficam guardadas neste navegador até você dizer quem contou.';
 
   @override
   String paraSalvar_discardAllTitle(int count) {
