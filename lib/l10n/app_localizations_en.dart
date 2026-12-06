@@ -3841,6 +3841,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'They stay on this device until you say who told them.';
 
   @override
+  String get paraSalvar_sentenceWeb =>
+      'They stay in this browser until you say who told them.';
+
+  @override
   String paraSalvar_discardAllTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

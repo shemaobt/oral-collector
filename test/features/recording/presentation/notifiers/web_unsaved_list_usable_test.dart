@@ -47,6 +47,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_row.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -523,6 +524,22 @@ void main() {
         expect(await stored(tester, key), isFalse);
       }
     });
+
+    testWidgets(
+      'a que sai não deixa espaço a mais antes de «Descartar todas»',
+      (tester) async {
+        await open(tester);
+
+        await discard(tester, 1);
+
+        final kept = tester.getRect(row(0));
+        final foot = tester.getRect(
+          find.widgetWithText(AppWordButton, 'Descartar todas'),
+        );
+        expect(foot.top - kept.bottom, 14);
+        await noticeLeaves(tester);
+      },
+    );
 
     testWidgets('«Descartar todas» pergunta e, confirmado, leva as duas do '
         'navegador', (tester) async {

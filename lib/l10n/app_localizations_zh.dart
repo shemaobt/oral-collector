@@ -3647,6 +3647,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paraSalvar_sentence => '在你说明是谁讲述之前，它们会留在这台设备上。';
 
   @override
+  String get paraSalvar_sentenceWeb => '在你说明是谁讲述之前，它们会留在这个浏览器里。';
+
+  @override
   String paraSalvar_discardAllTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

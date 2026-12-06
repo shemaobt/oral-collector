@@ -206,6 +206,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
               ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: window ? 14 : 0,
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
@@ -215,7 +216,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
                     child: Text(
                       l10n.paraSalvar_title,
                       style: Theme.of(context).textTheme.displayMedium
-                          ?.copyWith(fontSize: 32, height: 1.1),
+                          ?.copyWith(fontSize: window ? 30 : 32, height: 1.1),
                     ),
                   ),
                   RoundButton.sign(
@@ -230,26 +231,33 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
               ),
             ),
             Text(
-              l10n.paraSalvar_sentence,
+              ref.watch(isWebPlatformProvider)
+                  ? l10n.paraSalvar_sentenceWeb
+                  : l10n.paraSalvar_sentence,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontSize: 15,
                 color: AppColors.of(context).secondary,
               ),
             ),
-            for (final session in _shown)
-              LeavingRow(
-                key: ValueKey(session.sessionId),
-                gone: _gone.contains(session.sessionId),
-                child: ParaSalvarRow(
-                  session: session,
-                  mostRecent: session.sessionId == newest,
-                  divided: session != _shown.first,
-                  onSave: () => _save(session),
-                  onContinue: () => _resume(session),
-                  onDiscard: () => _discard(session),
-                ),
-              ),
-            const SizedBox(height: 6),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final session in _shown)
+                  LeavingRow(
+                    key: ValueKey(session.sessionId),
+                    gone: _gone.contains(session.sessionId),
+                    child: ParaSalvarRow(
+                      session: session,
+                      mostRecent: session.sessionId == newest,
+                      divided: session != _shown.first,
+                      onSave: () => _save(session),
+                      onContinue: () => _resume(session),
+                      onDiscard: () => _discard(session),
+                    ),
+                  ),
+              ],
+            ),
+            if (!window) const SizedBox(height: 6),
             SizedBox(
               height: 48,
               child: AppWordButton(
