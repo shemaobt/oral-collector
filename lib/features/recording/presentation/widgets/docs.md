@@ -138,7 +138,9 @@ Path: @/lib/features/recording/presentation/widgets
   safe-area offset, the wide-layout offset above the docked player strip, and
   the width constraint on the pill all live.
 - `showCompleteFichaSteps` ([complete_ficha_steps.dart](complete_ficha_steps.dart),
-  ENG-3162) asks what the classification is missing, one question per step.
+  ENG-3162) asks what the classification is missing, one question per step,
+  or the questions in `asks`; `offered` hides an answer the caller refuses
+  (a part's sheet hides the one that would equal the secondary classification).
   What it asks is frozen when it opens; a tapped answer goes to the caller's
   save with every answer so far, and the next step shows only once that save
   succeeded. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))

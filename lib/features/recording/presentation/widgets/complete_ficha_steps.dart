@@ -27,6 +27,8 @@ Future<void> showCompleteFichaSteps(
   required LocalRecordingEntity recording,
   required String? storyteller,
   required SaveClassification onAnswer,
+  List<MissingDetail>? asks,
+  bool Function(ClassifyResult)? offered,
 }) => showAppSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -36,6 +38,8 @@ Future<void> showCompleteFichaSteps(
     recording: recording,
     storyteller: storyteller,
     onAnswer: onAnswer,
+    asks: asks ?? whatIsMissing(recording),
+    offered: offered ?? (_) => true,
   ),
 );
 
@@ -46,18 +50,21 @@ class _CompleteFichaSteps extends ConsumerStatefulWidget {
     required this.recording,
     required this.storyteller,
     required this.onAnswer,
+    required this.asks,
+    required this.offered,
   });
 
   final LocalRecordingEntity recording;
   final String? storyteller;
   final SaveClassification onAnswer;
+  final List<MissingDetail> asks;
+  final bool Function(ClassifyResult) offered;
 
   @override
   ConsumerState<_CompleteFichaSteps> createState() => _StepsState();
 }
 
 class _StepsState extends ConsumerState<_CompleteFichaSteps> {
-  late final _missing = whatIsMissing(widget.recording);
   late final _now = ValueNotifier(
     ClassifyResult(
       genreId: widget.recording.genreId,
@@ -71,8 +78,8 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
   late final _trail = [_asksGenre ? _Ask.genre : _Ask.register];
   bool _saving = false;
 
-  bool get _asksGenre => _missing.contains(MissingDetail.genre);
-  bool get _asksRegister => _missing.contains(MissingDetail.register);
+  bool get _asksGenre => widget.asks.contains(MissingDetail.genre);
+  bool get _asksRegister => widget.asks.contains(MissingDetail.register);
 
   @override
   void dispose() {
@@ -93,16 +100,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     required _Ask? next,
   }) async {
     if (_saving) return;
-    final now = _now.value;
-    final answer = ClassifyResult(
-      genreId: genreId ?? now.genreId,
-      subcategoryId: genreId != null && genreId != now.genreId
-          ? null
-          : subcategoryId ?? now.subcategoryId,
-      registerId: registerId ?? now.registerId,
-      secondaryGenreId: now.secondaryGenreId,
-      secondarySubcategoryId: now.secondarySubcategoryId,
-      secondaryRegisterId: now.secondaryRegisterId,
+    final answer = _with(
+      genreId: genreId,
+      subcategoryId: subcategoryId,
+      registerId: registerId,
     );
     _saving = true;
     final RecordingMutationResult outcome;
@@ -129,6 +130,24 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     }
     if (next == null) return Navigator.of(context).pop();
     setState(() => _trail.add(next));
+  }
+
+  ClassifyResult _with({
+    String? genreId,
+    String? subcategoryId,
+    String? registerId,
+  }) {
+    final now = _now.value;
+    return ClassifyResult(
+      genreId: genreId ?? now.genreId,
+      subcategoryId: genreId != null && genreId != now.genreId
+          ? null
+          : subcategoryId ?? now.subcategoryId,
+      registerId: registerId ?? now.registerId,
+      secondaryGenreId: now.secondaryGenreId,
+      secondarySubcategoryId: now.secondarySubcategoryId,
+      secondaryRegisterId: now.secondaryRegisterId,
+    );
   }
 
   @override
@@ -165,7 +184,8 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
             _Ask.genre => BigChoiceRow(
               choices: [
                 for (final genre in genres)
-                  if (recordingHasGenre(genre.id))
+                  if (recordingHasGenre(genre.id) &&
+                      widget.offered(_with(genreId: genre.id)))
                     genreChoice(
                       l10n,
                       genre,
@@ -185,32 +205,34 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
             _Ask.subcategory => _rows([
               for (final subcategory
                   in chosen?.subcategories ?? <Subcategory>[])
-                SaveChoiceRow(
-                  name: localizedSubcategoryName(
-                    l10n,
-                    subcategory.name,
-                    id: subcategory.id,
+                if (widget.offered(_with(subcategoryId: subcategory.id)))
+                  SaveChoiceRow(
+                    name: localizedSubcategoryName(
+                      l10n,
+                      subcategory.name,
+                      id: subcategory.id,
+                    ),
+                    explanation: localizedSubcategoryDescription(
+                      l10n,
+                      subcategory.name,
+                    ),
+                    chosen: subcategory.id == now.subcategoryId,
+                    onTap: () => _answer(
+                      ask,
+                      subcategoryId: subcategory.id,
+                      next: _asksRegister ? _Ask.register : null,
+                    ),
                   ),
-                  explanation: localizedSubcategoryDescription(
-                    l10n,
-                    subcategory.name,
-                  ),
-                  chosen: subcategory.id == now.subcategoryId,
-                  onTap: () => _answer(
-                    ask,
-                    subcategoryId: subcategory.id,
-                    next: _asksRegister ? _Ask.register : null,
-                  ),
-                ),
             ]),
             _Ask.register => _rows([
               for (final register in kRegisters)
-                SaveChoiceRow(
-                  name: localizedRegisterName(l10n, register.name),
-                  chosen: register.id == now.registerId,
-                  onTap: () =>
-                      _answer(ask, registerId: register.id, next: null),
-                ),
+                if (widget.offered(_with(registerId: register.id)))
+                  SaveChoiceRow(
+                    name: localizedRegisterName(l10n, register.name),
+                    chosen: register.id == now.registerId,
+                    onTap: () =>
+                        _answer(ask, registerId: register.id, next: null),
+                  ),
             ]),
           },
         );

@@ -13,6 +13,7 @@ import 'package:oral_collector/features/genre/presentation/notifiers/genre_state
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
@@ -119,7 +120,11 @@ void main() {
       WidgetTester tester, {
       String genreId = kUnclassifiedGenreId,
       String? registerId,
+      String? subcategoryId,
       Future<RecordingMutationResult> Function()? respond,
+      List<MissingDetail>? asks,
+      bool Function(ClassifyResult)? offered,
+      bool classified = false,
     }) async {
       final saved = <ClassifyResult>[];
       final recording = LocalRecordingEntity(
@@ -137,10 +142,11 @@ void main() {
         createdAt: DateTime(2026, 11, 3),
         retryCount: 0,
         uploadedBytes: 0,
+        subcategoryId: subcategoryId,
         registerId: registerId,
         serverId: registerId == null ? null : 'srv-1',
         reviewFlags: [
-          if (registerId != null)
+          if (registerId != null && !classified)
             const ReviewFlag(code: 'missing_classification', origin: 'server'),
         ],
       );
@@ -161,6 +167,8 @@ void main() {
                     page,
                     recording: recording,
                     storyteller: null,
+                    asks: asks,
+                    offered: offered,
                     onAnswer: (answer) {
                       saved.add(answer);
                       return respond?.call() ??
@@ -247,6 +255,48 @@ void main() {
       await answer(tester, pt.register_casual);
 
       expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+    });
+
+    testWidgets('asked for genre and register of a ficha that has them, it '
+        'asks genre, subcategory and speech from what is chosen', (
+      tester,
+    ) async {
+      final saved = await open(
+        tester,
+        genreId: 'narrative',
+        subcategoryId: 'origin',
+        registerId: 'casual',
+        classified: true,
+        asks: const [MissingDetail.genre, MissingDetail.register],
+      );
+      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
+      expectChosen(tester, pt.genre_narrative);
+
+      await answer(tester, 'Poético');
+      await answer(tester, pt.sub_lament);
+      expect(dots(3, 3), findsOneWidget);
+      await answer(tester, pt.register_ceremonial);
+
+      expect(saved.last.genreId, 'poetic');
+      expect(saved.last.subcategoryId, 's-lament');
+      expect(saved.last.registerId, 'ceremonial');
+      expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+    });
+
+    testWidgets('an answer that is not offered is not shown', (tester) async {
+      await open(
+        tester,
+        offered: (r) =>
+            r.genreId != 'discourse' && r.registerId != 'consultative',
+      );
+      expect(find.text('Discurso'), findsNothing);
+      expect(find.text(pt.genre_narrative), findsOneWidget);
+
+      await answer(tester, pt.genre_narrative);
+      await answer(tester, pt.sub_originStory);
+
+      expect(find.text(pt.register_consultative), findsNothing);
+      expect(find.text(pt.register_casual), findsOneWidget);
     });
 
     testWidgets('a genre with no subcategory skips that step and counts one '
