@@ -18,6 +18,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -154,7 +155,7 @@ void main() {
     final fake = _FakeTrimEditorNotifier(recording: recording, excluded: {1});
     await pumpEditor(tester, fake);
 
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.widgetWithText(AppButton, 'Salvar 2 partes'));
     await settle(tester);
 
     final tops = [
@@ -193,7 +194,7 @@ void main() {
     await pumpEditor(tester, fake);
 
     for (final label in [...picks.keys, 'Cancelar']) {
-      await tester.tap(find.byType(ElevatedButton));
+      await tester.tap(find.widgetWithText(AppButton, 'Salvar 2 partes'));
       await settle(tester);
       await tester.tap(inSaveStep(label));
       await settle(tester);
@@ -208,7 +209,7 @@ void main() {
     final fake = _FakeTrimEditorNotifier(recording: recording, excluded: {});
     await pumpEditor(tester, fake);
 
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.widgetWithText(AppButton, 'Salvar 3 partes'));
     await settle(tester);
 
     expect(find.text(l10n.trim_saveConfirmBody(3)), findsOneWidget);

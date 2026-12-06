@@ -52,6 +52,7 @@ class AppRow extends StatelessWidget {
     this.state,
     this.below,
     this.destructive = false,
+    this.muted = false,
   });
 
   final String title;
@@ -62,6 +63,7 @@ class AppRow extends StatelessWidget {
   final Widget? state;
   final Widget? below;
   final bool destructive;
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +92,7 @@ class AppRow extends StatelessWidget {
                   title,
                   maxLines: kind.titleLines,
                   style: text.bodyLarge?.copyWith(
-                    color: ink,
+                    color: muted ? colors.secondary : ink,
                     fontSize: 17,
                     height: 1.25,
                   ),
