@@ -11,12 +11,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/recording/data/local_recording_entity_to_companion.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/audio_downloader.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
@@ -39,6 +45,38 @@ class _FakeApiRepo implements RecordingApiRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} not expected');
+}
+
+class _SavingApi extends _FakeApiRepo {
+  final sent = <UpdateRecordingRequest>[];
+
+  @override
+  Future<UpdateRecordingOutcome> updateRecording(
+    String serverId,
+    UpdateRecordingRequest request,
+  ) async {
+    sent.add(request);
+    return (success: true, reviewFlags: null);
+  }
+}
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState(
+    genres: [
+      Genre(
+        id: 'narrative',
+        name: 'Narrative',
+        subcategories: [
+          Subcategory(
+            id: 'origin',
+            genreId: 'narrative',
+            name: 'Origin / Creation Story',
+          ),
+        ],
+      ),
+    ],
+  );
 }
 
 class _OfflineSyncNotifier extends SyncNotifier {
@@ -134,6 +172,7 @@ void main() {
     Size size = kPhoneSize,
     ValueListenable<bool>? shown,
     AudioCacheDownloader? downloader,
+    RecordingApiRepository? api,
   }) async {
     const screen = RecordingDetailScreen(recordingId: recordingId);
     await pumpAtTextScale(
@@ -147,8 +186,9 @@ void main() {
         localRecordingStreamProvider(
           recordingId,
         ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
-        recordingApiRepositoryProvider.overrideWithValue(_FakeApiRepo()),
+        recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
         syncNotifierProvider.overrideWith(sync),
+        genreNotifierProvider.overrideWith(_Genres.new),
         signedInAs(as),
         audioPlayerFactoryProvider.overrideWithValue(_player),
         if (downloader != null)
@@ -366,6 +406,92 @@ void main() {
     expect((await repo.getRecordingById(recordingId))!.secondaryGenreId, null);
     expect(find.text(l10n.common_save), findsNothing);
     await unmount(tester);
+  });
+
+  group('«Completar ficha»', () {
+    late _SavingApi api;
+
+    Future<LocalRecording> stored() async =>
+        (await repo.getRecordingById(recordingId))!;
+
+    Future<void> answer(WidgetTester tester, String label) async {
+      await tester.tap(find.text(label));
+      for (var i = 0; i < 12; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> openFicha(WidgetTester tester) async {
+      api = _SavingApi();
+      await seedRecording();
+      await repo.updateRecording(
+        recordingId,
+        LocalRecordingsCompanion(
+          genreId: const Value(kUnclassifiedGenreId),
+          reviewFlagsJson: Value(
+            encodeReviewFlags(const [
+              ReviewFlag(code: 'missing_classification', origin: 'server'),
+            ]),
+          ),
+        ),
+      );
+      await pumpScreen(tester, sync: _ReconnectingSyncNotifier.new, api: api);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      (ProviderScope.containerOf(
+                tester.element(find.byType(RecordingDetailScreen)),
+              ).read(syncNotifierProvider.notifier)
+              as _ReconnectingSyncNotifier)
+          .reconnect();
+      await answer(tester, l10n.recording_completeFicha);
+    }
+
+    testWidgets('each answer is on the device and the server before the next '
+        'question shows', (tester) async {
+      await openFicha(tester);
+
+      await answer(tester, l10n.genre_narrative);
+      expect((await stored()).genreId, 'narrative');
+      expect(api.sent.single.genreId, 'narrative');
+      expect(find.text(l10n.saveForm_whatKind('narrative')), findsOneWidget);
+
+      await answer(tester, l10n.sub_originStory);
+      expect((await stored()).subcategoryId, 'origin');
+      expect(api.sent.last.subcategoryId, 'origin');
+      expect(find.text(l10n.saveForm_howWasSpeech), findsOneWidget);
+
+      await answer(tester, l10n.register_casual);
+      final saved = await stored();
+      expect(
+        (saved.genreId, saved.subcategoryId, saved.registerId),
+        ('narrative', 'origin', 'casual'),
+      );
+      expect(api.sent.last.registerId, 'casual');
+      expect(api.sent, hasLength(3));
+      await unmount(tester);
+    });
+
+    testWidgets('closing after the first answer keeps it and leaves the rest '
+        'missing', (tester) async {
+      await openFicha(tester);
+
+      await answer(tester, l10n.genre_narrative);
+      expect(find.text(l10n.saveForm_whatKind('narrative')), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      final saved = await stored();
+      expect(
+        (saved.genreId, saved.subcategoryId, saved.registerId),
+        ('narrative', null, null),
+      );
+      expect(api.sent, hasLength(1));
+      expect(find.text(l10n.saveForm_whatKind('narrative')), findsNothing);
+      await unmount(tester);
+    });
   });
 
   Future<void> openMenu(WidgetTester tester) async {

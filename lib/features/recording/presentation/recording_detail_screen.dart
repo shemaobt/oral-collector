@@ -16,7 +16,6 @@ import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_question.dart';
-import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
@@ -39,8 +38,9 @@ import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recording_detail_state.dart';
 import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
+import 'notifiers/storyteller_names_provider.dart';
 import 'widgets/classify_recording_dialog.dart';
-import 'widgets/complete_ficha_sheet.dart';
+import 'widgets/complete_ficha_steps.dart';
 import 'widgets/edit_recording_details_sheet.dart';
 import 'widgets/finish_recording_first.dart';
 import 'widgets/move_category_dialog.dart';
@@ -762,38 +762,26 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<void> _openCompleteFichaSheet() async {
     final recording = _state.recording;
     if (recording == null) return;
-    final steps = recordingPendencies(recording);
-    if (steps.isEmpty) return;
-
-    await showAppSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      // The step list is frozen at open time so nothing shifts under the user's
-      // finger; only what is still open is recomputed, to tick steps off as the
-      // user comes back from each editor.
-      builder: (_) => Consumer(
-        builder: (context, sheetRef, _) {
-          final current = sheetRef
-              .watch(recordingDetailProvider(widget.recordingId))
-              .recording;
-          final open = current == null
-              ? const <PendencyKind>[]
-              : recordingPendencies(current);
-          return CompleteFichaSheet(
-            steps: steps,
-            resolved: steps.where((step) => !open.contains(step)).toSet(),
-            onStep: _onFichaStep,
-          );
+    final missing = whatIsMissing(recording);
+    if (missing.contains(MissingDetail.genre) ||
+        missing.contains(MissingDetail.register)) {
+      return showCompleteFichaSteps(
+        context,
+        recording: recording,
+        storyteller: storytellerNameOf(
+          recording,
+          resolved: _state.resolvedStoryteller,
+          names: null,
+        ),
+        onAnswer: (answer) async => switch (_state.recording) {
+          final now? => _notifier.classify(now, answer),
+          null => RecordingMutationResult.failed,
         },
-      ),
-    );
+      );
+    }
+    if (missing.contains(MissingDetail.storyteller)) return _pickStoryteller();
+    if (missing.contains(MissingDetail.description)) return _openEditDetails();
   }
-
-  Future<void> _onFichaStep(PendencyKind kind) => switch (kind) {
-    PendencyKind.classification => _classifyRecording(),
-    PendencyKind.description => _openEditDetails(),
-    PendencyKind.storyteller => _pickStoryteller(),
-  };
 
   @override
   Widget build(BuildContext context) {

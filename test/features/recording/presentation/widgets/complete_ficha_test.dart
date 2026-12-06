@@ -6,6 +6,8 @@
 /// near-unbounded constraints under the test font.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
@@ -267,7 +269,7 @@ void main() {
     Future<List<ClassifyResult>> open(
       WidgetTester tester, {
       String genreId = kUnclassifiedGenreId,
-      RecordingMutationResult outcome = RecordingMutationResult.success,
+      Future<RecordingMutationResult>? outcome,
     }) async {
       final saved = <ClassifyResult>[];
       final recording = LocalRecordingEntity(
@@ -302,7 +304,7 @@ void main() {
               storyteller: null,
               onAnswer: (answer) async {
                 saved.add(answer);
-                return outcome;
+                return outcome ?? RecordingMutationResult.success;
               },
             ),
             child: const Text('open'),
@@ -373,7 +375,7 @@ void main() {
       await open(
         tester,
         genreId: 'narrative',
-        outcome: RecordingMutationResult.savedLocallyOnly,
+        outcome: Future.value(RecordingMutationResult.savedLocallyOnly),
       );
 
       await answer(tester, pt.register_casual);
@@ -410,12 +412,27 @@ void main() {
     testWidgets('an answer that was not saved does not move on', (
       tester,
     ) async {
-      await open(tester, outcome: RecordingMutationResult.failed);
+      await open(tester, outcome: Future.value(RecordingMutationResult.failed));
 
       await answer(tester, pt.genre_narrative);
 
       expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
       expect(find.text(pt.recording_updateFailed), findsOneWidget);
+    });
+
+    testWidgets('the next question waits for the answer to be saved', (
+      tester,
+    ) async {
+      final saving = Completer<RecordingMutationResult>();
+      await open(tester, outcome: saving.future);
+
+      await answer(tester, pt.genre_narrative);
+      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsNothing);
+
+      saving.complete(RecordingMutationResult.success);
+      await tester.pumpAndSettle();
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
     });
   });
 }
