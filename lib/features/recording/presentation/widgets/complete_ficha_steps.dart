@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/utils/genre_helpers.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/big_choice.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/row_group.dart';
 import '../../../genre/domain/entities/genre.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../../genre/presentation/widgets/genre_choices.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/register.dart';
@@ -68,6 +68,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
       secondaryRegisterId: widget.recording.secondaryRegisterId,
     ),
   );
+  late final _trail = [_asksGenre ? _Ask.genre : _Ask.register];
   bool _saving = false;
 
   bool get _asksGenre => _missing.contains(MissingDetail.genre);
@@ -84,10 +85,8 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
       (_asksGenre && (chosen?.subcategories.isNotEmpty ?? true) ? 1 : 0) +
       (_asksRegister ? 1 : 0);
 
-  Route<void> _route(_Ask ask) => MaterialPageRoute(builder: (_) => _page(ask));
-
   Future<void> _answer(
-    BuildContext page, {
+    _Ask asked, {
     String? genreId,
     String? subcategoryId,
     String? registerId,
@@ -116,27 +115,29 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
         outcome == RecordingMutationResult.success ||
         outcome == RecordingMutationResult.savedLocallyOnly;
     if (saved && mounted) _now.value = answer;
-    if (!mounted || !page.mounted || !_isShowing(page)) return;
+    if (!mounted ||
+        !(ModalRoute.of(context)?.isCurrent ?? false) ||
+        _trail.last != asked) {
+      return;
+    }
     if (!saved) {
       return showQuickNotice(
-        page,
-        AppLocalizations.of(page).recording_updateFailed,
+        context,
+        AppLocalizations.of(context).recording_updateFailed,
         tone: QuickNoticeTone.failed,
       );
     }
     if (next == null) return Navigator.of(context).pop();
-    await Navigator.of(page).push(_route(next));
+    setState(() => _trail.add(next));
   }
 
-  bool _isShowing(BuildContext page) =>
-      (ModalRoute.of(context)?.isCurrent ?? false) &&
-      (ModalRoute.of(page)?.isCurrent ?? false);
-
-  Widget _page(_Ask ask) => ValueListenableBuilder(
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: _now,
     builder: (_, now, _) => Consumer(
-      builder: (page, ref, _) {
-        final l10n = AppLocalizations.of(page);
+      builder: (context, ref, _) {
+        final ask = _trail.last;
+        final l10n = AppLocalizations.of(context);
         final genres = ref.watch(genreNotifierProvider.select((s) => s.genres));
         final chosen = genres.where((g) => g.id == now.genreId).firstOrNull;
         final total = _total(chosen);
@@ -147,9 +148,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
             _Ask.register => total,
           },
           total: total,
-          onBack: Navigator.of(page).canPop()
-              ? () => Navigator.of(page).pop()
-              : null,
+          onBack: _trail.length > 1 ? () => setState(_trail.removeLast) : null,
           onClose: () => Navigator.of(context).pop(),
           recording: widget.recording,
           storyteller: widget.storyteller,
@@ -158,11 +157,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
             _Ask.subcategory => l10n.saveForm_whatKind(
               chosen == null
                   ? ''
-                  : localizedGenreName(
-                      l10n,
-                      chosen.name,
-                      id: chosen.id,
-                    ).toLowerCase(),
+                  : localizedGenreShortName(l10n, chosen.name, id: chosen.id),
             ),
             _Ask.register => l10n.saveForm_howWasSpeech,
           },
@@ -171,12 +166,12 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
               choices: [
                 for (final genre in genres)
                   if (recordingHasGenre(genre.id))
-                    BigChoice.genre(
-                      label: localizedGenreName(l10n, genre.name, id: genre.id),
-                      sign: genreSign(genre.icon),
+                    genreChoice(
+                      l10n,
+                      genre,
                       chosen: genre.id == now.genreId,
                       onTap: () => _answer(
-                        page,
+                        ask,
                         genreId: genre.id,
                         next: genre.subcategories.isNotEmpty
                             ? _Ask.subcategory
@@ -202,7 +197,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                   ),
                   chosen: subcategory.id == now.subcategoryId,
                   onTap: () => _answer(
-                    page,
+                    ask,
                     subcategoryId: subcategory.id,
                     next: _asksRegister ? _Ask.register : null,
                   ),
@@ -214,7 +209,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                   name: localizedRegisterName(l10n, register.name),
                   chosen: register.id == now.registerId,
                   onTap: () =>
-                      _answer(page, registerId: register.id, next: null),
+                      _answer(ask, registerId: register.id, next: null),
                 ),
             ]),
           },
@@ -223,15 +218,6 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     ),
   );
 
-  Widget _rows(List<Widget> children) => RowGroup(
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
-    children: children,
-  );
-
-  @override
-  Widget build(BuildContext context) => Navigator(
-    onGenerateInitialRoutes: (_, _) => [
-      _route(_asksGenre ? _Ask.genre : _Ask.register),
-    ],
-  );
+  Widget _rows(List<Widget> children) =>
+      RowGroup(card: false, children: children);
 }

@@ -2186,6 +2186,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get genre_oralDiscourseDesc => '演讲、教导、祷告和口头论述形式';
 
   @override
+  String get genre_narrativeShort => '叙事';
+
+  @override
+  String get genre_poeticSongShort => '诗歌';
+
+  @override
+  String get genre_instructionalShort => '教导';
+
+  @override
+  String get genre_oralDiscourseShort => '论述';
+
+  @override
   String get sub_historicalNarrative => '历史叙事';
 
   @override

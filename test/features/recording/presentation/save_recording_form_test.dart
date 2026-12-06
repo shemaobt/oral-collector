@@ -93,6 +93,13 @@ class _Genres extends GenreNotifier {
           ),
         ],
       ),
+      Genre(
+        id: 'g-poetic',
+        name: 'Poetic / Song',
+        subcategories: [
+          Subcategory(id: 's-lament', genreId: 'g-poetic', name: 'Lament'),
+        ],
+      ),
       Genre(id: 'g-discourse', name: 'Oral Discourse', icon: 'message-circle'),
     ],
   );
@@ -755,7 +762,7 @@ void main() {
       expect(find.text('Salva'), findsOneWidget);
       expect(find.text('3:12 · Dona Iraci'), findsOneWidget);
       expect(find.text('Narrativa'), findsOneWidget);
-      expect(find.text('Discurso Oral'), findsOneWidget);
+      expect(find.text('Discurso'), findsOneWidget);
       expect(find.text('Não Classificado'), findsNothing);
       expect((await savedRow(tester)).genreId, 'unclassified');
     });
@@ -806,6 +813,17 @@ void main() {
       );
       expect([saved, left], [1, 0]);
       expect(find.text('Gravações'), findsOneWidget);
+    });
+
+    testWidgets('step 4 asks for the kind with the genre short name', (
+      tester,
+    ) async {
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+
+      await tap(tester, 'Poético');
+
+      expect(find.text('Que tipo de poético é?'), findsOneWidget);
     });
 
     testWidgets('going back on step 4 returns to step 3 with the genre kept, '
@@ -928,7 +946,7 @@ void main() {
       addTearDown(() => _slowClassify = null);
       await openForm(tester);
       await saveThroughStepTwo(tester);
-      await tap(tester, 'Discurso Oral');
+      await tap(tester, 'Discurso');
 
       await tap(tester, 'Narrativa');
       expect(find.text('Que tipo de narrativa é?'), findsNothing);
@@ -957,7 +975,7 @@ void main() {
       await openForm(tester);
       await saveThroughStepTwo(tester);
 
-      await tap(tester, 'Discurso Oral');
+      await tap(tester, 'Discurso');
 
       expect(find.text('3:12 · Dona Iraci · Discurso Oral'), findsOneWidget);
       await tap(tester, 'Informal');

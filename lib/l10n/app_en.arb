@@ -1310,6 +1310,13 @@
   "genre_instructionalDesc": "Laws, rituals, procedures, and instructional forms",
   "genre_oralDiscourse": "Oral Discourse",
   "genre_oralDiscourseDesc": "Speeches, teachings, prayers, and discursive oral forms",
+  "genre_narrativeShort": "narrative",
+  "@genre_narrativeShort": {
+    "description": "One lower-case word for the genre, read inside saveForm_whatKind."
+  },
+  "genre_poeticSongShort": "poetry",
+  "genre_instructionalShort": "instruction",
+  "genre_oralDiscourseShort": "discourse",
   "sub_historicalNarrative": "Historical Narrative",
   "sub_personalAccount": "Personal Account / Testimony",
   "sub_parable": "Parable / Illustrative Story",
