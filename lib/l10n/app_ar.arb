@@ -532,6 +532,7 @@
   "admin_totalHours": "مسجّلة في المجموع",
   "admin_activeUsers": "أشخاص نشطون",
   "admin_projectName": "الاسم",
+  "admin_projectColumn": "المشروع",
   "admin_projectLanguage": "اللغة",
   "admin_projectMembers": "الأعضاء",
   "admin_projectRecordings": "التسجيلات",
