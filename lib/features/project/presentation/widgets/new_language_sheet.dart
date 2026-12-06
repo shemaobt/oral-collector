@@ -9,7 +9,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/app_sheet.dart';
-import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/error_notice.dart';
 import '../../data/providers.dart';
@@ -90,9 +89,10 @@ class _NewLanguageSheetState extends ConsumerState<_NewLanguageSheet> {
                 SpacingScale.s20,
                 SpacingScale.s24,
                 SpacingScale.s20,
-                keyboard > 0
-                    ? keyboard + SpacingScale.s16
-                    : AppShell.scrollPaddingFor(context),
+                SpacingScale.s16 +
+                    (keyboard > 0
+                        ? keyboard
+                        : MediaQuery.paddingOf(context).bottom),
               ),
         child: Form(
           key: _formKey,
