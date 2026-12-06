@@ -679,10 +679,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     RecordingNeedAction.removeSecondary => _clearSecondaryClassification(),
   };
 
-  Future<void> _openClassificationSteps({
-    required SaveClassification save,
-    bool askAll = false,
-  }) async {
+  Future<void> _openClassificationSteps({bool askAll = false}) async {
     final recording = _state.recording;
     if (recording == null) return;
     final saves = <Future<RecordingMutationResult>>[];
@@ -696,9 +693,9 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       ),
       askAll: askAll,
       onAnswer: (answer) {
-        final saving = save(answer);
-        saves.add(saving);
-        return saving;
+        final save = _saveAnswer(answer, move: askAll);
+        saves.add(save);
+        return save;
       },
     );
     final outcomes = await Future.wait(saves);
@@ -708,28 +705,26 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
   }
 
-  Future<RecordingMutationResult> _classifyAnswer(ClassifyResult answer) =>
-      switch (_state.recording) {
-        final now? => _notifier.classify(now, answer),
-        null => Future.value(RecordingMutationResult.failed),
-      };
-
-  Future<RecordingMutationResult> _reclassifyAnswer(ClassifyResult answer) =>
-      switch (_state.recording) {
-        final now? when now.isUnclassified => _notifier.classify(now, answer),
-        final now? => _notifier.moveCategory(
-          now,
-          MoveCategoryResult(
-            genreId: answer.genreId,
-            subcategoryId: answer.subcategoryId,
-            registerId: answer.registerId,
-            secondaryGenreId: now.secondaryGenreId,
-            secondarySubcategoryId: now.secondarySubcategoryId,
-            secondaryRegisterId: now.secondaryRegisterId,
-          ),
+  Future<RecordingMutationResult> _saveAnswer(
+    ClassifyResult answer, {
+    required bool move,
+  }) => switch (_state.recording) {
+    final now?
+        when move && !now.isUnclassified && (now.serverId ?? '').isNotEmpty =>
+      _notifier.moveCategory(
+        now,
+        MoveCategoryResult(
+          genreId: answer.genreId,
+          subcategoryId: answer.subcategoryId,
+          registerId: answer.registerId,
+          secondaryGenreId: now.secondaryGenreId,
+          secondarySubcategoryId: now.secondarySubcategoryId,
+          secondaryRegisterId: now.secondaryRegisterId,
         ),
-        null => Future.value(RecordingMutationResult.failed),
-      };
+      ),
+    final now? => _notifier.classify(now, answer),
+    null => Future.value(RecordingMutationResult.failed),
+  };
 
   Future<void> _openCompleteFichaSheet() async {
     final recording = _state.recording;
@@ -737,7 +732,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     final missing = whatIsMissing(recording);
     if (missing.contains(MissingDetail.genre) ||
         missing.contains(MissingDetail.register)) {
-      return _openClassificationSteps(save: _classifyAnswer);
+      return _openClassificationSteps();
     }
     if (missing.contains(MissingDetail.storyteller)) return _pickStoryteller();
     if (missing.contains(MissingDetail.description)) return _openEditDetails();
@@ -815,8 +810,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       isFlaggedForCleaning:
           recording.cleaningStatus != 'none' &&
           recording.cleaningStatus != 'cleaned',
-      onClassify: () =>
-          _openClassificationSteps(save: _reclassifyAnswer, askAll: true),
+      onClassify: () => _openClassificationSteps(askAll: true),
       onDownload: _handleExportAudio,
       onReplace: _handleReplaceAudio,
       onToggleCleaning: _toggleCleaningStatus,

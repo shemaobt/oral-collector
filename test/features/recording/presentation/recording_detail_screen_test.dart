@@ -641,6 +641,8 @@ void main() {
   group('classificar', () {
     late _SavingApi api;
 
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
     Future<void> answer(WidgetTester tester, String label, String next) async {
       await tester.tap(find.text(label).last);
       await pumpUntil(tester, () => find.text(next).evaluate().isNotEmpty);
@@ -666,9 +668,10 @@ void main() {
     Future<void> openClassificar(
       WidgetTester tester, {
       required LocalRecordingsCompanion classification,
+      String? serverId = 'srv-1',
     }) async {
       api = _SavingApi();
-      await seedRecording();
+      await seedRecording(serverId: serverId);
       await repo.updateRecording(recordingId, classification);
       await pumpScreen(tester, sync: _ReconnectingSyncNotifier.new, api: api);
       await pumpUntil(
@@ -693,6 +696,7 @@ void main() {
       registerId: Value('casual'),
       secondaryGenreId: Value('discourse'),
       secondarySubcategoryId: Value('public-speech'),
+      secondaryRegisterId: Value('ceremonial'),
     );
 
     testWidgets('a classified recording walks genre, kind and way with its '
@@ -724,8 +728,12 @@ void main() {
         ('discourse', 'assembly', 'formal'),
       );
       expect(
-        (saved.secondaryGenreId, saved.secondarySubcategoryId),
-        ('discourse', 'public-speech'),
+        (
+          saved.secondaryGenreId,
+          saved.secondarySubcategoryId,
+          saved.secondaryRegisterId,
+        ),
+        ('discourse', 'public-speech', 'ceremonial'),
       );
       expect(api.sent.last.secondaryGenreId, 'discourse');
       expect(api.sent.last.secondarySubcategoryId, 'public-speech');
@@ -750,6 +758,21 @@ void main() {
       );
       expect(saved.secondarySubcategoryId, 'public-speech');
       expect(api.sent.single.subcategoryId, kUnclassifiedSubcategoryId);
+      await unmount(tester);
+    });
+
+    testWidgets('a classified recording the server has not got yet saves '
+        'each answer on the device only', (tester) async {
+      await openClassificar(tester, classification: classified, serverId: null);
+
+      await answer(tester, 'Discourse', l10n.saveForm_whatKind('discourse'));
+
+      final saved = (await repo.getRecordingById(recordingId))!;
+      expect(
+        (saved.genreId, saved.secondaryRegisterId),
+        ('discourse', 'ceremonial'),
+      );
+      expect(api.sent, isEmpty);
       await unmount(tester);
     });
 
