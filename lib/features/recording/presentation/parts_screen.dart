@@ -196,7 +196,7 @@ class PartsScreen extends ConsumerWidget {
           l10n.trim_splitError(friendlyErrorFor(error, l10n)),
           tone: QuickNoticeTone.failed,
         );
-      case TrimSaveAborted():
+      case TrimSaveAborted() || TrimSaveStillRunning():
         break;
     }
   }

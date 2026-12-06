@@ -66,6 +66,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_retry => '重试';
 
   @override
+  String get projectHours_noInternetDescription => '网络恢复后会显示时长。';
+
+  @override
+  String get projectHours_loadFailed => '无法加载时长。';
+
+  @override
+  String get projectHours_title => '按子类别统计的时长';
+
+  @override
+  String get projectHours_lead => '每种故事类型已录制的内容。';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 段录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => '还没有录音';
+
+  @override
   String get common_move => '移动';
 
   @override
@@ -1071,13 +1096,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_savingCut => '正在保存剪切';
 
   @override
-  String get trim_audioUrlNotAvailable => '此录音的音频 URL 不可用。';
+  String get trim_audioUrlNotAvailable => '此录音的音频暂时不可用。';
 
   @override
   String get trim_localNotAvailable => '本地音频文件不可用。请先下载录音。';
 
   @override
-  String get trim_atLeastOneSegment => '至少需要保留一个片段';
+  String get trim_atLeastOneSegment => '录音至少要保留一段。';
 
   @override
   String get trim_segments => '片段';
@@ -1089,7 +1114,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_instructions => '点击上方波形图放置\n分割标记来分割此录音';
 
   @override
-  String get trim_splitting => '拆分中...';
+  String get trim_splitting => '正在分割';
 
   @override
   String trim_saveSegments(int count) {
@@ -1141,11 +1166,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => '保存更改？';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return '这将用 $count 个片段替换原始录音。此操作无法撤消。';
-  }
 
   @override
   String get trim_copyFromPrevious => '从上一个复制';
@@ -1426,6 +1446,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => '录音必须留下一部分。';
+
+  @override
+  String get trim_dividingDontClose => '正在分割，请勿关闭标签页';
+
+  @override
+  String get trim_savingDontClose => '正在保存，请勿关闭标签页';
+
+  @override
+  String get trim_stillRunning => '尚未完成。准备好后，更改会显示在这里。';
+
+  @override
+  String get trim_secondaryEqualsPrimary => '此录音的备选分类与主分类相同。请先更正再分割。';
+
+  @override
+  String get common_fix => '更正';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '原录音会移除，$count 段保留为录音。此操作无法撤消。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '原录音会移除，$count 段保留为录音。',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: '第 $parts 段会被丢弃。',
+    );
+    return '$_temp0 $_temp1此操作无法撤消。';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => '保存音量？';
+
+  @override
+  String get trim_saveVolumeBody => '录音会被替换为一条调整了音量的新录音。此操作无法撤消。';
+
+  @override
+  String get trim_volumeSaved => '音量已保存';
+
+  @override
+  String get trim_notSaved => '保存失败。';
+
+  @override
+  String get common_see => '查看';
 
   @override
   String trim_recordedOn(String date) {

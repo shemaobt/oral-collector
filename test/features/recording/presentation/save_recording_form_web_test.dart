@@ -1339,6 +1339,8 @@ void main() {
         [pressOf<AppButton>('Enviando 42%'), pressOf<AppButton>('Depois')],
         [null, null],
       );
+      final sending = find.widgetWithText(AppButton, 'Enviando 42%');
+      expect(tester.widget<AppButton>(sending).sign, isNull);
       expect(
         find.text('Se fechar a aba, você continua depois em Gravações.'),
         findsOneWidget,
@@ -1386,7 +1388,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Descartar'), findsOneWidget);
+      expect(find.widgetWithText(AppWordButton, 'Descartar'), findsOneWidget);
       expect(find.textContaining('Falha no envio'), findsNothing);
       final row = (await tester.runAsync(savedRows))!.single;
       expect(

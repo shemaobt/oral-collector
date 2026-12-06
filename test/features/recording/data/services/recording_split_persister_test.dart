@@ -27,6 +27,7 @@ import 'package:oral_collector/features/recording/domain/entities/local_recordin
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
+import 'package:oral_collector/features/recording/domain/entities/split_status.dart';
 import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 
@@ -350,10 +351,14 @@ class _FakeApiRepo implements RecordingApiRepository {
   ) => throw UnimplementedError();
 
   @override
-  Future<List<String>> splitRecording({
+  Future<void> splitRecording({
     required String serverId,
     required List<SplitSegmentRequest> segments,
   }) => throw UnimplementedError();
+
+  @override
+  Future<SplitStatus> splitStatus(String serverId) =>
+      throw UnimplementedError();
 }
 
 /// Forces every delete against `local_recordings` to throw, so a test can
