@@ -21,6 +21,7 @@ import 'package:oral_collector/features/recording/data/services/recording_split_
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
+import 'package:oral_collector/features/recording/domain/entities/split_status.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/domain/volume_step.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
@@ -72,7 +73,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   }) async {
     splitServerId = serverId;
     splitSegments = segments;
-    return [for (var i = 1; i <= segments.length; i++) 'child-$i'];
+    return const [];
   }
 
   @override
@@ -207,9 +208,19 @@ void main() {
     _ExporterSpy? exporter,
     _FakePersister Function(_FakePersister)? capturePersister,
     bool useRealSplitPersister = false,
+    List<Object> statuses = const [
+      SplitStatus(state: SplitState.done, partIds: ['child-1', 'child-2']),
+    ],
   }) {
+    final asked = [...statuses];
     final container = ProviderContainer(
       overrides: [
+        splitWaitProvider.overrideWithValue((every: Duration.zero, asks: 3)),
+        splitStatusReaderProvider.overrideWithValue((_) async {
+          final next = asked.length > 1 ? asked.removeAt(0) : asked.single;
+          if (next is SplitStatus) return next;
+          throw next;
+        }),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
         syncNotifierProvider.overrideWith(_FakeSyncNotifier.new),
@@ -799,6 +810,65 @@ void main() {
         'child-1',
         'child-2',
       ]);
+    });
+
+    test('web: waits on the server while it divides, and a status that '
+        'cannot be read is asked again', () async {
+      await seed(serverId: 'srv-9');
+      final c = makeContainer(
+        api: _FakeApiRepo(),
+        statuses: [
+          const SplitStatus(state: SplitState.running),
+          const ServerException(statusCode: 503),
+          const SplitStatus(
+            state: SplitState.done,
+            partIds: ['child-1', 'child-2', 'child-3'],
+          ),
+        ],
+      );
+      await prepareEditableState(c);
+
+      final outcome = await notifierOf(
+        c,
+      ).saveSplit(isWeb: true, localeTag: 'en');
+
+      expect((outcome as TrimSaveSucceeded).keptCount, 3);
+      expect(outcome.recordingIds, ['child-1', 'child-2', 'child-3']);
+    });
+
+    test(
+      'web: a division the server reports failed is a failed save',
+      () async {
+        await seed(serverId: 'srv-9');
+        final c = makeContainer(
+          api: _FakeApiRepo(),
+          statuses: [const SplitStatus(state: SplitState.failed)],
+        );
+        await prepareEditableState(c);
+
+        final outcome = await notifierOf(
+          c,
+        ).saveSplit(isWeb: true, localeTag: 'en');
+
+        expect(outcome, isA<TrimSaveFailed>());
+        expect(stateOf(c).isSaving, isFalse);
+      },
+    );
+
+    test('web: a division not finished within the wait is still running, '
+        'never divided', () async {
+      await seed(serverId: 'srv-9');
+      final c = makeContainer(
+        api: _FakeApiRepo(),
+        statuses: [const SplitStatus(state: SplitState.running)],
+      );
+      await prepareEditableState(c);
+
+      final outcome = await notifierOf(
+        c,
+      ).saveSplit(isWeb: true, localeTag: 'en');
+
+      expect(outcome, isA<TrimSaveStillRunning>());
     });
 
     for (final (step, gainDb) in [
