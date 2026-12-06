@@ -146,26 +146,24 @@ Future<ProviderContainer> _openSheet(
       ),
       ...roles ?? [canCreateProjectProvider.overrideWithValue(canCreate)],
     ],
-    child: Router.withConfig(
-      config: GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, _) => TextButton(
-              onPressed: () => showAppSheet<void>(
-                context: context,
-                builder: (_) =>
-                    ProjectSwitcherSheet(onNewProject: onNewProject ?? () {}),
-              ),
-              child: const Text('open'),
+    routerConfig: GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => TextButton(
+            onPressed: () => showAppSheet<void>(
+              context: context,
+              builder: (_) =>
+                  ProjectSwitcherSheet(onNewProject: onNewProject ?? () {}),
             ),
+            child: const Text('open'),
           ),
-          GoRoute(
-            path: '/project/:id/settings',
-            builder: (_, route) => Text('page ${route.pathParameters['id']}'),
-          ),
-        ],
-      ),
+        ),
+        GoRoute(
+          path: '/project/:id/settings',
+          builder: (_, route) => Text('page ${route.pathParameters['id']}'),
+        ),
+      ],
     ),
   );
   if (warm) {
