@@ -118,7 +118,10 @@ void main() {
     Future<List<ClassifyResult>> open(
       WidgetTester tester, {
       String genreId = kUnclassifiedGenreId,
+      String? subcategoryId,
       String? registerId,
+      bool askAll = false,
+      bool complete = false,
       Future<RecordingMutationResult> Function()? respond,
     }) async {
       final saved = <ClassifyResult>[];
@@ -126,6 +129,7 @@ void main() {
         id: 'rec-1',
         projectId: 'p1',
         genreId: genreId,
+        subcategoryId: subcategoryId,
         title: 'O rio',
         durationSeconds: 760,
         fileSizeBytes: 1000,
@@ -140,7 +144,7 @@ void main() {
         registerId: registerId,
         serverId: registerId == null ? null : 'srv-1',
         reviewFlags: [
-          if (registerId != null)
+          if (registerId != null && !complete)
             const ReviewFlag(code: 'missing_classification', origin: 'server'),
         ],
       );
@@ -161,6 +165,7 @@ void main() {
                     page,
                     recording: recording,
                     storyteller: null,
+                    askAll: askAll,
                     onAnswer: (answer) {
                       saved.add(answer);
                       return respond?.call() ??
@@ -510,6 +515,52 @@ void main() {
       await answer(tester, pt.genre_narrative);
 
       expect(saved.last.subcategoryId, 'origin');
+    });
+
+    group('classificar', () {
+      testWidgets('a classified recording is asked all three steps, each with '
+          'its answer chosen', (tester) async {
+        final saved = await open(
+          tester,
+          genreId: 'narrative',
+          subcategoryId: 'origin',
+          registerId: 'casual',
+          askAll: true,
+          complete: true,
+        );
+        expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
+        expect(dots(1, 3), findsOneWidget);
+        expectChosen(tester, pt.genre_narrative);
+
+        await answer(tester, pt.genre_narrative);
+        expectChosen(tester, pt.sub_originStory);
+
+        await answer(tester, pt.sub_originStory);
+        expect(dots(3, 3), findsOneWidget);
+        expectChosen(tester, pt.register_casual);
+
+        await answer(tester, pt.register_formal);
+        expect(
+          (saved.last.genreId, saved.last.subcategoryId, saved.last.registerId),
+          ('narrative', 'origin', 'formal'),
+        );
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('a genre with no subcategory asks two steps', (tester) async {
+        await open(
+          tester,
+          genreId: 'narrative',
+          registerId: 'casual',
+          askAll: true,
+          complete: true,
+        );
+
+        await answer(tester, 'Discurso');
+
+        expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
+        expect(dots(2, 2), findsOneWidget);
+      });
     });
   });
 }
