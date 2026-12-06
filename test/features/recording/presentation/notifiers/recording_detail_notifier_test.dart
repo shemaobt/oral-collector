@@ -1875,7 +1875,7 @@ void main() {
       final c = makeContainer(api: api);
 
       await replace(c, recording, seconds: 7.0);
-      await drain(makeContainer(api: api, engine: drainTo(api)));
+      await drainTo(api).processQueue();
 
       expect(api.lastUpdate['durationSeconds'], 7.0);
       expect(api.lastUpdate['fileSizeBytes'], 5);
