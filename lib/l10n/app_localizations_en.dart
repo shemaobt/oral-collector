@@ -1241,16 +1241,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Inherit';
-
-  @override
-  String get trim_applyToAll => 'Apply to all';
-
-  @override
   String get trim_copyFromPrevious => 'Copy from previous';
-
-  @override
-  String get trim_classifySegment => 'Classify segment';
 
   @override
   String get trim_volume => 'Volume';

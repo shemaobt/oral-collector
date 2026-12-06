@@ -1223,16 +1223,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Warisi';
-
-  @override
-  String get trim_applyToAll => 'Terapkan ke semua';
-
-  @override
   String get trim_copyFromPrevious => 'Salin dari sebelumnya';
-
-  @override
-  String get trim_classifySegment => 'Klasifikasikan segmen';
 
   @override
   String get trim_volume => 'Volume';

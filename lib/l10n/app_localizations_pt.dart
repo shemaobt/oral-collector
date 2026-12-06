@@ -1251,16 +1251,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Herdar';
-
-  @override
-  String get trim_applyToAll => 'Aplicar a todos';
-
-  @override
   String get trim_copyFromPrevious => 'Copiar do anterior';
-
-  @override
-  String get trim_classifySegment => 'Classificar segmento';
 
   @override
   String get trim_volume => 'Volume';

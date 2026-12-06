@@ -1227,16 +1227,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Kisim bek';
-
-  @override
-  String get trim_applyToAll => 'Putim long olgeta';
-
-  @override
   String get trim_copyFromPrevious => 'Kopim long paslain';
-
-  @override
-  String get trim_classifySegment => 'Klasifaiim segment';
 
   @override
   String get trim_volume => 'Volium';

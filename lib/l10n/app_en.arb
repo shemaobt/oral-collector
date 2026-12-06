@@ -622,10 +622,7 @@
       }
     }
   },
-  "trim_inheritLabel": "Inherit",
-  "trim_applyToAll": "Apply to all",
   "trim_copyFromPrevious": "Copy from previous",
-  "trim_classifySegment": "Classify segment",
   "trim_volume": "Volume",
   "trim_volumeQuieter": "Quieter",
   "trim_volumeNormal": "Normal",
