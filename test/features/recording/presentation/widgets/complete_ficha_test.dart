@@ -163,6 +163,7 @@ void main() {
       final saved = await open(tester);
       expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
       expect(dots(1, 3), findsOneWidget);
+      expect(find.bySemanticsLabel('Voltar'), findsNothing);
 
       await answer(tester, pt.genre_narrative);
       expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
@@ -181,7 +182,7 @@ void main() {
           ('narrative', 'origin', 'casual'),
         ],
       );
-      expect(find.text(pt.saveForm_howWasSpeech), findsNothing);
+      expect(find.bySemanticsLabel(pt.common_close), findsNothing);
     });
 
     testWidgets('a genre and no register: only the way of speaking', (
@@ -197,7 +198,21 @@ void main() {
         [for (final s in saved) (s.genreId, s.registerId)],
         [('narrative', 'casual')],
       );
-      expect(find.text(pt.saveForm_howWasSpeech), findsNothing);
+      expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+    });
+
+    testWidgets('an answer kept on the device while offline also moves on', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        genreId: 'narrative',
+        outcome: Future.value(RecordingMutationResult.savedLocallyOnly),
+      );
+
+      await answer(tester, pt.register_casual);
+
+      expect(find.bySemanticsLabel(pt.common_close), findsNothing);
     });
 
     testWidgets('a genre with no subcategory skips that step and counts one '
@@ -244,6 +259,7 @@ void main() {
       await open(tester, outcome: saving.future);
 
       await answer(tester, pt.genre_narrative);
+      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
       expect(find.text(pt.saveForm_whatKind('narrativa')), findsNothing);
 
       saving.complete(RecordingMutationResult.success);
