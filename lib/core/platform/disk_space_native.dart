@@ -15,3 +15,5 @@ Future<int> getTotalBytes() async {
   if (mb == null) return 0;
   return (mb * _bytesPerMegabyte).round();
 }
+
+Future<int?> getReportedFreeBytes() async => null;

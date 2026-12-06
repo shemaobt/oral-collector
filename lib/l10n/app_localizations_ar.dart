@@ -740,6 +740,24 @@ class AppLocalizationsAr extends AppLocalizations {
       'يوجد تسجيل بهذا الاسم بالفعل. اختر اسمًا آخر.';
 
   @override
+  String get saveForm_genre => 'النوع';
+
+  @override
+  String get saveForm_speech => 'كيف كان الكلام';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'الفئة الفرعية لـ $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'بدون التصنيف الكامل يبقى التسجيل في «ينقصه شيء» حتى تكمله.';
+
+  @override
+  String get saveForm_titleOptional => 'العنوان (اختياري)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'لاحقًا. يبقى التسجيل في «للحفظ»، في هذا المتصفح';
 
@@ -1395,6 +1413,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_partTakenOut => 'مُزال: لا يصبح تسجيلًا';
 
   @override
+  String get trim_partsHeading => 'الأجزاء';
+
+  @override
+  String get trim_joinAll => 'اجمع الكل من جديد';
+
+  @override
+  String get trim_partsHint =>
+      'انقر على جزء لتعطيه تصنيفًا آخر. كل جزء يصبح تسجيلًا.';
+
+  @override
+  String trim_listenPart(int n) {
+    return 'استمع إلى الجزء $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'أزِل';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'أزِل الجزء $n';
+  }
+
+  @override
+  String get trim_partOut => 'مُزال';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1571,34 +1615,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_importAndSave => 'استيراد وحفظ';
 
   @override
-  String get import_setForAll => 'تعيين لجميع الملفات';
-
-  @override
-  String get import_applyToAll => 'تطبيق على الكل';
-
-  @override
-  String get import_fieldRequired => 'مطلوب';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ملفات تفتقد حقول مطلوبة',
-      one: 'ملف واحد يفتقد حقول مطلوبة',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'إزالة الملف';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'الصيغ المدعومة: $formats. يتم تخطي الملفات غير المدعومة أو غير القابلة للقراءة.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1607,17 +1623,6 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'ملف واحد',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ملفات',
-      one: 'ملف واحد',
-    );
-    return 'استيراد $_temp0';
   }
 
   @override
@@ -2330,6 +2335,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_noCleaningRecordings => 'لا توجد تسجيلات مُعلّمة للتنظيف';
 
   @override
+  String get admin_cleanOnComputer =>
+      'افتح على الحاسوب لتنظيف الصوت. هنا ترى قائمة الانتظار.';
+
+  @override
+  String get admin_inQueue => 'في قائمة الانتظار';
+
+  @override
   String get admin_cleaningTitle => 'العنوان';
 
   @override
@@ -2996,6 +3008,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recording_micRefusedWebHint =>
       'اسمح بالميكروفون من القفل بجانب العنوان.';
+
+  @override
+  String get recording_browserCannotKeepTitle =>
+      'لا يستطيع هذا المتصفح حفظ التسجيل';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'اخرج من النافذة الخاصة أو وفّر مساحة على الجهاز أو استخدم متصفحًا آخر.';
 
   @override
   String get recording_finalizationFailedBody =>

@@ -745,6 +745,24 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस नाम की रिकॉर्डिंग पहले से है। कोई दूसरा नाम चुनें।';
 
   @override
+  String get saveForm_genre => 'विधा';
+
+  @override
+  String get saveForm_speech => 'बोली कैसी थी';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return '$genre की उपश्रेणी';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'पूरे वर्गीकरण के बिना, रिकॉर्डिंग आपके पूरा करने तक «कुछ बाकी» में रहती है।';
+
+  @override
+  String get saveForm_titleOptional => 'शीर्षक (वैकल्पिक)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'बाद में। रिकॉर्डिंग इस ब्राउज़र में «सहेजने के लिए» में रहेगी';
 
@@ -1405,6 +1423,32 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_partTakenOut => 'निकाला गया: रिकॉर्डिंग नहीं बनेगा';
 
   @override
+  String get trim_partsHeading => 'भाग';
+
+  @override
+  String get trim_joinAll => 'सब फिर से जोड़ें';
+
+  @override
+  String get trim_partsHint =>
+      'किसी भाग को दूसरा वर्गीकरण देने के लिए उस पर क्लिक करें। हर भाग एक रिकॉर्डिंग बनता है।';
+
+  @override
+  String trim_listenPart(int n) {
+    return 'भाग $n सुनें';
+  }
+
+  @override
+  String get trim_partTakeOut => 'निकालें';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'भाग $n निकालें';
+  }
+
+  @override
+  String get trim_partOut => 'निकाला गया';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1550,34 +1594,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_importAndSave => 'आयात करें और सहेजें';
 
   @override
-  String get import_setForAll => 'सभी फ़ाइलों के लिए सेट करें';
-
-  @override
-  String get import_applyToAll => 'सभी पर लागू करें';
-
-  @override
-  String get import_fieldRequired => 'आवश्यक';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count फ़ाइलों में आवश्यक फ़ील्ड गुम हैं',
-      one: '1 फ़ाइल में आवश्यक फ़ील्ड गुम हैं',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'फ़ाइल हटाएँ';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'समर्थित प्रारूप: $formats. असमर्थित या पठन न योग्य फ़ाइलें छोड़ दी गई हैं।';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1586,17 +1602,6 @@ class AppLocalizationsHi extends AppLocalizations {
       one: '1 फ़ाइल',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count फ़ाइलें',
-      one: '1 फ़ाइल',
-    );
-    return '$_temp0 आयात करें';
   }
 
   @override
@@ -2254,6 +2259,13 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get admin_noCleaningRecordings =>
       'सफ़ाई के लिए चिह्नित कोई रिकॉर्डिंग नहीं';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'ऑडियो साफ़ करने के लिए कंप्यूटर पर खोलें। यहाँ आप कतार देखते हैं।';
+
+  @override
+  String get admin_inQueue => 'कतार में';
 
   @override
   String get admin_cleaningTitle => 'शीर्षक';
@@ -2936,6 +2948,14 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_micRefusedWebHint =>
       'पते के पास बने ताले में माइक्रोफ़ोन की अनुमति दें।';
+
+  @override
+  String get recording_browserCannotKeepTitle =>
+      'यह ब्राउज़र रिकॉर्डिंग सहेज नहीं सकता';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'निजी विंडो से बाहर आएँ, डिवाइस में जगह खाली करें या कोई दूसरा ब्राउज़र इस्तेमाल करें।';
 
   @override
   String get recording_finalizationFailedBody =>

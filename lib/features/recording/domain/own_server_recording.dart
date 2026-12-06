@@ -44,10 +44,13 @@ bool isOwnServerRecording(ServerRecording server, OwnRecordingClaim claim) =>
         server.recordedAt.isAtSameMomentAs(claim.recordedAt)) &&
     server.gcsUrl == null;
 
+bool isFinishedRecording(ServerRecording server) =>
+    _finishedStatuses.contains(server.uploadStatus);
+
 bool isOwnFinishedRecording(ServerRecording server, OwnRecordingClaim claim) =>
     _matches(server, claim) &&
     server.recordedAt.isAtSameMomentAs(claim.recordedAt) &&
-    _finishedStatuses.contains(server.uploadStatus);
+    isFinishedRecording(server);
 
 Set<PendingMetadataField> detailsToChange(
   Map<String, dynamic> sent,
@@ -84,6 +87,33 @@ Future<ServerRecording?> findOwnFinishedRecording(
   } on AppException {
     return null;
   }
+}
+
+Future<ServerRecording?> findOwnSentRecording(
+  RecordingApiRepository api,
+  OwnRecordingClaim claim,
+) async {
+  for (final status in [null, _unsentStatus, ..._cutShortStatuses]) {
+    final holders = await guard(
+      () => api
+          .listRecordings(
+            claim.projectId,
+            title: claim.title,
+            uploadStatus: status,
+            limit: 1,
+          )
+          .timeout(_lookupTimeout),
+    );
+    final own = holders
+        .where(
+          (r) =>
+              isOwnFinishedRecording(r, claim) ||
+              isOwnServerRecording(r, claim),
+        )
+        .firstOrNull;
+    if (own != null) return own;
+  }
+  return null;
 }
 
 /// Null on any doubt: a recording is never taken over on a failed lookup.

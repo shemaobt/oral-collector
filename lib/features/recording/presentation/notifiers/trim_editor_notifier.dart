@@ -350,14 +350,14 @@ class TrimEditorNotifier
     state = state.copyWith(gainDb: step.gainDb);
   }
 
-  void clearAllSplits() {
-    state = state.copyWith(splitPoints: const [], excludedSegments: const {});
-  }
-
-  void restoreAllExcluded() {
+  void joinAll() {
     state = state.copyWith(
+      splitPoints: const [],
       excludedSegments: const {},
       excludedRanges: const [],
+      segGenreBySig: const {},
+      segSubcatBySig: const {},
+      segRegisterBySig: const {},
     );
   }
 

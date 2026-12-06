@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/features/admin/presentation/widgets/cleaning_section.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/l10n/app_localizations.dart';
+
+import '../../../../support/router_app.dart';
+import '../../../../support/text_scale.dart';
+
+const _band = 'Abra no computador para limpar áudio. Aqui você vê a fila.';
+const _none = 'Nenhuma gravação na fila de limpeza.';
+
+class _Offline extends OnlineSync {
+  @override
+  SyncState build() => const SyncState(connectivityKnown: true);
+}
+
+Recording _recording(String id, {String? title}) => Recording(
+  id: id,
+  projectId: 'p1',
+  genreId: 'g1',
+  subcategoryId: 's1',
+  userId: 'u1',
+  title: title,
+  durationSeconds: 192,
+  fileSizeBytes: 4404019,
+  format: 'm4a',
+  uploadStatus: 'verified',
+  cleaningStatus: 'needs_cleaning',
+  recordedAt: DateTime(2026),
+);
+
+Future<void> _show(
+  WidgetTester tester,
+  List<Recording> recordings, {
+  SyncNotifier Function() sync = OnlineSync.new,
+}) async {
+  tester.view.physicalSize = kPhoneSize;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [syncNotifierProvider.overrideWith(sync)],
+      child: MaterialApp(
+        theme: AppTheme.lightTheme,
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: CleaningSection(recordings: recordings),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('the phone only reads the queue: where to clean, how many, and '
+      'each title, length, size and format', (tester) async {
+    await _show(tester, [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: '  '),
+    ]);
+
+    expect(find.text(_band), findsOneWidget);
+    expect(find.text('Na fila'), findsOneWidget);
+    expect(find.text('2 gravações'), findsOneWidget);
+    expect(find.text('A criação'), findsOneWidget);
+    expect(find.text('3:12 · 4,2 MB · M4A'), findsNWidgets(2));
+    final untitled = tester.widget<Text>(find.text('Sem título'));
+    final context = tester.element(find.byType(CleaningSection));
+    expect(untitled.style?.color, AppColors.of(context).secondary);
+    expect(find.byType(Checkbox), findsNothing);
+    expect(find.text('Limpar'), findsNothing);
+    expect(find.text('Selecionar Todos'), findsNothing);
+  });
+
+  testWidgets('an empty queue says there is nothing in it', (tester) async {
+    await _show(tester, const []);
+
+    expect(find.text(_band), findsOneWidget);
+    expect(find.text(_none), findsOneWidget);
+    expect(find.text('Na fila'), findsNothing);
+  });
+
+  testWidgets('with no internet a band says so', (tester) async {
+    await _show(tester, const [], sync: _Offline.new);
+
+    expect(
+      find.text('Sem internet. Os números voltam quando a internet voltar.'),
+      findsOneWidget,
+    );
+  });
+}

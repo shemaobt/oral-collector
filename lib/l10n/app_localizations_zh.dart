@@ -719,6 +719,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_titleTaken => '已有同名录音。请换一个名称。';
 
   @override
+  String get saveForm_genre => '体裁';
+
+  @override
+  String get saveForm_speech => '说话方式';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return '$genre的子类别';
+  }
+
+  @override
+  String get saveForm_incompleteNote => '分类未填完整时，录音会留在“缺少信息”中，直到你补充完整。';
+
+  @override
+  String get saveForm_titleOptional => '标题（选填）';
+
+  @override
   String get saveForm_laterWebSpoken => '稍后。录音会留在此浏览器的「待保存」中';
 
   @override
@@ -1335,6 +1352,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_partTakenOut => '已去掉：不会成为录音';
 
   @override
+  String get trim_partsHeading => '各段';
+
+  @override
+  String get trim_joinAll => '全部重新合起来';
+
+  @override
+  String get trim_partsHint => '点击一段，给它另一个分类。每一段都会成为一条录音。';
+
+  @override
+  String trim_listenPart(int n) {
+    return '收听第 $n 段';
+  }
+
+  @override
+  String get trim_partTakeOut => '去掉';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return '去掉第 $n 段';
+  }
+
+  @override
+  String get trim_partOut => '已去掉';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1477,34 +1519,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_importAndSave => '导入并保存';
 
   @override
-  String get import_setForAll => '为所有文件设置';
-
-  @override
-  String get import_applyToAll => '应用到全部';
-
-  @override
-  String get import_fieldRequired => '必填';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '有 $count 个文件缺少必填字段',
-      one: '有 1 个文件缺少必填字段',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => '移除文件';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return '支持的格式：$formats。不支持或无法读取的文件将被跳过。';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1513,17 +1527,6 @@ class AppLocalizationsZh extends AppLocalizations {
       one: '1 个文件',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个文件',
-      one: '1 个文件',
-    );
-    return '导入 $_temp0';
   }
 
   @override
@@ -2158,6 +2161,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get admin_noCleaningRecordings => '没有标记为需要清理的录音';
+
+  @override
+  String get admin_cleanOnComputer => '请在电脑上打开以清理音频。这里可以查看队列。';
+
+  @override
+  String get admin_inQueue => '队列中';
 
   @override
   String get admin_cleaningTitle => '标题';
@@ -2801,6 +2810,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_micRefusedWebHint => '请在地址旁的锁形图标中允许使用麦克风。';
+
+  @override
+  String get recording_browserCannotKeepTitle => '此浏览器无法保存录音';
+
+  @override
+  String get recording_browserCannotKeepBody => '请退出无痕窗口、清理设备空间或改用其他浏览器。';
 
   @override
   String get recording_finalizationFailedBody => '我们尝试恢复音频，但没有可用的片段。';

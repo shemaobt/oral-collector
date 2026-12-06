@@ -11,6 +11,8 @@ const double _height = 38;
 const double _touchHeight = 44;
 const double _padding = 14;
 
+const double filterChoiceTouchSlack = _touchHeight - _height;
+
 class AppFilterChoice extends StatelessWidget {
   const AppFilterChoice({
     super.key,

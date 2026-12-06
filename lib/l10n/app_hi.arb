@@ -219,6 +219,11 @@
   "saveForm_sendsToProject": "सहेजते ही यह सीधे प्रोजेक्ट में जाएगी।",
   "saveForm_savedAndSent": "रिकॉर्डिंग सहेजी और भेजी गई",
   "saveForm_titleTaken": "इस नाम की रिकॉर्डिंग पहले से है। कोई दूसरा नाम चुनें।",
+  "saveForm_genre": "विधा",
+  "saveForm_speech": "बोली कैसी थी",
+  "saveForm_subcategoryOf": "{genre} की उपश्रेणी",
+  "saveForm_incompleteNote": "पूरे वर्गीकरण के बिना, रिकॉर्डिंग आपके पूरा करने तक «कुछ बाकी» में रहती है।",
+  "saveForm_titleOptional": "शीर्षक (वैकल्पिक)",
   "saveForm_laterWebSpoken": "बाद में। रिकॉर्डिंग इस ब्राउज़र में «सहेजने के लिए» में रहेगी",
   "saveForm_other": "अन्य",
   "saveForm_otherPerson": "कोई और व्यक्ति चुनें",
@@ -400,6 +405,13 @@
   "trim_partsLead": "हर भाग एक रिकॉर्डिंग बनता है। सुनने या बदलने के लिए किसी एक पर टैप करें।",
   "trim_partSameAsRecording": "रिकॉर्डिंग जैसा ही",
   "trim_partTakenOut": "निकाला गया: रिकॉर्डिंग नहीं बनेगा",
+  "trim_partsHeading": "भाग",
+  "trim_joinAll": "सब फिर से जोड़ें",
+  "trim_partsHint": "किसी भाग को दूसरा वर्गीकरण देने के लिए उस पर क्लिक करें। हर भाग एक रिकॉर्डिंग बनता है।",
+  "trim_listenPart": "भाग {n} सुनें",
+  "trim_partTakeOut": "निकालें",
+  "trim_partTakeOutLabel": "भाग {n} निकालें",
+  "trim_partOut": "निकाला गया",
   "trim_saveParts": "{count, plural, =1{1 भाग सहेजें} other{{count} भाग सहेजें}}",
   "trim_divideQuestion": "{count, plural, =1{1 रिकॉर्डिंग में बाँटें?} other{{count} रिकॉर्डिंग में बाँटें?}}",
   "trim_divideBody": "{count, plural, =1{मूल रिकॉर्डिंग हट जाती है और भाग एक रिकॉर्डिंग के रूप में रहता है। इसे पूर्ववत नहीं किया जा सकता।} other{मूल रिकॉर्डिंग हट जाती है और {count} भाग रहते हैं, हर एक अलग रिकॉर्डिंग के रूप में। इसे पूर्ववत नहीं किया जा सकता।}}",
@@ -435,36 +447,8 @@
   "import_accessFailed": "चयनित फ़ाइल तक पहुँच नहीं हो सकी",
   "import_unknownFile": "अज्ञात फ़ाइल",
   "import_importAndSave": "आयात करें और सहेजें",
-  "import_setForAll": "सभी फ़ाइलों के लिए सेट करें",
-  "import_applyToAll": "सभी पर लागू करें",
-  "import_fieldRequired": "आवश्यक",
-  "import_validationBanner": "{count, plural, =1{1 फ़ाइल में आवश्यक फ़ील्ड गुम हैं} other{{count} फ़ाइलों में आवश्यक फ़ील्ड गुम हैं}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "फ़ाइल हटाएँ",
-  "import_supportedFormats": "समर्थित प्रारूप: {formats}. असमर्थित या पठन न योग्य फ़ाइलें छोड़ दी गई हैं।",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 फ़ाइल} other{{count} फ़ाइलें}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "{count, plural, =1{1 फ़ाइल} other{{count} फ़ाइलें}} आयात करें",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -597,6 +581,8 @@
   "admin_refreshCleaning": "सफ़ाई कतार रीफ़्रेश करें",
   "admin_cleaningWebOnly": "ऑडियो सफ़ाई केवल वेब पर उपलब्ध है। सफ़ाई प्रक्रियाएँ सर्वर पर चलती हैं।",
   "admin_noCleaningRecordings": "सफ़ाई के लिए चिह्नित कोई रिकॉर्डिंग नहीं",
+  "admin_cleanOnComputer": "ऑडियो साफ़ करने के लिए कंप्यूटर पर खोलें। यहाँ आप कतार देखते हैं।",
+  "admin_inQueue": "कतार में",
   "admin_cleaningTitle": "शीर्षक",
   "admin_cleaningDuration": "अवधि",
   "admin_cleaningSize": "आकार",
@@ -829,6 +815,8 @@
   "recording_recordAnew": "फिर से रिकॉर्ड करें",
   "recording_micRefusedWeb": "ब्राउज़र ने माइक्रोफ़ोन इस्तेमाल नहीं करने दिया।",
   "recording_micRefusedWebHint": "पते के पास बने ताले में माइक्रोफ़ोन की अनुमति दें।",
+  "recording_browserCannotKeepTitle": "यह ब्राउज़र रिकॉर्डिंग सहेज नहीं सकता",
+  "recording_browserCannotKeepBody": "निजी विंडो से बाहर आएँ, डिवाइस में जगह खाली करें या कोई दूसरा ब्राउज़र इस्तेमाल करें।",
   "recording_finalizationFailedBody": "हमने ऑडियो पुनर्प्राप्त करने का प्रयास किया लेकिन कोई खंड उपलब्ध नहीं था।",
   "recording_finalizationFailedBodyPipeline": "हम इस रिकॉर्डिंग की प्रोसेसिंग पूरी नहीं कर सके। यह आपकी बिना सहेजी रिकॉर्डिंग में रखी है।",
   "recording_finalizationErrorBack": "वापस",

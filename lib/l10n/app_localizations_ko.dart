@@ -720,6 +720,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_titleTaken => '같은 이름의 녹음이 이미 있어요. 다른 이름을 고르세요.';
 
   @override
+  String get saveForm_genre => '장르';
+
+  @override
+  String get saveForm_speech => '말하기 방식';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return '$genre의 하위 분류';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      '분류를 모두 마치지 않으면 완료할 때까지 녹음이 «빠진 정보»에 남습니다.';
+
+  @override
+  String get saveForm_titleOptional => '제목 (선택 사항)';
+
+  @override
   String get saveForm_laterWebSpoken => '나중에. 녹음은 이 브라우저의 «저장 대기»에 남아요';
 
   @override
@@ -1343,6 +1361,31 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_partTakenOut => '뺌: 녹음이 되지 않음';
 
   @override
+  String get trim_partsHeading => '부분';
+
+  @override
+  String get trim_joinAll => '모두 다시 합치기';
+
+  @override
+  String get trim_partsHint => '다른 분류를 주려면 부분을 클릭하세요. 각 부분이 녹음 하나가 됩니다.';
+
+  @override
+  String trim_listenPart(int n) {
+    return '$n부분 듣기';
+  }
+
+  @override
+  String get trim_partTakeOut => '빼기';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return '$n부분 빼기';
+  }
+
+  @override
+  String get trim_partOut => '뺌';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1485,34 +1528,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_importAndSave => '가져오기 및 저장';
 
   @override
-  String get import_setForAll => '모든 파일에 설정';
-
-  @override
-  String get import_applyToAll => '모두에 적용';
-
-  @override
-  String get import_fieldRequired => '필수';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 파일에 필수 항목이 누락됨',
-      one: '1개 파일에 필수 항목이 누락됨',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => '파일 제거';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return '지원되는 형식: $formats. 지원되지 않거나 읽을 수 없는 파일은 건너뜁니다.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1521,17 +1536,6 @@ class AppLocalizationsKo extends AppLocalizations {
       one: '1개 파일',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 파일',
-      one: '1개 파일',
-    );
-    return '$_temp0 가져오기';
   }
 
   @override
@@ -2169,6 +2173,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get admin_noCleaningRecordings => '클리닝이 필요한 녹음이 없습니다';
+
+  @override
+  String get admin_cleanOnComputer =>
+      '오디오를 클리닝하려면 컴퓨터에서 여세요. 여기에서는 대기열을 볼 수 있습니다.';
+
+  @override
+  String get admin_inQueue => '대기 중';
 
   @override
   String get admin_cleaningTitle => '제목';
@@ -2815,6 +2826,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_micRefusedWebHint => '주소 옆의 자물쇠에서 마이크를 허용하세요.';
+
+  @override
+  String get recording_browserCannotKeepTitle => '이 브라우저는 녹음을 저장할 수 없습니다';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      '시크릿 창에서 나가거나, 기기의 저장 공간을 비우거나, 다른 브라우저를 사용하세요.';
 
   @override
   String get recording_finalizationFailedBody =>

@@ -125,6 +125,10 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr', 'id'],
     reason: '"Genre" é palavra francesa e empréstimo dicionarizado no KBBI.',
   ),
+  'saveForm_genre': (
+    locales: ['fr', 'id'],
+    reason: '"Genre" é palavra francesa e empréstimo dicionarizado no KBBI.',
+  ),
   'moveCategory_genre': (
     locales: ['fr', 'id'],
     reason: '"Genre" é palavra francesa e empréstimo dicionarizado no KBBI.',
