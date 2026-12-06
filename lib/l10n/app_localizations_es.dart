@@ -66,6 +66,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_retry => 'Reintentar';
 
   @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grabaciones',
+      one: '1 grabación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'Aún no hay grabaciones';
+
+  @override
   String get common_move => 'Mover';
 
   @override
@@ -1128,7 +1142,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'URL de audio no disponible para esta grabación.';
+      'El audio de esta grabación aún no está disponible.';
 
   @override
   String get trim_localNotAvailable =>
@@ -1496,6 +1510,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Tiene que quedar un pedazo de la grabación.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'La clasificación alternativa de esta grabación es igual a la principal. Corrígela antes de dividir.';
+
+  @override
+  String get common_fix => 'Corregir';
 
   @override
   String trim_webDivideBody(int count) {
