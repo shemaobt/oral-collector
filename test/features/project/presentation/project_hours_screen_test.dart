@@ -49,6 +49,8 @@ const _answer = {
   ),
 };
 
+final _asked = <String>[];
+
 class _Genres extends GenreNotifier {
   @override
   GenreState build() => const GenreState(genres: _genres);
@@ -58,14 +60,12 @@ class _Genres extends GenreNotifier {
 }
 
 class _Stats extends StatsNotifier {
-  final asked = <String>[];
-
   @override
   StatsState build() =>
       const StatsState(genreStats: _answer, answeredFor: 'p1');
 
   @override
-  Future<void> fetchGenreStats(String projectId) async => asked.add(projectId);
+  Future<void> fetchGenreStats(String projectId) async => _asked.add(projectId);
 }
 
 class _Online extends SyncNotifier {
@@ -73,7 +73,8 @@ class _Online extends SyncNotifier {
   SyncState build() => const SyncState(isOnline: true, connectivityKnown: true);
 }
 
-Future<_Stats> _pump(WidgetTester tester) async {
+Future<void> _pump(WidgetTester tester) async {
+  _asked.clear();
   final stats = _Stats();
   await pumpAtTextScale(
     tester,
@@ -86,7 +87,6 @@ Future<_Stats> _pump(WidgetTester tester) async {
     child: const ProjectHoursScreen(projectId: 'p1'),
   );
   await tester.pump();
-  return stats;
 }
 
 void main() {
@@ -109,8 +109,8 @@ void main() {
   testWidgets('the screen asks the server for the hours on open', (
     tester,
   ) async {
-    final stats = await _pump(tester);
+    await _pump(tester);
 
-    expect(stats.asked, ['p1']);
+    expect(_asked, ['p1']);
   });
 }
