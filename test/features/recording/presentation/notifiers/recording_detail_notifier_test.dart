@@ -37,6 +37,7 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/server_to_recording_entity.dart';
 import 'package:oral_collector/features/recording/data/services/audio_downloader.dart';
 import 'package:oral_collector/features/recording/data/services/recording_file_importer.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
@@ -1554,7 +1555,7 @@ void main() {
   });
 
   group('classify', () {
-    test('a genre without a kind clears the kind on the server too', () async {
+    test('a genre without a kind sends the no-kind sentinel', () async {
       final recording = await seed(subcategoryId: 'sub-1', serverId: 'srv-1');
       final api = _FakeApiRepo();
       final c = makeContainer(isOnline: true, api: api);
@@ -1564,7 +1565,10 @@ void main() {
         const ClassifyResult(genreId: 'genre-2', registerId: 'reg-1'),
       );
 
-      expect(api.lastBody, containsPair('subcategory_id', null));
+      expect(
+        api.lastBody,
+        containsPair('subcategory_id', kUnclassifiedSubcategoryId),
+      );
       expect((await repo.getRecordingById(recordingId))!.subcategoryId, isNull);
     });
 
