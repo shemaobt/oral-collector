@@ -53,6 +53,7 @@ import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
 import 'package:oral_collector/shared/widgets/waveform_visualizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../../../support/pump_until.dart';
 
@@ -109,6 +110,14 @@ class _Genres extends GenreNotifier {
       ),
     ],
   );
+}
+
+class _FullStorage extends InMemorySharedPreferencesStore {
+  _FullStorage() : super.empty();
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) =>
+      Future.error(StateError('QuotaExceededError'));
 }
 
 class _Server implements DirectRecordingUploader, RecordingApiRepository {
@@ -635,15 +644,31 @@ void main() {
     ]);
   });
 
+  test('a browser that refuses to store the draft still sends the '
+      'recording', () async {
+    final result = await stopped();
+    SharedPreferencesStorePlatform.instance = _FullStorage();
+    final notifier = filled(result);
+
+    await notifier.save(locale: 'pt');
+
+    expect(server.sent.single.storytellerId, 'st-iraci');
+    expect((await savedRows()).single.uploadStatus, 'uploaded');
+  });
+
   test('a genre chosen before anything else is kept too', () async {
     final result = await stopped();
     final provider = saveRecordingProvider(result);
     container.listen(provider, (_, _) {});
     container.read(provider.notifier).chooseGenre('g-narrative');
     await pumpEventQueue();
-    await cameBack(result);
+    final notifier = await cameBack(result)
+      ..choose('st-iraci')
+      ..describe(_thirtyTwoLetters);
 
-    expect(container.read(provider).genreId, 'g-narrative');
+    await notifier.save(locale: 'pt');
+
+    expect(server.sent.single.genreId, 'g-narrative');
   });
 
   group('the page', () {

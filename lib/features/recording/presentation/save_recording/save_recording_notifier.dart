@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/app_exception.dart'
     show ConflictException, ValidationException;
+import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/platform/file_source.dart';
 import '../../../../shared/utils/recording_description.dart';
@@ -157,19 +158,24 @@ class SaveRecordingNotifier
   Future<void> _keepDraft() async {
     final owner = _owner;
     if (owner == null) return;
-    await _drafts.write(
-      owner,
-      arg.filePath,
-      ConfirmationDraft(
-        title: state.title,
-        description: state.description,
-        storytellerId: state.storytellerId,
-        genreId: state.genreId,
-        subcategoryId: state.subcategoryId,
-        registerId: state.registerId,
-        sentTitle: _sentTitle,
-      ),
-    );
+    final reporter = ref.read(errorReporterProvider);
+    try {
+      await _drafts.write(
+        owner,
+        arg.filePath,
+        ConfirmationDraft(
+          title: state.title,
+          description: state.description,
+          storytellerId: state.storytellerId,
+          genreId: state.genreId,
+          subcategoryId: state.subcategoryId,
+          registerId: state.registerId,
+          sentTitle: _sentTitle,
+        ),
+      );
+    } on Object catch (error, stack) {
+      reporter.reportError(error, stack);
+    }
   }
 
   Future<void> save({required String locale}) async {
