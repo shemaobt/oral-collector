@@ -10,7 +10,6 @@ import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_question.dart';
 import '../../../../shared/widgets/app_sheet.dart';
@@ -95,20 +94,10 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
     final id = session.sessionId;
     final l10n = AppLocalizations.of(context);
     final sessions = _sessions;
-    if (ref.read(isWebPlatformProvider)) {
-      final yes = await _ask(
-        l10n.recovery_confirmDiscardTitle,
-        l10n.recovery_confirmDiscardBody(
-          formatDurationCompactWithSeconds(session.totalDuration),
-        ),
-        l10n.recovery_discard,
-      );
-      if (yes) await sessions.discard(id);
-      return;
-    }
     final notice = quickNoticeOf(context);
     final reporter = ref.read(errorReporterProvider);
     final kept = keptForLater(ref);
+    final lately = ref.read(_discardedLately.notifier);
     setState(() => _gone.add(id));
     try {
       await sessions.putInTrash(id);
@@ -118,14 +107,16 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
       showErrorNotice(context, e);
       return;
     }
-    final lately = ref.read(_discardedLately.notifier);
     final discarded = [...lately.state, id];
+    lately.state = discarded;
     notice.show(
       l10n.paraSalvar_discarded(discarded.length),
       sign: Sign.trash,
       key: _discardedNotice,
       onGone: () {
-        if (identical(lately.state, discarded)) lately.state = const [];
+        if (!identical(lately.state, discarded)) return;
+        lately.state = const [];
+        unawaited(sessions.letGo(discarded));
       },
       action: QuickNoticeAction.undo(() {
         lately.state = const [];
@@ -147,7 +138,6 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
         );
       }),
     );
-    lately.state = discarded;
   }
 
   Future<void> _discardAll(List<String> ids) async {
@@ -216,6 +206,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
               ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: window ? 14 : 0,
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
@@ -225,7 +216,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
                     child: Text(
                       l10n.paraSalvar_title,
                       style: Theme.of(context).textTheme.displayMedium
-                          ?.copyWith(fontSize: 32, height: 1.1),
+                          ?.copyWith(fontSize: window ? 30 : 32, height: 1.1),
                     ),
                   ),
                   RoundButton.sign(
@@ -240,33 +231,42 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
               ),
             ),
             Text(
-              l10n.paraSalvar_sentence,
+              ref.watch(isWebPlatformProvider)
+                  ? l10n.paraSalvar_sentenceWeb
+                  : l10n.paraSalvar_sentence,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontSize: 15,
                 color: AppColors.of(context).secondary,
               ),
             ),
-            for (final session in _shown)
-              LeavingRow(
-                key: ValueKey(session.sessionId),
-                gone: _gone.contains(session.sessionId),
-                child: ParaSalvarRow(
-                  session: session,
-                  mostRecent: session.sessionId == newest,
-                  divided: session != _shown.first,
-                  onSave: () => _save(session),
-                  onContinue: () => _resume(session),
-                  onDiscard: () => _discard(session),
-                ),
-              ),
-            const SizedBox(height: 6),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final session in _shown)
+                  LeavingRow(
+                    key: ValueKey(session.sessionId),
+                    gone: _gone.contains(session.sessionId),
+                    child: ParaSalvarRow(
+                      session: session,
+                      mostRecent: session.sessionId == newest,
+                      divided: session != _shown.first,
+                      onSave: () => _save(session),
+                      onContinue: () => _resume(session),
+                      onDiscard: () => _discard(session),
+                    ),
+                  ),
+              ],
+            ),
+            if (!window) const SizedBox(height: 6),
             SizedBox(
               height: 48,
               child: AppWordButton(
                 label: l10n.recovery_discardAll,
                 sign: Sign.trash,
-                onPressed: () =>
-                    _discardAll([for (final s in live) s.sessionId]),
+                onPressed: () => _discardAll([
+                  for (final s in live)
+                    if (!_gone.contains(s.sessionId)) s.sessionId,
+                ]),
               ),
             ),
           ],

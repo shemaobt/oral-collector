@@ -6206,6 +6206,12 @@ abstract class AppLocalizations {
   /// **'They stay on this device until you say who told them.'**
   String get paraSalvar_sentence;
 
+  /// No description provided for @paraSalvar_sentenceWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay in this browser until you say who told them.'**
+  String get paraSalvar_sentenceWeb;
+
   /// No description provided for @paraSalvar_discardAllTitle.
   ///
   /// In en, this message translates to:

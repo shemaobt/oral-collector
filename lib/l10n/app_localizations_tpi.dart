@@ -3813,6 +3813,10 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Ol i stap long dispela masin inap yu tok husat i stori.';
 
   @override
+  String get paraSalvar_sentenceWeb =>
+      'Ol i stap long dispela brausa inap yu tok husat i stori.';
+
+  @override
   String paraSalvar_discardAllTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

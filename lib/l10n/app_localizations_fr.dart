@@ -375,12 +375,14 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$minutes minutes',
       one: '1 minute',
+      zero: '0 minute',
     );
     String _temp2 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
       other: '$seconds secondes',
       one: '1 seconde',
+      zero: '0 seconde',
     );
     return 'Enregistrement, $_temp0$_temp1 et $_temp2. Revenir à l\'enregistrement';
   }
@@ -3904,6 +3906,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get paraSalvar_sentence =>
       'Elles restent sur cet appareil jusqu\'à ce que vous disiez qui les a racontées.';
+
+  @override
+  String get paraSalvar_sentenceWeb =>
+      'Elles restent dans ce navigateur jusqu\'à ce que vous disiez qui les a racontées.';
 
   @override
   String paraSalvar_discardAllTitle(int count) {
