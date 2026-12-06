@@ -3093,6 +3093,51 @@ void main() {
       expect(shownIds(container), {'local'});
     });
 
+    Set<String> listedIds(ProviderContainer c) => {
+      for (final r in c.read(recordingsListNotifierProvider).listed) r.id,
+    };
+
+    Set<String> needsYouIds(ProviderContainer c) => {
+      for (final r in c.read(recordingsListNotifierProvider).needsYou) r.id,
+    };
+
+    test('«Tudo» gives the recordings that need the person to the block and '
+        'leaves them out of the list', () async {
+      await onDevice('plain');
+      await onDevice('stopped', uploadStatus: 'failed_conflict');
+      await onDevice('sent', uploadStatus: 'uploaded', serverId: 'srv-sent');
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      expect(needsYouIds(container), {'stopped'});
+      expect(listedIds(container), {'plain', 'sent'});
+    });
+
+    test('«Falta algo» and «Esperando» have no block: a stopped recording '
+        'missing a detail stays a row in the first', () async {
+      await onDevice('plain');
+      await onDevice(
+        'stopped',
+        uploadStatus: 'failed_conflict',
+        storytellerId: null,
+      );
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+
+      await notifier.setView(RecordingsView.missing);
+      expect(needsYouIds(container), isEmpty);
+      expect(listedIds(container), {'stopped'});
+
+      await notifier.setView(RecordingsView.waiting);
+      expect(needsYouIds(container), isEmpty);
+      expect(listedIds(container), {'plain'});
+    });
+
     test('the answer for a view left behind never lands', () async {
       final missingAnswer = Completer<List<ServerRecording>>();
       onServer(anyMissing: true, answer: () => missingAnswer.future);

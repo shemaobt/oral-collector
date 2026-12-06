@@ -1,6 +1,7 @@
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/recording_filter.dart';
 import '../../domain/entities/review_pendency.dart';
+import '../../domain/recording_row_state.dart';
 import '../../domain/upload_refusal.dart';
 
 enum RecordingsView { all, missing, waiting }
@@ -10,6 +11,9 @@ bool _isWaiting(LocalRecordingEntity r) =>
 
 bool _neverSentAndMissing(LocalRecordingEntity r) =>
     (r.serverId ?? '').isEmpty && recordingPendencies(r).isNotEmpty;
+
+bool _needsYou(LocalRecordingEntity r) =>
+    recordingRowState(r, recordingActive: false) == RecordingRowState.needsYou;
 
 class RecordingsListState {
   final List<LocalRecordingEntity> recordings;
@@ -211,6 +215,14 @@ class RecordingsListState {
       (isLoading || searchPending) && view != RecordingsView.waiting;
 
   bool get checking => isRefreshing && view != RecordingsView.waiting;
+
+  List<LocalRecordingEntity> get needsYou => view == RecordingsView.all
+      ? filteredRecordings.where((r) => _needsYou(r) && !isLeaving(r)).toList()
+      : const [];
+
+  List<LocalRecordingEntity> get listed => view == RecordingsView.all
+      ? filteredRecordings.where((r) => !_needsYou(r)).toList()
+      : filteredRecordings;
 
   List<LocalRecordingEntity> get shownRecordings =>
       filteredRecordings.where((r) => !isLeaving(r)).toList();
