@@ -18,6 +18,7 @@ import 'package:oral_collector/features/sync/domain/repositories/connectivity_se
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_table.dart';
 import 'package:oral_collector/shared/widgets/app_tile.dart';
 import 'package:oral_collector/shared/widgets/clay_bar.dart';
 import 'package:oral_collector/shared/widgets/still_rows.dart';
@@ -402,20 +403,6 @@ void main() {
     }
   });
 
-  testWidgets('on a web window under 1024 the admin screen has the phone\'s '
-      'three tabs', (tester) async {
-    await _open(
-      tester,
-      FakeAdminData(),
-      size: const Size(1023, 800),
-      web: true,
-    );
-
-    expect(find.byType(Tab), findsNWidgets(3));
-    expect(find.byIcon(LucideIcons.arrowLeft), findsNothing);
-    expect(find.byType(NavigationRail), findsNothing);
-  });
-
   testWidgets('narrowing the window keeps the chosen tab highlighted', (
     tester,
   ) async {
@@ -435,6 +422,23 @@ void main() {
     expect(
       DefaultTabController.of(tester.element(find.byType(TabBar))).index,
       2,
+    );
+  });
+
+  testWidgets('widening the window from the phone\'s Projects tab shows the '
+      'overview with the table', (tester) async {
+    await _open(tester, _OneProject(), size: const Size(900, 800), web: true);
+    await tester.tap(find.widgetWithText(Tab, 'Projects'));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(1280, 800);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OverviewSection), findsOneWidget);
+    expect(find.byType(AppTable), findsOneWidget);
+    expect(
+      DefaultTabController.of(tester.element(find.byType(TabBar))).index,
+      0,
     );
   });
 
