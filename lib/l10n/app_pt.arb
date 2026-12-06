@@ -448,7 +448,6 @@
   "import_importAndSave": "Importar e Salvar",
   "import_setForAll": "Definir para todos os arquivos",
   "import_applyToAll": "Aplicar a todos",
-  "import_fieldRequired": "Obrigatório",
   "import_validationBanner": "{count, plural, =1{1 arquivo está sem campos obrigatórios} other{{count} arquivos estão sem campos obrigatórios}}",
   "@import_validationBanner": {
     "placeholders": {

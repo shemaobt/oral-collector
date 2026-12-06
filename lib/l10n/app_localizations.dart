@@ -2612,12 +2612,6 @@ abstract class AppLocalizations {
   /// **'Apply to all'**
   String get import_applyToAll;
 
-  /// No description provided for @import_fieldRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get import_fieldRequired;
-
   /// No description provided for @import_validationBanner.
   ///
   /// In en, this message translates to:

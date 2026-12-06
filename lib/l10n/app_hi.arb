@@ -437,7 +437,6 @@
   "import_importAndSave": "आयात करें और सहेजें",
   "import_setForAll": "सभी फ़ाइलों के लिए सेट करें",
   "import_applyToAll": "सभी पर लागू करें",
-  "import_fieldRequired": "आवश्यक",
   "import_validationBanner": "{count, plural, =1{1 फ़ाइल में आवश्यक फ़ील्ड गुम हैं} other{{count} फ़ाइलों में आवश्यक फ़ील्ड गुम हैं}}",
   "@import_validationBanner": {
     "placeholders": {

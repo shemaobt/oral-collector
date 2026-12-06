@@ -482,7 +482,6 @@
   "import_importAndSave": "导入并保存",
   "import_setForAll": "为所有文件设置",
   "import_applyToAll": "应用到全部",
-  "import_fieldRequired": "必填",
   "import_validationBanner": "{count, plural, =1{有 1 个文件缺少必填字段} other{有 {count} 个文件缺少必填字段}}",
   "@import_validationBanner": {
     "placeholders": {

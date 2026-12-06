@@ -1558,9 +1558,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_applyToAll => 'Tumia kwa zote';
 
   @override
-  String get import_fieldRequired => 'Inahitajika';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

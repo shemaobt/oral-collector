@@ -1483,9 +1483,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_applyToAll => '应用到全部';
 
   @override
-  String get import_fieldRequired => '必填';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

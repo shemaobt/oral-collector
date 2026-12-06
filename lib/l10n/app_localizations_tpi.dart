@@ -1543,9 +1543,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_applyToAll => 'Yusim long olgeta';
 
   @override
-  String get import_fieldRequired => 'Mas i gat';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

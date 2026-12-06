@@ -437,7 +437,6 @@
   "import_importAndSave": "Ingiza na Uhifadhi",
   "import_setForAll": "Weka kwa faili zote",
   "import_applyToAll": "Tumia kwa zote",
-  "import_fieldRequired": "Inahitajika",
   "import_validationBanner": "{count, plural, =1{Faili 1 haina sehemu zinazohitajika} other{Faili {count} hazina sehemu zinazohitajika}}",
   "@import_validationBanner": {
     "placeholders": {

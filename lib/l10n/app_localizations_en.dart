@@ -1556,9 +1556,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_applyToAll => 'Apply to all';
 
   @override
-  String get import_fieldRequired => 'Required';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

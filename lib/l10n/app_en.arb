@@ -858,7 +858,6 @@
   "import_importAndSave": "Import & Save",
   "import_setForAll": "Set for all files",
   "import_applyToAll": "Apply to all",
-  "import_fieldRequired": "Required",
   "import_validationBanner": "{count, plural, =1{1 file is missing required fields} other{{count} files are missing required fields}}",
   "@import_validationBanner": {
     "placeholders": {
