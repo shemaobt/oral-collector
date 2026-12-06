@@ -24,11 +24,13 @@ class ProjectsSection extends StatelessWidget {
     super.key,
     required this.projects,
     this.waiting = false,
+    this.unknown = false,
     this.wide = false,
   });
 
   final List<Project> projects;
   final bool waiting;
+  final bool unknown;
   final bool wide;
 
   @override
@@ -39,6 +41,7 @@ class ProjectsSection extends StatelessWidget {
         padding: EdgeInsets.all(18),
         child: StillRows(),
       ),
+      [] when unknown => const SizedBox.shrink(),
       [] => _NoProjects(l10n.admin_noProjects),
       _ when wide => _ProjectsTable(projects),
       _ => null,
